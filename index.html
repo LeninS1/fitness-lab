@@ -72,6 +72,10 @@ a{min-height:36px;display:inline-flex;align-items:center}
 .athlete small{color:var(--muted);font-size:12.5px;font-weight:600}
 .athlete[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent),var(--shadow-sm)}
 .athlete[aria-pressed="true"] .ini{background:var(--blue-solid);color:#fff}
+.athlete .athlete-cta{display:block;margin-top:10px;font-size:12px;font-weight:800;color:var(--blue);letter-spacing:.01em}
+.athletes-hint{color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.55;margin:2px 0 0}
+.profile-card[hidden]{display:none !important}
+.profile-close{margin-left:auto;flex:0 0 auto}
 @media(max-width:560px){.athletes{grid-template-columns:1fr 1fr;gap:10px}.athlete{padding:14px}.athlete strong{font-size:14px}}
 
 /* Tabs — segmented control */
@@ -460,12 +464,15 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
        que el inicial; cada botón abre el perfil de ese atleta con su
        propia semana (ver renderAthleteBar / selectAthlete). -->
   <div class="athletes" id="athleteBar" role="group" aria-label="Perfiles de atletas"></div>
+  <p class="athletes-hint" id="athletesHint">Toca el bloque de un atleta para ver su perfil y sus métricas.</p>
 
-  <!-- Perfil del atleta: datos básicos, se ve al abrir su perfil -->
-  <div class="profile-card" id="profileCard" aria-label="Perfil del atleta">
+  <!-- Perfil del atleta: oculto en el panel principal. Solo se muestra
+       al hacer clic en el bloque/nombre de ese atleta (ver selectAthlete). -->
+  <div class="profile-card" id="profileCard" aria-label="Perfil del atleta" hidden>
     <div class="profile-head">
       <div class="profile-ini" id="p-ini" aria-hidden="true">LS</div>
       <div><h2 id="p-name">Lenin Santana</h2><p id="p-role">Atleta · HYROX</p></div>
+      <button class="btn btn-ghost profile-close" id="btnCloseProfile" type="button">← Volver al panel</button>
     </div>
     <div class="profile-grid" id="p-grid"></div>
   </div>
@@ -785,7 +792,7 @@ ATHLETES.temo.week = JSON.parse(JSON.stringify(ATHLETES.lenin.week));
   if(!lunes.detail) lunes.detail = {};
   lunes.detail.workout = [
     {name:"EMOM 20 min", focus:"Workout", sets:"1 bloque", reps:"20 min", rest:"—",
-     nota:"Min 1: Power Clean max reps @185-225 lb · Min 2: 200 m carrera"}
+     list:["Min 1: Power Clean max reps @185-225 lb", "Min 2: 200 m carrera"]}
   ];
   lunes.desc = (lunes.desc || "") + " Workout después del gym: EMOM 20 min.";
   lunes.tags = (lunes.tags || []).concat(["Workout"]);
@@ -852,6 +859,7 @@ var COLUMN_MAP = { dow: "Dia", cls: "Tipo", title: "Sesion", objetivo: "Objetivo
 var TIPO_CLASS = { "Gym": "gym", "Carrera": "run", "Movilidad": "" };
 
 var current = "lenin";
+var profileVisible = false; // el perfil/métricas NO se ven en el panel principal hasta tocar el bloque del atleta
 var entries = []; // in-memory only, this session
 var blockScores = {}; // score/notas por bloque de ejercicio, solo en memoria de esta sesión
 var blockFiles = {}; // imagen/video adjunto por bloque de ejercicio, solo en memoria de esta sesión
@@ -1160,6 +1168,23 @@ function dayDetail(d){
   var fromVol = parseVolumenBlocks(det.volumen || d.volumen || "");
   if(!principal.length && fromVol.principal.length) principal = fromVol.principal;
   if(!workout.length && fromVol.workout.length) workout = fromVol.workout;
+  /* Workout del lunes de Temo: NO se elimina. Si la semana viene de
+     Sheets y esa fila llega sin workout, el detalle lo restaura
+     siempre, después del gym, como lista:
+     - Min 1: Power Clean max reps @185-225 lb
+     - Min 2: 200 m carrera */
+  (function(){
+    if(current !== "temo") return;
+    var dowT = String(d.dow || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if(dowT !== "lunes") return;
+    var hasEmom = workout.some(function(ex){
+      return /emom/i.test(String(ex.name || "")) || (ex.list || []).join(" ").indexOf("Power Clean") >= 0 || String(ex.nota || "").indexOf("Power Clean") >= 0;
+    });
+    if(!hasEmom){
+      workout.push({ name:"EMOM 20 min", focus:"Workout", sets:"1 bloque", reps:"20 min", rest:"—", nota:"", intensidad:"", video:"",
+        list:["Min 1: Power Clean max reps @185-225 lb", "Min 2: 200 m carrera"] });
+    }
+  })();
   var known = {};
   principal.concat(accesorios).concat(workout).forEach(function(ex){ known[String(ex.name || "").toLowerCase().trim()] = true; });
   fromVol.accesorios.forEach(function(ex){
@@ -1639,12 +1664,27 @@ function carStep(dir){
    perfil completo (check-in, programa base y semana) con la semana
    propia de ese atleta. Sin este selector la app solo podía mostrar
    el perfil inicial y los demás perfiles quedaban inalcanzables. */
+function showProfile(){
+  profileVisible = true;
+  var pc = $("profileCard");
+  if(pc) pc.hidden = false;
+  renderAthleteBar();
+}
+function hideProfile(){
+  profileVisible = false;
+  var pc = $("profileCard");
+  if(pc) pc.hidden = true;
+  renderAthleteBar();
+  var bar = $("athleteBar");
+  if(bar) bar.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
 function renderAthleteBar(){
   var bar = $("athleteBar");
   if(!bar) return;
   bar.innerHTML = Object.keys(ATHLETES).map(function(key){
     var a = ATHLETES[key];
-    return '<button type="button" class="athlete" data-athlete="'+key+'" aria-pressed="'+(key===current ? "true" : "false")+'"><span class="ini" aria-hidden="true">'+esc(a.ini)+'</span><strong>'+esc(a.name)+'</strong><small>'+esc(a.role)+'</small></button>';
+    var isOpen = key===current && profileVisible;
+    return '<button type="button" class="athlete" data-athlete="'+key+'" aria-pressed="'+(key===current ? "true" : "false")+'" aria-expanded="'+(isOpen ? "true" : "false")+'"><span class="ini" aria-hidden="true">'+esc(a.ini)+'</span><strong>'+esc(a.name)+'</strong><small>'+esc(a.role)+'</small><span class="athlete-cta">'+(isOpen ? 'Perfil abierto ↓' : 'Ver perfil y métricas →')+'</span></button>';
   }).join("");
   bar.querySelectorAll("[data-athlete]").forEach(function(btn){
     btn.addEventListener("click", function(){ selectAthlete(btn.getAttribute("data-athlete")); });
@@ -1652,13 +1692,19 @@ function renderAthleteBar(){
 }
 function selectAthlete(key){
   if(!ATHLETES[key]) return;
+  var changed = key !== current;
   current = key;
-  entries = [];
-  blockScores = {};
-  renderEntries();
+  if(changed){
+    entries = [];
+    blockScores = {};
+    renderEntries();
+  }
   applyAthlete();
+  /* Solo al hacer clic en el bloque/nombre del atleta se abre su perfil y sus métricas */
+  showProfile();
   syncProgram();
-  switchTab("checkin");
+  var pc = $("profileCard");
+  if(pc) pc.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 function renderProfile(){
   var a = ATHLETES[current];
@@ -1683,9 +1729,9 @@ function renderProfile(){
   $("p-grid").innerHTML = fields.map(function(f){
     var v = String(p[f.key] == null ? "" : p[f.key]).trim();
     if(f.editable){
-      return '<div class="profile-field"><span>'+esc(f.label)+'</span><input type="text" data-profile-key="'+esc(f.key)+'" value="'+esc(v)+'" placeholder="'+esc(f.placeholder || "Por completar")+'" aria-label="'+esc(f.label)+'"><small class="pf-meta">Editable</small></div>';
+      return '<div class="profile-field"><span>'+esc(f.label)+'</span><input type="text" data-profile-key="'+esc(f.key)+'" value="'+esc(v)+'" placeholder="'+esc(f.placeholder || "Por completar")+'" aria-label="'+esc(f.label)+'"></div>';
     }
-    return '<div class="profile-field is-watch"><span>'+esc(f.label)+'</span><b class="'+(v ? "" : "pending")+'">'+esc(v || "Sin datos del reloj")+'</b><small class="pf-meta watch">Del reloj · No editable</small></div>';
+    return '<div class="profile-field is-watch"><span>'+esc(f.label)+'</span><b class="'+(v ? "" : "pending")+'">'+esc(v || "—")+'</b></div>';
   }).join("");
   $("p-grid").querySelectorAll("[data-profile-key]").forEach(function(inp){
     inp.addEventListener("input", function(){
@@ -1705,6 +1751,8 @@ function applyAthlete(){
   document.querySelectorAll(".athleteName").forEach(function(el){ el.textContent = a.name; });
   renderAthleteBar();
   renderProfile();
+  var pc = $("profileCard");
+  if(pc) pc.hidden = !profileVisible;
   renderWeek(a.week || TEMPLATE_WEEK);
   updateRow();
 }
@@ -1959,8 +2007,13 @@ function showGate(){
   var codeInput = $("gateCode");
   if(codeInput){ try{ codeInput.focus(); }catch(e){} }
 }
-function unlock(key){
+function unlock(key, openProfile){
   current = key;
+  /* En la vista compartida (sin puerta), el panel principal NO abre
+     ningún perfil solo: hay que tocar el bloque del atleta.
+     Con puerta, el código ya es el acceso de ese atleta, así que
+     su perfil sí se abre al entrar. */
+  profileVisible = !!openProfile;
   $("gate").hidden = true;
   $("app").hidden = false;
   /* Con la puerta activa, cada código abre solo su perfil: el selector
@@ -2131,13 +2184,15 @@ $("gateForm").addEventListener("submit", function(ev){
       sessionCode = code;
       lastSyncData = r.data;
       $("gateError").textContent = "";
-      unlock(key);
+      unlock(key, true);
     })
     .catch(function(){
       $("gateError").textContent = "El endpoint no respondió. Revisa tu conexión e inténtalo de nuevo.";
     });
 });
 $("btnLock").addEventListener("click", lock);
+var btnCloseProfileEl = $("btnCloseProfile");
+if(btnCloseProfileEl) btnCloseProfileEl.addEventListener("click", hideProfile);
 $("btnBackProgram").addEventListener("click", function(){ switchTab("programa"); });
 (function(){
   var btn = $("d-duration-info-btn"), pop = $("d-duration-popover"), closeBtn = $("d-duration-close");
