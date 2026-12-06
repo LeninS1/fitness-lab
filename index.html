@@ -109,16 +109,30 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .grid-divider span{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:700;margin-left:2px}
 .grid-divider::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--yellow);flex:0 0 8px;box-shadow:0 0 0 3px color-mix(in srgb,var(--yellow) 25%,transparent)}
 
-/* Semaforo */
-.semaforo{display:flex;gap:16px;align-items:flex-start;border-radius:20px;padding:20px;border:1px solid var(--line);background:var(--surface3)}
-.dot{width:48px;height:48px;border-radius:50%;flex:0 0 48px;background:var(--muted2);box-shadow:inset 0 0 0 5px rgba(255,255,255,.35),0 4px 12px rgba(11,18,32,.15)}
-.semaforo.green{border-color:color-mix(in srgb,var(--green) 35%,transparent);background:var(--green-soft)} .semaforo.green .dot{background:var(--green)}
-.semaforo.amber{border-color:color-mix(in srgb,var(--amber) 35%,transparent);background:var(--amber-soft)} .semaforo.amber .dot{background:var(--amber)}
-.semaforo.red{border-color:color-mix(in srgb,var(--red) 35%,transparent);background:var(--red-soft)} .semaforo.red .dot{background:var(--red)}
-@media(prefers-color-scheme:dark){.semaforo.green,.semaforo.amber,.semaforo.red{background:var(--surface3)}}
-.semaforo strong{font-family:var(--display);font-size:20px;display:block;line-height:1.2;letter-spacing:-.02em;font-weight:800}
-.semaforo p{margin:6px 0 0;font-size:14.5px;line-height:1.6;color:var(--muted);font-weight:500}
-.semaforo p b{color:var(--ink)}
+/* Escala del día — barra horizontal 0 a 100 */
+.scorebar{border-radius:20px;padding:22px 20px 18px;border:1px solid var(--line);background:var(--surface3)}
+.scorebar.green{border-color:color-mix(in srgb,var(--green) 35%,transparent)}
+.scorebar.amber{border-color:color-mix(in srgb,var(--amber) 35%,transparent)}
+.scorebar.red{border-color:color-mix(in srgb,var(--red) 35%,transparent)}
+.scorebar-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.scorebar-head strong{font-family:var(--display);font-size:20px;display:block;line-height:1.2;letter-spacing:-.02em;font-weight:800}
+.scorebar-head .scorebar-sub{color:var(--muted);font-size:13px;font-weight:600;margin-top:3px}
+.scorebar-value{font-family:var(--display);font-size:38px;line-height:1;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.scorebar-value small{font-size:15px;color:var(--muted);font-weight:700;letter-spacing:0}
+.scorebar-track-zone{position:relative;padding-top:38px;margin-top:6px}
+.scorebar-bubble{position:absolute;top:0;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-family:var(--display);font-size:14px;font-weight:800;line-height:1;padding:7px 11px;border-radius:999px;white-space:nowrap;transition:left .5s ease;z-index:2}
+.scorebar-bubble::after{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--ink)}
+.scorebar-bubble.empty{opacity:0}
+.scorebar-track{position:relative;height:22px;border-radius:999px;background:linear-gradient(90deg,#dc2626 0%,#ef4444 14%,#f59e0b 32%,#eab308 50%,#a3e635 68%,#22c55e 84%,#16a34a 100%);box-shadow:inset 0 2px 5px rgba(11,18,32,.22),inset 0 -1px 2px rgba(255,255,255,.35)}
+.scorebar-marker{position:absolute;top:50%;left:0;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid #0b1220;box-shadow:0 4px 12px rgba(11,18,32,.35),inset 0 0 0 2px rgba(255,255,255,.6);transform:translate(-50%,-50%);transition:left .5s ease,opacity .3s ease;z-index:1}
+.scorebar-marker.empty{opacity:0}
+@media(prefers-reduced-motion:reduce){.scorebar-marker,.scorebar-bubble{transition:none}}
+.scorebar-scale{position:relative;height:20px;margin-top:8px;font-size:12px;font-weight:800;color:var(--muted)}
+.scorebar-scale span{position:absolute;transform:translateX(-50%)}
+.scorebar-scale span:first-child{transform:none}
+.scorebar-scale span:last-child{transform:translateX(-100%)}
+.scorebar p{margin:12px 0 0;font-size:14.5px;line-height:1.6;color:var(--muted);font-weight:500}
+.scorebar p b{color:var(--ink)}
 
 /* Buttons */
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
@@ -344,14 +358,24 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
     </div>
 
     <div class="card">
-      <h2>Semáforo del día</h2>
-      <p class="sub">Se calcula al momento con los datos del reloj (Readiness, sueño) y tu percepción (dolor y energía). Es el contraste rápido objetivo vs. subjetivo.</p>
-      <div class="semaforo" id="semaforo">
-        <div class="dot" aria-hidden="true"></div>
-        <div><strong id="semTitle">Sin datos todavía</strong><p id="semText">Registra tu percepción — sueño en horas, dolor o energía — y aquí aparece tu semáforo con el ajuste sugerido para hoy.</p></div>
+      <h2>Escala del día</h2>
+      <p class="sub">Una sola barra del 0 al 100: rojo a la izquierda, pasando por el amarillo, hasta el verde a la derecha. Se calcula al momento con los datos del reloj (Readiness, sueño, Body Battery) y tu percepción (dolor y energía), y el indicador marca en qué punto de la escala estás hoy.</p>
+      <div class="scorebar" id="semaforo">
+        <div class="scorebar-head">
+          <div><strong id="semTitle">Sin datos todavía</strong><div class="scorebar-sub">Tu punto en la escala de hoy</div></div>
+          <div class="scorebar-value" id="semScore">—<small> / 100</small></div>
+        </div>
+        <div class="scorebar-track-zone">
+          <div class="scorebar-bubble empty" id="semBubble" aria-hidden="true" style="left:0%">0</div>
+          <div class="scorebar-track" id="semTrack" role="progressbar" aria-label="Puntuación del día, de 0 a 100" aria-valuemin="0" aria-valuemax="100">
+            <div class="scorebar-marker empty" id="semMarker" style="left:0%"></div>
+          </div>
+          <div class="scorebar-scale" aria-hidden="true"><span style="left:0%">0</span><span style="left:25%">25</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:100%">100</span></div>
+        </div>
+        <p id="semText">Registra tu percepción — sueño en horas, dolor o energía — y aquí aparece tu puntuación del 0 al 100 con el ajuste sugerido para hoy.</p>
       </div>
       <div class="actions">
-        <button class="btn btn-yellow" id="btnCalc" type="button">Calcular semáforo</button>
+        <button class="btn btn-yellow" id="btnCalc" type="button">Calcular mi puntuación</button>
       </div>
     </div>
 
@@ -478,8 +502,8 @@ var ATHLETES = {
        detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.", calentamiento:"Cardio suave 5 min + movilidad torácica y de hombro + remo ligero progresivo antes de la carga de trabajo.", principal:["Remo"], accesorios:["Romboides","Trapecios","Erectores espinales"]}},
       {dow:"Sábado", cls:"run", title:"Workout HYROX", desc:"Workout del ciclo o carrera larga, según la semana (7–13, 14–20, 21–27, 28–31).", tags:["Workout"],
        detail:{objetivo:"Workout del ciclo o carrera larga, según la semana (7–13, 14–20, 21–27, 28–31).", volumen:"Definido en tu programa del ciclo.", intensidad:"Definida en tu programa del ciclo.", calentamiento:"Calentamiento general progresivo + movilidad + activación específica de los movimientos del workout.", principal:["Workout HYROX del ciclo"], accesorios:[]}},
-      {dow:"Domingo", cls:"", title:"Movilidad / descanso", desc:"Movilidad y recuperación. Día de contraste: si el semáforo de la semana viene en rojo, este día no se negocia.", tags:["Movilidad","Descanso"],
-       detail:{objetivo:"Movilidad y recuperación. Si el semáforo de la semana viene en rojo, este día no se negocia.", volumen:"Sesión corta de movilidad.", intensidad:"Muy suave.", calentamiento:"Sin calentamiento: la sesión completa es movilidad suave y respiración.", principal:["Movilidad / descanso"], accesorios:[]}}
+      {dow:"Domingo", cls:"", title:"Movilidad / descanso", desc:"Movilidad y recuperación. Día de contraste: si la escala de la semana viene en zona roja, este día no se negocia.", tags:["Movilidad","Descanso"],
+       detail:{objetivo:"Movilidad y recuperación. Si la escala de la semana viene en zona roja, este día no se negocia.", volumen:"Sesión corta de movilidad.", intensidad:"Muy suave.", calentamiento:"Sin calentamiento: la sesión completa es movilidad suave y respiración.", principal:["Movilidad / descanso"], accesorios:[]}}
     ]
   },
   sebastian: {
@@ -786,31 +810,57 @@ function lock(){
 function computeSemaphore(){
   var read = num("f-read"), sleepH = num("f-sueno-h"), sleepS = num("f-sueno-s"),
       dolor = num("f-dolor"), energia = num("f-energia"), bb = num("f-bb");
-  var box = $("semaforo"), title = $("semTitle"), text = $("semText");
-  box.className = "semaforo";
-  if(read===null && sleepH===null && dolor===null && energia===null){
+  var box = $("semaforo"), title = $("semTitle"), text = $("semText"),
+      scoreEl = $("semScore"), marker = $("semMarker"), bubble = $("semBubble"), track = $("semTrack");
+  box.className = "scorebar";
+  if(read===null && sleepH===null && sleepS===null && dolor===null && energia===null && bb===null){
     title.textContent = "Sin datos todavía";
-    text.textContent = "Registra tu percepción — sueño en horas, dolor o energía — y aquí aparece tu semáforo con el ajuste sugerido para hoy.";
-    return {level:"", label:"", ajuste:""};
+    text.textContent = "Registra tu percepción — sueño en horas, dolor o energía — y aquí aparece tu puntuación del 0 al 100 con el ajuste sugerido para hoy.";
+    if(scoreEl) scoreEl.innerHTML = "—<small> / 100</small>";
+    if(marker){ marker.classList.add("empty"); marker.style.left = "0%"; }
+    if(bubble){ bubble.classList.add("empty"); bubble.style.left = "0%"; }
+    if(track) track.removeAttribute("aria-valuenow");
+    return {level:"", label:"", ajuste:"", score:null};
   }
+  /* Puntuación 0–100: promedio ponderado de lo disponible.
+     Readiness manda (es el índice del reloj), luego score de sueño y
+     Body Battery; las horas de sueño se mapean a 100 con 8.5 h.
+     Energía y dolor entran como percepción (dolor invertido). */
+  var parts = [];
+  function clamp100(v){ return Math.max(0, Math.min(100, v)); }
+  if(read!==null) parts.push([clamp100(read), 3]);
+  if(sleepS!==null) parts.push([clamp100(sleepS), 2]);
+  if(bb!==null) parts.push([clamp100(bb), 2]);
+  if(sleepH!==null) parts.push([clamp100(sleepH/8.5*100), 2]);
+  if(energia!==null) parts.push([clamp100(energia*10), 1.5]);
+  if(dolor!==null) parts.push([clamp100((10-dolor)*10), 1.5]);
+  var wSum = parts.reduce(function(s,p){ return s+p[1]; }, 0);
+  var score = Math.round(parts.reduce(function(s,p){ return s+p[0]*p[1]; }, 0) / wSum);
   var red = (read!==null && read<40) || (sleepH!==null && sleepH<6) || (dolor!==null && dolor>=7) || (bb!==null && bb<25);
-  var amber = (read!==null && read<65) || (sleepH!==null && sleepH<7) || (sleepS!==null && sleepS<70) || (dolor!==null && dolor>=4) || (energia!==null && energia<=4);
-  if(red){
+  /* Señales duras de rojo: la puntuación no puede quedar arriba de la zona roja. */
+  if(red) score = Math.min(score, 32);
+  var level = score < 40 ? "red" : (score < 65 ? "amber" : "green");
+  var bubbleLeft = Math.max(5, Math.min(95, score));
+  if(scoreEl) scoreEl.innerHTML = score + "<small> / 100</small>";
+  if(marker){ marker.classList.remove("empty"); marker.style.left = score + "%"; }
+  if(bubble){ bubble.classList.remove("empty"); bubble.style.left = bubbleLeft + "%"; bubble.textContent = String(score); }
+  if(track) track.setAttribute("aria-valuenow", String(score));
+  if(level==="red"){
     box.classList.add("red");
-    title.textContent = "Rojo — bajar carga hoy";
+    title.textContent = "Zona roja — bajar carga hoy";
     text.innerHTML = "<b>Ajuste:</b> cambia la sesión fuerte por movilidad, técnica suave o descanso. Si hay dolor ≥ 7, no se entrena sobre el dolor: se registra y se revisa en el contraste semanal.";
-    return {level:"red", label:"Rojo", ajuste:"Bajar carga: movilidad / técnica suave / descanso"};
+    return {level:"red", label:"Rojo · "+score+"/100", ajuste:"Bajar carga: movilidad / técnica suave / descanso", score:score};
   }
-  if(amber){
+  if(level==="amber"){
     box.classList.add("amber");
-    title.textContent = "Amarillo — entrenar con ajuste";
+    title.textContent = "Zona amarilla — entrenar con ajuste";
     text.innerHTML = "<b>Ajuste:</b> haz la sesión del programa pero recorta volumen o intensidad (~20–30%) y cierra con RPE máximo 7. Prioriza el compuesto y recorta accesorios si el tiempo aprieta.";
-    return {level:"amber", label:"Amarillo", ajuste:"Entrenar con ajuste: −20–30% volumen/intensidad, RPE máx 7"};
+    return {level:"amber", label:"Amarillo · "+score+"/100", ajuste:"Entrenar con ajuste: −20–30% volumen/intensidad, RPE máx 7", score:score};
   }
   box.classList.add("green");
-  title.textContent = "Verde — sesión completa";
+  title.textContent = "Zona verde — sesión completa";
   text.innerHTML = "<b>Ajuste:</b> sin cambios. Ejecuta el programa base tal como está y registra el RPE real al cerrar.";
-  return {level:"green", label:"Verde", ajuste:"Sin ajuste: sesión completa según programa base"};
+  return {level:"green", label:"Verde · "+score+"/100", ajuste:"Sin ajuste: sesión completa según programa base", score:score};
 }
 
 function buildEntry(){
