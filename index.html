@@ -224,6 +224,16 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .ex-stat b{display:block;font-family:var(--display);font-size:17px;line-height:1.1;letter-spacing:-.02em;font-weight:800}
 .ex-note{margin-top:14px;background:var(--yellow-soft);border:1px solid color-mix(in srgb,var(--yellow) 38%,transparent);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;font-weight:600}
 .ex-note strong{font-family:var(--display);font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:3px}
+/* Workout como LISTA: cada minuto / movimiento en su propio renglón,
+   nunca en una sola línea corrida. Aplica a EMOM y a todo workout. */
+.workout-list-wrap{margin-top:14px;background:var(--surface3);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.excard.is-principal .workout-list-wrap{background:var(--surface)}
+.workout-list-wrap>strong{font-family:var(--display);font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:8px}
+.workout-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.workout-list li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.45;font-weight:700;padding:9px 11px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.excard.is-principal .workout-list li{background:var(--surface3)}
+.workout-list li::before{content:"–";color:var(--blue);font-weight:800;flex:0 0 auto}
+.workout-list li b{font-weight:800}
 
 /* Score / notas del atleta por bloque de ejercicio */
 .ex-score{margin-top:14px}
@@ -507,7 +517,9 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <div id="d-tags"></div>
       <div class="detail-grid">
         <div class="detail-stat"><span>Objetivo</span><b id="d-objetivo">—</b></div>
-        <div class="detail-stat" id="d-volumen-wrap" hidden><span>Volumen</span><b id="d-volumen">—</b></div>
+        <!-- Sin cuadro aparte de Volumen: el volumen de Sheets se reparte
+             en sus bloques (principal, accesorios y workout), cada
+             ejercicio en su tarjeta con sus sets / reps. -->
       </div>
       <div class="block" style="margin-top:18px">
         <h3 style="margin-bottom:6px">Calentamiento</h3>
@@ -819,24 +831,94 @@ function parseWarmup(raw){
   if(!text) return [];
   var parts = text.split(/\r?\n|;|\|/).map(function(s){ return s.trim(); }).filter(Boolean);
   if(parts.length <= 1 && text.indexOf(" + ") >= 0) parts = text.split(/\s\+\s/).map(function(s){ return s.trim(); }).filter(Boolean);
+  /* Calentamiento en Sheets muchas veces viene separado por comas en
+     una sola celda: "Movilidad torácica 2x30s/lado, apertura pectoral
+     2x30s, band pull-apart 2x15…". Cada movimiento es un paso numerado
+     propio, nunca un solo paso 1 con todo junto. Se corta por coma
+     cuando el tramo anterior ya trae su dosis (2x…, 30s, 10 reps…). */
+  if(parts.length <= 1 && /,/.test(text)){
+    var commaParts = splitCommaDosed(text);
+    if(commaParts.length > 1) parts = commaParts;
+  }
   if(parts.length <= 1) return [parseWarmupPart(text)];
   return parts.map(parseWarmupPart).filter(function(s){ return s.name; });
+}
+/* Corta un texto separado por comas en tramos, solo donde la coma
+   cierra un tramo que ya trae dosis (patrón tipo 2x30s, 2x15, 3 min). */
+function splitCommaDosed(text){
+  var rawParts = String(text).split(/,\s*/).map(function(s){ return s.trim(); }).filter(Boolean);
+  if(rawParts.length <= 1) return rawParts;
+  var out = [], buf = "";
+  rawParts.forEach(function(p, i){
+    buf = buf ? buf + ", " + p : p;
+    var hasDose = /\d+\s*[x×]\s*\S+/.test(buf) || /\d+\s*(min|s|seg|reps)\b/i.test(buf) || i === rawParts.length - 1;
+    if(hasDose){ out.push(buf); buf = ""; }
+  });
+  if(buf) out.push(buf);
+  return out.length > 1 ? out : rawParts;
 }
 function parseWarmupPart(part){
   var t = String(part || "").replace(/^\d+\s*[.)-]\s*/, "").trim();
   var m = t.split(/\s·\s|\s—\s|\s–\s/);
   if(m.length > 1) return { name: m[0].trim(), detail: m.slice(1).join(" · ").trim() };
+  /* Sin separador: la dosis final (2x30s/lado, 2x15, 3 min) pasa a
+     ser el detalle y el movimiento queda como título del paso. */
+  var dose = t.match(/^(.+?)\s+(\d+\s*[x×]\s*[0-9][^\s]*(?:\s*\/\s*\S+)?|\d+\s*(?:min|seg|s|reps)\b.*)$/i);
+  if(dose) return { name: dose[1].trim(), detail: dose[2].trim() };
   return { name: t, detail: "" };
 }
 /* Ejercicio: acepta objeto ya armando, o texto tipo
    "Bench Press — 3×6 · descanso 90 s" / "Bench Press (3x6, 90 s)".
    Solo extrae lo que el texto trae; lo que no trae queda vacío y la
    tarjeta lo muestra como "—", nunca se inventa un número. */
+/* Lista de un workout (EMOM y similares): extrae los renglones
+   "Min 1: …", "Min 2: …" de un texto corrido, vengan separados por
+   "·", "," o "|" o pegados. Devuelve {title, items} o null. */
+function extractMinList(text){
+  var t = String(text || "").trim();
+  if(!/\bMin\s*\d+\b/i.test(t)) return null;
+  var idxs = [], re = /\bMin\s*\d+\b/gi, mm;
+  while((mm = re.exec(t)) !== null) idxs.push(mm.index);
+  if(!idxs.length) return null;
+  var title = t.slice(0, idxs[0]).replace(/[\s·,|:\-]+$/, "").trim();
+  var items = idxs.map(function(start, i){
+    var seg = t.slice(start, (i + 1 < idxs.length ? idxs[i + 1] : t.length)).replace(/[\s·,;|]+$/, "").trim();
+    /* Normaliza a "Min 1: resto" aunque Sheets lo traiga sin ":" */
+    seg = seg.replace(/^Min\s*(\d+)\s*:?\s*/i, "Min $1: ");
+    return seg;
+  }).filter(Boolean);
+  return { title: title, items: items };
+}
 function parseExerciseString(str){
   var t = String(str || "").trim();
-  var ex = { name: t, focus: "", sets: "", reps: "", rest: "", nota: "", intensidad: "", video: "" };
+  var ex = { name: t, focus: "", sets: "", reps: "", rest: "", nota: "", intensidad: "", video: "", list: [] };
+  /* Workout corrido en una sola cadena ("EMOM 20 min, Min 1 …, Min 2 …"):
+     el título es el workout y cada Min es un renglón de su lista. */
+  var minList = extractMinList(t);
+  if(minList && minList.items.length){
+    ex.name = minList.title || t.slice(0, 40);
+    ex.list = minList.items;
+    var dur = ex.name.match(/(\d+)\s*min/i);
+    if(dur){ ex.sets = "1 bloque"; ex.reps = dur[1] + " min"; }
+    return ex;
+  }
   var m = t.match(/^(.+?)\s*[—–-]\s*(\d+)\s*[x×]\s*([0-9]+(?:\s*[-–]\s*[0-9]+)?(?:\s*por lado)?)\s*(?:·|,)?\s*(?:descanso\s*)?([0-9]+\s*(?:s|min|seg))?\s*$/i);
   if(m){ ex.name = m[1].trim(); ex.sets = m[2]; ex.reps = m[3].trim(); if(m[4]) ex.rest = m[4].trim(); return ex; }
+  /* Formato de la columna Volumen de Sheets, sin guion:
+     "Bench Press 3x6 RPE7", "Seated Straight Leg Over Kettlebell
+     3x10-12/10-12", "Pallof Press 3x12/lado". Lo que sigue a las reps
+     (RPE7, descanso…) queda como nota, no se pierde ni se inventa. */
+  var mv = t.match(/^(.+?)\s+(\d+)\s*[x×]\s*([0-9]+(?:\s*[-–]\s*[0-9]+)?(?:\s*\/\s*[0-9]+(?:\s*[-–]\s*[0-9]+)?)?(?:\s*\/\s*lado)?(?:\s+por lado)?)\s*(.*)$/i);
+  if(mv){
+    ex.name = mv[1].trim(); ex.sets = mv[2]; ex.reps = mv[3].replace(/\s+/g, "").replace("/", "/");
+    var extra = String(mv[4] || "").trim();
+    if(extra){
+      var rd = extra.match(/descanso\s*([0-9]+\s*(?:s|min|seg))/i);
+      if(rd){ ex.rest = rd[1]; extra = extra.replace(rd[0], "").trim(); }
+      if(extra) ex.nota = extra;
+    }
+    return ex;
+  }
   var m2 = t.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
   if(m2){
     ex.name = m2[1].trim();
@@ -851,13 +933,29 @@ function parseExerciseString(str){
 }
 function normalizeExercise(item, fallbackFocus){
   if(item && typeof item === "object"){
+    var nm = String(item.name || item.movimiento || item.ejercicio || "").trim();
+    var nt = String(item.nota || item.indicacion || item.indicaciones || item.notas || item.descripcion || item.description || item.detalle || "").trim();
+    var lst = Array.isArray(item.list) ? item.list.map(function(s){ return String(s).trim(); }).filter(Boolean)
+      : (Array.isArray(item.items) ? item.items.map(function(s){ return String(s).trim(); }).filter(Boolean) : []);
+    /* La lista del workout puede venir en el nombre corrido o en la
+       nota ("Min 1: … · Min 2: …"): se extrae a renglones y la nota
+       corrida desaparece. */
+    if(!lst.length){
+      var fromName = extractMinList(nm);
+      if(fromName && fromName.items.length){ lst = fromName.items; if(fromName.title) nm = fromName.title; }
+    }
+    if(!lst.length && nt){
+      var fromNota = extractMinList(nt);
+      if(fromNota && fromNota.items.length){ lst = fromNota.items; nt = fromNota.title || ""; }
+    }
     return {
-      name: String(item.name || item.movimiento || item.ejercicio || "").trim(),
+      name: nm,
       focus: String(item.focus || item.musculo || item.grupo || fallbackFocus || "").trim(),
       sets: item.sets != null && String(item.sets).trim() !== "" ? String(item.sets).trim() : "",
       reps: item.reps != null && String(item.reps).trim() !== "" ? String(item.reps).trim() : "",
       rest: item.rest != null && String(item.rest).trim() !== "" ? String(item.rest).trim() : (item.descanso != null ? String(item.descanso).trim() : ""),
-      nota: String(item.nota || item.indicacion || item.indicaciones || item.notas || item.descripcion || item.description || item.detalle || "").trim(),
+      nota: nt,
+      list: lst,
       intensidad: String(item.intensidad || item.intensity || "").trim(),
       video: String(item.video || item.videoDrive || item.drive || item.videoUrl || item.videoURL || item.enlaceVideo || item.linkVideo || "").trim()
     };
@@ -911,16 +1009,94 @@ function intensityBannerHtml(info){
   if(!info) return "";
   return '<div class="intensity-banner ib-'+esc(info.level)+'" role="note"><span class="ib-dot" aria-hidden="true"></span><span class="ib-label">'+esc(info.label)+'</span>'+(info.note ? '<span class="ib-note">· '+esc(info.note)+'</span>' : '')+'</div>';
 }
+/* El Volumen de Sheets llega como UN texto corrido con todos los
+   ejercicios del día ("Bench Press 3x6 RPE7, Chest Fly 3x12 RPE7, …
+   | Workout: EMOM 20 min, Min 1 …, Min 2 …"). No se muestra como
+   cuadro aparte: se REPARTE en sus bloques — el primer ejercicio es
+   el principal, los demás son accesorios (cada uno en su tarjeta) y
+   la parte tras "|" es el workout, como lista Min 1 / Min 2. */
+function parseVolumenBlocks(volumen){
+  var out = { principal: [], accesorios: [], workout: [] };
+  var text = String(volumen || "").trim();
+  if(!text) return out;
+  var low = text.toLowerCase();
+  if(low.indexOf("definido en tu programa") >= 0 || low.indexOf("definida en tu programa") >= 0) return out;
+  var segments = text.split(/\s*\|\s*/);
+  var gymText = segments[0] || "";
+  var workoutText = segments.slice(1).join(" | ").replace(/^\s*workout\s*:\s*/i, "").trim();
+  /* También sin "|": un "Workout:" a mitad del texto separa el bloque. */
+  if(!workoutText){
+    var wi = gymText.search(/\bworkout\s*:/i);
+    if(wi >= 0){ workoutText = gymText.slice(wi).replace(/^\s*workout\s*:\s*/i, "").trim(); gymText = gymText.slice(0, wi).trim(); }
+  }
+  if(gymText){
+    var gymParts = gymText.split(/;\s*/).length > 1 ? gymText.split(/;\s*/) : splitCommaDosed(gymText);
+    var gymEx = gymParts.map(function(p){ return parseExerciseString(p); }).filter(function(e){ return e.name; });
+    if(gymEx.length){ out.principal = [gymEx[0]]; out.accesorios = gymEx.slice(1); }
+  }
+  if(workoutText){
+    var wl = extractMinList(workoutText);
+    if(wl && wl.items.length){
+      var wName = wl.title || "Workout";
+      var wEx = { name: wName, focus: "Workout", sets: "1 bloque", reps: "", rest: "—", nota: "", list: wl.items, intensidad: "", video: "" };
+      var dur = wName.match(/(\d+)\s*min/i);
+      if(dur) wEx.reps = dur[1] + " min";
+      out.workout = [wEx];
+    } else {
+      out.workout = normalizeExercises([workoutText]);
+    }
+  }
+  return out;
+}
+function dedupeExercises(list){
+  var seen = {}, out = [];
+  (list || []).forEach(function(ex){
+    var k = String(ex.name || "").toLowerCase().trim();
+    if(k && seen[k]) return;
+    if(k) seen[k] = true;
+    out.push(ex);
+  });
+  return out;
+}
 function dayDetail(d){
   var det = d.detail || {};
+  var titleLow = String(d.title || "").toLowerCase().trim();
+  /* Un "principal" que en realidad es el título del día ("Pecho +
+     deltoide anterior + core/oblicuos") NO es un ejercicio: se quita.
+     El principal real sale de su bloque o del Volumen repartido. */
+  function dropTitle(list){
+    return (list || []).filter(function(ex){
+      var n = String(ex.name || "").toLowerCase().trim();
+      return n && n !== titleLow;
+    });
+  }
+  var principal = dropTitle(normalizeExercises(det.principal || d.principal || []));
+  var accesorios = dropTitle(normalizeExercises(det.accesorios || d.accesorios || []));
+  var workout = normalizeExercises(det.workout || d.workout || []);
+  /* Reparto del Volumen: completa los bloques que vengan vacíos y
+     agrega como accesorios los ejercicios del Volumen que aún no
+     estén en ninguna tarjeta. Sin duplicados. */
+  var fromVol = parseVolumenBlocks(det.volumen || d.volumen || "");
+  if(!principal.length && fromVol.principal.length) principal = fromVol.principal;
+  if(!workout.length && fromVol.workout.length) workout = fromVol.workout;
+  var known = {};
+  principal.concat(accesorios).concat(workout).forEach(function(ex){ known[String(ex.name || "").toLowerCase().trim()] = true; });
+  fromVol.accesorios.forEach(function(ex){
+    var k = String(ex.name || "").toLowerCase().trim();
+    if(k && !known[k]){ accesorios.push(ex); known[k] = true; }
+  });
+  if(fromVol.principal.length){
+    var pk = String(fromVol.principal[0].name || "").toLowerCase().trim();
+    if(pk && !known[pk] && principal.length){ accesorios.unshift(fromVol.principal[0]); known[pk] = true; }
+  }
   return {
     objetivo: det.objetivo || d.objetivo || d.title || "—",
     volumen: det.volumen || d.volumen || "",
     intensidad: det.intensidad || d.intensidad || "",
     calentamiento: parseWarmup(det.calentamiento || d.calentamiento || ""),
-    principal: normalizeExercises((det.principal && det.principal.length) ? det.principal : (d.title ? [d.title] : [])),
-    accesorios: normalizeExercises(det.accesorios || d.accesorios || []),
-    workout: normalizeExercises(det.workout || d.workout || [])
+    principal: dedupeExercises(principal),
+    accesorios: dedupeExercises(accesorios),
+    workout: dedupeExercises(workout)
   };
 }
 /* Volumen real de Sheets: el texto genérico de la plantilla
@@ -1111,11 +1287,8 @@ function openDay(idx){
   $("d-title").textContent = d.title || "Sesión";
   $("d-tags").innerHTML = (d.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("");
   $("d-objetivo").textContent = det.objetivo;
-  /* Volumen: solo se muestra cuando Sheets (o el dato incluido) trae
-     un volumen real; el texto genérico de la plantilla no se muestra. */
-  var vol = realVolumen(det.volumen);
-  var volWrap = $("d-volumen-wrap");
-  if(volWrap){ volWrap.hidden = !vol; if(vol) $("d-volumen").textContent = vol; }
+  /* Sin cuadro de Volumen: det.volumen ya se repartió en principal,
+     accesorios y workout dentro de dayDetail (ver parseVolumenBlocks). */
   /* Sin banner de intensidad debajo del objetivo: solo cada bloque
      de ejercicio lleva su propio banner de intensidad. */
   var dayIntensity = parseIntensity(det.intensidad);
@@ -1141,7 +1314,28 @@ function openDay(idx){
        un escalón en días altos). */
     var ownIntensity = ex.intensidad ? parseIntensity(ex.intensidad) : null;
     var blockBanner = intensityBannerHtml(ownIntensity || bannerForBlock(dayIntensity, tipo));
-    var nota = ex.nota ? '<div class="ex-note"><strong>Indicaciones</strong>'+esc(ex.nota)+'</div>' : '';
+    /* Workout SIEMPRE como lista: si el ejercicio trae renglones
+       (list/items) o su nota es un EMOM corrido ("Min 1: … · Min 2: …"),
+       se pinta un renglón por minuto / movimiento, nunca corrido.
+       Para un workout sin Min, la nota se corta por "·" o "|" en
+       renglones cuando trae varios movimientos. */
+    var wList = (ex.list && ex.list.length) ? ex.list.slice() : [];
+    var notaText = ex.nota || "";
+    if(!wList.length && notaText){
+      var fromNota = extractMinList(notaText);
+      if(fromNota && fromNota.items.length){ wList = fromNota.items; notaText = fromNota.title || ""; }
+    }
+    var isWorkoutCard = isW || /emom|wod/i.test(ex.name || "") || wList.length > 0;
+    if(!wList.length && isWorkoutCard && notaText && /[·|]/.test(notaText)){
+      var splitNota = notaText.split(/\s*[·|]\s*/).map(function(s){ return s.trim(); }).filter(Boolean);
+      if(splitNota.length > 1){ wList = splitNota; notaText = ""; }
+    }
+    var listHtml = wList.length ? '<div class="workout-list-wrap"><strong>Así va, por minuto</strong><ul class="workout-list">'
+      + wList.map(function(item){
+          var im = String(item).match(/^(Min\s*\d+\s*:)\s*(.*)$/i);
+          return im ? '<li><span><b>'+esc(im[1])+'</b> '+esc(im[2])+'</span></li>' : '<li><span>'+esc(item)+'</span></li>';
+        }).join("") + '</ul></div>' : '';
+    var nota = notaText ? '<div class="ex-note"><strong>Indicaciones</strong>'+esc(notaText)+'</div>' : '';
     /* Campo del atleta en cada bloque: su score o notas de ese ejercicio
        (peso usado, reps hechas, comentarios). Vive en memoria de esta
        sesión, ligado al día + bloque + ejercicio, así que sigue ahí si
@@ -1168,7 +1362,7 @@ function openDay(idx){
       + '<div class="ex-stat"><span>Sets</span><b>'+esc(ex.sets || "—")+'</b></div>'
       + '<div class="ex-stat"><span>Reps</span><b>'+esc(ex.reps || "—")+'</b></div>'
       + '<div class="ex-stat"><span>Descanso</span><b>'+esc(ex.rest || "—")+'</b></div>'
-      + '</div>' + nota + score + attach + '</article>';
+      + '</div>' + listHtml + nota + score + attach + '</article>';
   }
   $("d-principal").innerHTML = det.principal.map(function(ex){ return exCard(ex, "Principal"); }).join("");
   $("d-principal-block").style.display = det.principal.length ? "" : "none";
@@ -1341,9 +1535,10 @@ function mapProgramRow(r){
   var vol = gc([COLUMN_MAP.volumen, "volumen", "volume"]);
   var inten = gc([COLUMN_MAP.intensidad, "intensidad", "intensity"]);
   var cal = gc([COLUMN_MAP.calentamiento, "calentamiento", "warmup"]);
+  /* La descripción de la tarjeta semanal es solo el objetivo: el
+     Volumen NO va corrido aquí, se reparte en los bloques del detalle. */
   var parts = [];
   if(obj) parts.push(obj);
-  if(vol) parts.push(vol);
   /* Ejercicios desde Sheets: Principal, Accesorios y Workout son
      bloques de la MISMA fila/día. El workout va después del gym en
      el detalle; si la fila ES un workout (Tipo = Workout/WOD/EMOM),
@@ -1351,13 +1546,22 @@ function mapProgramRow(r){
   var principalRaw = gc(["Principal", "EjercicioPrincipal", "Ejercicio principal", "MovimientoPrincipal", "principal", "mainExercise"]);
   var accesoriosRaw = gc(["Accesorios", "Accesorio", "EjerciciosAccesorios", "accesorios", "accessories"]);
   var workoutRaw = gc(["Workout", "BloqueWorkout", "WorkoutFinal", "Finisher", "WOD", "workout", "wod", "finisher"]);
-  var principal = principalRaw ? normalizeExercises(principalRaw) : (sesionTxt ? normalizeExercises([sesionTxt]) : []);
+  /* El principal sale de su columna Principal, no del título de la
+     sesión: usar la Sesión como principal ponía el título del día
+     ("Pecho + deltoide…") como si fuera el ejercicio. Si la fila es
+     de un solo ejercicio suelto, su nombre sí va en la Sesión y se
+     rescata abajo solo cuando coincide con un formato de ejercicio
+     (trae sets x reps) o cuando la fila es un workout. */
+  var principal = principalRaw ? normalizeExercises(principalRaw) : [];
   var accesorios = accesoriosRaw ? normalizeExercises(accesoriosRaw) : [];
   var workout = workoutRaw ? normalizeExercises(workoutRaw) : [];
   var isWorkoutRow = /workout|wod|emom/i.test(tipo) || /emom/i.test(sesionTxt);
   if(isWorkoutRow && principal.length && sesionTxt && principal[0].name === sesionTxt){
     if(!workout.length) workout = principal;
     principal = [];
+  }
+  if(isWorkoutRow && !workout.length && !principal.length && sesionTxt && /emom|min\s*\d/i.test(sesionTxt)){
+    workout = normalizeExercises([sesionTxt]);
   }
   /* Sets / Reps / Descanso sueltos de la fila aplican al bloque
      principal de esa fila (el gym, o el workout si la fila es un
