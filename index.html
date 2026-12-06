@@ -208,6 +208,9 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 @media(min-width:700px){.excards.cols{grid-template-columns:1fr 1fr}}
 .excard{border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--surface);box-shadow:var(--shadow-sm);overflow:hidden}
 .excard.is-principal{border-color:color-mix(in srgb,var(--blue) 45%,var(--line));background:color-mix(in srgb,var(--blue-soft) 45%,var(--surface))}
+.excard.is-workout{border-color:color-mix(in srgb,var(--yellow) 55%,var(--line));background:color-mix(in srgb,var(--yellow-soft) 55%,var(--surface))}
+.excard.is-workout .excard-kicker{color:var(--amber)}
+.excard.is-workout .ex-focus{background:var(--yellow);color:var(--yellow-ink)}
 .excard-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .excard-kicker{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--blue)}
 .excard.is-accessory .excard-kicker{color:var(--muted)}
@@ -252,13 +255,18 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .attach-status{font-size:12.5px;font-weight:700;color:var(--muted);min-height:16px}
 .attach-status.ok{color:var(--green)}
 
-/* Reproductor incrustado + Carrusel de videos (tipo TrueCoach) */
+/* Reproductor propio de Drive + Carrusel de videos (tipo TrueCoach):
+   sin YouTube y sin anuncios. Solo se reproducen los videos propios
+   subidos a Google Drive; si un ejercicio aún no tiene el suyo, el
+   reproductor muestra el aviso de no disponible. */
 .video-stage{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#050a18;box-shadow:var(--shadow-sm);margin-bottom:16px}
 .video-frame-wrap{position:relative;aspect-ratio:16/9;background:#050a18;width:100%}
 .video-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#050a18}
 .video-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;color:#c7d2e8}
-.video-placeholder .play-big{width:64px;height:64px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(220,38,38,.7)}
+.video-placeholder .play-big{width:64px;height:64px;border-radius:50%;background:var(--blue-solid);display:grid;place-items:center;box-shadow:0 10px 24px -8px color-mix(in srgb,var(--blue) 70%,transparent)}
 .video-placeholder .play-big::after{content:"";border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
+.video-placeholder .play-big.off{background:#26314d;box-shadow:none}
+.video-placeholder .play-big.off::after{border-left-color:#8fa3c8}
 .video-placeholder strong{font-family:var(--display);color:#fff;font-size:16px;line-height:1.3;letter-spacing:-.01em}
 .video-placeholder span{font-size:13px;font-weight:600;line-height:1.5;max-width:420px}
 .video-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;background:var(--surface);flex-wrap:wrap}
@@ -276,11 +284,13 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .slide-btn:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
 .thumb{aspect-ratio:16/9;background:#050a18;display:grid;place-items:center;position:relative;overflow:hidden}
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.thumb .play{width:60px;height:60px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(220,38,38,.7);position:relative;z-index:1}
+.thumb .play{width:60px;height:60px;border-radius:50%;background:var(--blue-solid);display:grid;place-items:center;box-shadow:0 10px 24px -8px color-mix(in srgb,var(--blue) 70%,transparent);position:relative;z-index:1}
 .thumb .play::after{content:"";border-left:19px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
-.slide.active .thumb .play{background:var(--blue-solid);box-shadow:0 10px 24px -8px color-mix(in srgb,var(--blue) 70%,transparent)}
-.thumb .yt{position:absolute;bottom:12px;right:12px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:999px;z-index:1}
-.slide.active .thumb .yt{background:var(--blue-solid)}
+.thumb .play.off{background:#26314d;box-shadow:none}
+.thumb .play.off::after{border-left-color:#8fa3c8}
+.thumb .src-badge{position:absolute;bottom:12px;right:12px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:999px;z-index:1}
+.thumb .src-badge.off{background:rgba(0,0,0,.6);color:#fbbf24}
+.slide.active .thumb .src-badge:not(.off){background:var(--blue-solid)}
 .slide-body{padding:16px}
 .slide-body strong{display:block;font-size:16px;line-height:1.3;font-weight:800;letter-spacing:-.015em}
 .slide-body span{color:var(--muted);font-size:13px;font-weight:600}
@@ -497,6 +507,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <div id="d-tags"></div>
       <div class="detail-grid">
         <div class="detail-stat"><span>Objetivo</span><b id="d-objetivo">—</b></div>
+        <div class="detail-stat" id="d-volumen-wrap" hidden><span>Volumen</span><b id="d-volumen">—</b></div>
       </div>
       <div class="block" style="margin-top:18px">
         <h3 style="margin-bottom:6px">Calentamiento</h3>
@@ -511,17 +522,21 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
         <h3>Accesorios</h3>
         <div class="excards cols" id="d-accesorios"></div>
       </div>
+      <div class="block" id="d-workout-block">
+        <h3>Workout</h3>
+        <div class="excards" id="d-workout"></div>
+      </div>
       <div class="block">
         <h3>Ejemplos en video</h3>
-        <p class="sub">Toca un ejercicio del carrusel y el video se reproduce aquí dentro, con su reproductor, sin salir de la app. Desliza para ver los demás ejercicios de la sesión.</p>
+        <p class="sub">Videos propios, sin anuncios: toca un ejercicio del carrusel y su video se reproduce aquí dentro, sin salir de la app. Si un ejercicio todavía no tiene su video, aquí mismo te lo dice.</p>
         <div class="video-stage" id="d-video-stage">
           <div class="video-frame-wrap" id="d-video-wrap">
             <div class="video-placeholder" id="d-video-placeholder">
-              <div class="play-big" aria-hidden="true"></div>
-              <strong>Elige un ejercicio para ver su video</strong>
-              <span>Toca cualquier tarjeta del carrusel de abajo y el ejemplo se carga en este reproductor.</span>
+              <div class="play-big" id="d-video-ph-icon" aria-hidden="true"></div>
+              <strong id="d-video-ph-title">Elige un ejercicio para ver su video</strong>
+              <span id="d-video-ph-text">Toca cualquier tarjeta del carrusel de abajo y el ejemplo se carga en este reproductor.</span>
             </div>
-            <iframe id="d-video-iframe" title="Video del ejercicio" hidden allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" playsinline></iframe>
+            <iframe id="d-video-iframe" title="Video del ejercicio" hidden allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen playsinline></iframe>
           </div>
           <div class="video-meta">
             <div><strong id="d-video-title">Sin ejercicio seleccionado</strong><span id="d-video-sub">Reproductor dentro de la app</span></div>
@@ -683,8 +698,25 @@ var ATHLETES = {
    completa que ya está cargada en su hoja (lunes pecho, martes espalda,
    miércoles piernas, jueves pecho, viernes espalda, sábado HYROX /
    Long Run, domingo movilidad). Se asigna aquí para que su perfil
-   nunca se muestre vacío ni con la plantilla genérica. */
-ATHLETES.temo.week = ATHLETES.lenin.week;
+   nunca se muestre vacío ni con la plantilla genérica.
+   Es una copia independiente (no la misma referencia): el lunes de
+   Temo trae además el bloque de workout que está en su hoja, y ese
+   bloque NO debe aparecer en el lunes de Lenin. */
+ATHLETES.temo.week = JSON.parse(JSON.stringify(ATHLETES.lenin.week));
+(function(){
+  var lunes = null;
+  for(var i=0;i<ATHLETES.temo.week.length;i++){
+    if(String(ATHLETES.temo.week[i].dow).toLowerCase() === "lunes"){ lunes = ATHLETES.temo.week[i]; break; }
+  }
+  if(!lunes) return;
+  if(!lunes.detail) lunes.detail = {};
+  lunes.detail.workout = [
+    {name:"EMOM 20 min", focus:"Workout", sets:"1 bloque", reps:"20 min", rest:"—",
+     nota:"Min 1: Power Clean max reps 185-225 lb · Min 2: 200 m carrera"}
+  ];
+  lunes.desc = (lunes.desc || "") + " Workout después del gym: EMOM 20 min.";
+  lunes.tags = (lunes.tags || []).concat(["Workout"]);
+})();
 var TEMPLATE_WEEK = [
   {dow:"Lunes", cls:"gym", title:"Gym — Fuerza A", desc:"Estructura lista. Volumen e intensidad por definir cuando esté el perfil y los tests de este atleta.", tags:["Fuerza","Pendiente perfil"]},
   {dow:"Martes", cls:"run", title:"Carrera", desc:"Slot de carrera de la plantilla semanal.", tags:["Carrera"]},
@@ -802,7 +834,7 @@ function parseWarmupPart(part){
    tarjeta lo muestra como "—", nunca se inventa un número. */
 function parseExerciseString(str){
   var t = String(str || "").trim();
-  var ex = { name: t, focus: "", sets: "", reps: "", rest: "", nota: "", intensidad: "" };
+  var ex = { name: t, focus: "", sets: "", reps: "", rest: "", nota: "", intensidad: "", video: "" };
   var m = t.match(/^(.+?)\s*[—–-]\s*(\d+)\s*[x×]\s*([0-9]+(?:\s*[-–]\s*[0-9]+)?(?:\s*por lado)?)\s*(?:·|,)?\s*(?:descanso\s*)?([0-9]+\s*(?:s|min|seg))?\s*$/i);
   if(m){ ex.name = m[1].trim(); ex.sets = m[2]; ex.reps = m[3].trim(); if(m[4]) ex.rest = m[4].trim(); return ex; }
   var m2 = t.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
@@ -825,12 +857,14 @@ function normalizeExercise(item, fallbackFocus){
       sets: item.sets != null && String(item.sets).trim() !== "" ? String(item.sets).trim() : "",
       reps: item.reps != null && String(item.reps).trim() !== "" ? String(item.reps).trim() : "",
       rest: item.rest != null && String(item.rest).trim() !== "" ? String(item.rest).trim() : (item.descanso != null ? String(item.descanso).trim() : ""),
-      nota: String(item.nota || item.indicacion || item.indicaciones || item.notas || "").trim(),
-      intensidad: String(item.intensidad || item.intensity || "").trim()
+      nota: String(item.nota || item.indicacion || item.indicaciones || item.notas || item.descripcion || item.description || item.detalle || "").trim(),
+      intensidad: String(item.intensidad || item.intensity || "").trim(),
+      video: String(item.video || item.videoDrive || item.drive || item.videoUrl || item.videoURL || item.enlaceVideo || item.linkVideo || "").trim()
     };
   }
   var parsed = parseExerciseString(String(item || ""));
   parsed.intensidad = parsed.intensidad || "";
+  parsed.video = parsed.video || "";
   if(fallbackFocus && !parsed.focus) parsed.focus = fallbackFocus;
   return parsed;
 }
@@ -881,83 +915,104 @@ function dayDetail(d){
   var det = d.detail || {};
   return {
     objetivo: det.objetivo || d.objetivo || d.title || "—",
+    volumen: det.volumen || d.volumen || "",
     intensidad: det.intensidad || d.intensidad || "",
     calentamiento: parseWarmup(det.calentamiento || d.calentamiento || ""),
     principal: normalizeExercises((det.principal && det.principal.length) ? det.principal : (d.title ? [d.title] : [])),
-    accesorios: normalizeExercises(det.accesorios || d.accesorios || [])
+    accesorios: normalizeExercises(det.accesorios || d.accesorios || []),
+    workout: normalizeExercises(det.workout || d.workout || [])
   };
+}
+/* Volumen real de Sheets: el texto genérico de la plantilla
+   ("Definido en tu programa…") no es un volumen y no se muestra. */
+function realVolumen(v){
+  var t = String(v == null ? "" : v).trim();
+  if(!t) return "";
+  var low = t.toLowerCase();
+  if(low.indexOf("definido en tu programa") >= 0 || low.indexOf("definida en tu programa") >= 0) return "";
+  return t;
 }
 var currentExercises = [];
 var currentVideoIndex = 0;
-/* Videos reales por ejercicio: IDs concretos de YouTube.
-   Cada ejercicio apunta a un video específico y verificable,
-   que sí se reproduce dentro de la app. */
-var VIDEO_MAP = {
-  "bench press": "rT7DgCr-3pg",
-  "chest fly": "eozdVDA78K0",
-  "strict press": "qEwKCR5JCog",
-  "hanging leg raise": "hdng3Nm1x_E",
-  "pallof press": "Ah4h4hCUEuM",
-  "barbell row": "G8l_8chR5BE",
-  "remo sentado en polea, agarre cerrado": "GZbfZ033f74",
-  "encogimientos con mancuernas": "g6qbq4Lf1FI",
-  "hiperextensiones en banco": "ph3pddpKzzw",
-  "back squat": "YaXPRqUwItQ",
-  "peso muerto rumano": "JCXUYuzwNrM",
-  "tibial raises contra pared": "8xq6y0j1r5Q",
-  "hip thrust": "SEdqd1n0cvg",
-  "workout hyrox del ciclo": "t_3g6v0jJkQ",
-  "movilidad / descanso": "L_xrDAtykMI"
+/* Videos PROPIOS por ejercicio, subidos a Google Drive.
+   Sin YouTube y sin anuncios: el reproductor usa la vista previa
+   directa de Drive (…/file/d/ID/preview), como en TrueCoach.
+   Aquí se registra el ID de Drive (o el enlace completo del archivo)
+   de cada ejercicio cuando su video propio exista. También puede
+   venir desde Sheets en la columna de video de cada ejercicio.
+   Mientras un ejercicio no tenga su video propio, la app NO pone
+   ningún video ajeno: muestra el aviso de que aún no está
+   disponible. No inventar IDs: solo van los reales. */
+var DRIVE_VIDEO_MAP = {
+  /* "bench press": "ID_DE_DRIVE" */
 };
-function ytVideoId(name){
-  var n = String(name || "").toLowerCase().trim();
-  if(VIDEO_MAP[n]) return VIDEO_MAP[n];
-  if(n.indexOf("bench press") >= 0) return VIDEO_MAP["bench press"];
-  if(n.indexOf("chest fly") >= 0 || n.indexOf("dumbbell fly") >= 0) return VIDEO_MAP["chest fly"];
-  if(n.indexOf("strict press") >= 0 || n.indexOf("overhead press") >= 0 || n.indexOf("shoulder press") >= 0) return VIDEO_MAP["strict press"];
-  if(n.indexOf("hanging leg") >= 0 || n.indexOf("leg raise") >= 0) return VIDEO_MAP["hanging leg raise"];
-  if(n.indexOf("pallof") >= 0) return VIDEO_MAP["pallof press"];
-  if(n.indexOf("barbell row") >= 0 || n.indexOf("remo con barra") >= 0) return VIDEO_MAP["barbell row"];
-  if(n.indexOf("remo sentado") >= 0 || n.indexOf("seated cable row") >= 0 || n.indexOf("cable row") >= 0) return VIDEO_MAP["remo sentado en polea, agarre cerrado"];
-  if(n.indexOf("encogimiento") >= 0 || n.indexOf("shrug") >= 0 || n.indexOf("trapecio") >= 0) return VIDEO_MAP["encogimientos con mancuernas"];
-  if(n.indexOf("hiperextens") >= 0 || n.indexOf("back extension") >= 0) return VIDEO_MAP["hiperextensiones en banco"];
-  if(n.indexOf("squat") >= 0 || n.indexOf("sentadilla") >= 0) return VIDEO_MAP["back squat"];
-  if(n.indexOf("peso muerto rumano") >= 0 || n.indexOf("romanian") >= 0 || n.indexOf("rumano") >= 0) return VIDEO_MAP["peso muerto rumano"];
-  if(n.indexOf("tibial") >= 0) return VIDEO_MAP["tibial raises contra pared"];
-  if(n.indexOf("hip thrust") >= 0) return VIDEO_MAP["hip thrust"];
-  if(n.indexOf("hyrox") >= 0 || n.indexOf("workout") >= 0) return VIDEO_MAP["workout hyrox del ciclo"];
-  if(n.indexOf("movilidad") >= 0 || n.indexOf("descanso") >= 0) return VIDEO_MAP["movilidad / descanso"];
-  return VIDEO_MAP["bench press"];
+function parseDriveId(raw){
+  var t = String(raw == null ? "" : raw).trim();
+  if(!t) return "";
+  var m = t.match(/drive\.google\.com\/file\/d\/([-\w]{10,})/);
+  if(m) return m[1];
+  m = t.match(/[?&]id=([-\w]{10,})/);
+  if(m) return m[1];
+  if(/^[-\w]{10,}$/.test(t)) return t;
+  return "";
 }
-function ytThumbUrl(name){
-  return "https://i.ytimg.com/vi/" + ytVideoId(name) + "/hqdefault.jpg";
+function driveFileIdFor(ex){
+  if(!ex) return "";
+  var own = (typeof ex === "object") ? parseDriveId(ex.video || "") : "";
+  if(own) return own;
+  var n = String((typeof ex === "object" ? ex.name : ex) || "").toLowerCase().trim();
+  if(!n) return "";
+  if(DRIVE_VIDEO_MAP[n]) return parseDriveId(DRIVE_VIDEO_MAP[n]);
+  var keys = Object.keys(DRIVE_VIDEO_MAP);
+  for(var i=0;i<keys.length;i++){
+    if(n.indexOf(keys[i]) >= 0 || keys[i].indexOf(n) >= 0) return parseDriveId(DRIVE_VIDEO_MAP[keys[i]]);
+  }
+  return "";
 }
-function ytEmbedUrl(name, autoplay){
-  /* Reproductor incrustado con un video real por ejercicio: se carga
-     el ID concreto en youtube-nocookie y se reproduce DENTRO de la app,
-     sin abrir YouTube en otra pestaña ni salir de la app. */
-  return "https://www.youtube-nocookie.com/embed/" + ytVideoId(name) + "?rel=0&modestbranding=1&playsinline=1" + (autoplay ? "&autoplay=1" : "");
-}
-function loadVideo(idx, autoplay){
+function hasDriveVideo(ex){ return !!driveFileIdFor(ex); }
+function drivePreviewUrl(id){ return "https://drive.google.com/file/d/" + id + "/preview"; }
+function driveThumbUrl(id){ return "https://drive.google.com/thumbnail?id=" + id + "&sz=w640"; }
+function loadVideo(idx){
   if(!currentExercises.length) return;
   var i = Math.max(0, Math.min(idx, currentExercises.length - 1));
   currentVideoIndex = i;
   var ex = currentExercises[i];
   var iframe = $("d-video-iframe");
   var ph = $("d-video-placeholder");
-  var src = ytEmbedUrl(ex.name, !!autoplay);
-  if(iframe.getAttribute("src") !== src) iframe.src = src;
-  iframe.hidden = false;
-  if(ph) ph.style.display = "none";
-  $("d-video-title").textContent = ex.name;
-  $("d-video-sub").textContent = ex.tipo + " · Se reproduce dentro de la app";
-  var badge = $("d-video-badge"); if(badge) badge.hidden = false;
+  var phTitle = $("d-video-ph-title");
+  var phText = $("d-video-ph-text");
+  var phIcon = $("d-video-ph-icon");
+  var badge = $("d-video-badge");
+  var id = driveFileIdFor(ex);
+  if(id){
+    var src = drivePreviewUrl(id);
+    if(iframe.getAttribute("src") !== src) iframe.src = src;
+    iframe.hidden = false;
+    if(ph) ph.style.display = "none";
+    $("d-video-title").textContent = ex.name;
+    $("d-video-sub").textContent = ex.tipo + " · Video propio · Sin anuncios";
+    if(badge){ badge.hidden = false; badge.textContent = "Reproduciendo aquí"; }
+  } else {
+    iframe.removeAttribute("src");
+    iframe.hidden = true;
+    if(ph) ph.style.display = "";
+    if(phIcon) phIcon.classList.add("off");
+    if(phTitle) phTitle.textContent = ex.name;
+    if(phText) phText.textContent = "El video de este ejercicio aún no está disponible.";
+    $("d-video-title").textContent = ex.name;
+    $("d-video-sub").textContent = ex.tipo + " · Video aún no disponible";
+    if(badge) badge.hidden = true;
+  }
   document.querySelectorAll("#d-carousel .slide").forEach(function(s, si){
     s.classList.toggle("active", si === i);
     var b = s.querySelector(".slide-btn");
     if(b) b.setAttribute("aria-pressed", si === i ? "true" : "false");
     var hint = s.querySelector("[data-hint]");
-    if(hint) hint.textContent = si === i ? currentExercises[si].tipo + " · Reproduciendo aquí ↑" : currentExercises[si].tipo + " · Toca para ver aquí";
+    if(hint){
+      var cur = currentExercises[si];
+      if(si === i) hint.textContent = hasDriveVideo(cur) ? cur.tipo + " · Reproduciendo aquí ↑" : cur.tipo + " · Video aún no disponible";
+      else hint.textContent = hasDriveVideo(cur) ? cur.tipo + " · Toca para ver aquí" : cur.tipo + " · Video aún no disponible";
+    }
   });
   updateCarCount();
 }
@@ -1056,6 +1111,11 @@ function openDay(idx){
   $("d-title").textContent = d.title || "Sesión";
   $("d-tags").innerHTML = (d.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("");
   $("d-objetivo").textContent = det.objetivo;
+  /* Volumen: solo se muestra cuando Sheets (o el dato incluido) trae
+     un volumen real; el texto genérico de la plantilla no se muestra. */
+  var vol = realVolumen(det.volumen);
+  var volWrap = $("d-volumen-wrap");
+  if(volWrap){ volWrap.hidden = !vol; if(vol) $("d-volumen").textContent = vol; }
   /* Sin banner de intensidad debajo del objetivo: solo cada bloque
      de ejercicio lleva su propio banner de intensidad. */
   var dayIntensity = parseIntensity(det.intensidad);
@@ -1074,6 +1134,7 @@ function openDay(idx){
   var cardSeq = 0;
   function exCard(ex, tipo){
     var isP = tipo === "Principal";
+    var isW = tipo === "Workout";
     /* Banner de intensidad dentro del bloque: si el ejercicio trae
        su propia intensidad desde Sheets, esa manda; si no, se usa la
        del día ajustada por bloque (principal conserva, accesorio baja
@@ -1098,7 +1159,7 @@ function openDay(idx){
       + '<label class="attach-btn" for="'+fid+'">Elegir archivo</label>'
       + '<input type="file" id="'+fid+'" data-block-file-input="'+esc(key)+'" accept="image/*,video/*" aria-labelledby="'+fid+'-title">'
       + '<div class="attach-zone" data-block-file-zone="'+esc(key)+'"></div></div>';
-    return '<article class="excard '+(isP ? 'is-principal' : 'is-accessory')+'">'
+    return '<article class="excard '+(isP ? 'is-principal' : (isW ? 'is-workout' : 'is-accessory'))+'">'
       + blockBanner
       + '<div class="excard-top"><div><div class="excard-kicker">'+esc(tipo)+'</div><h4>'+esc(ex.name)+'</h4></div>'
       + (ex.focus ? '<span class="ex-focus">'+esc(ex.focus)+'</span>' : '')
@@ -1113,6 +1174,14 @@ function openDay(idx){
   $("d-principal-block").style.display = det.principal.length ? "" : "none";
   $("d-accesorios").innerHTML = det.accesorios.map(function(ex){ return exCard(ex, "Accesorio"); }).join("");
   $("d-accesorios-block").style.display = det.accesorios.length ? "" : "none";
+  /* Bloque de workout DESPUÉS del gym (principal + accesorios):
+     solo aparece cuando el día trae workout, como el EMOM del lunes
+     de Temo que viene de su hoja. Sin workout en Sheets, no se
+     muestra ningún bloque vacío ni se inventa uno. */
+  var wEl = $("d-workout");
+  if(wEl) wEl.innerHTML = det.workout.map(function(ex){ return exCard(ex, "Workout"); }).join("");
+  var wBlock = $("d-workout-block");
+  if(wBlock) wBlock.style.display = det.workout.length ? "" : "none";
   document.querySelectorAll("[data-block-score]").forEach(function(ta){
     ta.addEventListener("input", function(){ blockScores[ta.getAttribute("data-block-score")] = ta.value; });
   });
@@ -1129,39 +1198,45 @@ function openDay(idx){
     });
   });
   renderAllBlockFiles();
-  var exercises = det.principal.map(function(ex){ return {name:ex.name, tipo:"Principal"}; })
-    .concat(det.accesorios.map(function(ex){ return {name:ex.name, tipo:"Accesorio"}; }));
+  var exercises = det.principal.map(function(ex){ return {name:ex.name, tipo:"Principal", video:ex.video || ""}; })
+    .concat(det.accesorios.map(function(ex){ return {name:ex.name, tipo:"Accesorio", video:ex.video || ""}; }))
+    .concat(det.workout.map(function(ex){ return {name:ex.name, tipo:"Workout", video:ex.video || ""}; }));
   currentExercises = exercises;
   currentVideoIndex = 0;
   var car = $("d-carousel");
   car.innerHTML = exercises.map(function(ex, i){
-    return '<div class="slide"><button type="button" class="slide-btn" data-video="'+i+'" aria-pressed="false" aria-label="Reproducir aquí el video de '+esc(ex.name)+'"><div class="thumb"><img src="'+esc(ytThumbUrl(ex.name))+'" alt="Video de '+esc(ex.name)+'" loading="lazy"><div class="play" aria-hidden="true"></div><span class="yt">YouTube</span></div><div class="slide-body"><strong>'+esc(ex.name)+'</strong><span data-hint>'+esc(ex.tipo)+' · Toca para ver aquí</span></div></button></div>';
+    var id = driveFileIdFor(ex);
+    var thumbInner = id
+      ? '<img src="'+esc(driveThumbUrl(id))+'" alt="" loading="lazy"><div class="play" aria-hidden="true"></div><span class="src-badge">Drive</span>'
+      : '<div class="play off" aria-hidden="true"></div><span class="src-badge off">Sin video</span>';
+    var hintTxt = id ? ex.tipo + ' · Toca para ver aquí' : ex.tipo + ' · Video aún no disponible';
+    var aria = id ? 'Reproducir aquí el video de ' + ex.name : 'Ver ' + ex.name + ': video aún no disponible';
+    return '<div class="slide"><button type="button" class="slide-btn" data-video="'+i+'" aria-pressed="false" aria-label="'+esc(aria)+'"><div class="thumb">'+thumbInner+'</div><div class="slide-body"><strong>'+esc(ex.name)+'</strong><span data-hint>'+esc(hintTxt)+'</span></div></button></div>';
   }).join("");
   car.querySelectorAll("[data-video]").forEach(function(btn){
     btn.addEventListener("click", function(){
       var i = parseInt(btn.getAttribute("data-video"), 10);
-      loadVideo(i, true);
+      loadVideo(i);
       var stage = $("d-video-stage");
       if(stage) stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
   });
   car.scrollLeft = 0;
-  /* Deja el primer ejercicio cargado en el reproductor incrustado (sin
-     autoplay: se reproduce al tocar play o al tocar su tarjeta). */
+  /* Deja el primer ejercicio seleccionado en el reproductor propio:
+     si ya tiene su video en Drive se carga su vista previa; si no,
+     se muestra el aviso de que aún no está disponible. */
   var iframe0 = $("d-video-iframe");
   var ph0 = $("d-video-placeholder");
   var badge0 = $("d-video-badge");
   if(exercises.length){
+    loadVideo(0);
+  } else {
     iframe0.removeAttribute("src");
     iframe0.hidden = true;
     if(ph0) ph0.style.display = "";
-    if(badge0) badge0.hidden = true;
-    $("d-video-title").textContent = exercises[0].name;
-    $("d-video-sub").textContent = exercises[0].tipo + " · Toca su tarjeta o el reproductor para verlo aquí";
-    loadVideo(0, false);
-  } else {
-    iframe0.hidden = true;
-    if(ph0) ph0.style.display = "";
+    var phT0 = $("d-video-ph-title"); if(phT0) phT0.textContent = "Sin ejercicios en esta sesión";
+    var phX0 = $("d-video-ph-text"); if(phX0) phX0.textContent = "Cuando la sesión tenga ejercicios, sus videos propios aparecen aquí.";
+    var phI0 = $("d-video-ph-icon"); if(phI0) phI0.classList.add("off");
     if(badge0) badge0.hidden = true;
     $("d-video-title").textContent = "Sin ejercicios en esta sesión";
     $("d-video-sub").textContent = "Reproductor dentro de la app";
@@ -1179,7 +1254,7 @@ function updateCarCount(){
 function carStep(dir){
   if(!currentExercises.length) return;
   var next = Math.max(0, Math.min(currentVideoIndex + dir, currentExercises.length - 1));
-  loadVideo(next, false);
+  loadVideo(next);
   scrollCarouselTo(next);
 }
 /* Selector de atletas: un botón por perfil. Al tocarlo se abre ese
@@ -1219,74 +1294,185 @@ function applyAthlete(){
 
 /* ===== Actualización automática del programa ===== */
 function setSyncStatus(msg){ var el = $("syncStatus"); if(el) el.textContent = msg; }
+/* Aplica una lista de valores sueltos de Sheets (separados por ";"
+   o saltos de línea) a un campo de cada ejercicio, en orden, solo
+   donde ese ejercicio aún no trae el dato. Así el descanso, las
+   indicaciones, la intensidad o el video de cada accesorio/workout
+   llegan tal como están en la hoja, sin inventar nada. */
+function applyListValues(list, raw, field){
+  if(!raw || !list || !list.length) return;
+  var vals = String(raw).split(/\r?\n|;/).map(function(s){ return s.trim(); });
+  list.forEach(function(ex, i){ if(vals[i] && !ex[field]) ex[field] = vals[i]; });
+}
 function mapProgramRow(r){
   if(!r) return null;
-  var estado = getCol(r, [COLUMN_MAP.estado, "estado"]);
+  var det = (r.detail && typeof r.detail === "object") ? r.detail : null;
+  function gc(names){
+    var v = getCol(r, names);
+    if(!v && det) v = getCol(det, names);
+    return v;
+  }
+  var estado = gc([COLUMN_MAP.estado, "estado", "status"]);
   if(String(estado).toLowerCase() === "cancelado") return null;
-  var tipo = getCol(r, [COLUMN_MAP.cls, "tipo"]);
-  var obj = getCol(r, [COLUMN_MAP.objetivo, "objetivo"]);
-  /* Volumen ya no se muestra como bloque: se ignora en la vista.
-     Intensidad sí se lee, pero solo para armar los banners de cada
-     bloque en el detalle, nunca como cuadro aparte. */
-  var inten = getCol(r, [COLUMN_MAP.intensidad, "intensidad"]);
-  var cal = getCol(r, [COLUMN_MAP.calentamiento, "calentamiento"]);
-  var sesionTxt = getCol(r, [COLUMN_MAP.title, "sesion", "título", "titulo"]) || tipo || "";
+  var tipo = gc([COLUMN_MAP.cls, "tipo", "type"]);
+  var dow = gc([COLUMN_MAP.dow, "dia", "día", "dow", "day"]);
+  var sesionTxt = gc([COLUMN_MAP.title, "sesion", "sesión", "título", "titulo", "title", "session", "name"]) || tipo || "";
+  /* Fila ya estructurada (trae su propio detail con bloques): se
+     respeta tal cual, solo se normalizan sus ejercicios. */
+  if(det && (dow || sesionTxt)){
+    return {
+      dow: dow || "",
+      cls: r.cls || ((tipo in TIPO_CLASS) ? TIPO_CLASS[tipo] : ""),
+      title: sesionTxt,
+      desc: r.desc || gc([COLUMN_MAP.objetivo, "objetivo", "objective", "goal"]) || "",
+      tags: (r.tags && r.tags.length) ? r.tags : (tipo ? [tipo] : []),
+      detail: {
+        objetivo: det.objetivo || gc([COLUMN_MAP.objetivo, "objetivo", "objective", "goal"]) || sesionTxt,
+        volumen: det.volumen || gc([COLUMN_MAP.volumen, "volumen", "volume"]) || "",
+        intensidad: det.intensidad || gc([COLUMN_MAP.intensidad, "intensidad", "intensity"]) || "",
+        calentamiento: det.calentamiento || gc([COLUMN_MAP.calentamiento, "calentamiento", "warmup"]) || "",
+        principal: normalizeExercises(det.principal || []),
+        accesorios: normalizeExercises(det.accesorios || det.accessories || []),
+        workout: normalizeExercises(det.workout || det.workouts || [])
+      }
+    };
+  }
+  var obj = gc([COLUMN_MAP.objetivo, "objetivo", "objective", "goal"]);
+  var vol = gc([COLUMN_MAP.volumen, "volumen", "volume"]);
+  var inten = gc([COLUMN_MAP.intensidad, "intensidad", "intensity"]);
+  var cal = gc([COLUMN_MAP.calentamiento, "calentamiento", "warmup"]);
   var parts = [];
   if(obj) parts.push(obj);
-  /* Ejercicios desde Sheets: columnas Principal / EjercicioPrincipal y
-     Accesorios si existen; si no, el principal es el nombre de la sesión. */
-  var principalRaw = getCol(r, ["Principal", "EjercicioPrincipal", "Ejercicio principal", "MovimientoPrincipal"]);
-  var accesoriosRaw = getCol(r, ["Accesorios", "Accesorio", "EjerciciosAccesorios"]);
+  if(vol) parts.push(vol);
+  /* Ejercicios desde Sheets: Principal, Accesorios y Workout son
+     bloques de la MISMA fila/día. El workout va después del gym en
+     el detalle; si la fila ES un workout (Tipo = Workout/WOD/EMOM),
+     su ejercicio principal se trata como bloque de workout. */
+  var principalRaw = gc(["Principal", "EjercicioPrincipal", "Ejercicio principal", "MovimientoPrincipal", "principal", "mainExercise"]);
+  var accesoriosRaw = gc(["Accesorios", "Accesorio", "EjerciciosAccesorios", "accesorios", "accessories"]);
+  var workoutRaw = gc(["Workout", "BloqueWorkout", "WorkoutFinal", "Finisher", "WOD", "workout", "wod", "finisher"]);
   var principal = principalRaw ? normalizeExercises(principalRaw) : (sesionTxt ? normalizeExercises([sesionTxt]) : []);
   var accesorios = accesoriosRaw ? normalizeExercises(accesoriosRaw) : [];
-  /* Sets / Reps / Descanso sueltos de la fila aplican al principal,
-     solo cuando ese ejercicio no los trae ya en su propio texto. */
-  var rowSets = getCol(r, ["Sets", "Series", "SetsPrincipal"]);
-  var rowReps = getCol(r, ["Reps", "Repeticiones", "RepsPrincipal"]);
-  var rowRest = getCol(r, ["Descanso", "DescansoEntreSets", "Rest"]);
-  var rowFocus = getCol(r, ["Musculo", "Músculo", "GrupoMuscular", "Trabajo", "Enfoque"]);
-  if(principal.length){
-    if(rowSets && !principal[0].sets) principal[0].sets = rowSets;
-    if(rowReps && !principal[0].reps) principal[0].reps = rowReps;
-    if(rowRest && !principal[0].rest) principal[0].rest = rowRest;
-    if(rowFocus && !principal[0].focus) principal[0].focus = rowFocus;
+  var workout = workoutRaw ? normalizeExercises(workoutRaw) : [];
+  var isWorkoutRow = /workout|wod|emom/i.test(tipo) || /emom/i.test(sesionTxt);
+  if(isWorkoutRow && principal.length && sesionTxt && principal[0].name === sesionTxt){
+    if(!workout.length) workout = principal;
+    principal = [];
+  }
+  /* Sets / Reps / Descanso sueltos de la fila aplican al bloque
+     principal de esa fila (el gym, o el workout si la fila es un
+     workout), solo cuando el ejercicio no los trae en su texto. */
+  var target = principal.length ? principal[0] : (workout.length ? workout[0] : null);
+  var rowSets = gc(["Sets", "Series", "SetsPrincipal"]);
+  var rowReps = gc(["Reps", "Repeticiones", "RepsPrincipal"]);
+  var rowRest = gc(["Descanso", "DescansoEntreSets", "Rest", "rest"]);
+  var rowFocus = gc(["Musculo", "Músculo", "GrupoMuscular", "Trabajo", "Enfoque", "focus"]);
+  var rowVideo = gc(["Video", "VideoDrive", "Drive", "EnlaceVideo", "LinkVideo", "video", "videoUrl"]);
+  if(target){
+    if(rowSets && !target.sets) target.sets = rowSets;
+    if(rowReps && !target.reps) target.reps = rowReps;
+    if(rowRest && !target.rest) target.rest = rowRest;
+    if(rowFocus && !target.focus) target.focus = rowFocus;
+    if(rowVideo && !target.video) target.video = rowVideo;
   }
   /* Indicaciones propias por bloque: solo si vienen en Sheets. */
-  var notaPrincipal = getCol(r, ["Indicaciones", "Indicacion", "Indicación", "Notas", "Nota", "IndicacionesPrincipal"]);
-  if(notaPrincipal && principal.length && !principal[0].nota) principal[0].nota = notaPrincipal;
-  var notasAcc = getCol(r, ["IndicacionesAccesorios", "NotasAccesorios"]);
-  if(notasAcc && accesorios.length){
-    var notaList = notasAcc.split(/\r?\n|;/).map(function(s){ return s.trim(); });
-    accesorios.forEach(function(ex, i){ if(notaList[i] && !ex.nota) ex.nota = notaList[i]; });
+  var notaRow = gc(["Indicaciones", "Indicacion", "Indicación", "Notas", "Nota", "IndicacionesPrincipal"]);
+  if(notaRow && target && !target.nota) target.nota = notaRow;
+  applyListValues(accesorios, gc(["IndicacionesAccesorios", "NotasAccesorios"]), "nota");
+  applyListValues(workout, gc(["IndicacionesWorkout", "NotasWorkout"]), "nota");
+  /* Descanso por ejercicio cuando viene en su propia columna. */
+  applyListValues(accesorios, gc(["DescansoAccesorios"]), "rest");
+  applyListValues(workout, gc(["DescansoWorkout"]), "rest");
+  var wSets = gc(["SetsWorkout", "SeriesWorkout"]);
+  var wReps = gc(["RepsWorkout"]);
+  var wRest = gc(["DescansoBloqueWorkout"]);
+  if(workout.length){
+    if(wSets && !workout[0].sets) workout[0].sets = wSets;
+    if(wReps && !workout[0].reps) workout[0].reps = wReps;
+    if(wRest && !workout[0].rest) workout[0].rest = wRest;
   }
   /* Intensidad propia por bloque (opcional en Sheets): si un workout
      debe ir a muy alta intensidad, su banner lo dice en su tarjeta,
      sin depender de la intensidad general del día. */
-  var intenPrincipal = getCol(r, ["IntensidadPrincipal", "IntensidadBloquePrincipal"]);
+  var intenPrincipal = gc(["IntensidadPrincipal", "IntensidadBloquePrincipal"]);
   if(intenPrincipal && principal.length && !principal[0].intensidad) principal[0].intensidad = intenPrincipal;
-  var intenAcc = getCol(r, ["IntensidadAccesorios"]);
-  if(intenAcc && accesorios.length){
-    var intenList = intenAcc.split(/\r?\n|;/).map(function(s){ return s.trim(); });
-    accesorios.forEach(function(ex, i){ if(intenList[i] && !ex.intensidad) ex.intensidad = intenList[i]; });
-  }
+  applyListValues(accesorios, gc(["IntensidadAccesorios"]), "intensidad");
+  applyListValues(workout, gc(["IntensidadWorkout"]), "intensidad");
+  /* Video propio (Drive) por bloque, cuando Sheets lo trae. */
+  var vidPrincipal = gc(["VideoPrincipal"]);
+  if(vidPrincipal && principal.length && !principal[0].video) principal[0].video = vidPrincipal;
+  applyListValues(accesorios, gc(["VideosAccesorios", "VideoAccesorios"]), "video");
+  applyListValues(workout, gc(["VideoWorkout", "VideosWorkout"]), "video");
   return {
-    dow: getCol(r, [COLUMN_MAP.dow, "dia", "día"]) || "",
+    dow: dow || "",
     cls: (tipo in TIPO_CLASS) ? TIPO_CLASS[tipo] : "",
     title: sesionTxt,
     desc: parts.join(" · "),
     tags: tipo ? [tipo] : [],
     detail: {
       objetivo: obj || sesionTxt,
+      volumen: vol || "",
       intensidad: inten || "",
       calentamiento: cal || "",
       principal: principal,
-      accesorios: accesorios
+      accesorios: accesorios,
+      workout: workout
     }
   };
 }
+/* Fusiona filas del mismo día en una sola sesión: si Sheets trae el
+   gym del lunes en una fila y su workout en otra, el detalle del
+   lunes muestra los dos bloques juntos, en ese orden. Sin filas
+   repetidas de día, la semana queda igual. */
+function mergeDays(week){
+  var order = [], byKey = {};
+  function dedupe(list){
+    var seen = {}, out = [];
+    list.forEach(function(ex){
+      var k = String(ex.name || "").toLowerCase().trim();
+      if(k && seen[k]) return;
+      if(k) seen[k] = true;
+      out.push(ex);
+    });
+    return out;
+  }
+  (week || []).forEach(function(d, idx){
+    var key = String(d.dow || "").toLowerCase().trim() || ("__" + idx);
+    if(!byKey[key]){
+      byKey[key] = d;
+      if(!d.detail) d.detail = { principal: [], accesorios: [], workout: [] };
+      order.push(d);
+      return;
+    }
+    var base = byKey[key], bd = base.detail || {}, dd = d.detail || {};
+    ["objetivo", "volumen", "intensidad", "calentamiento"].forEach(function(f){
+      if(!bd[f] && dd[f]) bd[f] = dd[f];
+    });
+    bd.principal = dedupe((bd.principal || []).concat(dd.principal || []));
+    bd.accesorios = dedupe((bd.accesorios || []).concat(dd.accesorios || []));
+    bd.workout = dedupe((bd.workout || []).concat(dd.workout || []));
+    base.detail = bd;
+    if(!base.title && d.title) base.title = d.title;
+    if(!base.cls && d.cls) base.cls = d.cls;
+    (d.tags || []).forEach(function(t){ if((base.tags || []).indexOf(t) < 0) base.tags.push(t); });
+    if(d.desc && String(base.desc || "").indexOf(d.desc) < 0) base.desc = base.desc ? base.desc + " · " + d.desc : d.desc;
+  });
+  return order;
+}
 function renderSyncData(data){
-  var rows = Array.isArray(data) ? data : (data.program || data.rows || []);
-  var week = rows.map(mapProgramRow).filter(Boolean);
+  /* El endpoint de Apps Script devuelve el programa en el campo
+     "sessions" (no en "program" ni en "rows"): esa es la fuente
+     principal. Los demás nombres quedan solo como respaldo. */
+  var rows = [];
+  if(Array.isArray(data)) rows = data;
+  else if(data){
+    rows = data.sessions || data.program || data.rows || data.week || [];
+    if((!rows || !rows.length) && data.data) rows = data.data.sessions || data.data.program || data.data.rows || [];
+  }
+  if(rows && !Array.isArray(rows) && typeof rows === "object"){
+    rows = Object.keys(rows).map(function(k){ return rows[k]; });
+  }
+  var week = mergeDays((rows || []).map(mapProgramRow).filter(Boolean));
   if(!week.length) return false;
   renderWeek(week);
   setSyncStatus("✓ Programa actualizado (" + week.length + " sesiones).");
