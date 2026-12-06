@@ -80,7 +80,7 @@ a{min-height:36px;display:inline-flex;align-items:center}
 .tab:hover{color:var(--ink)}
 .tab.active{background:var(--ink);color:#fff;box-shadow:0 6px 16px -6px rgba(11,18,32,.45)}
 .tab:focus-visible,.athlete:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
-@media(max-width:700px){.tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}.tab{text-align:center;padding:11px 8px;font-size:13px}}
+@media(max-width:700px){.tabs{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr}.tab{text-align:center;padding:11px 6px;font-size:13px}}
 
 section.panel{display:none}
 section.panel.active{display:block;animation:fadeIn .25s ease both}
@@ -282,7 +282,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <div class="gate-error" id="gateError" role="alert"></div>
       <button class="btn btn-yellow gate-btn" type="submit">Entrar a mi perfil →</button>
     </form>
-    <p class="gate-note" id="gateSyncNote">Al entrar con tu código, la app trae tu programa base desde tu Sheet y envía tus scores a tu archivo de control.</p>
+    <p class="gate-note" id="gateSyncNote">Al entrar con tu código, ves tu programa base y registras tu check-in de hoy.</p>
   </div>
 </section>
 
@@ -304,20 +304,19 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
     <div><strong id="sessionName">—</strong><small id="sessionRole">—</small></div>
     <button class="btn btn-ghost" id="btnLock" type="button">Bloquear · cambiar código</button>
   </div>
-  <p class="sub" id="sessionNote" style="margin-top:8px">Ves y registras en el archivo de <b>Lenin Santana</b> en Google Sheets. El registro y los enlaces de abajo apuntan a su Sheet.</p>
+  <p class="sub" id="sessionNote" style="margin-top:8px">Este es el espacio de <b>Lenin Santana</b>: aquí ves tu programa y registras tu check-in de hoy.</p>
 
   <nav class="tabs" aria-label="Secciones">
     <button class="tab active" data-tab="checkin">Check-in</button>
     <button class="tab" data-tab="programa">Programa base</button>
     <button class="tab" data-tab="semana">Semana</button>
-    <button class="tab" data-tab="sheet">Mi Sheet</button>
   </nav>
 
   <!-- CHECK-IN -->
   <section class="panel active" id="panel-checkin">
     <div class="card">
       <h2>Check-in de hoy — <span class="athleteName">Lenin Santana</span></h2>
-      <p class="sub">Las métricas del reloj son solo de lectura: vienen del reloj y no se editan. Tú solo registras tu percepción. Al terminar, genera tu fila y canalízala a tu Google Sheet con los botones de abajo.</p>
+      <p class="sub">Las métricas del reloj son solo de lectura: vienen del reloj y no se editan. Tú solo registras tu percepción. Al terminar, guarda tu registro con los botones de abajo.</p>
       <form id="checkinForm">
         <div class="grid">
           <div class="field"><label for="f-fecha">Fecha</label><input type="date" id="f-fecha" required></div>
@@ -357,24 +356,15 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
     </div>
 
     <div class="card">
-      <h2>Enviar a mi Google Sheet</h2>
-      <p class="sub">El botón <b>Enviar</b> copia tu fila — en el orden exacto de columnas de tu tabla diaria — y abre tu Sheet para pegarla en la primera fila vacía.</p>
+      <h2>Tu registro de hoy</h2>
+      <p class="sub">Esta es tu fila de hoy, en el orden de tu registro diario. Guárdala en esta sesión para verla en el contraste semanal, cópiala o descárgala en CSV.</p>
       <pre class="rowbox" id="rowPreview">Tu fila aparecerá aquí cuando llenes el check-in.</pre>
       <div class="actions">
-        <button class="btn btn-yellow" id="btnSend" type="button">Enviar a mi Sheet →</button>
-        <button class="btn btn-dark" id="btnAdd" type="button">Guardar en esta sesión</button>
-      </div>
-      <div class="status" id="copyStatus" role="status" aria-live="polite"></div>
-      <ol class="steps">
-        <li>Al tocar <b>Enviar a mi Sheet</b>, la fila queda copiada y se abre el archivo de <span class="athleteName">Lenin Santana</span>.</li>
-        <li>En la pestaña diaria, toca la primera celda vacía de la fila siguiente y pega (mantén presionado → Pegar). Listo.</li>
-      </ol>
-      <h3>Respaldo</h3>
-      <div class="actions" style="margin-top:6px">
-        <button class="btn btn-ghost" id="btnCopy" type="button">Solo copiar la fila</button>
-        <a class="btn btn-ghost" id="btnOpenSheet" href="#" target="_blank" rel="noopener">Solo abrir mi Sheet</a>
+        <button class="btn btn-yellow" id="btnAdd" type="button">Guardar en esta sesión</button>
+        <button class="btn btn-ghost" id="btnCopy" type="button">Copiar la fila</button>
         <button class="btn btn-ghost" id="btnCsv" type="button">Descargar CSV</button>
       </div>
+      <div class="status" id="copyStatus" role="status" aria-live="polite"></div>
     </div>
 
     <div class="card">
@@ -394,10 +384,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <h3>Semana</h3>
       <p class="week-hint">Toca un día para abrir su detalle: calentamiento, ejercicios, volumen, intensidad y objetivo.</p>
       <div class="week" id="weekList"></div>
-      <div class="actions">
-        <a class="btn btn-blue" id="btnOpenProgram" href="#" target="_blank" rel="noopener">Abrir Programa Base en Sheets</a>
-      </div>
-      <p class="footer note">Slots semanales de la plantilla: fuerza, carrera, workout y movilidad distribuidos en los 7 días. Si cambias una sesión en la Sheet de PROGRAMACION, esa Sheet manda — la app es solo la vista para el celular.</p>
+      <p class="footer note">Slots semanales de la plantilla: fuerza, carrera, workout y movilidad distribuidos en los 7 días.</p>
     </div>
   </section>
 
@@ -464,27 +451,10 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <div class="kv"><span>RPE promedio</span><b id="w-rpe">—</b></div>
       <div class="kv"><span>Sueño promedio (h)</span><b id="w-sleep">—</b></div>
       <div class="kv"><span>Readiness promedio</span><b id="w-read">—</b></div>
-      <p class="footer note">La carga crónica, el ACWR (aguda ÷ crónica, zona sana aprox. 0.8–1.3) y la monotonía se calculan en la pestaña <b>Resumen Semanal</b> de tu Sheet, con el historial completo — no solo con lo de esta sesión. Guarda tus filas ahí todos los días y ese resumen siempre estará completo.</p>
-      <div class="actions"><a class="btn btn-yellow" id="btnOpenSheet2" href="#" target="_blank" rel="noopener">Abrir mi Resumen Semanal</a></div>
+      <p class="footer note">La carga crónica, el ACWR (aguda ÷ crónica, zona sana aprox. 0.8–1.3) y la monotonía se calculan con tu historial completo de registros, no solo con lo de esta sesión.</p>
     </div>
   </section>
 
-  <!-- SHEET -->
-  <section class="panel" id="panel-sheet">
-    <div class="card">
-      <h2>Mis archivos — <span class="athleteName">Lenin Santana</span></h2>
-      <p class="sub">Un archivo por atleta, siempre. Estos son los de <span class="athleteName">Lenin Santana</span>, en ENTORNO DE ENTRENAMIENTO.</p>
-      <div class="kv"><span>Control diario + Resumen Semanal (MÉTRICAS)</span><b><a id="linkControl" href="#" target="_blank" rel="noopener">Abrir →</a></b></div>
-      <div class="kv"><span>Programa Base — Diciembre 2026 (PROGRAMACION)</span><b><a id="linkProgram" href="#" target="_blank" rel="noopener">Abrir →</a></b></div>
-      <h3>Sincronización automática (SYNC_URL)</h3>
-      <p class="sub">La URL del Apps Script ya viene configurada y activa desde la primera apertura; este campo solo sirve para sobrescribirla en esta sesión si el Apps Script se vuelve a publicar con otra dirección. La app la llama con tu código (<code>?code=XXXX</code>) para traer solo tu programa base en JSON — mapeo fijo de columnas: Día, Tipo, Sesión, Objetivo, Volumen, Intensidad, Calentamiento y Estado — y le envía tus scores del check-in con ese mismo código para anexarlos a tu archivo de control.</p>
-      <div class="field" style="margin-bottom:10px"><label for="f-sync">SYNC_URL del Apps Script</label><input type="url" id="f-sync" placeholder="https://script.google.com/macros/s/…/exec"></div>
-      <div class="actions" style="margin-top:6px"><button class="btn btn-blue" id="btnSyncNow" type="button">Guardar URL y sincronizar</button></div>
-      <div class="status" id="syncCfgStatus" role="status" aria-live="polite"></div>
-      <h3>Columnas de la tabla diaria</h3>
-      <p class="sub" style="margin-bottom:0">Fecha · Sueño (h) · Score sueño · FC reposo · HRV · Body Battery · Readiness · Carga · Entrenamiento · Duración · RPE · Energía · Dolor · Motivación · Observaciones · Ajuste. La fila que genera el check-in ya viene en este orden.</p>
-    </div>
-  </section>
 
   <p class="footer note">Fitness Lab Compartida — Lenin Santana, Sebastián Santana, Temo Girón y Ricardo Madrid.</p>
 </main>
@@ -495,41 +465,33 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 var ATHLETES = {
   lenin: {
     name: "Lenin Santana", short: "Lenin", ini: "LS", role: "Atleta · HYROX",
-    control: "https://docs.google.com/spreadsheets/d/1C03yIE_KU6hMxDZW0RMe9PbAvelJjgECk1q_AIUbdjU/edit?usp=drivesdk",
-    program: "https://docs.google.com/spreadsheets/d/17bXYM_7SAScXnYY1tHROySGIAm1qHdWE_Cl0bwntMI8/edit?usp=drivesdk",
     week: [
       {dow:"Lunes", cls:"gym", title:"Gym — Pecho + deltoide anterior + core/oblicuos", desc:"Principal: bench press. Accesorios: pectoral, deltoide anterior y trabajo de core / oblicuos.", tags:["Fuerza","Compuesto primero"],
-       detail:{objetivo:"Pecho y deltoide anterior, con trabajo de core / oblicuos.", volumen:"Definido en la Sheet del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.", calentamiento:"Cardio suave 5 min + movilidad de hombro y pecho (rotaciones, aperturas con banda) + series progresivas ligeras de bench press antes de la carga de trabajo.", principal:["Bench press"], accesorios:["Trabajo de pectoral","Trabajo de deltoide anterior","Core / oblicuos"]}},
-      {dow:"Martes", cls:"run", title:"Carrera", desc:"Sesión de carrera según bloque de la semana (ritmo controlado o pista). Volumen e intensidad en la Sheet del ciclo.", tags:["Carrera"],
-       detail:{objetivo:"Carrera según el bloque de la semana: ritmo controlado o pista.", volumen:"Definido en la Sheet del ciclo.", intensidad:"Definida en la Sheet del ciclo.", calentamiento:"Trote suave progresivo + movilidad de cadera, rodilla y tobillo + 3–4 progresiones cortas antes del bloque principal.", principal:["Carrera — bloque del día"], accesorios:[]}},
+       detail:{objetivo:"Pecho y deltoide anterior, con trabajo de core / oblicuos.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.", calentamiento:"Cardio suave 5 min + movilidad de hombro y pecho (rotaciones, aperturas con banda) + series progresivas ligeras de bench press antes de la carga de trabajo.", principal:["Bench press"], accesorios:["Trabajo de pectoral","Trabajo de deltoide anterior","Core / oblicuos"]}},
+      {dow:"Martes", cls:"run", title:"Carrera", desc:"Sesión de carrera según bloque de la semana (ritmo controlado o pista). Volumen e intensidad en tu programa del ciclo.", tags:["Carrera"],
+       detail:{objetivo:"Carrera según el bloque de la semana: ritmo controlado o pista.", volumen:"Definido en tu programa del ciclo.", intensidad:"Definida en tu programa del ciclo.", calentamiento:"Trote suave progresivo + movilidad de cadera, rodilla y tobillo + 3–4 progresiones cortas antes del bloque principal.", principal:["Carrera — bloque del día"], accesorios:[]}},
       {dow:"Miércoles", cls:"gym", title:"Gym — Piernas completo · énfasis flexores, tibial y glúteos", desc:"Principal: back squat. Accesorios: flexores (isquios), musculatura tibial y glúteos.", tags:["Fuerza","Compuesto primero"],
-       detail:{objetivo:"Pierna completa, con énfasis en flexores (isquios), musculatura tibial y glúteos.", volumen:"Definido en la Sheet del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.", calentamiento:"Cardio suave 5 min + movilidad de cadera y tobillo + sentadilla ligera progresiva (goblet / barra vacía) antes de la carga de trabajo.", principal:["Back squat"], accesorios:["Flexores / isquios","Musculatura tibial","Glúteos"]}},
+       detail:{objetivo:"Pierna completa, con énfasis en flexores (isquios), musculatura tibial y glúteos.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.", calentamiento:"Cardio suave 5 min + movilidad de cadera y tobillo + sentadilla ligera progresiva (goblet / barra vacía) antes de la carga de trabajo.", principal:["Back squat"], accesorios:["Flexores / isquios","Musculatura tibial","Glúteos"]}},
       {dow:"Jueves", cls:"run", title:"Carrera + movilidad", desc:"Carrera suave o técnica, más bloque de movilidad.", tags:["Carrera","Movilidad"],
-       detail:{objetivo:"Carrera suave o técnica, más bloque de movilidad.", volumen:"Definido en la Sheet del ciclo.", intensidad:"Suave: día de técnica y recuperación activa.", calentamiento:"Trote muy suave + movilidad general antes de la técnica de carrera.", principal:["Carrera suave / técnica"], accesorios:["Bloque de movilidad"]}},
+       detail:{objetivo:"Carrera suave o técnica, más bloque de movilidad.", volumen:"Definido en tu programa del ciclo.", intensidad:"Suave: día de técnica y recuperación activa.", calentamiento:"Trote muy suave + movilidad general antes de la técnica de carrera.", principal:["Carrera suave / técnica"], accesorios:["Bloque de movilidad"]}},
       {dow:"Viernes", cls:"gym", title:"Gym — Espalda · énfasis romboides, trapecios y erectores", desc:"Principal: remo. Accesorios: romboides, trapecios y erectores espinales.", tags:["Fuerza","Compuesto primero"],
-       detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"Definido en la Sheet del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.", calentamiento:"Cardio suave 5 min + movilidad torácica y de hombro + remo ligero progresivo antes de la carga de trabajo.", principal:["Remo"], accesorios:["Romboides","Trapecios","Erectores espinales"]}},
+       detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.", calentamiento:"Cardio suave 5 min + movilidad torácica y de hombro + remo ligero progresivo antes de la carga de trabajo.", principal:["Remo"], accesorios:["Romboides","Trapecios","Erectores espinales"]}},
       {dow:"Sábado", cls:"run", title:"Workout HYROX", desc:"Workout del ciclo o carrera larga, según la semana (7–13, 14–20, 21–27, 28–31).", tags:["Workout"],
-       detail:{objetivo:"Workout del ciclo o carrera larga, según la semana (7–13, 14–20, 21–27, 28–31).", volumen:"Definido en la Sheet del ciclo.", intensidad:"Definida en la Sheet del ciclo.", calentamiento:"Calentamiento general progresivo + movilidad + activación específica de los movimientos del workout.", principal:["Workout HYROX del ciclo"], accesorios:[]}},
+       detail:{objetivo:"Workout del ciclo o carrera larga, según la semana (7–13, 14–20, 21–27, 28–31).", volumen:"Definido en tu programa del ciclo.", intensidad:"Definida en tu programa del ciclo.", calentamiento:"Calentamiento general progresivo + movilidad + activación específica de los movimientos del workout.", principal:["Workout HYROX del ciclo"], accesorios:[]}},
       {dow:"Domingo", cls:"", title:"Movilidad / descanso", desc:"Movilidad y recuperación. Día de contraste: si el semáforo de la semana viene en rojo, este día no se negocia.", tags:["Movilidad","Descanso"],
        detail:{objetivo:"Movilidad y recuperación. Si el semáforo de la semana viene en rojo, este día no se negocia.", volumen:"Sesión corta de movilidad.", intensidad:"Muy suave.", calentamiento:"Sin calentamiento: la sesión completa es movilidad suave y respiración.", principal:["Movilidad / descanso"], accesorios:[]}}
     ]
   },
   sebastian: {
     name: "Sebastián Santana", short: "Sebastián", ini: "SS", role: "Atleta · perfil por completar",
-    control: "https://docs.google.com/spreadsheets/d/1rmcMUZB-itXG48siVDIj4z8-QM4NdiaxVv-2e4ClbhQ/edit?usp=drivesdk",
-    program: "https://docs.google.com/spreadsheets/d/1SEoehj7fRVpNIAelcB8xSi4fuDa67PA4ORBkCvDmuvw/edit?usp=drivesdk",
     week: null
   },
   temo: {
     name: "Temo Girón", short: "Temo", ini: "TG", role: "Atleta",
-    control: "https://docs.google.com/spreadsheets/d/1EiQXjmhvkZXZQ_MSMVws0LpjkmHY9_62k7FsAa76nW8/edit?usp=drivesdk",
-    program: "https://docs.google.com/spreadsheets/d/18JXNWvmoTUNmVFyi8SxgN3vAuBcPjoo0Z90IaCJgIwY/edit?usp=drivesdk",
     week: null
   },
   ricardo: {
     name: "Ricardo Madrid", short: "Ricardo", ini: "RM", role: "Atleta · perfil por completar",
-    control: "https://docs.google.com/spreadsheets/d/128wncsTz_rBfkhpVT9gdyss7JcOpBOG4mO7W5Sdc0Fw/edit?usp=drivesdk",
-    program: "https://docs.google.com/spreadsheets/d/1aUl2fLZ-tXISGlvJc9OCe_nYO-1S2IRmIrBTivM-qwg/edit?usp=drivesdk",
     week: null
   }
 };
@@ -546,10 +508,7 @@ var TEMPLATE_WEEK = [
 /* ===== Configuración de sincronización =====
    Endpoint del Web App de Apps Script, ya publicado. La app lo llama con
    ?code=XXXX para recibir SOLO el programa base de ese atleta en JSON, y le
-   envía los scores del check-in con ese mismo código para que los anexe al
-   archivo de control de ese atleta. El campo SYNC_URL de la pestaña
-   «Mi Sheet» permite sobrescribir esta URL en la sesión si el Apps Script
-   se vuelve a publicar con otra dirección. */
+   envía los scores del check-in con ese mismo código. */
 var SYNC_URL = "https://script.google.com/macros/s/AKfycbxnjdRfxFHvLPXBxT9Ni153NdIrsialCsdL47KenLUQeExVhCO9lONTZKRLlJM7WDuA6A/exec";
 var syncUrl = SYNC_URL;
 
@@ -582,7 +541,7 @@ function parseSyncJson(text){
   try { return { data: JSON.parse(t) }; } catch(e){ return { error: true }; }
 }
 
-/* Mapeo FIJO de columnas de la Sheet de Programa Base → campos de la app.
+/* Mapeo FIJO de columnas del Programa Base → campos de la app.
    Sin interpretación: cada fila se muestra tal como viene. */
 var COLUMN_MAP = { dow: "Dia", cls: "Tipo", title: "Sesion", objetivo: "Objetivo", volumen: "Volumen", intensidad: "Intensidad", calentamiento: "Calentamiento", estado: "Estado" };
 var TIPO_CLASS = { "Gym": "gym", "Carrera": "run", "Movilidad": "" };
@@ -599,9 +558,9 @@ function dayDetail(d){
   var det = d.detail || {};
   return {
     objetivo: det.objetivo || d.objetivo || d.title || "—",
-    volumen: det.volumen || d.volumen || "Definido en la Sheet del ciclo.",
-    intensidad: det.intensidad || d.intensidad || "Definida en la Sheet del ciclo.",
-    calentamiento: det.calentamiento || d.calentamiento || "Calentamiento definido en la Sheet del ciclo.",
+    volumen: det.volumen || d.volumen || "Definido en tu programa del ciclo.",
+    intensidad: det.intensidad || d.intensidad || "Definida en tu programa del ciclo.",
+    calentamiento: det.calentamiento || d.calentamiento || "Calentamiento definido en tu programa del ciclo.",
     principal: (det.principal && det.principal.length) ? det.principal : (d.title ? [d.title] : []),
     accesorios: det.accesorios || []
   };
@@ -724,16 +683,11 @@ function applyAthlete(){
   $("sessionName").textContent = a.name;
   $("sessionRole").textContent = a.role;
   document.querySelectorAll(".athleteName").forEach(function(el){ el.textContent = a.name; });
-  $("btnOpenSheet").href = a.control;
-  $("btnOpenSheet2").href = a.control;
-  $("btnOpenProgram").href = a.program;
-  $("linkControl").href = a.control;
-  $("linkProgram").href = a.program;
   renderWeek(a.week || TEMPLATE_WEEK);
   updateRow();
 }
 
-/* ===== Sincronización automática desde la Sheet ===== */
+/* ===== Actualización automática del programa ===== */
 function setSyncStatus(msg){ var el = $("syncStatus"); if(el) el.textContent = msg; }
 function mapProgramRow(r){
   if(!r) return null;
@@ -754,9 +708,9 @@ function mapProgramRow(r){
     tags: tipo ? [tipo] : [],
     detail: {
       objetivo: (r[COLUMN_MAP.objetivo] || r.objetivo) || sesionTxt,
-      volumen: (r[COLUMN_MAP.volumen] || r.volumen) || "Definido en la Sheet del ciclo.",
-      intensidad: (r[COLUMN_MAP.intensidad] || r.intensidad) || "Definida en la Sheet del ciclo.",
-      calentamiento: (r[COLUMN_MAP.calentamiento] || r.calentamiento) || "Calentamiento definido en la Sheet del ciclo.",
+      volumen: (r[COLUMN_MAP.volumen] || r.volumen) || "Definido en tu programa del ciclo.",
+      intensidad: (r[COLUMN_MAP.intensidad] || r.intensidad) || "Definida en tu programa del ciclo.",
+      calentamiento: (r[COLUMN_MAP.calentamiento] || r.calentamiento) || "Calentamiento definido en tu programa del ciclo.",
       principal: sesionTxt ? [sesionTxt] : [],
       accesorios: []
     }
@@ -767,16 +721,14 @@ function renderSyncData(data){
   var week = rows.map(mapProgramRow).filter(Boolean);
   if(!week.length) return false;
   renderWeek(week);
-  setSyncStatus("✓ Programa sincronizado desde tu Sheet (" + week.length + " sesiones), con mapeo fijo de columnas.");
+  setSyncStatus("✓ Programa actualizado (" + week.length + " sesiones).");
   return true;
 }
 function syncProgram(){
   var a = ATHLETES[current];
   if(!GATE_ENABLED){
-    /* Modo temporal sin código: el endpoint valida por código, así que sin
-       código no se le puede pedir el programa; se muestra el programa base
-       de diciembre incluido en la app. La sincronización automática desde
-       la Sheet se reactiva junto con la puerta (GATE_ENABLED = true). */
+    /* Modo temporal sin código: se muestra el programa base de
+       diciembre incluido en la app. */
     renderWeek(a.week || TEMPLATE_WEEK);
     setSyncStatus("");
     return;
@@ -787,10 +739,10 @@ function syncProgram(){
   }
   if(!syncUrl){
     renderWeek(a.week || TEMPLATE_WEEK);
-    setSyncStatus("Sin SYNC_URL configurada: se muestra la plantilla semanal incluida en la app. Pega la URL del Apps Script en «Mi Sheet» para poblar tu programa desde tu Sheet, con mapeo fijo de columnas.");
+    setSyncStatus("Se muestra la plantilla semanal incluida en la app.");
     return;
   }
-  setSyncStatus("Sincronizando tu programa desde tu Sheet…");
+  setSyncStatus("Actualizando tu programa…");
   fetch(syncUrl + (syncUrl.indexOf("?") >= 0 ? "&" : "?") + "code=" + encodeURIComponent(sessionCode))
     .then(function(res){ return res.text(); })
     .then(function(text){
@@ -807,7 +759,7 @@ function syncProgram(){
     })
     .catch(function(){
       renderWeek(a.week || TEMPLATE_WEEK);
-      setSyncStatus("No se pudo leer el endpoint; se muestra la plantilla semanal de respaldo. Revisa la SYNC_URL en «Mi Sheet».");
+      setSyncStatus("No se pudo actualizar; se muestra la plantilla semanal de respaldo.");
     });
 }
 
@@ -857,7 +809,7 @@ function computeSemaphore(){
   }
   box.classList.add("green");
   title.textContent = "Verde — sesión completa";
-  text.innerHTML = "<b>Ajuste:</b> sin cambios. Ejecuta el programa base tal como está en la Sheet y registra el RPE real al cerrar.";
+  text.innerHTML = "<b>Ajuste:</b> sin cambios. Ejecuta el programa base tal como está y registra el RPE real al cerrar.";
   return {level:"green", label:"Verde", ajuste:"Sin ajuste: sesión completa según programa base"};
 }
 
@@ -968,54 +920,15 @@ $("btnBackProgram").addEventListener("click", function(){ switchTab("programa");
 $("carPrev").addEventListener("click", function(){ carStep(-1); });
 $("carNext").addEventListener("click", function(){ carStep(1); });
 $("d-carousel").addEventListener("scroll", updateCarCount);
-$("btnSyncNow").addEventListener("click", function(){
-  syncUrl = $("f-sync").value.trim();
-  $("syncCfgStatus").textContent = syncUrl ? "URL guardada en esta sesión. Sincronizando tu programa…" : "URL vacía: la app sigue en modo respaldo con la plantilla semanal.";
-  $("syncCfgStatus").className = "status ok";
-  syncProgram();
-});
 ["f-fecha","f-tipo","f-sueno-h","f-sueno-s","f-fc","f-hrv","f-bb","f-read","f-dur","f-rpe","f-energia","f-dolor","f-motiv","f-carga","f-obs"].forEach(function(id){
   $(id).addEventListener("input", updateRow);
   $(id).addEventListener("change", updateRow);
 });
 $("btnCalc").addEventListener("click", function(){ computeSemaphore(); updateRow(); });
-$("btnSend").addEventListener("click", function(){
-  var e = updateRow();
-  if(syncUrl && sessionCode){
-    $("copyStatus").textContent = "Enviando tus scores a tu archivo de control…";
-    $("copyStatus").className = "status";
-    fetch(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ code: sessionCode, entry: e, row: rowArray(e) }) })
-      .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
-      .then(function(text){
-        if(parseSyncJson(text).login){
-          $("copyStatus").textContent = ANYONE_MSG;
-          $("copyStatus").className = "status";
-          return;
-        }
-        $("copyStatus").textContent = "✓ Scores enviados con tu código: el endpoint los anexó a tu archivo de control.";
-        $("copyStatus").className = "status ok";
-      })
-      .catch(function(){
-        $("copyStatus").textContent = "El endpoint no respondió. Usa el respaldo de abajo: copia la fila y pégala en tu Sheet.";
-        $("copyStatus").className = "status";
-      });
-    return;
-  }
-  var tsv = rowArray(e).join("\t");
-  var url = ATHLETES[current].control;
-  var finish = function(){
-    $("copyStatus").textContent = "✓ Fila copiada y tu Sheet abierta en otra pestaña. Pégala en la primera fila vacía de la tabla diaria.";
-    $("copyStatus").className = "status ok";
-  };
-  var open = function(){ window.open(url, "_blank", "noopener"); finish(); };
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(tsv).then(open).catch(function(){ fallbackCopy(tsv); open(); });
-  } else { fallbackCopy(tsv); open(); }
-});
 $("btnCopy").addEventListener("click", function(){
   var e = updateRow();
   var tsv = rowArray(e).join("\t");
-  var done = function(){ $("copyStatus").textContent = "✓ Fila copiada. Ahora abre tu Sheet y pégala en la primera fila vacía de la tabla diaria."; $("copyStatus").className = "status ok"; };
+  var done = function(){ $("copyStatus").textContent = "✓ Fila copiada."; $("copyStatus").className = "status ok"; };
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(tsv).then(done).catch(function(){ fallbackCopy(tsv); done(); });
   } else { fallbackCopy(tsv); done(); }
@@ -1030,7 +943,7 @@ function fallbackCopy(text){
 $("btnCsv").addEventListener("click", function(){
   var e = updateRow();
   downloadCsv([e], "fitness-lab-"+current+"-"+e.fecha+".csv");
-  $("copyStatus").textContent = "CSV descargado. En tu Sheet: Archivo → Importar → Subir, y se agrega como filas nuevas.";
+  $("copyStatus").textContent = "CSV descargado con tu registro de hoy.";
   $("copyStatus").className = "status ok";
 });
 $("btnCsvAll").addEventListener("click", function(){
@@ -1040,7 +953,7 @@ $("btnCsvAll").addEventListener("click", function(){
 $("btnAdd").addEventListener("click", function(){
   var e = updateRow();
   entries.push(e); renderEntries();
-  $("copyStatus").textContent = "✓ Registro guardado en esta sesión ("+e.fecha+"). No olvides pegarlo también en tu Sheet: ahí es donde vive el historial.";
+  $("copyStatus").textContent = "✓ Registro guardado en esta sesión ("+e.fecha+"). Ya cuenta para tu contraste semanal.";
   $("copyStatus").className = "status ok";
 });
 
@@ -1052,8 +965,7 @@ $("btnAdd").addEventListener("click", function(){
   var months = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
   $("todayLabel").textContent = days[now.getDay()]+" "+now.getDate()+" "+months[now.getMonth()];
   var w = $("w-date"); if(w) w.textContent = "Check-in · "+days[now.getDay()]+" "+now.getDate()+" de "+months[now.getMonth()];
-  $("f-sync").value = SYNC_URL;
-  if(SYNC_URL){ $("gateSyncNote").textContent = "Al entrar con tu código, la app trae tu programa base desde tu Sheet y envía tus scores a tu archivo de control."; }
+  if(SYNC_URL){ $("gateSyncNote").textContent = "Al entrar con tu código, ves tu programa base y registras tu check-in de hoy."; }
   renderEntries();
   if(GATE_ENABLED){
     /* Con la puerta activa, sin código válido no se muestra ningún perfil:
@@ -1063,7 +975,7 @@ $("btnAdd").addEventListener("click", function(){
        perfil de Lenin Santana (TEMP_ATHLETE) y se oculta el botón de
        bloqueo, que solo tiene sentido con la puerta activa. */
     $("btnLock").style.display = "none";
-    $("sessionNote").innerHTML = "Ves y registras en el archivo de <b>Lenin Santana</b> en Google Sheets. El registro y los enlaces de abajo apuntan a su Sheet.";
+    $("sessionNote").innerHTML = "Este es el espacio de <b>Lenin Santana</b>: aquí ves tu programa y registras tu check-in de hoy.";
     unlock(TEMP_ATHLETE);
   }
 })();
