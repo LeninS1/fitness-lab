@@ -585,17 +585,21 @@ var ATHLETES = {
           {name:"Hanging Leg Raise", focus:"Core", sets:"3", reps:"10-12", rest:"45 s"},
           {name:"Pallof Press", focus:"Core / oblicuos", sets:"3", reps:"12 por lado", rest:"45 s"}
         ]}},
-      {dow:"Martes", cls:"run", title:"Carrera", desc:"Sesión de carrera según bloque de la semana (ritmo controlado o pista). Volumen e intensidad en tu programa del ciclo.", tags:["Carrera"],
-       detail:{objetivo:"Carrera según el bloque de la semana: ritmo controlado o pista.", volumen:"Definido en tu programa del ciclo.", intensidad:"Definida en tu programa del ciclo.",
+      {dow:"Martes", cls:"gym", title:"Gym — Espalda · énfasis romboides, trapecios y erectores", desc:"Principal: Barbell Row. Accesorios: romboides, trapecios y erectores espinales.", tags:["Fuerza","Compuesto primero"],
+       detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.",
         calentamiento:[
-          {name:"Trote suave progresivo", detail:"5 min · De caminata a trote, sin prisas"},
-          {name:"Movilidad de cadera", detail:"8 por lado · Círculos y balanceos de pierna"},
-          {name:"Movilidad de rodilla y tobillo", detail:"10 por lado · Prepara el apoyo para correr"},
-          {name:"Skipping bajo y talones a glúteo", detail:"2 × 20 m de cada uno · Activa la técnica de carrera"},
-          {name:"Progresiones cortas", detail:"3–4 × 80 m · Sube el ritmo poco a poco antes del bloque principal"}
+          {name:"Remo ergómetro suave", detail:"3 min · Mismo patrón de jalón del ejercicio principal"},
+          {name:"Gato–vaca", detail:"8 reps · Movilidad torácica y de columna"},
+          {name:"Rotaciones torácicas en cuadrupedia", detail:"8 por lado · Abre la espalda alta para el remo"},
+          {name:"Face pull con banda", detail:"12 reps · Activa romboides y deltoide posterior"},
+          {name:"Remo ligero con banda o mancuerna", detail:"10 reps · Aproximación progresiva antes de la carga de trabajo"}
         ],
-        principal:[{name:"Carrera — bloque del día", focus:"Carrera", sets:"1 bloque", reps:"Según el bloque del ciclo", rest:"—"}],
-        accesorios:[]}},
+        principal:[{name:"Barbell Row", focus:"Espalda · dorsal y espalda alta", sets:"3", reps:"8", rest:"90 s"}],
+        accesorios:[
+          {name:"Remo sentado en polea, agarre cerrado", focus:"Romboides", sets:"3", reps:"12", rest:"60 s"},
+          {name:"Encogimientos con mancuernas", focus:"Trapecios", sets:"3", reps:"12", rest:"60 s"},
+          {name:"Hiperextensiones en banco", focus:"Erectores espinales", sets:"3", reps:"12", rest:"60 s"}
+        ]}},
       {dow:"Miércoles", cls:"gym", title:"Gym — Piernas completo · énfasis flexores, tibial y glúteos", desc:"Principal: back squat. Accesorios: flexores (isquios), musculatura tibial y glúteos.", tags:["Fuerza","Compuesto primero"],
        detail:{objetivo:"Pierna completa, con énfasis en flexores (isquios), musculatura tibial y glúteos.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.",
         calentamiento:[
@@ -612,19 +616,24 @@ var ATHLETES = {
           {name:"Tibial raises contra pared", focus:"Musculatura tibial", sets:"3", reps:"15", rest:"45 s"},
           {name:"Hip thrust", focus:"Glúteos", sets:"3", reps:"12", rest:"60 s"}
         ]}},
-      {dow:"Jueves", cls:"run", title:"Carrera + movilidad", desc:"Carrera suave o técnica, más bloque de movilidad.", tags:["Carrera","Movilidad"],
-       detail:{objetivo:"Carrera suave o técnica, más bloque de movilidad.", volumen:"Definido en tu programa del ciclo.", intensidad:"Suave: día de técnica y recuperación activa.",
+      {dow:"Jueves", cls:"gym", title:"Gym — Pecho + deltoide anterior + core/oblicuos", desc:"Principal: bench press. Accesorios: pectoral, deltoide anterior y trabajo de core / oblicuos.", tags:["Fuerza","Compuesto primero"],
+       detail:{objetivo:"Pecho y deltoide anterior, con trabajo de core / oblicuos.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.",
         calentamiento:[
-          {name:"Trote muy suave", detail:"3 min · Ritmo de conversación"},
-          {name:"Movilidad de cadera y tobillo", detail:"8 por lado · Movimientos amplios y controlados"},
-          {name:"Técnica: skipping bajo", detail:"2 × 20 m · Apoyo rápido y ligero"},
-          {name:"Técnica: talones a glúteo", detail:"2 × 20 m · Prepara el bloque de técnica"}
+          {name:"Cinta o bici suave", detail:"3 min · Sube la temperatura antes de cargar el hombro"},
+          {name:"Rotaciones de hombro con banda", detail:"10 por lado · Prepara el manguito para el bench press"},
+          {name:"Aperturas con banda elástica", detail:"12 reps · Activa el pectoral sin fatigarlo"},
+          {name:"Flexiones inclinadas suaves", detail:"8 reps · Patrón de empuje ligero, mismo gesto del principal"},
+          {name:"Bench press con barra vacía", detail:"10 reps · Técnica y recorrido completo"},
+          {name:"Bench press progresivo ligero", detail:"6 reps al ~50% · Última aproximación antes de las series de trabajo"}
         ],
-        principal:[{name:"Carrera suave / técnica", focus:"Carrera", sets:"1 bloque", reps:"Según el bloque del ciclo", rest:"—"}],
+        principal:[{name:"Bench Press", focus:"Pectoral", sets:"3", reps:"6", rest:"90 s"}],
         accesorios:[
-          {name:"Bloque de movilidad de cadera y columna", focus:"Movilidad", sets:"2 rondas", reps:"8–10 por movimiento", rest:"30 s"}
+          {name:"Chest Fly", focus:"Pectoral", sets:"3", reps:"12", rest:"60 s"},
+          {name:"Strict Press", focus:"Deltoide anterior", sets:"3", reps:"8", rest:"60 s"},
+          {name:"Hanging Leg Raise", focus:"Core", sets:"3", reps:"10-12", rest:"45 s"},
+          {name:"Pallof Press", focus:"Core / oblicuos", sets:"3", reps:"12 por lado", rest:"45 s"}
         ]}},
-      {dow:"Viernes", cls:"gym", title:"Gym — Espalda · énfasis romboides, trapecios y erectores", desc:"Principal: remo. Accesorios: romboides, trapecios y erectores espinales.", tags:["Fuerza","Compuesto primero"],
+      {dow:"Viernes", cls:"gym", title:"Gym — Espalda · énfasis romboides, trapecios y erectores", desc:"Principal: Barbell Row. Accesorios: romboides, trapecios y erectores espinales.", tags:["Fuerza","Compuesto primero"],
        detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.",
         calentamiento:[
           {name:"Remo ergómetro suave", detail:"3 min · Mismo patrón de jalón del ejercicio principal"},
@@ -633,7 +642,7 @@ var ATHLETES = {
           {name:"Face pull con banda", detail:"12 reps · Activa romboides y deltoide posterior"},
           {name:"Remo ligero con banda o mancuerna", detail:"10 reps · Aproximación progresiva antes de la carga de trabajo"}
         ],
-        principal:[{name:"Remo con barra", focus:"Espalda · dorsal y espalda alta", sets:"4", reps:"10", rest:"90 s"}],
+        principal:[{name:"Barbell Row", focus:"Espalda · dorsal y espalda alta", sets:"3", reps:"8", rest:"90 s"}],
         accesorios:[
           {name:"Remo sentado en polea, agarre cerrado", focus:"Romboides", sets:"3", reps:"12", rest:"60 s"},
           {name:"Encogimientos con mancuernas", focus:"Trapecios", sets:"3", reps:"12", rest:"60 s"},
