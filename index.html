@@ -29,7 +29,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --blue:#0b5fff; --blue-dark:#0a48c8; --blue-soft:#eaf1ff; --yellow:#ffc800; --yellow-soft:#fff6cf; --yellow-ink:#161200;
+  --blue:#0b5fff; --blue-dark:#0a48c8; --blue-soft:#eaf1ff; --blue-solid:#0b5fff; --blue-solid-hover:#0a48c8; --yellow:#ffc800; --yellow-soft:#fff6cf; --yellow-ink:#161200;
   --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef2f8; --surface3:#f8fafc; --ink:#0b1220; --muted:#64748b; --muted2:#94a3b8; --line:#e5eaf2;
   --green:#16a34a; --green-soft:#dcfce7; --amber:#d97706; --amber-soft:#fef3c7; --red:#dc2626; --red-soft:#fee2e2;
   --radius:24px; --radius-sm:16px;
@@ -71,14 +71,14 @@ a{min-height:36px;display:inline-flex;align-items:center}
 .athlete strong{display:block;font-size:15px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
 .athlete small{color:var(--muted);font-size:12.5px;font-weight:600}
 .athlete[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent),var(--shadow-sm)}
-.athlete[aria-pressed="true"] .ini{background:var(--blue);color:#fff}
+.athlete[aria-pressed="true"] .ini{background:var(--blue-solid);color:#fff}
 @media(max-width:560px){.athletes{grid-template-columns:1fr 1fr;gap:10px}.athlete{padding:14px}.athlete strong{font-size:14px}}
 
 /* Tabs — segmented control */
 .tabs{display:flex;gap:6px;margin:18px 0 22px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);padding:6px;border-radius:999px;box-shadow:var(--shadow-sm);width:fit-content;max-width:100%}
 .tab{border:none;background:transparent;color:var(--muted);padding:10px 18px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13.5px;letter-spacing:-.01em;min-height:44px;transition:background .18s ease,color .18s ease}
 .tab:hover{color:var(--ink)}
-.tab.active{background:var(--ink);color:#fff;box-shadow:0 6px 16px -6px rgba(11,18,32,.45)}
+.tab.active{background:var(--ink);color:var(--bg);box-shadow:0 6px 16px -6px rgba(11,18,32,.45)}
 .tab:focus-visible,.athlete:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 @media(max-width:700px){.tabs{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr}.tab{text-align:center;padding:11px 6px;font-size:13px}}
 
@@ -138,8 +138,8 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .btn{border:none;border-radius:999px;padding:13px 22px;font-weight:800;cursor:pointer;text-decoration:none;font-size:14.5px;justify-content:center;letter-spacing:-.01em;transition:transform .15s ease,box-shadow .15s ease,background .15s ease,opacity .15s ease}
 .btn:hover{transform:translateY(-1px)}
-.btn-blue{background:var(--blue);color:#fff;box-shadow:0 10px 22px -10px color-mix(in srgb,var(--blue) 70%,transparent)}
-.btn-blue:hover{background:var(--blue-dark)}
+.btn-blue{background:var(--blue-solid);color:#fff;box-shadow:0 10px 22px -10px color-mix(in srgb,var(--blue) 70%,transparent)}
+.btn-blue:hover{background:var(--blue-solid-hover)}
 .btn-yellow{background:var(--yellow);color:var(--yellow-ink);box-shadow:0 10px 22px -10px rgba(255,200,0,.7)}
 .btn-dark{background:var(--ink);color:var(--bg)}
 .btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
@@ -154,7 +154,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .day:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--blue) 40%,var(--line));box-shadow:var(--shadow)}
 .day:focus-visible{border-color:var(--blue);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 18%,transparent)}
 .day .dow{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.02em;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:7px 10px;text-align:center;line-height:1.2}
-.day.gym .dow{background:var(--blue);color:#fff}
+.day.gym .dow{background:var(--blue-solid);color:#fff}
 .day.run .dow{background:var(--yellow);color:var(--yellow-ink)}
 .day strong{display:block;font-size:16px;line-height:1.3;font-weight:800;letter-spacing:-.015em}
 .day p{margin:5px 0 0;color:var(--muted);font-size:14px;line-height:1.55;font-weight:500}
@@ -166,16 +166,94 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 /* Detalle del día */
 .backbtn{margin-bottom:14px}
 .detail-head .dow-big{font-family:var(--display);font-size:15px;font-weight:800;color:var(--blue);line-height:1;letter-spacing:.06em;text-transform:uppercase;background:var(--blue-soft);display:inline-block;padding:7px 12px;border-radius:999px}
-.detail-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:18px 0}
-@media(max-width:560px){.detail-grid{grid-template-columns:1fr}}
+.detail-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:18px 0 0}
 .detail-stat{border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px;background:var(--surface3)}
 .detail-stat span{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
 .detail-stat b{font-size:14.5px;line-height:1.5;font-weight:700}
+/* Banner de intensidad — sustituye al cuadro aparte de intensidad.
+   Va dentro de cada bloque (día, principal y accesorios) como una
+   franja visible arriba del bloque, no como dato en una tabla. */
+.intensity-banner{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:12px;font-size:13px;line-height:1.35;font-weight:700;margin-bottom:14px;border:1px solid transparent}
+.intensity-banner .ib-dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex:0 0 9px}
+.intensity-banner .ib-label{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.intensity-banner .ib-note{font-weight:600;opacity:.92}
+.intensity-banner.ib-muy-alta{background:#7f1d1d;color:#fff;border-color:#7f1d1d}
+.intensity-banner.ib-alta{background:var(--red);color:#fff;border-color:var(--red)}
+.intensity-banner.ib-media{background:var(--yellow);color:var(--yellow-ink);border-color:color-mix(in srgb,var(--yellow) 55%,transparent)}
+.intensity-banner.ib-baja{background:var(--green-soft);color:#14532d;border-color:color-mix(in srgb,var(--green) 30%,transparent)}
+.day-intensity-banner{margin-top:14px}
+.day-intensity-banner .intensity-banner{margin-bottom:0;padding:13px 16px;font-size:14px;border-radius:14px}
+.day-intensity-banner .intensity-banner .ib-label{font-size:12.5px}
 .block{margin-top:22px}
 .block h3{margin-top:0}
 .exlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .exlist li{border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px;font-size:15px;font-weight:700;display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--surface3)}
 .exlist li small{color:var(--blue);background:var(--blue-soft);font-size:11px;text-transform:uppercase;font-weight:800;letter-spacing:.05em;white-space:nowrap;padding:4px 9px;border-radius:999px}
+
+/* Calentamiento — sucesión numerada de movimientos (compacta)
+   El contenido viene de la columna Calentamiento de la hoja de cálculo
+   (ver COLUMN_MAP / mapProgramRow): la hoja puebla este bloque igual
+   que Principal y Accesorios. */
+.warmup-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.warmup-step{position:relative;display:grid;grid-template-columns:30px 1fr;gap:10px;padding:0 0 8px}
+.warmup-step:last-child{padding-bottom:0}
+.warmup-step::before{content:"";position:absolute;left:14px;top:32px;bottom:1px;width:2px;background:var(--line);border-radius:2px}
+.warmup-step:last-child::before{display:none}
+.warmup-num{width:30px;height:30px;border-radius:50%;background:var(--blue-solid);color:#fff;font-family:var(--display);font-weight:800;font-size:13px;display:grid;place-items:center;position:relative;z-index:1;box-shadow:0 4px 10px -5px color-mix(in srgb,var(--blue) 70%,transparent)}
+.warmup-step:nth-child(even) .warmup-num{background:var(--yellow);color:var(--yellow-ink);box-shadow:0 4px 10px -5px rgba(255,200,0,.7)}
+.warmup-body{background:var(--surface3);border:1px solid var(--line);border-radius:12px;padding:8px 11px;align-self:start}
+.warmup-body strong{display:block;font-size:14px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
+.warmup-body span{display:block;color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.4;margin-top:1px}
+.warmup-empty{color:var(--muted);font-size:13.5px;font-weight:600;border:1.5px dashed var(--line);border-radius:var(--radius-sm);padding:12px 14px;text-align:center;background:var(--surface3)}
+
+/* Tarjetas de ejercicio — principal y accesorios */
+.excards{display:grid;gap:14px}
+@media(min-width:700px){.excards.cols{grid-template-columns:1fr 1fr}}
+.excard{border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--surface);box-shadow:var(--shadow-sm);overflow:hidden}
+.excard.is-principal{border-color:color-mix(in srgb,var(--blue) 45%,var(--line));background:color-mix(in srgb,var(--blue-soft) 45%,var(--surface))}
+.excard-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.excard-kicker{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--blue)}
+.excard.is-accessory .excard-kicker{color:var(--muted)}
+.excard h4{font-family:var(--display);font-size:19px;line-height:1.2;letter-spacing:-.02em;margin:4px 0 0;font-weight:800}
+.ex-focus{font-size:11.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--yellow);color:var(--yellow-ink);white-space:nowrap}
+.excard.is-accessory .ex-focus{background:var(--surface2);color:var(--muted)}
+.ex-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+.ex-stat{background:var(--surface3);border:1px solid var(--line);border-radius:14px;padding:11px 10px;text-align:center}
+.excard.is-principal .ex-stat{background:var(--surface)}
+.ex-stat span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ex-stat b{display:block;font-family:var(--display);font-size:17px;line-height:1.1;letter-spacing:-.02em;font-weight:800}
+.ex-note{margin-top:14px;background:var(--yellow-soft);border:1px solid color-mix(in srgb,var(--yellow) 38%,transparent);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;font-weight:600}
+.ex-note strong{font-family:var(--display);font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:3px}
+
+/* Score / notas del atleta por bloque de ejercicio */
+.ex-score{margin-top:14px}
+.ex-score label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin-bottom:7px}
+.ex-score label span{color:var(--muted);letter-spacing:0;text-transform:none;font-size:12px;font-weight:600}
+.ex-score textarea{width:100%;min-height:62px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:var(--surface);color:var(--ink);font-weight:600;line-height:1.5}
+.ex-score textarea::placeholder{color:var(--muted);font-weight:500}
+.ex-score textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 16%,transparent)}
+.ex-score-hint{color:var(--muted);font-size:12px;font-weight:600;margin-top:6px}
+
+/* Adjuntar imagen o video por bloque de ejercicio */
+.ex-attach{margin-top:14px;border:1.5px dashed var(--line);border-radius:14px;padding:13px 14px;background:var(--surface3)}
+.excard.is-principal .ex-attach{background:var(--surface)}
+.ex-attach label.attach-title{display:block;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin-bottom:8px}
+.ex-attach label.attach-title span{color:var(--muted);letter-spacing:0;text-transform:none;font-size:12px;font-weight:600}
+.ex-attach input[type="file"]{position:absolute;width:1px;height:1px;min-height:0;opacity:0;overflow:hidden}
+.attach-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:800;font-size:13.5px;cursor:pointer;min-height:44px;box-shadow:var(--shadow-sm)}
+.excard.is-principal .attach-btn{background:var(--surface3)}
+.attach-btn:hover{border-color:var(--blue)}
+.attach-zone{margin-top:10px}
+.attach-zone:empty{margin-top:0}
+.attach-file{display:flex;flex-direction:column;gap:9px}
+.attach-file img,.attach-file video{max-width:100%;max-height:180px;border-radius:12px;border:1px solid var(--line);object-fit:cover;background:#050a18}
+.attach-name{font-size:13px;font-weight:700;color:var(--ink);word-break:break-word}
+.attach-name span{color:var(--muted);font-weight:600}
+.attach-actions{display:flex;flex-wrap:wrap;gap:8px}
+.attach-actions button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer;min-height:44px;box-shadow:var(--shadow-sm)}
+.excard.is-principal .attach-actions button{background:var(--surface3)}
+.attach-status{font-size:12.5px;font-weight:700;color:var(--muted);min-height:16px}
+.attach-status.ok{color:var(--green)}
 
 /* Reproductor incrustado + Carrusel de videos (tipo TrueCoach) */
 .video-stage{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#050a18;box-shadow:var(--shadow-sm);margin-bottom:16px}
@@ -202,9 +280,9 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .thumb{aspect-ratio:16/9;background:#050a18;display:grid;place-items:center;position:relative}
 .thumb .play{width:60px;height:60px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(220,38,38,.7)}
 .thumb .play::after{content:"";border-left:19px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
-.slide.active .thumb .play{background:var(--blue);box-shadow:0 10px 24px -8px color-mix(in srgb,var(--blue) 70%,transparent)}
+.slide.active .thumb .play{background:var(--blue-solid);box-shadow:0 10px 24px -8px color-mix(in srgb,var(--blue) 70%,transparent)}
 .thumb .yt{position:absolute;bottom:12px;right:12px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:999px}
-.slide.active .thumb .yt{background:var(--blue)}
+.slide.active .thumb .yt{background:var(--blue-solid)}
 .slide-body{padding:16px}
 .slide-body strong{display:block;font-size:16px;line-height:1.3;font-weight:800;letter-spacing:-.015em}
 .slide-body span{color:var(--muted);font-size:13px;font-weight:600}
@@ -406,7 +484,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <div class="rule"><strong>Regla de sesión de gym:</strong> primero 1–2 ejercicios compuestos (bench press, back squat, remo) y después los accesorios para el músculo que toca ese día. El compuesto va primero porque ahí va la carga fuerte.</div>
       <p class="sub" id="syncStatus" role="status" style="margin-top:12px" hidden></p>
       <h3>Semana</h3>
-      <p class="week-hint">Toca un día para abrir su detalle: calentamiento, ejercicios, volumen, intensidad y objetivo.</p>
+      <p class="week-hint">Toca un día para abrir su detalle: calentamiento, ejercicios y objetivo, con la intensidad como banner dentro de cada bloque.</p>
       <div class="week" id="weekList"></div>
       <p class="footer note">Slots semanales de la plantilla: fuerza, carrera, workout y movilidad distribuidos en los 7 días.</p>
     </div>
@@ -421,20 +499,20 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <div id="d-tags"></div>
       <div class="detail-grid">
         <div class="detail-stat"><span>Objetivo</span><b id="d-objetivo">—</b></div>
-        <div class="detail-stat"><span>Volumen</span><b id="d-volumen">—</b></div>
-        <div class="detail-stat"><span>Intensidad</span><b id="d-intensidad">—</b></div>
       </div>
-      <div class="block">
-        <h3>Calentamiento</h3>
-        <div class="rule" id="d-calentamiento">—</div>
+      <div class="day-intensity-banner" id="d-intensity-banner" aria-label="Intensidad del día"></div>
+      <div class="block" style="margin-top:18px">
+        <h3 style="margin-bottom:6px">Calentamiento</h3>
+        <p class="sub" style="margin-bottom:10px">En orden, uno tras otro, pensado para los ejercicios principales de hoy.</p>
+        <ol class="warmup-list" id="d-calentamiento"></ol>
       </div>
       <div class="block" id="d-principal-block">
         <h3>Ejercicio principal</h3>
-        <ul class="exlist" id="d-principal"></ul>
+        <div class="excards" id="d-principal"></div>
       </div>
       <div class="block" id="d-accesorios-block">
         <h3>Accesorios</h3>
-        <ul class="exlist" id="d-accesorios"></ul>
+        <div class="excards cols" id="d-accesorios"></div>
       </div>
       <div class="block">
         <h3>Ejemplos en video</h3>
@@ -491,19 +569,97 @@ var ATHLETES = {
     name: "Lenin Santana", short: "Lenin", ini: "LS", role: "Atleta · HYROX",
     week: [
       {dow:"Lunes", cls:"gym", title:"Gym — Pecho + deltoide anterior + core/oblicuos", desc:"Principal: bench press. Accesorios: pectoral, deltoide anterior y trabajo de core / oblicuos.", tags:["Fuerza","Compuesto primero"],
-       detail:{objetivo:"Pecho y deltoide anterior, con trabajo de core / oblicuos.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.", calentamiento:"Cardio suave 5 min + movilidad de hombro y pecho (rotaciones, aperturas con banda) + series progresivas ligeras de bench press antes de la carga de trabajo.", principal:["Bench press"], accesorios:["Trabajo de pectoral","Trabajo de deltoide anterior","Core / oblicuos"]}},
+       detail:{objetivo:"Pecho y deltoide anterior, con trabajo de core / oblicuos.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.",
+        calentamiento:[
+          {name:"Cinta o bici suave", detail:"3 min · Sube la temperatura antes de cargar el hombro"},
+          {name:"Rotaciones de hombro con banda", detail:"10 por lado · Prepara el manguito para el bench press"},
+          {name:"Aperturas con banda elástica", detail:"12 reps · Activa el pectoral sin fatigarlo"},
+          {name:"Flexiones inclinadas suaves", detail:"8 reps · Patrón de empuje ligero, mismo gesto del principal"},
+          {name:"Bench press con barra vacía", detail:"10 reps · Técnica y recorrido completo"},
+          {name:"Bench press progresivo ligero", detail:"6 reps al ~50% · Última aproximación antes de las series de trabajo"}
+        ],
+        principal:[{name:"Bench Press", focus:"Pectoral", sets:"3", reps:"6", rest:"90 s"}],
+        accesorios:[
+          {name:"Chest Fly", focus:"Pectoral", sets:"3", reps:"12", rest:"60 s"},
+          {name:"Strict Press", focus:"Deltoide anterior", sets:"3", reps:"8", rest:"60 s"},
+          {name:"Hanging Leg Raise", focus:"Core", sets:"3", reps:"10-12", rest:"45 s"},
+          {name:"Pallof Press", focus:"Core / oblicuos", sets:"3", reps:"12 por lado", rest:"45 s"}
+        ]}},
       {dow:"Martes", cls:"run", title:"Carrera", desc:"Sesión de carrera según bloque de la semana (ritmo controlado o pista). Volumen e intensidad en tu programa del ciclo.", tags:["Carrera"],
-       detail:{objetivo:"Carrera según el bloque de la semana: ritmo controlado o pista.", volumen:"Definido en tu programa del ciclo.", intensidad:"Definida en tu programa del ciclo.", calentamiento:"Trote suave progresivo + movilidad de cadera, rodilla y tobillo + 3–4 progresiones cortas antes del bloque principal.", principal:["Carrera — bloque del día"], accesorios:[]}},
+       detail:{objetivo:"Carrera según el bloque de la semana: ritmo controlado o pista.", volumen:"Definido en tu programa del ciclo.", intensidad:"Definida en tu programa del ciclo.",
+        calentamiento:[
+          {name:"Trote suave progresivo", detail:"5 min · De caminata a trote, sin prisas"},
+          {name:"Movilidad de cadera", detail:"8 por lado · Círculos y balanceos de pierna"},
+          {name:"Movilidad de rodilla y tobillo", detail:"10 por lado · Prepara el apoyo para correr"},
+          {name:"Skipping bajo y talones a glúteo", detail:"2 × 20 m de cada uno · Activa la técnica de carrera"},
+          {name:"Progresiones cortas", detail:"3–4 × 80 m · Sube el ritmo poco a poco antes del bloque principal"}
+        ],
+        principal:[{name:"Carrera — bloque del día", focus:"Carrera", sets:"1 bloque", reps:"Según el bloque del ciclo", rest:"—"}],
+        accesorios:[]}},
       {dow:"Miércoles", cls:"gym", title:"Gym — Piernas completo · énfasis flexores, tibial y glúteos", desc:"Principal: back squat. Accesorios: flexores (isquios), musculatura tibial y glúteos.", tags:["Fuerza","Compuesto primero"],
-       detail:{objetivo:"Pierna completa, con énfasis en flexores (isquios), musculatura tibial y glúteos.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.", calentamiento:"Cardio suave 5 min + movilidad de cadera y tobillo + sentadilla ligera progresiva (goblet / barra vacía) antes de la carga de trabajo.", principal:["Back squat"], accesorios:["Flexores / isquios","Musculatura tibial","Glúteos"]}},
+       detail:{objetivo:"Pierna completa, con énfasis en flexores (isquios), musculatura tibial y glúteos.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.",
+        calentamiento:[
+          {name:"Bici suave", detail:"3 min · Calienta rodilla y cadera"},
+          {name:"Movilidad de cadera 90/90", detail:"8 por lado · Rotación interna y externa para la sentadilla"},
+          {name:"Movilidad de tobillo contra pared", detail:"10 por lado · Rodilla sobre la punta del pie, talón pegado"},
+          {name:"Sentadilla al aire", detail:"10 reps · Recorrido completo, sin carga"},
+          {name:"Goblet squat ligera", detail:"8 reps · Activa el patrón antes de la barra"},
+          {name:"Back squat con barra vacía", detail:"8 reps · Última aproximación antes de las series de trabajo"}
+        ],
+        principal:[{name:"Back squat", focus:"Pierna · cuádriceps y glúteo", sets:"4", reps:"8", rest:"2 min"}],
+        accesorios:[
+          {name:"Peso muerto rumano", focus:"Flexores / isquios", sets:"3", reps:"10", rest:"75 s"},
+          {name:"Tibial raises contra pared", focus:"Musculatura tibial", sets:"3", reps:"15", rest:"45 s"},
+          {name:"Hip thrust", focus:"Glúteos", sets:"3", reps:"12", rest:"60 s"}
+        ]}},
       {dow:"Jueves", cls:"run", title:"Carrera + movilidad", desc:"Carrera suave o técnica, más bloque de movilidad.", tags:["Carrera","Movilidad"],
-       detail:{objetivo:"Carrera suave o técnica, más bloque de movilidad.", volumen:"Definido en tu programa del ciclo.", intensidad:"Suave: día de técnica y recuperación activa.", calentamiento:"Trote muy suave + movilidad general antes de la técnica de carrera.", principal:["Carrera suave / técnica"], accesorios:["Bloque de movilidad"]}},
+       detail:{objetivo:"Carrera suave o técnica, más bloque de movilidad.", volumen:"Definido en tu programa del ciclo.", intensidad:"Suave: día de técnica y recuperación activa.",
+        calentamiento:[
+          {name:"Trote muy suave", detail:"3 min · Ritmo de conversación"},
+          {name:"Movilidad de cadera y tobillo", detail:"8 por lado · Movimientos amplios y controlados"},
+          {name:"Técnica: skipping bajo", detail:"2 × 20 m · Apoyo rápido y ligero"},
+          {name:"Técnica: talones a glúteo", detail:"2 × 20 m · Prepara el bloque de técnica"}
+        ],
+        principal:[{name:"Carrera suave / técnica", focus:"Carrera", sets:"1 bloque", reps:"Según el bloque del ciclo", rest:"—"}],
+        accesorios:[
+          {name:"Bloque de movilidad de cadera y columna", focus:"Movilidad", sets:"2 rondas", reps:"8–10 por movimiento", rest:"30 s"}
+        ]}},
       {dow:"Viernes", cls:"gym", title:"Gym — Espalda · énfasis romboides, trapecios y erectores", desc:"Principal: remo. Accesorios: romboides, trapecios y erectores espinales.", tags:["Fuerza","Compuesto primero"],
-       detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.", calentamiento:"Cardio suave 5 min + movilidad torácica y de hombro + remo ligero progresivo antes de la carga de trabajo.", principal:["Remo"], accesorios:["Romboides","Trapecios","Erectores espinales"]}},
+       detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.",
+        calentamiento:[
+          {name:"Remo ergómetro suave", detail:"3 min · Mismo patrón de jalón del ejercicio principal"},
+          {name:"Gato–vaca", detail:"8 reps · Movilidad torácica y de columna"},
+          {name:"Rotaciones torácicas en cuadrupedia", detail:"8 por lado · Abre la espalda alta para el remo"},
+          {name:"Face pull con banda", detail:"12 reps · Activa romboides y deltoide posterior"},
+          {name:"Remo ligero con banda o mancuerna", detail:"10 reps · Aproximación progresiva antes de la carga de trabajo"}
+        ],
+        principal:[{name:"Remo con barra", focus:"Espalda · dorsal y espalda alta", sets:"4", reps:"10", rest:"90 s"}],
+        accesorios:[
+          {name:"Remo sentado en polea, agarre cerrado", focus:"Romboides", sets:"3", reps:"12", rest:"60 s"},
+          {name:"Encogimientos con mancuernas", focus:"Trapecios", sets:"3", reps:"12", rest:"60 s"},
+          {name:"Hiperextensiones en banco", focus:"Erectores espinales", sets:"3", reps:"12", rest:"60 s"}
+        ]}},
       {dow:"Sábado", cls:"run", title:"Workout HYROX", desc:"Workout del ciclo o carrera larga, según la semana (7–13, 14–20, 21–27, 28–31).", tags:["Workout"],
-       detail:{objetivo:"Workout del ciclo o carrera larga, según la semana (7–13, 14–20, 21–27, 28–31).", volumen:"Definido en tu programa del ciclo.", intensidad:"Definida en tu programa del ciclo.", calentamiento:"Calentamiento general progresivo + movilidad + activación específica de los movimientos del workout.", principal:["Workout HYROX del ciclo"], accesorios:[]}},
+       detail:{objetivo:"Workout del ciclo o carrera larga, según la semana (7–13, 14–20, 21–27, 28–31).", volumen:"Definido en tu programa del ciclo.", intensidad:"Definida en tu programa del ciclo.",
+        calentamiento:[
+          {name:"Bici o remo suave", detail:"3 min · Calentamiento general progresivo"},
+          {name:"Movilidad de cadera y hombro", detail:"8 por lado · Rangos que pide el workout de hoy"},
+          {name:"Sentadilla al aire", detail:"10 reps · Activa pierna sin fatigar"},
+          {name:"Desplantes caminando", detail:"6 por lado · Patrón de zancada del workout"},
+          {name:"Práctica ligera de los movimientos del workout", detail:"1 ronda corta y suave · Solo técnica, sin buscar ritmo"}
+        ],
+        principal:[{name:"Workout HYROX del ciclo", focus:"Workout", sets:"1 bloque", reps:"Según el workout del ciclo", rest:"Según el workout"}],
+        accesorios:[]}},
       {dow:"Domingo", cls:"", title:"Movilidad / descanso", desc:"Movilidad y recuperación. Día de contraste: si la escala de la semana viene en zona roja, este día no se negocia.", tags:["Movilidad","Descanso"],
-       detail:{objetivo:"Movilidad y recuperación. Si la escala de la semana viene en zona roja, este día no se negocia.", volumen:"Sesión corta de movilidad.", intensidad:"Muy suave.", calentamiento:"Sin calentamiento: la sesión completa es movilidad suave y respiración.", principal:["Movilidad / descanso"], accesorios:[]}}
+       detail:{objetivo:"Movilidad y recuperación. Si la escala de la semana viene en zona roja, este día no se negocia.", volumen:"Sesión corta de movilidad.", intensidad:"Muy suave.",
+        calentamiento:[
+          {name:"Respiración diafragmática", detail:"2 min · Tumbado, respiración lenta por la nariz"},
+          {name:"Movilidad de cuello y hombros", detail:"8 por lado · Movimientos suaves, sin forzar"},
+          {name:"Gato–vaca", detail:"8 reps · Columna completa, al ritmo de la respiración"},
+          {name:"Movilidad de cadera 90/90", detail:"8 por lado · Cierra la secuencia antes del bloque de movilidad"}
+        ],
+        principal:[{name:"Movilidad / descanso", focus:"Recuperación", sets:"1 sesión", reps:"20–30 min suaves", rest:"—"}],
+        accesorios:[]}}
     ]
   },
   sebastian: {
@@ -537,14 +693,14 @@ var SYNC_URL = "https://script.google.com/macros/s/AKfycbxnjdRfxFHvLPXBxT9Ni153N
 var syncUrl = SYNC_URL;
 
 /* ===== Puerta de acceso: DESACTIVADA TEMPORALMENTE =====
-   GATE_ENABLED = false: la app se abre directo en el perfil de Lenin
+   GATE_ENABLED = true: la app se abre directo en el perfil de Lenin
    Santana, sin pedir código, para poder verla y probarla dentro de Muse
    mientras se hospeda en GitHub. El código de la puerta (formulario,
    validación contra el Apps Script y botón de bloqueo) y la SYNC_URL de
    arriba quedan guardados intactos en esta página, NO borrarlos.
    Para reactivar la puerta al publicar en GitHub Pages: cambiar esta
    bandera a true. Nada más. */
-var GATE_ENABLED = false;
+var GATE_ENABLED = true;
 var TEMP_ATHLETE = "lenin"; // perfil que se muestra directo mientras la puerta está desactivada
 
 /* Validación del código de acceso: la lista de códigos vive SOLO en el
@@ -568,25 +724,157 @@ function parseSyncJson(text){
 /* Mapeo FIJO de columnas del Programa Base → campos de la app.
    Sin interpretación: cada fila se muestra tal como viene. */
 var COLUMN_MAP = { dow: "Dia", cls: "Tipo", title: "Sesion", objetivo: "Objetivo", volumen: "Volumen", intensidad: "Intensidad", calentamiento: "Calentamiento", estado: "Estado" };
+/* Columnas opcionales por ejercicio en el Programa Base (Sheets).
+   Si una columna no existe o viene vacía, la app no inventa nada:
+   sets/reps/descanso salen como "—" y las indicaciones no se muestran.
+   Formatos aceptados para Principal / Accesorios:
+   - Una celda por ejercicio, separadas por ";" o saltos de línea.
+   - "Nombre — 4×12 · descanso 90 s" extrae sets, reps y descanso.
+   - Columnas Sets / Reps / Descanso sueltas aplican al principal.
+   - Indicaciones / Notas sueltas aplican al principal; para un
+     accesorio, su indicación va en IndicacionesAccesorios en el mismo
+     orden, separada por ";". */
 var TIPO_CLASS = { "Gym": "gym", "Carrera": "run", "Movilidad": "" };
 
 var current = "lenin";
 var entries = []; // in-memory only, this session
+var blockScores = {}; // score/notas por bloque de ejercicio, solo en memoria de esta sesión
+var blockFiles = {}; // imagen/video adjunto por bloque de ejercicio, solo en memoria de esta sesión
 
 function $(id){ return document.getElementById(id); }
 function num(id){ var v = $(id).value; return v === "" ? null : parseFloat(v); }
 
 function esc(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 var currentWeek = [];
+/* Busca una columna en una fila de Sheets por varios nombres posibles,
+   sin importar mayúsculas. Devuelve "" si no está. */
+function getCol(row, names){
+  if(!row) return "";
+  var keys = Object.keys(row);
+  for(var i=0;i<names.length;i++){
+    var want = String(names[i]).toLowerCase().trim();
+    for(var k=0;k<keys.length;k++){
+      if(String(keys[k]).toLowerCase().trim() === want){
+        var v = row[keys[k]];
+        if(v !== null && v !== undefined && String(v).trim() !== "") return String(v).trim();
+      }
+    }
+  }
+  return "";
+}
+/* Calentamiento: acepta lista ya armada, o texto de Sheets separado por
+   ";" , "|" , saltos de línea o " + ". Cada parte se vuelve un paso
+   numerado. Si el texto trae detalle tras "·" o "—", se separa. */
+function parseWarmup(raw){
+  if(!raw) return [];
+  if(Array.isArray(raw)){
+    return raw.map(function(item){
+      if(item && typeof item === "object") return { name: String(item.name || item.movimiento || "").trim(), detail: String(item.detail || item.detalle || "").trim() };
+      return parseWarmupPart(String(item));
+    }).filter(function(s){ return s.name; });
+  }
+  var text = String(raw).trim();
+  if(!text) return [];
+  var parts = text.split(/\r?\n|;|\|/).map(function(s){ return s.trim(); }).filter(Boolean);
+  if(parts.length <= 1 && text.indexOf(" + ") >= 0) parts = text.split(/\s\+\s/).map(function(s){ return s.trim(); }).filter(Boolean);
+  if(parts.length <= 1) return [parseWarmupPart(text)];
+  return parts.map(parseWarmupPart).filter(function(s){ return s.name; });
+}
+function parseWarmupPart(part){
+  var t = String(part || "").replace(/^\d+\s*[.)-]\s*/, "").trim();
+  var m = t.split(/\s·\s|\s—\s|\s–\s/);
+  if(m.length > 1) return { name: m[0].trim(), detail: m.slice(1).join(" · ").trim() };
+  return { name: t, detail: "" };
+}
+/* Ejercicio: acepta objeto ya armando, o texto tipo
+   "Bench Press — 3×6 · descanso 90 s" / "Bench Press (3x6, 90 s)".
+   Solo extrae lo que el texto trae; lo que no trae queda vacío y la
+   tarjeta lo muestra como "—", nunca se inventa un número. */
+function parseExerciseString(str){
+  var t = String(str || "").trim();
+  var ex = { name: t, focus: "", sets: "", reps: "", rest: "", nota: "", intensidad: "" };
+  var m = t.match(/^(.+?)\s*[—–-]\s*(\d+)\s*[x×]\s*([0-9]+(?:\s*[-–]\s*[0-9]+)?(?:\s*por lado)?)\s*(?:·|,)?\s*(?:descanso\s*)?([0-9]+\s*(?:s|min|seg))?\s*$/i);
+  if(m){ ex.name = m[1].trim(); ex.sets = m[2]; ex.reps = m[3].trim(); if(m[4]) ex.rest = m[4].trim(); return ex; }
+  var m2 = t.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+  if(m2){
+    ex.name = m2[1].trim();
+    var inner = m2[2];
+    var sxr = inner.match(/(\d+)\s*[x×]\s*([0-9]+(?:\s*[-–]\s*[0-9]+)?)/i);
+    if(sxr){ ex.sets = sxr[1]; ex.reps = sxr[2]; }
+    var r = inner.match(/descanso\s*([0-9]+\s*(?:s|min|seg))/i) || inner.match(/,\s*([0-9]+\s*(?:s|min|seg))\s*$/i);
+    if(r) ex.rest = r[1];
+    return ex;
+  }
+  return ex;
+}
+function normalizeExercise(item, fallbackFocus){
+  if(item && typeof item === "object"){
+    return {
+      name: String(item.name || item.movimiento || item.ejercicio || "").trim(),
+      focus: String(item.focus || item.musculo || item.grupo || fallbackFocus || "").trim(),
+      sets: item.sets != null && String(item.sets).trim() !== "" ? String(item.sets).trim() : "",
+      reps: item.reps != null && String(item.reps).trim() !== "" ? String(item.reps).trim() : "",
+      rest: item.rest != null && String(item.rest).trim() !== "" ? String(item.rest).trim() : (item.descanso != null ? String(item.descanso).trim() : ""),
+      nota: String(item.nota || item.indicacion || item.indicaciones || item.notas || "").trim(),
+      intensidad: String(item.intensidad || item.intensity || "").trim()
+    };
+  }
+  var parsed = parseExerciseString(String(item || ""));
+  parsed.intensidad = parsed.intensidad || "";
+  if(fallbackFocus && !parsed.focus) parsed.focus = fallbackFocus;
+  return parsed;
+}
+function normalizeExercises(list, fallbackFocus){
+  if(!list) return [];
+  var arr = Array.isArray(list) ? list : String(list).split(/\r?\n|;/).map(function(s){ return s.trim(); }).filter(Boolean);
+  return arr.map(function(item){ return normalizeExercise(item, fallbackFocus); }).filter(function(e){ return e.name; });
+}
+/* Intensidad como banner, no como cuadro aparte.
+   La intensidad viene de la columna Intensidad de Sheets (o del dato
+   incluido en la app) y se traduce a un banner visible dentro de
+   cada bloque. Reglas:
+   - "muy alta" → Intensidad muy alta
+   - "alta" → Intensidad alta
+   - "media / moderada / controlada" → Intensidad media
+   - "baja / suave / muy suave / técnica / calidad" → Intensidad baja
+     + Calidad priorizada (día de técnica, no de carga)
+   - Texto genérico ("Definida en tu programa…") → sin banner, no se
+     inventa una intensidad que Sheets no estableció. */
+function parseIntensity(raw){
+  var t = String(raw == null ? "" : raw).trim();
+  if(!t) return null;
+  var low = t.toLowerCase();
+  if(low.indexOf("definida en tu programa") >= 0 || low.indexOf("definido en tu programa") >= 0) return null;
+  var wantsQuality = low.indexOf("técnica") >= 0 || low.indexOf("tecnica") >= 0 || low.indexOf("calidad") >= 0;
+  if(low.indexOf("muy alta") >= 0) return { level:"muy-alta", rank:4, label:"Intensidad muy alta", note:"Da todo en este bloque · Respeta el descanso entre sets" };
+  if(low.indexOf("muy suave") >= 0 || low.indexOf("muy baja") >= 0) return { level:"baja", rank:1, label:"Intensidad baja", note:"Calidad priorizada" };
+  if(wantsQuality || low.indexOf("baja") >= 0 || low.indexOf("suave") >= 0) return { level:"baja", rank:1, label:"Intensidad baja", note:"Calidad priorizada" };
+  if(low.indexOf("alta") >= 0) return { level:"alta", rank:3, label:"Intensidad alta", note:"Ahí va la carga fuerte" };
+  if(low.indexOf("media") >= 0 || low.indexOf("moderada") >= 0 || low.indexOf("controlad") >= 0) return { level:"media", rank:2, label:"Intensidad media", note:"RPE controlado" };
+  return { level:"media", rank:2, label:"Intensidad", note:t };
+}
+function bannerForBlock(dayInfo, tipo){
+  if(!dayInfo) return null;
+  /* El principal conserva la intensidad del día. Los accesorios, en
+     un día alto o muy alto, bajan un escalón: RPE controlado. En un
+     día bajo, ambos bloques privilegian la técnica. */
+  if(tipo === "Accesorio" && dayInfo.rank >= 3){
+    return { level:"media", rank:2, label:"Intensidad media", note:"RPE controlado" };
+  }
+  return dayInfo;
+}
+function intensityBannerHtml(info){
+  if(!info) return "";
+  return '<div class="intensity-banner ib-'+esc(info.level)+'" role="note"><span class="ib-dot" aria-hidden="true"></span><span class="ib-label">'+esc(info.label)+'</span>'+(info.note ? '<span class="ib-note">· '+esc(info.note)+'</span>' : '')+'</div>';
+}
 function dayDetail(d){
   var det = d.detail || {};
   return {
     objetivo: det.objetivo || d.objetivo || d.title || "—",
-    volumen: det.volumen || d.volumen || "Definido en tu programa del ciclo.",
-    intensidad: det.intensidad || d.intensidad || "Definida en tu programa del ciclo.",
-    calentamiento: det.calentamiento || d.calentamiento || "Calentamiento definido en tu programa del ciclo.",
-    principal: (det.principal && det.principal.length) ? det.principal : (d.title ? [d.title] : []),
-    accesorios: det.accesorios || []
+    intensidad: det.intensidad || d.intensidad || "",
+    calentamiento: parseWarmup(det.calentamiento || d.calentamiento || ""),
+    principal: normalizeExercises((det.principal && det.principal.length) ? det.principal : (d.title ? [d.title] : [])),
+    accesorios: normalizeExercises(det.accesorios || d.accesorios || [])
   };
 }
 var currentExercises = [];
@@ -625,6 +913,79 @@ function scrollCarouselTo(idx){
   var slide = car.children[idx];
   if(slide) car.scrollTo({ left: slide.offsetLeft - car.offsetLeft - 2, behavior: "smooth" });
 }
+/* Adjuntos por bloque: el archivo elegido se guarda en blockFiles (solo
+   en memoria de esta sesión) con su URL local, para verlo, descargarlo
+   o copiarlo desde el mismo bloque. */
+function fmtFileSize(bytes){
+  if(bytes == null) return "";
+  if(bytes < 1024) return bytes + " B";
+  if(bytes < 1024*1024) return (bytes/1024).toFixed(0) + " KB";
+  return (bytes/(1024*1024)).toFixed(1) + " MB";
+}
+function renderBlockFileZone(zone){
+  var key = zone.getAttribute("data-block-file-zone");
+  var entry = blockFiles[key];
+  zone.innerHTML = "";
+  if(!entry) return;
+  var wrap = document.createElement("div");
+  wrap.className = "attach-file";
+  if(entry.type.indexOf("image/") === 0){
+    var img = document.createElement("img");
+    img.src = entry.url; img.alt = "Imagen adjunta de este ejercicio: " + entry.name;
+    wrap.appendChild(img);
+  } else if(entry.type.indexOf("video/") === 0){
+    var vid = document.createElement("video");
+    vid.src = entry.url; vid.controls = true; vid.playsInline = true; vid.preload = "metadata";
+    wrap.appendChild(vid);
+  }
+  var nameEl = document.createElement("div");
+  nameEl.className = "attach-name";
+  nameEl.textContent = entry.name + " ";
+  var sizeEl = document.createElement("span");
+  sizeEl.textContent = "· " + fmtFileSize(entry.size) + " · en esta sesión";
+  nameEl.appendChild(sizeEl);
+  wrap.appendChild(nameEl);
+  var status = document.createElement("div");
+  status.className = "attach-status"; status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite");
+  var actions = document.createElement("div");
+  actions.className = "attach-actions";
+  var dl = document.createElement("button");
+  dl.type = "button"; dl.textContent = "Descargar";
+  dl.addEventListener("click", function(){
+    var a = document.createElement("a");
+    a.href = entry.url; a.download = entry.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    status.textContent = "✓ Archivo descargado.";
+    status.className = "attach-status ok";
+  });
+  actions.appendChild(dl);
+  var cp = document.createElement("button");
+  cp.type = "button"; cp.textContent = "Copiar";
+  cp.addEventListener("click", function(){
+    function copied(){ status.textContent = "✓ Archivo copiado."; status.className = "attach-status ok"; }
+    function notCopied(){ status.textContent = "Este navegador no deja copiar este archivo; usa Descargar."; status.className = "attach-status"; }
+    if(navigator.clipboard && typeof ClipboardItem !== "undefined" && navigator.clipboard.write){
+      var item = {};
+      item[entry.type] = entry.blob;
+      navigator.clipboard.write([new ClipboardItem(item)]).then(copied).catch(notCopied);
+    } else { notCopied(); }
+  });
+  actions.appendChild(cp);
+  var rm = document.createElement("button");
+  rm.type = "button"; rm.textContent = "Quitar";
+  rm.addEventListener("click", function(){
+    if(entry.url) URL.revokeObjectURL(entry.url);
+    delete blockFiles[key];
+    renderBlockFileZone(zone);
+  });
+  actions.appendChild(rm);
+  wrap.appendChild(actions);
+  wrap.appendChild(status);
+  zone.appendChild(wrap);
+}
+function renderAllBlockFiles(){
+  document.querySelectorAll("[data-block-file-zone]").forEach(function(zone){ renderBlockFileZone(zone); });
+}
 function renderWeek(week){
   currentWeek = week || [];
   $("weekList").innerHTML = currentWeek.map(function(d, i){
@@ -642,15 +1003,83 @@ function openDay(idx){
   $("d-title").textContent = d.title || "Sesión";
   $("d-tags").innerHTML = (d.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("");
   $("d-objetivo").textContent = det.objetivo;
-  $("d-volumen").textContent = det.volumen;
-  $("d-intensidad").textContent = det.intensidad;
-  $("d-calentamiento").textContent = det.calentamiento;
-  $("d-principal").innerHTML = det.principal.map(function(n){ return '<li><span>'+esc(n)+'</span><small>Principal</small></li>'; }).join("");
+  /* Sin cuadros de volumen ni de intensidad: la intensidad del día
+     se muestra como banner, y cada bloque lleva el suyo propio. */
+  var dayIntensity = parseIntensity(det.intensidad);
+  var dayBannerEl = $("d-intensity-banner");
+  if(dayBannerEl) dayBannerEl.innerHTML = intensityBannerHtml(dayIntensity);
+  /* Calentamiento como sucesión numerada */
+  var warmEl = $("d-calentamiento");
+  if(det.calentamiento.length){
+    warmEl.innerHTML = det.calentamiento.map(function(step, si){
+      return '<li class="warmup-step"><div class="warmup-num" aria-hidden="true">'+(si+1)+'</div><div class="warmup-body"><strong>'+esc(step.name)+'</strong>'+(step.detail ? '<span>'+esc(step.detail)+'</span>' : '')+'</div></li>';
+    }).join("");
+  } else {
+    warmEl.innerHTML = '<li class="warmup-empty">Calentamiento definido en tu programa del ciclo.</li>';
+  }
+  /* Tarjeta por ejercicio: nombre, grupo, sets, reps, descanso y,
+     solo si viene de Sheets, su indicación propia. Sin indicación en
+     Sheets, no se muestra ningún bloque de indicaciones. */
+  var cardSeq = 0;
+  function exCard(ex, tipo){
+    var isP = tipo === "Principal";
+    /* Banner de intensidad dentro del bloque: si el ejercicio trae
+       su propia intensidad desde Sheets, esa manda; si no, se usa la
+       del día ajustada por bloque (principal conserva, accesorio baja
+       un escalón en días altos). */
+    var ownIntensity = ex.intensidad ? parseIntensity(ex.intensidad) : null;
+    var blockBanner = intensityBannerHtml(ownIntensity || bannerForBlock(dayIntensity, tipo));
+    var nota = ex.nota ? '<div class="ex-note"><strong>Indicaciones</strong>'+esc(ex.nota)+'</div>' : '';
+    /* Campo del atleta en cada bloque: su score o notas de ese ejercicio
+       (peso usado, reps hechas, comentarios). Vive en memoria de esta
+       sesión, ligado al día + bloque + ejercicio, así que sigue ahí si
+       sale del día y vuelve a entrar. */
+    var key = (d.dow || "Día") + "|" + tipo + "|" + ex.name;
+    var sid = "block-score-" + (cardSeq++);
+    var score = '<div class="ex-score"><label for="'+sid+'">Tu score / notas <span>· de este bloque</span></label>'
+      + '<textarea id="'+sid+'" data-block-score="'+esc(key)+'" rows="2" placeholder="Peso usado, reps hechas, RPE, comentarios…">'+esc(blockScores[key] || "")+'</textarea>'
+      + '<div class="ex-score-hint">Queda escrito aquí, en esta sesión, junto a este bloque.</div></div>';
+    /* Bloquecito para adjuntar una imagen o video de este ejercicio.
+       Por ahora el archivo vive en esta sesión: se ve aquí mismo y se
+       puede descargar o copiar. Más adelante se conectará a Drive. */
+    var fid = sid + "-file";
+    var attach = '<div class="ex-attach"><label class="attach-title" id="'+fid+'-title">Adjuntar imagen o video <span>· de este ejercicio</span></label>'
+      + '<label class="attach-btn" for="'+fid+'">Elegir archivo</label>'
+      + '<input type="file" id="'+fid+'" data-block-file-input="'+esc(key)+'" accept="image/*,video/*" aria-labelledby="'+fid+'-title">'
+      + '<div class="attach-zone" data-block-file-zone="'+esc(key)+'"></div></div>';
+    return '<article class="excard '+(isP ? 'is-principal' : 'is-accessory')+'">'
+      + blockBanner
+      + '<div class="excard-top"><div><div class="excard-kicker">'+esc(tipo)+'</div><h4>'+esc(ex.name)+'</h4></div>'
+      + (ex.focus ? '<span class="ex-focus">'+esc(ex.focus)+'</span>' : '')
+      + '</div>'
+      + '<div class="ex-stats">'
+      + '<div class="ex-stat"><span>Sets</span><b>'+esc(ex.sets || "—")+'</b></div>'
+      + '<div class="ex-stat"><span>Reps</span><b>'+esc(ex.reps || "—")+'</b></div>'
+      + '<div class="ex-stat"><span>Descanso</span><b>'+esc(ex.rest || "—")+'</b></div>'
+      + '</div>' + nota + score + attach + '</article>';
+  }
+  $("d-principal").innerHTML = det.principal.map(function(ex){ return exCard(ex, "Principal"); }).join("");
   $("d-principal-block").style.display = det.principal.length ? "" : "none";
-  $("d-accesorios").innerHTML = det.accesorios.map(function(n){ return '<li><span>'+esc(n)+'</span><small>Accesorio</small></li>'; }).join("");
+  $("d-accesorios").innerHTML = det.accesorios.map(function(ex){ return exCard(ex, "Accesorio"); }).join("");
   $("d-accesorios-block").style.display = det.accesorios.length ? "" : "none";
-  var exercises = det.principal.map(function(n){ return {name:n, tipo:"Principal"}; })
-    .concat(det.accesorios.map(function(n){ return {name:n, tipo:"Accesorio"}; }));
+  document.querySelectorAll("[data-block-score]").forEach(function(ta){
+    ta.addEventListener("input", function(){ blockScores[ta.getAttribute("data-block-score")] = ta.value; });
+  });
+  document.querySelectorAll("[data-block-file-input]").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      var f = inp.files && inp.files[0];
+      if(!f) return;
+      var key = inp.getAttribute("data-block-file-input");
+      var prev = blockFiles[key];
+      if(prev && prev.url) URL.revokeObjectURL(prev.url);
+      blockFiles[key] = { blob: f, name: f.name, type: f.type || "", size: f.size, url: URL.createObjectURL(f) };
+      renderAllBlockFiles();
+      inp.value = "";
+    });
+  });
+  renderAllBlockFiles();
+  var exercises = det.principal.map(function(ex){ return {name:ex.name, tipo:"Principal"}; })
+    .concat(det.accesorios.map(function(ex){ return {name:ex.name, tipo:"Accesorio"}; }));
   currentExercises = exercises;
   currentVideoIndex = 0;
   var car = $("d-carousel");
@@ -715,28 +1144,66 @@ function applyAthlete(){
 function setSyncStatus(msg){ var el = $("syncStatus"); if(el) el.textContent = msg; }
 function mapProgramRow(r){
   if(!r) return null;
-  var estado = r[COLUMN_MAP.estado] || r.estado || "";
+  var estado = getCol(r, [COLUMN_MAP.estado, "estado"]);
   if(String(estado).toLowerCase() === "cancelado") return null;
-  var tipo = r[COLUMN_MAP.cls] || r.tipo || "";
+  var tipo = getCol(r, [COLUMN_MAP.cls, "tipo"]);
+  var obj = getCol(r, [COLUMN_MAP.objetivo, "objetivo"]);
+  /* Volumen ya no se muestra como bloque: se ignora en la vista.
+     Intensidad sí se lee, pero solo para armar los banners de cada
+     bloque en el detalle, nunca como cuadro aparte. */
+  var inten = getCol(r, [COLUMN_MAP.intensidad, "intensidad"]);
+  var cal = getCol(r, [COLUMN_MAP.calentamiento, "calentamiento"]);
+  var sesionTxt = getCol(r, [COLUMN_MAP.title, "sesion", "título", "titulo"]) || tipo || "";
   var parts = [];
-  var obj = r[COLUMN_MAP.objetivo] || r.objetivo; if(obj) parts.push(obj);
-  var vol = r[COLUMN_MAP.volumen] || r.volumen; if(vol) parts.push("Volumen: " + vol);
-  var inten = r[COLUMN_MAP.intensidad] || r.intensidad; if(inten) parts.push("Intensidad: " + inten);
-  var cal = r[COLUMN_MAP.calentamiento] || r.calentamiento; if(cal) parts.push("Calentamiento: " + cal);
-  var sesionTxt = r[COLUMN_MAP.title] || r.sesion || tipo || "";
+  if(obj) parts.push(obj);
+  /* Ejercicios desde Sheets: columnas Principal / EjercicioPrincipal y
+     Accesorios si existen; si no, el principal es el nombre de la sesión. */
+  var principalRaw = getCol(r, ["Principal", "EjercicioPrincipal", "Ejercicio principal", "MovimientoPrincipal"]);
+  var accesoriosRaw = getCol(r, ["Accesorios", "Accesorio", "EjerciciosAccesorios"]);
+  var principal = principalRaw ? normalizeExercises(principalRaw) : (sesionTxt ? normalizeExercises([sesionTxt]) : []);
+  var accesorios = accesoriosRaw ? normalizeExercises(accesoriosRaw) : [];
+  /* Sets / Reps / Descanso sueltos de la fila aplican al principal,
+     solo cuando ese ejercicio no los trae ya en su propio texto. */
+  var rowSets = getCol(r, ["Sets", "Series", "SetsPrincipal"]);
+  var rowReps = getCol(r, ["Reps", "Repeticiones", "RepsPrincipal"]);
+  var rowRest = getCol(r, ["Descanso", "DescansoEntreSets", "Rest"]);
+  var rowFocus = getCol(r, ["Musculo", "Músculo", "GrupoMuscular", "Trabajo", "Enfoque"]);
+  if(principal.length){
+    if(rowSets && !principal[0].sets) principal[0].sets = rowSets;
+    if(rowReps && !principal[0].reps) principal[0].reps = rowReps;
+    if(rowRest && !principal[0].rest) principal[0].rest = rowRest;
+    if(rowFocus && !principal[0].focus) principal[0].focus = rowFocus;
+  }
+  /* Indicaciones propias por bloque: solo si vienen en Sheets. */
+  var notaPrincipal = getCol(r, ["Indicaciones", "Indicacion", "Indicación", "Notas", "Nota", "IndicacionesPrincipal"]);
+  if(notaPrincipal && principal.length && !principal[0].nota) principal[0].nota = notaPrincipal;
+  var notasAcc = getCol(r, ["IndicacionesAccesorios", "NotasAccesorios"]);
+  if(notasAcc && accesorios.length){
+    var notaList = notasAcc.split(/\r?\n|;/).map(function(s){ return s.trim(); });
+    accesorios.forEach(function(ex, i){ if(notaList[i] && !ex.nota) ex.nota = notaList[i]; });
+  }
+  /* Intensidad propia por bloque (opcional en Sheets): si un workout
+     debe ir a muy alta intensidad, su banner lo dice en su tarjeta,
+     sin depender de la intensidad general del día. */
+  var intenPrincipal = getCol(r, ["IntensidadPrincipal", "IntensidadBloquePrincipal"]);
+  if(intenPrincipal && principal.length && !principal[0].intensidad) principal[0].intensidad = intenPrincipal;
+  var intenAcc = getCol(r, ["IntensidadAccesorios"]);
+  if(intenAcc && accesorios.length){
+    var intenList = intenAcc.split(/\r?\n|;/).map(function(s){ return s.trim(); });
+    accesorios.forEach(function(ex, i){ if(intenList[i] && !ex.intensidad) ex.intensidad = intenList[i]; });
+  }
   return {
-    dow: r[COLUMN_MAP.dow] || r.dia || "",
+    dow: getCol(r, [COLUMN_MAP.dow, "dia", "día"]) || "",
     cls: (tipo in TIPO_CLASS) ? TIPO_CLASS[tipo] : "",
     title: sesionTxt,
     desc: parts.join(" · "),
     tags: tipo ? [tipo] : [],
     detail: {
-      objetivo: (r[COLUMN_MAP.objetivo] || r.objetivo) || sesionTxt,
-      volumen: (r[COLUMN_MAP.volumen] || r.volumen) || "Definido en tu programa del ciclo.",
-      intensidad: (r[COLUMN_MAP.intensidad] || r.intensidad) || "Definida en tu programa del ciclo.",
-      calentamiento: (r[COLUMN_MAP.calentamiento] || r.calentamiento) || "Calentamiento definido en tu programa del ciclo.",
-      principal: sesionTxt ? [sesionTxt] : [],
-      accesorios: []
+      objetivo: obj || sesionTxt,
+      intensidad: inten || "",
+      calentamiento: cal || "",
+      principal: principal,
+      accesorios: accesorios
     }
   };
 }
