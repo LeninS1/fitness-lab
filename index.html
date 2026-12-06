@@ -181,9 +181,6 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .intensity-banner.ib-alta{background:var(--red);color:#fff;border-color:var(--red)}
 .intensity-banner.ib-media{background:var(--yellow);color:var(--yellow-ink);border-color:color-mix(in srgb,var(--yellow) 55%,transparent)}
 .intensity-banner.ib-baja{background:var(--green-soft);color:#14532d;border-color:color-mix(in srgb,var(--green) 30%,transparent)}
-.day-intensity-banner{margin-top:10px}
-.day-intensity-banner .intensity-banner{margin-bottom:0;padding:6px 10px;font-size:12px;border-radius:9px}
-.day-intensity-banner .intensity-banner .ib-label{font-size:11px}
 .block{margin-top:22px}
 .block h3{margin-top:0}
 .exlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -501,7 +498,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <div class="detail-grid">
         <div class="detail-stat"><span>Objetivo</span><b id="d-objetivo">—</b></div>
       </div>
-      <div class="day-intensity-banner" id="d-intensity-banner" aria-label="Intensidad del día"></div>
       <div class="block" style="margin-top:18px">
         <h3 style="margin-bottom:6px">Calentamiento</h3>
         <p class="sub" style="margin-bottom:10px">En orden, uno tras otro, pensado para los ejercicios principales de hoy.</p>
@@ -1060,11 +1056,9 @@ function openDay(idx){
   $("d-title").textContent = d.title || "Sesión";
   $("d-tags").innerHTML = (d.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("");
   $("d-objetivo").textContent = det.objetivo;
-  /* Sin cuadros de volumen ni de intensidad: la intensidad del día
-     se muestra como banner, y cada bloque lleva el suyo propio. */
+  /* Sin banner de intensidad debajo del objetivo: solo cada bloque
+     de ejercicio lleva su propio banner de intensidad. */
   var dayIntensity = parseIntensity(det.intensidad);
-  var dayBannerEl = $("d-intensity-banner");
-  if(dayBannerEl) dayBannerEl.innerHTML = intensityBannerHtml(dayIntensity);
   /* Calentamiento como sucesión numerada */
   var warmEl = $("d-calentamiento");
   if(det.calentamiento.length){
