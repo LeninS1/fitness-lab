@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      if (params.get("hatch_target") === "tv") root.dataset.hatchTarget = "tv";
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+<link rel="icon" href="data:," />
+<title>Fitness Lab Compartida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#0b5fff; --blue-dark:#0a48c8; --blue-soft:#eaf1ff; --yellow:#ffc800; --yellow-soft:#fff6cf; --yellow-ink:#161200;
+  --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef2f8; --surface3:#f8fafc; --ink:#0b1220; --muted:#64748b; --muted2:#94a3b8; --line:#e5eaf2;
+  --green:#16a34a; --green-soft:#dcfce7; --amber:#d97706; --amber-soft:#fef3c7; --red:#dc2626; --red-soft:#fee2e2;
+  --radius:24px; --radius-sm:16px;
+  --shadow:0 2px 6px rgba(11,18,32,.04),0 16px 40px -18px rgba(11,18,32,.14);
+  --shadow-sm:0 1px 3px rgba(11,18,32,.05),0 8px 24px -12px rgba(11,18,32,.12);
+  --display:"Sora",system-ui,sans-serif; --body:"Manrope",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#070a12; --surface:#111827; --surface2:#1a2436; --surface3:#0d1424; --ink:#f1f5f9; --muted:#94a3b8; --muted2:#64748b; --line:#1e2a3f; --blue:#3b82f6; --blue-dark:#3b82f6; --blue-soft:#172554; --yellow-soft:#2a2200; --shadow:0 2px 6px rgba(0,0,0,.3),0 16px 40px -18px rgba(0,0,0,.5); --shadow-sm:0 1px 3px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--body);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-size:16px;line-height:1.5}
+button,[role="button"],select,input,textarea{font:inherit}
+button,select,input:not([type="checkbox"]){min-height:48px}
+a{min-height:36px;display:inline-flex;align-items:center}
+::selection{background:var(--yellow);color:#111}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px 96px}
+@media(max-width:560px){.wrap{padding:0 16px 80px}}
+
+/* Header — dark hero, rounded, modern */
+.topbar{background:#050a18;color:#fff;margin:0 0 8px;position:relative;overflow:hidden}
+.topbar::after{content:"";position:absolute;right:-70px;top:-90px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(11,95,255,.55) 0%,rgba(11,95,255,0) 68%);pointer-events:none}
+.topbar::before{content:"";position:absolute;left:38%;bottom:-120px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,0,.16) 0%,rgba(255,200,0,0) 70%);pointer-events:none}
+.topbar-in{max-width:1020px;margin:0 auto;padding:30px 20px 28px;display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap;position:relative;z-index:1}
+.brand h1{font-family:var(--display);font-size:clamp(32px,5vw,44px);line-height:1;letter-spacing:-.03em;margin:0;font-weight:800}
+.brand h1 span{color:var(--yellow)}
+.brand p{margin:8px 0 0;color:#aebdd6;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.datebox{text-align:right;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;backdrop-filter:blur(6px)}
+.datebox strong{display:block;font-family:var(--display);font-size:19px;line-height:1.1;letter-spacing:-.01em;font-weight:700}
+.datebox span{color:#9fb0cc;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+@media(max-width:560px){.datebox{text-align:left}}
+
+/* Athlete selector */
+.athletes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 8px}
+.athlete{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:16px;text-align:left;cursor:pointer;color:var(--ink);box-shadow:var(--shadow-sm);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.athlete:hover{transform:translateY(-2px)}
+.athlete .ini{width:44px;height:44px;border-radius:14px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-family:var(--display);font-size:16px;margin-bottom:10px;letter-spacing:-.02em}
+.athlete strong{display:block;font-size:15px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+.athlete small{color:var(--muted);font-size:12.5px;font-weight:600}
+.athlete[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent),var(--shadow-sm)}
+.athlete[aria-pressed="true"] .ini{background:var(--blue);color:#fff}
+@media(max-width:560px){.athletes{grid-template-columns:1fr 1fr;gap:10px}.athlete{padding:14px}.athlete strong{font-size:14px}}
+
+/* Tabs — segmented control */
+.tabs{display:flex;gap:6px;margin:18px 0 22px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);padding:6px;border-radius:999px;box-shadow:var(--shadow-sm);width:fit-content;max-width:100%}
+.tab{border:none;background:transparent;color:var(--muted);padding:10px 18px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13.5px;letter-spacing:-.01em;min-height:44px;transition:background .18s ease,color .18s ease}
+.tab:hover{color:var(--ink)}
+.tab.active{background:var(--ink);color:#fff;box-shadow:0 6px 16px -6px rgba(11,18,32,.45)}
+.tab:focus-visible,.athlete:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+@media(max-width:700px){.tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}.tab{text-align:center;padding:11px 8px;font-size:13px}}
+
+section.panel{display:none}
+section.panel.active{display:block;animation:fadeIn .25s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){section.panel.active{animation:none}.athlete:hover{transform:none}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin-bottom:20px;box-shadow:var(--shadow)}
+@media(max-width:560px){.card{padding:22px 18px;border-radius:20px}}
+.card h2{font-family:var(--display);font-size:clamp(21px,3vw,26px);margin:0 0 6px;letter-spacing:-.025em;line-height:1.15;font-weight:800}
+.card h3{font-family:var(--display);font-size:17px;margin:26px 0 10px;letter-spacing:-.015em;font-weight:700}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 18px;line-height:1.6;font-weight:500}
+.rule{background:var(--yellow-soft);border:1px solid color-mix(in srgb,var(--yellow) 38%,transparent);padding:16px 18px;border-radius:var(--radius-sm);font-size:14.5px;line-height:1.6;font-weight:500}
+.rule strong{font-family:var(--display);letter-spacing:-.01em}
+
+/* Form */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:12px}}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface3);color:var(--ink);width:100%;font-weight:600;transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
+.field textarea{min-height:84px;resize:vertical;line-height:1.5}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:var(--surface);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 16%,transparent)}
+.field.readonly input{background:var(--surface2);color:var(--muted);border-style:dashed;cursor:not-allowed;font-weight:700}
+.field.readonly input:focus{border-color:var(--line);box-shadow:none;background:var(--surface2)}
+.grid-divider{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:14px;font-weight:700;letter-spacing:-.01em;margin-top:14px;padding:10px 14px;background:var(--surface2);border-radius:999px}
+.grid-divider span{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:700;margin-left:2px}
+.grid-divider::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--yellow);flex:0 0 8px;box-shadow:0 0 0 3px color-mix(in srgb,var(--yellow) 25%,transparent)}
+
+/* Semaforo */
+.semaforo{display:flex;gap:16px;align-items:flex-start;border-radius:20px;padding:20px;border:1px solid var(--line);background:var(--surface3)}
+.dot{width:48px;height:48px;border-radius:50%;flex:0 0 48px;background:var(--muted2);box-shadow:inset 0 0 0 5px rgba(255,255,255,.35),0 4px 12px rgba(11,18,32,.15)}
+.semaforo.green{border-color:color-mix(in srgb,var(--green) 35%,transparent);background:var(--green-soft)} .semaforo.green .dot{background:var(--green)}
+.semaforo.amber{border-color:color-mix(in srgb,var(--amber) 35%,transparent);background:var(--amber-soft)} .semaforo.amber .dot{background:var(--amber)}
+.semaforo.red{border-color:color-mix(in srgb,var(--red) 35%,transparent);background:var(--red-soft)} .semaforo.red .dot{background:var(--red)}
+@media(prefers-color-scheme:dark){.semaforo.green,.semaforo.amber,.semaforo.red{background:var(--surface3)}}
+.semaforo strong{font-family:var(--display);font-size:20px;display:block;line-height:1.2;letter-spacing:-.02em;font-weight:800}
+.semaforo p{margin:6px 0 0;font-size:14.5px;line-height:1.6;color:var(--muted);font-weight:500}
+.semaforo p b{color:var(--ink)}
+
+/* Buttons */
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{border:none;border-radius:999px;padding:13px 22px;font-weight:800;cursor:pointer;text-decoration:none;font-size:14.5px;justify-content:center;letter-spacing:-.01em;transition:transform .15s ease,box-shadow .15s ease,background .15s ease,opacity .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:0 10px 22px -10px color-mix(in srgb,var(--blue) 70%,transparent)}
+.btn-blue:hover{background:var(--blue-dark)}
+.btn-yellow{background:var(--yellow);color:var(--yellow-ink);box-shadow:0 10px 22px -10px rgba(255,200,0,.7)}
+.btn-dark{background:var(--ink);color:var(--bg)}
+.btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.btn:active{transform:translateY(1px)}
+@media(prefers-reduced-motion:reduce){.btn:hover,.btn:active{transform:none}}
+.status{font-size:14px;font-weight:700;margin-top:12px;min-height:20px;line-height:1.5}
+.status.ok{color:var(--green)}
+
+/* Program — clean day cards */
+.week{display:grid;gap:12px}
+.day{display:grid;grid-template-columns:96px 1fr;gap:14px;border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--surface);box-shadow:var(--shadow-sm);cursor:pointer;text-align:left;width:100%;font:inherit;color:var(--ink);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;align-items:start}
+.day:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--blue) 40%,var(--line));box-shadow:var(--shadow)}
+.day:focus-visible{border-color:var(--blue);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 18%,transparent)}
+.day .dow{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.02em;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:7px 10px;text-align:center;line-height:1.2}
+.day.gym .dow{background:var(--blue);color:#fff}
+.day.run .dow{background:var(--yellow);color:var(--yellow-ink)}
+.day strong{display:block;font-size:16px;line-height:1.3;font-weight:800;letter-spacing:-.015em}
+.day p{margin:5px 0 0;color:var(--muted);font-size:14px;line-height:1.55;font-weight:500}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--surface2);color:var(--muted);margin-top:8px;margin-right:5px}
+@media(max-width:480px){.day{grid-template-columns:1fr;padding:16px}.day .dow{justify-self:start}}
+.day .go{font-size:12.5px;font-weight:800;color:var(--blue);margin-top:10px;display:inline-flex;align-items:center;gap:4px}
+.week-hint{color:var(--muted);font-size:13.5px;margin:0 0 12px;font-weight:600;line-height:1.55}
+
+/* Detalle del día */
+.backbtn{margin-bottom:14px}
+.detail-head .dow-big{font-family:var(--display);font-size:15px;font-weight:800;color:var(--blue);line-height:1;letter-spacing:.06em;text-transform:uppercase;background:var(--blue-soft);display:inline-block;padding:7px 12px;border-radius:999px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:18px 0}
+@media(max-width:560px){.detail-grid{grid-template-columns:1fr}}
+.detail-stat{border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px;background:var(--surface3)}
+.detail-stat span{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.detail-stat b{font-size:14.5px;line-height:1.5;font-weight:700}
+.block{margin-top:22px}
+.block h3{margin-top:0}
+.exlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.exlist li{border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px;font-size:15px;font-weight:700;display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--surface3)}
+.exlist li small{color:var(--blue);background:var(--blue-soft);font-size:11px;text-transform:uppercase;font-weight:800;letter-spacing:.05em;white-space:nowrap;padding:4px 9px;border-radius:999px}
+
+/* Reproductor incrustado + Carrusel de videos (tipo TrueCoach) */
+.video-stage{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#050a18;box-shadow:var(--shadow-sm);margin-bottom:16px}
+.video-frame-wrap{position:relative;aspect-ratio:16/9;background:#050a18;width:100%}
+.video-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#050a18}
+.video-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;color:#c7d2e8}
+.video-placeholder .play-big{width:64px;height:64px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(220,38,38,.7)}
+.video-placeholder .play-big::after{content:"";border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
+.video-placeholder strong{font-family:var(--display);color:#fff;font-size:16px;line-height:1.3;letter-spacing:-.01em}
+.video-placeholder span{font-size:13px;font-weight:600;line-height:1.5;max-width:420px}
+.video-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;background:var(--surface);flex-wrap:wrap}
+.video-meta strong{display:block;font-size:15px;line-height:1.3;font-weight:800;letter-spacing:-.015em;color:var(--ink)}
+.video-meta span{display:block;color:var(--muted);font-size:12.5px;font-weight:600;margin-top:2px}
+.video-meta .live-dot{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--green);background:var(--green-soft);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.video-meta .live-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+.carousel-wrap{position:relative}
+.carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.carousel::-webkit-scrollbar{display:none}
+.slide{flex:0 0 84%;max-width:420px;scroll-snap-align:start;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow-sm);transition:border-color .18s ease,box-shadow .18s ease}
+@media(min-width:700px){.slide{flex-basis:46%}}
+.slide.active{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent),var(--shadow-sm)}
+.slide-btn{display:block;width:100%;text-align:left;text-decoration:none;color:inherit;background:none;border:none;padding:0;cursor:pointer;min-height:0}
+.slide-btn:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+.thumb{aspect-ratio:16/9;background:#050a18;display:grid;place-items:center;position:relative}
+.thumb .play{width:60px;height:60px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(220,38,38,.7)}
+.thumb .play::after{content:"";border-left:19px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+.slide.active .thumb .play{background:var(--blue);box-shadow:0 10px 24px -8px color-mix(in srgb,var(--blue) 70%,transparent)}
+.thumb .yt{position:absolute;bottom:12px;right:12px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:999px}
+.slide.active .thumb .yt{background:var(--blue)}
+.slide-body{padding:16px}
+.slide-body strong{display:block;font-size:16px;line-height:1.3;font-weight:800;letter-spacing:-.015em}
+.slide-body span{color:var(--muted);font-size:13px;font-weight:600}
+.slide.active .slide-body span{color:var(--blue);font-weight:800}
+.carousel-nav{display:flex;align-items:center;gap:10px;margin-top:4px}
+.carousel-nav button{width:48px;height:48px;min-height:48px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:22px;cursor:pointer;line-height:1;box-shadow:var(--shadow-sm);display:grid;place-items:center}
+.carousel-count{font-weight:800;font-size:13.5px;color:var(--muted)}
+
+/* Table-like rows */
+.kv{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}
+.kv:last-child{border-bottom:none}
+.kv span{color:var(--muted);font-weight:600} .kv b{text-align:right;font-weight:800;letter-spacing:-.01em}
+.kv a{color:var(--blue);font-weight:800;text-decoration:none}
+ol.steps{margin:12px 0 0;padding-left:20px;line-height:1.65;font-size:14.5px;color:var(--muted);font-weight:500}
+ol.steps b{color:var(--ink)}
+pre.rowbox{background:#050a18;color:#dbeafe;border-radius:var(--radius-sm);padding:16px;overflow-x:auto;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid #1e293b}
+.entry{border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px;margin-bottom:10px;font-size:14.5px;background:var(--surface3);line-height:1.55}
+.entry strong{font-family:var(--display);font-size:15px;letter-spacing:-.01em}
+.empty{color:var(--muted);font-size:14.5px;font-weight:600;border:1.5px dashed var(--line);border-radius:var(--radius-sm);padding:22px 16px;text-align:center;background:var(--surface3)}
+footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margin-top:10px;font-weight:500}
+
+/* Gate (acceso con código) */
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:#050a18}
+#gate[hidden]{display:none}
+.gate-card{width:100%;max-width:430px;background:var(--surface);color:var(--ink);border-radius:28px;padding:34px 28px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55)}
+.gate-card::before{content:"";display:block;width:44px;height:6px;border-radius:999px;background:var(--yellow);margin-bottom:20px}
+.gate-brand{font-family:var(--display);font-size:38px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.gate-brand span{color:var(--blue)}
+.gate-sub{color:var(--muted);font-size:15px;line-height:1.6;margin:12px 0 20px;font-weight:500}
+#gateForm label{display:block;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:7px}
+#gateCode{width:100%;font-size:28px;letter-spacing:.45em;text-align:center;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface3);color:var(--ink);font-weight:800}
+#gateCode:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 16%,transparent);background:var(--surface)}
+.gate-error{color:var(--red);font-weight:700;font-size:14px;min-height:20px;margin-top:8px;line-height:1.5}
+.gate-btn{width:100%;margin-top:10px}
+.gate-note{color:var(--muted);font-size:13px;line-height:1.6;margin:18px 0 0;font-weight:500}
+
+/* Aviso temporal */
+.tempnotice{margin:20px 0 6px;border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);background:var(--amber-soft);border-radius:20px;padding:16px 18px;font-size:14.5px;line-height:1.6}
+.tempnotice strong{font-family:var(--display);font-size:16px;display:block;margin-bottom:2px}
+
+/* Session bar */
+.sessionbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:22px 0 6px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow-sm)}
+.sessionbar strong{display:block;font-family:var(--display);font-size:19px;line-height:1.15;letter-spacing:-.02em;font-weight:800}
+.sessionbar small{color:var(--muted);font-size:13px;font-weight:700}
+
+/* Widget */
+#widget{display:none}
+html[data-hatch-view="widget"] #app{display:none}
+html[data-hatch-view="widget"] #gate{display:none}
+html[data-hatch-view="widget"] #widget{display:flex}
+#widget{flex-direction:column;justify-content:center;gap:6px;padding:18px;background:#050a18;color:#fff;height:100vh;max-height:100vh;overflow:hidden;font-family:var(--body)}
+#widget::before{content:"";width:36px;height:5px;border-radius:999px;background:var(--yellow);margin-bottom:4px}
+#widget .w-title{font-family:var(--display);font-size:30px;line-height:1;font-weight:800;letter-spacing:-.03em}
+#widget .w-title span{color:var(--yellow)}
+#widget p{margin:0;color:#c7d2e8;font-size:14px;line-height:1.45;font-weight:600}
+#widget .w-names{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#widget .w-names span{border:1px solid #33415e;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+html[data-hatch-size="small"] #widget{padding:12px;gap:3px}
+html[data-hatch-size="small"] #widget .w-title{font-size:24px}
+html[data-hatch-size="small"] #widget .w-names{display:none}
+html[data-hatch-size="small"] #widget .w-desc{display:none}
+html[data-hatch-size="small"] #widget p{font-size:12.5px}
+html[data-hatch-size="medium"] #widget{padding:14px;gap:4px}
+html[data-hatch-size="medium"] #widget p{font-size:13px;line-height:1.35}
+html[data-hatch-size="watch"] #widget, html[data-hatch-size="watch_round"] #widget{align-items:center;text-align:center}
+html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round"] #widget::before{margin-inline:auto}
+</style>
+</head>
+<body>
+
+<!-- WIDGET -->
+<section id="widget" aria-label="Fitness Lab">
+  <div class="w-title">Fitness <span>Lab</span></div>
+  <p id="w-date">Check-in de hoy</p>
+  <p class="w-desc">Perfil de Lenin Santana.</p>
+</section>
+
+<!-- GATE: sin código válido no se muestra ningún perfil.
+     TEMPORALMENTE DESACTIVADA (ver GATE_ENABLED en el script): el código de
+     la puerta y la SYNC_URL se quedan guardados en esta página para volver a
+     activarlos al publicar en GitHub Pages. No borrar. -->
+<section id="gate" aria-label="Acceso con código" hidden>
+  <div class="gate-card">
+    <div class="gate-brand">Fitness <span>Lab</span></div>
+    <p class="gate-sub">Ingresa tu código de 4 dígitos para entrar a tu perfil. Cada código abre solo el programa, las métricas y los resultados de su atleta.</p>
+    <form id="gateForm">
+      <label for="gateCode">Tu código</label>
+      <input id="gateCode" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" aria-describedby="gateError">
+      <div class="gate-error" id="gateError" role="alert"></div>
+      <button class="btn btn-yellow gate-btn" type="submit">Entrar a mi perfil →</button>
+    </form>
+    <p class="gate-note" id="gateSyncNote">Al entrar con tu código, la app trae tu programa base desde tu Sheet y envía tus scores a tu archivo de control.</p>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="app" hidden>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <h1>Fitness <span>Lab</span></h1>
+      <p>Compartida · Control de entrenamiento</p>
+    </div>
+    <div class="datebox"><strong id="todayLabel">Hoy</strong><span>Check-in diario</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Session bar: muestra directo el perfil de Lenin Santana -->
+  <div class="sessionbar">
+    <div><strong id="sessionName">—</strong><small id="sessionRole">—</small></div>
+    <button class="btn btn-ghost" id="btnLock" type="button">Bloquear · cambiar código</button>
+  </div>
+  <p class="sub" id="sessionNote" style="margin-top:8px">Ves y registras en el archivo de <b>Lenin Santana</b> en Google Sheets. El registro y los enlaces de abajo apuntan a su Sheet.</p>
+
+  <nav class="tabs" aria-label="Secciones">
+    <button class="tab active" data-tab="checkin">Check-in</button>
+    <button class="tab" data-tab="programa">Programa base</button>
+    <button class="tab" data-tab="semana">Semana</button>
+    <button class="tab" data-tab="sheet">Mi Sheet</button>
+  </nav>
+
+  <!-- CHECK-IN -->
+  <section class="panel active" id="panel-checkin">
+    <div class="card">
+      <h2>Check-in de hoy — <span class="athleteName">Lenin Santana</span></h2>
+      <p class="sub">Las métricas del reloj son solo de lectura: vienen del reloj y no se editan. Tú solo registras tu percepción. Al terminar, genera tu fila y canalízala a tu Google Sheet con los botones de abajo.</p>
+      <form id="checkinForm">
+        <div class="grid">
+          <div class="field"><label for="f-fecha">Fecha</label><input type="date" id="f-fecha" required></div>
+          <div class="field"><label for="f-tipo">Entrenamiento de hoy</label>
+            <select id="f-tipo">
+              <option>Gym</option><option>Carrera</option><option>Workout HYROX</option><option>Movilidad</option><option>Descanso</option><option>Mixto</option>
+            </select></div>
+          <div class="grid-divider">Del reloj <span>Solo lectura · no editable</span></div>
+          <div class="field readonly"><label for="f-sueno-s">Score de sueño (0–100) · reloj</label><input type="number" id="f-sueno-s" min="0" max="100" placeholder="Del reloj" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
+          <div class="field readonly"><label for="f-fc">FC en reposo (ppm) · reloj</label><input type="number" id="f-fc" min="25" max="120" placeholder="Del reloj" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
+          <div class="field readonly"><label for="f-hrv">HRV (ms) · reloj</label><input type="number" id="f-hrv" min="0" max="300" placeholder="Del reloj" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
+          <div class="field readonly"><label for="f-bb">Body Battery (0–100) · reloj</label><input type="number" id="f-bb" min="0" max="100" placeholder="Del reloj" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
+          <div class="field readonly"><label for="f-read">Readiness (0–100) · reloj</label><input type="number" id="f-read" min="0" max="100" placeholder="Del reloj" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
+          <div class="grid-divider">Tu percepción <span>Esto sí lo registras tú</span></div>
+          <div class="field"><label for="f-sueno-h">Sueño (horas)</label><input type="number" id="f-sueno-h" step="0.1" min="0" max="16" placeholder="7.8" inputmode="decimal"></div>
+          <div class="field"><label for="f-energia">Energía (1–10)</label><input type="number" id="f-energia" min="1" max="10" placeholder="6" inputmode="numeric"></div>
+          <div class="field"><label for="f-dolor">Dolor / molestia (0–10)</label><input type="number" id="f-dolor" min="0" max="10" placeholder="0" inputmode="numeric"></div>
+          <div class="field"><label for="f-motiv">Motivación (1–10)</label><input type="number" id="f-motiv" min="1" max="10" placeholder="8" inputmode="numeric"></div>
+          <div class="field"><label for="f-dur">Duración (min)</label><input type="number" id="f-dur" min="0" max="600" placeholder="60" inputmode="numeric"></div>
+          <div class="field"><label for="f-rpe">RPE sesión (1–10)</label><input type="number" id="f-rpe" min="1" max="10" step="0.5" placeholder="7" inputmode="decimal"></div>
+          <div class="field"><label for="f-carga">Carga (opcional, sRPE auto si hay duración × RPE)</label><input type="number" id="f-carga" min="0" placeholder="Auto" inputmode="numeric"></div>
+          <div class="field full"><label for="f-obs">Observaciones / percepciones</label><textarea id="f-obs" placeholder="Cómo dormiste, cómo se sintió la sesión, algo que el reloj no ve…"></textarea></div>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Semáforo del día</h2>
+      <p class="sub">Se calcula al momento con los datos del reloj (Readiness, sueño) y tu percepción (dolor y energía). Es el contraste rápido objetivo vs. subjetivo.</p>
+      <div class="semaforo" id="semaforo">
+        <div class="dot" aria-hidden="true"></div>
+        <div><strong id="semTitle">Sin datos todavía</strong><p id="semText">Registra tu percepción — sueño en horas, dolor o energía — y aquí aparece tu semáforo con el ajuste sugerido para hoy.</p></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-yellow" id="btnCalc" type="button">Calcular semáforo</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Enviar a mi Google Sheet</h2>
+      <p class="sub">El botón <b>Enviar</b> copia tu fila — en el orden exacto de columnas de tu tabla diaria — y abre tu Sheet para pegarla en la primera fila vacía.</p>
+      <pre class="rowbox" id="rowPreview">Tu fila aparecerá aquí cuando llenes el check-in.</pre>
+      <div class="actions">
+        <button class="btn btn-yellow" id="btnSend" type="button">Enviar a mi Sheet →</button>
+        <button class="btn btn-dark" id="btnAdd" type="button">Guardar en esta sesión</button>
+      </div>
+      <div class="status" id="copyStatus" role="status" aria-live="polite"></div>
+      <ol class="steps">
+        <li>Al tocar <b>Enviar a mi Sheet</b>, la fila queda copiada y se abre el archivo de <span class="athleteName">Lenin Santana</span>.</li>
+        <li>En la pestaña diaria, toca la primera celda vacía de la fila siguiente y pega (mantén presionado → Pegar). Listo.</li>
+      </ol>
+      <h3>Respaldo</h3>
+      <div class="actions" style="margin-top:6px">
+        <button class="btn btn-ghost" id="btnCopy" type="button">Solo copiar la fila</button>
+        <a class="btn btn-ghost" id="btnOpenSheet" href="#" target="_blank" rel="noopener">Solo abrir mi Sheet</a>
+        <button class="btn btn-ghost" id="btnCsv" type="button">Descargar CSV</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Registros de esta sesión</h2>
+      <p class="sub">Lo que guardes aquí queda en pantalla mientras la app esté abierta, para que puedas revisar o exportar varios días seguidos.</p>
+      <div id="entriesList"><div class="empty">Todavía no guardas ningún registro en esta sesión.</div></div>
+      <div class="actions"><button class="btn btn-ghost" id="btnCsvAll" type="button">Descargar todos en CSV</button></div>
+    </div>
+  </section>
+
+  <!-- PROGRAMA -->
+  <section class="panel" id="panel-programa">
+    <div class="card">
+      <h2>Programa base — Diciembre 2026</h2>
+      <div class="rule"><strong>Regla de sesión de gym:</strong> primero 1–2 ejercicios compuestos (bench press, back squat, remo) y después los accesorios para el músculo que toca ese día. El compuesto va primero porque ahí va la carga fuerte.</div>
+      <p class="sub" id="syncStatus" role="status" style="margin-top:12px" hidden></p>
+      <h3>Semana</h3>
+      <p class="week-hint">Toca un día para abrir su detalle: calentamiento, ejercicios, volumen, intensidad y objetivo.</p>
+      <div class="week" id="weekList"></div>
+      <div class="actions">
+        <a class="btn btn-blue" id="btnOpenProgram" href="#" target="_blank" rel="noopener">Abrir Programa Base en Sheets</a>
+      </div>
+      <p class="footer note">Slots semanales de la plantilla: fuerza, carrera, workout y movilidad distribuidos en los 7 días. Si cambias una sesión en la Sheet de PROGRAMACION, esa Sheet manda — la app es solo la vista para el celular.</p>
+    </div>
+  </section>
+
+  <!-- DETALLE DEL DÍA -->
+  <section class="panel" id="panel-dia">
+    <button class="btn btn-ghost backbtn" id="btnBackProgram" type="button">← Volver a la semana</button>
+    <div class="card detail-head">
+      <div class="dow-big" id="d-dow">Día</div>
+      <h2 id="d-title" style="margin-top:4px">Sesión</h2>
+      <div id="d-tags"></div>
+      <div class="detail-grid">
+        <div class="detail-stat"><span>Objetivo</span><b id="d-objetivo">—</b></div>
+        <div class="detail-stat"><span>Volumen</span><b id="d-volumen">—</b></div>
+        <div class="detail-stat"><span>Intensidad</span><b id="d-intensidad">—</b></div>
+      </div>
+      <div class="block">
+        <h3>Calentamiento</h3>
+        <div class="rule" id="d-calentamiento">—</div>
+      </div>
+      <div class="block" id="d-principal-block">
+        <h3>Ejercicio principal</h3>
+        <ul class="exlist" id="d-principal"></ul>
+      </div>
+      <div class="block" id="d-accesorios-block">
+        <h3>Accesorios</h3>
+        <ul class="exlist" id="d-accesorios"></ul>
+      </div>
+      <div class="block">
+        <h3>Ejemplos en video</h3>
+        <p class="sub">Toca un ejercicio del carrusel y el video se reproduce aquí dentro, con su reproductor, sin salir de la app. Desliza para ver los demás ejercicios de la sesión.</p>
+        <div class="video-stage" id="d-video-stage">
+          <div class="video-frame-wrap" id="d-video-wrap">
+            <div class="video-placeholder" id="d-video-placeholder">
+              <div class="play-big" aria-hidden="true"></div>
+              <strong>Elige un ejercicio para ver su video</strong>
+              <span>Toca cualquier tarjeta del carrusel de abajo y el ejemplo se carga en este reproductor.</span>
+            </div>
+            <iframe id="d-video-iframe" title="Video del ejercicio" hidden allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" playsinline></iframe>
+          </div>
+          <div class="video-meta">
+            <div><strong id="d-video-title">Sin ejercicio seleccionado</strong><span id="d-video-sub">Reproductor dentro de la app</span></div>
+            <span class="live-dot" id="d-video-badge" hidden>Reproduciendo aquí</span>
+          </div>
+        </div>
+        <div class="carousel-wrap">
+          <div class="carousel" id="d-carousel"></div>
+          <div class="carousel-nav">
+            <button type="button" id="carPrev" aria-label="Video anterior">‹</button>
+            <button type="button" id="carNext" aria-label="Video siguiente">›</button>
+            <span class="carousel-count" id="carCount"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEMANA -->
+  <section class="panel" id="panel-semana">
+    <div class="card">
+      <h2>Contraste semanal</h2>
+      <p class="sub">Aquí se cruzan los dos lados: lo objetivo (reloj/banda: sueño, FC, HRV, carga) contra lo subjetivo (tus scores y percepciones). Con los registros guardados en esta sesión se calcula:</p>
+      <div class="kv"><span>Carga aguda (suma 7 días, sRPE)</span><b id="w-acute">—</b></div>
+      <div class="kv"><span>Días registrados en esta sesión</span><b id="w-days">0</b></div>
+      <div class="kv"><span>RPE promedio</span><b id="w-rpe">—</b></div>
+      <div class="kv"><span>Sueño promedio (h)</span><b id="w-sleep">—</b></div>
+      <div class="kv"><span>Readiness promedio</span><b id="w-read">—</b></div>
+      <p class="footer note">La carga crónica, el ACWR (aguda ÷ crónica, zona sana aprox. 0.8–1.3) y la monotonía se calculan en la pestaña <b>Resumen Semanal</b> de tu Sheet, con el historial completo — no solo con lo de esta sesión. Guarda tus filas ahí todos los días y ese resumen siempre estará completo.</p>
+      <div class="actions"><a class="btn btn-yellow" id="btnOpenSheet2" href="#" target="_blank" rel="noopener">Abrir mi Resumen Semanal</a></div>
+    </div>
+  </section>
+
+  <!-- SHEET -->
+  <section class="panel" id="panel-sheet">
+    <div class="card">
+      <h2>Mis archivos — <span class="athleteName">Lenin Santana</span></h2>
+      <p class="sub">Un archivo por atleta, siempre. Estos son los de <span class="athleteName">Lenin Santana</span>, en ENTORNO DE ENTRENAMIENTO.</p>
+      <div class="kv"><span>Control diario + Resumen Semanal (MÉTRICAS)</span><b><a id="linkControl" href="#" target="_blank" rel="noopener">Abrir →</a></b></div>
+      <div class="kv"><span>Programa Base — Diciembre 2026 (PROGRAMACION)</span><b><a id="linkProgram" href="#" target="_blank" rel="noopener">Abrir →</a></b></div>
+      <h3>Sincronización automática (SYNC_URL)</h3>
+      <p class="sub">La URL del Apps Script ya viene configurada y activa desde la primera apertura; este campo solo sirve para sobrescribirla en esta sesión si el Apps Script se vuelve a publicar con otra dirección. La app la llama con tu código (<code>?code=XXXX</code>) para traer solo tu programa base en JSON — mapeo fijo de columnas: Día, Tipo, Sesión, Objetivo, Volumen, Intensidad, Calentamiento y Estado — y le envía tus scores del check-in con ese mismo código para anexarlos a tu archivo de control.</p>
+      <div class="field" style="margin-bottom:10px"><label for="f-sync">SYNC_URL del Apps Script</label><input type="url" id="f-sync" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      <div class="actions" style="margin-top:6px"><button class="btn btn-blue" id="btnSyncNow" type="button">Guardar URL y sincronizar</button></div>
+      <div class="status" id="syncCfgStatus" role="status" aria-live="polite"></div>
+      <h3>Columnas de la tabla diaria</h3>
+      <p class="sub" style="margin-bottom:0">Fecha · Sueño (h) · Score sueño · FC reposo · HRV · Body Battery · Readiness · Carga · Entrenamiento · Duración · RPE · Energía · Dolor · Motivación · Observaciones · Ajuste. La fila que genera el check-in ya viene en este orden.</p>
+    </div>
+  </section>
+
+  <p class="footer note">Fitness Lab Compartida — Lenin Santana, Sebastián Santana, Temo Girón y Ricardo Madrid.</p>
+</main>
+
+</div>
+
+<script>
+var ATHLETES = {
+  lenin: {
+    name: "Lenin Santana", short: "Lenin", ini: "LS", role: "Atleta · HYROX",
+    control: "https://docs.google.com/spreadsheets/d/1C03yIE_KU6hMxDZW0RMe9PbAvelJjgECk1q_AIUbdjU/edit?usp=drivesdk",
+    program: "https://docs.google.com/spreadsheets/d/17bXYM_7SAScXnYY1tHROySGIAm1qHdWE_Cl0bwntMI8/edit?usp=drivesdk",
+    week: [
+      {dow:"Lunes", cls:"gym", title:"Gym — Pecho + deltoide anterior + core/oblicuos", desc:"Principal: bench press. Accesorios: pectoral, deltoide anterior y trabajo de core / oblicuos.", tags:["Fuerza","Compuesto primero"],
+       detail:{objetivo:"Pecho y deltoide anterior, con trabajo de core / oblicuos.", volumen:"Definido en la Sheet del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.", calentamiento:"Cardio suave 5 min + movilidad de hombro y pecho (rotaciones, aperturas con banda) + series progresivas ligeras de bench press antes de la carga de trabajo.", principal:["Bench press"], accesorios:["Trabajo de pectoral","Trabajo de deltoide anterior","Core / oblicuos"]}},
+      {dow:"Martes", cls:"run", title:"Carrera", desc:"Sesión de carrera según bloque de la semana (ritmo controlado o pista). Volumen e intensidad en la Sheet del ciclo.", tags:["Carrera"],
+       detail:{objetivo:"Carrera según el bloque de la semana: ritmo controlado o pista.", volumen:"Definido en la Sheet del ciclo.", intensidad:"Definida en la Sheet del ciclo.", calentamiento:"Trote suave progresivo + movilidad de cadera, rodilla y tobillo + 3–4 progresiones cortas antes del bloque principal.", principal:["Carrera — bloque del día"], accesorios:[]}},
+      {dow:"Miércoles", cls:"gym", title:"Gym — Piernas completo · énfasis flexores, tibial y glúteos", desc:"Principal: back squat. Accesorios: flexores (isquios), musculatura tibial y glúteos.", tags:["Fuerza","Compuesto primero"],
+       detail:{objetivo:"Pierna completa, con énfasis en flexores (isquios), musculatura tibial y glúteos.", volumen:"Definido en la Sheet del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.", calentamiento:"Cardio suave 5 min + movilidad de cadera y tobillo + sentadilla ligera progresiva (goblet / barra vacía) antes de la carga de trabajo.", principal:["Back squat"], accesorios:["Flexores / isquios","Musculatura tibial","Glúteos"]}},
+      {dow:"Jueves", cls:"run", title:"Carrera + movilidad", desc:"Carrera suave o técnica, más bloque de movilidad.", tags:["Carrera","Movilidad"],
+       detail:{objetivo:"Carrera suave o técnica, más bloque de movilidad.", volumen:"Definido en la Sheet del ciclo.", intensidad:"Suave: día de técnica y recuperación activa.", calentamiento:"Trote muy suave + movilidad general antes de la técnica de carrera.", principal:["Carrera suave / técnica"], accesorios:["Bloque de movilidad"]}},
+      {dow:"Viernes", cls:"gym", title:"Gym — Espalda · énfasis romboides, trapecios y erectores", desc:"Principal: remo. Accesorios: romboides, trapecios y erectores espinales.", tags:["Fuerza","Compuesto primero"],
+       detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"Definido en la Sheet del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.", calentamiento:"Cardio suave 5 min + movilidad torácica y de hombro + remo ligero progresivo antes de la carga de trabajo.", principal:["Remo"], accesorios:["Romboides","Trapecios","Erectores espinales"]}},
+      {dow:"Sábado", cls:"run", title:"Workout HYROX", desc:"Workout del ciclo o carrera larga, según la semana (7–13, 14–20, 21–27, 28–31).", tags:["Workout"],
+       detail:{objetivo:"Workout del ciclo o carrera larga, según la semana (7–13, 14–20, 21–27, 28–31).", volumen:"Definido en la Sheet del ciclo.", intensidad:"Definida en la Sheet del ciclo.", calentamiento:"Calentamiento general progresivo + movilidad + activación específica de los movimientos del workout.", principal:["Workout HYROX del ciclo"], accesorios:[]}},
+      {dow:"Domingo", cls:"", title:"Movilidad / descanso", desc:"Movilidad y recuperación. Día de contraste: si el semáforo de la semana viene en rojo, este día no se negocia.", tags:["Movilidad","Descanso"],
+       detail:{objetivo:"Movilidad y recuperación. Si el semáforo de la semana viene en rojo, este día no se negocia.", volumen:"Sesión corta de movilidad.", intensidad:"Muy suave.", calentamiento:"Sin calentamiento: la sesión completa es movilidad suave y respiración.", principal:["Movilidad / descanso"], accesorios:[]}}
+    ]
+  },
+  sebastian: {
+    name: "Sebastián Santana", short: "Sebastián", ini: "SS", role: "Atleta · perfil por completar",
+    control: "https://docs.google.com/spreadsheets/d/1rmcMUZB-itXG48siVDIj4z8-QM4NdiaxVv-2e4ClbhQ/edit?usp=drivesdk",
+    program: "https://docs.google.com/spreadsheets/d/1SEoehj7fRVpNIAelcB8xSi4fuDa67PA4ORBkCvDmuvw/edit?usp=drivesdk",
+    week: null
+  },
+  temo: {
+    name: "Temo Girón", short: "Temo", ini: "TG", role: "Atleta",
+    control: "https://docs.google.com/spreadsheets/d/1EiQXjmhvkZXZQ_MSMVws0LpjkmHY9_62k7FsAa76nW8/edit?usp=drivesdk",
+    program: "https://docs.google.com/spreadsheets/d/18JXNWvmoTUNmVFyi8SxgN3vAuBcPjoo0Z90IaCJgIwY/edit?usp=drivesdk",
+    week: null
+  },
+  ricardo: {
+    name: "Ricardo Madrid", short: "Ricardo", ini: "RM", role: "Atleta · perfil por completar",
+    control: "https://docs.google.com/spreadsheets/d/128wncsTz_rBfkhpVT9gdyss7JcOpBOG4mO7W5Sdc0Fw/edit?usp=drivesdk",
+    program: "https://docs.google.com/spreadsheets/d/1aUl2fLZ-tXISGlvJc9OCe_nYO-1S2IRmIrBTivM-qwg/edit?usp=drivesdk",
+    week: null
+  }
+};
+var TEMPLATE_WEEK = [
+  {dow:"Lunes", cls:"gym", title:"Gym — Fuerza A", desc:"Estructura lista. Volumen e intensidad por definir cuando esté el perfil y los tests de este atleta.", tags:["Fuerza","Pendiente perfil"]},
+  {dow:"Martes", cls:"run", title:"Carrera", desc:"Slot de carrera de la plantilla semanal.", tags:["Carrera"]},
+  {dow:"Miércoles", cls:"gym", title:"Gym — Fuerza B", desc:"Estructura lista. Volumen e intensidad por definir.", tags:["Fuerza","Pendiente perfil"]},
+  {dow:"Jueves", cls:"run", title:"Carrera + movilidad", desc:"Slot de carrera suave y movilidad.", tags:["Carrera","Movilidad"]},
+  {dow:"Viernes", cls:"gym", title:"Gym — Fuerza C", desc:"Estructura lista. Volumen e intensidad por definir.", tags:["Fuerza","Pendiente perfil"]},
+  {dow:"Sábado", cls:"run", title:"Workout", desc:"Slot de workout del ciclo.", tags:["Workout"]},
+  {dow:"Domingo", cls:"", title:"Movilidad / descanso", desc:"Recuperación.", tags:["Movilidad","Descanso"]}
+];
+
+/* ===== Configuración de sincronización =====
+   Endpoint del Web App de Apps Script, ya publicado. La app lo llama con
+   ?code=XXXX para recibir SOLO el programa base de ese atleta en JSON, y le
+   envía los scores del check-in con ese mismo código para que los anexe al
+   archivo de control de ese atleta. El campo SYNC_URL de la pestaña
+   «Mi Sheet» permite sobrescribir esta URL en la sesión si el Apps Script
+   se vuelve a publicar con otra dirección. */
+var SYNC_URL = "https://script.google.com/macros/s/AKfycbxnjdRfxFHvLPXBxT9Ni153NdIrsialCsdL47KenLUQeExVhCO9lONTZKRLlJM7WDuA6A/exec";
+var syncUrl = SYNC_URL;
+
+/* ===== Puerta de acceso: DESACTIVADA TEMPORALMENTE =====
+   GATE_ENABLED = false: la app se abre directo en el perfil de Lenin
+   Santana, sin pedir código, para poder verla y probarla dentro de Muse
+   mientras se hospeda en GitHub. El código de la puerta (formulario,
+   validación contra el Apps Script y botón de bloqueo) y la SYNC_URL de
+   arriba quedan guardados intactos en esta página, NO borrarlos.
+   Para reactivar la puerta al publicar en GitHub Pages: cambiar esta
+   bandera a true. Nada más. */
+var GATE_ENABLED = false;
+var TEMP_ATHLETE = "lenin"; // perfil que se muestra directo mientras la puerta está desactivada
+
+/* Validación del código de acceso: la lista de códigos vive SOLO en el
+   archivo privado de accesos y en el Apps Script, nunca en esta página.
+   La app envía el código ingresado al endpoint y el endpoint valida y
+   devuelve solo los datos de ese atleta; sin respuesta válida del endpoint
+   no se muestra ningún perfil. */
+var sessionCode = null;
+var lastSyncData = null; // respuesta del endpoint al validar el código
+
+/* Si el despliegue del Apps Script quedó con acceso solo para cuentas de
+   Google, el endpoint devuelve la página de login de Google en vez del JSON.
+   Este aviso se muestra tal cual en la app. */
+var ANYONE_MSG = "⚠ El endpoint devolvió la página de inicio de sesión de Google, no tus datos: el despliegue del Apps Script quedó con acceso solo para cuentas de Google. En el Apps Script ve a Implementar → Administrar implementaciones y cambia el acceso a «Anyone» (cualquier persona); sin eso, la app no puede leer tu programa ni enviar tus scores.";
+function parseSyncJson(text){
+  var t = String(text == null ? "" : text).replace(/^\s+/, "");
+  if(t.charAt(0) === "<" || t.indexOf("accounts.google.com") >= 0) return { login: true };
+  try { return { data: JSON.parse(t) }; } catch(e){ return { error: true }; }
+}
+
+/* Mapeo FIJO de columnas de la Sheet de Programa Base → campos de la app.
+   Sin interpretación: cada fila se muestra tal como viene. */
+var COLUMN_MAP = { dow: "Dia", cls: "Tipo", title: "Sesion", objetivo: "Objetivo", volumen: "Volumen", intensidad: "Intensidad", calentamiento: "Calentamiento", estado: "Estado" };
+var TIPO_CLASS = { "Gym": "gym", "Carrera": "run", "Movilidad": "" };
+
+var current = "lenin";
+var entries = []; // in-memory only, this session
+
+function $(id){ return document.getElementById(id); }
+function num(id){ var v = $(id).value; return v === "" ? null : parseFloat(v); }
+
+function esc(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var currentWeek = [];
+function dayDetail(d){
+  var det = d.detail || {};
+  return {
+    objetivo: det.objetivo || d.objetivo || d.title || "—",
+    volumen: det.volumen || d.volumen || "Definido en la Sheet del ciclo.",
+    intensidad: det.intensidad || d.intensidad || "Definida en la Sheet del ciclo.",
+    calentamiento: det.calentamiento || d.calentamiento || "Calentamiento definido en la Sheet del ciclo.",
+    principal: (det.principal && det.principal.length) ? det.principal : (d.title ? [d.title] : []),
+    accesorios: det.accesorios || []
+  };
+}
+var currentExercises = [];
+var currentVideoIndex = 0;
+function ytEmbedUrl(name, autoplay){
+  /* Reproductor incrustado de YouTube: busca por el nombre del ejercicio
+     y reproduce el primer resultado DENTRO de la app (youtube-nocookie),
+     sin abrir YouTube en otra pestaña ni salir de la app. */
+  return "https://www.youtube-nocookie.com/embed?listType=search&list=" + encodeURIComponent(name + " ejercicio técnica forma correcta") + "&rel=0&modestbranding=1&playsinline=1" + (autoplay ? "&autoplay=1" : "");
+}
+function loadVideo(idx, autoplay){
+  if(!currentExercises.length) return;
+  var i = Math.max(0, Math.min(idx, currentExercises.length - 1));
+  currentVideoIndex = i;
+  var ex = currentExercises[i];
+  var iframe = $("d-video-iframe");
+  var ph = $("d-video-placeholder");
+  var src = ytEmbedUrl(ex.name, !!autoplay);
+  if(iframe.getAttribute("src") !== src) iframe.src = src;
+  iframe.hidden = false;
+  if(ph) ph.style.display = "none";
+  $("d-video-title").textContent = ex.name;
+  $("d-video-sub").textContent = ex.tipo + " · Se reproduce dentro de la app";
+  var badge = $("d-video-badge"); if(badge) badge.hidden = false;
+  document.querySelectorAll("#d-carousel .slide").forEach(function(s, si){
+    s.classList.toggle("active", si === i);
+    var b = s.querySelector(".slide-btn");
+    if(b) b.setAttribute("aria-pressed", si === i ? "true" : "false");
+    var hint = s.querySelector("[data-hint]");
+    if(hint) hint.textContent = si === i ? currentExercises[si].tipo + " · Reproduciendo aquí ↑" : currentExercises[si].tipo + " · Toca para ver aquí";
+  });
+  updateCarCount();
+}
+function scrollCarouselTo(idx){
+  var car = $("d-carousel");
+  var slide = car.children[idx];
+  if(slide) car.scrollTo({ left: slide.offsetLeft - car.offsetLeft - 2, behavior: "smooth" });
+}
+function renderWeek(week){
+  currentWeek = week || [];
+  $("weekList").innerHTML = currentWeek.map(function(d, i){
+    return '<button type="button" class="day '+esc(d.cls)+'" data-day="'+i+'" aria-label="Ver detalle de '+esc(d.dow)+'"><div class="dow">'+esc(d.dow)+'</div><div><strong>'+esc(d.title)+'</strong><p>'+esc(d.desc)+'</p>'+(d.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'<span class="go">Ver detalle →</span></div></button>';
+  }).join("");
+  document.querySelectorAll("[data-day]").forEach(function(el){
+    el.addEventListener("click", function(){ openDay(parseInt(el.getAttribute("data-day"), 10)); });
+  });
+}
+function openDay(idx){
+  var d = currentWeek[idx];
+  if(!d) return;
+  var det = dayDetail(d);
+  $("d-dow").textContent = d.dow || "Día";
+  $("d-title").textContent = d.title || "Sesión";
+  $("d-tags").innerHTML = (d.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("");
+  $("d-objetivo").textContent = det.objetivo;
+  $("d-volumen").textContent = det.volumen;
+  $("d-intensidad").textContent = det.intensidad;
+  $("d-calentamiento").textContent = det.calentamiento;
+  $("d-principal").innerHTML = det.principal.map(function(n){ return '<li><span>'+esc(n)+'</span><small>Principal</small></li>'; }).join("");
+  $("d-principal-block").style.display = det.principal.length ? "" : "none";
+  $("d-accesorios").innerHTML = det.accesorios.map(function(n){ return '<li><span>'+esc(n)+'</span><small>Accesorio</small></li>'; }).join("");
+  $("d-accesorios-block").style.display = det.accesorios.length ? "" : "none";
+  var exercises = det.principal.map(function(n){ return {name:n, tipo:"Principal"}; })
+    .concat(det.accesorios.map(function(n){ return {name:n, tipo:"Accesorio"}; }));
+  currentExercises = exercises;
+  currentVideoIndex = 0;
+  var car = $("d-carousel");
+  car.innerHTML = exercises.map(function(ex, i){
+    return '<div class="slide"><button type="button" class="slide-btn" data-video="'+i+'" aria-pressed="false" aria-label="Reproducir aquí el video de '+esc(ex.name)+'"><div class="thumb"><div class="play" aria-hidden="true"></div><span class="yt">Video</span></div><div class="slide-body"><strong>'+esc(ex.name)+'</strong><span data-hint>'+esc(ex.tipo)+' · Toca para ver aquí</span></div></button></div>';
+  }).join("");
+  car.querySelectorAll("[data-video]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var i = parseInt(btn.getAttribute("data-video"), 10);
+      loadVideo(i, true);
+      var stage = $("d-video-stage");
+      if(stage) stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  });
+  car.scrollLeft = 0;
+  /* Deja el primer ejercicio cargado en el reproductor incrustado (sin
+     autoplay: se reproduce al tocar play o al tocar su tarjeta). */
+  var iframe0 = $("d-video-iframe");
+  var ph0 = $("d-video-placeholder");
+  var badge0 = $("d-video-badge");
+  if(exercises.length){
+    iframe0.removeAttribute("src");
+    iframe0.hidden = true;
+    if(ph0) ph0.style.display = "";
+    if(badge0) badge0.hidden = true;
+    $("d-video-title").textContent = exercises[0].name;
+    $("d-video-sub").textContent = exercises[0].tipo + " · Toca su tarjeta o el reproductor para verlo aquí";
+    loadVideo(0, false);
+  } else {
+    iframe0.hidden = true;
+    if(ph0) ph0.style.display = "";
+    if(badge0) badge0.hidden = true;
+    $("d-video-title").textContent = "Sin ejercicios en esta sesión";
+    $("d-video-sub").textContent = "Reproductor dentro de la app";
+  }
+  updateCarCount();
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab==="programa"); });
+  document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-dia"); });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function updateCarCount(){
+  var slides = currentExercises.length;
+  if(!slides){ $("carCount").textContent = ""; return; }
+  $("carCount").textContent = (currentVideoIndex + 1) + " / " + slides + " ejercicios";
+}
+function carStep(dir){
+  if(!currentExercises.length) return;
+  var next = Math.max(0, Math.min(currentVideoIndex + dir, currentExercises.length - 1));
+  loadVideo(next, false);
+  scrollCarouselTo(next);
+}
+function applyAthlete(){
+  var a = ATHLETES[current];
+  $("sessionName").textContent = a.name;
+  $("sessionRole").textContent = a.role;
+  document.querySelectorAll(".athleteName").forEach(function(el){ el.textContent = a.name; });
+  $("btnOpenSheet").href = a.control;
+  $("btnOpenSheet2").href = a.control;
+  $("btnOpenProgram").href = a.program;
+  $("linkControl").href = a.control;
+  $("linkProgram").href = a.program;
+  renderWeek(a.week || TEMPLATE_WEEK);
+  updateRow();
+}
+
+/* ===== Sincronización automática desde la Sheet ===== */
+function setSyncStatus(msg){ var el = $("syncStatus"); if(el) el.textContent = msg; }
+function mapProgramRow(r){
+  if(!r) return null;
+  var estado = r[COLUMN_MAP.estado] || r.estado || "";
+  if(String(estado).toLowerCase() === "cancelado") return null;
+  var tipo = r[COLUMN_MAP.cls] || r.tipo || "";
+  var parts = [];
+  var obj = r[COLUMN_MAP.objetivo] || r.objetivo; if(obj) parts.push(obj);
+  var vol = r[COLUMN_MAP.volumen] || r.volumen; if(vol) parts.push("Volumen: " + vol);
+  var inten = r[COLUMN_MAP.intensidad] || r.intensidad; if(inten) parts.push("Intensidad: " + inten);
+  var cal = r[COLUMN_MAP.calentamiento] || r.calentamiento; if(cal) parts.push("Calentamiento: " + cal);
+  var sesionTxt = r[COLUMN_MAP.title] || r.sesion || tipo || "";
+  return {
+    dow: r[COLUMN_MAP.dow] || r.dia || "",
+    cls: (tipo in TIPO_CLASS) ? TIPO_CLASS[tipo] : "",
+    title: sesionTxt,
+    desc: parts.join(" · "),
+    tags: tipo ? [tipo] : [],
+    detail: {
+      objetivo: (r[COLUMN_MAP.objetivo] || r.objetivo) || sesionTxt,
+      volumen: (r[COLUMN_MAP.volumen] || r.volumen) || "Definido en la Sheet del ciclo.",
+      intensidad: (r[COLUMN_MAP.intensidad] || r.intensidad) || "Definida en la Sheet del ciclo.",
+      calentamiento: (r[COLUMN_MAP.calentamiento] || r.calentamiento) || "Calentamiento definido en la Sheet del ciclo.",
+      principal: sesionTxt ? [sesionTxt] : [],
+      accesorios: []
+    }
+  };
+}
+function renderSyncData(data){
+  var rows = Array.isArray(data) ? data : (data.program || data.rows || []);
+  var week = rows.map(mapProgramRow).filter(Boolean);
+  if(!week.length) return false;
+  renderWeek(week);
+  setSyncStatus("✓ Programa sincronizado desde tu Sheet (" + week.length + " sesiones), con mapeo fijo de columnas.");
+  return true;
+}
+function syncProgram(){
+  var a = ATHLETES[current];
+  if(!GATE_ENABLED){
+    /* Modo temporal sin código: el endpoint valida por código, así que sin
+       código no se le puede pedir el programa; se muestra el programa base
+       de diciembre incluido en la app. La sincronización automática desde
+       la Sheet se reactiva junto con la puerta (GATE_ENABLED = true). */
+    renderWeek(a.week || TEMPLATE_WEEK);
+    setSyncStatus("");
+    return;
+  }
+  if(lastSyncData){
+    var d = lastSyncData; lastSyncData = null;
+    if(renderSyncData(d)) return;
+  }
+  if(!syncUrl){
+    renderWeek(a.week || TEMPLATE_WEEK);
+    setSyncStatus("Sin SYNC_URL configurada: se muestra la plantilla semanal incluida en la app. Pega la URL del Apps Script en «Mi Sheet» para poblar tu programa desde tu Sheet, con mapeo fijo de columnas.");
+    return;
+  }
+  setSyncStatus("Sincronizando tu programa desde tu Sheet…");
+  fetch(syncUrl + (syncUrl.indexOf("?") >= 0 ? "&" : "?") + "code=" + encodeURIComponent(sessionCode))
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var r = parseSyncJson(text);
+      if(r.login){
+        renderWeek(a.week || TEMPLATE_WEEK);
+        setSyncStatus(ANYONE_MSG);
+        return;
+      }
+      if(r.error || !renderSyncData(r.data)){
+        renderWeek(a.week || TEMPLATE_WEEK);
+        setSyncStatus("El endpoint no devolvió tu programa; se muestra la plantilla semanal de respaldo.");
+      }
+    })
+    .catch(function(){
+      renderWeek(a.week || TEMPLATE_WEEK);
+      setSyncStatus("No se pudo leer el endpoint; se muestra la plantilla semanal de respaldo. Revisa la SYNC_URL en «Mi Sheet».");
+    });
+}
+
+/* ===== Puerta de acceso ===== */
+function unlock(key){
+  current = key;
+  $("gate").hidden = true;
+  $("app").hidden = false;
+  applyAthlete();
+  syncProgram();
+  switchTab("checkin");
+}
+function lock(){
+  if(!GATE_ENABLED) return; // puerta desactivada temporalmente: no hay nada que bloquear
+  sessionCode = null;
+  lastSyncData = null;
+  $("app").hidden = true;
+  $("gate").hidden = false;
+  $("gateCode").value = "";
+  $("gateError").textContent = "";
+  window.scrollTo({top: 0});
+}
+
+function computeSemaphore(){
+  var read = num("f-read"), sleepH = num("f-sueno-h"), sleepS = num("f-sueno-s"),
+      dolor = num("f-dolor"), energia = num("f-energia"), bb = num("f-bb");
+  var box = $("semaforo"), title = $("semTitle"), text = $("semText");
+  box.className = "semaforo";
+  if(read===null && sleepH===null && dolor===null && energia===null){
+    title.textContent = "Sin datos todavía";
+    text.textContent = "Registra tu percepción — sueño en horas, dolor o energía — y aquí aparece tu semáforo con el ajuste sugerido para hoy.";
+    return {level:"", label:"", ajuste:""};
+  }
+  var red = (read!==null && read<40) || (sleepH!==null && sleepH<6) || (dolor!==null && dolor>=7) || (bb!==null && bb<25);
+  var amber = (read!==null && read<65) || (sleepH!==null && sleepH<7) || (sleepS!==null && sleepS<70) || (dolor!==null && dolor>=4) || (energia!==null && energia<=4);
+  if(red){
+    box.classList.add("red");
+    title.textContent = "Rojo — bajar carga hoy";
+    text.innerHTML = "<b>Ajuste:</b> cambia la sesión fuerte por movilidad, técnica suave o descanso. Si hay dolor ≥ 7, no se entrena sobre el dolor: se registra y se revisa en el contraste semanal.";
+    return {level:"red", label:"Rojo", ajuste:"Bajar carga: movilidad / técnica suave / descanso"};
+  }
+  if(amber){
+    box.classList.add("amber");
+    title.textContent = "Amarillo — entrenar con ajuste";
+    text.innerHTML = "<b>Ajuste:</b> haz la sesión del programa pero recorta volumen o intensidad (~20–30%) y cierra con RPE máximo 7. Prioriza el compuesto y recorta accesorios si el tiempo aprieta.";
+    return {level:"amber", label:"Amarillo", ajuste:"Entrenar con ajuste: −20–30% volumen/intensidad, RPE máx 7"};
+  }
+  box.classList.add("green");
+  title.textContent = "Verde — sesión completa";
+  text.innerHTML = "<b>Ajuste:</b> sin cambios. Ejecuta el programa base tal como está en la Sheet y registra el RPE real al cerrar.";
+  return {level:"green", label:"Verde", ajuste:"Sin ajuste: sesión completa según programa base"};
+}
+
+function buildEntry(){
+  var sem = computeSemaphore();
+  var dur = num("f-dur"), rpe = num("f-rpe");
+  var carga = num("f-carga");
+  if(carga===null && dur!==null && rpe!==null) carga = Math.round(dur*rpe);
+  return {
+    atleta: ATHLETES[current].name,
+    fecha: $("f-fecha").value || new Date().toISOString().slice(0,10),
+    suenoH: $("f-sueno-h").value, suenoS: $("f-sueno-s").value,
+    fc: $("f-fc").value, hrv: $("f-hrv").value, bb: $("f-bb").value, read: $("f-read").value,
+    carga: carga===null ? "" : carga,
+    tipo: $("f-tipo").value, dur: $("f-dur").value, rpe: $("f-rpe").value,
+    energia: $("f-energia").value, dolor: $("f-dolor").value, motiv: $("f-motiv").value,
+    obs: $("f-obs").value.replace(/\t|\n/g," "),
+    ajuste: sem.ajuste || ""
+  };
+}
+function rowArray(e){
+  return [e.fecha, e.suenoH, e.suenoS, e.fc, e.hrv, e.bb, e.read, e.carga, e.tipo, e.dur, e.rpe, e.energia, e.dolor, e.motiv, e.obs, e.ajuste];
+}
+function updateRow(){
+  var e = buildEntry();
+  $("rowPreview").textContent = rowArray(e).join("\t");
+  return e;
+}
+function csvEscape(v){ v = String(v==null?"":v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function downloadCsv(rows, filename){
+  var header = ["Fecha","Sueno_h","Score_sueno","FC_reposo","HRV","Body_Battery","Readiness","Carga","Entrenamiento","Duracion_min","RPE","Energia","Dolor","Motivacion","Observaciones","Ajuste"];
+  var lines = [header.join(",")].concat(rows.map(function(e){ return rowArray(e).map(csvEscape).join(","); }));
+  var blob = new Blob(["\ufeff"+lines.join("\n")], {type:"text/csv;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+}
+function renderEntries(){
+  var list = $("entriesList");
+  if(!entries.length){ list.innerHTML = '<div class="empty">Todavía no guardas ningún registro en esta sesión.</div>'; }
+  else {
+    list.innerHTML = entries.map(function(e){
+      return '<div class="entry"><strong>'+esc(e.atleta)+' · '+esc(e.fecha)+'</strong><br>'+esc(e.tipo)+' · RPE '+esc(e.rpe||"—")+' · Carga '+(e.carga===""?"—":esc(e.carga))+' · Readiness '+esc(e.read||"—")+'<br><span style="color:var(--muted)">'+esc(e.ajuste||"")+'</span></div>';
+    }).join("");
+  }
+  var mine = entries;
+  var totalCarga = mine.reduce(function(s,e){ return s + (parseFloat(e.carga)||0); }, 0);
+  $("w-acute").textContent = mine.length ? String(totalCarga) : "—";
+  $("w-days").textContent = String(mine.length);
+  var rpes = mine.map(function(e){return parseFloat(e.rpe);}).filter(function(v){return !isNaN(v);});
+  $("w-rpe").textContent = rpes.length ? (rpes.reduce(function(a,b){return a+b;},0)/rpes.length).toFixed(1) : "—";
+  var sleeps = mine.map(function(e){return parseFloat(e.suenoH);}).filter(function(v){return !isNaN(v);});
+  $("w-sleep").textContent = sleeps.length ? (sleeps.reduce(function(a,b){return a+b;},0)/sleeps.length).toFixed(1)+" h" : "—";
+  var reads = mine.map(function(e){return parseFloat(e.read);}).filter(function(v){return !isNaN(v);});
+  $("w-read").textContent = reads.length ? Math.round(reads.reduce(function(a,b){return a+b;},0)/reads.length) : "—";
+}
+
+/* Tabs */
+function switchTab(name){
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab===name); });
+  document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-"+name); });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.querySelectorAll("[data-tab]").forEach(function(el){
+  el.addEventListener("click", function(){ switchTab(el.dataset.tab); });
+});
+
+/* Events */
+$("gateForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var code = $("gateCode").value.trim();
+  if(!/^[0-9]{4}$/.test(code)){
+    $("gateError").textContent = "El código son 4 dígitos. Revisa e inténtalo de nuevo.";
+    return;
+  }
+  if(!syncUrl){
+    $("gateError").textContent = "Falta configurar la URL del Apps Script (SYNC_URL) para validar tu código.";
+    return;
+  }
+  /* El Apps Script valida el código y devuelve solo el perfil de ese
+     atleta; la página no guarda ninguna lista de códigos. */
+  $("gateError").textContent = "Validando tu código…";
+  fetch(syncUrl + (syncUrl.indexOf("?") >= 0 ? "&" : "?") + "code=" + encodeURIComponent(code))
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var r = parseSyncJson(text);
+      if(r.login){
+        $("gateError").textContent = ANYONE_MSG;
+        return;
+      }
+      var key = r.data && r.data.athlete;
+      if(r.error || !key || !ATHLETES[key]){
+        $("gateError").textContent = "Código no válido. Revisa los 4 dígitos e inténtalo de nuevo.";
+        return;
+      }
+      sessionCode = code;
+      lastSyncData = r.data;
+      $("gateError").textContent = "";
+      unlock(key);
+    })
+    .catch(function(){
+      $("gateError").textContent = "El endpoint no respondió. Revisa tu conexión e inténtalo de nuevo.";
+    });
+});
+$("btnLock").addEventListener("click", lock);
+$("btnBackProgram").addEventListener("click", function(){ switchTab("programa"); });
+$("carPrev").addEventListener("click", function(){ carStep(-1); });
+$("carNext").addEventListener("click", function(){ carStep(1); });
+$("d-carousel").addEventListener("scroll", updateCarCount);
+$("btnSyncNow").addEventListener("click", function(){
+  syncUrl = $("f-sync").value.trim();
+  $("syncCfgStatus").textContent = syncUrl ? "URL guardada en esta sesión. Sincronizando tu programa…" : "URL vacía: la app sigue en modo respaldo con la plantilla semanal.";
+  $("syncCfgStatus").className = "status ok";
+  syncProgram();
+});
+["f-fecha","f-tipo","f-sueno-h","f-sueno-s","f-fc","f-hrv","f-bb","f-read","f-dur","f-rpe","f-energia","f-dolor","f-motiv","f-carga","f-obs"].forEach(function(id){
+  $(id).addEventListener("input", updateRow);
+  $(id).addEventListener("change", updateRow);
+});
+$("btnCalc").addEventListener("click", function(){ computeSemaphore(); updateRow(); });
+$("btnSend").addEventListener("click", function(){
+  var e = updateRow();
+  if(syncUrl && sessionCode){
+    $("copyStatus").textContent = "Enviando tus scores a tu archivo de control…";
+    $("copyStatus").className = "status";
+    fetch(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ code: sessionCode, entry: e, row: rowArray(e) }) })
+      .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
+      .then(function(text){
+        if(parseSyncJson(text).login){
+          $("copyStatus").textContent = ANYONE_MSG;
+          $("copyStatus").className = "status";
+          return;
+        }
+        $("copyStatus").textContent = "✓ Scores enviados con tu código: el endpoint los anexó a tu archivo de control.";
+        $("copyStatus").className = "status ok";
+      })
+      .catch(function(){
+        $("copyStatus").textContent = "El endpoint no respondió. Usa el respaldo de abajo: copia la fila y pégala en tu Sheet.";
+        $("copyStatus").className = "status";
+      });
+    return;
+  }
+  var tsv = rowArray(e).join("\t");
+  var url = ATHLETES[current].control;
+  var finish = function(){
+    $("copyStatus").textContent = "✓ Fila copiada y tu Sheet abierta en otra pestaña. Pégala en la primera fila vacía de la tabla diaria.";
+    $("copyStatus").className = "status ok";
+  };
+  var open = function(){ window.open(url, "_blank", "noopener"); finish(); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(tsv).then(open).catch(function(){ fallbackCopy(tsv); open(); });
+  } else { fallbackCopy(tsv); open(); }
+});
+$("btnCopy").addEventListener("click", function(){
+  var e = updateRow();
+  var tsv = rowArray(e).join("\t");
+  var done = function(){ $("copyStatus").textContent = "✓ Fila copiada. Ahora abre tu Sheet y pégala en la primera fila vacía de la tabla diaria."; $("copyStatus").className = "status ok"; };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(tsv).then(done).catch(function(){ fallbackCopy(tsv); done(); });
+  } else { fallbackCopy(tsv); done(); }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(err){}
+  ta.remove();
+}
+$("btnCsv").addEventListener("click", function(){
+  var e = updateRow();
+  downloadCsv([e], "fitness-lab-"+current+"-"+e.fecha+".csv");
+  $("copyStatus").textContent = "CSV descargado. En tu Sheet: Archivo → Importar → Subir, y se agrega como filas nuevas.";
+  $("copyStatus").className = "status ok";
+});
+$("btnCsvAll").addEventListener("click", function(){
+  if(!entries.length){ $("copyStatus").textContent = "No hay registros guardados en esta sesión todavía."; return; }
+  downloadCsv(entries, "fitness-lab-registros-sesion.csv");
+});
+$("btnAdd").addEventListener("click", function(){
+  var e = updateRow();
+  entries.push(e); renderEntries();
+  $("copyStatus").textContent = "✓ Registro guardado en esta sesión ("+e.fecha+"). No olvides pegarlo también en tu Sheet: ahí es donde vive el historial.";
+  $("copyStatus").className = "status ok";
+});
+
+/* Init */
+(function init(){
+  var now = new Date();
+  $("f-fecha").value = now.toISOString().slice(0,10);
+  var days = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+  var months = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+  $("todayLabel").textContent = days[now.getDay()]+" "+now.getDate()+" "+months[now.getMonth()];
+  var w = $("w-date"); if(w) w.textContent = "Check-in · "+days[now.getDay()]+" "+now.getDate()+" de "+months[now.getMonth()];
+  $("f-sync").value = SYNC_URL;
+  if(SYNC_URL){ $("gateSyncNote").textContent = "Al entrar con tu código, la app trae tu programa base desde tu Sheet y envía tus scores a tu archivo de control."; }
+  renderEntries();
+  if(GATE_ENABLED){
+    /* Con la puerta activa, sin código válido no se muestra ningún perfil:
+       la app arranca bloqueada. */
+  } else {
+    /* Puerta desactivada temporalmente: sin código, se abre directo el
+       perfil de Lenin Santana (TEMP_ATHLETE) y se oculta el botón de
+       bloqueo, que solo tiene sentido con la puerta activa. */
+    $("btnLock").style.display = "none";
+    $("sessionNote").innerHTML = "Ves y registras en el archivo de <b>Lenin Santana</b> en Google Sheets. El registro y los enlaces de abajo apuntan a su Sheet.";
+    unlock(TEMP_ATHLETE);
+  }
+})();
+</script>
+</body>
+</html>
