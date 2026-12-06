@@ -171,10 +171,19 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .detail-stat{border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px;background:var(--surface3)}
 .detail-stat span{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
 .detail-stat b{font-size:14.5px;line-height:1.5;font-weight:700}
-.detail-stat.duration-stat{background:var(--blue-soft);border-color:color-mix(in srgb,var(--blue) 25%,var(--line))}
-.detail-stat.duration-stat>span{color:var(--blue)}
+.detail-stat.duration-stat{background:var(--blue-soft);border-color:color-mix(in srgb,var(--blue) 25%,var(--line));position:relative}
+.detail-stat.duration-stat>span{color:var(--blue);padding-right:28px}
 .detail-stat.duration-stat>b{font-family:var(--display);font-size:22px;line-height:1.1;letter-spacing:-.02em}
-.duration-breakdown{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid color-mix(in srgb,var(--blue) 18%,var(--line));display:grid;gap:5px}
+.duration-info-btn{position:absolute;top:10px;right:10px;width:22px;height:22px;min-height:22px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--blue) 35%,var(--line));background:var(--surface);color:var(--blue);display:grid;place-items:center;cursor:pointer;line-height:1;box-shadow:var(--shadow-sm)}
+.duration-info-btn:hover{border-color:var(--blue);background:#fff}
+.duration-info-btn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.duration-info-btn svg{width:12px;height:12px;display:block}
+.duration-popover{position:absolute;top:38px;right:10px;width:248px;max-width:calc(100vw - 48px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 36px -12px rgba(11,18,32,.28);padding:14px;z-index:30;text-align:left}
+.duration-popover[hidden]{display:none}
+.duration-popover-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.duration-popover-head strong{font-family:var(--display);font-size:13.5px;letter-spacing:-.01em}
+.duration-popover-close{width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface3);color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:15px;line-height:1}
+.duration-breakdown{list-style:none;margin:0;padding:10px 0 0;border-top:1px solid var(--line);display:grid;gap:5px}
 .duration-breakdown li{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.35}
 .duration-breakdown li b{font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap}
 .duration-note{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.45;margin-top:9px}
@@ -371,6 +380,13 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 .profile-field span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .profile-field b{display:block;font-size:14.5px;line-height:1.35;font-weight:800;letter-spacing:-.01em}
 .profile-field b.pending{color:var(--muted);font-weight:700}
+.profile-field .pf-meta{display:block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:none;color:var(--muted2);margin-top:5px}
+.profile-field .pf-meta.watch{color:var(--blue)}
+.profile-field input{width:100%;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--surface);color:var(--ink);font-weight:700;font-size:14.5px;min-height:36px;line-height:1.3}
+.profile-field input::placeholder{color:var(--muted2);font-weight:600}
+.profile-field input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 16%,transparent)}
+.profile-field.is-watch{background:var(--surface2);border-style:dashed}
+.profile-field.is-watch b{color:var(--ink)}
 
 /* Widget */
 #widget{display:none}
@@ -553,7 +569,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <div id="d-tags"></div>
       <div class="detail-grid">
         <div class="detail-stat"><span>Objetivo</span><b id="d-objetivo">—</b></div>
-        <div class="detail-stat duration-stat"><span>Duración estimada</span><b id="d-duracion">—</b><ul class="duration-breakdown" id="d-duracion-breakdown"></ul><div class="duration-note">Considera descansos, tiempos de trabajo, workout, calentamiento y estiramiento final.</div></div>
+        <div class="detail-stat duration-stat"><span>Duración estimada</span><button type="button" class="duration-info-btn" id="d-duration-info-btn" aria-label="Ver desglose de la duración estimada" aria-expanded="false" aria-controls="d-duration-popover" title="Ver desglose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="2"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.5" fill="currentColor" stroke="currentColor"/></svg></button><b id="d-duracion">—</b><div class="duration-popover" id="d-duration-popover" role="dialog" aria-label="Desglose de la duración estimada" hidden><div class="duration-popover-head"><strong>Desglose</strong><button type="button" class="duration-popover-close" id="d-duration-close" aria-label="Cerrar desglose">×</button></div><ul class="duration-breakdown" id="d-duracion-breakdown"></ul><div class="duration-note">Considera descansos, tiempos de trabajo, workout, calentamiento y estiramiento final.</div></div></div>
         <!-- Sin cuadro aparte de Volumen: el volumen de Sheets se reparte
              en sus bloques (principal, accesorios y workout), cada
              ejercicio en su tarjeta con sus sets / reps. -->
@@ -582,7 +598,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       </div>
       <div class="block">
         <h3>Ejemplos en video</h3>
-        <p class="sub">Videos propios, sin anuncios: toca un ejercicio del carrusel y su video se reproduce aquí dentro, sin salir de la app. Si un ejercicio todavía no tiene su video, aquí mismo te lo dice.</p>
         <div class="video-stage" id="d-video-stage">
           <div class="video-frame-wrap" id="d-video-wrap">
             <div class="video-placeholder" id="d-video-placeholder">
@@ -1223,9 +1238,9 @@ function warmupMinutes(steps){
 }
 function formatDuration(mins){
   var r = Math.max(5, Math.round(mins / 5) * 5);
-  if(r < 60) return "~" + r + " min";
+  if(r < 60) return r + " min";
   var h = Math.floor(r / 60), m = r % 60;
-  return "~" + h + " h" + (m ? " " + m + " min" : "");
+  return h + " h" + (m ? " " + m + " min" : "");
 }
 function estimateDuration(det, d){
   var parts = [];
@@ -1314,7 +1329,7 @@ function loadVideo(idx){
     iframe.hidden = false;
     if(ph) ph.style.display = "none";
     $("d-video-title").textContent = fmtW(ex.name);
-    $("d-video-sub").textContent = ex.tipo + " · Video propio · Sin anuncios";
+    $("d-video-sub").textContent = ex.tipo;
     if(badge){ badge.hidden = false; badge.textContent = "Reproduciendo aquí"; }
   } else {
     iframe.removeAttribute("src");
@@ -1440,6 +1455,8 @@ function openDay(idx){
   $("d-duracion-breakdown").innerHTML = estDur.parts.map(function(p){
     return '<li><span>'+esc(p[0])+'</span><b>'+Math.max(1, Math.round(p[1]))+' min</b></li>';
   }).join("");
+  var popEl = $("d-duration-popover"); if(popEl) popEl.hidden = true;
+  var popBtn = $("d-duration-info-btn"); if(popBtn) popBtn.setAttribute("aria-expanded","false");
   /* Sin cuadro de Volumen: det.volumen ya se repartió en principal,
      accesorios y workout dentro de dayDetail (ver parseVolumenBlocks). */
   /* Sin banner de intensidad debajo del objetivo: solo cada bloque
@@ -1483,7 +1500,7 @@ function openDay(idx){
       var splitNota = notaText.split(/\s*[·|]\s*/).map(function(s){ return s.trim(); }).filter(Boolean);
       if(splitNota.length > 1){ wList = splitNota; notaText = ""; }
     }
-    var listHtml = wList.length ? '<div class="workout-list-wrap"><strong>Así va, por minuto</strong><ul class="workout-list">'
+    var listHtml = wList.length ? '<div class="workout-list-wrap"><ul class="workout-list">'
       + wList.map(function(item){
           var im = String(item).match(/^(Min\s*\d+\s*:)\s*(.*)$/i);
           return im ? '<li><span><b>'+esc(im[1])+'</b> '+esc(fmtW(im[2]))+'</span></li>' : '<li><span>'+esc(fmtW(item))+'</span></li>';
@@ -1495,9 +1512,8 @@ function openDay(idx){
        sale del día y vuelve a entrar. */
     var key = (d.dow || "Día") + "|" + tipo + "|" + ex.name;
     var sid = "block-score-" + (cardSeq++);
-    var score = '<div class="ex-score"><label for="'+sid+'">Tu score / notas <span>· de este bloque</span></label>'
-      + '<textarea id="'+sid+'" data-block-score="'+esc(key)+'" rows="2" placeholder="Peso usado, reps hechas, RPE, comentarios…">'+esc(blockScores[key] || "")+'</textarea>'
-      + '<div class="ex-score-hint">Queda escrito aquí, en esta sesión, junto a este bloque.</div></div>';
+    var score = '<div class="ex-score"><label for="'+sid+'">Tu score / notas</label>'
+      + '<textarea id="'+sid+'" data-block-score="'+esc(key)+'" rows="2" placeholder="Peso usado, reps hechas, RPE, comentarios…">'+esc(blockScores[key] || "")+'</textarea></div>';
     /* Bloquecito para adjuntar una imagen o video de este ejercicio.
        Por ahora el archivo vive en esta sesión: se ve aquí mismo y se
        puede descargar o copiar. Más adelante se conectará a Drive. */
@@ -1597,7 +1613,7 @@ function openDay(idx){
     iframe0.hidden = true;
     if(ph0) ph0.style.display = "";
     var phT0 = $("d-video-ph-title"); if(phT0) phT0.textContent = "Sin ejercicios en esta sesión";
-    var phX0 = $("d-video-ph-text"); if(phX0) phX0.textContent = "Cuando la sesión tenga ejercicios, sus videos propios aparecen aquí.";
+    var phX0 = $("d-video-ph-text"); if(phX0) phX0.textContent = "Cuando la sesión tenga ejercicios, sus videos aparecen aquí.";
     var phI0 = $("d-video-ph-icon"); if(phI0) phI0.classList.add("off");
     if(badge0) badge0.hidden = true;
     $("d-video-title").textContent = "Sin ejercicios en esta sesión";
@@ -1651,14 +1667,36 @@ function renderProfile(){
   $("p-name").textContent = a.name || "";
   $("p-role").textContent = a.role || "";
   var p = a.profile || {};
+  /* Datos personales: los edita el atleta (edad, peso, estatura…).
+     Datos del reloj: VO2 máx, FC en reposo y altitud vienen de las
+     métricas del reloj y NO se editan aquí. */
   var fields = [
-    ["Disciplina", p.disciplina], ["Peso", p.peso], ["Estatura", p.estatura], ["Edad", p.edad],
-    ["FC en reposo", p.fcReposo], ["VO2 máx", p.vo2], ["Altitud de entrenamiento", p.altitud], ["Foco del ciclo", p.foco]
+    {label:"Disciplina", key:"disciplina", editable:true, placeholder:"HYROX"},
+    {label:"Peso", key:"peso", editable:true, placeholder:"Ej. 88.0 kg"},
+    {label:"Estatura", key:"estatura", editable:true, placeholder:"Ej. 175 cm"},
+    {label:"Edad", key:"edad", editable:true, placeholder:"Ej. 28 años"},
+    {label:"FC en reposo", key:"fcReposo", editable:false},
+    {label:"VO2 máx", key:"vo2", editable:false},
+    {label:"Altitud de entrenamiento", key:"altitud", editable:false},
+    {label:"Foco del ciclo", key:"foco", editable:true, placeholder:"Foco del ciclo"}
   ];
   $("p-grid").innerHTML = fields.map(function(f){
-    var v = String(f[1] == null ? "" : f[1]).trim();
-    return '<div class="profile-field"><span>'+esc(f[0])+'</span><b class="'+(v ? "" : "pending")+'">'+esc(v || "Por completar")+'</b></div>';
+    var v = String(p[f.key] == null ? "" : p[f.key]).trim();
+    if(f.editable){
+      return '<div class="profile-field"><span>'+esc(f.label)+'</span><input type="text" data-profile-key="'+esc(f.key)+'" value="'+esc(v)+'" placeholder="'+esc(f.placeholder || "Por completar")+'" aria-label="'+esc(f.label)+'"><small class="pf-meta">Editable</small></div>';
+    }
+    return '<div class="profile-field is-watch"><span>'+esc(f.label)+'</span><b class="'+(v ? "" : "pending")+'">'+esc(v || "Sin datos del reloj")+'</b><small class="pf-meta watch">Del reloj · No editable</small></div>';
   }).join("");
+  $("p-grid").querySelectorAll("[data-profile-key]").forEach(function(inp){
+    inp.addEventListener("input", function(){
+      var k = inp.getAttribute("data-profile-key");
+      if(ATHLETES[current] && ATHLETES[current].profile) ATHLETES[current].profile[k] = inp.value;
+    });
+    inp.addEventListener("change", function(){
+      var k = inp.getAttribute("data-profile-key");
+      if(ATHLETES[current] && ATHLETES[current].profile) ATHLETES[current].profile[k] = inp.value.trim();
+    });
+  });
 }
 function applyAthlete(){
   var a = ATHLETES[current];
@@ -2101,6 +2139,20 @@ $("gateForm").addEventListener("submit", function(ev){
 });
 $("btnLock").addEventListener("click", lock);
 $("btnBackProgram").addEventListener("click", function(){ switchTab("programa"); });
+(function(){
+  var btn = $("d-duration-info-btn"), pop = $("d-duration-popover"), closeBtn = $("d-duration-close");
+  if(!btn || !pop) return;
+  function setOpen(open){
+    pop.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  btn.addEventListener("click", function(ev){ ev.stopPropagation(); setOpen(pop.hidden); });
+  if(closeBtn) closeBtn.addEventListener("click", function(ev){ ev.stopPropagation(); setOpen(false); });
+  document.addEventListener("click", function(ev){
+    if(!pop.hidden && !pop.contains(ev.target) && ev.target !== btn && !btn.contains(ev.target)) setOpen(false);
+  });
+  document.addEventListener("keydown", function(ev){ if(ev.key === "Escape" && !pop.hidden) setOpen(false); });
+})();
 $("carPrev").addEventListener("click", function(){ carStep(-1); });
 $("carNext").addEventListener("click", function(){ carStep(1); });
 $("d-carousel").addEventListener("scroll", updateCarCount);
