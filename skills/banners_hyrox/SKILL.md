@@ -1,0 +1,84 @@
+# Skill: banners_hyrox
+
+Elegir qué banner lleva cada bloque de entrenamiento Fitness Lab
+HYROX, según la naturaleza del bloque, sin inventar datos.
+
+Fuente de verdad: `GLOSARIO-BANNERS.md`.
+Glosarios relacionados: `GLOSARIO-INTENSIDAD.md` (banner RPE),
+`GLOSARIO-CRONOGRAMA.md` (orden y naturaleza de cada bloque).
+
+## Qué es un banner
+
+Una etiqueta corta arriba del bloque, de una línea, que dice de qué
+va ese bloque de un vistazo. Un banner por bloque, no uno por día.
+Todos los banners comparten la misma estructura (tipo, valor,
+etiqueta, fuente, bloques que lo llevan). Ningún banner nuevo se
+inventa fuera de esa estructura.
+
+## Registro de banners (hoy)
+
+Solo hay un tipo activo: **RPE**. El tipo **técnica** está reservado
+como pendiente, a priorizar después, sin contenido definido.
+
+## Procedimiento
+
+1. Leer el bloque: título, tipo (principal, accesorios, workout,
+   movilidad, calentamiento), volumen, objetivo, indicaciones.
+2. Decidir qué tipos de banner le corresponden, en este orden:
+   - **RPE**: lo llevan los bloques de esfuerzo prescrito (principal,
+     accesorios, workout, carrera). No lo llevan la movilidad suave
+     ni el calentamiento genérico, salvo que traigan intensidad
+     prescrita explícita. Su valor se razona con la skill
+     `intensidad_hyrox` (keywords, rangos 1–3 / 4–6 / 7–8 / 9–10).
+     Se muestra como "RPE N de 10".
+   - **Técnica**: pendiente. Ningún bloque lo lleva hoy. No se
+     inventa ni se asigna por defecto.
+3. Si un bloque no tiene dato para un tipo de banner, ese bloque queda
+   sin ese banner y se reporta "sin dato". No se inventa el valor, no
+   se hereda el banner de otro bloque del día, no se promedia.
+4. Un bloque lleva, como mucho, un banner de cada tipo activo. Hoy,
+   como mucho un banner: el RPE. Nunca se mezclan dos tipos en una
+   sola etiqueta.
+5. El banner no cambia con el check-in ni con el score del atleta:
+   lo prescrito es lo prescrito; lo hecho se registra aparte (ver
+   skill `finalizar_entrenamiento_hyrox`).
+
+## Cómo añadir un banner nuevo (para después)
+
+Cuando Lenin priorice un tipo nuevo (por ejemplo, técnica), se hace
+en este orden, sin saltarse pasos:
+
+1. Definir su entrada en `GLOSARIO-BANNERS.md`: qué dice, qué
+   bloques lo llevan, de dónde sale su valor.
+2. Definir su skill propia (o ampliar esta) con sus keywords y
+   reglas, como `intensidad_hyrox` lo hace para el RPE.
+3. Probarla con ejemplos reales de bloques antes de ponerla en la
+   app. Sin ejemplos, no se publica.
+4. Solo entonces se pinta en la app.
+
+## Ejemplos
+
+- **Chest Fly 3x12** (accesorio, ejemplo de diciembre 2026): lleva
+  banner RPE. Intensidad razonada 6. Banner: "RPE 6 de 10". No lleva
+  banner de técnica (pendiente).
+- **Bench Press 3x6** (principal): lleva banner RPE. Intensidad
+  razonada 7. Banner: "RPE 7 de 10".
+- **EMOM 20 min, Power Clean max reps** (workout, Temo): lleva
+  banner RPE. Una prueba es máxima intensidad: 10/10. Banner:
+  "RPE 10 de 10".
+- **Movilidad 10-15 min** (domingo): lleva banner RPE 2 si trae
+  intensidad prescrita explícita; si no la trae, queda sin banner y
+  se reporta "sin dato". No lleva banner de técnica.
+- **Bloque sin keywords de intensidad** (ejemplo genérico): queda sin
+  banner RPE. No se inventa, no se hereda el del bloque anterior.
+
+## Lo que no se hace
+
+- No inventar el contenido del banner de técnica ni asignarlo antes
+  de que Lenin lo priorice y se defina.
+- No cambiar el banner RPE actual: sigue como está, "RPE N de 10",
+  razonado por `intensidad_hyrox`.
+- No inventar un banner si el bloque no trae dato para ese tipo.
+- No heredar el banner de un bloque a otro del mismo día.
+- No mezclar dos tipos de banner en una sola etiqueta.
+- No cambiar el banner por el check-in ni por el score del atleta.
