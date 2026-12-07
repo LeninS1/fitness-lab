@@ -213,10 +213,13 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 /* Banner de intensidad — sustituye al cuadro aparte de intensidad.
    Va dentro de cada bloque (día, principal y accesorios) como una
    franja visible arriba del bloque, no como dato en una tabla. */
-.intensity-banner{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:8px;font-size:11.5px;line-height:1.25;font-weight:700;margin-bottom:8px;border:1px solid transparent;max-width:100%}
-.intensity-banner .ib-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 6px}
+/* Banner de RPE: franja MUY baja (poco alta), a la izquierda de la
+   fila superior de la tarjeta. Dice «RPE 6 de 10»: la palabra RPE
+   vuelve a verse junto al número, como pidió Lenin. */
+.intensity-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid transparent;max-width:100%}
+.intensity-banner .ib-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
 .intensity-banner .ib-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.intensity-banner .ib-score{font-family:var(--display);font-size:12.5px;font-weight:800;line-height:1;background:rgba(255,255,255,.22);border-radius:6px;padding:3px 6px;white-space:nowrap}
+.intensity-banner .ib-score{font-family:var(--display);font-size:11.5px;font-weight:800;line-height:1;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 6px;white-space:nowrap}
 .intensity-banner.ib-media .ib-score{background:rgba(22,18,0,.14)}
 .intensity-banner.ib-baja .ib-score{background:rgba(34,197,94,.18)}
 .intensity-banner .ib-note{font-weight:600;opacity:.92}
@@ -272,13 +275,6 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .fit-dl:hover{background:var(--blue-solid-hover)}
 .fit-dl:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .fit-dl:disabled{opacity:.65;cursor:wait}
-.deck-block--instrucciones{background:var(--yellow-soft);border-color:color-mix(in srgb,var(--yellow) 38%,transparent);padding:18px 20px}
-.deck-block--instrucciones .deck-num{background:var(--yellow);color:var(--yellow-ink)}
-.deck-block--instrucciones .deck-fase{color:var(--amber)}
-.deck-block--instrucciones .deck-kind{background:rgba(255,200,0,.18);color:var(--yellow)}
-.instr-text{font-size:15px;line-height:1.65;font-weight:600;color:var(--ink);white-space:pre-wrap}
-.instr-text p{margin:0 0 8px}.instr-text p:last-child{margin-bottom:0}
-.instr-source{margin-top:10px;font-size:11.5px;font-weight:700;color:var(--muted)}
 .deck-block--calentamiento{padding:16px 18px}
 .deck-block--calentamiento .deck-num{background:var(--blue-solid);color:#fff}
 .deck-block--movilidad{border-style:dashed;background:var(--surface3);padding:16px 18px}
@@ -346,7 +342,50 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 /* Tarjetas de ejercicio — principal y accesorios */
 .excards{display:grid;gap:14px}
 @media(min-width:700px){.excards.cols{grid-template-columns:1fr 1fr}}
-.excard{border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--surface);box-shadow:var(--shadow-sm);overflow:hidden}
+.excard{position:relative;border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--surface);box-shadow:var(--shadow-sm);overflow:hidden}
+/* Fila superior de la tarjeta: a la izquierda el banner de RPE y a
+   la misma altura, alineado a la derecha, el grupo muscular. El
+   margen derecho deja libre la esquina para el ícono de estado. */
+.excard-meta{display:flex;align-items:center;gap:10px;padding-right:36px;min-height:20px;margin-bottom:6px}
+.excard-meta .ex-focus{margin-left:auto}
+/* Ícono de estado en la esquina superior derecha de cada bloque:
+   círculo vacío = sin registrar · palomita = score registrado ·
+   tacha = actividad registrada con el score vacío. */
+.ex-status{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);background:var(--surface3);color:var(--muted);z-index:2}
+.ex-status svg{width:14px;height:14px;display:block}
+.ex-status.is-done{background:var(--green);border-color:var(--green);color:#fff}
+.ex-status.is-missed{background:var(--red);border-color:var(--red);color:#fff}
+.ex-status.is-pending{background:transparent}
+/* Instrucciones del movimiento: van DEBAJO del nombre (ya no hay
+   bloque de indicaciones hasta abajo de la tarjeta). Es dinámico:
+   sin instrucciones en la hoja, no se muestra nada. Con texto, se
+   ven solo DOS renglones y, si hay más, un «Leer más» con flecha
+   hacia abajo despliega el resto. */
+.ex-instr{margin-top:7px}
+.ex-instr-text{margin:0;padding:0;list-style:none;font-size:13.5px;line-height:1.5;font-weight:600;color:var(--muted)}
+.ex-instr:not(.is-expanded) .ex-instr-text{max-height:47px;overflow:hidden}
+.ex-instr.is-expanded .ex-instr-text{max-height:none;overflow:visible}
+.ex-instr-text li{position:relative;padding-left:15px;margin:0 0 2px}
+.ex-instr-text li:last-child{margin-bottom:0}
+.ex-instr-text li::before{content:"";position:absolute;left:1px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+/* Cierre del entrenamiento: botón píldora «Entrenamiento finalizado».
+   Va DESPUÉS del último bloque del entrenamiento (accesorios o
+   workout) y ANTES de Ejemplos en video: los videos ya no forman
+   parte del entrenamiento, quedan después del final. Sin número. */
+.deck-block--finalizar{text-align:center;padding:22px 18px;background:color-mix(in srgb,var(--green-soft) 30%,var(--surface));border-color:color-mix(in srgb,var(--green) 35%,var(--line))}
+.finish-btn{display:inline-flex;align-items:center;justify-content:center;width:100%;max-width:440px;min-height:54px;padding:14px 30px;border:none;border-radius:999px;background:var(--green);color:#052e12;font-family:var(--display);font-size:16px;font-weight:800;letter-spacing:-.01em;cursor:pointer;box-shadow:0 12px 26px -12px rgba(34,197,94,.65);transition:transform .15s ease,background .15s ease,opacity .15s ease}
+.finish-btn:hover{transform:translateY(-1px);background:#4ade80}
+.finish-btn:active{transform:translateY(1px)}
+.finish-btn[disabled]{opacity:.7;cursor:wait;transform:none}
+.finish-btn.is-saving::before{content:"";width:15px;height:15px;flex:0 0 15px;margin-right:9px;border-radius:50%;border:2px solid rgba(5,46,18,.3);border-top-color:#052e12;animation:metricsSpin .7s linear infinite}
+@media(prefers-reduced-motion:reduce){.finish-btn:hover,.finish-btn:active{transform:none}.finish-btn.is-saving::before{animation:none}}
+.finish-status{font-size:14px;font-weight:700;margin-top:12px;min-height:20px;line-height:1.5;color:var(--muted)}
+.finish-status.ok{color:var(--green)}
+.ex-instr-toggle{margin-top:5px;min-height:36px;padding:4px 10px 4px 2px;display:inline-flex;align-items:center;gap:5px;border:none;background:none;color:var(--blue);font-size:12.5px;font-weight:800;cursor:pointer}
+.ex-instr-toggle[hidden]{display:none !important}
+.ex-instr-toggle svg{width:15px;height:15px;display:block;transition:transform .2s ease}
+.ex-instr-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.ex-instr-toggle svg{transition:none}}
 .excard.is-principal{border-color:color-mix(in srgb,var(--blue) 45%,var(--line));background:color-mix(in srgb,var(--blue-soft) 45%,var(--surface))}
 .excard.is-workout{border-color:color-mix(in srgb,var(--yellow) 55%,var(--line));background:color-mix(in srgb,var(--yellow-soft) 55%,var(--surface))}
 .excard.is-workout .excard-kicker{color:var(--amber)}
@@ -785,32 +824,38 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <section class="deck-block deck-block--descargas" id="d-descargas-block" data-block-type="descargas" data-crono="-1" aria-label="Para tu reloj">
         <div class="fit-list" id="d-descargas"></div>
       </section>
-      <section class="deck-block deck-block--instrucciones" id="d-instrucciones-block" data-block-type="instrucciones" data-crono="0">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">1</span><div><h3>Instrucciones</h3></div></div>
-        <div class="instr-text" id="d-instrucciones"></div>
-      </section>
       <section class="deck-block deck-block--calentamiento" id="d-calentamiento-block" data-block-type="calentamiento" data-crono="1">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">2</span><div><h3>Calentamiento</h3></div></div>
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">1</span><div><h3>Calentamiento</h3></div></div>
         <ol class="warmup-list" id="d-calentamiento"></ol>
       </section>
       <section class="deck-block deck-block--movilidad" id="d-movilidad-block" data-block-type="movilidad" data-crono="2">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">3</span><div><h3>Movilidad</h3></div></div>
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">2</span><div><h3>Movilidad</h3></div></div>
         <div class="excards" id="d-movilidad"></div>
       </section>
       <section class="deck-block deck-block--principal" id="d-principal-block" data-block-type="principal" data-crono="3">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">4</span><div><h3>Ejercicio principal</h3></div></div>
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">3</span><div><h3>Ejercicio principal</h3></div></div>
         <div class="excards" id="d-principal"></div>
       </section>
       <section class="deck-block deck-block--accesorios" id="d-accesorios-block" data-block-type="accesorios" data-crono="4">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">5</span><div><h3>Accesorios</h3></div></div>
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">4</span><div><h3>Accesorios</h3></div></div>
         <div class="excards cols" id="d-accesorios"></div>
       </section>
       <section class="deck-block deck-block--workout" id="d-workout-block" data-block-type="workout" data-crono="5">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">6</span><div><h3>Workout</h3></div></div>
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">5</span><div><h3>Workout</h3></div></div>
         <div class="excards" id="d-workout"></div>
       </section>
-      <section class="deck-block deck-block--video" id="d-video-block" data-block-type="video" data-crono="6">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">7</span><div><h3>Ejemplos en video</h3></div></div>
+      <!-- CIERRE: último elemento DEL entrenamiento. Al pulsarlo se
+           registran los scores que el atleta escribió en los bloques
+           de hoy y se guardan en su tabla de Google Sheets (ver
+           finishWorkout). Sin número: no es un bloque más. -->
+      <section class="deck-block deck-block--finalizar" id="d-finalizar-block" data-block-type="finalizar" data-crono="6" data-no-num="true" aria-label="Finalizar entrenamiento">
+        <button type="button" class="finish-btn" id="btnFinishWorkout">Entrenamiento finalizado</button>
+        <div class="finish-status" id="finishStatus" role="status" aria-live="polite"></div>
+      </section>
+      <!-- Ejemplos en video: NO forma parte del entrenamiento, va
+           DESPUÉS del final (después del botón de cierre) y SIN número. -->
+      <section class="deck-block deck-block--video" id="d-video-block" data-block-type="video" data-crono="7" data-no-num="true">
+        <div class="deck-head"><div><h3>Ejemplos en video</h3></div></div>
         <div class="video-stage" id="d-video-stage">
           <div class="video-frame-wrap" id="d-video-wrap">
             <div class="video-placeholder" id="d-video-placeholder">
@@ -866,8 +911,8 @@ var ATHLETES = {
         ],
         principal:[{name:"Bench Press", focus:"Pectoral", sets:"3", reps:"6", rest:"2-3 min"}],
         accesorios:[
-          {name:"Chest Fly", focus:"Pectoral", sets:"3", reps:"12", rest:"60-90 s"},
-          {name:"Strict Press", focus:"Deltoide anterior", sets:"3", reps:"8", rest:"60-90 s"},
+          {name:"Chest Fly", focus:"Pectoral", sets:"3", reps:"12", rest:"60-90 s", nota:"Pies firmes, espalda pegada a la banca; Mancuernas sobre el pecho, palmas mirándose; Abre en arco, codo ligeramente flexionado; Baja lento, sin pasar la línea de los hombros; Cierra arriba y aprieta el pecho 1 s"},
+          {name:"Strict Press", focus:"Deltoide anterior", sets:"3", reps:"8", rest:"60-90 s", nota:"De pie, pies al ancho de hombros; Abdomen firme, sin arquear la espalda; Empuja la barra en línea recta; Extiende los brazos por completo"},
           {name:"Hanging Leg Raise", focus:"Core", sets:"3", reps:"10-12", rest:"60 s"},
           {name:"Pallof Press", focus:"Core / oblicuos", sets:"3", reps:"12 por lado", rest:"60 s"}
         ]}},
@@ -1045,15 +1090,14 @@ var SYNC_URL = "https://script.google.com/macros/s/AKfycbxnjdRfxFHvLPXBxT9Ni153N
 var syncUrl = SYNC_URL;
 
 /* ===== Actualizar métricas del reloj =====
-   El proceso que puebla las métricas del reloj del perfil (FC en
-   reposo, VO2 máx, altitud, HRV, Body Battery, sueño y readiness)
-   es SOLO el proceso de métricas de la repo (skill
-   metricas_reloj_hyrox de LeninS1/fitness-lab), no todo el proceso.
-   Una página estática no puede despacharlo directo: eso exigiría un
-   token de GitHub dentro de la página. Por eso el botón «Actualizar
-   métricas» muestra el estado de actualización y abre la ejecución
-   en GitHub (Actions de la repo), desde donde se lanza ese proceso. */
-var METRICS_WORKFLOW_URL = "https://github.com/LeninS1/fitness-lab/actions";
+   El botón «Actualizar métricas» NO manda a GitHub ni a ninguna
+   página externa: EJECUTA el proceso desde la app. Llama al Apps
+   Script (SYNC_URL) con action=updateMetrics y es ese proceso —
+   solo el de métricas del reloj, no todo el proceso — el que
+   consulta los datos del reloj, los razona con la IA del lado del
+   servidor y devuelve los valores, que la app muestra en el perfil
+   y en el check-in. Ninguna llave de IA ni de GitHub vive en esta
+   página: todo eso corre en el servidor (Apps Script). */
 
 /* ===== Puerta de acceso: DESACTIVADA TEMPORALMENTE =====
    GATE_ENABLED = true: la app se abre directo en el perfil de Lenin
@@ -1120,13 +1164,13 @@ var COLUMN_MAP = { dow: "Dia", cls: "Tipo", title: "Sesion", objetivo: "Objetivo
    ancho completo 16:9 + carrusel. */
 var CRONOGRAMA = [
   { key:"descargas", order:-1, label:"Archivos .FIT", fase:"Para tu reloj" },
-  { key:"instrucciones", order:0, label:"Instrucciones", fase:"Antes de empezar" },
   { key:"calentamiento", order:1, label:"Calentamiento", fase:"Activación" },
   { key:"movilidad", order:2, label:"Movilidad", fase:"Preparación articular" },
   { key:"principal", order:3, label:"Principal", fase:"Fresco · mayor demanda" },
   { key:"accesorios", order:4, label:"Accesorios", fase:"Volumen complementario" },
   { key:"workout", order:5, label:"Workout", fase:"Con fatiga acumulada" },
-  { key:"video", order:6, label:"Video", fase:"Apoyo visual" }
+  { key:"finalizar", order:6, label:"Entrenamiento finalizado", fase:"Cierre · registra los scores" },
+  { key:"video", order:7, label:"Video", fase:"Fuera del entrenamiento · después del final" }
 ];
 function cronoOrder(key){ for(var i=0;i<CRONOGRAMA.length;i++){ if(CRONOGRAMA[i].key===key) return CRONOGRAMA[i].order; } return 99; }
 /* Tipo de bloque de un ejercicio, para su tamaño/estructura:
@@ -1154,7 +1198,10 @@ var current = "lenin";
 var profileVisible = false; // el perfil/métricas NO se ven en el panel principal hasta tocar el bloque del atleta
 var entries = []; // in-memory only, this session
 var blockScores = {}; // score por bloque de ejercicio, solo en memoria de esta sesión
+var blockStatus = {}; // estado por bloque: "missed" = registrado con score vacío (tacha); con score, el estado es "done" (palomita) y sin registro no hay entrada (ícono vacío)
 var blockFiles = {}; // imagen/video adjunto por bloque de ejercicio, solo en memoria de esta sesión
+var currentDayDow = ""; // día abierto en el detalle (p. ej. "Lunes"), para registrar sus scores al finalizar
+var currentDayIdx = -1;
 
 function $(id){ return document.getElementById(id); }
 function num(id){ var v = $(id).value; return v === "" ? null : parseFloat(v); }
@@ -1871,8 +1918,38 @@ function parseIntensity(raw){
 }
 function intensityBannerHtml(info){
   if(!info) return "";
-  var scoreHtml = (info.score != null) ? '<span class="ib-score">'+esc(info.score)+' / 10</span>' : '';
-  return '<div class="intensity-banner ib-'+esc(info.level)+'" role="note" aria-label="'+esc(info.label)+(info.score != null ? " " + esc(info.score) + " de 10" : "")+'"><span class="ib-dot" aria-hidden="true"></span>'+scoreHtml+'</div>';
+  /* El banner vuelve a decir RPE junto al número: «RPE 6 de 10». */
+  var scoreHtml = (info.score != null) ? '<span class="ib-label">RPE</span><span class="ib-score">'+esc(info.score)+' de 10</span>' : '<span class="ib-label">RPE</span>';
+  return '<div class="intensity-banner ib-'+esc(info.level)+'" role="note" aria-label="RPE'+(info.score != null ? " " + esc(info.score) + " de 10" : "")+' · '+esc(info.label)+'"><span class="ib-dot" aria-hidden="true"></span>'+scoreHtml+'</div>';
+}
+/* ===== Estado de cada bloque de entrenamiento (esquina superior
+   derecha) =====
+   - Sin registro: círculo vacío.
+   - Con score escrito: palomita (ya lo hizo).
+   - Registrado con el score vacío (el atleta abrió el score, lo
+     dejó vacío y salió del campo): tacha.
+   El estado vive en memoria de la sesión, igual que los scores. */
+function blockStatusOf(key){
+  if(String(blockScores[key] || "").trim()) return "done";
+  if(blockStatus[key] === "missed") return "missed";
+  return "pending";
+}
+function blockStatusHtml(key){
+  var st = blockStatusOf(key);
+  if(st === "done") return '<span class="ex-status is-done" data-block-status="'+esc(key)+'" role="img" aria-label="Hecho: score registrado" title="Hecho: score registrado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.2 5L20 6.5"/></svg></span>';
+  if(st === "missed") return '<span class="ex-status is-missed" data-block-status="'+esc(key)+'" role="img" aria-label="Registrado sin score" title="Registrado sin score"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></span>';
+  return '<span class="ex-status is-pending" data-block-status="'+esc(key)+'" role="img" aria-label="Sin registrar" title="Sin registrar"></span>';
+}
+function refreshBlockStatus(key){
+  var st = blockStatusOf(key);
+  var selKey = (window.CSS && CSS.escape) ? CSS.escape(key) : String(key).replace(/["\\]/g, "\\$&");
+  document.querySelectorAll('[data-block-status="'+selKey+'"]').forEach(function(el){
+    var fresh = document.createElement("span");
+    fresh.innerHTML = blockStatusHtml(key);
+    var node = fresh.firstChild;
+    if(node) el.replaceWith(node);
+  });
+  return st;
 }
 /* ===== Intensidad media de la sesión → color de la píldora del día =====
    Promedio pedido por Lenin: se suman los valores de intensidad de
@@ -2419,6 +2496,39 @@ function renderBlockFileZone(zone){
 function renderAllBlockFiles(){
   document.querySelectorAll("[data-block-file-zone]").forEach(function(zone){ renderBlockFileZone(zone); });
 }
+/* «Leer más» de las instrucciones: el botón solo aparece si el texto
+   recortado a dos renglones realmente desborda (hay más texto del
+   que se ve). Si cabe en dos renglones, no hay botón ni flecha. */
+function fitInstrToggles(){
+  document.querySelectorAll(".ex-instr").forEach(function(box){
+    if(box.classList.contains("is-expanded")) return;
+    var txt = box.querySelector(".ex-instr-text");
+    var btn = box.querySelector("[data-instr-toggle]");
+    if(!txt || !btn) return;
+    btn.hidden = !(txt.scrollHeight > txt.clientHeight + 2);
+  });
+}
+/* Instrucciones del movimiento en VIÑETAS cortas y concretas:
+   el texto que venga (de la app o de Sheets) se parte en puntos
+   breves — por ";" , saltos de línea o "•" si ya viene así, y si
+   viene como párrafo corrido, por frases (". "). Cada frase es
+   una viñeta; nunca se muestra como texto plano corrido. */
+function instrBullets(text){
+  var t = String(text == null ? "" : text).trim();
+  if(!t) return [];
+  var parts = t.split(/\r?\n|•|;/).map(function(s){ return s.trim(); }).filter(Boolean);
+  if(parts.length <= 1){
+    parts = t.split(/\.\s+/).map(function(s){ return s.trim(); }).filter(Boolean);
+  }
+  return parts.map(function(s){
+    return s.replace(/^\s*[-–•]\s*/, "").replace(/\.\s*$/, "").trim();
+  }).filter(Boolean);
+}
+var instrResizeTimer = null;
+window.addEventListener("resize", function(){
+  if(instrResizeTimer) clearTimeout(instrResizeTimer);
+  instrResizeTimer = setTimeout(fitInstrToggles, 180);
+});
 function renderWeek(week){
   currentWeek = week || [];
   $("weekList").innerHTML = currentWeek.map(function(d, i){
@@ -2474,6 +2584,8 @@ function downloadFitFile(btn){
 function openDay(idx, skipPush){
   var d = currentWeek[idx];
   if(!d) return;
+  currentDayDow = d.dow || "";
+  currentDayIdx = idx;
   var det = dayDetail(d);
   /* La píldora del detalle lleva el mismo color por intensidad
      media que la píldora del día en la semana. */
@@ -2501,23 +2613,22 @@ function openDay(idx, skipPush){
      marcando solo los bloques presentes en esta sesión. */
   var deckPresence = {
     descargas: !!(det.fitFiles && det.fitFiles.length),
-    instrucciones: !!det.instrucciones,
     calentamiento: !!(det.calentamiento && det.calentamiento.length),
     movilidad: !!(det.movilidad && det.movilidad.length),
     principal: !!(det.principal && det.principal.length),
     accesorios: !!(det.accesorios && det.accesorios.length),
     workout: !!(det.workout && det.workout.length),
+    finalizar: true,
     video: true
   };
-  var instrEl = $("d-instrucciones");
-  var instrBlock = $("d-instrucciones-block");
-  if(instrEl){
-    /* Instrucciones: SOLO TEXTO, ancho completo. El texto viene de
-       la Sheet (ver dayDetail / mapProgramRow); aquí solo se pinta,
-       respetando sus saltos de párrafo. */
-    instrEl.innerHTML = String(det.instrucciones || "").split(/\n{2,}|\r?\n/).map(function(p){ return p.trim() ? "<p>"+esc(fmtW(p.trim()))+"</p>" : ""; }).join("");
-  }
-  if(instrBlock) instrBlock.style.display = deckPresence.instrucciones ? "" : "none";
+  /* Ya NO hay tarjeta de Instrucciones de la sesión: se eliminó.
+     Las únicas instrucciones son las de cada movimiento, en
+     viñetas cortas debajo de su nombre (ver exCard). */
+  /* El botón de cierre arranca limpio en cada día que se abre. */
+  var finSt = $("finishStatus");
+  if(finSt){ finSt.textContent = ""; finSt.className = "finish-status"; }
+  var finBtn = $("btnFinishWorkout");
+  if(finBtn){ finBtn.disabled = false; finBtn.classList.remove("is-saving"); finBtn.textContent = "Entrenamiento finalizado"; }
   var calBlock = $("d-calentamiento-block");
   if(calBlock) calBlock.style.display = deckPresence.calentamiento ? "" : "none";
   /* Archivos .FIT de la sesión (bloque al inicio de la baraja, antes
@@ -2544,14 +2655,17 @@ function openDay(idx, skipPush){
     var deck = $("d-deck");
     if(!deck) return;
     /* Visibilidad por presencia real en esta sesión (sin bloques vacíos) */
-    var byKey = { descargas:"d-descargas-block", instrucciones:"d-instrucciones-block", calentamiento:"d-calentamiento-block", movilidad:"d-movilidad-block", principal:"d-principal-block", accesorios:"d-accesorios-block", workout:"d-workout-block", video:"d-video-block" };
+    var byKey = { descargas:"d-descargas-block", calentamiento:"d-calentamiento-block", movilidad:"d-movilidad-block", principal:"d-principal-block", accesorios:"d-accesorios-block", workout:"d-workout-block", finalizar:"d-finalizar-block", video:"d-video-block" };
     Object.keys(byKey).forEach(function(k){ var el = $(byKey[k]); if(el) el.style.display = deckPresence[k] ? "" : "none"; });
     var blocks = Array.prototype.slice.call(deck.querySelectorAll(".deck-block"));
     blocks.sort(function(a,b){ return (parseInt(a.getAttribute("data-crono"),10)||99) - (parseInt(b.getAttribute("data-crono"),10)||99); });
     var n = 0;
     blocks.forEach(function(b){
       deck.appendChild(b);
-      if(b.style.display !== "none"){ n++; var numEl = b.querySelector(".deck-num"); if(numEl) numEl.textContent = String(n); }
+      /* Sin número: el cierre (Entrenamiento finalizado) y Ejemplos
+         en video no se numeran — los videos ya no forman parte
+         del entrenamiento y van después del final. */
+      if(b.style.display !== "none" && b.getAttribute("data-no-num") !== "true"){ n++; var numEl = b.querySelector(".deck-num"); if(numEl) numEl.textContent = String(n); }
     });
     var track = $("d-crono-track");
     if(track){
@@ -2631,7 +2745,9 @@ function openDay(idx, skipPush){
           var im = String(item).match(/^(Min\s*\d+\s*:)\s*(.*)$/i);
           return im ? '<li><span><b>'+esc(im[1])+'</b> '+esc(fmtW(im[2]))+'</span></li>' : '<li><span>'+esc(fmtW(item))+'</span></li>';
         }).join("") + '</ul></div>' : '';
-    var nota = notaText ? '<div class="ex-note"><strong>Indicaciones</strong>'+esc(fmtW(notaText))+'</div>' : '';
+    /* Ya NO hay bloque de indicaciones hasta abajo de la tarjeta:
+       las instrucciones del movimiento van debajo de su nombre
+       (ver instrHtml más abajo), recortadas a dos renglones. */
     /* Campo del atleta en cada bloque: su score de ese ejercicio.
        Vive en memoria de esta sesión, ligado al día + bloque +
        ejercicio, así que sigue ahí si sale del día y vuelve a entrar. */
@@ -2652,6 +2768,17 @@ function openDay(idx, skipPush){
     var cid = sid + "-more";
     var toggle = '<button type="button" class="ex-more-toggle" data-ex-toggle="'+cid+'" aria-expanded="false" aria-controls="'+cid+'" aria-label="Mostrar score y adjuntar imagen o video" title="Mostrar score y adjuntar imagen o video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
     var collapsible = '<div class="ex-collapsible" id="'+cid+'" hidden>' + score + attach + '</div>';
+    /* Instrucciones del movimiento, DEBAJO del nombre: bloque
+       dinámico — solo existe si el ejercicio trae instrucciones
+       (de Sheets, columna de indicaciones de ese bloque); si no
+       trae, no se muestra nada. Se ven dos renglones y el botón
+       «Leer más» aparece solo si el texto no cabe (ver
+       fitInstrToggles). */
+    var instrId = sid + "-instr";
+    var bullets = instrBullets(notaText);
+    var instrHtml = bullets.length ? '<div class="ex-instr" id="'+instrId+'"><ul class="ex-instr-text">'
+      + bullets.map(function(b){ return '<li>'+esc(fmtW(b))+'</li>'; }).join("") + '</ul>'
+      + '<button type="button" class="ex-instr-toggle" data-instr-toggle="'+instrId+'" aria-expanded="false" aria-controls="'+instrId+'" hidden>Leer más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>' : '';
     /* Descanso ACTUALIZADO en cada render con la tabla de demanda
        (reasonedRest): si la Sheet trae un descanso que cumple la
        tabla se respeta; si quedó viejo o no trae, se razona aquí. */
@@ -2669,11 +2796,15 @@ function openDay(idx, skipPush){
       + '<div class="ex-stat"><span>Descanso</span><b>'+esc(restInfo.value)+'</b></div>'
       + '</div>';
     return '<article class="excard '+(isP ? 'is-principal' : (isW ? 'is-workout' : (tipo === "Movilidad" ? 'is-movilidad' : 'is-accessory')))+'" data-block-kind="'+(isWorkoutCard && wList.length ? "workout-lista" : "fuerza")+'">'
+      + blockStatusHtml(key)
+      + '<div class="excard-meta">'
       + blockBanner
-      + '<div class="excard-top"><div><h4>'+esc(fmtW(ex.name))+'</h4></div>'
       + (ex.focus ? '<span class="ex-focus">'+esc(ex.focus)+'</span>' : '')
       + '</div>'
-      + statsHtml + listHtml + nota + toggle + collapsible + '</article>';
+      + '<div class="excard-top"><div><h4>'+esc(fmtW(ex.name))+'</h4></div>'
+      + '</div>'
+      + instrHtml
+      + statsHtml + listHtml + toggle + collapsible + '</article>';
   }
   /* Bloque de movilidad: antes del principal y los accesorios.
      Si es el espacio reservado (placeholder), se muestra como tal,
@@ -2708,8 +2839,37 @@ function openDay(idx, skipPush){
     });
   });
   document.querySelectorAll("[data-block-score]").forEach(function(ta){
-    ta.addEventListener("input", function(){ blockScores[ta.getAttribute("data-block-score")] = ta.value; });
+    ta.addEventListener("input", function(){
+      var k = ta.getAttribute("data-block-score");
+      blockScores[k] = ta.value;
+      /* Con score escrito, la palomita aparece en vivo; si lo borra,
+         el bloque vuelve a quedar sin registrar hasta que lo registre. */
+      if(String(ta.value).trim()){ delete blockStatus[k]; }
+      refreshBlockStatus(k);
+    });
+    ta.addEventListener("blur", function(){
+      var k = ta.getAttribute("data-block-score");
+      /* Registrar la actividad con el score vacío = tacha: el atleta
+         abrió el score, lo dejó vacío y salió del campo. */
+      if(!String(ta.value).trim()){ blockStatus[k] = "missed"; }
+      else { delete blockStatus[k]; }
+      refreshBlockStatus(k);
+    });
   });
+  /* Instrucciones bajo el nombre: «Leer más» despliega el texto
+     completo; «Leer menos» lo vuelve a recortar a dos renglones. */
+  document.querySelectorAll("[data-instr-toggle]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var box = document.getElementById(btn.getAttribute("data-instr-toggle"));
+      if(!box) return;
+      var willExpand = !box.classList.contains("is-expanded");
+      box.classList.toggle("is-expanded", willExpand);
+      btn.setAttribute("aria-expanded", willExpand ? "true" : "false");
+      btn.firstChild.textContent = willExpand ? "Leer menos " : "Leer más ";
+    });
+  });
+  if(window.requestAnimationFrame) requestAnimationFrame(function(){ fitInstrToggles(); });
+  else fitInstrToggles();
   document.querySelectorAll("[data-block-file-input]").forEach(function(inp){
     inp.addEventListener("change", function(){
       var f = inp.files && inp.files[0];
@@ -2824,6 +2984,7 @@ function selectAthlete(key){
   current = key;
   entries = [];
   blockScores = {};
+  blockStatus = {};
   renderEntries();
   /* Al cambiar de atleta se sale del detalle del atleta anterior,
      esté el detalle activo en pantalla o solo en la ruta (#/dia/N). */
@@ -2840,13 +3001,14 @@ function selectAthlete(key){
 }
 /* ===== Edición del perfil: nombre y foto =====
    El atleta edita su nombre y su foto en su perfil y los guarda con
-   «Guardar perfil»: el cambio se guarda en los datos del atleta en
-   la app (ATHLETES) y se refleja al momento en su tarjeta, en la
-   barra de sesión y en el check-in, igual que los demás datos
-   personales que el atleta edita en su perfil. La foto elegida se
-   previsualiza antes de guardar; «Quitar foto» vuelve a las
-   iniciales al guardar. */
-var pendingProfilePhoto = null; /* null = sin cambio · "" = quitar · blob:… = foto nueva */
+   «Guardar perfil»: se refleja al momento en su tarjeta, en la
+   barra de sesión y en el check-in, y se guarda de forma
+   PERSISTENTE en la hoja de perfiles vía el Apps Script
+   (persistProfileRemote), para que se vea igual en cualquier
+   dispositivo. La foto elegida se convierte a data URL reducido
+   antes de guardar (nunca blob:, que no sale del dispositivo);
+   «Quitar foto» vuelve a las iniciales al guardar. */
+var pendingProfilePhoto = null; /* null = sin cambio · "" = quitar · data:image… = foto nueva */
 var pendingProfilePhotoFor = null;
 function initialsFor(name){
   var parts = String(name || "").trim().split(/\s+/).filter(Boolean);
@@ -2872,11 +3034,85 @@ function renderProfilePhotoPreview(){
     else iniEl.textContent = a.ini || "";
   }
 }
-/* «Actualizar métricas»: pone el botón en estado de actualización
-   (girando, deshabilitado, con aviso) y abre la ejecución en GitHub
-   del proceso de métricas del reloj — solo ese proceso, no el resto
-   de la repo. Al cabo de unos segundos el botón se restaura y el
-   aviso dice dónde quedó lanzada la actualización. */
+/* Petición JSON al Apps Script (SYNC_URL): devuelve los datos ya
+   parseados o rechaza si el endpoint responde la página de login
+   de Google o algo que no sea JSON. */
+function syncFetchJson(url, options){
+  return fetch(url, options || {}).then(function(res){ return res.text(); }).then(function(text){
+    var r = parseSyncJson(text);
+    if(r.login) throw new Error("login");
+    if(r.error || !r.data) throw new Error("json");
+    return r.data;
+  });
+}
+function syncActionUrl(action){
+  var sep = syncUrl.indexOf("?") >= 0 ? "&" : "?";
+  var url = syncUrl + sep + "action=" + encodeURIComponent(action) + "&athlete=" + encodeURIComponent(current);
+  if(sessionCode) url += "&code=" + encodeURIComponent(sessionCode);
+  return url;
+}
+/* Extrae las métricas del reloj de la respuesta del proceso,
+   acepte los nombres en español o en inglés. Devuelve null si la
+   respuesta no trae ninguna métrica aprovechable. */
+function extractWatchMetrics(data){
+  if(!data || typeof data !== "object") return null;
+  var src = data.metrics || data.metricas || data.watch || data.reloj || data;
+  if(!src || typeof src !== "object") return null;
+  function pick(names){ var v = getCol(src, names); return v || ""; }
+  var m = {
+    fcReposo: pick(["fcReposo", "FC en reposo", "frecuenciaCardiacaReposo", "restingHeartRate", "fc"]),
+    fcReposoAt: pick(["fcReposoAt", "fcFechaHora", "fechaFc", "actualizado", "updatedAt", "fechaHora", "fecha"]),
+    vo2: pick(["vo2", "vo2max", "VO2 máx", "VO2Max"]),
+    vo2At: pick(["vo2At", "vo2Fecha", "fechaVo2"]),
+    altitud: pick(["altitud", "altitude", "Altitud de entrenamiento"]),
+    altitudLugar: pick(["altitudLugar", "ubicacion", "ubicación", "lugar"]),
+    hrv: pick(["hrv", "HRV"]),
+    bodyBattery: pick(["bodyBattery", "Body Battery", "bb"]),
+    readiness: pick(["readiness", "Readiness"]),
+    sleepScore: pick(["sleepScore", "scoreSueno", "score de sueño", "suenoScore"]),
+    sleepHours: pick(["sleepHours", "suenoHoras", "sueño horas", "horasSueno"])
+  };
+  var any = m.fcReposo || m.vo2 || m.altitud || m.hrv || m.bodyBattery || m.readiness || m.sleepScore;
+  return any ? m : null;
+}
+function metricNumber(v){
+  var n = parseFloat(String(v == null ? "" : v).replace(",", "."));
+  return isNaN(n) ? "" : String(n);
+}
+/* Aplica las métricas devueltas por el proceso: al perfil del
+   atleta (con su fecha/hora, como ya se muestran) y a los campos
+   de solo lectura del check-in. Devuelve el resumen aplicado. */
+function applyWatchMetrics(m){
+  var a = ATHLETES[current];
+  var applied = [];
+  if(a && a.profile){
+    var p = a.profile;
+    if(m.fcReposo){ p.fcReposo = /[a-záéíóú]/i.test(m.fcReposo) ? m.fcReposo : metricNumber(m.fcReposo) + " ppm"; applied.push("FC en reposo " + p.fcReposo); }
+    if(m.fcReposoAt) p.fcReposoAt = m.fcReposoAt;
+    if(m.vo2){ p.vo2 = m.vo2; applied.push("VO2 máx " + m.vo2); }
+    if(m.vo2At) p.vo2At = m.vo2At;
+    if(m.altitud){ p.altitud = /[a-záéíóú]/i.test(m.altitud) ? m.altitud : metricNumber(m.altitud) + " m"; applied.push("Altitud " + p.altitud); }
+    if(m.altitudLugar) p.altitudLugar = m.altitudLugar;
+  }
+  function setField(id, v){ var el = $(id); if(el && v) el.value = metricNumber(v); }
+  setField("f-fc", m.fcReposo);
+  setField("f-hrv", m.hrv);
+  setField("f-bb", m.bodyBattery);
+  setField("f-read", m.readiness);
+  setField("f-sueno-s", m.sleepScore);
+  setField("f-sueno-h", m.sleepHours);
+  if(m.hrv) applied.push("HRV " + metricNumber(m.hrv) + " ms");
+  if(m.bodyBattery) applied.push("Body Battery " + metricNumber(m.bodyBattery));
+  if(m.readiness) applied.push("Readiness " + metricNumber(m.readiness));
+  if(m.sleepScore) applied.push("Score de sueño " + metricNumber(m.sleepScore));
+  if(typeof updateRow === "function") updateRow();
+  return applied;
+}
+/* «Actualizar métricas»: EJECUTA el proceso de métricas del reloj
+   desde la app — sin abrir GitHub ni ninguna página externa.
+   Dispara action=updateMetrics en el Apps Script, que es donde el
+   proceso consulta el reloj y razona los valores con IA, y al
+   volver la respuesta la muestra en el perfil. */
 function updateWatchMetrics(){
   var btn = $("btnUpdateMetrics");
   var st = $("metricsStatus");
@@ -2885,14 +3121,195 @@ function updateWatchMetrics(){
   btn.disabled = true;
   btn.classList.add("is-updating");
   btn.textContent = "Actualizando métricas…";
-  if(st){ st.textContent = "Actualizando métricas del reloj…"; st.className = "profile-metrics-status updating"; }
-  window.open(METRICS_WORKFLOW_URL, "_blank", "noopener");
-  setTimeout(function(){
+  if(st){ st.textContent = "Ejecutando el proceso de métricas del reloj…"; st.className = "profile-metrics-status updating"; }
+  function finish(msg, ok){
     btn.disabled = false;
     btn.classList.remove("is-updating");
     btn.textContent = original;
-    if(st){ st.textContent = "Se abrió GitHub: ejecuta ahí el proceso de métricas del reloj."; st.className = "profile-metrics-status"; }
-  }, 3500);
+    if(st){ st.textContent = msg; st.className = "profile-metrics-status" + (ok ? "" : ""); }
+  }
+  if(!syncUrl){ finish("No hay conexión con el proceso de métricas. Inténtalo más tarde.", false); return; }
+  syncFetchJson(syncActionUrl("updateMetrics"))
+    .then(function(data){
+      var m = extractWatchMetrics(data);
+      if(!m){ finish("El proceso terminó sin devolver métricas nuevas. Inténtalo de nuevo en unos minutos.", false); return; }
+      var applied = applyWatchMetrics(m);
+      renderProfile();
+      finish("Métricas actualizadas: " + applied.join(" · ") + ".", true);
+    })
+    .catch(function(){
+      finish("No se pudo ejecutar el proceso de métricas. Revisa tu conexión e inténtalo de nuevo.", false);
+    });
+}
+/* ===== «Entrenamiento finalizado»: registro de scores del día =====
+   Glosario del botón: es el CIERRE del entrenamiento, no un bloque
+   más. Va después del último bloque del entrenamiento (accesorios
+   o workout, el que cierre el día) y antes de Ejemplos en video,
+   que ya no forma parte del entrenamiento.
+   Al pulsarlo, la skill de registro de scores:
+   1. Recorre TODOS los bloques del entrenamiento de HOY que están
+      en pantalla (movilidad, principal, accesorios y workout) y
+      toma el valor que el atleta depositó en el score de cada uno.
+   2. Marca como «sin score» (tacha) los bloques que quedaron
+      vacíos, igual que al salir de un score vacío.
+   3. Envía esos valores al Apps Script (SYNC_URL) con
+      action=saveScores, que los guarda como renglón del día en la
+      tabla de Google Sheets DEL ATLETA (la misma hoja de donde
+      sale su programa), con fecha, día, bloque, ejercicio, score
+      y estado.
+   Contrato del lado del Apps Script:
+   - doPost con {action:"saveScores", athlete, code, fecha, dia,
+     scores:[{dia, bloque, ejercicio, score, estado}]}: agrega los
+     renglones a la tabla de scores de ese atleta y responde
+     {ok:true}.
+   Sin al menos un score escrito no se envía nada: el botón avisa
+   en el sitio y deja los bloques vacíos marcados con tacha. */
+function collectTodayScores(){
+  var out = [], seen = {};
+  document.querySelectorAll("[data-block-score]").forEach(function(ta){
+    var k = ta.getAttribute("data-block-score");
+    var parts = String(k).split("|");
+    var val = String(ta.value || "").trim();
+    seen[k] = true;
+    out.push({ dia: parts[0] || currentDayDow, bloque: parts[1] || "", ejercicio: parts.slice(2).join("|") || "", score: val, estado: val ? "registrado" : (blockStatus[k] === "missed" ? "sin score" : "sin registrar") });
+  });
+  Object.keys(blockScores).forEach(function(k){
+    if(seen[k]) return;
+    if(currentDayDow && String(k).indexOf(currentDayDow + "|") !== 0) return;
+    var parts = String(k).split("|");
+    var val = String(blockScores[k] || "").trim();
+    out.push({ dia: parts[0] || currentDayDow, bloque: parts[1] || "", ejercicio: parts.slice(2).join("|") || "", score: val, estado: val ? "registrado" : (blockStatus[k] === "missed" ? "sin score" : "sin registrar") });
+  });
+  return out;
+}
+function finishWorkout(){
+  var btn = $("btnFinishWorkout");
+  var st = $("finishStatus");
+  if(!btn || btn.disabled) return;
+  var scores = collectTodayScores();
+  /* Bloques vacíos al cerrar = registrados sin score (tacha). */
+  scores.forEach(function(s){
+    var k = s.dia + "|" + s.bloque + "|" + s.ejercicio;
+    if(!s.score && blockStatus[k] !== "missed"){ blockStatus[k] = "missed"; refreshBlockStatus(k); s.estado = "sin score"; }
+  });
+  var withScore = scores.filter(function(s){ return !!s.score; });
+  if(!withScore.length){
+    if(st){ st.textContent = "Aún no hay scores en los bloques de hoy. Escribe al menos un score y vuelve a pulsar el botón."; st.className = "finish-status"; }
+    return;
+  }
+  var original = "Entrenamiento finalizado";
+  btn.disabled = true;
+  btn.classList.add("is-saving");
+  btn.textContent = "Guardando scores…";
+  if(st){ st.textContent = "Guardando los scores de hoy en tu tabla…"; st.className = "finish-status"; }
+  function finish(msg, ok){
+    btn.disabled = false;
+    btn.classList.remove("is-saving");
+    btn.textContent = original;
+    if(st){ st.textContent = msg; st.className = "finish-status" + (ok ? " ok" : ""); }
+  }
+  if(!syncUrl){ finish("No hay conexión para guardar los scores en tu tabla. Inténtalo más tarde.", false); return; }
+  var fechaEl = $("f-fecha");
+  var payload = { action: "saveScores", athlete: current, code: sessionCode || "", fecha: (fechaEl && fechaEl.value) || new Date().toISOString().slice(0, 10), dia: currentDayDow || "", scores: scores };
+  syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+    .then(function(data){
+      var ok = data && (data.ok === true || data.saved === true || data.status === "ok");
+      if(ok) finish("✓ Entrenamiento finalizado: " + withScore.length + (withScore.length === 1 ? " score guardado" : " scores guardados") + " en tu tabla.", true);
+      else finish("El servidor no confirmó el guardado de los scores. Pulsa el botón otra vez para reintentar.", false);
+    })
+    .catch(function(){
+      finish("No se pudieron guardar los scores en tu tabla. Revisa tu conexión e inténtalo de nuevo.", false);
+    });
+}
+/* ===== Persistencia del perfil entre dispositivos =====
+   El nombre y la foto NO se quedan en la memoria de la app: al
+   guardar, viajan al Apps Script (SYNC_URL, action=saveProfile),
+   que los guarda en la hoja de perfiles; al abrir la app en
+   cualquier dispositivo, action=profiles los trae de vuelta y se
+   aplican (ver loadRemoteProfiles, llamado al entrar). La foto
+   viaja como data URL reducido, nunca como blob: local, que no
+   sale del dispositivo donde se eligió.
+   Contrato del lado del Apps Script:
+   - doPost con {action:"saveProfile", athlete, name, photo}:
+     guarda/actualiza la fila de ese atleta y responde {ok:true}.
+   - doGet con ?action=profiles: responde
+     {profiles:{lenin:{name, photo}, temo:{name, photo}, …}}. */
+function profilePhotoFromFile(file, cb){
+  var reader = new FileReader();
+  reader.onload = function(){
+    var dataUrl = String(reader.result || "");
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var max = 320, w = img.width || max, h = img.height || max;
+        var scale = Math.min(1, max / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = cw; canvas.height = ch;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, cw, ch);
+        cb(canvas.toDataURL("image/jpeg", 0.82));
+      }catch(e){ cb(dataUrl); }
+    };
+    img.onerror = function(){ cb(dataUrl); };
+    img.src = dataUrl;
+  };
+  reader.onerror = function(){ cb(""); };
+  reader.readAsDataURL(file);
+}
+function persistProfileRemote(a){
+  var st = $("profileSaveStatus");
+  if(!syncUrl){
+    if(st){ st.textContent = "Perfil actualizado aquí. Sin conexión para sincronizarlo a tus otros dispositivos."; st.className = "status profile-save-status"; }
+    return;
+  }
+  if(st){ st.textContent = "Guardando y sincronizando tu perfil…"; st.className = "status profile-save-status"; }
+  var payload = { action: "saveProfile", athlete: current, code: sessionCode || "", name: a.name || "", photo: a.photo || "" };
+  syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+    .then(function(data){
+      var ok = data && (data.ok === true || data.saved === true || data.status === "ok");
+      var st2 = $("profileSaveStatus");
+      if(!st2) return;
+      if(ok){ st2.textContent = "✓ Perfil guardado y sincronizado: se verá igual en tus otros dispositivos."; st2.className = "status ok profile-save-status"; }
+      else { st2.textContent = "El servidor no confirmó el guardado. Pulsa «Guardar perfil» otra vez para reintentar la sincronización."; st2.className = "status profile-save-status"; }
+    })
+    .catch(function(){
+      var st2 = $("profileSaveStatus");
+      if(st2){ st2.textContent = "No se pudo sincronizar el perfil. Revisa tu conexión y pulsa «Guardar perfil» otra vez."; st2.className = "status profile-save-status"; }
+    });
+}
+function applyRemoteProfile(key, p){
+  var a = ATHLETES[key];
+  if(!a || !p || typeof p !== "object") return false;
+  var name = String(p.name || p.nombre || "").trim();
+  var photo = String(p.photo || p.foto || "").trim();
+  var changed = false;
+  if(name && name !== a.name){ a.name = name; a.short = name.split(" ")[0]; a.ini = initialsFor(name); changed = true; }
+  if(photo && (photo.indexOf("data:image") === 0 || photo.indexOf("https://") === 0) && photo !== a.photo){ a.photo = photo; changed = true; }
+  if(!photo && p.photoCleared === true && a.photo){ delete a.photo; changed = true; }
+  return changed;
+}
+function loadRemoteProfiles(){
+  if(!syncUrl) return;
+  syncFetchJson(syncActionUrl("profiles"))
+    .then(function(data){
+      var bag = data && (data.profiles || data.perfiles || data.profile || null);
+      if(!bag) return;
+      var changedCurrent = false;
+      if(Array.isArray(bag)){
+        bag.forEach(function(item){
+          var key = item && (item.athlete || item.atleta || item.id || item.key);
+          if(key && applyRemoteProfile(key, item) && key === current) changedCurrent = true;
+        });
+      } else if(typeof bag === "object"){
+        Object.keys(bag).forEach(function(key){
+          if(applyRemoteProfile(key, bag[key]) && key === current) changedCurrent = true;
+        });
+      }
+      renderAthleteBar();
+      if(changedCurrent) applyAthlete();
+    })
+    .catch(function(){ /* Sin respuesta de perfiles: se queda lo de la app. */ });
 }
 function saveProfile(){
   var a = ATHLETES[current];
@@ -2920,8 +3337,9 @@ function saveProfile(){
   var photoInput = $("p-photo-input");
   if(photoInput) photoInput.value = "";
   applyAthlete();
-  var st = $("profileSaveStatus");
-  if(st){ st.textContent = "✓ Perfil guardado."; st.className = "status ok profile-save-status"; }
+  /* Guardado persistente y sincronizado: el cambio sale de la
+     memoria de la app hacia el Apps Script (hoja de perfiles). */
+  persistProfileRemote(a);
 }
 function renderProfile(){
   var a = ATHLETES[current];
@@ -3262,6 +3680,10 @@ function unlock(key, openProfile){
   if(bar) bar.style.display = GATE_ENABLED ? "none" : "";
   applyAthlete();
   syncProgram();
+  /* Nombre y foto guardados en la hoja de perfiles: al entrar, se
+     traen del Apps Script para ver en este dispositivo lo que se
+     guardó en cualquier otro. */
+  loadRemoteProfiles();
   switchTab("checkin", true);
 }
 function lock(){
@@ -3477,6 +3899,8 @@ var btnSaveProfileEl = $("btnSaveProfile");
 if(btnSaveProfileEl) btnSaveProfileEl.addEventListener("click", saveProfile);
 var btnUpdateMetricsEl = $("btnUpdateMetrics");
 if(btnUpdateMetricsEl) btnUpdateMetricsEl.addEventListener("click", updateWatchMetrics);
+var btnFinishWorkoutEl = $("btnFinishWorkout");
+if(btnFinishWorkoutEl) btnFinishWorkoutEl.addEventListener("click", finishWorkout);
 var photoInputEl = $("p-photo-input");
 if(photoInputEl) photoInputEl.addEventListener("change", function(){
   var f = photoInputEl.files && photoInputEl.files[0];
@@ -3490,10 +3914,21 @@ if(photoInputEl) photoInputEl.addEventListener("change", function(){
   if(pendingProfilePhoto && pendingProfilePhoto.indexOf("blob:") === 0){
     try{ URL.revokeObjectURL(pendingProfilePhoto); }catch(e){}
   }
-  pendingProfilePhoto = URL.createObjectURL(f);
-  pendingProfilePhotoFor = current;
-  renderProfilePhotoPreview();
-  if(status){ status.textContent = "Foto lista. Pulsa «Guardar perfil» para guardarla."; status.className = "status profile-save-status"; }
+  /* La foto se convierte a data URL reducida (máx. 320 px, JPEG):
+     un blob: solo vive en este dispositivo y en esta sesión, por
+     eso la foto del celular no se veía en la computadora. El data
+     URL sí viaja al Apps Script al guardar y vuelve a cualquier
+     dispositivo al abrir la app. */
+  profilePhotoFromFile(f, function(dataUrl){
+    if(!dataUrl){
+      if(status){ status.textContent = "No se pudo leer esa imagen. Prueba con otra foto."; status.className = "status profile-save-status"; }
+      return;
+    }
+    pendingProfilePhoto = dataUrl;
+    pendingProfilePhotoFor = current;
+    renderProfilePhotoPreview();
+    if(status){ status.textContent = "Foto lista. Pulsa «Guardar perfil» para guardarla."; status.className = "status profile-save-status"; }
+  });
 });
 var btnRemovePhotoEl = $("btnRemovePhoto");
 if(btnRemovePhotoEl) btnRemovePhotoEl.addEventListener("click", function(){
