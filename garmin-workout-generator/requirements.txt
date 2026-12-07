@@ -1,0 +1,3 @@
+garminconnect[workout]>=0.3.22
+fit-tool>=0.9.17  # escritura del archivo .FIT (vía para otros atletas)
+fitparse  # solo verificación: releer el .FIT generado

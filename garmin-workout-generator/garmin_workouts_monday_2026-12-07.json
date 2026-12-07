@@ -1,0 +1,476 @@
+{
+  "session": "Lunes 7 Dic — Pecho + deltoide anterior + core/oblicuos",
+  "split": "Sesión mixta partida en dos workouts (no existe tipo HYROX en Garmin)",
+  "workouts": [
+    {
+      "kind": "strength",
+      "payload": {
+        "workoutName": "HYROX Lunes 7 Dic — Pecho + deltoide anterior + core/oblicuos",
+        "sportType": {
+          "sportTypeId": 5,
+          "sportTypeKey": "strength_training",
+          "displayOrder": 5
+        },
+        "estimatedDurationInSecs": 2715,
+        "workoutSegments": [
+          {
+            "segmentOrder": 1,
+            "sportType": {
+              "sportTypeId": 5,
+              "sportTypeKey": "strength_training",
+              "displayOrder": 5
+            },
+            "workoutSteps": [
+              {
+                "type": "ExecutableStepDTO",
+                "stepOrder": 1,
+                "stepType": {
+                  "stepTypeId": 1,
+                  "stepTypeKey": "warmup",
+                  "displayOrder": 1
+                },
+                "endCondition": {
+                  "conditionTypeId": 2,
+                  "conditionTypeKey": "time",
+                  "displayOrder": 2,
+                  "displayable": true
+                },
+                "endConditionValue": 600.0,
+                "targetType": {
+                  "workoutTargetTypeId": 1,
+                  "workoutTargetTypeKey": "no.target",
+                  "displayOrder": 1
+                }
+              },
+              {
+                "type": "RepeatGroupDTO",
+                "stepOrder": 2,
+                "stepType": {
+                  "stepTypeId": 6,
+                  "stepTypeKey": "repeat",
+                  "displayOrder": 6
+                },
+                "numberOfIterations": 3,
+                "workoutSteps": [
+                  {
+                    "type": "ExecutableStepDTO",
+                    "stepOrder": 3,
+                    "stepType": {
+                      "stepTypeId": 3,
+                      "stepTypeKey": "interval",
+                      "displayOrder": 3
+                    },
+                    "endCondition": {
+                      "conditionTypeId": 10,
+                      "conditionTypeKey": "reps",
+                      "displayOrder": 10,
+                      "displayable": true
+                    },
+                    "endConditionValue": 6.0,
+                    "targetType": {
+                      "workoutTargetTypeId": 1,
+                      "workoutTargetTypeKey": "no.target",
+                      "displayOrder": 1
+                    },
+                    "description": "Bench Press 3x6, descanso 180 s",
+                    "category": "BENCH_PRESS",
+                    "exerciseName": "BARBELL_BENCH_PRESS"
+                  },
+                  {
+                    "type": "ExecutableStepDTO",
+                    "stepOrder": 4,
+                    "stepType": {
+                      "stepTypeId": 5,
+                      "stepTypeKey": "rest",
+                      "displayOrder": 5
+                    },
+                    "endCondition": {
+                      "conditionTypeId": 2,
+                      "conditionTypeKey": "time",
+                      "displayOrder": 2,
+                      "displayable": true
+                    },
+                    "endConditionValue": 180.0,
+                    "targetType": {
+                      "workoutTargetTypeId": 1,
+                      "workoutTargetTypeKey": "no.target",
+                      "displayOrder": 1
+                    }
+                  }
+                ],
+                "endCondition": {
+                  "conditionTypeId": 7,
+                  "conditionTypeKey": "iterations",
+                  "displayOrder": 7,
+                  "displayable": false
+                },
+                "endConditionValue": 3.0,
+                "smartRepeat": false
+              },
+              {
+                "type": "RepeatGroupDTO",
+                "stepOrder": 5,
+                "stepType": {
+                  "stepTypeId": 6,
+                  "stepTypeKey": "repeat",
+                  "displayOrder": 6
+                },
+                "numberOfIterations": 3,
+                "workoutSteps": [
+                  {
+                    "type": "ExecutableStepDTO",
+                    "stepOrder": 6,
+                    "stepType": {
+                      "stepTypeId": 3,
+                      "stepTypeKey": "interval",
+                      "displayOrder": 3
+                    },
+                    "endCondition": {
+                      "conditionTypeId": 10,
+                      "conditionTypeKey": "reps",
+                      "displayOrder": 10,
+                      "displayable": true
+                    },
+                    "endConditionValue": 12.0,
+                    "targetType": {
+                      "workoutTargetTypeId": 1,
+                      "workoutTargetTypeKey": "no.target",
+                      "displayOrder": 1
+                    },
+                    "description": "Chest Fly 3x12, descanso 90 s",
+                    "category": "FLYE",
+                    "exerciseName": "DUMBBELL_FLYE"
+                  },
+                  {
+                    "type": "ExecutableStepDTO",
+                    "stepOrder": 7,
+                    "stepType": {
+                      "stepTypeId": 5,
+                      "stepTypeKey": "rest",
+                      "displayOrder": 5
+                    },
+                    "endCondition": {
+                      "conditionTypeId": 2,
+                      "conditionTypeKey": "time",
+                      "displayOrder": 2,
+                      "displayable": true
+                    },
+                    "endConditionValue": 90.0,
+                    "targetType": {
+                      "workoutTargetTypeId": 1,
+                      "workoutTargetTypeKey": "no.target",
+                      "displayOrder": 1
+                    }
+                  }
+                ],
+                "endCondition": {
+                  "conditionTypeId": 7,
+                  "conditionTypeKey": "iterations",
+                  "displayOrder": 7,
+                  "displayable": false
+                },
+                "endConditionValue": 3.0,
+                "smartRepeat": false
+              },
+              {
+                "type": "RepeatGroupDTO",
+                "stepOrder": 8,
+                "stepType": {
+                  "stepTypeId": 6,
+                  "stepTypeKey": "repeat",
+                  "displayOrder": 6
+                },
+                "numberOfIterations": 3,
+                "workoutSteps": [
+                  {
+                    "type": "ExecutableStepDTO",
+                    "stepOrder": 9,
+                    "stepType": {
+                      "stepTypeId": 3,
+                      "stepTypeKey": "interval",
+                      "displayOrder": 3
+                    },
+                    "endCondition": {
+                      "conditionTypeId": 10,
+                      "conditionTypeKey": "reps",
+                      "displayOrder": 10,
+                      "displayable": true
+                    },
+                    "endConditionValue": 8.0,
+                    "targetType": {
+                      "workoutTargetTypeId": 1,
+                      "workoutTargetTypeKey": "no.target",
+                      "displayOrder": 1
+                    },
+                    "description": "Strict Press 3x8, descanso 90 s",
+                    "category": "SHOULDER_PRESS",
+                    "exerciseName": "STRICT_PRESS"
+                  },
+                  {
+                    "type": "ExecutableStepDTO",
+                    "stepOrder": 10,
+                    "stepType": {
+                      "stepTypeId": 5,
+                      "stepTypeKey": "rest",
+                      "displayOrder": 5
+                    },
+                    "endCondition": {
+                      "conditionTypeId": 2,
+                      "conditionTypeKey": "time",
+                      "displayOrder": 2,
+                      "displayable": true
+                    },
+                    "endConditionValue": 90.0,
+                    "targetType": {
+                      "workoutTargetTypeId": 1,
+                      "workoutTargetTypeKey": "no.target",
+                      "displayOrder": 1
+                    }
+                  }
+                ],
+                "endCondition": {
+                  "conditionTypeId": 7,
+                  "conditionTypeKey": "iterations",
+                  "displayOrder": 7,
+                  "displayable": false
+                },
+                "endConditionValue": 3.0,
+                "smartRepeat": false
+              },
+              {
+                "type": "RepeatGroupDTO",
+                "stepOrder": 11,
+                "stepType": {
+                  "stepTypeId": 6,
+                  "stepTypeKey": "repeat",
+                  "displayOrder": 6
+                },
+                "numberOfIterations": 3,
+                "workoutSteps": [
+                  {
+                    "type": "ExecutableStepDTO",
+                    "stepOrder": 12,
+                    "stepType": {
+                      "stepTypeId": 3,
+                      "stepTypeKey": "interval",
+                      "displayOrder": 3
+                    },
+                    "endCondition": {
+                      "conditionTypeId": 10,
+                      "conditionTypeKey": "reps",
+                      "displayOrder": 10,
+                      "displayable": true
+                    },
+                    "endConditionValue": 10.0,
+                    "targetType": {
+                      "workoutTargetTypeId": 1,
+                      "workoutTargetTypeKey": "no.target",
+                      "displayOrder": 1
+                    },
+                    "description": "Hanging Leg Raise 3x10 (rango 10-12), descanso 60 s",
+                    "category": "LEG_RAISE",
+                    "exerciseName": "HANGING_LEG_RAISE"
+                  },
+                  {
+                    "type": "ExecutableStepDTO",
+                    "stepOrder": 13,
+                    "stepType": {
+                      "stepTypeId": 5,
+                      "stepTypeKey": "rest",
+                      "displayOrder": 5
+                    },
+                    "endCondition": {
+                      "conditionTypeId": 2,
+                      "conditionTypeKey": "time",
+                      "displayOrder": 2,
+                      "displayable": true
+                    },
+                    "endConditionValue": 60.0,
+                    "targetType": {
+                      "workoutTargetTypeId": 1,
+                      "workoutTargetTypeKey": "no.target",
+                      "displayOrder": 1
+                    }
+                  }
+                ],
+                "endCondition": {
+                  "conditionTypeId": 7,
+                  "conditionTypeKey": "iterations",
+                  "displayOrder": 7,
+                  "displayable": false
+                },
+                "endConditionValue": 3.0,
+                "smartRepeat": false
+              },
+              {
+                "type": "RepeatGroupDTO",
+                "stepOrder": 14,
+                "stepType": {
+                  "stepTypeId": 6,
+                  "stepTypeKey": "repeat",
+                  "displayOrder": 6
+                },
+                "numberOfIterations": 3,
+                "workoutSteps": [
+                  {
+                    "type": "ExecutableStepDTO",
+                    "stepOrder": 15,
+                    "stepType": {
+                      "stepTypeId": 3,
+                      "stepTypeKey": "interval",
+                      "displayOrder": 3
+                    },
+                    "endCondition": {
+                      "conditionTypeId": 10,
+                      "conditionTypeKey": "reps",
+                      "displayOrder": 10,
+                      "displayable": true
+                    },
+                    "endConditionValue": 12.0,
+                    "targetType": {
+                      "workoutTargetTypeId": 1,
+                      "workoutTargetTypeKey": "no.target",
+                      "displayOrder": 1
+                    },
+                    "description": "Pallof Press 3x12, descanso 60 s",
+                    "category": "CORE",
+                    "exerciseName": "CABLE_CORE_PRESS"
+                  },
+                  {
+                    "type": "ExecutableStepDTO",
+                    "stepOrder": 16,
+                    "stepType": {
+                      "stepTypeId": 5,
+                      "stepTypeKey": "rest",
+                      "displayOrder": 5
+                    },
+                    "endCondition": {
+                      "conditionTypeId": 2,
+                      "conditionTypeKey": "time",
+                      "displayOrder": 2,
+                      "displayable": true
+                    },
+                    "endConditionValue": 60.0,
+                    "targetType": {
+                      "workoutTargetTypeId": 1,
+                      "workoutTargetTypeKey": "no.target",
+                      "displayOrder": 1
+                    }
+                  }
+                ],
+                "endCondition": {
+                  "conditionTypeId": 7,
+                  "conditionTypeKey": "iterations",
+                  "displayOrder": 7,
+                  "displayable": false
+                },
+                "endConditionValue": 3.0,
+                "smartRepeat": false
+              }
+            ]
+          }
+        ],
+        "author": {},
+        "description": "Hipertrofia diciembre, pectoral superior. Intensidad RPE 7. Peso: sin dato (la sesión no trae @). Bench Press: aproximado a Barbell Bench Press (BENCH_PRESS/BARBELL_BENCH_PRESS) Chest Fly: aproximado a Dumbbell Fly (FLYE/DUMBBELL_FLYE) Pallof Press: aproximado a Cable Core Press (CORE/CABLE_CORE_PRESS)"
+      }
+    },
+    {
+      "kind": "row_test",
+      "payload": {
+        "workoutName": "HYROX Lunes 7 Dic — Test Row 1,000 m fresco",
+        "sportType": {
+          "sportTypeId": 6,
+          "sportTypeKey": "cardio_training",
+          "displayOrder": 6
+        },
+        "estimatedDurationInSecs": 804,
+        "workoutSegments": [
+          {
+            "segmentOrder": 1,
+            "sportType": {
+              "sportTypeId": 6,
+              "sportTypeKey": "cardio_training",
+              "displayOrder": 6
+            },
+            "workoutSteps": [
+              {
+                "type": "ExecutableStepDTO",
+                "stepOrder": 1,
+                "stepType": {
+                  "stepTypeId": 1,
+                  "stepTypeKey": "warmup",
+                  "displayOrder": 1
+                },
+                "endCondition": {
+                  "conditionTypeId": 2,
+                  "conditionTypeKey": "time",
+                  "displayOrder": 2,
+                  "displayable": true
+                },
+                "endConditionValue": 300.0,
+                "targetType": {
+                  "workoutTargetTypeId": 1,
+                  "workoutTargetTypeKey": "no.target",
+                  "displayOrder": 1
+                }
+              },
+              {
+                "type": "ExecutableStepDTO",
+                "stepOrder": 2,
+                "stepType": {
+                  "stepTypeId": 3,
+                  "stepTypeKey": "interval",
+                  "displayOrder": 3
+                },
+                "endCondition": {
+                  "conditionTypeId": 2,
+                  "conditionTypeKey": "time",
+                  "displayOrder": 2,
+                  "displayable": true
+                },
+                "endConditionValue": 204.0,
+                "targetType": {
+                  "workoutTargetTypeId": 1,
+                  "workoutTargetTypeKey": "no.target",
+                  "displayOrder": 1
+                }
+              },
+              {
+                "type": "ExecutableStepDTO",
+                "stepOrder": 3,
+                "stepType": {
+                  "stepTypeId": 2,
+                  "stepTypeKey": "cooldown",
+                  "displayOrder": 2
+                },
+                "endCondition": {
+                  "conditionTypeId": 2,
+                  "conditionTypeKey": "time",
+                  "displayOrder": 2,
+                  "displayable": true
+                },
+                "endConditionValue": 300.0,
+                "targetType": {
+                  "workoutTargetTypeId": 1,
+                  "workoutTargetTypeKey": "no.target",
+                  "displayOrder": 1
+                }
+              }
+            ]
+          }
+        ],
+        "author": {},
+        "description": "Test fresco Row 1,000 m, antes del gym. Marca anterior 3:23.8 (9 Nov 2026). Sin objetivo de ritmo."
+      }
+    }
+  ],
+  "sin_dato": [
+    "Peso @ de cada ejercicio (la sesión no lo trae)",
+    "Duración del calentamiento (estimación 10 min)",
+    "Ritmo objetivo del test de remo (solo marca anterior 3:23.8)"
+  ],
+  "fit_files": [
+    "hyrox-lunes-7-dic-fuerza.fit",
+    "hyrox-lunes-7-dic-test-row-1000m.fit"
+  ]
+}
