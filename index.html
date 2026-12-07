@@ -601,9 +601,18 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 .tempnotice strong{font-family:var(--display);font-size:16px;display:block;margin-bottom:2px}
 
 /* Session bar */
-.sessionbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:22px 0 6px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow-sm)}
+/* Session bar: primer bloque debajo del header, con el nombre del
+   atleta. Es un BOTÓN desplegable: al tocarlo se abre/cierra la
+   tarjeta de perfil (profileCard) que está justo debajo; al entrar,
+   el perfil empieza CERRADO y debajo van directo las pestañas. */
+.sessionbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:22px 0 6px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow-sm);width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.sessionbar:hover{border-color:var(--blue)}
+.sessionbar:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .sessionbar strong{display:block;font-family:var(--display);font-size:19px;line-height:1.15;letter-spacing:-.02em;font-weight:800}
 .sessionbar small{color:var(--muted);font-size:13px;font-weight:700}
+.sessionbar .session-toggle{display:flex;align-items:center;gap:8px;flex:0 0 auto;color:var(--blue);font-size:13px;font-weight:800;white-space:nowrap}
+.sessionbar .session-chevron{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--surface3);font-size:14px;line-height:1;transition:transform .18s ease}
+.sessionbar[aria-expanded="true"] .session-chevron{transform:rotate(180deg)}
 
 /* Perfil del atleta — datos básicos, visible al abrir su perfil */
 .profile-card{margin:14px 0 4px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm)}
@@ -744,17 +753,22 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 </header>
 
 <main class="wrap">
-  <!-- Session bar: perfil abierto -->
-  <div class="sessionbar">
+  <!-- Session bar: primer bloque debajo del header, con el nombre del
+       atleta. Es el botón que despliega el perfil: al tocarlo se abre
+       la tarjeta de perfil y al tocarlo de nuevo se cierra. -->
+  <button type="button" class="sessionbar" id="sessionBarBtn" aria-expanded="false" aria-controls="profileCard">
     <div><strong id="sessionName">—</strong></div>
-  </div>
+    <span class="session-toggle"><span id="sessionToggleLabel">Ver perfil</span><span class="session-chevron" aria-hidden="true">▾</span></span>
+  </button>
   <!-- Selector de atleta: sin esto no había forma de abrir otro perfil
        que el inicial; cada botón abre el perfil de ese atleta con su
        propia semana (ver renderAthleteBar / selectAthlete). -->
   <div class="athletes" id="athleteBar" role="group" aria-label="Perfiles de atletas"></div>
 
-  <!-- Perfil del atleta: oculto en el panel principal. Solo se muestra
-       al hacer clic en el bloque/nombre de ese atleta (ver selectAthlete). -->
+  <!-- Perfil del atleta: tarjeta DESPLEGABLE, oculta al entrar.
+       Solo se muestra al tocar el bloque del nombre (sessionbar) o la
+       tarjeta del atleta; al tocar de nuevo se cierra. Debajo del
+       bloque del nombre van directo las pestañas. -->
   <div class="profile-card" id="profileCard" aria-label="Perfil del atleta" hidden>
     <div class="profile-head">
       <div class="profile-ini" id="p-ini" aria-hidden="true">LS</div>
@@ -3033,17 +3047,33 @@ function carStep(dir){
    perfil completo (check-in, Sesiones de Entrenamiento y semana) con la semana
    propia de ese atleta. Sin este selector la app solo podía mostrar
    el perfil inicial y los demás perfiles quedaban inalcanzables. */
+/* Perfil como tarjeta desplegable: el primer bloque (sessionbar, con
+   el nombre del atleta) es el botón que lo abre/cierra. Al entrar,
+   el perfil empieza cerrado y debajo del nombre van directo las
+   pestañas Check-in / Sesiones de Entrenamiento / Contraste. */
+function syncSessionBar(){
+  var btn = $("sessionBarBtn");
+  if(!btn) return;
+  btn.setAttribute("aria-expanded", profileVisible ? "true" : "false");
+  var label = $("sessionToggleLabel");
+  if(label) label.textContent = profileVisible ? "Perfil abierto" : "Ver perfil";
+}
 function showProfile(){
   profileVisible = true;
   var pc = $("profileCard");
   if(pc) pc.hidden = false;
+  syncSessionBar();
   renderAthleteBar();
 }
 function hideProfile(){
   profileVisible = false;
   var pc = $("profileCard");
   if(pc) pc.hidden = true;
+  syncSessionBar();
   renderAthleteBar();
+}
+function toggleProfile(){
+  if(profileVisible) hideProfile(); else showProfile();
 }
 function renderAthleteBar(){
   var bar = $("athleteBar");
@@ -3080,8 +3110,9 @@ function selectAthlete(key){
     replaceRoute("#/programa");
   }
   applyAthlete();
-  /* Solo al hacer clic en el bloque/nombre del atleta se abre su perfil y sus métricas */
-  showProfile();
+  /* Al cambiar de atleta el perfil queda CERRADO: se abre solo al
+     tocar el bloque del nombre (sessionbar) o la tarjeta del atleta. */
+  hideProfile();
   loadWatchMetricsAuto();
   syncProgram();
 }
@@ -3828,6 +3859,7 @@ function applyAthlete(){
   renderProfile();
   var pc = $("profileCard");
   if(pc) pc.hidden = !profileVisible;
+  syncSessionBar();
   renderWeek(a.week || TEMPLATE_WEEK);
   updateRow();
 }
@@ -4091,11 +4123,10 @@ function showGate(){
 }
 function unlock(key, openProfile){
   current = key;
-  /* En la vista compartida (sin puerta), el panel principal NO abre
-     ningún perfil solo: hay que tocar el bloque del atleta.
-     Con puerta, el código ya es el acceso de ese atleta, así que
-     su perfil sí se abre al entrar. */
-  profileVisible = !!openProfile;
+  /* Al entrar, el perfil empieza CERRADO aunque el código sea el
+     acceso de ese atleta: debajo del bloque del nombre van directo
+     las pestañas, y el perfil se abre al tocar el bloque del nombre. */
+  profileVisible = false;
   $("gate").hidden = true;
   $("app").hidden = false;
   /* Con la puerta activa, cada código abre solo su perfil: el selector
@@ -4494,6 +4525,8 @@ $("checkinForm").addEventListener("keydown", function(ev){
 $("btnLock") && $("btnLock").addEventListener("click", lock);
 var btnCloseProfileEl = $("btnCloseProfile");
 if(btnCloseProfileEl) btnCloseProfileEl.addEventListener("click", hideProfile);
+var sessionBarBtnEl = $("sessionBarBtn");
+if(sessionBarBtnEl) sessionBarBtnEl.addEventListener("click", toggleProfile);
 var btnSaveProfileEl = $("btnSaveProfile");
 if(btnSaveProfileEl) btnSaveProfileEl.addEventListener("click", saveProfile);
 var btnUpdateMetricsEl = $("btnUpdateMetrics");
