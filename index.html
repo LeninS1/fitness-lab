@@ -1938,13 +1938,19 @@ function normalizeExercises(list, fallbackFocus){
    - 9–10 muy alta        (test, máximo, prefatigado, max reps)
    Reglas de keywords, de la más específica a la más general — la
    keyword más específica del bloque manda:
+   - RPE explícito del bloque (cualquiera que sea)    → ese número
+     Manda sobre todo lo demás: es la prescripción directa. Una
+     carrera tempo «RPE 7» con tramos suaves es 7 — ni 2 por
+     «suave» ni 10 por el hueco de workout.
+   - máximo / prefatigado / max reps                 → 10
+   - fresco                                           → 9
+     Manda sobre test / simulador / workout: un 1 km fresco es 9.
    - workout / test / EMOM / WOD / simulador         → 10 (full)
      Un workout ES una prueba, y una prueba es máxima intensidad:
      no va a 9, va a 10 de 10, full. Pero solo si el propio bloque
      lo dice en su texto: el hueco «Workout» por sí solo no manda.
-   - máximo / prefatigado / max reps                 → 10
-   - fresco / comprometida                           → 9
-   - principal / compuesto / RPE 7–8 / 3x6           → 7–8
+   - comprometida                                     → 9
+   - principal / compuesto / 3x6                     → 7–8
    - accesorio / 3x12 / 3x15 / RPE controlado        → 4–6
      (accesorios un poco más intensos: se toma el extremo alto
      de su rango — tipo accesorio y 3x12 → 6, 3x15 → 5)
@@ -1992,6 +1998,20 @@ function intensityFromHay(hay, tipo, nameNorm){
   if(/\btest\b/.test(hay) || hay.indexOf("medicion") >= 0 || hay.indexOf("evaluacion") >= 0){
     if(hay.indexOf("tobillo") >= 0 || hay.indexOf("knee") >= 0 || hay.indexOf("talon") >= 0 || hay.indexOf("dorsiflex") >= 0 || hay.indexOf("rango") >= 0) return makeIntensity(2, "Medición");
   }
+  /* 0a · RPE explícito del propio bloque: el número escrito manda
+     tal cual, sobre TODAS las demás keywords: es la prescripción
+     directa de este bloque. Una carrera tempo «RPE 7» con tramos
+     suaves es 7 — ni 2 por «suave» ni 10 por ocupar el hueco de
+     workout. Si viene como rango, se toma su inicio. (Fuga del
+     7 Dic: esta regla estaba después de «suave» y de test/fresco,
+     así que el texto «Después del gym: Carrera en cinta 20 min
+     RPE 7 (5 min suave + 20 min tempo + 5 min suave)» del lunes
+     7 Dic salía a 2 por «suave» en vez de 7 por su RPE.) */
+  var rpeM = hay.match(/rpe\s*(\d+)(?:\s*-\s*(\d+))?/);
+  if(rpeM){
+    var rpeScore = parseInt(rpeM[1], 10);
+    if(!isNaN(rpeScore)) return makeIntensity(rpeScore, "RPE " + rpeM[1] + (rpeM[2] ? "-" + rpeM[2] : ""));
+  }
   /* 0b · Zona 2 explícita: trabajo aeróbico suave y continuo. Es el
      descriptor más específico del bloque (una carrera en zona 2 no
      sube por ocupar el hueco de principal ni por llamarse sesión),
@@ -2005,16 +2025,19 @@ function intensityFromHay(hay, tipo, nameNorm){
      (el segmento tras «|» del Volumen), así que un bloque que cae
      ahí sin decir workout/test/EMOM en su propio texto — p. ej.
      una carrera en cinta RPE 7 — NO va a 10. El tipo nunca manda
-     a 10 por sí solo; lo que manda es lo que el bloque dice. */
+     a 10 por sí solo; lo que manda es lo que el bloque dice.
+     El matiz «fresco» manda sobre «test» / «simulador» / «workout»:
+     un 1 km fresco es 9 (glosario), no 10; solo prefatigado /
+     max reps / máximo van a 10 antes que «fresco». */
+  if(hay.indexOf("max reps") >= 0) return makeIntensity(10, "max reps");
+  if(hay.indexOf("prefatigad") >= 0) return makeIntensity(10, "Prefatigado");
+  if(hay.indexOf("maximo") >= 0 || hay.indexOf("maxima") >= 0) return makeIntensity(10, "Máximo");
+  if(hay.indexOf("fresco") >= 0) return makeIntensity(9, "Ritmo fresco");
   if(hay.indexOf("workout") >= 0) return makeIntensity(10, "Prueba · full");
   if(hay.indexOf("emom") >= 0) return makeIntensity(10, "Prueba · full");
   if(/\bwod\b/.test(hay)) return makeIntensity(10, "Prueba · full");
   if(hay.indexOf("simulador") >= 0) return makeIntensity(10, "Prueba · full");
-  if(hay.indexOf("max reps") >= 0) return makeIntensity(10, "max reps");
-  if(hay.indexOf("prefatigad") >= 0) return makeIntensity(10, "Prefatigado");
-  if(hay.indexOf("maximo") >= 0 || hay.indexOf("maxima") >= 0) return makeIntensity(10, "Máximo");
   if(/\btest\b/.test(hay)) return makeIntensity(10, "Test · full");
-  if(hay.indexOf("fresco") >= 0) return makeIntensity(9, "Ritmo fresco");
   if(/\bpr\b/.test(hay)) return makeIntensity(10, "Test · full");
   /* 2 · Movilidad / descanso como identidad del bloque: manda sobre
      el hueco que ocupa (un bloque de movilidad en el slot principal
@@ -2044,16 +2067,8 @@ function intensityFromHay(hay, tipo, nameNorm){
     if(hay.indexOf(accessoryNames[ai]) >= 0 && tipoNorm !== "principal") return makeIntensity(6, "RPE controlado");
   }
   if(tipoNorm === "accesorio") return makeIntensity(6, "RPE controlado");
-  /* 7 · RPE explícito del bloque: el número escrito manda tal cual,
-     sea el que sea y en la fase que sea (no hay un RPE fijo de la
-     app); si viene como rango, se toma su inicio. Va antes de los
-     esquemas de reps y del tipo principal: un principal prescrito
-     a RPE 8 es 8 y uno a RPE 6 es 6, no un valor por defecto. */
-  var rpeM = hay.match(/rpe\s*(\d+)(?:\s*-\s*(\d+))?/);
-  if(rpeM){
-    var rpeScore = parseInt(rpeM[1], 10);
-    if(!isNaN(rpeScore)) return makeIntensity(rpeScore, "RPE " + rpeM[1] + (rpeM[2] ? "-" + rpeM[2] : ""));
-  }
+  /* 7 · «RPE controlado» sin número: el RPE numérico ya mandó
+     arriba (regla 0a); aquí solo queda la etiqueta genérica. */
   if(hay.indexOf("rpe controlado") >= 0 || hay.indexOf("rpe controlad") >= 0) return makeIntensity(5, "RPE controlado");
   /* 8 · Esquema pesado concreto (3x6): tras el RPE, porque un
      principal con RPE escrito se rige por ese RPE, no por el 3x6. */

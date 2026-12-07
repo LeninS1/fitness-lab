@@ -76,9 +76,20 @@ Ejemplo: el sábado 12 Dic queda en tres bloques limpios — «Test
 estaciones como nota (10, simulador) y «Test 1 km carrera
 prefatigado» (10, prefatigado) — en vez de dos bloques pegados.
 
-1. **Test / máximo / fresco / prefatigado** → 9–10
-   - "test", "1 km fresco", "1 km prefatigado", "max reps", "máximo", "PR"
-   - Ejemplo: "Test 1 km carrera fresco" → 9. "Power Clean max reps @185-225 lb" → 9.
+1. **RPE explícito del bloque** → ese número, sea el que sea.
+   Manda sobre TODAS las demás keywords: es la prescripción
+   directa del bloque. Ejemplo: «Después del gym: Carrera en
+   cinta 20 min RPE 7 (5 min suave + 20 min tempo + 5 min suave)»
+   → **7**, ni 2 por «suave» ni 10 por el hueco de workout.
+   (Corrección 7 Dic 2026: el RPE estaba después de «suave» y el
+   texto de la cinta salía a 2 en vez de 7.)
+2. **Test / máximo / prefatigado** → 9–10
+   - "test", "1 km prefatigado", "max reps", "máximo", "PR"
+   - «fresco» manda sobre «test» / «simulador»: «Test 1 km carrera
+     fresco» → 9 (no 10); «Medio simulador a ritmo de 1 km fresco»
+     → 9. Solo prefatigado / max reps / máximo van a 10 antes que
+     «fresco». Ejemplo: "Test 1 km carrera fresco" → 9.
+     "Power Clean max reps @185-225 lb" → 9.
 2. **EMOM / WOD / simulador / comprometida** → 8–9
    - "EMOM", "WOD", "simulador", "comprometida", "Long Run comprometida"
    - Ejemplo: "EMOM 20 min" → 8 (9 si además trae "max reps").

@@ -42,7 +42,15 @@ Variable Intensidad: semáforo 1–10 por bloque. Nunca un solo valor por día.
    reconoce distancia («1 km», «500 m»).
 4. Buscar keywords en este orden de prioridad (la primera que aplique manda;
    si hay conflicto, manda la más específica del bloque):
-   - Test / máximo / fresco / prefatigado / "max reps" → 9–10
+   - RPE explícito del bloque (cualquiera que sea) → ese número. Manda sobre
+     todas las demás keywords: es la prescripción directa. Una carrera tempo
+     «RPE 7» con tramos suaves es 7, ni 2 por «suave» ni 10 por el hueco de
+     workout. (Corrección 7 Dic 2026: el RPE estaba después de «suave» y el
+     texto de la cinta del lunes 7 Dic salía a 2 en vez de 7.)
+   - Test / máximo / prefatigado / "max reps" → 9–10. «fresco» manda sobre
+     «test» / «simulador»: «Test 1 km carrera fresco» → 9 (no 10);
+     «Medio simulador a ritmo de 1 km fresco» → 9. Solo prefatigado /
+     max reps / máximo van a 10 antes que «fresco».
    - EMOM / WOD / simulador / comprometida → 8–9
    - Principal / compuesto / "RPE 7" / "RPE 8" → 7–8
    - Accesorio / "3x12" / "3x15" / RPE controlado → 4–6
