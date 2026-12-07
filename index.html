@@ -1207,10 +1207,15 @@ function normalizeExercises(list, fallbackFocus){
    - 9–10 muy alta        (test, máximo, prefatigado, max reps)
    Reglas de keywords, de la más específica a la más general — la
    keyword más específica del bloque manda:
-   - test / máximo / fresco / prefatigado / max reps → 9–10
-   - EMOM / WOD / simulador / comprometida           → 8–9
+   - workout / test / EMOM / WOD / simulador         → 10 (full)
+     Un workout ES una prueba, y una prueba es máxima intensidad:
+     no va a 9, va a 10 de 10, full.
+   - máximo / prefatigado / max reps                 → 10
+   - fresco / comprometida                           → 9
    - principal / compuesto / RPE 7–8 / 3x6           → 7–8
    - accesorio / 3x12 / 3x15 / RPE controlado        → 4–6
+     (accesorios un poco más intensos: se toma el extremo alto
+     de su rango — tipo accesorio y 3x12 → 6, 3x15 → 5)
    - técnica / suave / movilidad / descanso          → 1–3
    Si el bloque no trae ninguna keyword, NO se pone banner: queda
    sin dato, no se inventa una intensidad.
@@ -1223,9 +1228,9 @@ function normalizeExercises(list, fallbackFocus){
    bloque marcado solo como principal) se muestra el inicio de ese
    rango como valor representativo.
    Ejemplos del glosario: Bench Press 3x6 (principal) → 7;
-   EMOM con Power Clean max reps @185-225 lb → 9 (max reps manda
-   sobre EMOM); Long Run comprometida → 9; Chest Fly 3x12 → 5;
-   Movilidad → 2. */
+   EMOM con Power Clean max reps @185-225 lb → 10 (es workout:
+   una prueba, máxima intensidad, full); Long Run comprometida
+   → 9; Chest Fly 3x12 → 6; Movilidad → 2. */
 function normIntensityText(v){
   return String(v == null ? "" : v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/×/g, "x");
 }
@@ -1245,13 +1250,22 @@ function intensityFromHay(hay, tipo, nameNorm){
   if(!hay) return null;
   var compact = hay.replace(/\s+/g, "");
   var tipoNorm = normIntensityText(tipo || "");
-  /* 1 · Muy alta — señales máximas, las más específicas */
-  if(hay.indexOf("max reps") >= 0) return makeIntensity(9, "max reps");
+  /* 1 · Muy alta — señales máximas, las más específicas.
+     WORKOUT = PRUEBA = MÁXIMA INTENSIDAD: un workout realmente
+     es una prueba, y una prueba se da full, a 10 de 10 — no a 9.
+     Todo bloque de workout (tipo Workout, EMOM, WOD, simulador)
+     y todo test van a 10. */
+  if(tipoNorm === "workout") return makeIntensity(10, "Prueba · full");
+  if(hay.indexOf("workout") >= 0) return makeIntensity(10, "Prueba · full");
+  if(hay.indexOf("emom") >= 0) return makeIntensity(10, "Prueba · full");
+  if(/\bwod\b/.test(hay)) return makeIntensity(10, "Prueba · full");
+  if(hay.indexOf("simulador") >= 0) return makeIntensity(10, "Prueba · full");
+  if(hay.indexOf("max reps") >= 0) return makeIntensity(10, "max reps");
   if(hay.indexOf("prefatigad") >= 0) return makeIntensity(10, "Prefatigado");
   if(hay.indexOf("maximo") >= 0 || hay.indexOf("maxima") >= 0) return makeIntensity(10, "Máximo");
-  if(/\btest\b/.test(hay)) return makeIntensity(9, "Test");
+  if(/\btest\b/.test(hay)) return makeIntensity(10, "Test · full");
   if(hay.indexOf("fresco") >= 0) return makeIntensity(9, "Ritmo fresco");
-  if(/\bpr\b/.test(hay)) return makeIntensity(9, "Test");
+  if(/\bpr\b/.test(hay)) return makeIntensity(10, "Test · full");
   /* 2 · Movilidad / descanso como identidad del bloque: manda sobre
      el hueco que ocupa (un bloque de movilidad en el slot principal
      sigue siendo baja, no alta). */
@@ -1259,27 +1273,27 @@ function intensityFromHay(hay, tipo, nameNorm){
   if(nameNorm.indexOf("movilidad") >= 0) return makeIntensity(2, "Calidad priorizada");
   if(nameNorm.indexOf("descanso") >= 0) return makeIntensity(1, "Calidad priorizada");
   if(nameNorm.indexOf("recuperacion") >= 0) return makeIntensity(2, "Calidad priorizada");
-  /* 3 · Formatos de workout / carrera exigente → 8–9 */
+  /* 3 · Carrera exigente → 9 (los formatos de workout ya
+     mandaron arriba: son prueba, van a 10 full). */
   if(hay.indexOf("comprometid") >= 0) return makeIntensity(9, "Ritmo comprometido");
-  if(hay.indexOf("simulador") >= 0) return makeIntensity(8, "Simulador");
-  if(hay.indexOf("emom") >= 0) return makeIntensity(8, "EMOM");
-  if(/\bwod\b/.test(hay)) return makeIntensity(8, "WOD");
   /* 4 · Técnica / suave: descriptor de fase propio del bloque,
      manda sobre el tipo genérico (principal / accesorio). */
   if(hay.indexOf("tecnica") >= 0) return makeIntensity(2, "Calidad priorizada");
   if(hay.indexOf("suave") >= 0) return makeIntensity(2, "Calidad priorizada");
   /* 5 · Esquemas de reps altas concretos (3x15, 3x12): más
      específicos que el nombre y el tipo del accesorio. */
-  if(compact.indexOf("3x15") >= 0) return makeIntensity(4, "RPE controlado");
-  if(compact.indexOf("3x12") >= 0) return makeIntensity(5, "RPE controlado");
+  if(compact.indexOf("3x15") >= 0) return makeIntensity(5, "RPE controlado");
+  if(compact.indexOf("3x12") >= 0) return makeIntensity(6, "RPE controlado");
   /* 6 · Accesorios por nombre (ejemplos del glosario) y por tipo:
      su rango es 4–6 aunque el bloque traiga un RPE heredado del
-     día; un accesorio no sube a alta por ese RPE. */
+     día; un accesorio no sube a alta por ese RPE. Por pedido, los
+     accesorios van un poco más intensos: se toma el 6, el extremo
+     alto de su rango, no el 5 de antes. */
   var accessoryNames = ["chest fly", "strict press", "pallof press", "tibial raise", "hip thrust", "rfess"];
   for(var ai = 0; ai < accessoryNames.length; ai++){
-    if(hay.indexOf(accessoryNames[ai]) >= 0 && tipoNorm !== "principal") return makeIntensity(5, "RPE controlado");
+    if(hay.indexOf(accessoryNames[ai]) >= 0 && tipoNorm !== "principal") return makeIntensity(6, "RPE controlado");
   }
-  if(tipoNorm === "accesorio") return makeIntensity(5, "RPE controlado");
+  if(tipoNorm === "accesorio") return makeIntensity(6, "RPE controlado");
   /* 7 · RPE explícito del bloque: el número escrito manda tal cual,
      sea el que sea y en la fase que sea (no hay un RPE fijo de la
      app); si viene como rango, se toma su inicio. Va antes de los
@@ -1305,7 +1319,8 @@ function intensityFromHay(hay, tipo, nameNorm){
   if(hay.indexOf("principal") >= 0 || hay.indexOf("compuesto") >= 0 || hay.indexOf("carga fuerte") >= 0) return makeIntensity(7, "Ahí va la carga fuerte");
   if(tipoNorm === "principal") return makeIntensity(7, "Ahí va la carga fuerte");
   /* 10 · Genéricos finales */
-  if(hay.indexOf("accesorio") >= 0 || hay.indexOf("controlad") >= 0) return makeIntensity(5, "RPE controlado");
+  if(hay.indexOf("accesorio") >= 0) return makeIntensity(6, "RPE controlado");
+  if(hay.indexOf("controlad") >= 0) return makeIntensity(5, "RPE controlado");
   if(hay.indexOf("descanso") >= 0) return makeIntensity(1, "Calidad priorizada");
   return null;
 }
@@ -1402,6 +1417,46 @@ function dedupeExercises(list){
   });
   return out;
 }
+/* ===== El descanso NUNCA es un bloque aparte =====
+   Si un descanso llega como su propio renglón / tarjeta (p. ej.
+   "Descanso 90 s" suelto en la columna de accesorios de Sheets, o
+   repartido desde el Volumen), NO se muestra como un bloque aparte
+   del mismo tamaño que un accesorio: su valor se mete DENTRO de la
+   tarjeta del ejercicio anterior, en su stat «Descanso» — la barra
+   horizontal de Sets / Reps / Descanso de esa misma tarjeta. El
+   descanso vive dentro del bloque del ejercicio, nunca afuera.
+   Si el descanso suelto va primero en la lista, aplica al
+   ejercicio que sigue. */
+function isRestOnlyBlock(ex){
+  var n = normIntensityText(ex && ex.name ? ex.name : "");
+  return /^descanso\b/.test(n) || /^rest\b/.test(n);
+}
+function restOnlyValue(ex){
+  var own = String((ex && ex.rest) || "").trim();
+  if(own && own !== "—" && own !== "-") return own;
+  var m = String((ex && ex.name) || "").match(/(\d+(?:[.,]\d+)?\s*(?:min|seg|s)\b)/i);
+  if(m) return m[1].replace(/\s+/g, " ").trim();
+  var mn = String((ex && ex.nota) || "").match(/(\d+(?:[.,]\d+)?\s*(?:min|seg|s)\b)/i);
+  return mn ? mn[1].replace(/\s+/g, " ").trim() : "";
+}
+function foldRestBlocks(list){
+  var out = [], pending = "";
+  (list || []).forEach(function(ex){
+    if(isRestOnlyBlock(ex)){
+      var v = restOnlyValue(ex);
+      if(v){
+        if(out.length){
+          var prev = out[out.length - 1];
+          if(!String(prev.rest || "").trim() || prev.rest === "—") prev.rest = v;
+        } else if(!pending){ pending = v; }
+      }
+      return;
+    }
+    if(pending && !String(ex.rest || "").trim()){ ex.rest = pending; pending = ""; }
+    out.push(ex);
+  });
+  return out;
+}
 function dayDetail(d){
   var det = d.detail || {};
   var titleLow = String(d.title || "").toLowerCase().trim();
@@ -1484,10 +1539,10 @@ function dayDetail(d){
     intensidad: det.intensidad || d.intensidad || "",
     instrucciones: instrRaw,
     calentamiento: parseWarmup(det.calentamiento || d.calentamiento || ""),
-    movilidad: movilidad,
-    principal: dedupeExercises(principal),
-    accesorios: dedupeExercises(accesorios),
-    workout: dedupeExercises(workout)
+    movilidad: foldRestBlocks(movilidad),
+    principal: foldRestBlocks(dedupeExercises(principal)),
+    accesorios: foldRestBlocks(dedupeExercises(accesorios)),
+    workout: foldRestBlocks(dedupeExercises(workout))
   };
 }
 /* ===== Duración estimada de la sesión =====
