@@ -396,3 +396,10 @@ function postTriggerWorkflow(body) {
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
+
+// Prueba de permisos para GitHub (solo para autorizar UrlFetchApp):
+// Ejecutar esta función en el editor pide los permisos externos.
+// Después de autorizar, se puede borrar.
+function probarGitHub() {
+  return latestWorkflowRun_();
+}
