@@ -71,6 +71,60 @@ falla con "Token no válido" y no se escribe nada.
 `APPS_SCRIPT_URL` no es secreto: la URL /exec ya es publica en
 `index.html` y va como valor por defecto en `depositar_en_sheets.py`.
 
+### Por que HRV y Body Battery salian sin dato el 7 Dic 2026 (corregido)
+
+No era que Garmin no los midiera: era el mismo tipo de bug que el
+de readiness (lista vs dict), pero en los parsers.
+
+- **HRV:** el parser buscaba `lastNightAvg` a nivel superior. La
+  respuesta real de `get_hrv_data` es
+  `{"hrvSummary": {"lastNightAvg": ..., "weeklyAvg": ...,
+  "status": ..., "baseline": {...}}, "hrvReadings": [...]}`.
+  Verificado en el modelo tipado `HrvData`/`HrvSummary` de la
+  libreria instalada (`garminconnect/typed.py`) y en la doc publica
+  de la API. Con la forma real, el parser viejo devolvia None.
+- **Body Battery:** el parser asumia que `bb[0]` era un par
+  `[timestamp, nivel]`. La respuesta real de `get_body_battery` es
+  una lista con UN dict por dia:
+  `[{"date": ..., "charged": ..., "drained": ...,
+  "bodyBatteryValuesArray": [[timestamp, nivel], ...]}]`.
+  Verificado en el modelo tipado `BodyBatteryEntry`. La manana es el
+  PRIMER par de `bodyBatteryValuesArray`, no el dict. El parser viejo
+  buscaba `bodyBatteryValue` en el dict y devolvia None.
+- **VO2max null NO es bug:** Garmin solo estima VO2max con carreras
+  GPS al aire libre; las carreras de noviembre fueron en Woodway /
+  cinta (sin GPS), asi que aun no existe estimacion. Aparecera solo
+  tras carreras GPS al aire libre.
+- **Carga aguda null:** `get_training_status` no siempre devuelve la
+  carga en este endpoint; el parser ahora busca varias claves y
+  `get_daily_training_status` como segunda fuente, pero si Garmin no
+  la trae, queda sin dato (no se inventa).
+- **Leccion estructural:** el parse ahora tambien va dentro de
+  `safe()`: un formato inesperado ya no tumba todo el run, como
+  paso con readiness. Y el merge solo pisa un valor si el nuevo no
+  es None, para que el fallback de `get_stats` no se borre.
+
+### Metricas nuevas (7 Dic 2026, solo en la repo por ahora)
+
+Ademas de las de antes, el script ahora lee (todo en
+`metricas.csv` y `ultimas-metricas.json`; el deposito en Sheets
+sigue siendo solo columnas A:H del control, las nuevas quedan para
+cuando se amplien las columnas y la app — la division reloj vs
+subjetivas queda para despues):
+
+| Metrica | Metodo | Verificado |
+|---|---|---|
+| HRV semanal, baseline bajo/alto | `get_hrv_data` | Si, modelo tipado `HrvSummary` |
+| BB cargado, drenado, max, min | `get_body_battery` + `get_stats` | Si, `BodyBatteryEntry` / `DailyStats` |
+| Estres promedio y maximo | `get_stats` | Si, `DailyStats` |
+| SpO2 promedio | `get_spo2_data` | Si, la libreria convierte `lastSevenDaysAvgSpO2` |
+| Respiracion promedio | `get_sleep_data` (DTO) + `get_respiration_data` | Si (DTO) / no verificado (endpoint) |
+| Pasos, distancia km, kcal, minutos intensidad | `get_stats` | Si, `DailyStats` |
+| Sueno profundo / REM / ligero (h) | `get_sleep_data` | Si, `DailySleepDTO` |
+| Carga cronica 28d, ACWR, estado entrenamiento | `get_daily_training_status` | **No verificado** contra respuesta real; claves tentativas, sin dato si no existen |
+
+Probar: `python3 leer_metricas_garmin.py --self-test` (17/17).
+
 ### Si falla
 
 - **Sin `METRICS_TOKEN`:** el paso "Depositar en Sheets" falla con

@@ -7,12 +7,16 @@ cambiar sin aviso). Solo lectura: nunca escribe nada en Garmin.
 
 Que actualiza (un dia, sin inventar):
   - FC en reposo (ppm), con fecha y hora de la medicion cuando Garmin la trae
-  - HRV media nocturna (ms) y su estado, si el reloj lo da
-  - Sueno: score 0-100 y horas (noche que termina la manana de `fecha`)
-  - Body Battery de la manana (0-100, primera lectura del dia)
+  - HRV media nocturna (ms), semanal y estado, si el reloj lo da
+  - Sueno: score 0-100 y horas (noche que termina la manana de `fecha`),
+    mas fases profundo / REM / ligero y respiracion media
+  - Body Battery de la manana (0-100, primera lectura del dia),
+    cargado, drenado, max y min del dia
   - Readiness (0-100)
+  - Estres promedio y maximo, SpO2 promedio, pasos, distancia,
+    kcal totales, minutos de intensidad
   - VO2max (solo fecha; solo existe si hay carreras GPS al aire libre)
-  - Carga aguda 7d, si Garmin la trae
+  - Carga aguda 7d, cronica 28d y ACWR, si Garmin las trae
   Lo que Garmin no midio / no estimo / no sincronizo queda vacio
   ("sin dato"). Nunca se copia el dato del dia anterior.
 
@@ -52,13 +56,24 @@ CSV_PATH = BASE / "metricas.csv"
 JSON_PATH = BASE / "ultimas-metricas.json"
 
 # Columnas del CSV existente (ver metricas.csv). Solo estas las toca el script.
+# Las columnas nuevas (hrv_semanal, bb_*, estres_*, spo2, respiracion,
+# pasos, distancia_km, kcal, minutos_intensidad, fases de sueno) se
+# agregaron el 7 Dic 2026; metricas.csv las incorpora al primer upsert.
 WATCH_COLUMNS = [
-    "sueno_h", "sueno_score", "hrv_ms", "fc_reposo",
-    "body_battery_manana", "readiness",
+    "sueno_h", "sueno_score", "hrv_ms", "hrv_semanal", "fc_reposo",
+    "body_battery_manana", "bb_cargado", "bb_drenado",
+    "readiness", "estres_promedio", "estres_max",
+    "spo2_promedio", "respiracion_promedio",
+    "pasos", "distancia_km", "kcal_totales", "minutos_intensidad",
+    "sueno_profundo_h", "sueno_rem_h", "sueno_ligero_h",
 ]
 CSV_COLUMNS = [
-    "fecha", "sueno_h", "sueno_score", "hrv_ms", "fc_reposo",
-    "body_battery_manana", "readiness", "carga_dia", "sesiones",
+    "fecha", "sueno_h", "sueno_score", "hrv_ms", "hrv_semanal", "fc_reposo",
+    "body_battery_manana", "bb_cargado", "bb_drenado", "readiness",
+    "estres_promedio", "estres_max", "spo2_promedio", "respiracion_promedio",
+    "pasos", "distancia_km", "kcal_totales", "minutos_intensidad",
+    "sueno_profundo_h", "sueno_rem_h", "sueno_ligero_h",
+    "carga_dia", "sesiones",
     "minutos_total", "km_carrera", "min_z2_carrera", "min_z2_erg",
     "fuerza_min", "rpe_dia", "notas",
 ]
@@ -87,61 +102,165 @@ def _get(obj, *keys):
     return cur
 
 
+def _first_dict(obj):
+    """Desenvuelve lista -> primer dict; dict -> el mismo; otro -> {}.
+    Garmin devuelve lista en varios endpoints (readiness, body battery,
+    hrv de rango); los parsers viejos asumian dict y fallaban o daban None."""
+    if isinstance(obj, list):
+        obj = obj[0] if obj else {}
+    if not isinstance(obj, dict):
+        return {}
+    return obj
+
+
 def parse_stats(stats):
-    """get_stats(fecha): FC reposo. Campos verificados en la doc de
-    python-garminconnect: restingHeartRate, bodyBatteryChargedValue.
+    """get_stats(fecha) = get_user_summary(fecha): FC reposo y resumen
+    diario. Campos verificados en el modelo tipado DailyStats de la
+    libreria instalada (garminconnect/typed.py): restingHeartRate,
+    totalSteps, totalDistanceMeters, totalKilocalories,
+    moderateIntensityMinutes + vigorousIntensityMinutes,
+    averageStressLevel, maxStressLevel, floorsAscended,
+    bodyBatteryChargedValue / DrainedValue / HighestValue / LowestValue.
     La API a veces devuelve lista; se toma el primer elemento."""
-    if isinstance(stats, list):
-        stats = stats[0] if stats else {}
-    stats = stats or {}
-    if not isinstance(stats, dict):
-        return {"fc_reposo": None}
+    stats = _first_dict(stats)
+    minutos = _num(stats.get("moderateIntensityMinutes"))
+    vigor = _num(stats.get("vigorousIntensityMinutes"))
+    if minutos is not None and vigor is not None:
+        minutos = minutos + vigor
+    dist = _num(stats.get("totalDistanceMeters"))
     return {
         "fc_reposo": _num(stats.get("restingHeartRate")),
+        "pasos": _num(stats.get("totalSteps")),
+        "distancia_km": round(dist / 1000, 2) if dist is not None else None,
+        "kcal_totales": _num(stats.get("totalKilocalories")),
+        "minutos_intensidad": minutos,
+        "estres_promedio": _num(stats.get("averageStressLevel")),
+        "estres_max": _num(stats.get("maxStressLevel")),
+        "bb_cargado": _num(stats.get("bodyBatteryChargedValue")),
+        "bb_drenado": _num(stats.get("bodyBatteryDrainedValue")),
+        "bb_max": _num(stats.get("bodyBatteryHighestValue")),
+        "bb_min": _num(stats.get("bodyBatteryLowestValue")),
     }
+
+
+def _hours(seconds):
+    return round(seconds / 3600, 2) if seconds is not None else None
 
 
 def parse_sleep(sleep):
     """get_sleep_data(fecha): dailySleepDTO.sleepTimeSeconds y
-    dailySleepDTO.sleepScores.overall.value."""
-    dto = _get(sleep, "dailySleepDTO") or {}
+    dailySleepDTO.sleepScores.overall.value. Campos verificados en el
+    modelo tipado DailySleepDTO de la libreria: deepSleepSeconds,
+    lightSleepSeconds, remSleepSeconds, awakeSleepSeconds,
+    avgSleepHRV, avgSpO2, averageRespirationValue. El DTO a veces
+    viene anidado en dailySleepDTO y a veces a nivel superior."""
+    sleep = _first_dict(sleep)
+    dto = _get(sleep, "dailySleepDTO")
+    if not isinstance(dto, dict):
+        dto = sleep
     seconds = _num(dto.get("sleepTimeSeconds"))
     score = _num(_get(dto, "sleepScores", "overall", "value"))
+    if score is None:
+        score = _num(_get(dto, "sleepScores", "overall"))
     return {
-        "sueno_h": round(seconds / 3600, 2) if seconds is not None else None,
+        "sueno_h": _hours(seconds),
         "sueno_score": score,
+        "sueno_profundo_h": _hours(_num(dto.get("deepSleepSeconds"))),
+        "sueno_rem_h": _hours(_num(dto.get("remSleepSeconds"))),
+        "sueno_ligero_h": _hours(_num(dto.get("lightSleepSeconds"))),
+        "respiracion_promedio": _num(dto.get("averageRespirationValue"))
+        or _num(dto.get("avgRespirationValue")),
+        "spo2_sueno": _num(dto.get("avgSpO2")),
+        "hrv_sueno": _num(dto.get("avgSleepHRV")),
     }
 
 
 def parse_hrv(hrv):
     """get_hrv_data(fecha): lastNightAvg (ms) y status (Balanced/...).
-    Si el reloj no da estado, el numero se guarda y el estado es None."""
+    BUG 7 Dic 2026 (por eso HRV salia sin dato): el parser buscaba
+    lastNightAvg a nivel superior, pero la respuesta real es
+    {"hrvSummary": {"lastNightAvg": ..., "weeklyAvg": ...,
+    "status": ..., "baseline": {"balancedLow": ..., "balancedUpper": ...}},
+    "hrvReadings": [...]}. Verificado en el modelo tipado HrvData /
+    HrvSummary de la libreria instalada y en la doc publica de la API.
+    Tambien se acepta la variante de rango (hrvSummaries: lista) y la
+    clave alternativa lastNight (algunas cassettes la usan en vez de
+    lastNightAvg). Si el reloj no da estado, el numero se guarda y el
+    estado es None. get_hrv_data puede devolver None si no hay dato."""
+    if hrv is None:
+        return {"hrv_ms": None, "hrv_estado": None,
+                "hrv_semanal": None, "hrv_baseline_bajo": None,
+                "hrv_baseline_alto": None}
     if isinstance(hrv, list):
-        hrv = hrv[0] if hrv else {}
-    hrv = hrv or {}
-    if not isinstance(hrv, dict):
-        return {"hrv_ms": None, "hrv_estado": None}
+        hrv = _first_dict(hrv)
+    summary = {}
+    if isinstance(hrv, dict):
+        summary = _get(hrv, "hrvSummary")
+        if not isinstance(summary, dict):
+            summaries = hrv.get("hrvSummaries")
+            summary = _first_dict(summaries) if summaries else hrv
+    if not isinstance(summary, dict):
+        summary = {}
+    ms = _num(summary.get("lastNightAvg"))
+    if ms is None:
+        ms = _num(summary.get("lastNight"))
+    baseline = summary.get("baseline") or {}
+    bajo = _num(baseline.get("balancedLow"))
+    alto = _num(baseline.get("balancedUpper"))
+    if bajo is None:
+        bajo = _num(summary.get("baselineBalancedLow"))
+    if alto is None:
+        alto = _num(summary.get("baselineBalancedHigh"))
     return {
-        "hrv_ms": _num(hrv.get("lastNightAvg")),
-        "hrv_estado": hrv.get("status"),
+        "hrv_ms": ms,
+        "hrv_estado": summary.get("status"),
+        "hrv_semanal": _num(summary.get("weeklyAvg")),
+        "hrv_baseline_bajo": bajo,
+        "hrv_baseline_alto": alto,
     }
 
 
 def parse_body_battery(bb):
-    """get_body_battery(inicio, fin): lista de lecturas [timestamp, valor].
-    Body Battery de la manana = primera lectura del dia. Si la lista
-    viene como dicts, se acepta tambien 'bodyBatteryValue' / 'value'."""
+    """get_body_battery(inicio, fin): lista con UN dict por dia.
+    BUG 7 Dic 2026 (por eso Body Battery salia sin dato): el parser
+    asumia que bb[0] era un par [timestamp, valor]; la respuesta real
+    es [{"date": ..., "charged": ..., "drained": ...,
+    "bodyBatteryValuesArray": [[timestamp, nivel], ...]}].
+    Verificado en el modelo tipado BodyBatteryEntry de la libreria
+    instalada. Body Battery de la manana = PRIMER par de
+    bodyBatteryValuesArray (primera lectura del dia), no el dict.
+    Tambien se acepta la forma vieja (lista de pares) y charged/drained
+    del dict del dia. Los max/min del dia salen de la misma serie."""
     if not bb:
-        return {"body_battery_manana": None}
-    first = bb[0] if isinstance(bb, list) else bb
-    value = None
-    if isinstance(first, (list, tuple)) and len(first) >= 2:
-        value = first[1]
-    elif isinstance(first, dict):
-        value = first.get("bodyBatteryValue", first.get("value"))
-    else:
-        value = first
-    return {"body_battery_manana": _num(value)}
+        return {"body_battery_manana": None, "bb_cargado": None,
+                "bb_drenado": None, "bb_max": None, "bb_min": None}
+    if isinstance(bb, list) and bb and isinstance(bb[0], (list, tuple)):
+        # Forma vieja: lista de pares [timestamp, nivel].
+        levels = [_num(p[1]) for p in bb
+                  if isinstance(p, (list, tuple)) and len(p) >= 2]
+        levels = [v for v in levels if v is not None]
+        return {"body_battery_manana": levels[0] if levels else None,
+                "bb_cargado": None, "bb_drenado": None,
+                "bb_max": max(levels) if levels else None,
+                "bb_min": min(levels) if levels else None}
+    entry = _first_dict(bb) if isinstance(bb, list) else bb
+    if not isinstance(entry, dict):
+        return {"body_battery_manana": None, "bb_cargado": None,
+                "bb_drenado": None, "bb_max": None, "bb_min": None}
+    array = entry.get("bodyBatteryValuesArray") or []
+    levels = [_num(p[1]) for p in array
+              if isinstance(p, (list, tuple)) and len(p) >= 2]
+    levels = [v for v in levels if v is not None]
+    morning = levels[0] if levels else None
+    if morning is None:
+        morning = _num(entry.get("bodyBatteryValue"))
+    return {
+        "body_battery_manana": morning,
+        "bb_cargado": _num(entry.get("charged")),
+        "bb_drenado": _num(entry.get("drained")),
+        "bb_max": max(levels) if levels else None,
+        "bb_min": min(levels) if levels else None,
+    }
 
 
 def parse_readiness(readiness):
@@ -174,19 +293,80 @@ def parse_training_status(status):
     """get_training_status(fecha): VO2max y carga aguda.
     mostRecentVO2Max.generic.vo2MaxValue (solo fecha, sin hora) y
     acuteTrainingLoadDTO.acuteTrainingLoadValue. Si no hay carreras GPS,
-    VO2max no existe -> None."""
-    if isinstance(status, list):
-        status = status[0] if status else {}
-    status = status or {}
-    if not isinstance(status, dict):
-        return {"vo2max": None, "carga_aguda_7d": None}
-    vo2 = _num(_get(status, "mostRecentVO2Max", "generic", "vo2MaxValue"))
-    if vo2 is None:
-        vo2 = _num(_get(status, "mostRecentVO2Max", "vo2MaxValue"))
+    VO2max no existe -> None. Eso explica el vo2max null del 7 Dic:
+    las carreras de noviembre fueron en Woodway/cinta (sin GPS), asi
+    que Garmin aun no tiene estimacion de VO2max; no es un bug del
+    parser. mostRecentVO2Max tambien se acepta como lista.
+    La carga aguda se busca en varias claves porque Garmin no siempre
+    la devuelve en este endpoint; si no viene, queda sin dato."""
+    status = _first_dict(status)
+    vo2_src = status.get("mostRecentVO2Max")
+    if isinstance(vo2_src, list):
+        vo2_src = vo2_src[0] if vo2_src else {}
+    vo2 = None
+    if isinstance(vo2_src, dict):
+        vo2 = _num(_get(vo2_src, "generic", "vo2MaxValue"))
+        if vo2 is None:
+            vo2 = _num(vo2_src.get("vo2MaxValue"))
     carga = _num(_get(status, "acuteTrainingLoadDTO", "acuteTrainingLoadValue"))
-    if carga is None:
-        carga = _num(_get(status, "acuteTrainingLoadValue"))
+    for key in ("acuteTrainingLoadValue", "acuteTrainingLoad",
+                "acuteLoad", "trainingLoad"):
+        if carga is None:
+            carga = _num(status.get(key))
     return {"vo2max": vo2, "carga_aguda_7d": carga}
+
+
+def parse_daily_training_status(status):
+    """get_daily_training_status(fecha): frase de estado y ACWR del dia.
+    Forma NO verificada contra una respuesta real (sin cassette
+    publica); se buscan varias claves conocidas y, si ninguna existe,
+    queda sin dato. No tumbar el run por esto: va dentro de safe()."""
+    status = _first_dict(status)
+    carga = None
+    for key in ("acuteTrainingLoad", "acuteLoad", "acuteTrainingLoadValue"):
+        if carga is None:
+            carga = _num(status.get(key))
+    cronica = None
+    for key in ("chronicTrainingLoad", "chronicLoad",
+                "chronicTrainingLoadValue"):
+        if cronica is None:
+            cronica = _num(status.get(key))
+    acwr = _num(status.get("acwr"))
+    if acwr is None and carga is not None and cronica:
+        acwr = round(carga / cronica, 2)
+    return {
+        "carga_aguda_7d": carga,
+        "carga_cronica_28d": cronica,
+        "acwr": acwr,
+        "estado_entrenamiento": status.get("trainingStatusPhrase")
+        or status.get("trainingStatus"),
+    }
+
+
+def parse_spo2(spo2):
+    """get_spo2_data(fecha): SpO2 promedio. La libreria misma convierte
+    lastSevenDaysAvgSpO2 de texto a float cuando viene como string.
+    Claves buscadas: avgSpO2, avgSpo2, lastSevenDaysAvgSpO2."""
+    spo2 = _first_dict(spo2)
+    val = None
+    for key in ("avgSpO2", "avgSpo2", "lastSevenDaysAvgSpO2",
+                "avgSpO2Value"):
+        if val is None:
+            val = _num(spo2.get(key))
+    return {"spo2_promedio": val}
+
+
+def parse_respiration(resp):
+    """get_respiration_data(fecha): respiraciones por minuto.
+    Forma NO verificada contra una respuesta real; se buscan varias
+    claves y queda sin dato si ninguna existe."""
+    resp = _first_dict(resp)
+    val = None
+    for key in ("averageRespirationValue", "avgRespirationValue",
+                "avgRespiration", "respiration"):
+        if val is None:
+            val = _num(resp.get(key))
+    return {"respiracion_promedio": val}
 
 
 def fetch_metrics(client, fecha: str):
@@ -202,17 +382,48 @@ def fetch_metrics(client, fecha: str):
             print(f"AVISO: {name} no se pudo leer: {exc}", file=sys.stderr)
             return None
 
+    def merge(new):
+        # Solo pisa un valor si el nuevo no es None: asi el fallback
+        # de get_stats (BB max/min/cargado) no se borra con el None de
+        # otro parser, y viceversa.
+        for key, val in (new or {}).items():
+            if val is not None:
+                out[key] = val
+            elif key not in out:
+                out[key] = None
+
+    def parse_safe(name, parser, raw):
+        # Leccion del bug de readiness (7 Dic): el parse tambien va
+        # dentro de safe(); un formato inesperado no tumba el run.
+        try:
+            return parser(raw)
+        except Exception as exc:  # noqa: BLE001
+            print(f"AVISO: parse {name} fallo: {exc}", file=sys.stderr)
+            return {}
+
     stats = safe("stats", lambda: client.get_stats(fecha))
-    out.update(parse_stats(stats))
-    out.update(parse_sleep(safe("sueno", lambda: client.get_sleep_data(fecha))))
-    out.update(parse_hrv(safe("hrv", lambda: client.get_hrv_data(fecha))))
-    bb = safe(
-        "body_battery",
-        lambda: client.get_body_battery(fecha, fecha),
-    )
-    out.update(parse_body_battery(bb))
-    out.update(parse_readiness(safe("readiness", lambda: client.get_training_readiness(fecha))))
-    out.update(parse_training_status(safe("training_status", lambda: client.get_training_status(fecha))))
+    merge(parse_safe("stats", parse_stats, stats))
+    merge(parse_safe("sueno", parse_sleep,
+                     safe("sueno", lambda: client.get_sleep_data(fecha))))
+    merge(parse_safe("hrv", parse_hrv,
+                     safe("hrv", lambda: client.get_hrv_data(fecha))))
+    merge(parse_safe("body_battery", parse_body_battery,
+                     safe("body_battery",
+                          lambda: client.get_body_battery(fecha, fecha))))
+    merge(parse_safe("readiness", parse_readiness,
+                     safe("readiness",
+                          lambda: client.get_training_readiness(fecha))))
+    merge(parse_safe("training_status", parse_training_status,
+                     safe("training_status",
+                          lambda: client.get_training_status(fecha))))
+    merge(parse_safe("daily_training_status", parse_daily_training_status,
+                     safe("daily_training_status",
+                          lambda: client.get_daily_training_status(fecha))))
+    merge(parse_safe("spo2", parse_spo2,
+                     safe("spo2", lambda: client.get_spo2_data(fecha))))
+    merge(parse_safe("respiracion", parse_respiration,
+                     safe("respiracion",
+                          lambda: client.get_respiration_data(fecha))))
     return out
 
 
@@ -252,7 +463,9 @@ def write_json(path: Path, fecha: str, values: dict) -> dict:
     """Escribe ultimas-metricas.json con la lectura completa."""
     sin_dato = sorted(
         key for key, val in values.items()
-        if val is None and key not in ("hrv_estado",)
+        if val is None and key not in ("hrv_estado", "estado_entrenamiento",
+                                       "hrv_baseline_bajo",
+                                       "hrv_baseline_alto")
     )
     payload = {
         "atleta": "Lenin Santana",
@@ -263,13 +476,34 @@ def write_json(path: Path, fecha: str, values: dict) -> dict:
         "fc_reposo_fecha_hora": f"{fecha} manana" if values.get("fc_reposo") is not None else None,
         "hrv_ms": values.get("hrv_ms"),
         "hrv_estado": values.get("hrv_estado"),
+        "hrv_semanal": values.get("hrv_semanal"),
+        "hrv_baseline_bajo": values.get("hrv_baseline_bajo"),
+        "hrv_baseline_alto": values.get("hrv_baseline_alto"),
         "sueno_h": values.get("sueno_h"),
         "sueno_score": values.get("sueno_score"),
+        "sueno_profundo_h": values.get("sueno_profundo_h"),
+        "sueno_rem_h": values.get("sueno_rem_h"),
+        "sueno_ligero_h": values.get("sueno_ligero_h"),
         "body_battery_manana": values.get("body_battery_manana"),
+        "bb_cargado": values.get("bb_cargado"),
+        "bb_drenado": values.get("bb_drenado"),
+        "bb_max": values.get("bb_max"),
+        "bb_min": values.get("bb_min"),
         "readiness": values.get("readiness"),
+        "estres_promedio": values.get("estres_promedio"),
+        "estres_max": values.get("estres_max"),
+        "spo2_promedio": values.get("spo2_promedio"),
+        "respiracion_promedio": values.get("respiracion_promedio"),
+        "pasos": values.get("pasos"),
+        "distancia_km": values.get("distancia_km"),
+        "kcal_totales": values.get("kcal_totales"),
+        "minutos_intensidad": values.get("minutos_intensidad"),
         "vo2max": values.get("vo2max"),
         "vo2max_fecha": fecha if values.get("vo2max") is not None else None,
         "carga_aguda_7d": values.get("carga_aguda_7d"),
+        "carga_cronica_28d": values.get("carga_cronica_28d"),
+        "acwr": values.get("acwr"),
+        "estado_entrenamiento": values.get("estado_entrenamiento"),
         "sin_dato": sin_dato,
     }
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -279,14 +513,76 @@ def write_json(path: Path, fecha: str, values: dict) -> dict:
 def self_test() -> int:
     """Prueba los parsers con datos de ejemplo, sin red ni credenciales."""
     checks = [
-        ("stats", parse_stats({"restingHeartRate": 43}), {"fc_reposo": 43.0}),
+        ("stats", parse_stats({"restingHeartRate": 43}),
+         {"fc_reposo": 43.0, "pasos": None, "distancia_km": None,
+          "kcal_totales": None, "minutos_intensidad": None,
+          "estres_promedio": None, "estres_max": None,
+          "bb_cargado": None, "bb_drenado": None,
+          "bb_max": None, "bb_min": None}),
         ("sueno", parse_sleep({"dailySleepDTO": {"sleepTimeSeconds": 27900, "sleepScores": {"overall": {"value": 89}}}}),
-         {"sueno_h": 7.75, "sueno_score": 89.0}),
+         {"sueno_h": 7.75, "sueno_score": 89.0,
+          "sueno_profundo_h": None, "sueno_rem_h": None,
+          "sueno_ligero_h": None, "respiracion_promedio": None,
+          "spo2_sueno": None, "hrv_sueno": None}),
         ("hrv", parse_hrv({"lastNightAvg": 92, "status": "BALANCED"}),
-         {"hrv_ms": 92.0, "hrv_estado": "BALANCED"}),
-        ("hrv_sin_estado", parse_hrv({"lastNightAvg": 92}), {"hrv_ms": 92.0, "hrv_estado": None}),
-        ("body_battery", parse_body_battery([[1796648400000, 45]]), {"body_battery_manana": 45.0}),
+         {"hrv_ms": 92.0, "hrv_estado": "BALANCED", "hrv_semanal": None,
+          "hrv_baseline_bajo": None, "hrv_baseline_alto": None}),
+        ("hrv_sin_estado", parse_hrv({"lastNightAvg": 92}),
+         {"hrv_ms": 92.0, "hrv_estado": None, "hrv_semanal": None,
+          "hrv_baseline_bajo": None, "hrv_baseline_alto": None}),
+        # Forma REAL de Garmin (7 Dic 2026): hrvSummary anidado.
+        ("hrv_real", parse_hrv({"hrvSummary": {"lastNightAvg": 92,
+          "weeklyAvg": 85, "status": "BALANCED",
+          "baseline": {"balancedLow": 70, "balancedUpper": 110}}}),
+         {"hrv_ms": 92.0, "hrv_estado": "BALANCED", "hrv_semanal": 85.0,
+          "hrv_baseline_bajo": 70.0, "hrv_baseline_alto": 110.0}),
+        ("hrv_lista", parse_hrv([{"hrvSummary": {"lastNightAvg": 60,
+          "status": "LOW"}}]),
+         {"hrv_ms": 60.0, "hrv_estado": "LOW", "hrv_semanal": None,
+          "hrv_baseline_bajo": None, "hrv_baseline_alto": None}),
+        ("hrv_none", parse_hrv(None),
+         {"hrv_ms": None, "hrv_estado": None, "hrv_semanal": None,
+          "hrv_baseline_bajo": None, "hrv_baseline_alto": None}),
+        ("body_battery", parse_body_battery([[1796648400000, 45]]),
+         {"body_battery_manana": 45.0, "bb_cargado": None,
+          "bb_drenado": None, "bb_max": 45.0, "bb_min": 45.0}),
+        # Forma REAL de Garmin (7 Dic 2026): lista de dicts con serie.
+        ("bb_real", parse_body_battery([{"date": "2026-12-07",
+          "charged": 40, "drained": 55,
+          "bodyBatteryValuesArray": [[1796648400000, 45],
+                                     [1796652000000, 60],
+                                     [1796655600000, 30]]}]),
+         {"body_battery_manana": 45.0, "bb_cargado": 40.0,
+          "bb_drenado": 55.0, "bb_max": 60.0, "bb_min": 30.0}),
+        ("bb_vacio", parse_body_battery([]),
+         {"body_battery_manana": None, "bb_cargado": None,
+          "bb_drenado": None, "bb_max": None, "bb_min": None}),
         ("readiness", parse_readiness({"score": 34}), {"readiness": 34.0}),
+        ("readiness_lista", parse_readiness([{"score": 56}]),
+         {"readiness": 56.0}),
+        ("stats_ext", parse_stats({"restingHeartRate": 47,
+          "totalSteps": 8000, "totalDistanceMeters": 6500,
+          "totalKilocalories": 2400, "moderateIntensityMinutes": 20,
+          "vigorousIntensityMinutes": 10, "averageStressLevel": 25,
+          "maxStressLevel": 80, "bodyBatteryChargedValue": 40,
+          "bodyBatteryDrainedValue": 55,
+          "bodyBatteryHighestValue": 90, "bodyBatteryLowestValue": 20}),
+         {"fc_reposo": 47.0, "pasos": 8000.0, "distancia_km": 6.5,
+          "kcal_totales": 2400.0, "minutos_intensidad": 30.0,
+          "estres_promedio": 25.0, "estres_max": 80.0,
+          "bb_cargado": 40.0, "bb_drenado": 55.0,
+          "bb_max": 90.0, "bb_min": 20.0}),
+        ("sueno_fases", parse_sleep({"dailySleepDTO": {
+          "sleepTimeSeconds": 30420, "deepSleepSeconds": 5400,
+          "lightSleepSeconds": 18000, "remSleepSeconds": 7020,
+          "averageRespirationValue": 14, "avgSpO2": 96,
+          "sleepScores": {"overall": {"value": 75}}}}),
+         {"sueno_h": 8.45, "sueno_score": 75.0,
+          "sueno_profundo_h": 1.5, "sueno_rem_h": 1.95,
+          "sueno_ligero_h": 5.0, "respiracion_promedio": 14.0,
+          "spo2_sueno": 96.0, "hrv_sueno": None}),
+        ("spo2", parse_spo2({"avgSpO2": 95}),
+         {"spo2_promedio": 95.0}),
         ("vo2max_sin_dato", parse_training_status({}), {"vo2max": None, "carga_aguda_7d": None}),
         ("vo2max", parse_training_status({"mostRecentVO2Max": {"generic": {"vo2MaxValue": 52}}}),
          {"vo2max": 52.0, "carga_aguda_7d": None}),
