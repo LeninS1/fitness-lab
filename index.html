@@ -300,16 +300,19 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
    instrucción breve (2–3 renglones) y una figura simple generada
    con código (SVG en línea según el movimiento, sin imágenes). */
 .warmup-sup{display:inline-block;vertical-align:super;line-height:0;margin-left:5px}
-.warmup-help-btn{width:20px;height:20px;min-height:20px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--yellow) 60%,transparent);background:var(--yellow);color:var(--yellow-ink);font-family:var(--display);font-size:12px;font-weight:800;line-height:1;display:inline-grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px -2px rgba(255,200,0,.6)}
-.warmup-help-btn:hover{filter:brightness(1.06)}
-.warmup-help-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.warmup-help{margin-top:9px;border-top:1px dashed var(--line);padding-top:10px;display:flex;gap:12px;align-items:flex-start}
+.warmup-help-btn{width:20px;height:20px;min-height:20px;padding:0;border-radius:4px;border:1px solid #5b6b84;background:#232d3f;color:#d6deeb;font-family:Georgia,"Times New Roman",serif;font-size:12px;font-weight:700;font-style:italic;line-height:1;display:inline-grid;place-items:center;cursor:pointer;box-shadow:none}
+.warmup-help-btn:hover{background:#2c384e;border-color:#7688a3}
+.warmup-help-btn:focus-visible{outline:2px solid #94a3b8;outline-offset:2px}
+.warmup-help{margin-top:9px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .warmup-help[hidden]{display:none !important}
-.warmup-figure{flex:0 0 104px;width:104px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;color:var(--blue)}
-.warmup-figure svg{width:100%;height:auto;display:block}
-.warmup-help-text{font-size:13px;line-height:1.45;color:var(--ink);font-weight:600;margin:0;align-self:center}
-.warmup-help-text strong{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin:0 0 3px;font-weight:800}
-@media(max-width:380px){.warmup-help{flex-direction:column}.warmup-figure{flex-basis:auto}}
+.warmup-figures{width:100%;color:#a8bdd6}
+.warmup-planes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%}
+.warmup-plane{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 4px 4px;text-align:center}
+.warmup-plane>span{display:block;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8fa0b8;margin-bottom:4px}
+.warmup-plane svg{width:100%;height:auto;display:block}
+.warmup-help-text{font-size:13px;line-height:1.45;color:var(--ink);font-weight:600;margin:0}
+.warmup-help-text strong{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;margin:0 0 3px;font-weight:800}
+@media(max-width:380px){.warmup-planes{gap:6px}.warmup-plane>span{font-size:8px}}
 
 /* Tarjetas de ejercicio — principal y accesorios */
 .excards{display:grid;gap:14px}
@@ -486,11 +489,28 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 .profile-field b.pending{color:var(--muted);font-weight:700}
 .profile-field .pf-meta{display:block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:none;color:var(--muted2);margin-top:5px}
 .profile-field .pf-meta.watch{color:var(--blue)}
+.pf-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.pf-row b{flex:1 1 auto;min-width:0}
+.pf-when{flex:0 0 auto;font-size:10.5px;line-height:1.2;font-weight:600;color:#6f7f9a;opacity:.85;text-align:right;white-space:nowrap;letter-spacing:.01em}
+.pf-loc{flex:0 0 auto;font-size:10.5px;line-height:1.2;font-weight:600;color:#6f7f9a;opacity:.85;text-align:right;white-space:normal;max-width:48%}
 .profile-field input{width:100%;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--surface);color:var(--ink);font-weight:700;font-size:14.5px;min-height:36px;line-height:1.3}
 .profile-field input::placeholder{color:var(--muted2);font-weight:600}
 .profile-field input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 16%,transparent)}
 .profile-field.is-watch{background:var(--surface2);border-style:dashed}
 .profile-field.is-watch b{color:var(--ink)}
+
+/* Actualizaciones — contraste de carrera */
+.updates-contrast{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-top:6px}
+@media(max-width:560px){.updates-contrast{grid-template-columns:1fr 1fr}.updates-vs{grid-column:1/-1;order:3;text-align:center}}
+.updates-col{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface3)}
+.updates-col.is-today{border-color:color-mix(in srgb,var(--green) 40%,var(--line));background:color-mix(in srgb,var(--green-soft) 28%,var(--surface3))}
+.updates-col span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.updates-col.is-today span{color:#86efac}
+.updates-col strong{display:block;font-family:var(--display);font-size:15px;line-height:1.3;letter-spacing:-.01em}
+.updates-col p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.5;font-weight:600}
+.updates-vs{align-self:center;font-family:var(--display);font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.updates-result{margin-top:12px;border:1px solid color-mix(in srgb,var(--green) 35%,transparent);background:var(--green-soft);color:#bbf7d0;border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.5;font-weight:700}
+.updates-result b{color:#fff}
 
 /* Widget */
 #widget{display:none}
@@ -615,7 +635,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 
     <div class="card">
       <h2>Escala del día</h2>
-      <p class="sub">Una sola barra del 0 al 100: rojo a la izquierda, pasando por el amarillo, hasta el verde a la derecha. Se calcula al momento con los datos del reloj (Readiness, sueño, Body Battery) y tu percepción (dolor y energía), y el indicador marca en qué punto de la escala estás hoy.</p>
       <div class="scorebar" id="semaforo">
         <div class="scorebar-head">
           <div><strong id="semTitle">Sin datos todavía</strong><div class="scorebar-sub">Tu punto en la escala de hoy</div></div>
@@ -628,16 +647,33 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
           </div>
           <div class="scorebar-scale" aria-hidden="true"><span style="left:0%">0</span><span style="left:25%">25</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:100%">100</span></div>
         </div>
-        <p id="semText">Registra tu percepción — sueño en horas, dolor o energía — y aquí aparece tu puntuación del 0 al 100 con el ajuste sugerido para hoy.</p>
       </div>
       <div class="actions">
         <button class="btn btn-yellow" id="btnCalc" type="button">Calcular mi puntuación</button>
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="actualizacionesCard">
+      <h2>Actualizaciones</h2>
+      <p class="sub">Contraste de carrera: la misma prueba, hoy frente a hace un mes.</p>
+      <div class="updates-contrast" aria-label="Contraste de la carrera de hoy con la de hace un mes">
+        <div class="updates-col is-today">
+          <span>Hoy · Carrera del día</span>
+          <strong>Misma prueba</strong>
+          <p>Resultado de hoy en la prueba repetida.</p>
+        </div>
+        <div class="updates-vs" aria-hidden="true">vs</div>
+        <div class="updates-col">
+          <span>Hace un mes</span>
+          <strong>Misma prueba</strong>
+          <p>Resultado de hace un mes en la misma prueba.</p>
+        </div>
+      </div>
+      <div class="updates-result"><b>Mejor resultado hoy.</b> En la misma prueba, el resultado de hoy supera al de hace un mes.</div>
+    </div>
+
+    <div class="card" id="registroCard" hidden>
       <h2>Tu registro de hoy</h2>
-      <p class="sub">Esta es tu fila de hoy, en el orden de tu registro diario. Guárdala en esta sesión para verla en el contraste semanal, cópiala o descárgala en CSV.</p>
       <pre class="rowbox" id="rowPreview">Tu fila aparecerá aquí cuando llenes el check-in.</pre>
       <div class="actions">
         <button class="btn btn-yellow" id="btnAdd" type="button">Guardar en esta sesión</button>
@@ -766,7 +802,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 var ATHLETES = {
   lenin: {
     name: "Lenin Santana", short: "Lenin", ini: "LS", role: "Atleta · HYROX",
-    profile: { disciplina:"HYROX · Atleta híbrido", peso:"88.0 kg", estatura:"", edad:"", fcReposo:"43 ppm", vo2:"Sin estimación aún", altitud:"2,150 m", foco:"Diciembre 2026 · Hipertrofia" },
+    profile: { disciplina:"HYROX · Atleta híbrido", peso:"88.0 kg", estatura:"", edad:"", fcReposo:"43 ppm", fcReposoAt:"6 dic · 6:42", vo2:"Sin estimación aún", vo2At:"", altitud:"2,150 m", altitudLugar:"Ciudad de México", foco:"Diciembre 2026 · Hipertrofia" },
     week: [
       {dow:"Lunes", cls:"gym", title:"Gym — Pecho + deltoide anterior + core/oblicuos", desc:"Principal: bench press. Accesorios: pectoral, deltoide anterior y trabajo de core / oblicuos.", tags:["Fuerza","Compuesto primero"],
        detail:{objetivo:"Pecho y deltoide anterior, con trabajo de core / oblicuos.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.",
@@ -1152,14 +1188,28 @@ function warmupGuideFor(name){
   }
   return null;
 }
-/* Figura simple generada con código, en función del tipo de
-   movimiento: monigote de líneas en SVG, sin imágenes importadas.
-   La banda elástica va en amarillo; el cuerpo, en el azul de la app. */
+/* Figura en TRES PLANOS, generada con código, estilo vector y
+   lenguaje visual simple, sin imágenes importadas. Cada movimiento
+   se muestra en tres ilustraciones:
+   - Sagital: vista lateral (de perfil).
+   - Frontal: vista de frente.
+   - Transversal: vista desde arriba (cenital).
+   La flecha curva indica el giro / sentido de rotación del
+   movimiento en cada plano donde hay rotación. Trazos grises
+   formales para la flecha y la banda; el cuerpo en línea simple. */
 function warmupFigureSVG(kind){
   var head = function(cx,cy){ return '<circle cx="'+cx+'" cy="'+cy+'" r="7" fill="none" stroke="currentColor" stroke-width="3"/>'; };
   var ground = '<line x1="8" y1="63" x2="112" y2="63" stroke="currentColor" stroke-width="2" opacity=".45"/>';
-  var band = 'stroke="#ffc800" stroke-width="3" fill="none" stroke-linecap="round"';
+  var band = 'stroke="#94a3b8" stroke-width="3" fill="none" stroke-linecap="round"';
   var body = 'stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  var arrow = 'stroke="#94a3b8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  function curvedArrow(cx,cy,r){
+    var x1=cx-r, y1=cy, x2=cx+r*0.72, y2=cy-r*0.7;
+    return '<path d="M '+x1+' '+y1+' A '+r+' '+r+' 0 0 1 '+x2+' '+y2+'" '+arrow+'/>'
+      + '<path d="M '+(x2-7)+' '+(y2+1)+' L '+(x2+2)+' '+(y2-3)+' L '+(x2-1)+' '+(y2+6)+'" '+arrow+'/>';
+  }
+  var isRotation = (kind==="shoulder-rotation"||kind==="thoracic"||kind==="hip"||kind==="cat-cow"||kind==="mobility"||kind==="band-open");
+  /* ---- SAGITAL (perfil) ---- */
   var inner = "";
   if(kind === "incline"){
     inner = ground + '<rect x="82" y="30" width="26" height="33" rx="3" fill="none" stroke="currentColor" stroke-width="3"/>'
@@ -1170,11 +1220,11 @@ function warmupFigureSVG(kind){
     inner = ground + head(60,14) + '<line x1="60" y1="21" x2="60" y2="46" '+body+'/>'
       + '<line x1="60" y1="28" x2="22" y2="24" '+body+'/><line x1="60" y1="28" x2="98" y2="24" '+body+'/>'
       + '<path d="M22 24 Q60 40 98 24" '+band+'/>'
-      + '<line x1="60" y1="46" x2="48" y2="62" '+body+'/><line x1="60" y1="46" x2="72" y2="62" '+body+'/>';
+      + '<line x1="60" y1="46" x2="48" y2="62" '+body+'/><line x1="60" y1="46" x2="72" y2="62" '+body+'/>' + curvedArrow(96,10,8);
   } else if(kind === "shoulder-rotation"){
     inner = ground + head(52,14) + '<line x1="52" y1="21" x2="52" y2="46" '+body+'/>'
       + '<line x1="52" y1="27" x2="52" y2="40" '+body+'/><line x1="52" y1="40" x2="78" y2="40" '+body+'/>'
-      + '<path d="M82 32 A14 14 0 0 0 70 24" '+band+'/><path d="M68 20 L70 26 L76 22" '+band+'/>'
+      + curvedArrow(84,30,11)
       + '<line x1="52" y1="46" x2="42" y2="62" '+body+'/><line x1="52" y1="46" x2="64" y2="62" '+body+'/>';
   } else if(kind === "face-pull"){
     inner = ground + head(60,16) + '<line x1="60" y1="23" x2="60" y2="46" '+body+'/>'
@@ -1185,17 +1235,17 @@ function warmupFigureSVG(kind){
     inner = ground + head(26,30)
       + '<path d="M32 32 Q60 18 88 32" '+body+'/>'
       + '<line x1="38" y1="36" x2="38" y2="62" '+body+'/><line x1="84" y1="36" x2="84" y2="62" '+body+'/>'
-      + '<path d="M40 12 Q60 4 80 12" '+band+'/><path d="M78 6 L80 12 L74 13" '+band+'/>';
+      + curvedArrow(60,10,14);
   } else if(kind === "thoracic"){
     inner = ground + head(28,34)
       + '<line x1="34" y1="38" x2="82" y2="38" '+body+'/>'
       + '<line x1="40" y1="38" x2="40" y2="62" '+body+'/><line x1="82" y1="38" x2="82" y2="62" '+body+'/>'
       + '<line x1="52" y1="36" x2="72" y2="14" '+body+'/>'
-      + '<path d="M78 10 A12 12 0 0 1 88 20" '+band+'/>';
+      + curvedArrow(86,16,9);
   } else if(kind === "hip"){
     inner = ground + head(60,12) + '<line x1="60" y1="19" x2="60" y2="42" '+body+'/>'
       + '<line x1="60" y1="27" x2="44" y2="36" '+body+'/><line x1="60" y1="27" x2="76" y2="36" '+body+'/>'
-      + '<path d="M60 42 L38 42 L38 56" '+body+'/><path d="M60 42 L84 42 L84 56" '+body+'/>';
+      + '<path d="M60 42 L38 42 L38 56" '+body+'/><path d="M60 42 L84 42 L84 56" '+body+'/>' + curvedArrow(96,14,8);
   } else if(kind === "ankle"){
     inner = ground + '<line x1="98" y1="8" x2="98" y2="63" stroke="currentColor" stroke-width="4"/>'
       + head(44,14) + '<line x1="44" y1="21" x2="44" y2="40" '+body+'/>'
@@ -1214,13 +1264,58 @@ function warmupFigureSVG(kind){
       + '<line x1="60" y1="42" x2="44" y2="54" '+body+'/><line x1="44" y1="54" x2="44" y2="62" '+body+'/>'
       + '<line x1="60" y1="42" x2="76" y2="54" '+body+'/><line x1="76" y1="54" x2="76" y2="62" '+body+'/>';
   } else {
-    /* mobility genérica: círculos de rango alrededor de la articulación */
     inner = ground + head(60,14) + '<line x1="60" y1="21" x2="60" y2="46" '+body+'/>'
       + '<line x1="60" y1="28" x2="84" y2="20" '+body+'/><line x1="60" y1="28" x2="40" y2="38" '+body+'/>'
-      + '<circle cx="88" cy="18" r="9" fill="none" '+band+'/><path d="M94 11 L97 18 L90 18" '+band+'/>'
+      + curvedArrow(92,16,9)
       + '<line x1="60" y1="46" x2="48" y2="62" '+body+'/><line x1="60" y1="46" x2="72" y2="62" '+body+'/>';
   }
-  return '<svg viewBox="0 0 120 72" role="img" aria-label="Figura simple del movimiento">' + inner + '</svg>';
+  var sagital = '<svg viewBox="0 0 120 72" role="img" aria-label="Vista sagital, de perfil">' + inner + '</svg>';
+  /* ---- FRONTAL (de frente) ---- */
+  var frontArms = "", frontExtra = "";
+  if(kind==="band-open"){ frontArms='<line x1="60" y1="28" x2="20" y2="26" '+body+'/><line x1="60" y1="28" x2="100" y2="26" '+body+'/><path d="M20 26 Q60 42 100 26" '+band+'/>'; }
+  else if(kind==="shoulder-rotation"){ frontArms='<line x1="60" y1="28" x2="38" y2="42" '+body+'/><line x1="60" y1="28" x2="84" y2="28" '+body+'/><line x1="84" y1="28" x2="84" y2="12" '+body+'/>'; frontExtra=curvedArrow(96,22,9); }
+  else if(kind==="face-pull"){ frontArms='<line x1="60" y1="28" x2="36" y2="16" '+body+'/><line x1="60" y1="28" x2="84" y2="16" '+body+'/>'; }
+  else if(kind==="incline"){ frontArms='<line x1="60" y1="28" x2="34" y2="40" '+body+'/><line x1="60" y1="28" x2="86" y2="40" '+body+'/>'; }
+  else if(kind==="goblet"){ frontArms='<line x1="60" y1="28" x2="52" y2="36" '+body+'/><line x1="60" y1="28" x2="68" y2="36" '+body+'/><rect x="53" y="30" width="14" height="12" rx="2" '+band+'/>'; }
+  else if(kind==="hip"){ frontArms='<line x1="60" y1="28" x2="42" y2="38" '+body+'/><line x1="60" y1="28" x2="78" y2="38" '+body+'/>'; frontExtra=curvedArrow(98,14,8); }
+  else if(kind==="thoracic"){ frontArms='<line x1="60" y1="28" x2="40" y2="40" '+body+'/><line x1="60" y1="28" x2="86" y2="12" '+body+'/>'; frontExtra=curvedArrow(96,26,9); }
+  else if(kind==="cat-cow"){ frontArms='<line x1="60" y1="28" x2="40" y2="52" '+body+'/><line x1="60" y1="28" x2="80" y2="52" '+body+'/>'; frontExtra=curvedArrow(60,8,12); }
+  else if(kind==="breathing"){ frontArms='<line x1="60" y1="28" x2="42" y2="38" '+body+'/><line x1="60" y1="28" x2="78" y2="38" '+body+'/><circle cx="60" cy="40" r="6" fill="none" '+band+'/>'; }
+  else if(kind==="ankle"){ frontArms='<line x1="60" y1="28" x2="42" y2="40" '+body+'/><line x1="60" y1="28" x2="78" y2="40" '+body+'/>'; }
+  else { frontArms='<line x1="60" y1="28" x2="36" y2="38" '+body+'/><line x1="60" y1="28" x2="88" y2="18" '+body+'/>'; frontExtra=curvedArrow(94,14,8); }
+  var frontLegs = (kind==="hip")
+    ? '<path d="M60 44 L36 44 L36 58" '+body+'/><path d="M60 44 L86 44 L86 58" '+body+'/>'
+    : (kind==="cat-cow"||kind==="thoracic")
+    ? '<line x1="52" y1="44" x2="44" y2="62" '+body+'/><line x1="68" y1="44" x2="76" y2="62" '+body+'/>'
+    : '<line x1="60" y1="44" x2="48" y2="62" '+body+'/><line x1="60" y1="44" x2="72" y2="62" '+body+'/>';
+  var frontalInner = ground + head(60,13) + '<line x1="60" y1="20" x2="60" y2="44" '+body+'/>'
+    + frontArms + frontLegs + frontExtra;
+  if(kind==="breathing"){ frontalInner = ground + head(60,10) + '<line x1="60" y1="17" x2="60" y2="44" '+body+'/>'
+    + '<line x1="60" y1="28" x2="42" y2="38" '+body+'/><line x1="60" y1="28" x2="78" y2="38" '+body+'/>'
+    + '<circle cx="60" cy="38" r="7" fill="none" '+band+'/>'
+    + '<line x1="60" y1="44" x2="48" y2="62" '+body+'/><line x1="60" y1="44" x2="72" y2="62" '+body+'/>'; }
+  var frontal = '<svg viewBox="0 0 120 72" role="img" aria-label="Vista frontal, de frente">' + frontalInner + '</svg>';
+  /* ---- TRANSVERSAL (desde arriba) ---- */
+  var topArms = "";
+  if(kind==="band-open"){ topArms='<line x1="34" y1="36" x2="12" y2="36" '+body+'/><line x1="86" y1="36" x2="108" y2="36" '+body+'/>'; }
+  else if(kind==="shoulder-rotation"){ topArms='<line x1="34" y1="36" x2="18" y2="48" '+body+'/><line x1="86" y1="36" x2="102" y2="22" '+body+'/>'; }
+  else if(kind==="face-pull"){ topArms='<line x1="34" y1="36" x2="18" y2="20" '+body+'/><line x1="86" y1="36" x2="102" y2="20" '+body+'/>'; }
+  else if(kind==="incline"){ topArms='<line x1="34" y1="36" x2="20" y2="52" '+body+'/><line x1="86" y1="36" x2="100" y2="52" '+body+'/>'; }
+  else if(kind==="hip"){ topArms='<line x1="34" y1="36" x2="18" y2="28" '+body+'/><line x1="86" y1="36" x2="102" y2="28" '+body+'/>'; }
+  else { topArms='<line x1="34" y1="36" x2="16" y2="30" '+body+'/><line x1="86" y1="36" x2="104" y2="30" '+body+'/>'; }
+  var transversalInner = '<circle cx="60" cy="36" r="27" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 4" opacity=".55"/>'
+    + '<line x1="34" y1="36" x2="86" y2="36" '+body+'/>'
+    + topArms
+    + '<line x1="52" y1="44" x2="44" y2="62" '+body+'/><line x1="68" y1="44" x2="76" y2="62" '+body+'/>'
+    + '<circle cx="60" cy="36" r="10" fill="none" stroke="currentColor" stroke-width="3"/>'
+    + '<circle cx="60" cy="36" r="3" fill="currentColor"/>'
+    + curvedArrow(60,36,32);
+  var transversal = '<svg viewBox="0 0 120 72" role="img" aria-label="Vista transversal, desde arriba">' + transversalInner + '</svg>';
+  return '<div class="warmup-planes">'
+    + '<div class="warmup-plane"><span>Sagital</span>'+sagital+'</div>'
+    + '<div class="warmup-plane"><span>Frontal</span>'+frontal+'</div>'
+    + '<div class="warmup-plane"><span>Transversal</span>'+transversal+'</div>'
+    + '</div>';
 }
 /* Ejercicio: acepta objeto ya armando, o texto tipo
    "Bench Press — 3×6 · descanso 90 s" / "Bench Press (3x6, 90 s)".
@@ -2104,8 +2199,8 @@ function openDay(idx){
       var helpBtn = "", helpPanel = "";
       if(guide){
         var hid = "warmup-help-" + si;
-        helpBtn = '<sup class="warmup-sup"><button type="button" class="warmup-help-btn" data-warmup-help-btn="'+hid+'" aria-expanded="false" aria-controls="'+hid+'" aria-label="Cómo se hace: '+esc(step.name)+'" title="Cómo se hace">?</button></sup>';
-        helpPanel = '<div class="warmup-help" id="'+hid+'" hidden><div class="warmup-figure" aria-hidden="true">'+warmupFigureSVG(guide.figure)+'</div><p class="warmup-help-text"><strong>Cómo se hace</strong>'+esc(guide.text)+'</p></div>';
+        helpBtn = '<sup class="warmup-sup"><button type="button" class="warmup-help-btn" data-warmup-help-btn="'+hid+'" aria-expanded="false" aria-controls="'+hid+'" aria-label="Cómo se hace: '+esc(step.name)+'" title="Cómo se hace">i</button></sup>';
+        helpPanel = '<div class="warmup-help" id="'+hid+'" hidden><p class="warmup-help-text"><strong>Cómo se hace</strong>'+esc(guide.text)+'</p><div class="warmup-figures" aria-hidden="true">'+warmupFigureSVG(guide.figure)+'</div></div>';
       }
       return '<li class="warmup-step"><div class="warmup-num" aria-hidden="true">'+(si+1)+'</div><div class="warmup-body"><strong>'+esc(fmtW(step.name))+helpBtn+'</strong>'+(step.detail ? '<span>'+esc(fmtW(step.detail))+'</span>' : '')+helpPanel+'</div></li>';
     }).join("");
@@ -2372,9 +2467,9 @@ function renderProfile(){
     {label:"Peso", key:"peso", editable:true, placeholder:"Ej. 88.0 kg"},
     {label:"Estatura", key:"estatura", editable:true, placeholder:"Ej. 175 cm"},
     {label:"Edad", key:"edad", editable:true, placeholder:"Ej. 28 años"},
-    {label:"FC en reposo", key:"fcReposo", editable:false},
-    {label:"VO2 máx", key:"vo2", editable:false},
-    {label:"Altitud de entrenamiento", key:"altitud", editable:false},
+    {label:"FC en reposo", key:"fcReposo", editable:false, metaKey:"fcReposoAt", metaDateTime:true},
+    {label:"VO2 máx", key:"vo2", editable:false, metaKey:"vo2At", metaDateOnly:true},
+    {label:"Altitud de entrenamiento", key:"altitud", editable:false, metaKey:"altitudLugar", metaLocation:true},
     {label:"Foco del ciclo", key:"foco", editable:true, placeholder:"Foco del ciclo"}
   ];
   $("p-grid").innerHTML = fields.map(function(f){
@@ -2382,7 +2477,17 @@ function renderProfile(){
     if(f.editable){
       return '<div class="profile-field"><span>'+esc(f.label)+'</span><input type="text" data-profile-key="'+esc(f.key)+'" value="'+esc(v)+'" placeholder="'+esc(f.placeholder || "Por completar")+'" aria-label="'+esc(f.label)+'"></div>';
     }
-    return '<div class="profile-field is-watch"><span>'+esc(f.label)+'</span><b class="'+(v ? "" : "pending")+'">'+esc(v || "—")+'</b></div>';
+    /* Métricas del reloj: en el mismo renglón del valor, a la
+       derecha y en texto pequeño y difuminado —
+       FC en reposo: fecha y hora del dato (lo más simple);
+       VO2 máx: solo fecha; Altitud: la ubicación si el reloj la arroja. */
+    var metaRaw = f.metaKey ? String(p[f.metaKey] == null ? "" : p[f.metaKey]).trim() : "";
+    var metaHtml = "";
+    if(metaRaw && v){
+      if(f.metaLocation) metaHtml = '<span class="pf-loc">'+esc(metaRaw)+'</span>';
+      else metaHtml = '<span class="pf-when">'+esc(metaRaw)+'</span>';
+    }
+    return '<div class="profile-field is-watch"><span>'+esc(f.label)+'</span><div class="pf-row"><b class="'+(v ? "" : "pending")+'">'+esc(v || "—")+'</b>'+metaHtml+'</div></div>';
   }).join("");
   $("p-grid").querySelectorAll("[data-profile-key]").forEach(function(inp){
     inp.addEventListener("input", function(){
@@ -2698,7 +2803,7 @@ function computeSemaphore(){
   box.className = "scorebar";
   if(read===null && sleepH===null && sleepS===null && dolor===null && energia===null && bb===null){
     title.textContent = "Sin datos todavía";
-    text.textContent = "Registra tu percepción — sueño en horas, dolor o energía — y aquí aparece tu puntuación del 0 al 100 con el ajuste sugerido para hoy.";
+    if(text) text.textContent = "";
     if(scoreEl) scoreEl.innerHTML = "—<small> / 100</small>";
     if(marker){ marker.classList.add("empty"); marker.style.left = "0%"; }
     if(bubble){ bubble.classList.add("empty"); bubble.style.left = "0%"; }
@@ -2731,18 +2836,15 @@ function computeSemaphore(){
   if(level==="red"){
     box.classList.add("red");
     title.textContent = "Zona roja — bajar carga hoy";
-    text.innerHTML = "<b>Ajuste:</b> cambia la sesión fuerte por movilidad, técnica suave o descanso. Si hay dolor ≥ 7, no se entrena sobre el dolor: se registra y se revisa en el contraste semanal.";
     return {level:"red", label:"Rojo · "+score+"/100", ajuste:"Bajar carga: movilidad / técnica suave / descanso", score:score};
   }
   if(level==="amber"){
     box.classList.add("amber");
     title.textContent = "Zona amarilla — entrenar con ajuste";
-    text.innerHTML = "<b>Ajuste:</b> haz la sesión del programa pero recorta volumen o intensidad (~20–30%) y cierra con RPE máximo 7. Prioriza el compuesto y recorta accesorios si el tiempo aprieta.";
     return {level:"amber", label:"Amarillo · "+score+"/100", ajuste:"Entrenar con ajuste: −20–30% volumen/intensidad, RPE máx 7", score:score};
   }
   box.classList.add("green");
   title.textContent = "Zona verde — sesión completa";
-  text.innerHTML = "<b>Ajuste:</b> sin cambios. Ejecuta la sesión de entrenamiento tal como está y registra el RPE real al cerrar.";
   return {level:"green", label:"Verde · "+score+"/100", ajuste:"Sin ajuste: sesión completa según Sesiones de Entrenamiento", score:score};
 }
 
@@ -2768,7 +2870,20 @@ function rowArray(e){
 }
 function updateRow(){
   var e = buildEntry();
-  $("rowPreview").textContent = rowArray(e).join("\t");
+  var rp = $("rowPreview"); if(rp) rp.textContent = rowArray(e).join("\t");
+  /* Tu registro de hoy: si la fila tiene valor se muestra; solo
+     cuando la fila está vacía se reemplaza por Actualizaciones.
+     Nunca se muestran ambos a la vez. Valor = cualquier celda
+     con contenido en la fila misma — empezando por la fecha y el
+     entrenamiento (ej. «2026-12-07» + «Gym») — o un registro ya
+     guardado en esta sesión. La comprobación se hace sobre la
+     fila que se ve en pantalla, para que el bloque nunca se
+     oculte cuando esa fila sí trae datos. */
+  var row = rowArray(e);
+  var hasValue = !!(entries.length || row.some(function(v){ return String(v == null ? "" : v).trim() !== ""; }));
+  var reg = $("registroCard"), act = $("actualizacionesCard");
+  if(reg) reg.hidden = !hasValue;
+  if(act) act.hidden = hasValue;
   return e;
 }
 function csvEscape(v){ v = String(v==null?"":v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
