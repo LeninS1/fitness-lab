@@ -265,7 +265,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .workout-list li::before{content:"–";color:var(--blue);font-weight:800;flex:0 0 auto}
 .workout-list li b{font-weight:800}
 
-/* Score / notas del atleta por bloque de ejercicio */
+/* Score del atleta por bloque de ejercicio */
 .ex-score{margin-top:14px}
 .ex-score label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin-bottom:7px}
 .ex-score label span{color:var(--muted);letter-spacing:0;text-transform:none;font-size:12px;font-weight:600}
@@ -276,7 +276,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 
 /* Desplegable de score / adjuntar: colapsado por defecto.
    Solo se ve una flecha hacia abajo; al hacer clic se muestra
-   Tu score / notas y Adjuntar imagen o video. Sets, reps y
+   score y Adjuntar imagen o video. Sets, reps y
    descanso quedan siempre visibles fuera de este bloque. */
 .ex-more-toggle{margin-top:14px;width:100%;min-height:40px;padding:6px 12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:999px;background:var(--surface3);color:var(--muted);cursor:pointer;box-shadow:none;transition:border-color .15s ease,color .15s ease,background .15s ease}
 .excard.is-principal .ex-more-toggle{background:var(--surface)}
@@ -878,7 +878,7 @@ var TIPO_CLASS = { "Gym": "gym", "Carrera": "run", "Movilidad": "" };
 var current = "lenin";
 var profileVisible = false; // el perfil/métricas NO se ven en el panel principal hasta tocar el bloque del atleta
 var entries = []; // in-memory only, this session
-var blockScores = {}; // score/notas por bloque de ejercicio, solo en memoria de esta sesión
+var blockScores = {}; // score por bloque de ejercicio, solo en memoria de esta sesión
 var blockFiles = {}; // imagen/video adjunto por bloque de ejercicio, solo en memoria de esta sesión
 
 function $(id){ return document.getElementById(id); }
@@ -1699,13 +1699,12 @@ function openDay(idx){
           return im ? '<li><span><b>'+esc(im[1])+'</b> '+esc(fmtW(im[2]))+'</span></li>' : '<li><span>'+esc(fmtW(item))+'</span></li>';
         }).join("") + '</ul></div>' : '';
     var nota = notaText ? '<div class="ex-note"><strong>Indicaciones</strong>'+esc(fmtW(notaText))+'</div>' : '';
-    /* Campo del atleta en cada bloque: su score o notas de ese ejercicio
-       (peso usado, reps hechas, comentarios). Vive en memoria de esta
-       sesión, ligado al día + bloque + ejercicio, así que sigue ahí si
-       sale del día y vuelve a entrar. */
+    /* Campo del atleta en cada bloque: su score de ese ejercicio.
+       Vive en memoria de esta sesión, ligado al día + bloque +
+       ejercicio, así que sigue ahí si sale del día y vuelve a entrar. */
     var key = (d.dow || "Día") + "|" + tipo + "|" + ex.name;
     var sid = "block-score-" + (cardSeq++);
-    var score = '<div class="ex-score"><label for="'+sid+'">Tu score / notas</label>'
+    var score = '<div class="ex-score"><label for="'+sid+'">score</label>'
       + '<textarea id="'+sid+'" data-block-score="'+esc(key)+'" rows="2">'+esc(blockScores[key] || "")+'</textarea></div>';
     /* Bloquecito para adjuntar una imagen o video.
        Por ahora el archivo vive en esta sesión: se ve aquí mismo y se
@@ -1715,10 +1714,10 @@ function openDay(idx){
       + '<label class="attach-btn" for="'+fid+'">Elegir archivo</label>'
       + '<input type="file" id="'+fid+'" data-block-file-input="'+esc(key)+'" accept="image/*,video/*" aria-labelledby="'+fid+'-title">'
       + '<div class="attach-zone" data-block-file-zone="'+esc(key)+'"></div></div>';
-    /* Score / notas + adjuntar quedan colapsados: solo se ve una
+    /* Score + adjuntar quedan colapsados: solo se ve una
        flecha hacia abajo. Al hacer clic se despliega ese bloque. */
     var cid = sid + "-more";
-    var toggle = '<button type="button" class="ex-more-toggle" data-ex-toggle="'+cid+'" aria-expanded="false" aria-controls="'+cid+'" aria-label="Mostrar Tu score / notas y adjuntar imagen o video" title="Mostrar Tu score / notas y adjuntar imagen o video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
+    var toggle = '<button type="button" class="ex-more-toggle" data-ex-toggle="'+cid+'" aria-expanded="false" aria-controls="'+cid+'" aria-label="Mostrar score y adjuntar imagen o video" title="Mostrar score y adjuntar imagen o video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
     var collapsible = '<div class="ex-collapsible" id="'+cid+'" hidden>' + score + attach + '</div>';
     return '<article class="excard '+(isP ? 'is-principal' : (isW ? 'is-workout' : (tipo === "Movilidad" ? 'is-movilidad' : 'is-accessory')))+'">'
       + blockBanner
@@ -1764,8 +1763,8 @@ function openDay(idx){
       var willShow = target.hidden;
       target.hidden = !willShow;
       btn.setAttribute("aria-expanded", willShow ? "true" : "false");
-      btn.setAttribute("aria-label", willShow ? "Ocultar Tu score / notas y adjuntar imagen o video" : "Mostrar Tu score / notas y adjuntar imagen o video");
-      btn.title = willShow ? "Ocultar Tu score / notas y adjuntar imagen o video" : "Mostrar Tu score / notas y adjuntar imagen o video";
+      btn.setAttribute("aria-label", willShow ? "Ocultar score y adjuntar imagen o video" : "Mostrar score y adjuntar imagen o video");
+      btn.title = willShow ? "Ocultar score y adjuntar imagen o video" : "Mostrar score y adjuntar imagen o video";
     });
   });
   document.querySelectorAll("[data-block-score]").forEach(function(ta){
