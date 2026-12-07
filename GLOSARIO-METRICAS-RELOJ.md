@@ -1,0 +1,57 @@
+# Glosario — Métricas del reloj (Fitness Lab HYROX)
+
+Variable **Métrica del reloj**: dato objetivo que viene del reloj o la
+banda (Garmin / Coros), no del atleta. El atleta no lo edita.
+Se lee, se guarda con su fecha, y se usa para contrastar con los scores
+subjetivos del check-in. Nunca se inventa.
+
+## Qué métricas se leen
+
+| Métrica | Unidad | Qué dice |
+|---|---|---|
+| FC en reposo | ppm | Latidos por minuto en reposo. Sube con fatiga, baja con adaptación. |
+| VO2máx | ml/kg/min | Capacidad aeróbica estimada por el reloj. Solo con carreras GPS al aire libre. |
+| Sueño | score 0–100 y horas | Calidad y duración del sueño de la noche anterior. |
+| HRV (VFC) | ms | Variabilidad de la frecuencia cardiaca nocturna. Baja con estrés/fatiga. |
+| Body Battery | 0–100 | Energía disponible al despertar. |
+| Readiness | 0–100 | Qué tan listo está el cuerpo para entrenar hoy. |
+| Carga aguda 7d | puntos | Suma de carga de los últimos 7 días. |
+| Altitud de entrenamiento | m | Altitud a la que se entrenó. |
+| Ubicación | lugar | Dónde se entrenó, solo si el reloj la arroja (GPS). |
+
+## Fecha y hora de cada dato
+
+Cada métrica se guarda con su fecha, y algunas con su hora, porque un
+dato sin fecha no sirve para contrastar con el entrenamiento de ese día:
+
+- **FC en reposo**: fecha y hora de la medición. Es un dato de la mañana,
+  al despertar; la hora importa porque cambia durante el día.
+- **VO2máx**: únicamente fecha, no fecha y hora. Es una estimación que
+  cambia despacio, no un dato de un momento del día.
+- **Sueño, HRV, Body Battery, Readiness**: fecha de la noche / mañana a la
+  que corresponden, con hora de despertar si la hay.
+- **Carga**: fecha del día que cubre, y ventana (7 días) que suma.
+- **Altitud de entrenamiento**: fecha y hora de la sesión, y ubicación si
+  el reloj la arroja. Si el reloj no arroja ubicación, se deja sin dato,
+  no se inventa.
+
+En el perfil del atleta, junto a cada valor, se muestra esa fecha (y hora
+cuando aplica) en texto pequeño, con menos contraste, alineada a la derecha
+del mismo renglón del valor.
+
+## Reglas generales
+
+- Sin dato, no se inventa: si el reloj no midió, no estimó o no sincronizó,
+  la métrica queda "sin dato" y se reporta.
+- VO2máx sin carreras GPS al aire libre no existe: el reloj no lo estima
+  solo con cinta. No se pone un número aproximado.
+- HRV sin estado: si el reloj no da estado (por ejemplo, media nocturna
+  sin línea base), se guarda el número y se marca "sin estado".
+- La ubicación solo aparece si el reloj la arroja (GPS de la sesión).
+  Nunca se deduce la ubicación por el nombre del gimnasio ni por la ciudad
+  del atleta.
+- Las métricas del reloj son solo lectura. El atleta edita sus datos
+  personales (edad, peso, estatura, disciplina, foco); nunca las métricas.
+- El contraste es: métrica objetiva del reloj contra score subjetivo del
+  atleta (energía, dolor, motivación). Si discrepan, se reporta, no se
+  promedia ni se corrige el dato del reloj.
