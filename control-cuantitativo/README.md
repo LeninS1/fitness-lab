@@ -18,25 +18,70 @@ Intervalos: diario para decidir hoy, semanal para medir progreso
 
 ## Actualizacion automatica de las metricas del reloj (7 Dic 2026)
 
-Ya no es solo manual cada manana. La operacion vive en GitHub:
+Ya no es solo manual cada manana. La operacion vive en GitHub y el
+deposito en Sheets forma parte del mismo workflow, no es un paso a mano.
+
+### Flujo completo
+
+```
+Garmin Connect
+  -> GitHub Actions, workflow "Actualizar metricas Garmin"
+     (automatico 07:00 CDMX, cron 0 13 * * * UTC, o manual: Actions >
+     Run workflow, fecha opcional)
+  -> leer_metricas_garmin.py: lee FC reposo, HRV, sueno (score y
+     horas), Body Battery de la manana, Readiness, VO2max (solo si
+     hay GPS), carga aguda 7d. Lo que Garmin no midio queda sin dato.
+  -> metricas.csv (upsert por fecha) + ultimas-metricas.json
+     (commit en la repo, solo si hubo cambios)
+  -> depositar_en_sheets.py: POST action=depositMetrics al Apps
+     Script desplegado, con los valores de ultimas-metricas.json.
+     El Apps Script hace upsert por fecha en el control de Sheets
+     del atleta (columnas A:H). Correr dos veces el mismo dia no
+     duplica la fila.
+  -> Apps Script GET action=updateMetrics lee la ultima fila del
+     control y la app la muestra en perfil y check-in.
+```
 
 - **Workflow:** `.github/workflows/actualizar-metricas-garmin.yml`
-  - Automatico cada dia a las 07:00 CDMX (cron `0 13 * * *` UTC).
-  - Manual cuando Lenin lo pida: GitHub > Actions >
-    "Actualizar metricas Garmin" > Run workflow (con fecha opcional).
-- **Script:** `leer_metricas_garmin.py` — lee Garmin Connect con
-  `python-garminconnect` (API no oficial, solo lectura) y actualiza
-  `metricas.csv` (upsert por fecha, solo columnas del reloj) y
-  `ultimas-metricas.json` (ultima lectura, con fecha y `sin_dato`).
-  Lo que Garmin no midio queda sin dato, nunca se inventa.
+- **Scripts:** `leer_metricas_garmin.py` (lee Garmin) y
+  `depositar_en_sheets.py` (deposita en Sheets). El deposito va
+  DESPUES del commit en la repo, para que la lectura quede guardada
+  aunque el deposito falle.
+- **Apps Script:** `apps-script-sync.js` en la raiz de la repo (v2,
+  con `updateMetrics`, `profiles`, `saveProfile` y `depositMetrics`).
+  Es la misma version ya redesplegada; la repo estaba con la vieja.
 - **Que actualiza:** FC reposo, HRV, sueno (score y horas),
   Body Battery de la manana, Readiness, VO2max (solo fecha, solo si
-  hay GPS), carga aguda 7d.
-- **Secrets (nunca en la repo):** en GitHub > Settings > Secrets and
-  variables > Actions: `GARMIN_EMAIL` y `GARMIN_PASSWORD`
-  (cuenta de Lenin, solo su cuenta; para otros atletas la via es el
-  archivo .FIT, no este workflow).
-- **Si falla:** si Garmin pide MFA / captcha o cambia endpoints, el
-  login falla, el workflow falla sin escribir nada y queda visible en
-  Actions. En ese caso, anotar la lectura matutina a mano en Sheets.
+  hay GPS), carga aguda 7d. VO2max no se deposita en Sheets: el
+  control A:Q no tiene columna para el.
+
+### Secrets y donde va cada uno (nunca en la repo)
+
+| Secreto | Donde | Para que |
+|---|---|---|
+| `GARMIN_EMAIL` | GitHub Secret (repo > Settings > Secrets and variables > Actions) | Login a Garmin Connect |
+| `GARMIN_PASSWORD` | GitHub Secret (mismo sitio) | Login a Garmin Connect |
+| `METRICS_TOKEN` | GitHub Secret (mismo sitio) **Y** mismo valor en Apps Script > Project Settings > Script properties > `METRICS_TOKEN` | Autoriza el deposito en Sheets |
+
+`METRICS_TOKEN` es un token aleatorio que genera Lenin, no una
+contrasena de Google. Generarlo con: `openssl rand -hex 32`.
+El mismo valor va en los dos sitios; si no coinciden, el deposito
+falla con "Token no válido" y no se escribe nada.
+
+`APPS_SCRIPT_URL` no es secreto: la URL /exec ya es publica en
+`index.html` y va como valor por defecto en `depositar_en_sheets.py`.
+
+### Si falla
+
+- **Sin `METRICS_TOKEN`:** el paso "Depositar en Sheets" falla con
+  mensaje claro (exit 2) y no deposita nada. La lectura queda en la
+  repo, solo falta el deposito.
+- **Token distinto en GitHub y en el script:** "Token no válido"
+  (exit 3), no se escribe nada.
+- **Todas las metricas nulas:** no se deposita una fila vacia.
+- **Garmin pide MFA / captcha o cambia endpoints:** el login falla,
+  el workflow falla sin escribir nada y queda visible en Actions.
+  En ese caso, anotar la lectura matutina a mano en Sheets.
 - **Probar sin red:** `python3 leer_metricas_garmin.py --self-test`.
+  Probar el deposito sin escribir:
+  `METRICS_TOKEN=ficticio python3 depositar_en_sheets.py --dry-run`.
