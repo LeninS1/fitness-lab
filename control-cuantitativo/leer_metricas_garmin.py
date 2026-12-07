@@ -89,8 +89,13 @@ def _get(obj, *keys):
 
 def parse_stats(stats):
     """get_stats(fecha): FC reposo. Campos verificados en la doc de
-    python-garminconnect: restingHeartRate, bodyBatteryChargedValue."""
+    python-garminconnect: restingHeartRate, bodyBatteryChargedValue.
+    La API a veces devuelve lista; se toma el primer elemento."""
+    if isinstance(stats, list):
+        stats = stats[0] if stats else {}
     stats = stats or {}
+    if not isinstance(stats, dict):
+        return {"fc_reposo": None}
     return {
         "fc_reposo": _num(stats.get("restingHeartRate")),
     }
@@ -111,7 +116,11 @@ def parse_sleep(sleep):
 def parse_hrv(hrv):
     """get_hrv_data(fecha): lastNightAvg (ms) y status (Balanced/...).
     Si el reloj no da estado, el numero se guarda y el estado es None."""
+    if isinstance(hrv, list):
+        hrv = hrv[0] if hrv else {}
     hrv = hrv or {}
+    if not isinstance(hrv, dict):
+        return {"hrv_ms": None, "hrv_estado": None}
     return {
         "hrv_ms": _num(hrv.get("lastNightAvg")),
         "hrv_estado": hrv.get("status"),
@@ -139,8 +148,21 @@ def parse_readiness(readiness):
     """get_training_readiness(fecha): score 0-100. La forma exacta del
     dict varia segun la version de la libreria, asi que se buscan varias
     claves conocidas y, si ninguna existe, queda sin dato (nunca se
-    adivina desde otros campos)."""
+    adivina desde otros campos). En la version real de la API Garmin
+    devuelve una LISTA (un elemento por dia); antes se asumia dict y
+    eso tumbaba todo el run con 'list object has no attribute get'."""
+    if isinstance(readiness, list):
+        readiness = readiness[0] if readiness else {}
+    if isinstance(readiness, dict):
+        # A veces la lista trae dicts con 'score' anidado en otro dict.
+        for item in readiness.values():
+            if isinstance(item, dict):
+                for key in ("score", "readinessScore", "trainingReadinessScore"):
+                    if _num(item.get(key)) is not None:
+                        return {"readiness": _num(item.get(key))}
     readiness = readiness or {}
+    if not isinstance(readiness, dict):
+        return {"readiness": None}
     for key in ("score", "readinessScore", "trainingReadinessScore"):
         if _num(readiness.get(key)) is not None:
             return {"readiness": _num(readiness.get(key))}
@@ -153,7 +175,11 @@ def parse_training_status(status):
     mostRecentVO2Max.generic.vo2MaxValue (solo fecha, sin hora) y
     acuteTrainingLoadDTO.acuteTrainingLoadValue. Si no hay carreras GPS,
     VO2max no existe -> None."""
+    if isinstance(status, list):
+        status = status[0] if status else {}
     status = status or {}
+    if not isinstance(status, dict):
+        return {"vo2max": None, "carga_aguda_7d": None}
     vo2 = _num(_get(status, "mostRecentVO2Max", "generic", "vo2MaxValue"))
     if vo2 is None:
         vo2 = _num(_get(status, "mostRecentVO2Max", "vo2MaxValue"))
