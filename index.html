@@ -3287,15 +3287,15 @@ function unifiedMetaHtml(kind, metaRaw){
   if(kind === "altitud"){
     var h = "";
     if(metaRaw) h += '<span class="pf-loc">'+esc(metaRaw)+'</span>';
-    if(updatedLabel) h += '<span class="pf-when">actualizado '+esc(updatedLabel)+'</span>';
+    if(updatedLabel) h += '<span class="pf-when">'+esc(updatedLabel)+'</span>';
     else if(fecha) h += '<span class="pf-when">'+esc(fecha)+'</span>';
     return h;
   }
   if(metaRaw && metaRaw.indexOf(":") >= 0) return '<span class="pf-when">'+esc(metaRaw)+'</span>';
   var base = metaRaw || fecha;
-  if(base && updatedTime) return '<span class="pf-when">'+esc(base)+' · actualizado '+esc(updatedTime)+'</span>';
+  if(base && updatedTime) return '<span class="pf-when">'+esc(base)+' · '+esc(updatedTime)+'</span>';
   if(base) return '<span class="pf-when">'+esc(base)+'</span>';
-  if(updatedLabel) return '<span class="pf-when">actualizado '+esc(updatedLabel)+'</span>';
+  if(updatedLabel) return '<span class="pf-when">'+esc(updatedLabel)+'</span>';
   return "";
 }
 function renderUnifiedWatchMetrics(){
