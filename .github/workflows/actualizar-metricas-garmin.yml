@@ -1,0 +1,84 @@
+# Actualizar metricas del reloj (Garmin Connect) — casi automatico.
+#
+# Que hace: revisa Garmin Connect y actualiza los valores del reloj
+# (FC reposo, HRV, sueno, Body Battery, Readiness, VO2max, carga aguda)
+# en control-cuantitativo/metricas.csv y
+# control-cuantitativo/ultimas-metricas.json, con su fecha.
+# La skill metricas_reloj_hyrox lee esos archivos para poblar el perfil
+# y el check-in de la app. Lo que Garmin no midio queda "sin dato",
+# nunca se inventa ni se copia el dia anterior.
+#
+# Como se lanza:
+#   1. Automatico, cada manana a las 07:00 hora de CDMX (cron 13:00 UTC,
+#      Mexico no tiene horario de verano, asi que es estable todo el ano).
+#   2. Manual, cuando Lenin lo pida: Actions > Actualizar metricas Garmin
+#      > Run workflow (se puede elegir la fecha; por defecto, hoy).
+#
+# Credenciales: NUNCA en la repo. Van como GitHub Secrets:
+#   GARMIN_EMAIL, GARMIN_PASSWORD (cuenta de Lenin, solo su cuenta).
+#   Si Garmin pide MFA / captcha, el login falla, el workflow falla
+#   sin escribir nada, y hay que reintentar a mano o anotar la lectura
+#   en Sheets. Es una API no oficial: si Garmin cambia endpoints, el
+#   workflow puede romperse; el fallo queda visible en Actions.
+name: Actualizar metricas Garmin
+
+on:
+  schedule:
+    # 07:00 CDMX = 13:00 UTC (CST, UTC-6, sin horario de verano en Mexico)
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+    inputs:
+      fecha:
+        description: "Fecha a leer (YYYY-MM-DD, vacio = hoy, America/Mexico_City)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-metricas-garmin
+  cancel-in-progress: false
+
+jobs:
+  actualizar-metricas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install -r control-cuantitativo/requirements.txt
+
+      - name: Verificar parsers (sin red)
+        run: python3 control-cuantitativo/leer_metricas_garmin.py --self-test
+
+      - name: Leer Garmin Connect y actualizar metricas
+        env:
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          TZ: America/Mexico_City
+        run: |
+          if [ -n "${{ inputs.fecha }}" ]; then
+            python3 control-cuantitativo/leer_metricas_garmin.py --fecha "${{ inputs.fecha }}"
+          else
+            python3 control-cuantitativo/leer_metricas_garmin.py
+          fi
+
+      - name: Guardar cambios en la repo (solo si hubo cambios)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add control-cuantitativo/metricas.csv control-cuantitativo/ultimas-metricas.json
+          if git diff --cached --quiet; then
+            echo "Sin cambios en las metricas, no hay commit."
+          else
+            git commit -m "Actualizar metricas Garmin $(date -u +%F)"
+            git push
+          fi
