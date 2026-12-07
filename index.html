@@ -795,6 +795,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <section class="panel active" id="panel-checkin">
     <div class="card">
       <h2>Métricas del día</h2>
+      <p class="sub" id="watchMetricsUpdated" role="status" aria-live="polite"></p>
       <form id="checkinForm">
         <div class="grid">
           <div class="field"><label for="f-fecha">Fecha</label><input type="date" id="f-fecha" required></div>
@@ -3074,6 +3075,7 @@ function selectAthlete(key){
   applyAthlete();
   /* Solo al hacer clic en el bloque/nombre del atleta se abre su perfil y sus métricas */
   showProfile();
+  loadWatchMetricsAuto();
   syncProgram();
 }
 /* ===== Edición del perfil: nombre y foto =====
@@ -3127,6 +3129,78 @@ function syncActionUrl(action){
   var url = syncUrl + sep + "action=" + encodeURIComponent(action) + "&athlete=" + encodeURIComponent(current);
   if(sessionCode) url += "&code=" + encodeURIComponent(sessionCode);
   return url;
+}
+/* ===== Persistencia de las métricas del reloj al refrescar =====
+   Problema: las métricas del reloj solo vivían en memoria: se
+   pintaban al pulsar "Actualizar métricas" y al refrescar se
+   borraban, quedando los valores de plantilla del perfil.
+   Solución: (1) al entrar se cargan solas con GET
+   action=updateMetrics, sin pulsar el botón; (2) la última lectura
+   aplicada se guarda en localStorage por atleta, y al abrir se
+   pinta la caché de inmediato mientras llega el servidor; sin
+   red, la caché sigue mostrando los valores. La hora que se
+   muestra debajo de cada valor es la hora en que se OBTUVO la
+   lectura ("actualizado 7 dic · 11:52"); la fecha de la lectura
+   ("7 dic 2026") es la que devuelve el servidor y NO se le
+   inventa una hora de medición. */
+var MESES_CORTOS_ES_ = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+function formatFechaHoraCorta_(d){
+  if(!(d instanceof Date) || isNaN(d.getTime())) return "";
+  var hh = String(d.getHours()).padStart(2, "0");
+  var mm = String(d.getMinutes()).padStart(2, "0");
+  return d.getDate() + " " + MESES_CORTOS_ES_[d.getMonth()] + " · " + hh + ":" + mm;
+}
+function watchMetricsCacheKey_(athlete){ return "fitnessLab.watchMetrics." + athlete; }
+function saveWatchMetricsCache(m, fechaLectura){
+  try{
+    localStorage.setItem(watchMetricsCacheKey_(current), JSON.stringify({
+      savedAt: new Date().toISOString(),
+      savedLabel: formatFechaHoraCorta_(new Date()),
+      fechaLectura: fechaLectura || "",
+      metrics: m
+    }));
+  }catch(e){}
+}
+function loadWatchMetricsCache(athlete){
+  try{
+    var raw = localStorage.getItem(watchMetricsCacheKey_(athlete));
+    if(!raw) return null;
+    var c = JSON.parse(raw);
+    if(!c || !c.metrics || typeof c.metrics !== "object") return null;
+    return c;
+  }catch(e){ return null; }
+}
+function applyWatchMetricsFromCache(athlete){
+  var c = loadWatchMetricsCache(athlete);
+  if(!c) return false;
+  var m = c.metrics;
+  m.fetchedLabel = c.savedLabel || "";
+  m.fechaLectura = c.fechaLectura || m.fechaLectura || "";
+  applyWatchMetrics(m);
+  return true;
+}
+var watchAutoLoaded_ = {};
+function loadWatchMetricsAuto(){
+  if(!syncUrl) return;
+  /* 1) Caché de inmediato: los valores no se borran al refrescar. */
+  var hadCache = false;
+  try{ hadCache = applyWatchMetricsFromCache(current); }catch(e){ hadCache = false; }
+  if(hadCache) renderProfile();
+  /* 2) Una sola carga automática por atleta y sesión: el botón
+     "Actualizar métricas" sigue siendo el que lanza el workflow. */
+  if(watchAutoLoaded_[current]) return;
+  watchAutoLoaded_[current] = true;
+  syncFetchJson(syncActionUrl("updateMetrics"))
+    .then(function(data){
+      var m = extractWatchMetrics(data);
+      if(!m) return;
+      m.fetchedLabel = formatFechaHoraCorta_(new Date());
+      m.fechaLectura = (data && data.fecha) || m.fechaLectura || "";
+      applyWatchMetrics(m);
+      saveWatchMetricsCache(m, m.fechaLectura);
+      renderProfile();
+    })
+    .catch(function(){ /* Sin red: se queda la caché ya pintada. */ });
 }
 /* ===== Más métricas del reloj (bloque de solo lectura del perfil) =====
    Definición FIJA de las métricas nuevas que devuelve
@@ -3191,9 +3265,10 @@ function renderExtraMetrics(){
   var visible = EXTRA_METRICS.filter(function(def){ return isPresentMetricValue(store[def.key]); });
   if(!visible.length){ grid.innerHTML = ""; wrap.hidden = true; return; }
   wrap.hidden = false;
+  var updatedExtra = (a && a.watchMetricsUpdatedAt) ? '<span class="pf-when">actualizado '+esc(a.watchMetricsUpdatedAt)+'</span>' : "";
   grid.innerHTML = visible.map(function(def, idx){
     var display = formatExtraMetricValue(def, store[def.key]);
-    return '<div class="profile-field is-watch" data-metric="'+esc(def.metric)+'" data-extra-metric="'+esc(def.key)+'" style="--d:'+(idx*0.05)+'s"><span>'+esc(def.label)+'</span><div class="pf-row"><b>'+esc(display)+'</b></div></div>';
+    return '<div class="profile-field is-watch" data-metric="'+esc(def.metric)+'" data-extra-metric="'+esc(def.key)+'" style="--d:'+(idx*0.05)+'s"><span>'+esc(def.label)+'</span><div class="pf-row"><b>'+esc(display)+'</b>'+updatedExtra+'</div></div>';
   }).join("");
   decorateExtraMetrics();
 }
@@ -3241,6 +3316,7 @@ function extractWatchMetrics(data){
     return "";
   }
   var m = {
+    fechaLectura: (data && data.fecha) || "",
     fcReposo: pick(["fcReposo", "FC en reposo", "frecuenciaCardiacaReposo", "restingHeartRate", "fc"]),
     fcReposoAt: pick(["fcReposoAt", "fcFechaHora", "fechaFc", "actualizado", "updatedAt", "fechaHora", "fecha"]),
     vo2: pick(["vo2", "vo2max", "VO2 máx", "VO2Max"]),
@@ -3273,6 +3349,14 @@ function metricNumber(v){
    de solo lectura del check-in. Devuelve el resumen aplicado. */
 function applyWatchMetrics(m){
   var a = ATHLETES[current];
+  /* Hora en que se obtuvo esta lectura: nunca es una hora de
+     medición inventada, es la hora de la obtención / de la caché. */
+  if(a){
+    if(m.fetchedLabel) a.watchMetricsUpdatedAt = m.fetchedLabel;
+    if(m.fechaLectura) a.watchMetricsFecha = m.fechaLectura;
+  }
+  var note = $("watchMetricsUpdated");
+  if(note && a && a.watchMetricsUpdatedAt) note.textContent = "Reloj · actualizado " + a.watchMetricsUpdatedAt;
   var applied = [];
   if(a && a.profile){
     var p = a.profile;
@@ -3357,7 +3441,10 @@ function updateWatchMetrics(){
           else finish("El proceso terminó sin devolver métricas nuevas. Inténtalo de nuevo en unos minutos.", false);
           return;
         }
+        m.fetchedLabel = formatFechaHoraCorta_(new Date());
+        m.fechaLectura = (data && data.fecha) || m.fechaLectura || "";
         var applied = applyWatchMetrics(m);
+        saveWatchMetricsCache(m, m.fechaLectura);
         renderProfile();
         if(isFallback) finish("La lectura en vivo aún no está configurada. Mostrando la última lectura guardada: " + applied.join(" · ") + ".", true);
         else finish("Métricas actualizadas: " + applied.join(" · ") + ".", true);
@@ -3691,9 +3778,25 @@ function renderProfile(){
        VO2 máx: solo fecha; Altitud: la ubicación si el reloj la arroja. */
     var metaRaw = f.metaKey ? String(p[f.metaKey] == null ? "" : p[f.metaKey]).trim() : "";
     var metaHtml = "";
-    if(metaRaw && v){
-      if(f.metaLocation) metaHtml = '<span class="pf-loc">'+esc(metaRaw)+'</span>';
-      else metaHtml = '<span class="pf-when">'+esc(metaRaw)+'</span>';
+    /* Hora de obtención: si la meta es solo una fecha sin hora
+       ("7 dic 2026"), se le añade la hora en que se obtuvo
+       ("actualizado 11:52") sin inventar hora de medición; si ya
+       trae hora ("6 dic · 6:42"), esa es la del dato y no se duplica. */
+    var updatedLabel = (a && a.watchMetricsUpdatedAt) ? String(a.watchMetricsUpdatedAt) : "";
+    var updatedTime = updatedLabel.indexOf("·") >= 0 ? updatedLabel.split("·")[1].trim() : "";
+    if(metaRaw && v && !/^sin/i.test(v)){
+      if(f.metaLocation){
+        metaHtml = '<span class="pf-loc">'+esc(metaRaw)+'</span>';
+        if(updatedLabel) metaHtml += '<span class="pf-when">actualizado '+esc(updatedLabel)+'</span>';
+      } else if(metaRaw.indexOf(":") >= 0){
+        metaHtml = '<span class="pf-when">'+esc(metaRaw)+'</span>';
+      } else if(updatedTime){
+        metaHtml = '<span class="pf-when">'+esc(metaRaw)+' · actualizado '+esc(updatedTime)+'</span>';
+      } else {
+        metaHtml = '<span class="pf-when">'+esc(metaRaw)+'</span>';
+      }
+    } else if(updatedLabel && v && !/^sin/i.test(v)){
+      metaHtml = '<span class="pf-when">actualizado '+esc(updatedLabel)+'</span>';
     }
     return '<div class="profile-field is-watch" data-metric="'+esc(metricKey)+'" data-profile-metric="'+esc(f.key)+'" style="--d:'+(idx*0.05)+'s"><span>'+esc(f.label)+'</span><div class="pf-row"><b class="'+(v ? "" : "pending")+'">'+esc(v || "—")+'</b>'+metaHtml+'</div></div>';
   }).join("");
@@ -3999,6 +4102,7 @@ function unlock(key, openProfile){
      traen del Apps Script para ver en este dispositivo lo que se
      guardó en cualquier otro. */
   loadRemoteProfiles();
+  loadWatchMetricsAuto();
   switchTab("checkin", true);
 }
 function lock(){
