@@ -36,8 +36,10 @@ Garmin Connect
   -> depositar_en_sheets.py: POST action=depositMetrics al Apps
      Script desplegado, con los valores de ultimas-metricas.json.
      El Apps Script hace upsert por fecha en el control de Sheets
-     del atleta (columnas A:H). Correr dos veces el mismo dia no
-     duplica la fila.
+     del atleta (columnas A:AJ; A:Q originales intactas, R:AJ
+     metricas del reloj ampliadas 7 Dic 2026). Al actualizar una
+     fila existente nunca toca I:Q (datos del check-in del atleta).
+     Correr dos veces el mismo dia no duplica la fila.
   -> Apps Script GET action=updateMetrics lee la ultima fila del
      control y la app la muestra en perfil y check-in.
 ```
@@ -52,8 +54,10 @@ Garmin Connect
   Es la misma version ya redesplegada; la repo estaba con la vieja.
 - **Que actualiza:** FC reposo, HRV, sueno (score y horas),
   Body Battery de la manana, Readiness, VO2max (solo fecha, solo si
-  hay GPS), carga aguda 7d. VO2max no se deposita en Sheets: el
-  control A:Q no tiene columna para el.
+  hay GPS), carga aguda 7d, y las ampliadas R:AJ: HRV semanal y
+  baseline, BB cargado/drenado/max/min, estres prom/max, SpO2,
+  respiracion, pasos, distancia, kcal, minutos intensidad, fases
+  de sueno (profundo/REM/ligero) y VO2max (columna AJ).
 
 ### Secrets y donde va cada uno (nunca en la repo)
 
@@ -104,13 +108,24 @@ de readiness (lista vs dict), pero en los parsers.
   paso con readiness. Y el merge solo pisa un valor si el nuevo no
   es None, para que el fallback de `get_stats` no se borre.
 
-### Metricas nuevas (7 Dic 2026, solo en la repo por ahora)
+### Metricas nuevas (7 Dic 2026, ya en Sheets y en la app)
 
 Ademas de las de antes, el script ahora lee (todo en
-`metricas.csv` y `ultimas-metricas.json`; el deposito en Sheets
-sigue siendo solo columnas A:H del control, las nuevas quedan para
-cuando se amplien las columnas y la app — la division reloj vs
-subjetivas queda para despues):
+`metricas.csv` y `ultimas-metricas.json`) y el deposito las escribe
+en el control en R:AJ; la app las muestra en el perfil, bloque
+"Mas metricas del reloj" (solo las que traen valor). La division
+reloj vs subjetivas queda para despues.
+
+Columnas R:AJ del control (las 4 hojas, mismo encabezado):
+R HRV semanal (ms), S HRV baseline bajo (ms), T HRV baseline alto
+(ms), U BB cargado, V BB drenado, W BB max (0-100), X BB min
+(0-100), Y Estres promedio (0-100), Z Estres max (0-100), AA SpO2
+promedio (%), AB Respiracion promedio (rpm), AC Pasos, AD Distancia
+(km), AE Kcal totales, AF Minutos intensidad, AG Sueno profundo (h),
+AH Sueno REM (h), AI Sueno ligero (h), AJ VO2max (ml/kg/min).
+Decision: ampliar en el mismo tab (A:AJ), no una pestana nueva,
+para no romper lo que la app ya lee (A:H en updateMetrics, A:Q en
+el check-in) y porque la hoja ya tenia 26 columnas de ancho.
 
 | Metrica | Metodo | Verificado |
 |---|---|---|

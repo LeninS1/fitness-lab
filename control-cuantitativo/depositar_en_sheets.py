@@ -4,9 +4,12 @@
 Lee `ultimas-metricas.json` (escrito por `leer_metricas_garmin.py`) y la
 deposita en la hoja de control de Google Sheets del atleta, via POST al
 Apps Script ya desplegado (action=depositMetrics, v2). El Apps Script
-hace upsert por fecha en las columnas A:H del control (Fecha, Sueno
-score, Sueno horas, FC reposo, HRV, Body Battery, Readiness, Carga
-aguda); correrlo dos veces el mismo dia no duplica la fila.
+hace upsert por fecha en las columnas A:AJ del control (A:H basicas:
+Fecha, Sueno score, Sueno horas, FC reposo, HRV, Body Battery,
+Readiness, Carga aguda; R:AJ ampliadas 7 Dic 2026: HRV semanal y
+baseline, BB cargado/drenado/max/min, estres prom/max, SpO2,
+respiracion, pasos, distancia, kcal, minutos intensidad, fases de
+sueno y VO2max); correrlo dos veces el mismo dia no duplica la fila.
 
 Por que esta via y no una service account de Google Sheets:
   - El handler ya existe y esta desplegado en el Apps Script v2, con
@@ -61,6 +64,9 @@ DEFAULT_APPS_SCRIPT_URL = (
 )
 
 # JSON (leer_metricas_garmin.py) -> campos que acepta depositMetrics (v2).
+# A:H son las basicas; R:AJ son las ampliadas el 7 Dic 2026 (ver
+# encabezado del control). Las columnas I:Q (Entrenamiento...Ajuste)
+# son del check-in del atleta y el deposito nunca las toca.
 FIELD_MAP = {
     "sueno_score": "sueno_score",
     "sueno_h": "sueno_horas",
@@ -69,8 +75,26 @@ FIELD_MAP = {
     "body_battery_manana": "body_battery",
     "readiness": "readiness",
     "carga_aguda_7d": "carga_aguda",
+    "hrv_semanal": "hrv_semanal",
+    "hrv_baseline_bajo": "hrv_baseline_bajo",
+    "hrv_baseline_alto": "hrv_baseline_alto",
+    "bb_cargado": "bb_cargado",
+    "bb_drenado": "bb_drenado",
+    "bb_max": "bb_max",
+    "bb_min": "bb_min",
+    "estres_promedio": "estres_promedio",
+    "estres_max": "estres_max",
+    "spo2_promedio": "spo2_promedio",
+    "respiracion_promedio": "respiracion_promedio",
+    "pasos": "pasos",
+    "distancia_km": "distancia_km",
+    "kcal_totales": "kcal_totales",
+    "minutos_intensidad": "minutos_intensidad",
+    "sueno_profundo_h": "sueno_profundo_h",
+    "sueno_rem_h": "sueno_rem_h",
+    "sueno_ligero_h": "sueno_ligero_h",
+    "vo2max": "vo2max",
 }
-# VO2max no se deposita: el control A:Q no tiene columna para el.
 
 
 def build_payload(data: dict, athlete: str, token: str) -> dict:

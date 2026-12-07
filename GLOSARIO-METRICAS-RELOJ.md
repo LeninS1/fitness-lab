@@ -18,6 +18,20 @@ subjetivos del check-in. Nunca se inventa.
 | Carga aguda 7d | puntos | Suma de carga de los últimos 7 días. |
 | Altitud de entrenamiento | m | Altitud a la que se entrenó. |
 | Ubicación | lugar | Dónde se entrenó, solo si el reloj la arroja (GPS). |
+| HRV semanal | ms | Media de HRV de la última semana; contexto del valor de anoche. |
+| HRV baseline bajo / alto | ms | Rango basal personal del reloj; anoche dentro o fuera de rango. |
+| BB cargado / drenado | puntos | Cuánto recuperó (cargado) y gastó (drenado) la batería del cuerpo. |
+| BB máx / mín | 0–100 | Pico y piso de Body Battery del día. |
+| Estrés promedio / máx | 0–100 | Nivel de estrés del día según el reloj. |
+| SpO2 promedio | % | Saturación de oxígeno media. |
+| Respiración promedio | rpm | Respiraciones por minuto (sueño). |
+| Pasos / Distancia / Kcal | pasos, km, kcal | Actividad total del día. |
+| Minutos de intensidad | min | Minutos de intensidad del día. |
+| Sueño profundo / REM / ligero | h | Fases del sueño de la noche anterior. |
+
+Las ampliadas viven en el control de Sheets en R:AJ (A:Q intactas) y se
+muestran en el perfil, bloque "Más métricas del reloj", solo las que
+traen valor. La división reloj vs subjetivas queda para después.
 
 ## Fecha y hora de cada dato
 

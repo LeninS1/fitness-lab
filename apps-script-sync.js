@@ -11,7 +11,7 @@
 // depositMetrics exige el token guardado en Propiedades del script (METRICS_TOKEN), nunca en la repo ni en Sheets.
 
 // Columnas Programa Base Dic 2026 (A:M): ... K Calentamiento, L Descanso, M Indicaciones
-// Columnas Control diario (A:Q):
+// Columnas Control diario (A:AJ; A:Q originales intactas, R:AJ métricas del reloj ampliadas 7 Dic 2026):
 // Fecha, Sueño score, Sueño horas, FC reposo, HRV, Body Battery, Readiness, Carga aguda, Entrenamiento, Duración, RPE, Carga sesión, Energía, Dolor, Motivación, Observaciones, Ajuste
 
 const PROGRAM_FILES = {
@@ -167,9 +167,15 @@ function postSaveProfile(body) {
 }
 
 // ---- Métricas del reloj ----
+// Columnas del control (A:AJ, ampliadas 7 Dic 2026; A:Q intactas):
+// A Fecha, B Sueño score, C Sueño horas, D FC reposo, E HRV, F Body Battery,
+// G Readiness, H Carga aguda, I:Q check-in del atleta (Entrenamiento...Ajuste),
+// R HRV semanal, S HRV baseline bajo, T HRV baseline alto, U BB cargado,
+// V BB drenado, W BB máx, X BB mín, Y Estrés promedio, Z Estrés máx,
+// AA SpO2 promedio, AB Respiración promedio, AC Pasos, AD Distancia,
+// AE Kcal totales, AF Minutos intensidad, AG Sueño profundo, AH Sueño REM,
+// AI Sueño ligero, AJ VO2máx.
 // Lee la última fila con datos del control del atleta y la devuelve en los nombres que la app acepta.
-// Columnas A:Q: A Fecha, B Sueño score, C Sueño horas, D FC reposo, E HRV, F Body Battery, G Readiness, H Carga aguda.
-// VO2 máx y altitud no están en A:Q: quedan vacíos hasta que el depósito del workflow los traiga (ver depositMetrics).
 function getUpdateMetrics(e) {
   const athlete = String(e.parameter.athlete || '').trim();
   const code = e.parameter.code || '';
@@ -188,19 +194,32 @@ function getUpdateMetrics(e) {
   }
   if (!last) return json({ ok: false, error: 'Sin datos todavía en el control de este atleta' });
   const fecha = last[0] instanceof Date ? Utilities.formatDate(last[0], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(last[0] || '');
+  const v = function(i) { return (last[i] === undefined || last[i] === null) ? '' : last[i]; };
   return json({
     ok: true, athlete: athlete, fecha: fecha,
     metrics: {
       fcReposo: last[3], fcReposoAt: fecha,
       hrv: last[4], bodyBattery: last[5], readiness: last[6],
       sleepScore: last[1], sleepHours: last[2],
-      vo2: '', vo2At: '', altitud: '', altitudLugar: ''
+      vo2: v(35), vo2At: v(35) === '' ? '' : fecha, altitud: '', altitudLugar: '',
+      hrvSemanal: v(17), hrvBaselineBajo: v(18), hrvBaselineAlto: v(19),
+      bbCargado: v(20), bbDrenado: v(21), bbMax: v(22), bbMin: v(23),
+      estresPromedio: v(24), estresMax: v(25),
+      spo2Promedio: v(26), respiracionPromedio: v(27),
+      pasos: v(28), distanciaKm: v(29), kcalTotales: v(30),
+      minutosIntensidad: v(31),
+      suenoProfundoH: v(32), suenoRemH: v(33), suenoLigeroH: v(34)
     }
   });
 }
 // Depósito para el workflow de Garmin (GitHub Actions): anexa o actualiza la fila de la fecha.
-// Exige token en Propiedades del script: METRICS_TOKEN. Campos aceptados (nombres del control A:Q):
-// fecha, sueno_score, sueno_horas, fc_reposo, hrv, body_battery, readiness, carga_aguda.
+// Exige token en Propiedades del script: METRICS_TOKEN. Campos aceptados:
+// fecha, sueno_score, sueno_horas, fc_reposo, hrv, body_battery, readiness, carga_aguda
+// (A:H) y los ampliados R:AJ (hrv_semanal, hrv_baseline_bajo/alto, bb_cargado,
+// bb_drenado, bb_max, bb_min, estres_promedio, estres_max, spo2_promedio,
+// respiracion_promedio, pasos, distancia_km, kcal_totales, minutos_intensidad,
+// sueno_profundo_h, sueno_rem_h, sueno_ligero_h, vo2max).
+// Al actualizar una fila existente NUNCA toca I:Q (datos del check-in del atleta).
 function postDepositMetrics(body) {
   const expected = PropertiesService.getScriptProperties().getProperty('METRICS_TOKEN');
   if (!expected || String(body.token || '') !== expected) return json({ ok: false, error: 'Token no válido' });
@@ -209,16 +228,21 @@ function postDepositMetrics(body) {
   const ss = SpreadsheetApp.openById(CONTROL_FILES[athlete]);
   const sheet = ss.getSheetByName(ATHLETE_NAMES[athlete]);
   const fecha = String(body.fecha || '');
-  const values = [fecha, body.sueno_score ?? '', body.sueno_horas ?? '', body.fc_reposo ?? '', body.hrv ?? '', body.body_battery ?? '', body.readiness ?? '', body.carga_aguda ?? ''];
+  const g = function(k) { return body[k] ?? ''; };
+  const watch = [fecha, g('sueno_score'), g('sueno_horas'), g('fc_reposo'), g('hrv'), g('body_battery'), g('readiness'), g('carga_aguda')];
+  const extra = [g('hrv_semanal'), g('hrv_baseline_bajo'), g('hrv_baseline_alto'), g('bb_cargado'), g('bb_drenado'), g('bb_max'), g('bb_min'), g('estres_promedio'), g('estres_max'), g('spo2_promedio'), g('respiracion_promedio'), g('pasos'), g('distancia_km'), g('kcal_totales'), g('minutos_intensidad'), g('sueno_profundo_h'), g('sueno_rem_h'), g('sueno_ligero_h'), g('vo2max')];
   const rows = sheet.getDataRange().getValues();
   for (let i = 1; i < rows.length; i++) {
     const cell = rows[i][0] instanceof Date ? Utilities.formatDate(rows[i][0], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(rows[i][0] || '');
     if (cell === fecha) {
-      sheet.getRange(i + 1, 1, 1, values.length).setValues([values]);
+      const keep = rows[i].slice(8, 17);
+      while (keep.length < 9) keep.push('');
+      const full = watch.concat(keep, extra);
+      sheet.getRange(i + 1, 1, 1, full.length).setValues([full]);
       return json({ ok: true, saved: true, athlete: athlete, row: i + 1 });
     }
   }
-  const row = values.concat(['', '', '', '', '', '', '', '', '']);
+  const row = watch.concat(['', '', '', '', '', '', '', '', ''], extra);
   sheet.appendRow(row);
   return json({ ok: true, saved: true, athlete: athlete, row: sheet.getLastRow() });
 }
