@@ -141,6 +141,13 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .profile-field[data-has-value="true"] b{color:color-mix(in srgb,var(--m-color) 78%,var(--ink))}
 .profile-field input{padding-right:4px}
 .metric-corner{position:absolute;right:9px;bottom:9px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--m-color) 18%,var(--surface));border:1px solid color-mix(in srgb,var(--m-color) 38%,transparent);color:var(--m-color);opacity:.5;z-index:2;pointer-events:none;transition:opacity .3s ease,background .3s ease,box-shadow .3s ease}
+/* Centrado vertical en .profile-field: su padding inferior es 40px y la
+   barra ocupa los 4px de abajo, así que la zona libre del icono va de 4 a
+   40px; con bottom:8px el icono de 28px queda a 4px del contenido y a 4px
+   de la barra (antes, con 9px, quedaba a 3px arriba y 5px abajo, pegado
+   al contenido). En .field el 9px ya está centrado (padding 42px), por
+   eso no se toca la regla general. */
+.profile-field>.metric-corner{bottom:8px}
 .metric-corner svg{width:17px;height:17px;display:block}
 [data-has-value="true"]>.metric-corner{opacity:1;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--m-color) 70%,transparent)}
 .metric-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:color-mix(in srgb,var(--m-color) 14%,transparent);z-index:1;pointer-events:none}
