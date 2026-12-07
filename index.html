@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="dark" />
 <script id="hatch-space-target">
     (() => {
       const params = new URLSearchParams(location.hash.slice(1));
@@ -29,16 +29,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --blue:#0b5fff; --blue-dark:#0a48c8; --blue-soft:#eaf1ff; --blue-solid:#0b5fff; --blue-solid-hover:#0a48c8; --yellow:#ffc800; --yellow-soft:#fff6cf; --yellow-ink:#161200;
-  --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef2f8; --surface3:#f8fafc; --ink:#0b1220; --muted:#64748b; --muted2:#94a3b8; --line:#e5eaf2;
-  --green:#16a34a; --green-soft:#dcfce7; --amber:#d97706; --amber-soft:#fef3c7; --red:#dc2626; --red-soft:#fee2e2;
+  /* Modo nocturno SIEMPRE: fondo oscuro y texto claro con buen
+     contraste, sin depender del ajuste del sistema. El blanco de
+     fondo lastimaba la vista (pedido de Lenin). */
+  color-scheme:dark;
+  --blue:#3b82f6; --blue-dark:#3b82f6; --blue-soft:#172554; --blue-solid:#0b5fff; --blue-solid-hover:#0a48c8; --yellow:#ffc800; --yellow-soft:#2a2200; --yellow-ink:#161200;
+  --bg:#070a12; --surface:#111827; --surface2:#1a2436; --surface3:#0d1424; --ink:#f1f5f9; --muted:#9fb0cc; --muted2:#7c8db0; --line:#1e2a3f;
+  --green:#22c55e; --green-soft:#14532d; --amber:#f59e0b; --amber-soft:#451a03; --red:#ef4444; --red-soft:#450a0a;
   --radius:24px; --radius-sm:16px;
-  --shadow:0 2px 6px rgba(11,18,32,.04),0 16px 40px -18px rgba(11,18,32,.14);
-  --shadow-sm:0 1px 3px rgba(11,18,32,.05),0 8px 24px -12px rgba(11,18,32,.12);
+  --shadow:0 2px 6px rgba(0,0,0,.3),0 16px 40px -18px rgba(0,0,0,.5);
+  --shadow-sm:0 1px 3px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.4);
   --display:"Sora",system-ui,sans-serif; --body:"Manrope",system-ui,sans-serif;
-}
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#070a12; --surface:#111827; --surface2:#1a2436; --surface3:#0d1424; --ink:#f1f5f9; --muted:#94a3b8; --muted2:#64748b; --line:#1e2a3f; --blue:#3b82f6; --blue-dark:#3b82f6; --blue-soft:#172554; --yellow-soft:#2a2200; --shadow:0 2px 6px rgba(0,0,0,.3),0 16px 40px -18px rgba(0,0,0,.5); --shadow-sm:0 1px 3px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.4); }
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -179,7 +180,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .detail-stat.duration-stat>span{color:var(--blue);padding-right:28px}
 .detail-stat.duration-stat>b{font-family:var(--display);font-size:22px;line-height:1.1;letter-spacing:-.02em}
 .duration-info-btn{position:absolute;top:10px;right:10px;width:22px;height:22px;min-height:22px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--blue) 35%,var(--line));background:var(--surface);color:var(--blue);display:grid;place-items:center;cursor:pointer;line-height:1;box-shadow:var(--shadow-sm)}
-.duration-info-btn:hover{border-color:var(--blue);background:#fff}
+.duration-info-btn:hover{border-color:var(--blue);background:var(--surface2)}
 .duration-info-btn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .duration-info-btn svg{width:12px;height:12px;display:block}
 .duration-popover{position:absolute;top:38px;right:10px;width:248px;max-width:calc(100vw - 48px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 36px -12px rgba(11,18,32,.28);padding:14px;z-index:30;text-align:left}
@@ -201,7 +202,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .intensity-banner.ib-muy-alta{background:#7f1d1d;color:#fff;border-color:#7f1d1d}
 .intensity-banner.ib-alta{background:var(--red);color:#fff;border-color:var(--red)}
 .intensity-banner.ib-media{background:var(--yellow);color:var(--yellow-ink);border-color:color-mix(in srgb,var(--yellow) 55%,transparent)}
-.intensity-banner.ib-baja{background:var(--green-soft);color:#14532d;border-color:color-mix(in srgb,var(--green) 30%,transparent)}
+.intensity-banner.ib-baja{background:var(--green-soft);color:#bbf7d0;border-color:color-mix(in srgb,var(--green) 30%,transparent)}
 .block{margin-top:22px}
 .block h3{margin-top:0}
 .exlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -234,7 +235,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .excard.is-workout .ex-focus{background:var(--yellow);color:var(--yellow-ink)}
 .excard.is-movilidad{border-style:dashed;background:var(--surface3)}
 .excard.is-movilidad .excard-kicker{color:var(--green)}
-.excard.is-movilidad .ex-focus{background:var(--green-soft);color:#14532d}
+.excard.is-movilidad .ex-focus{background:var(--green-soft);color:#bbf7d0}
 .mobility-placeholder{margin-top:14px;border:1.5px dashed var(--line);border-radius:14px;padding:16px 14px;text-align:center;background:var(--surface);color:var(--muted);font-size:14px;font-weight:600;line-height:1.55}
 .mobility-placeholder strong{display:block;font-family:var(--display);color:var(--ink);font-size:14.5px;margin-bottom:3px;letter-spacing:-.01em}
 .excard-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
@@ -589,7 +590,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <div id="d-tags"></div>
       <div class="detail-grid">
         <div class="detail-stat"><span>Objetivo</span><b id="d-objetivo">—</b></div>
-        <div class="detail-stat duration-stat"><span>Duración estimada</span><button type="button" class="duration-info-btn" id="d-duration-info-btn" aria-label="Ver desglose de la duración estimada" aria-expanded="false" aria-controls="d-duration-popover" title="Ver desglose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="2"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.5" fill="currentColor" stroke="currentColor"/></svg></button><b id="d-duracion">—</b><div class="duration-popover" id="d-duration-popover" role="dialog" aria-label="Desglose de la duración estimada" hidden><div class="duration-popover-head"><strong>Desglose</strong><button type="button" class="duration-popover-close" id="d-duration-close" aria-label="Cerrar desglose">×</button></div><ul class="duration-breakdown" id="d-duracion-breakdown"></ul><div class="duration-note">Considera descansos, tiempos de trabajo, workout, calentamiento y estiramiento final.</div></div></div>
+        <div class="detail-stat duration-stat"><span>Duración estimada</span><button type="button" class="duration-info-btn" id="d-duration-info-btn" aria-label="Ver desglose de la duración estimada" aria-expanded="false" aria-controls="d-duration-popover" title="Ver desglose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="2"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.5" fill="currentColor" stroke="currentColor"/></svg></button><b id="d-duracion">—</b><div class="duration-popover" id="d-duration-popover" role="dialog" aria-label="Desglose de la duración estimada" hidden><div class="duration-popover-head"><strong>Desglose</strong><button type="button" class="duration-popover-close" id="d-duration-close" aria-label="Cerrar desglose">×</button></div><ul class="duration-breakdown" id="d-duracion-breakdown"></ul><div class="duration-note">Suma todo el entrenamiento: calentamiento, trabajo y descansos, transiciones entre ejercicios, preparación del workout, workout y estiramiento, más una holgura para imprevistos.</div></div></div>
         <!-- Sin cuadro aparte de Volumen: el volumen de Sheets se reparte
              en sus bloques (principal, accesorios y workout), cada
              ejercicio en su tarjeta con sus sets / reps. -->
@@ -1220,12 +1221,21 @@ function dayDetail(d){
   };
 }
 /* ===== Duración estimada de la sesión =====
-   Suma tiempos de trabajo + descansos entre sets, calentamiento,
-   movilidad, workout y estiramiento final. Es una estimación para
-   planear el día, no un cronómetro: se redondea a 5 min. */
+   Calculadora sobre TODO el entrenamiento: tiempos de trabajo +
+   descansos entre sets (por el extremo alto del rango), calentamiento,
+   movilidad, transiciones entre ejercicios, preparación del workout,
+   workout y estiramiento final, más una holgura del 10%. No es un
+   cronómetro: es una aproximación con margen para planear el día,
+   y el total se redondea hacia arriba a bloques de 5 min. */
 function parseRestSec(raw){
   var t = String(raw || "").trim().toLowerCase();
   if(!t || t === "—" || t === "-") return 0;
+  /* Rangos ("2-3 min", "60-90 seg"): se toma el extremo ALTO, para que
+     la estimación no quede apretada. */
+  var r = t.match(/(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)\s*min/);
+  if(r) return parseFloat(r[2].replace(",",".")) * 60;
+  r = t.match(/(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)\s*(?:s|seg)/);
+  if(r) return parseFloat(r[2].replace(",","."));
   var m = t.match(/(\d+(?:[.,]\d+)?)\s*min/); if(m) return parseFloat(m[1].replace(",",".")) * 60;
   m = t.match(/(\d+(?:[.,]\d+)?)\s*(?:s|seg)/); if(m) return parseFloat(m[1].replace(",","."));
   m = t.match(/^(\d+)$/); if(m) return parseFloat(m[1]);
@@ -1275,30 +1285,51 @@ function warmupMinutes(steps){
   return Math.max(3, total);
 }
 function formatDuration(mins){
-  var r = Math.max(5, Math.round(mins / 5) * 5);
+  /* Redondeo SIEMPRE hacia arriba a bloques de 5 min: la duración
+     mostrada nunca queda por debajo de lo calculado (holgura). */
+  var r = Math.max(5, Math.ceil(mins / 5) * 5);
   if(r < 60) return r + " min";
   var h = Math.floor(r / 60), m = r % 60;
   return h + " h" + (m ? " " + m + " min" : "");
 }
 function estimateDuration(det, d){
+  /* Calculadora de la sesión completa, en orden real de ejecución:
+     calentamiento → movilidad → fuerza/accesorios → preparación del
+     workout → workout → estiramiento. A eso se suman las transiciones
+     entre ejercicios (cambiar de estación, montar equipo, agua) y una
+     holgura final, para que la cifra sirva para planear sin quedar
+     apretada. Cada renglón se ve en el desglose del bloque. */
   var parts = [];
   var warm = warmupMinutes(det.calentamiento);
   parts.push(["Calentamiento", warm]);
-  var mob = 0;
-  (det.movilidad || []).forEach(function(ex){ mob += ex.placeholder ? 8 : Math.max(5, exerciseMinutes(ex, false)); });
+  var mob = 0, mobCount = 0;
+  (det.movilidad || []).forEach(function(ex){ mob += ex.placeholder ? 8 : Math.max(5, exerciseMinutes(ex, false)); mobCount++; });
   if(mob) parts.push(["Movilidad", mob]);
-  var fuerza = 0;
-  (det.principal || []).forEach(function(ex){ fuerza += exerciseMinutes(ex, false); });
-  (det.accesorios || []).forEach(function(ex){ fuerza += exerciseMinutes(ex, false); });
+  var fuerza = 0, exCount = mobCount;
+  (det.principal || []).forEach(function(ex){ fuerza += exerciseMinutes(ex, false); exCount++; });
+  (det.accesorios || []).forEach(function(ex){ fuerza += exerciseMinutes(ex, false); exCount++; });
   var isOnlySession = !(det.accesorios || []).length && (det.principal || []).length === 1 && /movilidad|descanso/i.test(String((det.principal[0] || {}).name || ""));
   if(fuerza) parts.push([isOnlySession ? "Sesión principal" : "Fuerza y accesorios", fuerza]);
-  var wo = 0;
-  (det.workout || []).forEach(function(ex){ wo += exerciseMinutes(ex, true); });
-  if(wo) parts.push(["Workout", wo]);
+  var wo = 0, woCount = 0;
+  (det.workout || []).forEach(function(ex){ wo += exerciseMinutes(ex, true); woCount++; });
+  if(wo){
+    /* Preparación del workout: montar el equipo, repasar los
+       movimientos y dejar todo listo antes de arrancar el reloj. */
+    parts.push(["Preparación del workout", 5]);
+    parts.push(["Workout", wo]);
+    exCount += woCount;
+  }
+  /* Transiciones entre ejercicios: 2 min por cada cambio de ejercicio
+     a lo largo de toda la sesión. */
+  if(exCount > 1) parts.push(["Transiciones entre ejercicios", (exCount - 1) * 2]);
   var stretch = isOnlySession ? 0 : 5;
   if(stretch) parts.push(["Estiramiento final", stretch]);
-  var total = parts.reduce(function(s, p){ return s + p[1]; }, 0);
-  return { total: total, parts: parts };
+  var subtotal = parts.reduce(function(s, p){ return s + p[1]; }, 0);
+  /* Holgura: 10% extra sobre todo lo anterior, mínimo 5 min, para
+     imprevistos (esperar equipo, ir por agua, acomodar pesos). */
+  var holgura = Math.max(5, subtotal * 0.10);
+  parts.push(["Holgura", holgura]);
+  return { total: subtotal + holgura, parts: parts };
 }
 /* Volumen real de Sheets: el texto genérico de la plantilla
    ("Definido en tu programa…") no es un volumen y no se muestra. */
