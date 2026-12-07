@@ -115,6 +115,56 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .grid-divider span{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:700;margin-left:2px}
 .grid-divider::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--yellow);flex:0 0 8px;box-shadow:0 0 0 3px color-mix(in srgb,var(--yellow) 25%,transparent)}
 
+/* ===== Vida en los bloques de métricas — check-in y perfil =====
+   Cada bloque es una tarjeta viva: su color NO es decorativo,
+   representa el valor que muestra (verde = óptimo, lima = bien,
+   ámbar = atención, rojo = bajo/alto según la métrica), lleva una
+   barra inferior cuya longitud es el valor en su escala, y un
+   símbolo pequeño en la esquina inferior derecha propio de esa
+   métrica, animado con el gesto de lo que mide (la FC late, el
+   HRV dibuja su onda, la batería pulsa, la flama parpadea…).
+   El JS (decorateMetricBlocks) pone data-metric / data-tone /
+   data-has-value y las variables --m-color y --m-pct en cada
+   bloque; aquí solo se pinta y se anima desde esos datos. */
+.field,.profile-field{--m-color:#64748b;--m-pct:0%;position:relative;overflow:hidden;isolation:isolate}
+.field{padding:13px 13px 42px;border:1px solid color-mix(in srgb,var(--m-color) 26%,var(--line));border-radius:18px;background:linear-gradient(155deg,color-mix(in srgb,var(--m-color) 15%,var(--surface3)) 0%,var(--surface3) 58%);transition:border-color .35s ease,background .35s ease,box-shadow .35s ease,transform .18s ease;animation:metricIn .45s ease both;animation-delay:var(--d,0s)}
+.field:hover{transform:translateY(-1px);box-shadow:0 10px 24px -14px color-mix(in srgb,var(--m-color) 65%,transparent)}
+.field:focus-within{border-color:color-mix(in srgb,var(--m-color) 55%,var(--line));box-shadow:0 0 0 4px color-mix(in srgb,var(--m-color) 16%,transparent)}
+.field label{color:color-mix(in srgb,var(--m-color) 62%,var(--muted));padding-right:6px}
+.field[data-has-value="true"] input,.field[data-has-value="true"] select{background:color-mix(in srgb,var(--m-color) 9%,var(--surface3));border-color:color-mix(in srgb,var(--m-color) 42%,var(--line));font-weight:800}
+.field.readonly[data-has-value="true"] input{background:color-mix(in srgb,var(--m-color) 14%,var(--surface2));color:var(--ink);border-color:color-mix(in srgb,var(--m-color) 45%,var(--line))}
+.field.full{padding-bottom:42px}
+.profile-field{padding:12px 12px 40px;border-color:color-mix(in srgb,var(--m-color) 26%,var(--line));background:linear-gradient(155deg,color-mix(in srgb,var(--m-color) 14%,var(--surface3)) 0%,var(--surface3) 60%);transition:border-color .35s ease,background .35s ease,box-shadow .35s ease,transform .18s ease;animation:metricIn .45s ease both;animation-delay:var(--d,0s);min-height:92px}
+.profile-field:hover{transform:translateY(-1px);box-shadow:0 10px 24px -14px color-mix(in srgb,var(--m-color) 65%,transparent)}
+.profile-field>span:first-child{color:color-mix(in srgb,var(--m-color) 62%,var(--muted))}
+.profile-field.is-watch b{font-family:var(--display);font-size:19px;letter-spacing:-.02em}
+.profile-field[data-has-value="true"] b{color:color-mix(in srgb,var(--m-color) 78%,var(--ink))}
+.profile-field input{padding-right:4px}
+.metric-corner{position:absolute;right:9px;bottom:9px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--m-color) 18%,var(--surface));border:1px solid color-mix(in srgb,var(--m-color) 38%,transparent);color:var(--m-color);opacity:.5;z-index:2;pointer-events:none;transition:opacity .3s ease,background .3s ease,box-shadow .3s ease}
+.metric-corner svg{width:17px;height:17px;display:block}
+[data-has-value="true"]>.metric-corner{opacity:1;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--m-color) 70%,transparent)}
+.metric-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:color-mix(in srgb,var(--m-color) 14%,transparent);z-index:1;pointer-events:none}
+.metric-bar i{display:block;height:100%;width:var(--m-pct);background:var(--m-color);border-radius:0 4px 4px 0;transition:width .7s cubic-bezier(.22,1,.36,1),background .35s ease}
+.metric-pop{animation:metricPop .5s ease}
+@keyframes metricIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes metricPop{0%{transform:scale(1)}35%{transform:scale(1.018)}100%{transform:scale(1)}}
+@keyframes metricBeat{0%,100%{transform:scale(1)}18%{transform:scale(1.22)}36%{transform:scale(1)}54%{transform:scale(1.14)}72%{transform:scale(1)}}
+@keyframes metricFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes metricPulseGlow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--m-color) 0%,transparent)}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--m-color) 18%,transparent)}}
+@keyframes metricFlicker{0%,100%{transform:scale(1) rotate(-1.5deg)}30%{transform:scale(1.13) rotate(1.5deg)}60%{transform:scale(.96) rotate(0deg)}}
+@keyframes metricWaveDraw{to{stroke-dashoffset:-56}}
+@keyframes metricTick{0%,100%{transform:rotate(0deg)}50%{transform:rotate(7deg)}}
+@keyframes metricBars{0%,100%{transform:scaleY(.72)}50%{transform:scaleY(1)}}
+[data-metric="fc"][data-has-value="true"]>.metric-corner svg{animation:metricBeat 1.15s ease-in-out infinite;transform-origin:center}
+[data-metric="hrv"][data-has-value="true"]>.metric-corner svg .wave-path{stroke-dasharray:14 14;animation:metricWaveDraw 1.6s linear infinite}
+[data-metric="bb"][data-has-value="true"]>.metric-corner,[data-metric="readiness"][data-has-value="true"]>.metric-corner{animation:metricPulseGlow 2.4s ease-in-out infinite}
+[data-metric="sleepScore"][data-has-value="true"]>.metric-corner svg,[data-metric="sleepHours"][data-has-value="true"]>.metric-corner svg,[data-metric="vo2"][data-has-value="true"]>.metric-corner svg{animation:metricFloat 3.2s ease-in-out infinite}
+[data-metric="energia"][data-has-value="true"]>.metric-corner svg,[data-metric="motiv"][data-has-value="true"]>.metric-corner svg{animation:metricFlicker 1.5s ease-in-out infinite;transform-origin:50% 85%}
+[data-metric="dur"][data-has-value="true"]>.metric-corner svg{animation:metricTick 2s ease-in-out infinite;transform-origin:center}
+[data-metric="rpe"][data-has-value="true"]>.metric-corner svg{animation:metricBars 1.4s ease-in-out infinite;transform-origin:50% 100%}
+[data-tone="bad"][data-has-value="true"]{border-color:color-mix(in srgb,#ef4444 48%,var(--line))}
+@media(prefers-reduced-motion:reduce){.field,.profile-field{animation:none;transition:none}.field:hover,.profile-field:hover{transform:none}.metric-bar i{transition:none}[data-metric]>.metric-corner svg,[data-metric]>.metric-corner{animation:none !important}.metric-pop{animation:none}}
+
 /* Escala del día — barra horizontal 0 a 100 */
 .scorebar{border-radius:20px;padding:22px 20px 18px;border:1px solid var(--line);background:var(--surface3)}
 .scorebar.green{border-color:color-mix(in srgb,var(--green) 35%,transparent)}
@@ -3105,6 +3155,7 @@ function applyWatchMetrics(m){
   if(m.bodyBattery) applied.push("Body Battery " + metricNumber(m.bodyBattery));
   if(m.readiness) applied.push("Readiness " + metricNumber(m.readiness));
   if(m.sleepScore) applied.push("Score de sueño " + metricNumber(m.sleepScore));
+  if(typeof refreshCheckinMetrics === "function") refreshCheckinMetrics();
   if(typeof updateRow === "function") updateRow();
   return applied;
 }
@@ -3367,10 +3418,11 @@ function renderProfile(){
     {label:"Altitud de entrenamiento", key:"altitud", editable:false, metaKey:"altitudLugar", metaLocation:true},
     {label:"Foco del ciclo", key:"foco", editable:true}
   ];
-  $("p-grid").innerHTML = fields.map(function(f){
+  $("p-grid").innerHTML = fields.map(function(f, idx){
     var v = String(p[f.key] == null ? "" : p[f.key]).trim();
+    var metricKey = f.key === "fcReposo" ? "fc" : f.key;
     if(f.editable){
-      return '<div class="profile-field"><span>'+esc(f.label)+'</span><input type="text" data-profile-key="'+esc(f.key)+'" value="'+esc(v)+'" aria-label="'+esc(f.label)+'"></div>';
+      return '<div class="profile-field" data-metric="'+esc(metricKey)+'" data-profile-metric="'+esc(f.key)+'" style="--d:'+(idx*0.05)+'s"><span>'+esc(f.label)+'</span><input type="text" data-profile-key="'+esc(f.key)+'" value="'+esc(v)+'" aria-label="'+esc(f.label)+'"></div>';
     }
     /* Métricas del reloj: en el mismo renglón del valor, a la
        derecha y en texto pequeño y difuminado —
@@ -3382,8 +3434,9 @@ function renderProfile(){
       if(f.metaLocation) metaHtml = '<span class="pf-loc">'+esc(metaRaw)+'</span>';
       else metaHtml = '<span class="pf-when">'+esc(metaRaw)+'</span>';
     }
-    return '<div class="profile-field is-watch"><span>'+esc(f.label)+'</span><div class="pf-row"><b class="'+(v ? "" : "pending")+'">'+esc(v || "—")+'</b>'+metaHtml+'</div></div>';
+    return '<div class="profile-field is-watch" data-metric="'+esc(metricKey)+'" data-profile-metric="'+esc(f.key)+'" style="--d:'+(idx*0.05)+'s"><span>'+esc(f.label)+'</span><div class="pf-row"><b class="'+(v ? "" : "pending")+'">'+esc(v || "—")+'</b>'+metaHtml+'</div></div>';
   }).join("");
+  if(typeof decorateProfileMetrics === "function") decorateProfileMetrics();
   $("p-grid").querySelectorAll("[data-profile-key]").forEach(function(inp){
     inp.addEventListener("input", function(){
       var k = inp.getAttribute("data-profile-key");
@@ -3692,6 +3745,152 @@ function lock(){
   lastSyncData = null;
   showGate();
 }
+
+/* ===== Vida de las métricas: color según valor + símbolo =====
+   Cada bloque (check-in y perfil) recibe: un símbolo pequeño en
+   su esquina inferior derecha propio de la métrica, una barra
+   inferior con la longitud del valor en su escala, y un color que
+   representa QUÉ TAN BIEN está ese valor (no un color fijo por
+   bloque): verde óptimo, lima bien, ámbar atención, rojo bajo —
+   con el dolor y el RPE invertidos/intensificados, porque ahí
+   subir es peor / más duro. Sin valor, el bloque queda en el
+   color identidad de la métrica, atenuado y sin animación. */
+var METRIC_ICONS = {
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  dumbbell:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>',
+  sleepScore:'<path d="M20 13.2A8.5 8.5 0 1 1 10.8 4a7 7 0 0 0 9.2 9.2z"/><path d="M17.5 3.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z" fill="currentColor" stroke="none"/>',
+  fc:'<path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z" fill="currentColor" stroke="none"/>',
+  hrv:'<polyline class="wave-path" points="2 12 6 12 8.2 4.5 11.2 19.5 13.4 12 22 12" fill="none"/>',
+  bb:'<rect x="2.5" y="8" width="16" height="8" rx="2"/><path d="M21 11v2"/><rect x="4.5" y="10" width="9" height="4" rx="1" fill="currentColor" stroke="none"/>',
+  readiness:'<path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4.2-4.2"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/>',
+  sleepHours:'<path d="M20 13.2A8.5 8.5 0 1 1 10.8 4a7 7 0 0 0 9.2 9.2z"/>',
+  energia:'<path d="M13 2.5L4.5 13.5H11L9.8 21.5l8.7-11H12z" fill="currentColor" stroke="none"/>',
+  dolor:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V13M12 16.4v.4"/>',
+  motiv:'<path d="M12 3s5.5 4.6 5.5 9.7a5.5 5.5 0 0 1-11 0c0-2 1-3.8 2.3-5.2.3 1 .9 1.8 1.7 2.3C10.3 7.6 11 5.2 12 3z" fill="currentColor" stroke="none"/>',
+  dur:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  rpe:'<path d="M5 20v-5M12 20V10M19 20V4"/>',
+  carga:'<circle cx="12" cy="14" r="6"/><path d="M8.5 9.5a4.5 4.5 0 0 1 7 0"/>',
+  obs:'<path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4.5"/>',
+  disciplina:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>',
+  peso:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 7.5l2 2.5M9 16.5h6"/>',
+  estatura:'<path d="M8 3v18M8 3L5.5 5.5M8 3l2.5 2.5M8 21l-2.5-2.5M8 21l2.5-2.5M14 6h6M14 12h6M14 18h6"/>',
+  edad:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+  vo2:'<path d="M3 8h9.5a2.8 2.8 0 1 0-2.8-2.8M2 12.5h14a2.8 2.8 0 1 1-2.8 2.8M3 17h6"/>',
+  altitud:'<path d="M3 20L10 6.5l4 7.5 2.4-3.8L21 20z"/><path d="M10 6.5l-1.2 2.3M10 6.5l1.4 2.7" />',
+  foco:'<circle cx="12" cy="12" r="8.5"/><path d="M12 2.8v3.4M12 17.8v3.4M2.8 12h3.4M17.8 12h3.4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>'
+};
+function metricIconSvg(name){
+  var inner = METRIC_ICONS[name] || METRIC_ICONS.foco;
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+inner+'</svg>';
+}
+var METRIC_IDENTITY = {fc:"#f87171",hrv:"#2dd4bf",bb:"#4ade80",readiness:"#38bdf8",sleepScore:"#818cf8",sleepHours:"#60a5fa",energia:"#fbbf24",dolor:"#fb7185",motiv:"#fb923c",dur:"#38bdf8",rpe:"#f97316",carga:"#94a3b8",fecha:"#94a3b8",tipo:"#60a5fa",obs:"#94a3b8",disciplina:"#60a5fa",peso:"#38bdf8",estatura:"#2dd4bf",edad:"#fbbf24",vo2:"#7dd3fc",altitud:"#34d399",foco:"#facc15"};
+function parseMetricNum(v){
+  if(v == null) return NaN;
+  var s = String(v).trim();
+  if(!s || s === "—" || /sin/i.test(s)) return NaN;
+  var m = s.match(/-?\d[\d.,]*/);
+  if(!m) return NaN;
+  var tok = m[0];
+  if(/^\d{1,3}(,\d{3})+/.test(tok)) tok = tok.replace(/,/g, "");
+  else tok = tok.replace(",", ".");
+  var n = parseFloat(tok);
+  return isNaN(n) ? NaN : n;
+}
+function metricToneColor(tone){ return tone === "excellent" ? "#22c55e" : tone === "good" ? "#84cc16" : tone === "warn" ? "#f59e0b" : tone === "bad" ? "#ef4444" : null; }
+function evaluateMetric(metric, raw){
+  var identity = METRIC_IDENTITY[metric] || "#94a3b8";
+  var text = raw == null ? "" : String(raw).trim();
+  var n = parseMetricNum(raw);
+  var hasNum = !isNaN(n);
+  function byTone(tone, pct){ var c = metricToneColor(tone); return {has:true, tone:tone, color:c || identity, pct:Math.max(0, Math.min(100, pct))}; }
+  function neutral(pct){ return {has:true, tone:"neutral", color:identity, pct:Math.max(0, Math.min(100, pct))}; }
+  switch(metric){
+    case "sleepScore": case "bb": case "readiness":
+      if(!hasNum) break; return byTone(n < 40 ? "bad" : n < 65 ? "warn" : n < 85 ? "good" : "excellent", n);
+    case "fc":
+      if(!hasNum) break; return byTone(n <= 52 ? "excellent" : n <= 62 ? "good" : n <= 72 ? "warn" : "bad", (n - 25) / 75 * 100);
+    case "hrv":
+      if(!hasNum) break; return byTone(n < 40 ? "bad" : n < 65 ? "warn" : n < 95 ? "good" : "excellent", n / 180 * 100);
+    case "sleepHours":
+      if(!hasNum) break; return byTone(n < 6 ? "bad" : n < 7 ? "warn" : n < 7.5 ? "good" : "excellent", n / 10 * 100);
+    case "energia": case "motiv":
+      if(!hasNum) break; return byTone(n < 4 ? "bad" : n < 6 ? "warn" : n < 8 ? "good" : "excellent", n * 10);
+    case "dolor":
+      if(!hasNum) break; return byTone(n <= 2 ? "excellent" : n <= 4 ? "good" : n <= 6 ? "warn" : "bad", n * 10);
+    case "rpe":
+      if(!hasNum) break; return {has:true, tone: n <= 3 ? "good" : n <= 6 ? "warn" : "neutral", color: n <= 3 ? "#22c55e" : n <= 6 ? "#eab308" : n <= 8 ? "#f97316" : "#ef4444", pct:n * 10};
+    case "vo2":
+      if(!hasNum) break; return byTone(n < 35 ? "bad" : n < 42 ? "warn" : n < 50 ? "good" : "excellent", n / 60 * 100);
+    case "dur": if(!hasNum) break; return neutral(n / 180 * 100);
+    case "carga": if(!hasNum) break; return neutral(n / 800 * 100);
+    case "altitud": if(!hasNum) break; return neutral(n / 3000 * 100);
+    case "peso": if(!hasNum) break; return neutral(n / 120 * 100);
+    case "estatura": if(!hasNum) break; return neutral(n < 3 ? n / 2 * 100 : n / 200 * 100);
+    case "edad": if(!hasNum) break; return neutral(n / 80 * 100);
+    default:
+      if(text) return {has:true, tone:"neutral", color:identity, pct:0};
+      break;
+  }
+  return {has:false, tone:"empty", color:identity, pct:0};
+}
+function ensureMetricDecor(block, iconName){
+  if(!block) return;
+  if(!block.querySelector(".metric-corner")){
+    var corner = document.createElement("span");
+    corner.className = "metric-corner"; corner.setAttribute("aria-hidden", "true");
+    corner.innerHTML = metricIconSvg(iconName);
+    block.appendChild(corner);
+    var bar = document.createElement("span");
+    bar.className = "metric-bar"; bar.setAttribute("aria-hidden", "true");
+    bar.innerHTML = "<i></i>";
+    block.appendChild(bar);
+  }
+}
+function applyMetricVisual(block, metric, raw, pop){
+  if(!block) return;
+  var ev = evaluateMetric(metric, raw);
+  block.setAttribute("data-has-value", ev.has ? "true" : "false");
+  block.setAttribute("data-tone", ev.tone);
+  block.style.setProperty("--m-color", ev.color);
+  block.style.setProperty("--m-pct", ev.pct + "%");
+  if(pop && ev.has){ block.classList.remove("metric-pop"); void block.offsetWidth; block.classList.add("metric-pop"); }
+}
+var CHECKIN_METRICS = {"f-fecha":{metric:"fecha",icon:"calendar"},"f-tipo":{metric:"tipo",icon:"dumbbell"},"f-sueno-s":{metric:"sleepScore",icon:"sleepScore"},"f-fc":{metric:"fc",icon:"fc"},"f-hrv":{metric:"hrv",icon:"hrv"},"f-bb":{metric:"bb",icon:"bb"},"f-read":{metric:"readiness",icon:"readiness"},"f-sueno-h":{metric:"sleepHours",icon:"sleepHours"},"f-energia":{metric:"energia",icon:"energia"},"f-dolor":{metric:"dolor",icon:"dolor"},"f-motiv":{metric:"motiv",icon:"motiv"},"f-dur":{metric:"dur",icon:"dur"},"f-rpe":{metric:"rpe",icon:"rpe"},"f-carga":{metric:"carga",icon:"carga"},"f-obs":{metric:"obs",icon:"obs"}};
+function refreshCheckinMetrics(popId){
+  Object.keys(CHECKIN_METRICS).forEach(function(id){
+    var el = $(id); if(!el) return;
+    var field = el.closest ? el.closest(".field") : null; if(!field) return;
+    applyMetricVisual(field, CHECKIN_METRICS[id].metric, el.value, popId === id);
+  });
+}
+function decorateCheckinMetrics(){
+  Object.keys(CHECKIN_METRICS).forEach(function(id, idx){
+    var el = $(id); if(!el) return;
+    var field = el.closest ? el.closest(".field") : null; if(!field) return;
+    var cfg = CHECKIN_METRICS[id];
+    field.setAttribute("data-metric", cfg.metric);
+    field.style.setProperty("--d", (idx * 0.04) + "s");
+    ensureMetricDecor(field, cfg.icon);
+    el.addEventListener("input", function(){ refreshCheckinMetrics(id); });
+    el.addEventListener("change", function(){ refreshCheckinMetrics(id); });
+  });
+  refreshCheckinMetrics();
+}
+var PROFILE_METRIC_ICONS = {disciplina:"disciplina",peso:"peso",estatura:"estatura",edad:"edad",fc:"fc",fcReposo:"fc",vo2:"vo2",altitud:"altitud",foco:"foco"};
+function decorateProfileMetrics(){
+  var grid = $("p-grid"); if(!grid) return;
+  grid.querySelectorAll(".profile-field").forEach(function(field){
+    var metric = field.getAttribute("data-metric") || "foco";
+    var icon = PROFILE_METRIC_ICONS[field.getAttribute("data-profile-metric")] || PROFILE_METRIC_ICONS[metric] || "foco";
+    ensureMetricDecor(field, icon);
+    var inp = field.querySelector("input[data-profile-key]");
+    var b = field.querySelector("b");
+    var raw = inp ? inp.value : (b ? b.textContent : "");
+    applyMetricVisual(field, metric, raw, false);
+    if(inp && !inp.dataset.metricBound){ inp.dataset.metricBound = "1"; inp.addEventListener("input", function(){ applyMetricVisual(field, metric, inp.value, false); }); }
+  });
+}
+decorateCheckinMetrics();
 
 function computeSemaphore(){
   var read = num("f-read"), sleepH = num("f-sueno-h"), sleepS = num("f-sueno-s"),
@@ -4015,6 +4214,7 @@ $("btnAdd").addEventListener("click", function(){
   var months = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
   $("todayLabel").textContent = days[now.getDay()]+" "+now.getDate()+" "+months[now.getMonth()];
   var w = $("w-date"); if(w) w.textContent = "Check-in · "+days[now.getDay()]+" "+now.getDate()+" de "+months[now.getMonth()];
+  if(typeof refreshCheckinMetrics === "function") refreshCheckinMetrics();
   renderEntries();
   if(GATE_ENABLED){
     /* Con la puerta activa, sin código válido no se muestra ningún perfil:
