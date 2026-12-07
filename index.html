@@ -3616,7 +3616,12 @@ function updateWatchMetrics(){
         saveWatchMetricsCache(m, m.fechaLectura);
         renderProfile();
         if(isFallback) finish("La lectura en vivo aún no está configurada. Mostrando la última lectura guardada: " + applied.join(" · ") + ".", true);
-        else finish("Métricas actualizadas: " + applied.join(" · ") + ".", true);
+        /* 7 Dic 2026, pedido de Lenin: tras una lectura correcta NO se
+           muestra ningún texto debajo del botón. Los valores ya se ven
+           en «Métricas del día», cada uno con su fecha y hora; el
+           estado solo se usa mientras la lectura corre («Lanzando la
+           lectura…» / «Leyendo tus métricas…») y para avisar si falla. */
+        else finish("", true);
       })
       .catch(function(){
         if(isFallback) finish("La lectura en vivo aún no está configurada y no se pudo leer la última lectura guardada.", false);

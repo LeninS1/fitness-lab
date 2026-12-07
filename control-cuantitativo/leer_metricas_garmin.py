@@ -13,7 +13,9 @@ Que actualiza (un dia, sin inventar):
   - Body Battery de la manana (0-100: pico de la serie entre las
     00:00 y las 12:00, valor al despertar; NUNCA la primera lectura
     de medianoche, que es el piso nocturno), cargado, drenado, max
-    y min del dia
+    y min del dia, y Body Battery ACTUAL (ultimo valor de la serie
+    al momento de la lectura, con su hora: es el que marca el reloj
+    en ese momento, distinto del pico de la manana)
   - Readiness (0-100)
   - Estres promedio y maximo, SpO2 promedio, pasos, distancia,
     kcal totales, minutos de intensidad
@@ -21,6 +23,24 @@ Que actualiza (un dia, sin inventar):
   - Carga aguda 7d, cronica 28d y ACWR, si Garmin las trae
   Lo que Garmin no midio / no estimo / no sincronizo queda vacio
   ("sin dato"). Nunca se copia el dato del dia anterior.
+
+Panel "Entreno" (GLOSARIO-ENTRENO.md, 7 Dic 2026) — estado de lectura,
+sin inventar nada:
+  - Readiness: SI se lee (parse_readiness). Ej. 7 Dic 2026: 56.
+  - Estado de entrenamiento: se busca en get_daily_training_status
+    (parse_daily_training_status) pero NO esta verificado contra una
+    respuesta real; en la lectura del 7 Dic 2026 vino en null, aunque
+    el reloj de Lenin marcaba "Mantenimiento". No se escribe a mano.
+  - Carga aguda 7d / cronica 28d / ACWR: se buscan en
+    get_training_status y get_daily_training_status, pero en la
+    lectura del 7 Dic 2026 vinieron en null (no verificados).
+  - Rendimiento (Performance Condition, -20 a +20, solo DURANTE una
+    actividad) y Ultima actividad: NO se leen todavia. Falta
+    verificar de que endpoint de Garmin salen (actividad, no dato
+    diario); no se ponen valores aproximados.
+  - Puntuacion de resistencia (Endurance Score): NO se lee todavia
+    y no hay valor conocido para Lenin. Falta verificar de que
+    endpoint sale; no se estima desde VO2max ni desde la carga.
 
 Salidas (en este mismo directorio):
   - `metricas.csv`: se actualiza (upsert por fecha) solo las columnas del
@@ -64,6 +84,7 @@ JSON_PATH = BASE / "ultimas-metricas.json"
 WATCH_COLUMNS = [
     "sueno_h", "sueno_score", "hrv_ms", "hrv_semanal", "fc_reposo",
     "body_battery_manana", "bb_cargado", "bb_drenado",
+    "body_battery_actual",
     "readiness", "estres_promedio", "estres_max",
     "spo2_promedio", "respiracion_promedio",
     "pasos", "distancia_km", "kcal_totales", "minutos_intensidad",
@@ -71,7 +92,8 @@ WATCH_COLUMNS = [
 ]
 CSV_COLUMNS = [
     "fecha", "sueno_h", "sueno_score", "hrv_ms", "hrv_semanal", "fc_reposo",
-    "body_battery_manana", "bb_cargado", "bb_drenado", "readiness",
+    "body_battery_manana", "bb_cargado", "bb_drenado",
+    "body_battery_actual", "readiness",
     "estres_promedio", "estres_max", "spo2_promedio", "respiracion_promedio",
     "pasos", "distancia_km", "kcal_totales", "minutos_intensidad",
     "sueno_profundo_h", "sueno_rem_h", "sueno_ligero_h",
@@ -267,10 +289,23 @@ def parse_body_battery(bb):
     Fallbacks, en orden, si no se puede determinar el pico de la
     manana: (1) maximo de todo el dia; (2) bb_min + bb_cargado
     (20 + 53 = 73 el 7 Dic, coherente con el pico 72, porque el
-    cargado cubre la carga nocturna). Nunca la primera lectura."""
+    cargado cubre la carga nocturna). Nunca la primera lectura.
+
+    DEFINICION de "Body Battery ACTUAL" (7 Dic 2026): el ULTIMO
+    valor de la serie al momento de la lectura, con su hora
+    ("7 dic · 12:11"). Es el que marca el reloj en ese momento.
+    Ninguno de los otros valores lo es: la manana 72 es el pico al
+    despertar, el max 72 y el min 20 son extremos del dia, el
+    cargado 53 y el drenado 9 son acumulados. Evidencia 7 Dic:
+    a las ~10:56 el reloj marcaba 53 y a las ~12:11 marcaba 48;
+    en la app no se veia ninguno de los dos. Con esta definicion,
+    una lectura a las 12:11 da actual=48. Si no hay serie, queda
+    sin dato (nunca se estima desde el pico ni desde el cargado)."""
     empty = {"body_battery_manana": None, "bb_cargado": None,
              "bb_drenado": None, "bb_max": None, "bb_min": None,
-             "body_battery_manana_hora": None}
+             "body_battery_manana_hora": None,
+             "body_battery_actual": None,
+             "body_battery_actual_hora": None}
     if not bb:
         return dict(empty)
     charged = drained = None
@@ -289,14 +324,28 @@ def parse_body_battery(bb):
                 return {"body_battery_manana": None,
                         "bb_cargado": charged, "bb_drenado": drained,
                         "bb_max": None, "bb_min": None,
-                        "body_battery_manana_hora": None}
+                        "body_battery_manana_hora": None,
+                        "body_battery_actual": None,
+                        "body_battery_actual_hora": None}
             return {"body_battery_manana": single,
                     "bb_cargado": charged, "bb_drenado": drained,
                     "bb_max": single, "bb_min": single,
-                    "body_battery_manana_hora": None}
+                    "body_battery_manana_hora": None,
+                    "body_battery_actual": single,
+                    "body_battery_actual_hora": None}
     levels = [v for _, v in pairs]
     if not levels:
         return dict(empty)
+    # ACTUAL: ultimo valor de la serie por marca de hora (el mas
+    # reciente al momento de la lectura), no el maximo ni el ultimo
+    # de la lista sin ordenar. Hora en formato "7 dic · 12:11".
+    timed = [(w, v) for w, v in pairs if w is not None]
+    if timed:
+        actual_when, actual = max(timed, key=lambda p: p[0])
+        actual_hora = _fecha_corta(actual_when)
+    else:
+        actual = pairs[-1][1]
+        actual_hora = None
     morning_pairs = [(w, v) for w, v in pairs
                      if w is not None and w.hour < 12]
     if morning_pairs:
@@ -315,6 +364,8 @@ def parse_body_battery(bb):
         "bb_max": max(levels),
         "bb_min": min(levels),
         "body_battery_manana_hora": morning_hora,
+        "body_battery_actual": actual,
+        "body_battery_actual_hora": actual_hora,
     }
 
 
@@ -375,7 +426,12 @@ def parse_daily_training_status(status):
     """get_daily_training_status(fecha): frase de estado y ACWR del dia.
     Forma NO verificada contra una respuesta real (sin cassette
     publica); se buscan varias claves conocidas y, si ninguna existe,
-    queda sin dato. No tumbar el run por esto: va dentro de safe()."""
+    queda sin dato. No tumbar el run por esto: va dentro de safe().
+    Panel Entreno (7 Dic 2026): este es el parser del Estado de
+    entrenamiento; en la lectura real del 7 Dic 2026 devolvio null
+    aunque el reloj marcaba "Mantenimiento". Rendimiento y
+    Puntuacion de resistencia NO se leen aqui: no hay endpoint
+    verificado para ellos todavia (ver docstring del modulo)."""
     status = _first_dict(status)
     carga = None
     for key in ("acuteTrainingLoad", "acuteLoad", "acuteTrainingLoadValue"):
@@ -534,7 +590,8 @@ def write_json(path: Path, fecha: str, values: dict) -> dict:
         if val is None and key not in ("hrv_estado", "estado_entrenamiento",
                                        "hrv_baseline_bajo",
                                        "hrv_baseline_alto",
-                                       "body_battery_manana_hora")
+                                       "body_battery_manana_hora",
+                                       "body_battery_actual_hora")
     )
     ahora = _fecha_corta(datetime.now(ZoneInfo("America/Mexico_City")))
     payload = {
@@ -556,6 +613,8 @@ def write_json(path: Path, fecha: str, values: dict) -> dict:
         "sueno_ligero_h": values.get("sueno_ligero_h"),
         "body_battery_manana": values.get("body_battery_manana"),
         "body_battery_manana_hora": values.get("body_battery_manana_hora"),
+        "body_battery_actual": values.get("body_battery_actual"),
+        "body_battery_actual_hora": values.get("body_battery_actual_hora"),
         "bb_cargado": values.get("bb_cargado"),
         "bb_drenado": values.get("bb_drenado"),
         "bb_max": values.get("bb_max"),
@@ -617,7 +676,9 @@ def self_test() -> int:
         ("body_battery", parse_body_battery([[1796648400000, 45]]),
          {"body_battery_manana": 45.0, "bb_cargado": None,
           "bb_drenado": None, "bb_max": 45.0, "bb_min": 45.0,
-          "body_battery_manana_hora": "07:00"}),
+          "body_battery_manana_hora": "07:00",
+          "body_battery_actual": 45.0,
+          "body_battery_actual_hora": "7 dic · 07:00"}),
         # Forma REAL de Garmin (7 Dic 2026): lista de dicts con serie.
         # Manana = maximo 00:00-12:00 (08:00=60), NO la primera
         # lectura (07:00=45).
@@ -628,7 +689,9 @@ def self_test() -> int:
                                      [1796655600000, 30]]}]),
          {"body_battery_manana": 60.0, "bb_cargado": 40.0,
           "bb_drenado": 55.0, "bb_max": 60.0, "bb_min": 30.0,
-          "body_battery_manana_hora": "08:00"}),
+          "body_battery_manana_hora": "08:00",
+          "body_battery_actual": 30.0,
+          "body_battery_actual_hora": "7 dic · 09:00"}),
         # Caso real 7 Dic 2026 10:54: medianoche 20 (piso), pico 72
         # a las 07:00, 53 a las 10:56 segun el reloj. El parser viejo
         # daba 20; el nuevo debe dar 72, no 20.
@@ -641,11 +704,29 @@ def self_test() -> int:
                                      [1796673600000, 50]]}]),
          {"body_battery_manana": 72.0, "bb_cargado": 53.0,
           "bb_drenado": 9.0, "bb_max": 72.0, "bb_min": 20.0,
-          "body_battery_manana_hora": "07:00"}),
+          "body_battery_manana_hora": "07:00",
+          "body_battery_actual": 50.0,
+          "body_battery_actual_hora": "7 dic · 14:00"}),
+        # Caso real 7 Dic 2026 ~12:11: el reloj marcaba 48 y ninguno
+        # de los valores viejos lo tenia (manana 72, max 72, min 20,
+        # cargado 53, drenado 9). El ACTUAL debe dar 48 a las 12:11.
+        ("bb_actual_7dic_1211", parse_body_battery([{"date": "2026-12-07",
+          "charged": 53, "drained": 9,
+          "bodyBatteryValuesArray": [[1796623200000, 20],
+                                     [1796648400000, 72],
+                                     [1796662560000, 53],
+                                     [1796667060000, 48]]}]),
+         {"body_battery_manana": 72.0, "bb_cargado": 53.0,
+          "bb_drenado": 9.0, "bb_max": 72.0, "bb_min": 20.0,
+          "body_battery_manana_hora": "07:00",
+          "body_battery_actual": 48.0,
+          "body_battery_actual_hora": "7 dic · 12:11"}),
         ("bb_vacio", parse_body_battery([]),
          {"body_battery_manana": None, "bb_cargado": None,
           "bb_drenado": None, "bb_max": None, "bb_min": None,
-          "body_battery_manana_hora": None}),
+          "body_battery_manana_hora": None,
+          "body_battery_actual": None,
+          "body_battery_actual_hora": None}),
         ("readiness", parse_readiness({"score": 34}), {"readiness": 34.0}),
         ("readiness_lista", parse_readiness([{"score": 56}]),
          {"readiness": 56.0}),
