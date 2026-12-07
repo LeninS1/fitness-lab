@@ -622,7 +622,12 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 .profile-head p{margin:3px 0 0;color:var(--muted);font-size:13.5px;font-weight:700}
 .profile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
 @media(max-width:700px){.profile-grid{grid-template-columns:1fr 1fr}}
-/* Más métricas del reloj — debajo de las tarjetas del perfil */
+/* «Métricas del día»: fila del botón de actualización y rejilla de
+   tarjetas compactas (mismo estilo que las del perfil). */
+.day-metrics-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
+.day-metrics-head .profile-metrics-status{flex:1 1 auto;min-height:18px}
+.day-metrics-grid{margin-top:12px}
+/* (Clases .extra-metrics sin uso tras la fusión en «Métricas del día») */
 .extra-metrics{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
 .extra-metrics[hidden]{display:none !important}
 .extra-metrics-title{font-family:var(--display);font-size:17px;margin:0;letter-spacing:-.015em;font-weight:700;line-height:1.2}
@@ -772,7 +777,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <div class="profile-card" id="profileCard" aria-label="Perfil del atleta" hidden>
     <div class="profile-head">
       <div class="profile-ini" id="p-ini" aria-hidden="true">LS</div>
-      <div class="profile-name-box"><h2 id="p-name">Lenin Santana</h2><button class="btn btn-ghost profile-metrics-btn" id="btnUpdateMetrics" type="button">Actualizar métricas</button><span class="profile-metrics-status" id="metricsStatus" role="status" aria-live="polite"></span></div>
+      <div class="profile-name-box"><h2 id="p-name">Lenin Santana</h2></div>
       <button class="btn btn-ghost profile-close" id="btnCloseProfile" type="button">← Volver al panel</button>
     </div>
     <!-- Edición del perfil: el atleta cambia su nombre y su foto y
@@ -796,14 +801,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       </div>
     </div>
     <div class="profile-grid" id="p-grid"></div>
-    <!-- Más métricas del reloj: bloque de SOLO LECTURA debajo de las
-         tarjetas que ya existen. Solo se muestra si action=updateMetrics
-         devolvió al menos una de estas métricas con valor; las que
-         vengan vacías o sin dato no se muestran (ver renderExtraMetrics). -->
-    <div class="extra-metrics" id="extraMetricsWrap" hidden>
-      <h3 class="extra-metrics-title">Más métricas del reloj</h3>
-      <div class="profile-grid extra-grid" id="p-extra-grid"></div>
-    </div>
   </div>
 
   <nav class="tabs" aria-label="Secciones">
@@ -817,6 +814,18 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
     <div class="card">
       <h2>Métricas del día</h2>
       <p class="sub" id="watchMetricsUpdated" role="status" aria-live="polite"></p>
+      <div class="day-metrics-head">
+        <button class="btn btn-ghost profile-metrics-btn" id="btnUpdateMetrics" type="button">Actualizar métricas</button>
+        <span class="profile-metrics-status" id="metricsStatus" role="status" aria-live="polite"></span>
+      </div>
+      <!-- «Métricas del día»: bloque único con TODAS las métricas,
+           en tarjetas compactas (estilo del perfil). Las que vivían
+           en el perfil (FC en reposo, VO2 máx, Altitud y las
+           ampliadas) se fusionan aquí con las que ya estaban en el
+           check-in. Los campos de solo lectura del formulario quedan
+           como inputs ocultos: la lógica (semáforo, guardado, CSV)
+           sigue leyéndolos por id. -->
+      <div class="profile-grid day-metrics-grid" id="dayMetricsGrid"></div>
       <form id="checkinForm">
         <div class="grid">
           <div class="field"><label for="f-fecha">Fecha</label><input type="date" id="f-fecha" required></div>
@@ -824,11 +833,11 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
             <select id="f-tipo">
               <option>Gym</option><option>Carrera</option><option>Workout HYROX</option><option>Movilidad</option><option>Descanso</option><option>Mixto</option>
             </select></div>
-          <div class="field readonly"><label for="f-sueno-s">Score de sueño (0–100)</label><input type="number" id="f-sueno-s" min="0" max="100" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
-          <div class="field readonly"><label for="f-fc">FC en reposo (ppm)</label><input type="number" id="f-fc" min="25" max="120" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
-          <div class="field readonly"><label for="f-hrv">HRV (ms)</label><input type="number" id="f-hrv" min="0" max="300" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
-          <div class="field readonly"><label for="f-bb">Body Battery (0–100)</label><input type="number" id="f-bb" min="0" max="100" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
-          <div class="field readonly"><label for="f-read">Readiness (0–100)</label><input type="number" id="f-read" min="0" max="100" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
+          <input type="hidden" id="f-sueno-s">
+          <input type="hidden" id="f-fc">
+          <input type="hidden" id="f-hrv">
+          <input type="hidden" id="f-bb">
+          <input type="hidden" id="f-read">
           <div class="field"><label for="f-sueno-h">Sueño (horas)</label><input type="number" id="f-sueno-h" step="0.1" min="0" max="16" inputmode="decimal"></div>
           <div class="field"><label for="f-energia">Energía (1–10)</label><input type="number" id="f-energia" min="1" max="10" inputmode="numeric"></div>
           <div class="field"><label for="f-dolor">Dolor / molestia (0–10)</label><input type="number" id="f-dolor" min="0" max="10" inputmode="numeric"></div>
@@ -3240,7 +3249,7 @@ function loadWatchMetricsAuto(){
     })
     .catch(function(){ /* Sin red: se queda la caché ya pintada. */ });
 }
-/* ===== Más métricas del reloj (bloque de solo lectura del perfil) =====
+/* ===== Métricas ampliadas (van en «Métricas del día») =====
    Definición FIJA de las métricas nuevas que devuelve
    action=updateMetrics. Cada una trae: key (dónde se guarda en
    a.extraMetrics), label (tal como se muestra), aliases (nombres
@@ -3294,36 +3303,99 @@ function formatExtraMetricValue(def, raw){
   var numTxt = (Math.round(n * 100) / 100).toString().replace(".", ".");
   return numTxt + (def.suffix || "");
 }
-function renderExtraMetrics(){
-  var wrap = $("extraMetricsWrap");
-  var grid = $("p-extra-grid");
-  if(!wrap || !grid) return;
+/* ===== «Métricas del día»: bloque único con TODAS las métricas =====
+   Las que vivían en el perfil (FC en reposo, VO2 máx, Altitud y las
+   ampliadas) se fusionan aquí con las que ya estaban en el check-in,
+   en tarjetas compactas con el estilo del perfil: valor en un solo
+   renglón, fecha y hora de la obtención debajo, color según el valor,
+   barra inferior y símbolo en la esquina. Las 8 principales siempre
+   se muestran (con "—" si no hay dato); las ampliadas solo si traen
+   valor. VO2 no se duplica: la extra (vo2Extra) se salta porque ya
+   está como principal. La palabra "reloj" no aparece en este bloque. */
+function renderDayMetrics(){
+  var grid = $("dayMetricsGrid");
+  if(!grid) return;
   var a = ATHLETES[current];
+  var prof = (a && a.profile) || {};
   var store = (a && a.extraMetrics && typeof a.extraMetrics === "object") ? a.extraMetrics : {};
-  var visible = EXTRA_METRICS.filter(function(def){ return isPresentMetricValue(store[def.key]); });
-  if(!visible.length){ grid.innerHTML = ""; wrap.hidden = true; return; }
-  wrap.hidden = false;
-  var updatedExtra = (a && a.watchMetricsUpdatedAt) ? '<span class="pf-when">'+esc(a.watchMetricsUpdatedAt)+'</span>' : "";
-  grid.innerHTML = visible.map(function(def, idx){
-    var display = formatExtraMetricValue(def, store[def.key]);
-    return '<div class="profile-field is-watch" data-metric="'+esc(def.metric)+'" data-extra-metric="'+esc(def.key)+'" style="--d:'+(idx*0.05)+'s"><span>'+esc(def.label)+'</span><div class="pf-row"><b>'+esc(display)+'</b>'+updatedExtra+'</div></div>';
+  var updated = (a && a.watchMetricsUpdatedAt) ? String(a.watchMetricsUpdatedAt) : "";
+  var updatedTime = updated.indexOf("·") >= 0 ? updated.split("·")[1].trim() : "";
+  function fieldVal(id){ var el = $(id); return el ? String(el.value || "").trim() : ""; }
+  function numDisplay(v, suffix){
+    if(!v) return "—";
+    var n = metricNumber(v);
+    return n === "" ? v : n + (suffix || "");
+  }
+  function metaMain(main){
+    /* Fecha/hora de la obtención debajo del valor: si la meta propia
+       es solo fecha sin hora, se le añade la hora en que se obtuvo;
+       si ya trae hora, esa es la del dato y no se duplica. */
+    if(main){
+      if(main.indexOf(":") >= 0) return main;
+      if(updatedTime) return main + " · " + updatedTime;
+      return main;
+    }
+    return updated || "";
+  }
+  function metaTwo(main, extra){
+    var h = "";
+    if(main) h += '<span class="pf-when">' + esc(main) + "</span>";
+    if(extra) h += '<span class="pf-when">' + esc(extra) + "</span>";
+    return h;
+  }
+  var fcVal = String(prof.fcReposo || "").trim();
+  if(!fcVal && fieldVal("f-fc")) fcVal = metricNumber(fieldVal("f-fc")) + " ppm";
+  var fcMeta = String(prof.fcReposoAt || "").trim();
+  var vo2Val = String(prof.vo2 || "").trim();
+  var vo2Meta = String(prof.vo2At || "").trim();
+  var altVal = String(prof.altitud || "").trim();
+  var altLoc = String(prof.altitudLugar || "").trim();
+  var cards = [
+    {label:"FC en reposo", metric:"fc", icon:"fc", display: fcVal || "—",
+     meta: /^sin/i.test(fcVal) ? "" : metaMain(fcMeta)},
+    {label:"HRV", metric:"hrv", icon:"hrv", display: numDisplay(fieldVal("f-hrv"), " ms"),
+     meta: metaMain("")},
+    {label:"Body Battery", metric:"bb", icon:"bb", display: numDisplay(fieldVal("f-bb"), ""),
+     meta: metaMain("")},
+    {label:"Readiness", metric:"readiness", icon:"readiness", display: numDisplay(fieldVal("f-read"), ""),
+     meta: metaMain("")},
+    {label:"Score de sueño", metric:"sleepScore", icon:"sleepScore", display: numDisplay(fieldVal("f-sueno-s"), ""),
+     meta: metaMain("")},
+    {label:"Sueño", metric:"sleepHours", icon:"sleepHours", display: numDisplay(fieldVal("f-sueno-h"), " h"),
+     meta: metaMain("")},
+    {label:"VO2 máx", metric:"vo2", icon:"vo2", display: vo2Val || "—",
+     meta: /^sin/i.test(vo2Val) ? "" : (vo2Meta ? metaMain(vo2Meta) : (updated || ""))},
+    {label:"Altitud de entrenamiento", metric:"altitud", icon:"altitud", display: altVal || "—",
+     meta: /^sin/i.test(altVal) ? "" : metaTwo(altLoc, updated)}
+  ];
+  EXTRA_METRICS.forEach(function(def){
+    if(def.key === "vo2Extra") return; /* VO2 ya está como principal */
+    if(!isPresentMetricValue(store[def.key])) return;
+    cards.push({label: def.label, metric: def.metric, icon: def.icon,
+      display: formatExtraMetricValue(def, store[def.key]),
+      meta: metaMain("")});
+  });
+  grid.innerHTML = cards.map(function(c, idx){
+    var metaHtml = c.meta ? '<span class="pf-when">' + esc(c.meta) + "</span>" : "";
+    if(c.metric === "altitud" && c.meta && c.meta.indexOf("<span") === 0){ metaHtml = c.meta; }
+    return '<div class="profile-field is-watch" data-metric="' + esc(c.metric) + '" style="--d:' + (idx * 0.05) + 's"><span>' + esc(c.label) + '</span><div class="pf-row"><b class="' + (c.display === "—" ? "pending" : "") + '">' + esc(c.display) + "</b>" + metaHtml + "</div></div>";
   }).join("");
-  decorateExtraMetrics();
+  decorateDayMetrics();
 }
-function decorateExtraMetrics(){
-  var grid = $("p-extra-grid"); if(!grid) return;
+function decorateDayMetrics(){
+  var grid = $("dayMetricsGrid"); if(!grid) return;
   grid.querySelectorAll(".profile-field").forEach(function(field){
-    var key = field.getAttribute("data-extra-metric") || "";
-    var def = null;
-    for(var i=0;i<EXTRA_METRICS.length;i++){ if(EXTRA_METRICS[i].key === key){ def = EXTRA_METRICS[i]; break; } }
-    var metric = field.getAttribute("data-metric") || (def ? def.metric : "foco");
-    var icon = def ? def.icon : "foco";
+    var metric = field.getAttribute("data-metric") || "foco";
+    var icon = metric;
     ensureMetricDecor(field, icon);
     var b = field.querySelector("b");
     var raw = b ? b.textContent : "";
     applyMetricVisual(field, metric, raw, false);
   });
 }
+/* Alias antiguos: otros llamadores usaban renderExtraMetrics. */
+function renderExtraMetrics(){ renderDayMetrics(); }
+function decorateExtraMetrics(){ decorateDayMetrics(); }
 /* Extrae las métricas del reloj de la respuesta del proceso,
    acepte los nombres en español o en inglés. Devuelve null si la
    respuesta no trae ninguna métrica aprovechable. */
@@ -3394,7 +3466,7 @@ function applyWatchMetrics(m){
     if(m.fechaLectura) a.watchMetricsFecha = m.fechaLectura;
   }
   var note = $("watchMetricsUpdated");
-  if(note && a && a.watchMetricsUpdatedAt) note.textContent = "Reloj · " + a.watchMetricsUpdatedAt;
+  if(note && a && a.watchMetricsUpdatedAt) note.textContent = a.watchMetricsUpdatedAt;
   var applied = [];
   if(a && a.profile){
     var p = a.profile;
@@ -3416,15 +3488,16 @@ function applyWatchMetrics(m){
   if(m.bodyBattery) applied.push("Body Battery " + metricNumber(m.bodyBattery));
   if(m.readiness) applied.push("Readiness " + metricNumber(m.readiness));
   if(m.sleepScore) applied.push("Score de sueño " + metricNumber(m.sleepScore));
-  /* Más métricas del reloj: se guardan por atleta para el bloque
-     de solo lectura del perfil. Solo entran las que traen valor. */
+  /* Métricas ampliadas: se guardan por atleta para el bloque
+     «Métricas del día». Solo entran las que traen valor. */
   var extraCount = 0;
   if(a && m.extra && typeof m.extra === "object"){
     if(!a.extraMetrics || typeof a.extraMetrics !== "object") a.extraMetrics = {};
     Object.keys(m.extra).forEach(function(k){ if(isPresentMetricValue(m.extra[k])){ a.extraMetrics[k] = m.extra[k]; extraCount++; } });
   }
-  if(extraCount) applied.push("Más métricas del reloj: " + extraCount + (extraCount === 1 ? " valor" : " valores"));
+  if(extraCount) applied.push("Métricas del día: " + extraCount + (extraCount === 1 ? " valor" : " valores"));
   if(typeof refreshCheckinMetrics === "function") refreshCheckinMetrics();
+  if(typeof renderDayMetrics === "function") renderDayMetrics();
   if(typeof updateRow === "function") updateRow();
   return applied;
 }
@@ -3460,7 +3533,7 @@ function updateWatchMetrics(){
   }
   if(!syncUrl){ finish("No hay conexión con el proceso de métricas. Inténtalo más tarde.", false); return; }
 
-  setStatus("Lanzando la lectura del reloj…");
+  setStatus("Lanzando la lectura…");
 
   var triggerStartedAt = Date.now();
   var alreadyRunning = false;
@@ -3512,7 +3585,7 @@ function updateWatchMetrics(){
       finish("Sigue corriendo en GitHub, inténtalo en un minuto", false);
       return;
     }
-    setStatus("Leyendo tu reloj…");
+    setStatus("Leyendo tus métricas…");
     setTimeout(pollWorkflow, POLL_INTERVAL_MS);
   }
 
@@ -3528,7 +3601,7 @@ function updateWatchMetrics(){
         }
         if(!isOldRun && ws.status === "completed"){
           if(ws.conclusion === "success" || ws.conclusion === ""){
-            setStatus("Leyendo tu reloj…");
+            setStatus("Leyendo tus métricas…");
             fetchAndApplyMetrics();
           } else {
             finish("El proceso en GitHub falló, revisa Actions", false);
@@ -3543,7 +3616,7 @@ function updateWatchMetrics(){
   }
 
   function startPolling(){
-    setStatus("Leyendo tu reloj…");
+    setStatus("Leyendo tus métricas…");
     setTimeout(pollWorkflow, POLL_INTERVAL_MS);
   }
 
@@ -3791,55 +3864,23 @@ function renderProfile(){
   if(photoInput && pendingProfilePhoto === null) photoInput.value = "";
   renderProfilePhotoPreview();
   var p = a.profile || {};
-  /* Datos personales: los edita el atleta (edad, peso, estatura…).
-     Datos del reloj: VO2 máx, FC en reposo y altitud vienen de las
-     métricas del reloj y NO se editan aquí. */
+  /* El perfil desplegable es SOLO para modificar los datos personales
+     del atleta (nombre, foto, disciplina, peso, estatura, edad,
+     foco). Las métricas NO viven aquí: están todas en el bloque
+     «Métricas del día» (ver renderDayMetrics). */
   var fields = [
     {label:"Disciplina", key:"disciplina", editable:true},
     {label:"Peso", key:"peso", editable:true},
     {label:"Estatura", key:"estatura", editable:true},
     {label:"Edad", key:"edad", editable:true},
-    {label:"FC en reposo", key:"fcReposo", editable:false, metaKey:"fcReposoAt", metaDateTime:true},
-    {label:"VO2 máx", key:"vo2", editable:false, metaKey:"vo2At", metaDateOnly:true},
-    {label:"Altitud de entrenamiento", key:"altitud", editable:false, metaKey:"altitudLugar", metaLocation:true},
     {label:"Foco del ciclo", key:"foco", editable:true}
   ];
   $("p-grid").innerHTML = fields.map(function(f, idx){
     var v = String(p[f.key] == null ? "" : p[f.key]).trim();
-    var metricKey = f.key === "fcReposo" ? "fc" : f.key;
-    if(f.editable){
-      return '<div class="profile-field" data-metric="'+esc(metricKey)+'" data-profile-metric="'+esc(f.key)+'" style="--d:'+(idx*0.05)+'s"><span>'+esc(f.label)+'</span><input type="text" data-profile-key="'+esc(f.key)+'" value="'+esc(v)+'" aria-label="'+esc(f.label)+'"></div>';
-    }
-    /* Métricas del reloj: el valor en un solo renglón y la meta
-       DEBAJO, a la izquierda, en texto pequeño y difuminado —
-       FC en reposo: fecha y hora del dato;
-       VO2 máx: solo fecha; Altitud: la ubicación si el reloj la arroja. */
-    var metaRaw = f.metaKey ? String(p[f.metaKey] == null ? "" : p[f.metaKey]).trim() : "";
-    var metaHtml = "";
-    /* Hora de obtención: si la meta es solo una fecha sin hora
-       ("7 dic 2026"), se le añade la hora en que se obtuvo
-       ("actualizado 11:52") sin inventar hora de medición; si ya
-       trae hora ("6 dic · 6:42"), esa es la del dato y no se duplica. */
-    var updatedLabel = (a && a.watchMetricsUpdatedAt) ? String(a.watchMetricsUpdatedAt) : "";
-    var updatedTime = updatedLabel.indexOf("·") >= 0 ? updatedLabel.split("·")[1].trim() : "";
-    if(metaRaw && v && !/^sin/i.test(v)){
-      if(f.metaLocation){
-        metaHtml = '<span class="pf-loc">'+esc(metaRaw)+'</span>';
-        if(updatedLabel) metaHtml += '<span class="pf-when">'+esc(updatedLabel)+'</span>';
-      } else if(metaRaw.indexOf(":") >= 0){
-        metaHtml = '<span class="pf-when">'+esc(metaRaw)+'</span>';
-      } else if(updatedTime){
-        metaHtml = '<span class="pf-when">'+esc(metaRaw)+' · '+esc(updatedTime)+'</span>';
-      } else {
-        metaHtml = '<span class="pf-when">'+esc(metaRaw)+'</span>';
-      }
-    } else if(updatedLabel && v && !/^sin/i.test(v)){
-      metaHtml = '<span class="pf-when">'+esc(updatedLabel)+'</span>';
-    }
-    return '<div class="profile-field is-watch" data-metric="'+esc(metricKey)+'" data-profile-metric="'+esc(f.key)+'" style="--d:'+(idx*0.05)+'s"><span>'+esc(f.label)+'</span><div class="pf-row"><b class="'+(v ? "" : "pending")+'">'+esc(v || "—")+'</b>'+metaHtml+'</div></div>';
+    return '<div class="profile-field" data-metric="' + esc(f.key) + '" data-profile-metric="' + esc(f.key) + '" style="--d:' + (idx * 0.05) + 's"><span>' + esc(f.label) + '</span><input type="text" data-profile-key="' + esc(f.key) + '" value="' + esc(v) + '" aria-label="' + esc(f.label) + '"></div>';
   }).join("");
   if(typeof decorateProfileMetrics === "function") decorateProfileMetrics();
-  if(typeof renderExtraMetrics === "function") renderExtraMetrics();
+  if(typeof renderDayMetrics === "function") renderDayMetrics();
   $("p-grid").querySelectorAll("[data-profile-key]").forEach(function(inp){
     inp.addEventListener("input", function(){
       var k = inp.getAttribute("data-profile-key");
