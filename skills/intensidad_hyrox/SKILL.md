@@ -28,6 +28,18 @@ Variable Intensidad: semáforo 1–10 por bloque. Nunca un solo valor por día.
    intensidad. Al parsear, el RPE escrito pegado al nombre se quita
    del título y se guarda en el campo propio de intensidad del bloque,
    sin borrarlo de Sheets.
+3b. Un «test» que mide no es una prueba máxima: si el bloque dice
+   «test» pero mide tobillo, knee-to-wall, talón, dorsiflexión o
+   rango, es una medición de control → **2**, no 10. Esta regla manda
+   antes que la de test. Ejemplo: «Test tobillo: knee-to-wall izq vs
+   der en cm, elevación talón a una pierna hasta fallo por pierna»
+   (domingo) → **2**.
+3c. El corte del Volumen no parte dentro de paréntesis: las comas
+   dentro de un paréntesis pertenecen a ese bloque (las estaciones
+   del medio simulador del sábado). Si se partiera ahí, el «Test …
+   prefatigado» del final se pegaba al bloque de las estaciones y
+   estas heredaban su 10 sin ser una prueba. La dosis también
+   reconoce distancia («1 km», «500 m»).
 4. Buscar keywords en este orden de prioridad (la primera que aplique manda;
    si hay conflicto, manda la más específica del bloque):
    - Test / máximo / fresco / prefatigado / "max reps" → 9–10
@@ -58,6 +70,14 @@ Variable Intensidad: semáforo 1–10 por bloque. Nunca un solo valor por día.
   Volumen, o sea hueco Workout por posición): su propio texto es una
   carrera a RPE 7, sin decir workout/test/EMOM → **7**, no 10. Su título
   se muestra sin el RPE: «Después del gym: Carrera en cinta 20 min».
+- **Test tobillo: knee-to-wall izq vs der en cm, elevación talón a una
+  pierna hasta fallo por pierna** (Lenin, domingo, movilidad): dice
+  «test» pero mide tobillo y rango → **2**, no 10.
+- **Sábado 12 Dic** (Lenin): el Volumen se corta en tres bloques
+  limpios — «Test 1 km carrera fresco» → **10**, «Medio simulador 4x»
+  con sus estaciones como nota → **10**, «Test 1 km carrera
+  prefatigado» → **10** — y las estaciones ya no heredan el 10 del
+  test prefatigado.
 
 ## Lo que no se hace
 

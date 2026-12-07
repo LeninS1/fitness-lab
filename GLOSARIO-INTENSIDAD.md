@@ -54,6 +54,28 @@ el campo propio de intensidad del bloque, sin borrarlo de Sheets:
 la intensidad se sigue razonando desde ese RPE, pero el título que
 se muestra queda limpio.
 
+**Un «test» que mide no es una prueba máxima.** Si el bloque dice
+«test» pero lo que mide es tobillo, knee-to-wall, talón,
+dorsiflexión o rango, es una medición de control, no un esfuerzo
+máximo: va a 2 (baja), no a 10. Ejemplo: «Test tobillo: knee-to-wall
+izq vs der en cm, elevación talón a una pierna hasta fallo por
+pierna» → **2**, no 10. Un test de rendimiento («Test 1 km carrera
+fresco», «Test fresco antes del gym: Row 1,000 m») no trae esas
+palabras y sigue a 9–10.
+
+**El corte del Volumen no parte dentro de paréntesis.** Las comas
+dentro de un paréntesis pertenecen a ese bloque (las estaciones del
+medio simulador del sábado: «SkiErg 500 m, Sled Push, Burpee Broad
+Jump, Wall Balls» van dentro del paréntesis del simulador). Si se
+partiera ahí, el «Test … prefatigado» que cierra el texto se pegaba
+al bloque de las estaciones y estas heredaban su 10 sin ser una
+prueba. La dosis también reconoce distancia («1 km», «500 m»): un
+test de 1 km es un ejercicio completo, no el nombre del siguiente.
+Ejemplo: el sábado 12 Dic queda en tres bloques limpios — «Test
+1 km carrera fresco» (10, test), «Medio simulador 4x» con sus
+estaciones como nota (10, simulador) y «Test 1 km carrera
+prefatigado» (10, prefatigado) — en vez de dos bloques pegados.
+
 1. **Test / máximo / fresco / prefatigado** → 9–10
    - "test", "1 km fresco", "1 km prefatigado", "max reps", "máximo", "PR"
    - Ejemplo: "Test 1 km carrera fresco" → 9. "Power Clean max reps @185-225 lb" → 9.

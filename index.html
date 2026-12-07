@@ -120,7 +120,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
    representa el valor que muestra (verde = óptimo, lima = bien,
    ámbar = atención, rojo = bajo/alto según la métrica), lleva una
    barra inferior cuya longitud es el valor en su escala, y un
-   símbolo pequeño en la esquina inferior derecha propio de esa
+   símbolo pequeño centrado verticalmente a la derecha propio de esa
    métrica, animado con el gesto de lo que mide (la FC late, el
    HRV dibuja su onda, la batería pulsa, la flama parpadea…).
    El JS (decorateMetricBlocks) pone data-metric / data-tone /
@@ -141,19 +141,15 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .profile-field[data-has-value="true"] b{color:color-mix(in srgb,var(--m-color) 78%,var(--ink))}
 .profile-field input{padding-right:4px}
 .metric-corner{position:absolute;right:9px;top:50%;bottom:auto;transform:translateY(-50%);width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--m-color) 18%,var(--surface));border:1px solid color-mix(in srgb,var(--m-color) 38%,transparent);color:var(--m-color);opacity:.5;z-index:2;pointer-events:none;transition:opacity .3s ease,background .3s ease,box-shadow .3s ease}
-/* Centrado vertical REAL del icono (medido en la captura del 7 dic):
-   con bottom:8px el icono quedaba centrado solo dentro de su franja
-   inferior de 36px (5px arriba / ~4px abajo en la tarjeta FC), pero esa
-   franja es solo el fondo de una tarjeta de ~123px, asi que el centro
-   del icono quedaba al ~80% de la altura de la tarjeta, no en su centro
-   vertical. Peor: el grid estira todas las tarjetas de una fila a la
-   altura de la mas alta (Altitud tiene 2 lineas de meta), asi que en
-   esas filas el hueco de arriba crecia a ~23px y el de abajo seguia en
-   4px. Ningun bottom fijo lo centra en todas. Por eso el icono va
-   centrado en TODA la tarjeta: top:50% con translateY(-50%). Su centro
-   queda exactamente a mitad de la tarjeta, con el mismo aire arriba y
-   abajo, en cualquier fila. El texto no se mete debajo del icono: el
-   valor y la meta llevan padding-right:40px y los inputs 48px. */
+.field>.metric-corner,.profile-field>.metric-corner{top:50%;bottom:auto;transform:translateY(-50%)}
+/* Centrado vertical del icono en TODAS las tarjetas con icono
+   (check-in .field y perfil / «Métricas del día» .profile-field):
+   la regla base ya lo centra (top:50% + translateY(-50%)), y esta
+   regla de hijo directo lo blindan por especificidad: ningún bottom
+   fijo posterior puede volver a anclarlo a la franja inferior, que
+   es lo que lo dejaba arriba (al ~80% de la altura) en la captura
+   del 7 dic. El centro del icono queda exactamente a mitad de la
+   tarjeta, con el mismo aire arriba y abajo, en cualquier fila. */
 .profile-field .pf-row b{padding-right:40px}
 .profile-field .pf-row .pf-when,.profile-field .pf-row .pf-loc{padding-right:40px}
 .field input,.field select{padding-right:48px}
@@ -1383,16 +1379,33 @@ function parseWarmup(raw){
 /* Corta un texto separado por comas en tramos, solo donde la coma
    cierra un tramo que ya trae dosis (patrón tipo 2x30s, 2x15, 3 min). */
 function splitCommaDosed(text){
-  var rawParts = String(text).split(/,\s*/).map(function(s){ return s.trim(); }).filter(Boolean);
-  if(rawParts.length <= 1) return rawParts;
+  /* Se parte SOLO por las comas de nivel superior: las comas dentro
+     de paréntesis pertenecen a ese bloque (p. ej. las estaciones del
+     medio simulador del sábado: «SkiErg 500 m, Sled Push, …» van
+     dentro del paréntesis del simulador). Si se partiera ahí, el
+     «Test … prefatigado» que cierra el texto se pegaba al bloque de
+     las estaciones y estas heredaban su 10 de 10 sin ser una prueba.
+     La dosis también reconoce distancia («1 km», «500 m»): un test
+     de 1 km es un ejercicio completo, no el nombre del siguiente. */
+  var s = String(text), parts = [], depth = 0, cur = "";
+  for(var i = 0; i < s.length; i++){
+    var ch = s[i];
+    if(ch === "(") depth++;
+    if(ch === ")") depth = Math.max(0, depth - 1);
+    if(ch === "," && depth === 0){ parts.push(cur.trim()); cur = ""; }
+    else cur += ch;
+  }
+  if(cur.trim()) parts.push(cur.trim());
+  parts = parts.filter(Boolean);
+  if(parts.length <= 1) return parts;
   var out = [], buf = "";
-  rawParts.forEach(function(p, i){
+  parts.forEach(function(p, i){
     buf = buf ? buf + ", " + p : p;
-    var hasDose = /\d+\s*[x×]\s*\S+/.test(buf) || /\d+\s*(min|s|seg|reps)\b/i.test(buf) || i === rawParts.length - 1;
+    var hasDose = /\d+\s*[x×]\s*\S+/.test(buf) || /\d+\s*(km|m|min|s|seg|reps)\b/i.test(buf) || i === parts.length - 1;
     if(hasDose){ out.push(buf); buf = ""; }
   });
   if(buf) out.push(buf);
-  return out.length > 1 ? out : rawParts;
+  return out.length > 1 ? out : parts;
 }
 function parseWarmupPart(part){
   var t = String(part || "").replace(/^\d+\s*[.)-]\s*/, "").trim();
@@ -1835,6 +1848,14 @@ function parseExerciseString(str){
     if(sxr){ ex.sets = sxr[1]; ex.reps = sxr[2]; }
     var r = inner.match(/descanso\s*([0-9]+\s*(?:s|min|seg))/i) || inner.match(/,\s*([0-9]+\s*(?:s|min|seg))\s*$/i);
     if(r) ex.rest = r[1];
+    /* Lo que va entre paréntesis y NO es solo dosis/descanso es
+       contenido del bloque (p. ej. las estaciones del medio
+       simulador: «SkiErg 500 m, Sled Push, …»): queda como nota,
+       no se pierde. Solo si trae comas (lista de estaciones): un
+       paréntesis de solo tiempos («5 min suave + 20 min tempo»)
+       NO va a la nota, porque su «suave» es de los tramos de
+       calentamiento/enfriamiento y taparía el RPE del bloque. */
+    if(!sxr && !r && /,/.test(inner)) ex.nota = inner.trim();
     return ex;
   }
   return ex;
@@ -1895,6 +1916,16 @@ function normalizeExercises(list, fallbackFocus){
      solo por el hueco. A 10 solo va si su propio texto dice
      workout / test / EMOM / WOD / simulador / max reps /
      prefatigado / máximo.
+   - Un «test» que MIDE no es una prueba máxima: si dice «test»
+     pero mide tobillo, knee-to-wall, talón, dorsiflexión o rango,
+     es una medición de control y va a 2, no a 10. Esta regla manda
+     antes que la de test (el «Test tobillo» del domingo salía a 10).
+   - El corte del Volumen no parte dentro de paréntesis: las comas
+     dentro de un paréntesis pertenecen a ese bloque (las estaciones
+     del medio simulador del sábado). Si se partiera ahí, el «Test …
+     prefatigado» del final se pegaba al bloque de las estaciones y
+     estas heredaban su 10 sin ser una prueba. La dosis también
+     reconoce distancia («1 km», «500 m»).
    - El RPE nunca se imprime en el título del bloque / ejercicio /
      sesión: para eso está el banner («RPE N de 10»). Al parsear,
      el RPE escrito se mueve del nombre al campo propio de
@@ -1951,7 +1982,17 @@ function intensityFromHay(hay, tipo, nameNorm){
   if(!hay) return null;
   var compact = hay.replace(/\s+/g, "");
   var tipoNorm = normIntensityText(tipo || "");
-  /* 0 · Zona 2 explícita: trabajo aeróbico suave y continuo. Es el
+  /* 0 · Test de MEDICIÓN, no de rendimiento: un «test» que mide
+     (tobillo, knee-to-wall, talón, dorsiflexión, rango) no es una
+     prueba máxima — es una medición de control, de intensidad baja.
+     Manda ANTES que la regla de test, porque si no el «Test tobillo»
+     del domingo salía a 10 de 10 siendo movilidad. Un test de
+     rendimiento («Test 1 km carrera», «Test Row 1,000 m») no trae
+     estas palabras y sigue a 10. */
+  if(/\btest\b/.test(hay) || hay.indexOf("medicion") >= 0 || hay.indexOf("evaluacion") >= 0){
+    if(hay.indexOf("tobillo") >= 0 || hay.indexOf("knee") >= 0 || hay.indexOf("talon") >= 0 || hay.indexOf("dorsiflex") >= 0 || hay.indexOf("rango") >= 0) return makeIntensity(2, "Medición");
+  }
+  /* 0b · Zona 2 explícita: trabajo aeróbico suave y continuo. Es el
      descriptor más específico del bloque (una carrera en zona 2 no
      sube por ocupar el hueco de principal ni por llamarse sesión),
      así que manda sobre el tipo genérico: intensidad baja, 3. */
