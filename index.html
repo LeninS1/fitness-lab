@@ -148,6 +148,16 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
    al contenido). En .field el 9px ya está centrado (padding 42px), por
    eso no se toca la regla general. */
 .profile-field>.metric-corner{bottom:8px}
+/* Body Battery en UN solo bloque: las 5 sub-métricas (hoy, máx, mín,
+   cargado, drenado) ya no son tarjetas aparte; viven como mini-pestañas
+   cuadradas en la esquina inferior izquierda del bloque, en un solo
+   renglón. La tarjeta abarca 2 columnas para que las 5 quepan sin
+   partirse. La pestaña activa va rellena con el color de la métrica. */
+.profile-field.bb-block{grid-column:span 2}
+.bb-tabs{position:absolute;left:12px;bottom:8px;display:flex;gap:4px;z-index:2;max-width:calc(100% - 48px)}
+.bb-tab{flex:0 0 auto;min-width:0;height:22px;padding:2px 6px;border-radius:6px;border:1px solid color-mix(in srgb,var(--m-color) 38%,transparent);background:color-mix(in srgb,var(--m-color) 10%,var(--surface));color:color-mix(in srgb,var(--m-color) 80%,var(--ink));font-size:10px;font-weight:800;line-height:1;letter-spacing:.02em;cursor:pointer;font-family:inherit}
+.bb-tab:hover{border-color:color-mix(in srgb,var(--m-color) 65%,transparent)}
+.bb-tab.active{background:var(--m-color);border-color:var(--m-color);color:#fff}
 .metric-corner svg{width:17px;height:17px;display:block}
 [data-has-value="true"]>.metric-corner{opacity:1;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--m-color) 70%,transparent)}
 .metric-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:color-mix(in srgb,var(--m-color) 14%,transparent);z-index:1;pointer-events:none}
@@ -3278,7 +3288,11 @@ function formatExtraMetricValue(def, raw){
    (VO2 máx, Altitud + "Más métricas del reloj"). Cada tarjeta lleva
    debajo del valor su fecha/hora de obtención. Las ampliadas solo se
    muestran si traen valor; las 8 principales siempre, con "—" si no
-   hay dato. La caché en localStorage y la carga automática no cambian. */
+   hay dato. La caché en localStorage y la carga automática no cambian.
+   Body Battery es UN solo bloque: hoy, máx, mín, cargado y drenado
+   son mini-pestañas en su esquina inferior izquierda (ver
+   BB_TABS_ / bbTabKey_ / renderUnifiedWatchMetrics); tocar una
+   cambia el valor que muestra el bloque, con su fecha/hora debajo. */
 function unifiedMetaHtml(kind, metaRaw){
   var a = ATHLETES[current];
   var updatedLabel = (a && a.watchMetricsUpdatedAt) ? String(a.watchMetricsUpdatedAt) : "";
@@ -3297,6 +3311,48 @@ function unifiedMetaHtml(kind, metaRaw){
   if(base) return '<span class="pf-when">'+esc(base)+'</span>';
   if(updatedLabel) return '<span class="pf-when">'+esc(updatedLabel)+'</span>';
   return "";
+}
+/* ===== Body Battery: un solo bloque con mini-pestañas =====
+   Antes eran 5 tarjetas separadas (Body Battery, cargado, máx,
+   drenado, mín). Ahora hay una sola tarjeta "Body Battery" y las
+   otras 4 viven como mini-pestañas cuadradas en su esquina inferior
+   izquierda, en un solo renglón. Tocar una pestaña cambia el valor
+   principal del bloque (con su fecha/hora debajo) y la pestaña
+   activa queda marcada. Solo se muestran las pestañas que traen
+   valor. La pestaña elegida se guarda por atleta en localStorage,
+   así sobrevive al refresco y a los re-renderizados. */
+var BB_TABS_ = [
+  {key:"today", label:"Hoy", extraKey:null},
+  {key:"max", label:"Máx", extraKey:"bbMax"},
+  {key:"min", label:"Mín", extraKey:"bbMin"},
+  {key:"charged", label:"Carg.", extraKey:"bbCharged"},
+  {key:"drained", label:"Dren.", extraKey:"bbDrained"}
+];
+function bbTabKey_(athlete){ return "fitnessLab.bbTab." + athlete; }
+function bbSelectedTab_(){
+  try{
+    var saved = localStorage.getItem(bbTabKey_(current));
+    if(saved){ for(var i=0;i<BB_TABS_.length;i++){ if(BB_TABS_[i].key === saved) return saved; } }
+  }catch(e){}
+  return "today";
+}
+function bbSetTab_(tabKey){
+  try{ localStorage.setItem(bbTabKey_(current), tabKey); }catch(e){}
+  renderUnifiedWatchMetrics();
+}
+function bbOptions_(wm, extra){
+  var opts = [];
+  function defFor(key){ for(var i=0;i<EXTRA_METRICS.length;i++){ if(EXTRA_METRICS[i].key === key) return EXTRA_METRICS[i]; } return null; }
+  BB_TABS_.forEach(function(t){
+    var raw = "";
+    if(t.extraKey === null){ raw = (wm && wm.bodyBattery) ? String(wm.bodyBattery) : ""; }
+    else{
+      var v = extra ? extra[t.extraKey] : "";
+      if(isPresentMetricValue(v)){ var def = defFor(t.extraKey); raw = def ? formatExtraMetricValue(def, v) : String(v); }
+    }
+    if(raw && String(raw).trim() !== "") opts.push({key:t.key, label:t.label, display:String(raw).trim(), raw: metricNumber(raw) || String(raw).trim()});
+  });
+  return opts;
 }
 function renderUnifiedWatchMetrics(){
   var grid = $("watchMetricsGrid");
@@ -3317,16 +3373,32 @@ function renderUnifiedWatchMetrics(){
   var items = [
     {key:"fc", label:"FC en reposo", metric:"fc", icon:"fc", display: val(wm.fcReposo, p.fcReposo), raw: val(wm.fcReposo, p.fcReposo), metaKind:"fc", metaRaw: val(wm.fcReposoAt, p.fcReposoAt)},
     {key:"hrv", label:"HRV", metric:"hrv", icon:"hrv", display: val(wm.hrv) ? metricNumber(wm.hrv)+" ms" : "", raw: val(wm.hrv), metaKind:"std", metaRaw:""},
-    {key:"bb", label:"Body Battery", metric:"bb", icon:"bb", display: val(wm.bodyBattery), raw: val(wm.bodyBattery), metaKind:"std", metaRaw:""},
+    {key:"bb", label:"Body Battery", metric:"bb", icon:"bb", display: val(wm.bodyBattery), raw: val(wm.bodyBattery), metaKind:"std", metaRaw:"", bbBlock:true},
     {key:"readiness", label:"Readiness", metric:"readiness", icon:"readiness", display: val(wm.readiness), raw: val(wm.readiness), metaKind:"std", metaRaw:""},
     {key:"sleepScore", label:"Score de sueño", metric:"sleepScore", icon:"sleepScore", display: val(wm.sleepScore), raw: val(wm.sleepScore), metaKind:"std", metaRaw:""},
     {key:"sleepHours", label:"Sueño", metric:"sleepHours", icon:"sleepHours", display: val(wm.sleepHours) ? String(wm.sleepHours)+" h" : "", raw: val(wm.sleepHours), metaKind:"std", metaRaw:""},
     {key:"vo2", label:"VO2 máx", metric:"vo2", icon:"vo2", display: val(wm.vo2, p.vo2), raw: val(wm.vo2, p.vo2), metaKind:"vo2", metaRaw: val(wm.vo2At, p.vo2At)},
     {key:"altitud", label:"Altitud de entrenamiento", metric:"altitud", icon:"altitud", display: val(wm.altitud, p.altitud), raw: val(wm.altitud, p.altitud), metaKind:"altitud", metaRaw: val(wm.altitudLugar, p.altitudLugar)}
   ];
-  /* Ampliadas: todas las de EXTRA_METRICS menos VO2 (ya está arriba). */
+  /* Body Battery: el valor principal es el de la pestaña elegida
+     (por defecto "Hoy", el de la mañana); las demás sub-métricas no
+     se añaden como tarjetas aparte. */
+  var bbOpts = bbOptions_(wm, extra);
+  var bbSel = "today";
+  bbOpts.forEach(function(o){ if(o.key === bbSelectedTab_()) bbSel = o.key; });
+  items.forEach(function(it){
+    if(!it.bbBlock) return;
+    for(var bi=0;bi<bbOpts.length;bi++){
+      if(bbOpts[bi].key === bbSel){ it.display = bbOpts[bi].display; it.raw = bbOpts[bi].raw; break; }
+    }
+    it.bbOptions = bbOpts;
+    it.bbSelected = bbSel;
+  });
+  /* Ampliadas: todas las de EXTRA_METRICS menos VO2 (ya está arriba)
+     y menos las de Body Battery (viven como pestañas del bloque único). */
   EXTRA_METRICS.forEach(function(def){
     if(def.key === "vo2Extra") return;
+    if(def.key === "bbCharged" || def.key === "bbDrained" || def.key === "bbMax" || def.key === "bbMin") return;
     var raw = extra[def.key];
     if(!isPresentMetricValue(raw)) return;
     items.push({key:def.key, label:def.label, metric:def.metric, icon:def.icon, display: formatExtraMetricValue(def, raw), raw: String(raw), metaKind:"std", metaRaw:"", extraKey:def.key});
@@ -3334,7 +3406,13 @@ function renderUnifiedWatchMetrics(){
   grid.innerHTML = items.map(function(it, idx){
     var has = it.display && !/^sin/i.test(it.display);
     var meta = has ? unifiedMetaHtml(it.metaKind, it.metaRaw) : "";
-    return '<div class="profile-field is-watch" data-metric="'+esc(it.metric)+'" data-watch-key="'+esc(it.key)+'" style="--d:'+(idx*0.04)+'s"><span>'+esc(it.label)+'</span><div class="pf-row"><b class="'+(has ? "" : "pending")+'">'+esc(has ? it.display : "—")+'</b>'+meta+'</div></div>';
+    var tabsHtml = "";
+    if(it.bbBlock && it.bbOptions && it.bbOptions.length > 1){
+      tabsHtml = '<div class="bb-tabs" role="tablist" aria-label="Body Battery">' + it.bbOptions.map(function(o){
+        return '<button type="button" class="bb-tab'+(o.key === it.bbSelected ? " active" : "")+'" role="tab" aria-selected="'+(o.key === it.bbSelected ? "true" : "false")+'" data-bb-tab="'+esc(o.key)+'">'+esc(o.label)+'</button>';
+      }).join("") + '</div>';
+    }
+    return '<div class="profile-field is-watch'+(it.bbBlock ? " bb-block" : "")+'" data-metric="'+esc(it.metric)+'" data-watch-key="'+esc(it.key)+'" style="--d:'+(idx*0.04)+'s"><span>'+esc(it.label)+'</span><div class="pf-row"><b class="'+(has ? "" : "pending")+'">'+esc(has ? it.display : "—")+'</b>'+meta+'</div>'+tabsHtml+'</div>';
   }).join("");
   grid.querySelectorAll(".profile-field").forEach(function(field){
     var key = field.getAttribute("data-watch-key") || "";
@@ -3343,6 +3421,12 @@ function renderUnifiedWatchMetrics(){
     if(!it) return;
     ensureMetricDecor(field, it.icon);
     applyMetricVisual(field, it.metric, it.raw || field.querySelector("b").textContent, false);
+  });
+  grid.querySelectorAll(".bb-tab").forEach(function(btn){
+    btn.addEventListener("click", function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      bbSetTab_(btn.getAttribute("data-bb-tab") || "today");
+    });
   });
 }
 /* Nombre viejo: renderExtraMetrics pintaba solo el bloque del perfil.
