@@ -16,18 +16,30 @@ Variable Intensidad: semáforo 1–10 por bloque. Nunca un solo valor por día.
 ## Procedimiento
 
 1. Leer el texto del bloque: título, volumen, objetivo, indicaciones.
-2. Buscar keywords en este orden de prioridad (la primera que aplique manda;
+   Solo cuenta el texto propio de ese bloque: nunca el texto del día,
+   de la sesión ni de otro bloque.
+2. El hueco «Workout» no es una keyword máxima: se asigna por posición
+   (el segmento tras «|» del Volumen). Un bloque que cae ahí no va a
+   10 solo por el hueco; a 10 solo va si su propio texto dice workout /
+   test / EMOM / WOD / simulador / max reps / prefatigado / máximo.
+   Ejemplo: «Después del gym: Carrera en cinta 20 min RPE 7» → **7**.
+3. El RPE nunca se imprime en el título del bloque / ejercicio /
+   sesión: solo vive en el banner («RPE N de 10») y en el campo de
+   intensidad. Al parsear, el RPE escrito pegado al nombre se quita
+   del título y se guarda en el campo propio de intensidad del bloque,
+   sin borrarlo de Sheets.
+4. Buscar keywords en este orden de prioridad (la primera que aplique manda;
    si hay conflicto, manda la más específica del bloque):
    - Test / máximo / fresco / prefatigado / "max reps" → 9–10
    - EMOM / WOD / simulador / comprometida → 8–9
    - Principal / compuesto / "RPE 7" / "RPE 8" → 7–8
    - Accesorio / "3x12" / "3x15" / RPE controlado → 4–6
    - Técnica / suave / movilidad / descanso → 1–3
-3. Si no hay ninguna keyword, no inventar: dejar sin banner y reportar
+5. Si no hay ninguna keyword, no inventar: dejar sin banner y reportar
    "sin dato" al entrenador.
-4. Un día puede tener varios banners distintos (principal 7, accesorios 5,
+6. Un día puede tener varios banners distintos (principal 7, accesorios 5,
    workout 9). El banner es por bloque, no por día.
-5. La intensidad prescrita no cambia con el check-in del atleta; el check-in
+7. La intensidad prescrita no cambia con el check-in del atleta; el check-in
    decide el ajuste del día, no la intensidad.
 
 ## Ejemplos
@@ -42,6 +54,10 @@ Variable Intensidad: semáforo 1–10 por bloque. Nunca un solo valor por día.
 - **Movilidad 10-15 min** (domingo): "movilidad" → **2**.
   Banner: "Intensidad baja · Calidad priorizada".
 - **Chest Fly 3x12** (accesorio): "3x12" → **5**. Banner: "Intensidad media".
+- **Carrera en cinta 20 min RPE 7** (Lenin, lunes, bloque tras «|» del
+  Volumen, o sea hueco Workout por posición): su propio texto es una
+  carrera a RPE 7, sin decir workout/test/EMOM → **7**, no 10. Su título
+  se muestra sin el RPE: «Después del gym: Carrera en cinta 20 min».
 
 ## Lo que no se hace
 

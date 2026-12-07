@@ -32,6 +32,28 @@ estas palabras, en este orden de prioridad. La primera regla que aplique manda;
 si hay dos señales en conflicto, manda la más específica del bloque
 (por ejemplo "test" manda sobre "principal").
 
+**Solo cuenta el texto propio del bloque.** La intensidad se razona
+únicamente desde lo que ese bloque trae escrito (su nombre, su volumen,
+su nota, su lista, su campo propio de intensidad). Nunca desde el texto
+del día, de la sesión ni de otro bloque: una keyword de otro bloque no
+sube ni baja a este.
+
+**El hueco «Workout» no es una keyword máxima.** El hueco se asigna
+por posición (el segmento tras «|» del Volumen), así que un bloque
+que cae ahí no va a 10 solo por el hueco. A 10 solo va si su propio
+texto dice workout / test / EMOM / WOD / simulador / max reps /
+prefatigado / máximo. Ejemplo: «Después del gym: Carrera en cinta
+20 min RPE 7» es un bloque de workout por posición, pero su propio
+texto es una carrera a RPE 7 → **7**, no 10.
+
+**El RPE nunca se imprime en el título.** El RPE vive solo en el
+banner («RPE N de 10») y en el campo de intensidad del bloque. Al
+parsear, un RPE escrito pegado al nombre («Carrera en cinta 20 min
+RPE 7», «Bench Press 3x6 RPE 7») se quita del título y se guarda en
+el campo propio de intensidad del bloque, sin borrarlo de Sheets:
+la intensidad se sigue razonando desde ese RPE, pero el título que
+se muestra queda limpio.
+
 1. **Test / máximo / fresco / prefatigado** → 9–10
    - "test", "1 km fresco", "1 km prefatigado", "max reps", "máximo", "PR"
    - Ejemplo: "Test 1 km carrera fresco" → 9. "Power Clean max reps @185-225 lb" → 9.
@@ -53,7 +75,9 @@ si hay dos señales en conflicto, manda la más específica del bloque
 - Si el bloque no trae ninguna keyword, no se inventa intensidad: se deja
   sin banner o se marca "sin dato", y se reporta al entrenador.
 - El RPE escrito en Sheets es la fuente de la intensidad del
-  principal; el banner no lo duplica en otro lado.
+  principal; el banner no lo duplica en otro lado. El RPE nunca se
+  imprime en el título del bloque / ejercicio / sesión: solo vive en
+  el banner y en el campo de intensidad.
 - Un día puede tener bloques de distinta intensidad: principal 7, accesorios 5,
   workout 9. El banner es por bloque, no por día.
 - La intensidad deseada no cambia con el check-in del atleta. El check-in

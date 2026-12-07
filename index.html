@@ -1781,9 +1781,25 @@ function extractMinList(text){
   }).filter(Boolean);
   return { title: title, items: items };
 }
+/* El RPE NUNCA va en el título de un bloque / ejercicio / sesión:
+   para eso ya está el banner («RPE N de 10»). Al parsear, un RPE
+   escrito pegado al nombre («Carrera en cinta 20 min RPE 7»,
+   «Bench Press 3x6 RPE 7») se quita del nombre y se guarda en el
+   campo propio de intensidad del bloque, sin borrarlo de Sheets:
+   la intensidad se sigue razonando desde ese RPE, pero el título
+   que se muestra queda limpio. Devuelve {text, rpe}. */
+function stripRpeText(v){
+  var s = String(v == null ? "" : v);
+  var m = s.match(/\bRPE\s*(\d+(?:\s*[-–]\s*\d+)?)/i);
+  var text = s.replace(/\s*\bRPE\s*\d+(?:\s*[-–]\s*\d+)?/gi, "").replace(/\s{2,}/g, " ").replace(/\s+([,·|)])/g, "$1").trim();
+  return { text: text, rpe: m ? m[1].replace(/\s+/g, "") : "" };
+}
 function parseExerciseString(str){
-  var t = String(str || "").trim();
+  var t0 = String(str || "").trim();
+  var tRpe = stripRpeText(t0);
+  var t = tRpe.text;
   var ex = { name: t, focus: "", sets: "", reps: "", rest: "", nota: "", intensidad: "", video: "", list: [] };
+  if(tRpe.rpe) ex.intensidad = "RPE " + tRpe.rpe;
   /* Workout corrido en una sola cadena ("EMOM 20 min, Min 1 …, Min 2 …"):
      el título es el workout y cada Min es un renglón de su lista. */
   var minList = extractMinList(t);
@@ -1825,8 +1841,11 @@ function parseExerciseString(str){
 }
 function normalizeExercise(item, fallbackFocus){
   if(item && typeof item === "object"){
-    var nm = String(item.name || item.movimiento || item.ejercicio || "").trim();
+    var nmRaw = String(item.name || item.movimiento || item.ejercicio || "").trim();
+    var nmStrip = stripRpeText(nmRaw);
+    var nm = nmStrip.text;
     var nt = String(item.nota || item.indicacion || item.indicaciones || item.notas || item.descripcion || item.description || item.detalle || "").trim();
+    var intenOwn = String(item.intensidad || item.intensity || "").trim() || (nmStrip.rpe ? "RPE " + nmStrip.rpe : "");
     var lst = Array.isArray(item.list) ? item.list.map(function(s){ return String(s).trim(); }).filter(Boolean)
       : (Array.isArray(item.items) ? item.items.map(function(s){ return String(s).trim(); }).filter(Boolean) : []);
     /* La lista del workout puede venir en el nombre corrido o en la
@@ -1848,7 +1867,7 @@ function normalizeExercise(item, fallbackFocus){
       rest: item.rest != null && String(item.rest).trim() !== "" ? String(item.rest).trim() : (item.descanso != null ? String(item.descanso).trim() : ""),
       nota: nt,
       list: lst,
-      intensidad: String(item.intensidad || item.intensity || "").trim(),
+      intensidad: intenOwn,
       video: String(item.video || item.videoDrive || item.drive || item.videoUrl || item.videoURL || item.enlaceVideo || item.linkVideo || "").trim()
     };
   }
@@ -1866,9 +1885,22 @@ function normalizeExercises(list, fallbackFocus){
 /* ===== Intensidad por bloque — semáforo 1–10 (glosario) =====
    La intensidad es POR BLOQUE, nunca un solo número por día: es la
    intensidad deseada que el entrenador prescribe para ese bloque,
-   razonada desde las keywords de su propio texto (nombre, tipo de
-   bloque, sets × reps, indicaciones, lista del workout y su campo
-   propio de intensidad en Sheets). Rangos del glosario:
+   razonada SOLO desde el texto propio de ese bloque (su nombre, su
+   volumen, su nota, su lista y su campo propio de intensidad en
+   Sheets). Nunca desde el texto del día, de la sesión ni de otro
+   bloque. Dos reglas que mandan sobre todo lo demás:
+   - El hueco «Workout» NO es una keyword máxima: se asigna por
+     posición (el segmento tras «|» del Volumen), así que un bloque
+     que cae ahí — p. ej. una carrera en cinta RPE 7 — no va a 10
+     solo por el hueco. A 10 solo va si su propio texto dice
+     workout / test / EMOM / WOD / simulador / max reps /
+     prefatigado / máximo.
+   - El RPE nunca se imprime en el título del bloque / ejercicio /
+     sesión: para eso está el banner («RPE N de 10»). Al parsear,
+     el RPE escrito se mueve del nombre al campo propio de
+     intensidad del bloque (ver stripRpeText), sin borrarlo de
+     Sheets.
+   Rangos del glosario:
    - 1–3  baja / técnica  (movilidad, técnica, recuperación)
    - 4–6  media           (accesorios, trabajo controlado)
    - 7–8  alta            (fuerza principal, RPE 7–8)
@@ -1877,7 +1909,8 @@ function normalizeExercises(list, fallbackFocus){
    keyword más específica del bloque manda:
    - workout / test / EMOM / WOD / simulador         → 10 (full)
      Un workout ES una prueba, y una prueba es máxima intensidad:
-     no va a 9, va a 10 de 10, full.
+     no va a 9, va a 10 de 10, full. Pero solo si el propio bloque
+     lo dice en su texto: el hueco «Workout» por sí solo no manda.
    - máximo / prefatigado / max reps                 → 10
    - fresco / comprometida                           → 9
    - principal / compuesto / RPE 7–8 / 3x6           → 7–8
@@ -1923,12 +1956,15 @@ function intensityFromHay(hay, tipo, nameNorm){
      sube por ocupar el hueco de principal ni por llamarse sesión),
      así que manda sobre el tipo genérico: intensidad baja, 3. */
   if(/\bzona\s*2\b/.test(hay) || /\bzone\s*2\b/.test(hay) || /\bz2\b/.test(hay)) return makeIntensity(3, "Zona 2");
-  /* 1 · Muy alta — señales máximas, las más específicas.
+  /* 1 · Muy alta — señales máximas, las más específicas, y SOLO
+     si son propias de ESTE bloque (su nombre, su nota o su lista).
      WORKOUT = PRUEBA = MÁXIMA INTENSIDAD: un workout realmente
      es una prueba, y una prueba se da full, a 10 de 10 — no a 9.
-     Todo bloque de workout (tipo Workout, EMOM, WOD, simulador)
-     y todo test van a 10. */
-  if(tipoNorm === "workout") return makeIntensity(10, "Prueba · full");
+     Pero el hueco «Workout» NO es una señal: se asigna por posición
+     (el segmento tras «|» del Volumen), así que un bloque que cae
+     ahí sin decir workout/test/EMOM en su propio texto — p. ej.
+     una carrera en cinta RPE 7 — NO va a 10. El tipo nunca manda
+     a 10 por sí solo; lo que manda es lo que el bloque dice. */
   if(hay.indexOf("workout") >= 0) return makeIntensity(10, "Prueba · full");
   if(hay.indexOf("emom") >= 0) return makeIntensity(10, "Prueba · full");
   if(/\bwod\b/.test(hay)) return makeIntensity(10, "Prueba · full");
@@ -2011,7 +2047,16 @@ function inferIntensity(ex, tipo){
   var vol = "";
   if(ex.sets && ex.reps) vol = String(ex.sets) + "x" + String(ex.reps);
   else if(ex.reps) vol = String(ex.reps);
-  var hay = normIntensityText([tipo || "", ex.name || "", ex.focus || "", vol, ex.nota || "", ex.intensidad || "", (ex.list || []).join(" ")].join(" "));
+  /* El hay es SOLO texto propio de ESTE bloque: su nombre, su
+     volumen, su nota, su intensidad propia y su lista. El tipo de
+     bloque NO va en el hay: el hueco «Workout» se asigna por
+     posición (el segmento tras «|» del Volumen), así que si fuera
+     keyword, cualquier cosa tras «|» — p. ej. una carrera en cinta
+     RPE 7 — saldría a 10. El foco solo entra si es un grupo
+     muscular, no si es la etiqueta genérica del hueco. */
+  var focusOwn = String(ex.focus || "").trim();
+  if(/^(workout|principal|accesorio|movilidad)$/i.test(focusOwn)) focusOwn = "";
+  var hay = normIntensityText([ex.name || "", focusOwn, vol, ex.nota || "", ex.intensidad || "", (ex.list || []).join(" ")].join(" "));
   var nameNorm = normIntensityText(ex.name || "");
   var found = intensityFromHay(hay, tipo, nameNorm);
   if(found) return found;
@@ -2512,7 +2557,7 @@ function loadVideo(idx){
     if(iframe.getAttribute("src") !== src) iframe.src = src;
     iframe.hidden = false;
     if(ph) ph.style.display = "none";
-    $("d-video-title").textContent = fmtW(ex.name);
+    $("d-video-title").textContent = fmtW(stripRpeText(ex.name).text);
     $("d-video-sub").textContent = ex.tipo;
     if(badge){ badge.hidden = true; }
   } else {
@@ -2522,7 +2567,7 @@ function loadVideo(idx){
     if(phIcon) phIcon.classList.add("off");
     if(phTitle) phTitle.textContent = fmtW(ex.name);
 
-    $("d-video-title").textContent = fmtW(ex.name);
+    $("d-video-title").textContent = fmtW(stripRpeText(ex.name).text);
     $("d-video-sub").textContent = ex.tipo;
     if(badge) badge.hidden = true;
   }
@@ -2657,7 +2702,7 @@ function renderWeek(week){
     var ii = dayIntensityInfo(d);
     var dowCls = "dow" + (ii ? " dow--" + ii.level : "");
     var avgTxt = ii ? " · Intensidad media de la sesión: " + ii.avgLabel + " de 10" : "";
-    return '<button type="button" class="day '+esc(d.cls)+'" data-day="'+i+'" aria-label="Ver detalle de '+esc(d.dow)+esc(avgTxt)+'"><div class="'+dowCls+'"'+(ii ? ' title="Intensidad media de la sesión: '+esc(ii.avgLabel)+' de 10"' : '')+'>'+esc(d.dow)+'</div><div><strong>'+esc(fmtW(d.title))+'</strong><span class="go">Ver detalle \u2192</span></div></button>';
+    return '<button type="button" class="day '+esc(d.cls)+'" data-day="'+i+'" aria-label="Ver detalle de '+esc(d.dow)+esc(avgTxt)+'"><div class="'+dowCls+'"'+(ii ? ' title="Intensidad media de la sesión: '+esc(ii.avgLabel)+' de 10"' : '')+'>'+esc(d.dow)+'</div><div><strong>'+esc(fmtW(stripRpeText(d.title).text))+'</strong><span class="go">Ver detalle \u2192</span></div></button>';
   }).join("");
   document.querySelectorAll("[data-day]").forEach(function(el){
     el.addEventListener("click", function(){ openDay(parseInt(el.getAttribute("data-day"), 10)); });
@@ -2715,7 +2760,7 @@ function openDay(idx, skipPush){
   dowEl.className = "dow-big" + (dayIi ? " dow--" + dayIi.level : "");
   if(dayIi) dowEl.title = "Intensidad media de la sesión: " + dayIi.avgLabel + " de 10";
   else dowEl.removeAttribute("title");
-  $("d-title").textContent = fmtW(d.title || "Sesión");
+  $("d-title").textContent = fmtW(stripRpeText(d.title || "Sesión").text);
   $("d-objetivo").textContent = det.objetivo;
   var estDur = estimateDuration(det, d);
   $("d-duracion").textContent = formatDuration(estDur.total);
@@ -2921,7 +2966,7 @@ function openDay(idx, skipPush){
       + blockBanner
       + (ex.focus ? '<span class="ex-focus">'+esc(ex.focus)+'</span>' : '')
       + '</div>'
-      + '<div class="excard-top"><div><h4>'+esc(fmtW(ex.name))+'</h4></div>'
+      + '<div class="excard-top"><div><h4>'+esc(fmtW(stripRpeText(ex.name).text))+'</h4></div>'
       + '</div>'
       + instrHtml
       + statsHtml + listHtml + toggle + collapsible + '</article>';
@@ -3016,8 +3061,9 @@ function openDay(idx, skipPush){
       ? '<img src="'+esc(driveThumbUrl(id))+'" alt="" loading="lazy"><div class="play" aria-hidden="true"></div><span class="src-badge">Drive</span>'
       : '<div class="play off" aria-hidden="true"></div><span class="src-badge off">Sin video</span>';
     var hintTxt = ex.tipo;
-    var aria = id ? 'Reproducir aquí el video de ' + ex.name : 'Ver ' + ex.name + ': video aún no disponible';
-    return '<div class="slide"><button type="button" class="slide-btn" data-video="'+i+'" aria-pressed="false" aria-label="'+esc(aria)+'"><div class="thumb">'+thumbInner+'</div><div class="slide-body"><strong>'+esc(fmtW(ex.name))+'</strong><span data-hint>'+esc(hintTxt)+'</span></div></button></div>';
+    var ariaName = stripRpeText(ex.name).text;
+    var aria = id ? 'Reproducir aquí el video de ' + ariaName : 'Ver ' + ariaName + ': video aún no disponible';
+    return '<div class="slide"><button type="button" class="slide-btn" data-video="'+i+'" aria-pressed="false" aria-label="'+esc(aria)+'"><div class="thumb">'+thumbInner+'</div><div class="slide-body"><strong>'+esc(fmtW(stripRpeText(ex.name).text))+'</strong><span data-hint>'+esc(hintTxt)+'</span></div></button></div>';
   }).join("");
   car.querySelectorAll("[data-video]").forEach(function(btn){
     btn.addEventListener("click", function(ev){
