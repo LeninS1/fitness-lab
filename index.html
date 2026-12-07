@@ -1160,13 +1160,14 @@ var syncUrl = SYNC_URL;
 
 /* ===== Actualizar métricas del reloj =====
    El botón «Actualizar métricas» NO manda a GitHub ni a ninguna
-   página externa: EJECUTA el proceso desde la app. Llama al Apps
-   Script (SYNC_URL) con action=updateMetrics y es ese proceso —
-   solo el de métricas del reloj, no todo el proceso — el que
-   consulta los datos del reloj, los razona con la IA del lado del
-   servidor y devuelve los valores, que la app muestra en el perfil
-   y en el check-in. Ninguna llave de IA ni de GitHub vive en esta
-   página: todo eso corre en el servidor (Apps Script). */
+   página externa y NO guarda ningún token de GitHub en esta página
+   (es estática y pública). Al pulsarlo, la app hace POST al Apps
+   Script (SYNC_URL) con {action:"triggerWorkflow", athlete, code}:
+   es el Apps Script el que dispara el Run workflow de GitHub con el
+   token guardado solo en Propiedades del script. Después la app
+   consulta cada 10 s GET ?action=workflowStatus hasta que el run
+   termina (máx. ~2 min) y solo entonces llama a updateMetrics y
+   muestra los valores en el perfil y en el check-in. */
 
 /* ===== Puerta de acceso: DESACTIVADA TEMPORALMENTE =====
    GATE_ENABLED = true: la app se abre directo en el perfil de Lenin
@@ -3298,11 +3299,19 @@ function applyWatchMetrics(m){
   if(typeof updateRow === "function") updateRow();
   return applied;
 }
-/* «Actualizar métricas»: EJECUTA el proceso de métricas del reloj
-   desde la app — sin abrir GitHub ni ninguna página externa.
-   Dispara action=updateMetrics en el Apps Script, que es donde el
-   proceso consulta el reloj y razona los valores con IA, y al
-   volver la respuesta la muestra en el perfil. */
+/* «Actualizar métricas»: dispara el Run workflow de GitHub vía el
+   Apps Script — sin abrir GitHub y sin token en esta página.
+   Flujo: 1) POST {action:"triggerWorkflow", athlete, code} al
+   Apps Script (SYNC_URL), que es quien dispara el workflow con el
+   token guardado solo en Propiedades del script. 2) Polling cada
+   10 s a GET ?action=workflowStatus (último run: status,
+   conclusion, created_at) hasta que termina, máx. ~2 min. 3) Solo
+   entonces, GET action=updateMetrics y se muestran los valores en
+   el perfil y en el check-in, como ya hacía applyWatchMetrics.
+   Casos: alreadyRunning:true → no se dispara otro, se espera a ese
+   run. needsSetup (falta GITHUB_TOKEN en el servidor) → no se falla
+   en seco: se lee solo la última fila depositada con updateMetrics
+   y se avisa que la lectura en vivo aún no está configurada. */
 function updateWatchMetrics(){
   var btn = $("btnUpdateMetrics");
   var st = $("metricsStatus");
@@ -3311,7 +3320,9 @@ function updateWatchMetrics(){
   btn.disabled = true;
   btn.classList.add("is-updating");
   btn.textContent = "Actualizando métricas…";
-  if(st){ st.textContent = "Ejecutando el proceso de métricas del reloj…"; st.className = "profile-metrics-status updating"; }
+  function setStatus(msg){
+    if(st){ st.textContent = msg; st.className = "profile-metrics-status updating"; }
+  }
   function finish(msg, ok){
     btn.disabled = false;
     btn.classList.remove("is-updating");
@@ -3319,16 +3330,120 @@ function updateWatchMetrics(){
     if(st){ st.textContent = msg; st.className = "profile-metrics-status" + (ok ? "" : ""); }
   }
   if(!syncUrl){ finish("No hay conexión con el proceso de métricas. Inténtalo más tarde.", false); return; }
-  syncFetchJson(syncActionUrl("updateMetrics"))
+
+  setStatus("Lanzando la lectura del reloj…");
+
+  var triggerStartedAt = Date.now();
+  var alreadyRunning = false;
+  var pollAttempts = 0;
+  var MAX_POLL_ATTEMPTS = 12; /* 12 × 10 s ≈ 2 minutos */
+  var POLL_INTERVAL_MS = 10000;
+
+  function fetchAndApplyMetrics(opts){
+    opts = opts || {};
+    var isFallback = !!opts.fallbackSetup;
+    syncFetchJson(syncActionUrl("updateMetrics"))
+      .then(function(data){
+        var m = extractWatchMetrics(data);
+        if(!m){
+          if(isFallback) finish("La lectura en vivo aún no está configurada y no hay una lectura guardada para mostrar.", false);
+          else finish("El proceso terminó sin devolver métricas nuevas. Inténtalo de nuevo en unos minutos.", false);
+          return;
+        }
+        var applied = applyWatchMetrics(m);
+        renderProfile();
+        if(isFallback) finish("La lectura en vivo aún no está configurada. Mostrando la última lectura guardada: " + applied.join(" · ") + ".", true);
+        else finish("Métricas actualizadas: " + applied.join(" · ") + ".", true);
+      })
+      .catch(function(){
+        if(isFallback) finish("La lectura en vivo aún no está configurada y no se pudo leer la última lectura guardada.", false);
+        else finish("No se pudo ejecutar el proceso de métricas. Revisa tu conexión e inténtalo de nuevo.", false);
+      });
+  }
+
+  function parseWorkflowStatus(data){
+    if(!data || typeof data !== "object") return { status: "", conclusion: "", created_at: "" };
+    var candidates = [data.run, data.latestRun, data.workflowRun, data.lastRun, data.workflowStatus, data.latest, data];
+    var src = data;
+    for(var i = 0; i < candidates.length; i++){
+      var c = candidates[i];
+      if(c && typeof c === "object" && (c.status || c.conclusion || c.created_at || c.createdAt)){ src = c; break; }
+    }
+    var status = src.status || src.state || data.status || "";
+    var conclusion = src.conclusion || data.conclusion || "";
+    var created = src.created_at || src.createdAt || src.created || data.created_at || data.createdAt || "";
+    return { status: String(status || "").toLowerCase(), conclusion: String(conclusion || "").toLowerCase(), created_at: created };
+  }
+
+  function scheduleNextPoll(){
+    if(pollAttempts >= MAX_POLL_ATTEMPTS){
+      finish("Sigue corriendo en GitHub, inténtalo en un minuto", false);
+      return;
+    }
+    setStatus("Leyendo tu reloj…");
+    setTimeout(pollWorkflow, POLL_INTERVAL_MS);
+  }
+
+  function pollWorkflow(){
+    pollAttempts++;
+    syncFetchJson(syncActionUrl("workflowStatus"))
+      .then(function(data){
+        var ws = parseWorkflowStatus(data);
+        var isOldRun = false;
+        if(!alreadyRunning && ws.created_at){
+          var createdMs = Date.parse(ws.created_at);
+          if(!isNaN(createdMs) && createdMs < triggerStartedAt - 5000) isOldRun = true;
+        }
+        if(!isOldRun && ws.status === "completed"){
+          if(ws.conclusion === "success" || ws.conclusion === ""){
+            setStatus("Leyendo tu reloj…");
+            fetchAndApplyMetrics();
+          } else {
+            finish("El proceso en GitHub falló, revisa Actions", false);
+          }
+          return;
+        }
+        scheduleNextPoll();
+      })
+      .catch(function(){
+        scheduleNextPoll();
+      });
+  }
+
+  function startPolling(){
+    setStatus("Leyendo tu reloj…");
+    setTimeout(pollWorkflow, POLL_INTERVAL_MS);
+  }
+
+  var payload = { action: "triggerWorkflow", athlete: current, code: sessionCode || "" };
+  syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
     .then(function(data){
-      var m = extractWatchMetrics(data);
-      if(!m){ finish("El proceso terminó sin devolver métricas nuevas. Inténtalo de nuevo en unos minutos.", false); return; }
-      var applied = applyWatchMetrics(m);
-      renderProfile();
-      finish("Métricas actualizadas: " + applied.join(" · ") + ".", true);
+      var d = data || {};
+      var inner = (d.data && typeof d.data === "object") ? d.data : ((d.result && typeof d.result === "object") ? d.result : {});
+      var needsSetup = d.needsSetup === true || inner.needsSetup === true;
+      var already = d.alreadyRunning === true || inner.alreadyRunning === true;
+      if(!needsSetup && typeof d.message === "string" && d.message.indexOf("GITHUB_TOKEN") >= 0) needsSetup = true;
+      if(!needsSetup && typeof d.error === "string" && d.error.indexOf("GITHUB_TOKEN") >= 0) needsSetup = true;
+      if(!needsSetup && typeof inner.message === "string" && inner.message.indexOf("GITHUB_TOKEN") >= 0) needsSetup = true;
+
+      if(needsSetup){
+        if(st){ st.textContent = "La lectura en vivo aún no está configurada. Leyendo la última lectura guardada…"; st.className = "profile-metrics-status updating"; }
+        fetchAndApplyMetrics({ fallbackSetup: true });
+        return;
+      }
+      if(already){
+        alreadyRunning = true;
+        startPolling();
+        return;
+      }
+      if(d.ok === false){
+        finish("El proceso en GitHub falló, revisa Actions", false);
+        return;
+      }
+      startPolling();
     })
     .catch(function(){
-      finish("No se pudo ejecutar el proceso de métricas. Revisa tu conexión e inténtalo de nuevo.", false);
+      finish("El proceso en GitHub falló, revisa Actions", false);
     });
 }
 /* ===== «Entrenamiento finalizado»: registro de scores del día =====
