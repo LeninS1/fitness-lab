@@ -612,19 +612,26 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 .extra-metrics-title{font-family:var(--display);font-size:17px;margin:0;letter-spacing:-.015em;font-weight:700;line-height:1.2}
 .extra-grid{margin-top:12px}
 .extra-grid .profile-field b{overflow-wrap:anywhere}
-.profile-field{background:var(--surface3);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.profile-field{background:var(--surface3);border:1px solid var(--line);border-radius:14px;padding:11px 12px 40px}
+/* Fecha/hora/ubicación DEBAJO del valor, en un solo renglón completo:
+   el valor va en su propio renglón y la meta debajo, a la izquierda,
+   en texto pequeño y difuminado, sin truncar (nada de "CIUDAD DE MÉX"). */
+.profile-field .pf-row{display:block}
+.profile-field .pf-row b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-field .pf-row .pf-when,.profile-field .pf-row .pf-loc{display:block;font-size:10.5px;line-height:1.35;font-weight:600;color:#6f7f9a;opacity:.85;text-align:left;white-space:nowrap;max-width:100%;margin-top:5px}
 .profile-field span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .profile-field b{display:block;font-size:14.5px;line-height:1.35;font-weight:800;letter-spacing:-.01em}
 .profile-field b.pending{color:var(--muted);font-weight:700}
 .profile-field .pf-meta{display:block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:none;color:var(--muted2);margin-top:5px}
 .profile-field .pf-meta.watch{color:var(--blue)}
-.pf-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.pf-row b{flex:1 1 auto;min-width:0}
-.pf-when{flex:0 0 auto;font-size:10.5px;line-height:1.2;font-weight:600;color:#6f7f9a;opacity:.85;text-align:right;white-space:nowrap;letter-spacing:.01em}
-.pf-loc{flex:0 0 auto;font-size:10.5px;line-height:1.2;font-weight:600;color:#6f7f9a;opacity:.85;text-align:right;white-space:normal;max-width:48%}
-.profile-field input{width:100%;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--surface);color:var(--ink);font-weight:700;font-size:14.5px;min-height:36px;line-height:1.3}
+/* .pf-row / .pf-when / .pf-loc se definen arriba, junto a .profile-field:
+   meta debajo del valor, a la izquierda, en un solo renglón. */
+/* Valor editable sin segundo rectángulo interior: el input no lleva
+   borde ni fondo propio, así su borde ya no choca con el símbolo de
+   la esquina inferior derecha. Al enfocar, solo un subrayado. */
+.profile-field input{width:100%;border:0;border-bottom:2px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:var(--ink);font-weight:700;font-size:14.5px;min-height:36px;line-height:1.3}
 .profile-field input::placeholder{color:var(--muted2);font-weight:600}
-.profile-field input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 16%,transparent)}
+.profile-field input:focus{border-bottom-color:var(--blue);outline:none;box-shadow:none}
 .profile-field.is-watch{background:var(--surface2);border-style:dashed}
 .profile-field.is-watch b{color:var(--ink)}
 /* Foto de perfil: cuando el atleta sube su foto, sustituye a las
@@ -3678,9 +3685,9 @@ function renderProfile(){
     if(f.editable){
       return '<div class="profile-field" data-metric="'+esc(metricKey)+'" data-profile-metric="'+esc(f.key)+'" style="--d:'+(idx*0.05)+'s"><span>'+esc(f.label)+'</span><input type="text" data-profile-key="'+esc(f.key)+'" value="'+esc(v)+'" aria-label="'+esc(f.label)+'"></div>';
     }
-    /* Métricas del reloj: en el mismo renglón del valor, a la
-       derecha y en texto pequeño y difuminado —
-       FC en reposo: fecha y hora del dato (lo más simple);
+    /* Métricas del reloj: el valor en un solo renglón y la meta
+       DEBAJO, a la izquierda, en texto pequeño y difuminado —
+       FC en reposo: fecha y hora del dato;
        VO2 máx: solo fecha; Altitud: la ubicación si el reloj la arroja. */
     var metaRaw = f.metaKey ? String(p[f.metaKey] == null ? "" : p[f.metaKey]).trim() : "";
     var metaHtml = "";
