@@ -211,7 +211,14 @@ function getUpdateMetrics(e) {
     if (r[0] || r[1] || r[3] || r[4] || r[5] || r[6]) last = r;
   }
   if (!last) return json({ ok: false, error: 'Sin datos todavía en el control de este atleta' });
-  const fecha = last[0] instanceof Date ? Utilities.formatDate(last[0], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(last[0] || '');
+  // Formato de fecha para la app: "7 dic 2026". Solo dia, mes corto
+  // en espanol y ano. NUNCA segundos ni zona horaria: un Date de
+  // Sheets stringificado ("Sun Dec 06 2026 18:00:00 GMT-0600...")
+  // llegaba tal cual a la app y se veia mal. La hora NO se inventa:
+  // Sheets solo guarda la fecha, asi que fcReposoAt/vo2At llevan la
+  // fecha, sin hora. Se formatea en UTC porque el deposito guarda la
+  // fecha como medianoche UTC y en hora de Mexico seria el dia anterior.
+  const fecha = fmtFechaCorta_(last[0]);
   const v = function(i) { return (last[i] === undefined || last[i] === null) ? '' : last[i]; };
   return json({
     ok: true, athlete: athlete, fecha: fecha,
@@ -230,6 +237,22 @@ function getUpdateMetrics(e) {
     }
   });
 }
+var MESES_ES_ = ['ene', 'feb', 'mar', 'abr', 'may', 'jun',
+                 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function fmtFechaCorta_(val) {
+  if (!val) return '';
+  if (val instanceof Date) {
+    var iso = Utilities.formatDate(val, 'UTC', 'yyyy-MM-dd');
+    var p = iso.split('-');
+    return Number(p[2]) + ' ' + MESES_ES_[Number(p[1]) - 1] + ' ' + p[0];
+  }
+  var m = String(val).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return Number(m[3]) + ' ' + MESES_ES_[Number(m[2]) - 1] + ' ' + m[1];
+  var d = new Date(val);
+  if (isNaN(d.getTime())) return String(val);
+  return fmtFechaCorta_(d);
+}
+
 // Depósito para el workflow de Garmin (GitHub Actions): anexa o actualiza la fila de la fecha.
 // Exige token en Propiedades del script: METRICS_TOKEN. Campos aceptados:
 // fecha, sueno_score, sueno_horas, fc_reposo, hrv, body_battery, readiness, carga_aguda

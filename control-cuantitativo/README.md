@@ -93,8 +93,12 @@ de readiness (lista vs dict), pero en los parsers.
   `[{"date": ..., "charged": ..., "drained": ...,
   "bodyBatteryValuesArray": [[timestamp, nivel], ...]}]`.
   Verificado en el modelo tipado `BodyBatteryEntry`. La manana es el
-  PRIMER par de `bodyBatteryValuesArray`, no el dict. El parser viejo
-  buscaba `bodyBatteryValue` en el dict y devolvia None.
+  PICO de la serie entre las 00:00 y las 12:00 hora local (valor al
+  despertar), NO el primer par: a medianoche la bateria esta en su
+  piso nocturno. 7 Dic 2026: medianoche 20, pico 72 a las 07:00,
+  reloj 53 a las 10:56; el parser que tomaba el primer par mostraba
+  20. Fallback: maximo del dia; comprobacion piso + cargado ≈ pico
+  (20 + 53 = 73 ≈ 72). Ver `parse_body_battery` y el glosario.
 - **VO2max null NO es bug:** Garmin solo estima VO2max con carreras
   GPS al aire libre; las carreras de noviembre fueron en Woodway /
   cinta (sin GPS), asi que aun no existe estimacion. Aparecera solo

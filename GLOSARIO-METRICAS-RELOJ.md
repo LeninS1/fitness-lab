@@ -13,7 +13,7 @@ subjetivos del check-in. Nunca se inventa.
 | VO2máx | ml/kg/min | Capacidad aeróbica estimada por el reloj. Solo con carreras GPS al aire libre. |
 | Sueño | score 0–100 y horas | Calidad y duración del sueño de la noche anterior. |
 | HRV (VFC) | ms | Variabilidad de la frecuencia cardiaca nocturna. Baja con estrés/fatiga. |
-| Body Battery | 0–100 | Energía disponible al despertar. |
+| Body Battery | 0–100 | Energía disponible al despertar: el PICO de la serie entre las 00:00 y las 12:00 hora local (el valor al despertar). NUNCA la primera lectura de medianoche, que es el piso nocturno (7 Dic 2026: medianoche 20, pico 72 a las 07:00, reloj 53 a las 10:56; el parser viejo mostraba 20). Fallback si no hay marcas de hora de mañana: máximo del día; comprobación: piso + cargado ≈ pico (20 + 53 = 73 ≈ 72). |
 | Readiness | 0–100 | Qué tan listo está el cuerpo para entrenar hoy. |
 | Carga aguda 7d | puntos | Suma de carga de los últimos 7 días. |
 | Altitud de entrenamiento | m | Altitud a la que se entrenó. |
@@ -52,6 +52,14 @@ dato sin fecha no sirve para contrastar con el entrenamiento de ese día:
 En el perfil del atleta, junto a cada valor, se muestra esa fecha (y hora
 cuando aplica) en texto pequeño, con menos contraste, alineada a la derecha
 del mismo renglón del valor.
+
+**Formato de fecha y hora (7 Dic 2026):** siempre "7 dic · 09:36" —
+día, mes corto en español, hora y minuto. NUNCA segundos ni zona
+horaria ("GMT-06:00" no debe llegar a la app). Un Date de Sheets
+stringificado llegaba como "Sun Dec 06 2026 18:00:00 GMT-0600...";
+el Apps Script ahora lo formatea a "7 dic 2026" (la hora no se
+inventa: Sheets solo guarda la fecha). En el JSON del workflow,
+`fecha_lectura` y `fc_reposo_fecha_hora` usan el mismo formato.
 
 ## Reglas generales
 

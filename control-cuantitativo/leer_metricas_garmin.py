@@ -10,8 +10,10 @@ Que actualiza (un dia, sin inventar):
   - HRV media nocturna (ms), semanal y estado, si el reloj lo da
   - Sueno: score 0-100 y horas (noche que termina la manana de `fecha`),
     mas fases profundo / REM / ligero y respiracion media
-  - Body Battery de la manana (0-100, primera lectura del dia),
-    cargado, drenado, max y min del dia
+  - Body Battery de la manana (0-100: pico de la serie entre las
+    00:00 y las 12:00, valor al despertar; NUNCA la primera lectura
+    de medianoche, que es el piso nocturno), cargado, drenado, max
+    y min del dia
   - Readiness (0-100)
   - Estres promedio y maximo, SpO2 promedio, pasos, distancia,
     kcal totales, minutos de intensidad
@@ -220,46 +222,99 @@ def parse_hrv(hrv):
     }
 
 
+def _bb_pairs(array):
+    """Serie [[timestamp_ms, nivel], ...] -> [(datetime_local, nivel)].
+
+    Los timestamps de Garmin son epoch ms (UTC); se pasan a hora local
+    America/Mexico_City para poder razonar que es "la manana"."""
+    out = []
+    for p in array or []:
+        if not isinstance(p, (list, tuple)) or len(p) < 2:
+            continue
+        level = _num(p[1])
+        if level is None:
+            continue
+        try:
+            when = datetime.fromtimestamp(float(p[0]) / 1000,
+                                          ZoneInfo("America/Mexico_City"))
+        except (TypeError, ValueError, OSError, OverflowError):
+            when = None
+        out.append((when, level))
+    return out
+
+
 def parse_body_battery(bb):
     """get_body_battery(inicio, fin): lista con UN dict por dia.
-    BUG 7 Dic 2026 (por eso Body Battery salia sin dato): el parser
-    asumia que bb[0] era un par [timestamp, valor]; la respuesta real
-    es [{"date": ..., "charged": ..., "drained": ...,
+    Respuesta real: [{"date": ..., "charged": ..., "drained": ...,
     "bodyBatteryValuesArray": [[timestamp, nivel], ...]}].
     Verificado en el modelo tipado BodyBatteryEntry de la libreria
-    instalada. Body Battery de la manana = PRIMER par de
-    bodyBatteryValuesArray (primera lectura del dia), no el dict.
-    Tambien se acepta la forma vieja (lista de pares) y charged/drained
-    del dict del dia. Los max/min del dia salen de la misma serie."""
+    instalada. Tambien se acepta la forma vieja (lista de pares).
+
+    DEFINICION de "Body Battery de la manana" (7 Dic 2026, corregida):
+    el valor AL DESPERTAR, es decir, el PICO de la serie entre las
+    00:00 y las 12:00 hora local. La bateria carga durante el sueno y
+    sube de forma casi monotona de noche, asi que el maximo de la
+    manana es el pico al despertar; despues baja con la actividad del
+    dia. La PRIMERA lectura del dia NO es la manana: a medianoche la
+    bateria esta en su piso nocturno.
+
+    Evidencia 7 Dic 2026: serie 00:00=20 (minimo), pico ~72 de
+    manana, 53 a las 10:56 segun el reloj. El parser viejo tomaba
+    levels[0]=20 y mostraba 20, un error de ~50 puntos. Con la
+    definicion nueva, hoy daria 72 (el pico de la manana; el reloj
+    marcaba 53 a las 10:56, ya drenado por la manana).
+
+    Fallbacks, en orden, si no se puede determinar el pico de la
+    manana: (1) maximo de todo el dia; (2) bb_min + bb_cargado
+    (20 + 53 = 73 el 7 Dic, coherente con el pico 72, porque el
+    cargado cubre la carga nocturna). Nunca la primera lectura."""
+    empty = {"body_battery_manana": None, "bb_cargado": None,
+             "bb_drenado": None, "bb_max": None, "bb_min": None,
+             "body_battery_manana_hora": None}
     if not bb:
-        return {"body_battery_manana": None, "bb_cargado": None,
-                "bb_drenado": None, "bb_max": None, "bb_min": None}
+        return dict(empty)
+    charged = drained = None
     if isinstance(bb, list) and bb and isinstance(bb[0], (list, tuple)):
-        # Forma vieja: lista de pares [timestamp, nivel].
-        levels = [_num(p[1]) for p in bb
-                  if isinstance(p, (list, tuple)) and len(p) >= 2]
-        levels = [v for v in levels if v is not None]
-        return {"body_battery_manana": levels[0] if levels else None,
-                "bb_cargado": None, "bb_drenado": None,
-                "bb_max": max(levels) if levels else None,
-                "bb_min": min(levels) if levels else None}
-    entry = _first_dict(bb) if isinstance(bb, list) else bb
-    if not isinstance(entry, dict):
-        return {"body_battery_manana": None, "bb_cargado": None,
-                "bb_drenado": None, "bb_max": None, "bb_min": None}
-    array = entry.get("bodyBatteryValuesArray") or []
-    levels = [_num(p[1]) for p in array
-              if isinstance(p, (list, tuple)) and len(p) >= 2]
-    levels = [v for v in levels if v is not None]
-    morning = levels[0] if levels else None
-    if morning is None:
-        morning = _num(entry.get("bodyBatteryValue"))
+        pairs = _bb_pairs(bb)
+    else:
+        entry = _first_dict(bb) if isinstance(bb, list) else bb
+        if not isinstance(entry, dict):
+            return dict(empty)
+        charged = _num(entry.get("charged"))
+        drained = _num(entry.get("drained"))
+        pairs = _bb_pairs(entry.get("bodyBatteryValuesArray") or [])
+        if not pairs:
+            single = _num(entry.get("bodyBatteryValue"))
+            if single is None:
+                return {"body_battery_manana": None,
+                        "bb_cargado": charged, "bb_drenado": drained,
+                        "bb_max": None, "bb_min": None,
+                        "body_battery_manana_hora": None}
+            return {"body_battery_manana": single,
+                    "bb_cargado": charged, "bb_drenado": drained,
+                    "bb_max": single, "bb_min": single,
+                    "body_battery_manana_hora": None}
+    levels = [v for _, v in pairs]
+    if not levels:
+        return dict(empty)
+    morning_pairs = [(w, v) for w, v in pairs
+                     if w is not None and w.hour < 12]
+    if morning_pairs:
+        when, morning = max(morning_pairs, key=lambda p: p[1])
+        morning_hora = when.strftime("%H:%M")
+    else:
+        # Sin marcas de hora de manana: maximo del dia (pico). Como
+        # comprobacion, bb_min + bb_cargado deberia acercarse a ese
+        # pico (el 7 Dic: 20 + 53 = 73, pico real 72).
+        morning = max(levels)
+        morning_hora = None
     return {
         "body_battery_manana": morning,
-        "bb_cargado": _num(entry.get("charged")),
-        "bb_drenado": _num(entry.get("drained")),
-        "bb_max": max(levels) if levels else None,
-        "bb_min": min(levels) if levels else None,
+        "bb_cargado": charged,
+        "bb_drenado": drained,
+        "bb_max": max(levels),
+        "bb_min": min(levels),
+        "body_battery_manana_hora": morning_hora,
     }
 
 
@@ -459,21 +514,36 @@ def upsert_csv(path: Path, fecha: str, values: dict) -> None:
         writer.writerows(rows)
 
 
+_MESES_ES = ["ene", "feb", "mar", "abr", "may", "jun",
+             "jul", "ago", "sep", "oct", "nov", "dic"]
+
+
+def _fecha_corta(dt):
+    """Fecha y hora para mostrar en la app: "7 dic · 09:36".
+
+    Solo dia, mes corto en espanol, hora y minuto. NUNCA segundos
+    ni zona horaria ("GMT-06:00" no debe llegar a la app)."""
+    return (f"{dt.day} {_MESES_ES[dt.month - 1]} · "
+            f"{dt.hour:02d}:{dt.minute:02d}")
+
+
 def write_json(path: Path, fecha: str, values: dict) -> dict:
     """Escribe ultimas-metricas.json con la lectura completa."""
     sin_dato = sorted(
         key for key, val in values.items()
         if val is None and key not in ("hrv_estado", "estado_entrenamiento",
                                        "hrv_baseline_bajo",
-                                       "hrv_baseline_alto")
+                                       "hrv_baseline_alto",
+                                       "body_battery_manana_hora")
     )
+    ahora = _fecha_corta(datetime.now(ZoneInfo("America/Mexico_City")))
     payload = {
         "atleta": "Lenin Santana",
         "fecha": fecha,
-        "fecha_lectura": datetime.now(ZoneInfo("America/Mexico_City")).isoformat(timespec="seconds"),
+        "fecha_lectura": ahora,
         "fuente": "Garmin Connect (python-garminconnect, GitHub Actions)",
         "fc_reposo": values.get("fc_reposo"),
-        "fc_reposo_fecha_hora": f"{fecha} manana" if values.get("fc_reposo") is not None else None,
+        "fc_reposo_fecha_hora": ahora if values.get("fc_reposo") is not None else None,
         "hrv_ms": values.get("hrv_ms"),
         "hrv_estado": values.get("hrv_estado"),
         "hrv_semanal": values.get("hrv_semanal"),
@@ -485,6 +555,7 @@ def write_json(path: Path, fecha: str, values: dict) -> dict:
         "sueno_rem_h": values.get("sueno_rem_h"),
         "sueno_ligero_h": values.get("sueno_ligero_h"),
         "body_battery_manana": values.get("body_battery_manana"),
+        "body_battery_manana_hora": values.get("body_battery_manana_hora"),
         "bb_cargado": values.get("bb_cargado"),
         "bb_drenado": values.get("bb_drenado"),
         "bb_max": values.get("bb_max"),
@@ -545,18 +616,36 @@ def self_test() -> int:
           "hrv_baseline_bajo": None, "hrv_baseline_alto": None}),
         ("body_battery", parse_body_battery([[1796648400000, 45]]),
          {"body_battery_manana": 45.0, "bb_cargado": None,
-          "bb_drenado": None, "bb_max": 45.0, "bb_min": 45.0}),
+          "bb_drenado": None, "bb_max": 45.0, "bb_min": 45.0,
+          "body_battery_manana_hora": "07:00"}),
         # Forma REAL de Garmin (7 Dic 2026): lista de dicts con serie.
+        # Manana = maximo 00:00-12:00 (08:00=60), NO la primera
+        # lectura (07:00=45).
         ("bb_real", parse_body_battery([{"date": "2026-12-07",
           "charged": 40, "drained": 55,
           "bodyBatteryValuesArray": [[1796648400000, 45],
                                      [1796652000000, 60],
                                      [1796655600000, 30]]}]),
-         {"body_battery_manana": 45.0, "bb_cargado": 40.0,
-          "bb_drenado": 55.0, "bb_max": 60.0, "bb_min": 30.0}),
+         {"body_battery_manana": 60.0, "bb_cargado": 40.0,
+          "bb_drenado": 55.0, "bb_max": 60.0, "bb_min": 30.0,
+          "body_battery_manana_hora": "08:00"}),
+        # Caso real 7 Dic 2026 10:54: medianoche 20 (piso), pico 72
+        # a las 07:00, 53 a las 10:56 segun el reloj. El parser viejo
+        # daba 20; el nuevo debe dar 72, no 20.
+        ("bb_manana_7dic", parse_body_battery([{"date": "2026-12-07",
+          "charged": 53, "drained": 9,
+          "bodyBatteryValuesArray": [[1796623200000, 20],
+                                     [1796634000000, 40],
+                                     [1796648400000, 72],
+                                     [1796662560000, 53],
+                                     [1796673600000, 50]]}]),
+         {"body_battery_manana": 72.0, "bb_cargado": 53.0,
+          "bb_drenado": 9.0, "bb_max": 72.0, "bb_min": 20.0,
+          "body_battery_manana_hora": "07:00"}),
         ("bb_vacio", parse_body_battery([]),
          {"body_battery_manana": None, "bb_cargado": None,
-          "bb_drenado": None, "bb_max": None, "bb_min": None}),
+          "bb_drenado": None, "bb_max": None, "bb_min": None,
+          "body_battery_manana_hora": None}),
         ("readiness", parse_readiness({"score": 34}), {"readiness": 34.0}),
         ("readiness_lista", parse_readiness([{"score": 56}]),
          {"readiness": 56.0}),
