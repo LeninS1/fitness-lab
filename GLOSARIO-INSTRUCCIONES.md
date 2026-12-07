@@ -13,10 +13,21 @@ en qué orden, y cómo. Si el texto no le dice al atleta qué hacer, no son
 instrucciones, son otra cosa. Si el texto le dice por qué se hace algo,
 tampoco son instrucciones: son razonamiento interno que no le toca leer.
 
-El orden del cronograma pone las instrucciones al inicio de la sesión
-(ver `GLOSARIO-CRONOGRAMA.md`): Instrucciones → Calentamiento →
-Movilidad → Principal → Accesorios → Workout → Video. El atleta las lee
-antes de empezar, no en medio del bloque.
+## Dónde van (cambio 7 Dic 2026)
+
+La tarjeta de Instrucciones de la sesión (bloque 6, al final) se eliminó.
+Las instrucciones no van en un bloque propio: van **debajo del nombre
+del movimiento**, dentro de su tarjeta, y solo cuando ese movimiento
+las lleva. Es un bloque **dinámico**: hay movimientos con instrucciones
+y movimientos sin instrucciones, y eso es normal.
+
+En la app se muestran recortadas a **dos renglones**, con «Leer más»
+(flecha hacia abajo) si hay más texto, para que no se vean abrumadoras.
+
+El orden del cronograma sigue siendo Instrucciones → Calentamiento →
+Movilidad → Principal → Accesorios → Workout → Video, pero las
+instrucciones ya no ocupan un lugar propio en ese orden: viven dentro
+de cada movimiento (ver `GLOSARIO-CRONOGRAMA.md`).
 
 ## Importancia
 
@@ -32,7 +43,7 @@ es comentario.
 
 ### Qué debe decir
 
-- **Qué hacer**: la acción, en imperativo, una por renglón.
+- **Qué hacer**: la acción, en imperativo, una por viñeta.
 - **En qué orden**: si el bloque tiene pasos o minutos (EMOM, intervalos),
   el orden es parte de la instrucción.
 - **Cómo**: tempo, rango, carga `@`, pausa, cuando aplique.
@@ -58,13 +69,29 @@ esencial para entrenar. Nada de:
 
 Si una frase no le dice al atleta qué hacer, sobra.
 
-## Cuándo un bloque necesita instrucciones y cuándo no
+## Forma: viñetas cortas y concretas
 
-Parámetros generales, no de un momento puntual.
+- Las instrucciones van en **viñetas, no en texto plano**.
+- Cada viñeta, una acción, en imperativo directo.
+- **Concretas y cortas**: sin párrafos largos, sin rodeos. Por bloque,
+  1–3 viñetas; cada viñeta cabe en un renglón o dos.
+- En español, con el peso siempre con `@` (por ejemplo
+  "Power Clean max reps @185-225 lb").
+- Sin motivación ("¡vamos!", "¡tú puedes!"), sin explicaciones del
+  porqué.
+- Sin abreviaturas inventadas; si un término necesita explicación, esa
+  explicación es la instrucción del superíndice, no una nota aparte.
 
-| El bloque... | ¿Lleva instrucciones? |
+## Cuándo un movimiento lleva instrucciones y cuándo no
+
+La skill (`instrucciones_hyrox`) razona esto en dos pasos: primero
+**si vale la pena** escribir instrucciones para ese movimiento, y solo
+si sí, **qué** instrucciones dar. Parámetros generales, no de un
+momento puntual.
+
+| El movimiento... | ¿Lleva instrucciones? |
 |---|---|
-| Movimiento poco conocido por el atleta | Sí. Instrucción en 2–3 renglones y, si existe, ilustración con superíndice formal (ver `GLOSARIO-ILUSTRACIONES.md`). |
+| Poco conocido por el atleta | Sí. Instrucción en 2–3 renglones y, si existe, ilustración con superíndice formal (ver `GLOSARIO-ILUSTRACIONES.md`). |
 | Ejecución específica (tempo, rango, pausa, carga `@`) | Sí. Lo específico es justo lo que hay que escribir. |
 | Formato con pasos (EMOM por minutos, intervalos, simulador) | Sí. Cada paso en su renglón, nunca en una sola línea corrida. |
 | Regla de parada o de escala ("si...", "hasta...") | Sí. La condición es parte de la instrucción. |
@@ -73,28 +100,101 @@ Parámetros generales, no de un momento puntual.
 
 Lectura de la tabla: las instrucciones cubren lo que el atleta no puede
 deducir de los números. Si series, reps, carga y descanso ya lo dicen
-todo, el bloque no lleva instrucciones y no se inventa texto para
-rellenar.
+todo, el movimiento no lleva instrucciones y no se inventa texto para
+rellenar. Un movimiento sin instrucciones no es un hueco: es una
+decisión.
+
+## Proceso retroalimentativo: instrucciones base por ejercicio
+
+Este glosario va acumulando, **a grandes rasgos**, las instrucciones de
+los ejercicios ya trabajados. Cada vez que se trabaja un ejercicio, sus
+instrucciones base se meten aquí, para que la skill las tenga como
+referencia al razonar.
+
+**Regla clave: la skill NO copia y pega estas instrucciones tal cual.**
+Son la base para razonar, no un texto fijo. La skill lee la base, lee
+el movimiento y (cuando exista) el perfil del atleta, y razona qué
+instrucciones dar en ese momento, con qué forma y con qué detalle.
+Si la base dice algo que ya no aplica, se razona y se cambia; si el
+atleta ya domina el movimiento, las instrucciones se acortan o se
+quitan.
+
+### Ejercicios con instrucciones base guardadas
+
+#### Chest Fly 3x12 (accesorio, lunes, Lenin — guardado 7 Dic 2026)
+
+Base desde Sheets, columna Indicaciones del lunes (M2), reescrita en
+viñetas cortas:
+
+- Controla el peso en todo el recorrido.
+- Baja con calma y sube con control.
+- Completa el rango completo en cada repetición.
+- Mantén la tensión en el músculo, sin rebotes ni impulsos.
+
+#### Strict Press 3x8 (accesorio, lunes, Lenin — guardado 7 Dic 2026)
+
+Base desde Sheets, columna Indicaciones del lunes (M2), reescrita en
+viñetas cortas (misma base del bloque de accesorios del lunes):
+
+- Controla el peso en todo el recorrido.
+- Baja con calma y sube con control.
+- Completa el rango completo en cada repetición.
+- Mantén la tensión en el músculo, sin rebotes ni impulsos.
+
+Nota: en Sheets el lunes es una fila por día, no una por accesorio, así
+que Chest Fly y Strict Press comparten la celda M2 del lunes 7 Dic.
+Cuando se trabaje cada ejercicio por separado, sus bases se afinan
+aquí por separado.
+
+## Perfil del atleta (archivo pendiente, aún no existe)
+
+La skill, cuando el archivo exista, debe leer el **perfil del atleta**
+antes de decidir si escribe instrucciones y cuáles. Ese archivo **aún
+no se ha creado**; se creará después y se poblará con información que
+haga entender el estado físico actual del atleta.
+
+Campos que deberá tener el perfil del atleta (mínimo):
+
+- **Nivel de desarrollo**: en qué punto está el atleta (fuerza,
+  técnica, experiencia en cada tipo de movimiento).
+- **Agilidad**: qué tan ágil es, qué movimientos le cuestan más.
+- **Si requiere correcciones puntuales o no**: si hay que estarle
+  corrigiendo cosas concretas en cada sesión, o si ya ejecuta solo.
+- **Limitaciones y puntos débiles**: por ejemplo, rango de movimiento
+  (tobillo izquierdo), músculos a priorizar.
+- **Historial de errores**: qué errores ha cometido en cada movimiento,
+  para que la instrucción apunte justo ahí.
+- **Autonomía**: si el atleta ya conoce el movimiento y solo necesita
+  los números, o si necesita la instrucción escrita cada vez.
+
+Cómo razona la skill con el perfil (cuando exista):
+
+- Atleta que **requiere correcciones puntuales** → instrucciones más
+  presentes, apuntando al error concreto, en viñetas cortas.
+- Atleta que **ya domina el movimiento** → instrucciones más cortas
+  o ninguna; los números bastan.
+- Atleta con **limitación en un movimiento** → la instrucción cubre
+  justo esa limitación (rango, control, tempo), no todo el movimiento.
+- Atleta **poco ágil / movimiento nuevo** → instrucción en 2–3
+  renglones con ilustración si existe.
+
+**Hasta que el perfil exista, la skill usa solo el movimiento y las
+instrucciones base de este glosario. No inventa datos del atleta:**
+ni su nivel, ni su agilidad, ni si necesita correcciones. Si no hay
+perfil, se razona como si el atleta conociera el movimiento estándar
+y solo lo específico (tempo, rango, pausa, formato) pidiera texto.
 
 ## Longitud
 
-- **Por bloque**: 1–3 renglones. Cada renglón, una acción.
+- **Por movimiento**: 1–3 viñetas. Cada viñeta, una acción.
 - **Workouts**: siempre como lista por renglón (- Min 1 / - Min 2),
   nunca en una sola línea corrida.
 - **Movimientos poco conocidos**: la instrucción del superíndice es de
   2–3 renglones como máximo.
 - Nunca un párrafo largo: el atleta lee las instrucciones de pie, antes
   de cargar. Si el texto no cabe en una mirada, no se va a leer.
-
-## Tono
-
-- Directo, en imperativo, en segunda persona implícita.
-- Sin motivación ("¡vamos!", "¡tú puedes!"), sin explicaciones del
-  porqué, sin rodeos.
-- En español, con el peso siempre con `@` (por ejemplo
-  "Power Clean max reps @185-225 lb").
-- Sin abreviaturas inventadas; si un término necesita explicación, esa
-  explicación es la instrucción del superíndice, no una nota aparte.
+- En la app solo se ven dos renglones directos; el resto queda tras
+  «Leer más».
 
 ## Reglas de lectura de keywords
 
@@ -140,6 +240,9 @@ manda la más específica del bloque.
 - Las instrucciones prescritas no cambian con el check-in del atleta.
   El check-in (Readiness, sueño, dolor) decide el **ajuste** del día,
   no el texto que el atleta lee.
-- Una sesión puede tener bloques con instrucciones y bloques sin ellas:
-  el workout lleva su lista por renglón y el principal estándar no
-  lleva nada. La instrucción es por bloque, no por día.
+- Una sesión puede tener movimientos con instrucciones y movimientos sin
+  ellas: el workout lleva su lista por renglón y el principal estándar
+  no lleva nada. La instrucción es por movimiento, no por día.
+- Cada ejercicio trabajado alimenta este glosario con sus instrucciones
+  base (a grandes rasgos); la skill las usa como referencia para
+  razonar, nunca para copiar y pegar.

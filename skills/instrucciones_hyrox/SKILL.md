@@ -1,18 +1,23 @@
 # Skill: instrucciones_hyrox
 
-Razonar si un bloque de entrenamiento Fitness Lab HYROX lleva
-instrucciones, qué deben contener y qué no, a partir de su texto,
-sin inventar datos.
+Razonar si un movimiento de entrenamiento Fitness Lab HYROX lleva
+instrucciones, qué deben contener y de qué forma ponerlas, a partir
+del movimiento, de las instrucciones base del glosario y (cuando
+exista) del perfil del atleta, sin inventar datos.
 
-Fuente de verdad: `~/workspace/hyrox-training/GLOSARIO-INSTRUCCIONES.md`.
-Compatible con `~/workspace/custom-skills/cronograma_hyrox/SKILL.md`:
-las instrucciones van al inicio de la sesión, antes del calentamiento.
-Variable Instrucciones: texto explícito para el atleta, 1–3 renglones
-por bloque. Nunca un párrafo, nunca texto interno.
+Fuente de verdad: `GLOSARIO-INSTRUCCIONES.md` (repo) /
+`~/workspace/hyrox-training/GLOSARIO-INSTRUCCIONES.md`.
+Compatible con `cronograma_hyrox`: las instrucciones ya no van en un
+bloque propio de sesión; van **debajo del nombre del movimiento**,
+dentro de su tarjeta, solo cuando ese movimiento las lleva, en
+**viñetas cortas y concretas**, recortadas a dos renglones en la app
+con «Leer más» si hay más.
+Variable Instrucciones: texto explícito para el atleta, 1–3 viñetas
+por movimiento. Nunca un párrafo, nunca texto interno.
 
 ## Qué debe decir y qué no
 
-- **Sí**: qué hacer (una acción por renglón), en qué orden, cómo
+- **Sí**: qué hacer (una acción por viñeta), en qué orden, cómo
   (tempo, rango, carga `@`, pausa), cuándo parar o qué cuenta como
   hecho, seguridad solo si hay un riesgo concreto.
 - **No**: residuos de instrucciones internas, razones por las que va
@@ -23,31 +28,93 @@ por bloque. Nunca un párrafo, nunca texto interno.
 
 ## Procedimiento
 
-1. Leer la sesión de Sheets: bloque, título, volumen, objetivo,
-   indicaciones (columna Indicaciones).
-2. Decidir si el bloque lleva instrucciones, buscando señales en este
-   orden de prioridad (la primera que aplique manda; si hay conflicto,
-   manda la más específica del bloque):
-   - Movimiento poco conocido / superíndice → sí, 2–3 renglones con
-     ilustración si existe.
-   - Formato con pasos / condición ("EMOM", "Min 1", "Min 2",
-     "por minuto", "si...", "hasta...", "escala", "max reps") → sí,
-     una instrucción por renglón, nunca en una sola línea corrida.
-   - Ejecución específica ("tempo", "pausa", "rango", "controlado",
-     "sin rebotar") → sí, lo específico va escrito.
-   - Bloque estándar conocido ("Bench Press", "Back Squat", "3x6",
-     "3x12") con series, reps y descanso completos → no lleva
-     instrucciones; no rellenar.
-   - Residuo interno (razones, etiquetas de lógica, mensajes de
-     sistema, textos de ejemplo) → no va en la app; se reporta al
-     entrenador qué se quitó.
-3. Si el bloque pide instrucciones y Sheets no trae ninguna, no
-   inventar: dejar "sin dato" y reportar al entrenador.
-4. Verificar longitud y tono: 1–3 renglones por bloque, imperativo
-   directo, en español, peso siempre con `@`. Workouts siempre como
-   lista por renglón (- Min 1 / - Min 2).
-5. Las instrucciones prescritas no cambian con el check-in del atleta;
-   el check-in decide el ajuste del día, no el texto que el atleta lee.
+### Paso 1 — ¿Vale la pena escribir instrucciones para este movimiento?
+
+Razonar primero esto, antes de escribir nada. Leer la sesión de
+Sheets: bloque, título, volumen, objetivo, indicaciones (columna
+Indicaciones). Buscar señales en este orden de prioridad (la primera
+que aplique manda; si hay conflicto, manda la más específica del
+bloque):
+
+- Movimiento poco conocido / superíndice → **sí**, 2–3 renglones con
+  ilustración si existe.
+- Formato con pasos / condición ("EMOM", "Min 1", "Min 2",
+  "por minuto", "si...", "hasta...", "escala", "max reps") → **sí**,
+  una instrucción por renglón, nunca en una sola línea corrida.
+- Ejecución específica ("tempo", "pausa", "rango", "controlado",
+  "sin rebotar") → **sí**, lo específico va escrito.
+- Bloque estándar conocido ("Bench Press", "Back Squat", "3x6",
+  "3x12") con series, reps y descanso completos → **no lleva**
+  instrucciones; no rellenar. Los números ya lo dicen todo.
+- Residuo interno (razones, etiquetas de lógica, mensajes de
+  sistema, textos de ejemplo) → no va en la app; se reporta al
+  entrenador qué se quitó.
+
+Si la respuesta es no, se deja el movimiento sin bloque de
+instrucciones. Un movimiento sin instrucciones no es un hueco: es
+una decisión.
+
+### Paso 2 — Si sí, ¿qué instrucciones dar, en función del movimiento?
+
+1. Leer las **instrucciones base del ejercicio en el glosario**
+   (sección "Proceso retroalimentativo"), si ese ejercicio ya se
+   trabajó. Son la base para razonar, **no un texto para copiar y
+   pegar tal cual**. Si la base ya no aplica al momento actual, se
+   razona y se cambia.
+2. Si el ejercicio no tiene base en el glosario, razonar desde el
+   movimiento mismo: qué es lo específico que el atleta no puede
+   deducir de los números (tempo, rango, pausa, orden, condición).
+3. Leer el **perfil del atleta** si existe (ver abajo). En función
+   de él, decidir el detalle y la forma: qué apuntar, cuánto
+   detalle, si hace falta la instrucción o basta con los números.
+4. Escribir las instrucciones en **viñetas cortas y concretas**,
+   una acción por viñeta, en imperativo directo, en español, peso
+   siempre con `@`. Workouts siempre como lista por renglón
+   (- Min 1 / - Min 2).
+5. Verificar longitud y tono: 1–3 viñetas por movimiento. En la app
+   solo se ven dos renglones directos; el resto queda tras
+   «Leer más».
+
+### Paso 3 — Retroalimentación: guardar la base en el glosario
+
+Después de trabajar un ejercicio, meter sus instrucciones base
+(a grandes rasgos) en `GLOSARIO-INSTRUCCIONES.md`, sección
+"Proceso retroalimentativo". Así el glosario crece ejercicio por
+ejercicio y la próxima vez la skill razona desde esa base, sin
+empezar de cero y sin copiar y pegar.
+
+## Perfil del atleta (archivo pendiente, aún no existe)
+
+El archivo **"perfil del atleta" aún no se ha creado**. Se creará
+después y se poblará con el estado físico actual del atleta. Hasta
+entonces, la skill usa **solo el movimiento y las instrucciones base
+del glosario, sin inventar datos del atleta**.
+
+Cuando el perfil exista, la skill debe leerlo antes de decidir
+(Paso 1 y Paso 2) y razonar con él:
+
+- **Nivel de desarrollo**: en qué punto está el atleta en ese
+  movimiento. Si ya lo domina, las instrucciones se acortan o se
+  quitan; si está en desarrollo, se escriben.
+- **Agilidad**: qué tan ágil es, qué movimientos le cuestan más.
+  Un movimiento que le cuesta lleva instrucción; uno que domina, no.
+- **Si requiere correcciones puntuales o no**: si hay que estarle
+  corrigiendo cosas concretas, la instrucción apunta justo a ese
+  error; si ya ejecuta solo, basta con los números.
+- **Limitaciones y puntos débiles**: la instrucción cubre justo esa
+  limitación (rango, control, tempo), no todo el movimiento.
+- **Historial de errores**: qué errores ha cometido en ese
+  movimiento, para que la instrucción apunte ahí.
+- **Autonomía**: si el atleta ya conoce el movimiento o necesita la
+  instrucción escrita cada vez.
+
+Campos mínimos que deberá tener el perfil (ver glosario): nivel de
+desarrollo, agilidad, correcciones puntuales (sí/no y cuáles),
+limitaciones y puntos débiles, historial de errores, autonomía.
+
+**Sin perfil, no se inventa nada del atleta**: ni su nivel, ni su
+agilidad, ni si necesita correcciones. Se razona como si el atleta
+conociera el movimiento estándar y solo lo específico pidiera texto.
 
 ## Ejemplos
 
@@ -60,6 +127,13 @@ por bloque. Nunca un párrafo, nunca texto interno.
 - **Movimiento poco conocido de calentamiento** (superíndice formal):
   → **sí, 2–3 renglones** con ilustración, sin la razón por la que va
   en el calentamiento.
+- **Chest Fly 3x12** (Lenin, lunes, accesorio): ejecución específica
+  (control, rango) → **sí, en viñetas**, desde la base del glosario
+  (controla el peso / baja con calma / rango completo / tensión sin
+  rebotes), razonada, no copiada tal cual. Si el perfil (cuando
+  exista) dice que el atleta ya lo domina, se acorta a lo esencial.
+- **Strict Press 3x8** (Lenin, lunes, accesorio): igual que Chest Fly,
+  base en el glosario desde Sheets M2 del lunes 7 Dic 2026.
 - **Long Run comprometida + medio simulador 4x (1 km a ritmo de 1 km fresco)**
   (Lenin, sábado): formato con pasos → **sí**, el orden de los
   intervalos va por renglón.
@@ -69,13 +143,16 @@ por bloque. Nunca un párrafo, nunca texto interno.
 
 ## Lo que no se hace
 
-- No inventar instrucciones si el bloque no trae señal de necesitarlas
+- No inventar instrucciones si el movimiento no trae señal de necesitarlas
   ni dato en Sheets.
-- No rellenar un bloque estándar con texto para que "no se vea vacío".
+- No rellenar un movimiento estándar con texto para que "no se vea vacío".
 - No publicar residuos internos: razones, etiquetas de lógica, mensajes
   de sistema o textos de ejemplo.
 - No reescribir las palabras del entrenador: el glosario razona si el
-  bloque lleva instrucciones y qué deben contener; el texto es de Sheets.
+  movimiento lleva instrucciones y qué deben contener; el texto es de Sheets.
+- No copiar y pegar las instrucciones base del glosario tal cual: son
+  base para razonar, no texto fijo.
+- No inventar datos del perfil del atleta mientras ese archivo no exista.
 - No usar el check-in del atleta para cambiar las instrucciones prescritas.
-- No poner las instrucciones en medio del bloque ni después del principal:
-  van al inicio de la sesión, antes del calentamiento.
+- No poner las instrucciones en un bloque propio de sesión: van debajo
+  del nombre del movimiento, dentro de su tarjeta.
