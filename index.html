@@ -2222,7 +2222,7 @@ function openDay(idx, skipPush){
     /* Solo el botón: sin título, sin nota, sin nombre ni descripción.
        El nombre real del archivo va solo en aria-label / data. */
     fitEl.innerHTML = (det.fitFiles || []).map(function(f){
-      return '<button type="button" class="fit-dl" data-fit-href="'+esc(f.href)+'" data-fit-name="'+esc(f.name)+'" aria-label="Descargar archivo para tu reloj: '+esc(f.name)+'">Descargar para tu reloj</button>';
+      return '<button type="button" class="fit-dl" data-fit-href="'+esc(f.href)+'" data-fit-name="'+esc(f.name)+'" aria-label="Archivo de Entrenamiento Reloj: '+esc(f.name)+'">Archivo de Entrenamiento Reloj</button>';
     }).join("");
     fitEl.querySelectorAll("[data-fit-href]").forEach(function(btn){
       btn.addEventListener("click", function(){ downloadFitFile(btn); });
