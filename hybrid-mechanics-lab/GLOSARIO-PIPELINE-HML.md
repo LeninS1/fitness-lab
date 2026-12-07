@@ -11,6 +11,9 @@ Regla común: cada paso guarda su salida antes de pasar al siguiente, para
 que cualquier resultado se pueda revisar hacia atrás. Sin dato, se reporta
 "sin dato", nunca se inventa. Nada se finge para que el pipeline "avance".
 
+**Decisión HML:** el pipeline en 7 pasos y el software asignado a cada
+paso son decisiones del proyecto, no citas de libro.
+
 ## Paso 1 — Video (grabar)
 
 - **Qué entra:** el atleta, el gesto y su contexto real (superficie,
@@ -25,6 +28,23 @@ que cualquier resultado se pueda revisar hacia atrás. Sin dato, se reporta
   mano), cuerpo completo visible durante todo el gesto, buena luz,
   plano lateral para el análisis 2D inicial. La ficha de contexto se
   llena en el momento, no de memoria después.
+
+## Ficha de contexto
+
+- **Qué significa:** el registro escrito que acompaña a cada video, con
+  los datos reales de esa grabación: atleta, gesto, fecha, superficie
+  y su fricción si se conoce, carga real, momento de la sesión (qué
+  repetición de la sesión es), fatiga declarada por el atleta y
+  objetivo de la sesión. **Definición HML.**
+- **Por qué importa:** es la única fuente del contexto real. Sin ficha,
+  el análisis no sabe en qué condiciones se hizo el gesto y tiene que
+  fingir que eran ideales — lo que el proyecto prohíbe.
+- **Cómo se conforma:** se llena en el momento de grabar, no de memoria
+  después. Cada campo que no se conoce se escribe «sin dato» con su
+  causa. Una ficha llenada después, de memoria, se marca como tal
+  («llenada a posteriori») y el análisis la trata como menos fiable:
+  lo que dependa de un dato a posteriori no se convierte en
+  recomendación, solo en observación.
 
 ## Paso 2 — Análisis cinemático (leer el video)
 
@@ -44,13 +64,159 @@ que cualquier resultado se pueda revisar hacia atrás. Sin dato, se reporta
   el error en velocidad y aceleración. El filtrado se registra: qué
   filtro y con qué parámetros, para que sea repetible.
 
+## Ruido
+
+- **Qué significa:** la variación pequeña y rápida de una posición
+  detectada entre cuadros consecutivos que no corresponde a un
+  movimiento real del atleta, sino a la imprecisión de la detección en
+  el video (cambio de luz, borrosidad, oclusión parcial, resolución).
+  **Definición HML.**
+- **Por qué importa:** es el error que el filtrado tiene que quitar y
+  que la derivación numérica amplifica. Un análisis que no distingue
+  ruido de gesto no puede decir si una velocidad alta es real o es
+  artefacto.
+- **Cómo se conforma:** se observa como saltos cuadro a cuadro que no
+  siguen la trayectoria suave del gesto. No se mide con un número
+  único en el Punto 2; se controla por dos vías: la visibilidad del
+  punto y el filtrado registrado. Si un tramo tiene mucho ruido y baja
+  visibilidad, ese tramo es «sin dato», no se «limpia» inventando
+  posiciones.
+
+## Filtrado y suavizado de datos cinemáticos
+
+- **Qué significa:** filtrar es limpiar las posiciones medidas cuadro a
+  cuadro antes de derivarlas. Las posiciones que salen del video
+  siempre tienen ruido, y al derivar para obtener velocidad y
+  aceleración ese ruido se amplifica: un error pequeño en posición se
+  convierte en un error grande en velocidad y aún mayor en
+  aceleración. Suavizar (ajustar una curva a los datos) reduce ese
+  ruido antes de derivar.
+- **Por qué importa:** sin filtrado, las velocidades y aceleraciones
+  calculadas reflejan el ruido de la detección tanto como el
+  movimiento real, y las métricas que dependen de ellas no son
+  fiables. El filtrado no es un detalle cosmético: forma parte del
+  análisis y condiciona todo lo que viene después.
+- **Cómo se conforma:** se elige un método de suavizado o ajuste de
+  curva y sus parámetros antes de derivar, y se registra por escrito
+  qué filtro se usó y con qué parámetros, para que el cálculo sea
+  repetible. Un filtro demasiado fuerte borra movimiento real; uno
+  demasiado débil deja pasar el ruido. Qué filtro concreto usar y con
+  qué parámetros queda pendiente de definir en el Punto 3; en los tres
+  libros proporcionados no se verificó ningún filtro concreto (el
+  filtro de Butterworth no aparece en ninguno de ellos).
+- Fuente: Thomas, Zeni y Winter, 2023, cap. 3, secs. 3.5.1–3.5.5
+  («Nature of Unprocessed Image Data», «Signal Versus Noise in
+  Kinematic Data», «Problems of Calculating Velocities and
+  Accelerations», «Smoothing and Curve Fitting of Data», «Comparison
+  of Some Smoothing Techniques»), pp. 52–60, según índice — contenido
+  no verificado en el archivo proporcionado (cuerpo del capítulo no
+  incluido). En Hall y en Tözeren no se encontró tratamiento del
+  filtrado de datos cinemáticos.
+
+## Derivación numérica
+
+- **Qué significa:** calcular la velocidad como el cambio de posición
+  entre cuadros dividido por el tiempo entre cuadros, y la aceleración
+  como el cambio de velocidad entre cuadros dividido por ese mismo
+  tiempo. La velocidad y la aceleración no se miden directamente en el
+  video: se calculan desde las posiciones. **Definición HML.**
+- **Por qué importa:** sin el tiempo entre cuadros no hay velocidad,
+  solo desplazamiento. Por eso la derivación depende de la frecuencia
+  de muestreo y del filtrado: derivar posiciones sin filtrar amplifica
+  el ruido y produce velocidades y aceleraciones falsas.
+- **Cómo se conforma:** por las posiciones filtradas, por el tiempo de
+  cada cuadro y por el método de derivación declarado (por ejemplo,
+  diferencia entre cuadros consecutivos). Se deriva siempre después de
+  filtrar, nunca antes. El método concreto se fija en el Punto 3 con
+  el primer video real; lo que queda fijado aquí es el orden:
+  posiciones → filtrado → derivación, sin saltos.
+
+## Visibilidad
+
+- **Qué significa:** el número de 0 a 1 que MediaPipe asigna a cada
+  punto detectado en cada cuadro, como confianza de que ese punto está
+  realmente ahí y no tapado o fuera de plano. 1 es totalmente visible;
+  0 es no detectado. **Definición HML, sobre el valor que arroja
+  MediaPipe Pose.**
+- **Por qué importa:** es la única señal que dice, cuadro a cuadro, si
+  una posición existe o hay que reportarla como «sin dato». Sin umbral
+  declarado, «baja visibilidad» lo decide cada uno y dos análisis del
+  mismo video dan resultados distintos.
+- **Cómo se conforma:** por el valor que arroja MediaPipe en la columna
+  `visibilidad` de la CSV y por un umbral declarado por escrito en
+  cada análisis. Por debajo del umbral, la posición se reporta «sin
+  dato» (x, y vacíos) y no se usa para derivar ni para calcular
+  ángulos. El umbral vigente es el del script (`VISIBILIDAD_MINIMA =
+  0.5` en `scripts/leer_video.py`); si se cambia, se cambia en el
+  script y en esta entrada a la vez, y se anota en el análisis. Nunca
+  se rellena un punto por debajo del umbral con el valor del cuadro
+  anterior ni con una interpolación silenciosa.
+
+## Oclusión
+
+- **Qué significa:** que un punto del cuerpo no se ve en el video en un
+  tramo, porque algo lo tapa (el implemento, otro segmento del cuerpo,
+  otra persona) o porque sale del plano de la cámara. **Definición
+  HML.**
+- **Por qué importa:** es la causa más frecuente de «sin dato» en el
+  Paso 2. Una oclusión no es un error del atleta ni un cero: es un
+  tramo no medido. Confundirla con una posición real produce ángulos
+  inventados.
+- **Cómo se conforma:** por su causa (qué tapa qué), su tramo (de qué
+  cuadro a qué cuadro) y los puntos afectados. Se anota en el análisis:
+  «tramo [cuadros] sin dato en [puntos] por oclusión de [causa]». Las
+  métricas que dependen de esos puntos en ese tramo quedan «sin dato»;
+  las demás métricas siguen. No se rellena la oclusión con posiciones
+  estimadas.
+
+## Calibración / escala
+
+- **Qué significa:** el paso que convierte las posiciones del video (en
+  píxeles o en unidades normalizadas de la cámara) a longitudes reales
+  (en metros), usando una longitud conocida que aparece en el video,
+  por ejemplo la estatura del atleta o una marca de longitud conocida
+  colocada en el suelo. **Definición HML.**
+- **Por qué importa:** sin calibración, una «longitud de paso» o una
+  velocidad en el video no tienen unidades reales y no se pueden
+  comparar entre videos grabados a distinta distancia. Con
+  calibración, sí. Es la diferencia entre describir el gesto en la
+  pantalla y medirlo en el suelo.
+- **Cómo se conforma:** por la longitud de referencia usada, su valor
+  real en metros y el factor de escala que resulta (metros por píxel o
+  por unidad normalizada), registrado por escrito en cada análisis. Si
+  no hay longitud de referencia en el video, las métricas de longitud
+  y de velocidad lineal se reportan «sin dato» en metros; los ángulos,
+  que no necesitan escala, sí se pueden calcular. La calibración
+  concreta se define en el Punto 3 con el primer video real; aquí
+  queda fijado que sin ella no hay longitudes en metros.
+
+## Frecuencia de muestreo / fps
+
+- **Qué significa:** el número de cuadros por segundo (fps) con el que
+  se grabó el video y, por tanto, el número de posiciones que hay por
+  segundo para cada articulación. El tiempo entre dos cuadros
+  consecutivos es 1 / fps segundos. **Definición HML.**
+- **Por qué importa:** es el denominador de la derivación numérica: sin
+  fps no hay velocidad ni aceleración, y dos videos con distinto fps
+  no dan series temporales comparables aunque midan el mismo gesto.
+- **Cómo se conforma:** por el fps que registra la cámara al grabar, que
+  queda guardado con el video y en la CSV (columna `tiempo_s`). Se
+  registra en cada análisis: fps del video y tiempo entre cuadros. Si
+  el fps no se conoce, el tiempo de cada cuadro es «sin dato» y no se
+  derivan velocidades ni aceleraciones.
+
 ## Paso 3 — Calculadora matricial (calcular)
 
 - **Qué entra:** las posiciones filtradas y la cadena cinemática
   declarada para ese movimiento (raíz, segmentos, articulaciones).
 - **Qué sale:** ángulos articulares, velocidades y aceleraciones en el
-  tiempo, calculados con matrices de rotación, transformaciones
-  homogéneas y Jacobiano (Craig, 2005, caps. 2, 3 y 5).
+  tiempo, calculados con matrices de rotación y transformaciones
+  homogéneas y, para las velocidades, con el Jacobiano en su uso
+  cinemático (Craig, 2005, caps. 2, 3, 4 y 5; las aceleraciones se
+  tratan en el cap. 6). Los ángulos a partir de posiciones son
+  cinemática inversa (Craig, 2005, cap. 4). El uso del Jacobiano para
+  fuerzas y torques no se hace en este paso: pertenece a una fase
+  posterior.
 - **Qué software:** MATLAB para el prototipo y la validación (es su
   fuerte: álgebra matricial), Python para el producto (el mismo
   cálculo, ya validado, con NumPy). Ver
@@ -77,8 +243,8 @@ que cualquier resultado se pueda revisar hacia atrás. Sin dato, se reporta
   número comparable.
 - **Cómo se conforma:** cada métrica se define en el Punto 6 por
   movimiento. Aquí solo queda la forma: qué se mide, en qué instante
-  o ventana, con qué unidades y con qué referencia. Una métrica sin
-  definición exacta no se usa.
+  o ventana, con qué operación se resume la serie, con qué unidades y
+  con qué referencia. Una métrica sin definición exacta no se usa.
 
 ## Paso 5 — Focos rojos y recomendaciones (interpretar)
 
@@ -97,8 +263,8 @@ que cualquier resultado se pueda revisar hacia atrás. Sin dato, se reporta
   personalizado; lo que queda fuera es un foco rojo candidato; se
   revisa si se repite entre repeticiones y si tiene sentido con el
   contexto; solo entonces se escribe la recomendación, con su origen.
-  Nunca más recomendaciones de las que el atleta puede atender a la
-  vez.
+  Nunca más de tres recomendaciones por análisis (ver
+  `GLOSARIO-FRAMEWORK-HML.md`, entrada Recomendación).
 
 ## Paso 6 — Simulación (mostrar el gesto corregido)
 
@@ -116,6 +282,8 @@ que cualquier resultado se pueda revisar hacia atrás. Sin dato, se reporta
   recomendado a los ángulos y se anima el resultado. Es una
   simulación cinemática: muestra posiciones, no fuerzas. Las fuerzas
   y torques pertenecen a una fase posterior y no se fingen aquí.
+  **Decisión HML:** empezar por una simulación cinemática 2D sin
+  fuerzas es una decisión de alcance del MVP.
 
 ## Paso 7 — Re-grabación (cerrar el loop)
 
@@ -128,7 +296,8 @@ que cualquier resultado se pueda revisar hacia atrás. Sin dato, se reporta
 - **Por qué importa:** sin re-grabación no se sabe si la recomendación
   funcionó. El análisis que no se comprueba es una hipótesis, no un
   resultado.
-- **Cómo se conforma:** se repiten los pasos 1 a 5 con el nuevo video
+- **Cómo se conforma:** se repiten los pasos 1 a 6 con el nuevo video
+  (incluida la simulación del gesto corregido con los nuevos ángulos)
   y se comparan las métricas antes y después, con lectura puntual:
   el éxito depende del objetivo de ese momento (a veces es ir más
   rápido, a veces es salir con menos fatiga). El contraste con las

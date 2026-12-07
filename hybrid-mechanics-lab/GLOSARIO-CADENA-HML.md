@@ -8,11 +8,19 @@ dos raíces, cuándo conviene cada una, y se deja la elección por movimiento
 para el Punto 6.
 
 Fuentes: John J. Craig, *Introduction to Robotics: Mechanics and Control*,
-3.ª ed., Pearson, 2005, cap. 3 (cinemática de manipuladores: un
-manipulador es, en general, una cadena cinemática abierta) y cap. 2
-(marcos de referencia y transformaciones). David A. Winter y cols.,
-*Biomechanics and Motor Control of Human Movement*, 5.ª ed., Wiley, 2023,
-cap. 4 (masa de segmento y centro de masa de un sistema multisegmento).
+3.ª ed., Pearson, 2005, cap. 1, sec. 1.2, p. 5 (un manipulador es
+usualmente una cadena cinemática abierta, en el caso de los robots
+industriales típicos), cap. 3, sec. 3.2, p. 63 (un manipulador puede
+pensarse como un conjunto de cuerpos conectados en cadena por
+articulaciones; algunos robots tienen estructuras cinemáticas cerradas)
+y cap. 2 (marcos de referencia y transformaciones). Stephen J. Thomas,
+Joseph A. Zeni y David A. Winter, *Winter's Biomechanics and Motor Control
+of Human Movement*, 5.ª ed., Wiley, 2023, cap. 4 (masa de segmento y
+centro de masa de un sistema multisegmento; contenido no verificado en el
+archivo proporcionado, que contiene solo índice y cap. 1). Susan J. Hall,
+*Basic Biomechanics*, 6.ª ed., McGraw-Hill, 2012, cap. 13, método
+segmentario, pp. 436–437. Aydın Tözeren, *Human Body Dynamics*, Springer,
+2000, cap. 3, sec. 3.3, pp. 58–59.
 
 ## Cadena cinemática
 
@@ -36,22 +44,31 @@ cap. 4 (masa de segmento y centro de masa de un sistema multisegmento).
   HML hay dos raíces posibles, que se explican abajo. No hay una raíz
   "correcta" en general: hay una raíz adecuada para cada pregunta.
 
-## Raíz pelvis (estándar)
+## Raíz pelvis (por defecto en HML)
 
 - **Qué significa:** tomar la pelvis como origen de la cadena. Desde la
   pelvis, la cadena se ramifica: una rama a cada pierna (muslo →
   pierna → pie) y una rama a cada brazo (brazo → antebrazo → mano),
   más el tronco hacia arriba.
-- **Por qué importa:** es la raíz estándar en biomecánica humana porque
-  la pelvis está cerca del centro de masa del cuerpo. Winter y cols.
-  (2023, cap. 4) dedican el análisis del centro de masa del cuerpo y
-  de un sistema multisegmento a esa idea: el movimiento del cuerpo
-  se entiende mejor desde su centro de masa que desde un extremo.
+- **Por qué importa:** la pelvis está cerca del centro de masa del
+  cuerpo, así que describe la postura completa del cuerpo desde su
+  centro. El cálculo del centro de masa de un sistema multisegmento se
+  describe en Thomas, Zeni y Winter (2023, cap. 4, sec. 4.1.4, según
+  índice), en Hall (2012, cap. 13, método segmentario, pp. 436–437)
+  y en Tözeren (2000, cap. 3, sec. 3.3, pp. 58–59). **Decisión HML:**
+  que la pelvis sea la raíz por defecto es una decisión del proyecto;
+  la justificación por el centro de masa sí viene de los libros. Que
+  la pelvis sea «la raíz estándar en biomecánica humana» no se
+  verificó en ninguno de los archivos proporcionados: es una decisión
+  de HML, no una afirmación citada.
 - **Cómo se conforma:** la pelvis es el nodo central; cada rama es una
-  cadena abierta en el sentido de Craig (2005, cap. 3). Sirve para
-  describir la postura completa del cuerpo y para comparar el gesto
-  entre atletas, porque la referencia es el propio cuerpo y no el
-  suelo.
+  cadena abierta en el sentido de Craig (2005, cap. 1, sec. 1.2,
+  p. 5). La ramificación (pelvis con varias ramas) no está en Craig:
+  su manipulador es una sola cadena serie (cap. 3, sec. 3.2, p. 63).
+  La ramificación es una adaptación HML/biomeánica, no una cita de
+  Craig. Sirve para describir la postura completa del cuerpo y para
+  comparar el gesto entre atletas, porque la referencia es el propio
+  cuerpo y no el suelo.
 - **Cuándo usarla:** cuando la pregunta es sobre la postura y la
   coordinación general del cuerpo, o cuando se comparan dos atletas
   entre sí. Es la raíz por defecto del framework.
@@ -69,11 +86,15 @@ cap. 4 (masa de segmento y centro de masa de un sistema multisegmento).
 - **Cómo se conforma:** el pie de apoyo es el origen fijo durante ese
   apoyo; cuando cambia el pie de apoyo, cambia la raíz. Por eso esta
   raíz solo tiene sentido tramo a tramo, en cada apoyo, no para todo
-  el gesto a la vez.
+  el gesto a la vez. Es una cadena abierta con base fija en ese apoyo:
+  el pie está fijo al suelo y el cuerpo se mueve sobre él, con el
+  extremo superior libre. Solo es cadena cerrada si además el otro
+  extremo está fijo (por ejemplo, pie apoyado y manos empujando algo
+  fijo); ese caso se declara por tramo, no se presume por usar la
+  raíz pie.
 - **Cuándo usarla:** cuando la pregunta es sobre la transmisión de
   fuerza desde el suelo o sobre un apoyo concreto, por ejemplo en un
-  paso con carga. Es una cadena cerrada en ese apoyo: el pie está
-  fijo al suelo y el cuerpo se mueve sobre él.
+  paso con carga.
 
 ## Pelvis vs pie: no son lo mismo
 
@@ -89,11 +110,15 @@ cap. 4 (masa de segmento y centro de masa de un sistema multisegmento).
   y a la transmisión de fuerza. Confundirlas es mezclar dos
   referencias.
 - **Cómo se decide:** en el Punto 6, por movimiento, se declara la
-  raíz principal y, si hace falta, la raíz secundaria para un tramo.
-  La regla es: una raíz por análisis, declarada por escrito, y si se
-  cambia de raíz a mitad del análisis, se dice y se vuelve a calcular
-  desde el principio. Nunca se mezclan ángulos de una raíz con
-  posiciones de la otra.
+  raíz principal y, si hace falta, la raíz secundaria para un tramo
+  concreto. La regla es: una raíz por tramo y por cálculo, declarada
+  por escrito. Un mismo análisis puede tener dos raíces en tramos
+  distintos, pero nunca mezcladas en el mismo cálculo: si se cambia
+  de raíz, se dice, se declara el tramo en el que aplica la nueva raíz
+  y se vuelve a calcular ese tramo desde el principio. Nunca se
+  mezclan ángulos de una raíz con posiciones de la otra.
+  **Decisión HML:** admitir dos raíces en tramos distintos de un mismo
+  análisis es una decisión del proyecto.
 
 ## Cadena abierta vs cadena cerrada
 
@@ -101,6 +126,10 @@ cap. 4 (masa de segmento y centro de masa de un sistema multisegmento).
   ejemplo, la mano en el aire o el pie en el aire durante un paso).
   Una cadena cerrada tiene los dos extremos fijos (por ejemplo, el
   pie apoyado en el suelo mientras las manos empujan algo fijo).
+  Craig solo menciona las «closed kinematic structures» como excepción
+  a la cadena simple (cap. 3, sec. 3.2, p. 63); la definición de
+  cadena cerrada como pie fijo al suelo es propia de HML, no una cita
+  de Craig.
 - **Por qué importa:** en cadena cerrada, mover una articulación obliga
   a mover las demás: no se puede cambiar un ángulo sin compensar en
   otro lado. Eso explica por qué un error en el tobillo aparece como
@@ -133,4 +162,5 @@ cap. 4 (masa de segmento y centro de masa de un sistema multisegmento).
   se añaden después cuando haya captura que los sostenga.
 - **Cómo se conforma:** se declara por articulación en la cadena de
   cada movimiento (Punto 6). Un grado que no se mide no se reporta
-  como cero: se reporta "sin dato".
+  como cero: se reporta "sin dato". La tabla por articulación se
+  define en el Punto 6; aquí queda fijado el principio, no la tabla.
