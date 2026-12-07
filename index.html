@@ -551,14 +551,12 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 <section id="gate" aria-label="Acceso con código" hidden>
   <div class="gate-card">
     <div class="gate-brand">Fitness <span>Lab</span></div>
-    <p class="gate-sub">Ingresa tu código de 4 dígitos para entrar a tu perfil. Cada código abre solo sus Sesiones de Entrenamiento, las métricas y los resultados de su atleta.</p>
     <form id="gateForm">
       <label for="gateCode">Tu código</label>
       <input id="gateCode" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" aria-describedby="gateError">
       <div class="gate-error" id="gateError" role="alert"></div>
       <button class="btn btn-yellow gate-btn" type="submit">Entrar a mi perfil →</button>
     </form>
-    <p class="gate-note" id="gateSyncNote">Al entrar con tu código, ves tus Sesiones de Entrenamiento y registras tu check-in de hoy.</p>
   </div>
 </section>
 
@@ -568,7 +566,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <div class="topbar-in">
     <div class="brand">
       <h1>Fitness <span>Lab</span></h1>
-      <p>Compartida · Control de entrenamiento</p>
     </div>
     <div class="datebox"><strong id="todayLabel">Hoy</strong><span>Check-in diario</span></div>
   </div>
@@ -577,21 +574,20 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 <main class="wrap">
   <!-- Session bar: perfil abierto -->
   <div class="sessionbar">
-    <div><strong id="sessionName">—</strong><small id="sessionRole">—</small></div>
+    <div><strong id="sessionName">—</strong></div>
     <button class="btn btn-ghost" id="btnLock" type="button">Bloquear · cambiar código</button>
   </div>
   <!-- Selector de atleta: sin esto no había forma de abrir otro perfil
        que el inicial; cada botón abre el perfil de ese atleta con su
        propia semana (ver renderAthleteBar / selectAthlete). -->
   <div class="athletes" id="athleteBar" role="group" aria-label="Perfiles de atletas"></div>
-  <p class="athletes-hint" id="athletesHint">Toca el bloque de un atleta para ver su perfil y sus métricas.</p>
 
   <!-- Perfil del atleta: oculto en el panel principal. Solo se muestra
        al hacer clic en el bloque/nombre de ese atleta (ver selectAthlete). -->
   <div class="profile-card" id="profileCard" aria-label="Perfil del atleta" hidden>
     <div class="profile-head">
       <div class="profile-ini" id="p-ini" aria-hidden="true">LS</div>
-      <div><h2 id="p-name">Lenin Santana</h2><p id="p-role">Atleta · HYROX</p></div>
+      <div><h2 id="p-name">Lenin Santana</h2></div>
       <button class="btn btn-ghost profile-close" id="btnCloseProfile" type="button">← Volver al panel</button>
     </div>
     <div class="profile-grid" id="p-grid"></div>
@@ -614,21 +610,19 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
             <select id="f-tipo">
               <option>Gym</option><option>Carrera</option><option>Workout HYROX</option><option>Movilidad</option><option>Descanso</option><option>Mixto</option>
             </select></div>
-          <div class="grid-divider">Del reloj <span>Solo lectura · no editable</span></div>
-          <div class="field readonly"><label for="f-sueno-s">Score de sueño (0–100) · reloj</label><input type="number" id="f-sueno-s" min="0" max="100" placeholder="Del reloj" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
-          <div class="field readonly"><label for="f-fc">FC en reposo (ppm) · reloj</label><input type="number" id="f-fc" min="25" max="120" placeholder="Del reloj" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
-          <div class="field readonly"><label for="f-hrv">HRV (ms) · reloj</label><input type="number" id="f-hrv" min="0" max="300" placeholder="Del reloj" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
-          <div class="field readonly"><label for="f-bb">Body Battery (0–100) · reloj</label><input type="number" id="f-bb" min="0" max="100" placeholder="Del reloj" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
-          <div class="field readonly"><label for="f-read">Readiness (0–100) · reloj</label><input type="number" id="f-read" min="0" max="100" placeholder="Del reloj" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
-          <div class="grid-divider">Tu percepción <span>Esto sí lo registras tú</span></div>
-          <div class="field"><label for="f-sueno-h">Sueño (horas)</label><input type="number" id="f-sueno-h" step="0.1" min="0" max="16" placeholder="7.8" inputmode="decimal"></div>
-          <div class="field"><label for="f-energia">Energía (1–10)</label><input type="number" id="f-energia" min="1" max="10" placeholder="6" inputmode="numeric"></div>
-          <div class="field"><label for="f-dolor">Dolor / molestia (0–10)</label><input type="number" id="f-dolor" min="0" max="10" placeholder="0" inputmode="numeric"></div>
-          <div class="field"><label for="f-motiv">Motivación (1–10)</label><input type="number" id="f-motiv" min="1" max="10" placeholder="8" inputmode="numeric"></div>
-          <div class="field"><label for="f-dur">Duración (min)</label><input type="number" id="f-dur" min="0" max="600" placeholder="60" inputmode="numeric"></div>
-          <div class="field"><label for="f-rpe">RPE sesión (1–10)</label><input type="number" id="f-rpe" min="1" max="10" step="0.5" placeholder="7" inputmode="decimal"></div>
-          <div class="field"><label for="f-carga">Carga (opcional, sRPE auto si hay duración × RPE)</label><input type="number" id="f-carga" min="0" placeholder="Auto" inputmode="numeric"></div>
-          <div class="field full"><label for="f-obs">Observaciones / percepciones</label><textarea id="f-obs" placeholder="Cómo dormiste, cómo se sintió la sesión, algo que el reloj no ve…"></textarea></div>
+          <div class="field readonly"><label for="f-sueno-s">Score de sueño (0–100)</label><input type="number" id="f-sueno-s" min="0" max="100" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
+          <div class="field readonly"><label for="f-fc">FC en reposo (ppm)</label><input type="number" id="f-fc" min="25" max="120" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
+          <div class="field readonly"><label for="f-hrv">HRV (ms)</label><input type="number" id="f-hrv" min="0" max="300" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
+          <div class="field readonly"><label for="f-bb">Body Battery (0–100)</label><input type="number" id="f-bb" min="0" max="100" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
+          <div class="field readonly"><label for="f-read">Readiness (0–100)</label><input type="number" id="f-read" min="0" max="100" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"></div>
+          <div class="field"><label for="f-sueno-h">Sueño (horas)</label><input type="number" id="f-sueno-h" step="0.1" min="0" max="16" inputmode="decimal"></div>
+          <div class="field"><label for="f-energia">Energía (1–10)</label><input type="number" id="f-energia" min="1" max="10" inputmode="numeric"></div>
+          <div class="field"><label for="f-dolor">Dolor / molestia (0–10)</label><input type="number" id="f-dolor" min="0" max="10" inputmode="numeric"></div>
+          <div class="field"><label for="f-motiv">Motivación (1–10)</label><input type="number" id="f-motiv" min="1" max="10" inputmode="numeric"></div>
+          <div class="field"><label for="f-dur">Duración (min)</label><input type="number" id="f-dur" min="0" max="600" inputmode="numeric"></div>
+          <div class="field"><label for="f-rpe">RPE sesión (1–10)</label><input type="number" id="f-rpe" min="1" max="10" step="0.5" inputmode="decimal"></div>
+          <div class="field"><label for="f-carga">Carga</label><input type="number" id="f-carga" min="0" inputmode="numeric"></div>
+          <div class="field full"><label for="f-obs">Observaciones</label><textarea id="f-obs"></textarea></div>
         </div>
       </form>
     </div>
@@ -637,7 +631,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <h2>Escala del día</h2>
       <div class="scorebar" id="semaforo">
         <div class="scorebar-head">
-          <div><strong id="semTitle">Sin datos todavía</strong><div class="scorebar-sub">Tu punto en la escala de hoy</div></div>
+          <div><strong id="semTitle"></strong></div>
           <div class="scorebar-value" id="semScore">—<small> / 100</small></div>
         </div>
         <div class="scorebar-track-zone">
@@ -655,18 +649,15 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 
     <div class="card" id="actualizacionesCard">
       <h2>Actualizaciones</h2>
-      <p class="sub">Contraste de carrera: la misma prueba, hoy frente a hace un mes.</p>
       <div class="updates-contrast" aria-label="Contraste de la carrera de hoy con la de hace un mes">
         <div class="updates-col is-today">
           <span>Hoy · Carrera del día</span>
           <strong>Misma prueba</strong>
-          <p>Resultado de hoy en la prueba repetida.</p>
         </div>
         <div class="updates-vs" aria-hidden="true">vs</div>
         <div class="updates-col">
           <span>Hace un mes</span>
           <strong>Misma prueba</strong>
-          <p>Resultado de hace un mes en la misma prueba.</p>
         </div>
       </div>
       <div class="updates-result"><b>Mejor resultado hoy.</b> En la misma prueba, el resultado de hoy supera al de hace un mes.</div>
@@ -674,19 +665,16 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 
     <div class="card" id="registroCard" hidden>
       <h2>Tu registro de hoy</h2>
-      <pre class="rowbox" id="rowPreview">Tu fila aparecerá aquí cuando llenes el check-in.</pre>
+      <pre class="rowbox" id="rowPreview"></pre>
       <div class="actions">
-        <button class="btn btn-yellow" id="btnAdd" type="button">Guardar en esta sesión</button>
-        <button class="btn btn-ghost" id="btnCopy" type="button">Copiar la fila</button>
-        <button class="btn btn-ghost" id="btnCsv" type="button">Descargar CSV</button>
+        <button class="btn btn-yellow" id="btnAdd" type="button">Guardar</button>
       </div>
       <div class="status" id="copyStatus" role="status" aria-live="polite"></div>
     </div>
 
     <div class="card">
       <h2>Registros de esta sesión</h2>
-      <p class="sub">Lo que guardes aquí queda en pantalla mientras la app esté abierta, para que puedas revisar o exportar varios días seguidos.</p>
-      <div id="entriesList"><div class="empty">Todavía no guardas ningún registro en esta sesión.</div></div>
+      <div id="entriesList"></div>
       <div class="actions"><button class="btn btn-ghost" id="btnCsvAll" type="button">Descargar todos en CSV</button></div>
     </div>
   </section>
@@ -697,9 +685,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <h2>Sesiones de Entrenamiento — Diciembre 2026</h2>
       <p class="sub" id="syncStatus" role="status" style="margin-top:12px" hidden></p>
       <h3>Semana</h3>
-      <p class="week-hint">Toca un día para abrir su sesión: una baraja de bloques ordenada por el cronograma del entrenamiento — instrucciones, calentamiento, movilidad, principal, accesorios, workout y video — cada bloque con su tamaño y estructura según lo que es.</p>
       <div class="week" id="weekList"></div>
-      <p class="footer note">Slots semanales de la plantilla: fuerza, carrera, workout y movilidad distribuidos en los 7 días.</p>
     </div>
   </section>
 
@@ -709,62 +695,52 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
     <div class="card detail-head">
       <div class="dow-big" id="d-dow">Día</div>
       <h2 id="d-title" style="margin-top:4px">Sesión</h2>
-      <div id="d-tags"></div>
       <div class="detail-grid">
         <div class="detail-stat"><span>Objetivo</span><b id="d-objetivo">—</b></div>
-        <div class="detail-stat duration-stat"><span>Duración estimada</span><button type="button" class="duration-info-btn" id="d-duration-info-btn" aria-label="Ver desglose de la duración estimada" aria-expanded="false" aria-controls="d-duration-popover" title="Ver desglose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="2"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.5" fill="currentColor" stroke="currentColor"/></svg></button><b id="d-duracion">—</b><div class="duration-popover" id="d-duration-popover" role="dialog" aria-label="Desglose de la duración estimada" hidden><div class="duration-popover-head"><strong>Desglose</strong><button type="button" class="duration-popover-close" id="d-duration-close" aria-label="Cerrar desglose">×</button></div><ul class="duration-breakdown" id="d-duracion-breakdown"></ul><div class="duration-note">Suma todo el entrenamiento: calentamiento, trabajo y descansos, transiciones entre ejercicios, preparación del workout, workout y estiramiento, más una holgura para imprevistos.</div></div></div>
+        <div class="detail-stat duration-stat"><span>Duración estimada</span><button type="button" class="duration-info-btn" id="d-duration-info-btn" aria-label="Ver desglose de la duración estimada" aria-expanded="false" aria-controls="d-duration-popover" title="Ver desglose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="2"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.5" fill="currentColor" stroke="currentColor"/></svg></button><b id="d-duracion">—</b><div class="duration-popover" id="d-duration-popover" role="dialog" aria-label="Desglose de la duración estimada" hidden><div class="duration-popover-head"><strong>Desglose</strong><button type="button" class="duration-popover-close" id="d-duration-close" aria-label="Cerrar desglose">×</button></div><ul class="duration-breakdown" id="d-duracion-breakdown"></ul></div></div>
         <!-- Sin cuadro aparte de Volumen: el volumen de Sheets se reparte
              en sus bloques (principal, accesorios y workout), cada
              ejercicio en su tarjeta con sus sets / reps. -->
       </div>
       <!-- CRONOGRAMA: orden razonado de la sesión, no el orden de la hoja -->
-      <div class="deck-crono" id="d-crono" aria-label="Cronograma de la sesión">
-        <div class="deck-crono-head"><strong>Cronograma de la sesión</strong><span>El orden sigue la lógica del entrenamiento, no el orden de la hoja</span></div>
-        <div class="deck-crono-track" id="d-crono-track"></div>
-      </div>
       <!-- BARAJA DE BLOQUES: cada bloque con tamaño y estructura según lo que es -->
       <div class="deck" id="d-deck">
       <section class="deck-block deck-block--instrucciones" id="d-instrucciones-block" data-block-type="instrucciones" data-crono="0">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">1</span><div><span class="deck-fase">Fase 0 · Antes de empezar</span><h3>Instrucciones</h3></div><span class="deck-kind">Solo texto</span></div>
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">1</span><div><h3>Instrucciones</h3></div></div>
         <div class="instr-text" id="d-instrucciones"></div>
-        <div class="instr-source">Texto de tu hoja — columnas Instrucciones / Indicaciones. Se sube con el script de sincronización.</div>
       </section>
       <section class="deck-block deck-block--calentamiento" id="d-calentamiento-block" data-block-type="calentamiento" data-crono="1">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">2</span><div><span class="deck-fase">Fase 1 · Activación</span><h3>Calentamiento</h3></div><span class="deck-kind">Secuencia</span></div>
-        <p class="sub" style="margin-bottom:10px">En orden, uno tras otro, pensado para los ejercicios principales de hoy.</p>
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">2</span><div><h3>Calentamiento</h3></div></div>
         <ol class="warmup-list" id="d-calentamiento"></ol>
       </section>
       <section class="deck-block deck-block--movilidad" id="d-movilidad-block" data-block-type="movilidad" data-crono="2">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">3</span><div><span class="deck-fase">Fase 2 · Preparación articular</span><h3>Movilidad</h3></div><span class="deck-kind">Compacto</span></div>
-        <p class="sub" style="margin-bottom:10px">Antes de la fuerza: abre los rangos que pide el principal de hoy.</p>
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">3</span><div><h3>Movilidad</h3></div></div>
         <div class="excards" id="d-movilidad"></div>
       </section>
       <section class="deck-block deck-block--principal" id="d-principal-block" data-block-type="principal" data-crono="3">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">4</span><div><span class="deck-fase">Fase 3 · Fresco · Mayor demanda</span><h3>Ejercicio principal</h3></div><span class="deck-kind">Sets · Reps · Descanso</span></div>
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">4</span><div><h3>Ejercicio principal</h3></div></div>
         <div class="excards" id="d-principal"></div>
       </section>
       <section class="deck-block deck-block--accesorios" id="d-accesorios-block" data-block-type="accesorios" data-crono="4">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">5</span><div><span class="deck-fase">Fase 4 · Volumen complementario</span><h3>Accesorios</h3></div><span class="deck-kind">Sets · Reps · Descanso</span></div>
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">5</span><div><h3>Accesorios</h3></div></div>
         <div class="excards cols" id="d-accesorios"></div>
       </section>
       <section class="deck-block deck-block--workout" id="d-workout-block" data-block-type="workout" data-crono="5">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">6</span><div><span class="deck-fase">Fase 5 · Con fatiga acumulada</span><h3>Workout</h3></div><span class="deck-kind">Lista</span></div>
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">6</span><div><h3>Workout</h3></div></div>
         <div class="excards" id="d-workout"></div>
       </section>
       <section class="deck-block deck-block--video" id="d-video-block" data-block-type="video" data-crono="6">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">7</span><div><span class="deck-fase">Apoyo visual · Durante la sesión</span><h3>Ejemplos en video</h3></div><span class="deck-kind">Video 16:9</span></div>
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">7</span><div><h3>Ejemplos en video</h3></div></div>
         <div class="video-stage" id="d-video-stage">
           <div class="video-frame-wrap" id="d-video-wrap">
             <div class="video-placeholder" id="d-video-placeholder">
               <div class="play-big" id="d-video-ph-icon" aria-hidden="true"></div>
-              <strong id="d-video-ph-title">Elige un ejercicio para ver su video</strong>
-              <span id="d-video-ph-text">Toca cualquier tarjeta del carrusel de abajo y el ejemplo se carga en este reproductor.</span>
+              <strong id="d-video-ph-title"></strong>
             </div>
             <iframe id="d-video-iframe" title="Video del ejercicio" hidden allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen playsinline></iframe>
           </div>
           <div class="video-meta">
-            <div><strong id="d-video-title">Sin ejercicio seleccionado</strong><span id="d-video-sub">Reproductor dentro de la app</span></div>
-            <span class="live-dot" id="d-video-badge" hidden>Reproduciendo aquí</span>
+            <div><strong id="d-video-title"></strong><span id="d-video-sub"></span></div>
           </div>
         </div>
         <div class="carousel-wrap">
@@ -784,13 +760,11 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <section class="panel" id="panel-semana">
     <div class="card">
       <h2>Contraste semanal</h2>
-      <p class="sub">Aquí se cruzan los dos lados: lo objetivo (reloj/banda: sueño, FC, HRV, carga) contra lo subjetivo (tus scores y percepciones). Con los registros guardados en esta sesión se calcula:</p>
-      <div class="kv"><span>Carga aguda (suma 7 días, sRPE)</span><b id="w-acute">—</b></div>
+      <div class="kv"><span>Carga aguda</span><b id="w-acute">—</b></div>
       <div class="kv"><span>Días registrados en esta sesión</span><b id="w-days">0</b></div>
       <div class="kv"><span>RPE promedio</span><b id="w-rpe">—</b></div>
       <div class="kv"><span>Sueño promedio (h)</span><b id="w-sleep">—</b></div>
       <div class="kv"><span>Readiness promedio</span><b id="w-read">—</b></div>
-      <p class="footer note">La carga crónica, el ACWR (aguda ÷ crónica, zona sana aprox. 0.8–1.3) y la monotonía se calculan con tu historial completo de registros, no solo con lo de esta sesión.</p>
     </div>
   </section>
 
@@ -801,11 +775,11 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 <script>
 var ATHLETES = {
   lenin: {
-    name: "Lenin Santana", short: "Lenin", ini: "LS", role: "Atleta · HYROX",
+    name: "Lenin Santana", short: "Lenin", ini: "LS", role: "Atleta",
     profile: { disciplina:"HYROX · Atleta híbrido", peso:"88.0 kg", estatura:"", edad:"", fcReposo:"43 ppm", fcReposoAt:"6 dic · 6:42", vo2:"Sin estimación aún", vo2At:"", altitud:"2,150 m", altitudLugar:"Ciudad de México", foco:"Diciembre 2026 · Hipertrofia" },
     week: [
-      {dow:"Lunes", cls:"gym", title:"Gym — Pecho + deltoide anterior + core/oblicuos", desc:"Principal: bench press. Accesorios: pectoral, deltoide anterior y trabajo de core / oblicuos.", tags:["Fuerza","Compuesto primero"],
-       detail:{objetivo:"Pecho y deltoide anterior, con trabajo de core / oblicuos.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.",
+      {dow:"Lunes", cls:"gym", title:"Gym — Pecho + deltoide anterior + core/oblicuos", desc:"Principal: bench press. Accesorios: pectoral, deltoide anterior y trabajo de core / oblicuos.", tags:[],
+       detail:{objetivo:"Pecho y deltoide anterior, con trabajo de core / oblicuos.", volumen:"", intensidad:"",
         calentamiento:[
           {name:"Cinta o bici suave", detail:"3 min · Sube la temperatura antes de cargar el hombro"},
           {name:"Rotaciones de hombro con banda", detail:"10 por lado · Prepara el manguito para el bench press"},
@@ -821,8 +795,8 @@ var ATHLETES = {
           {name:"Hanging Leg Raise", focus:"Core", sets:"3", reps:"10-12", rest:"45 s"},
           {name:"Pallof Press", focus:"Core / oblicuos", sets:"3", reps:"12 por lado", rest:"45 s"}
         ]}},
-      {dow:"Martes", cls:"gym", title:"Gym — Espalda · énfasis romboides, trapecios y erectores", desc:"Principal: Barbell Row. Accesorios: romboides, trapecios y erectores espinales.", tags:["Fuerza","Compuesto primero"],
-       detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.",
+      {dow:"Martes", cls:"gym", title:"Gym — Espalda · énfasis romboides, trapecios y erectores", desc:"Principal: Barbell Row. Accesorios: romboides, trapecios y erectores espinales.", tags:[],
+       detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"", intensidad:"",
         calentamiento:[
           {name:"Remo ergómetro suave", detail:"3 min · Mismo patrón de jalón del ejercicio principal"},
           {name:"Gato–vaca", detail:"8 reps · Movilidad torácica y de columna"},
@@ -836,8 +810,8 @@ var ATHLETES = {
           {name:"Encogimientos con mancuernas", focus:"Trapecios", sets:"3", reps:"12", rest:"60 s"},
           {name:"Hiperextensiones en banco", focus:"Erectores espinales", sets:"3", reps:"12", rest:"60 s"}
         ]}},
-      {dow:"Miércoles", cls:"gym", title:"Gym — Piernas completo · énfasis flexores, tibial y glúteos", desc:"Principal: back squat. Accesorios: flexores (isquios), musculatura tibial y glúteos.", tags:["Fuerza","Compuesto primero"],
-       detail:{objetivo:"Pierna completa, con énfasis en flexores (isquios), musculatura tibial y glúteos.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.",
+      {dow:"Miércoles", cls:"gym", title:"Gym — Piernas completo · énfasis flexores, tibial y glúteos", desc:"Principal: back squat. Accesorios: flexores (isquios), musculatura tibial y glúteos.", tags:[],
+       detail:{objetivo:"Pierna completa, con énfasis en flexores (isquios), musculatura tibial y glúteos.", volumen:"", intensidad:"",
         calentamiento:[
           {name:"Bici suave", detail:"3 min · Calienta rodilla y cadera"},
           {name:"Movilidad de cadera 90/90", detail:"8 por lado · Rotación interna y externa para la sentadilla"},
@@ -852,8 +826,8 @@ var ATHLETES = {
           {name:"Tibial raises contra pared", focus:"Musculatura tibial", sets:"3", reps:"15", rest:"45 s"},
           {name:"Hip thrust", focus:"Glúteos", sets:"3", reps:"12", rest:"60 s"}
         ]}},
-      {dow:"Jueves", cls:"gym", title:"Gym — Pecho + deltoide anterior + core/oblicuos", desc:"Principal: bench press. Accesorios: pectoral, deltoide anterior y trabajo de core / oblicuos.", tags:["Fuerza","Compuesto primero"],
-       detail:{objetivo:"Pecho y deltoide anterior, con trabajo de core / oblicuos.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.",
+      {dow:"Jueves", cls:"gym", title:"Gym — Pecho + deltoide anterior + core/oblicuos", desc:"Principal: bench press. Accesorios: pectoral, deltoide anterior y trabajo de core / oblicuos.", tags:[],
+       detail:{objetivo:"Pecho y deltoide anterior, con trabajo de core / oblicuos.", volumen:"", intensidad:"",
         calentamiento:[
           {name:"Cinta o bici suave", detail:"3 min · Sube la temperatura antes de cargar el hombro"},
           {name:"Rotaciones de hombro con banda", detail:"10 por lado · Prepara el manguito para el bench press"},
@@ -869,8 +843,8 @@ var ATHLETES = {
           {name:"Hanging Leg Raise", focus:"Core", sets:"3", reps:"10-12", rest:"45 s"},
           {name:"Pallof Press", focus:"Core / oblicuos", sets:"3", reps:"12 por lado", rest:"45 s"}
         ]}},
-      {dow:"Viernes", cls:"gym", title:"Gym — Espalda · énfasis romboides, trapecios y erectores", desc:"Principal: Barbell Row. Accesorios: romboides, trapecios y erectores espinales.", tags:["Fuerza","Compuesto primero"],
-       detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"Definido en tu programa del ciclo.", intensidad:"Alta en el principal: ahí va la carga fuerte; accesorios con RPE controlado.",
+      {dow:"Viernes", cls:"gym", title:"Gym — Espalda · énfasis romboides, trapecios y erectores", desc:"Principal: Barbell Row. Accesorios: romboides, trapecios y erectores espinales.", tags:[],
+       detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"", intensidad:"",
         calentamiento:[
           {name:"Remo ergómetro suave", detail:"3 min · Mismo patrón de jalón del ejercicio principal"},
           {name:"Gato–vaca", detail:"8 reps · Movilidad torácica y de columna"},
@@ -885,7 +859,7 @@ var ATHLETES = {
           {name:"Hiperextensiones en banco", focus:"Erectores espinales", sets:"3", reps:"12", rest:"60 s"}
         ]}},
       {dow:"Sábado", cls:"run", title:"Workout HYROX", desc:"Workout del ciclo o carrera larga, según la semana (7–13, 14–20, 21–27, 28–31).", tags:["Workout"],
-       detail:{objetivo:"Workout del ciclo o carrera larga, según la semana (7–13, 14–20, 21–27, 28–31).", volumen:"Definido en tu programa del ciclo.", intensidad:"Definida en tu programa del ciclo.",
+       detail:{objetivo:"Workout del ciclo o carrera larga, según la semana (7–13, 14–20, 21–27, 28–31).", volumen:"", intensidad:"",
         calentamiento:[
           {name:"Bici o remo suave", detail:"3 min · Calentamiento general progresivo"},
           {name:"Movilidad de cadera y hombro", detail:"8 por lado · Rangos que pide el workout de hoy"},
@@ -908,8 +882,8 @@ var ATHLETES = {
     ]
   },
   sebastian: {
-    name: "Sebastián Santana", short: "Sebastián", ini: "SS", role: "Atleta · perfil por completar",
-    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", fcReposo:"", vo2:"", altitud:"", foco:"Sesiones de Entrenamiento · Diciembre 2026" },
+    name: "Sebastián Santana", short: "Sebastián", ini: "SS", role: "Atleta",
+    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", fcReposo:"", vo2:"", altitud:"", foco:"" },
     week: null
   },
   temo: {
@@ -918,8 +892,8 @@ var ATHLETES = {
     week: null
   },
   ricardo: {
-    name: "Ricardo Madrid", short: "Ricardo", ini: "RM", role: "Atleta · perfil por completar",
-    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", fcReposo:"", vo2:"", altitud:"", foco:"Sesiones de Entrenamiento · Diciembre 2026" },
+    name: "Ricardo Madrid", short: "Ricardo", ini: "RM", role: "Atleta",
+    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", fcReposo:"", vo2:"", altitud:"", foco:"" },
     week: null
   }
 };
@@ -947,13 +921,13 @@ ATHLETES.temo.week = JSON.parse(JSON.stringify(ATHLETES.lenin.week));
   lunes.tags = (lunes.tags || []).concat(["Workout"]);
 })();
 var TEMPLATE_WEEK = [
-  {dow:"Lunes", cls:"gym", title:"Gym — Fuerza A", desc:"Estructura lista. Volumen e intensidad por definir cuando esté el perfil y los tests de este atleta.", tags:["Fuerza","Pendiente perfil"]},
-  {dow:"Martes", cls:"run", title:"Carrera", desc:"Slot de carrera de la plantilla semanal.", tags:["Carrera"]},
-  {dow:"Miércoles", cls:"gym", title:"Gym — Fuerza B", desc:"Estructura lista. Volumen e intensidad por definir.", tags:["Fuerza","Pendiente perfil"]},
-  {dow:"Jueves", cls:"run", title:"Carrera + movilidad", desc:"Slot de carrera suave y movilidad.", tags:["Carrera","Movilidad"]},
-  {dow:"Viernes", cls:"gym", title:"Gym — Fuerza C", desc:"Estructura lista. Volumen e intensidad por definir.", tags:["Fuerza","Pendiente perfil"]},
-  {dow:"Sábado", cls:"run", title:"Workout", desc:"Slot de workout del ciclo.", tags:["Workout"]},
-  {dow:"Domingo", cls:"", title:"Movilidad / descanso", desc:"Recuperación.", tags:["Movilidad","Descanso"]}
+  {dow:"Lunes", cls:"gym", title:"Gym — Fuerza A", desc:"", tags:[]},
+  {dow:"Martes", cls:"run", title:"Carrera", desc:"", tags:[]},
+  {dow:"Miércoles", cls:"gym", title:"Gym — Fuerza B", desc:"", tags:[]},
+  {dow:"Jueves", cls:"run", title:"Carrera + movilidad", desc:"", tags:[]},
+  {dow:"Viernes", cls:"gym", title:"Gym — Fuerza C", desc:"", tags:[]},
+  {dow:"Sábado", cls:"run", title:"Workout", desc:"", tags:[]},
+  {dow:"Domingo", cls:"", title:"Movilidad / descanso", desc:"", tags:[]}
 ];
 
 /* ===== Configuración de sincronización =====
@@ -985,7 +959,6 @@ var lastSyncData = null; // respuesta del endpoint al validar el código
 /* Si el despliegue del Apps Script quedó con acceso solo para cuentas de
    Google, el endpoint devuelve la página de login de Google en vez del JSON.
    Este aviso se muestra tal cual en la app. */
-var ANYONE_MSG = "⚠ El endpoint devolvió la página de inicio de sesión de Google, no tus datos: el despliegue del Apps Script quedó con acceso solo para cuentas de Google. En el Apps Script ve a Implementar → Administrar implementaciones y cambia el acceso a «Anyone» (cualquier persona); sin eso, la app no puede leer tu programa ni enviar tus scores.";
 function parseSyncJson(text){
   var t = String(text == null ? "" : text).replace(/^\s+/, "");
   if(t.charAt(0) === "<" || t.indexOf("accounts.google.com") >= 0) return { login: true };
@@ -1098,7 +1071,7 @@ function parseWarmup(raw){
   if(!raw) return [];
   if(Array.isArray(raw)){
     return raw.map(function(item){
-      if(item && typeof item === "object") return { name: String(item.name || item.movimiento || "").trim(), detail: String(item.detail || item.detalle || "").trim() };
+      if(item && typeof item === "object") return { name: String(item.name || item.movimiento || "").trim(), detail: String(item.detail || item.detalle || "").split(/\s·\s/)[0].trim() };
       return parseWarmupPart(String(item));
     }).filter(function(s){ return s.name; });
   }
@@ -1592,7 +1565,7 @@ function parseIntensity(raw){
 function intensityBannerHtml(info){
   if(!info) return "";
   var scoreHtml = (info.score != null) ? '<span class="ib-score">'+esc(info.score)+' / 10</span>' : '';
-  return '<div class="intensity-banner ib-'+esc(info.level)+'" role="note" aria-label="'+esc(info.label)+(info.score != null ? " " + esc(info.score) + " de 10" : "")+'"><span class="ib-dot" aria-hidden="true"></span>'+scoreHtml+'<span class="ib-label">'+esc(info.label)+'</span>'+(info.note ? '<span class="ib-note">· '+esc(info.note)+'</span>' : '')+'</div>';
+  return '<div class="intensity-banner ib-'+esc(info.level)+'" role="note" aria-label="'+esc(info.label)+(info.score != null ? " " + esc(info.score) + " de 10" : "")+'"><span class="ib-dot" aria-hidden="true"></span>'+scoreHtml+'</div>';
 }
 /* El Volumen de Sheets llega como UN texto corrido con todos los
    ejercicios del día ("Bench Press 3x6, Chest Fly 3x12, …
@@ -1702,13 +1675,6 @@ function dayDetail(d){
   /* Movilidad Lun/Mié/Vie (y martes) para Lenin y Temo: si el día
      corresponde y aún no trae ejercicio de movilidad desde Sheets,
      se deja el espacio listo SIN inventar el ejercicio. */
-  (function(){
-    var dowLow = String(d.dow || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    var mobilityDays = ["lunes","martes","miercoles","viernes"];
-    if((current === "lenin" || current === "temo") && mobilityDays.indexOf(dowLow) >= 0 && !movilidad.length){
-      movilidad = [{ name:"Ejercicio por definir", focus:"Movilidad", sets:"", reps:"", rest:"", nota:"", intensidad:"", video:"", placeholder:true }];
-    }
-  })();
   /* Reparto del Volumen: completa los bloques que vengan vacíos y
      agrega como accesorios los ejercicios del Volumen que aún no
      estén en ninguna tarjeta. Sin duplicados. */
@@ -1756,7 +1722,6 @@ function dayDetail(d){
     var ii = String(det.intensidad || d.intensidad || "").trim();
     var iiGeneric = !ii || /definid[ao] en tu programa/i.test(ii);
     if(io && io !== String(d.title||"").trim()) ip.push(io);
-    if(ii && !iiGeneric) ip.push(ii);
     instrRaw = ip.join(" ");
   }
   return {
@@ -2004,16 +1969,16 @@ function loadVideo(idx){
     if(ph) ph.style.display = "none";
     $("d-video-title").textContent = fmtW(ex.name);
     $("d-video-sub").textContent = ex.tipo;
-    if(badge){ badge.hidden = false; badge.textContent = "Reproduciendo aquí"; }
+    if(badge){ badge.hidden = true; }
   } else {
     iframe.removeAttribute("src");
     iframe.hidden = true;
     if(ph) ph.style.display = "";
     if(phIcon) phIcon.classList.add("off");
     if(phTitle) phTitle.textContent = fmtW(ex.name);
-    if(phText) phText.textContent = "El video de este ejercicio aún no está disponible.";
+
     $("d-video-title").textContent = fmtW(ex.name);
-    $("d-video-sub").textContent = ex.tipo + " · Video aún no disponible";
+    $("d-video-sub").textContent = ex.tipo;
     if(badge) badge.hidden = true;
   }
   document.querySelectorAll("#d-carousel .slide").forEach(function(s, si){
@@ -2023,8 +1988,7 @@ function loadVideo(idx){
     var hint = s.querySelector("[data-hint]");
     if(hint){
       var cur = currentExercises[si];
-      if(si === i) hint.textContent = hasDriveVideo(cur) ? cur.tipo + " · Reproduciendo aquí ↑" : cur.tipo + " · Video aún no disponible";
-      else hint.textContent = hasDriveVideo(cur) ? cur.tipo + " · Toca para ver aquí" : cur.tipo + " · Video aún no disponible";
+      hint.textContent = cur.tipo;
     }
   });
   updateCarCount();
@@ -2063,7 +2027,7 @@ function renderBlockFileZone(zone){
   nameEl.className = "attach-name";
   nameEl.textContent = entry.name + " ";
   var sizeEl = document.createElement("span");
-  sizeEl.textContent = "· " + fmtFileSize(entry.size) + " · en esta sesión";
+  sizeEl.textContent = "· " + fmtFileSize(entry.size);
   nameEl.appendChild(sizeEl);
   wrap.appendChild(nameEl);
   var status = document.createElement("div");
@@ -2110,7 +2074,7 @@ function renderAllBlockFiles(){
 function renderWeek(week){
   currentWeek = week || [];
   $("weekList").innerHTML = currentWeek.map(function(d, i){
-    return '<button type="button" class="day '+esc(d.cls)+'" data-day="'+i+'" aria-label="Ver detalle de '+esc(d.dow)+'"><div class="dow">'+esc(d.dow)+'</div><div><strong>'+esc(fmtW(d.title))+'</strong><p>'+esc(fmtW(d.desc))+'</p>'+(d.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'<span class="go">Ver detalle →</span></div></button>';
+    return '<button type="button" class="day '+esc(d.cls)+'" data-day="'+i+'" aria-label="Ver detalle de '+esc(d.dow)+'"><div class="dow">'+esc(d.dow)+'</div><div><strong>'+esc(fmtW(d.title))+'</strong><span class="go">Ver detalle \u2192</span></div></button>';
   }).join("");
   document.querySelectorAll("[data-day]").forEach(function(el){
     el.addEventListener("click", function(){ openDay(parseInt(el.getAttribute("data-day"), 10)); });
@@ -2122,7 +2086,6 @@ function openDay(idx){
   var det = dayDetail(d);
   $("d-dow").textContent = d.dow || "Día";
   $("d-title").textContent = fmtW(d.title || "Sesión");
-  $("d-tags").innerHTML = (d.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("");
   $("d-objetivo").textContent = det.objetivo;
   var estDur = estimateDuration(det, d);
   $("d-duracion").textContent = formatDuration(estDur.total);
@@ -2214,7 +2177,7 @@ function openDay(idx){
       });
     });
   } else {
-    warmEl.innerHTML = '<li class="warmup-empty">Calentamiento definido en tu programa del ciclo.</li>';
+    warmEl.innerHTML = '';
   }
   /* Tarjeta por ejercicio: nombre, grupo, sets, reps, descanso y,
      solo si viene de Sheets, su indicación propia. Sin indicación en
@@ -2288,7 +2251,7 @@ function openDay(idx){
       + '</div>';
     return '<article class="excard '+(isP ? 'is-principal' : (isW ? 'is-workout' : (tipo === "Movilidad" ? 'is-movilidad' : 'is-accessory')))+'" data-block-kind="'+(isWorkoutCard && wList.length ? "workout-lista" : "fuerza")+'">'
       + blockBanner
-      + '<div class="excard-top"><div><div class="excard-kicker">'+esc(tipo)+'</div><h4>'+esc(fmtW(ex.name))+'</h4></div>'
+      + '<div class="excard-top"><div><h4>'+esc(fmtW(ex.name))+'</h4></div>'
       + (ex.focus ? '<span class="ex-focus">'+esc(ex.focus)+'</span>' : '')
       + '</div>'
       + statsHtml + listHtml + nota + toggle + collapsible + '</article>';
@@ -2298,12 +2261,7 @@ function openDay(idx){
      sin inventar ejercicio, sets ni reps. */
   var mobEl = $("d-movilidad");
   if(mobEl){
-    mobEl.innerHTML = (det.movilidad || []).map(function(ex){
-      if(ex.placeholder){
-        return '<article class="excard is-movilidad"><div class="excard-top"><div><div class="excard-kicker">Movilidad</div><h4>Ejercicio por definir</h4></div><span class="ex-focus">Por asignar</span></div><div class="mobility-placeholder"><strong>Espacio listo para el ejercicio de movilidad</strong>El entrenador indicará aquí el ejercicio de este día. Todavía no hay ejercicio asignado.</div></article>';
-      }
-      return exCard(ex, "Movilidad");
-    }).join("");
+    mobEl.innerHTML = (det.movilidad || []).map(function(ex){ return exCard(ex, "Movilidad"); }).join("");
   }
   var mobBlock = $("d-movilidad-block");
   if(mobBlock) mobBlock.style.display = (det.movilidad && det.movilidad.length) ? "" : "none";
@@ -2358,7 +2316,7 @@ function openDay(idx){
     var thumbInner = id
       ? '<img src="'+esc(driveThumbUrl(id))+'" alt="" loading="lazy"><div class="play" aria-hidden="true"></div><span class="src-badge">Drive</span>'
       : '<div class="play off" aria-hidden="true"></div><span class="src-badge off">Sin video</span>';
-    var hintTxt = id ? ex.tipo + ' · Toca para ver aquí' : ex.tipo + ' · Video aún no disponible';
+    var hintTxt = ex.tipo;
     var aria = id ? 'Reproducir aquí el video de ' + ex.name : 'Ver ' + ex.name + ': video aún no disponible';
     return '<div class="slide"><button type="button" class="slide-btn" data-video="'+i+'" aria-pressed="false" aria-label="'+esc(aria)+'"><div class="thumb">'+thumbInner+'</div><div class="slide-body"><strong>'+esc(fmtW(ex.name))+'</strong><span data-hint>'+esc(hintTxt)+'</span></div></button></div>';
   }).join("");
@@ -2383,12 +2341,12 @@ function openDay(idx){
     iframe0.removeAttribute("src");
     iframe0.hidden = true;
     if(ph0) ph0.style.display = "";
-    var phT0 = $("d-video-ph-title"); if(phT0) phT0.textContent = "Sin ejercicios en esta sesión";
-    var phX0 = $("d-video-ph-text"); if(phX0) phX0.textContent = "Cuando la sesión tenga ejercicios, sus videos aparecen aquí.";
+    var phT0 = $("d-video-ph-title"); if(phT0) phT0.textContent = "";
+
     var phI0 = $("d-video-ph-icon"); if(phI0) phI0.classList.add("off");
     if(badge0) badge0.hidden = true;
-    $("d-video-title").textContent = "Sin ejercicios en esta sesión";
-    $("d-video-sub").textContent = "Reproductor dentro de la app";
+    $("d-video-title").textContent = "";
+    $("d-video-sub").textContent = "";
   }
   updateCarCount();
   document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab==="programa"); });
@@ -2430,7 +2388,7 @@ function renderAthleteBar(){
   bar.innerHTML = Object.keys(ATHLETES).map(function(key){
     var a = ATHLETES[key];
     var isOpen = key===current && profileVisible;
-    return '<button type="button" class="athlete" data-athlete="'+key+'" aria-pressed="'+(key===current ? "true" : "false")+'" aria-expanded="'+(isOpen ? "true" : "false")+'"><span class="ini" aria-hidden="true">'+esc(a.ini)+'</span><strong>'+esc(a.name)+'</strong><small>'+esc(a.role)+'</small><span class="athlete-cta">'+(isOpen ? 'Perfil abierto ↓' : 'Ver perfil y métricas →')+'</span></button>';
+    return '<button type="button" class="athlete" data-athlete="'+key+'" aria-pressed="'+(key===current ? "true" : "false")+'" aria-expanded="'+(isOpen ? "true" : "false")+'"><span class="ini" aria-hidden="true">'+esc(a.ini)+'</span><strong>'+esc(a.name)+'</strong><span class="athlete-cta">'+(isOpen ? 'Perfil abierto ↓' : 'Ver perfil y métricas →')+'</span></button>';
   }).join("");
   bar.querySelectorAll("[data-athlete]").forEach(function(btn){
     btn.addEventListener("click", function(){ selectAthlete(btn.getAttribute("data-athlete")); });
@@ -2457,25 +2415,24 @@ function renderProfile(){
   if(!$("p-name")) return;
   $("p-ini").textContent = a.ini || "";
   $("p-name").textContent = a.name || "";
-  $("p-role").textContent = a.role || "";
   var p = a.profile || {};
   /* Datos personales: los edita el atleta (edad, peso, estatura…).
      Datos del reloj: VO2 máx, FC en reposo y altitud vienen de las
      métricas del reloj y NO se editan aquí. */
   var fields = [
-    {label:"Disciplina", key:"disciplina", editable:true, placeholder:"HYROX"},
-    {label:"Peso", key:"peso", editable:true, placeholder:"Ej. 88.0 kg"},
-    {label:"Estatura", key:"estatura", editable:true, placeholder:"Ej. 175 cm"},
-    {label:"Edad", key:"edad", editable:true, placeholder:"Ej. 28 años"},
+    {label:"Disciplina", key:"disciplina", editable:true},
+    {label:"Peso", key:"peso", editable:true},
+    {label:"Estatura", key:"estatura", editable:true},
+    {label:"Edad", key:"edad", editable:true},
     {label:"FC en reposo", key:"fcReposo", editable:false, metaKey:"fcReposoAt", metaDateTime:true},
     {label:"VO2 máx", key:"vo2", editable:false, metaKey:"vo2At", metaDateOnly:true},
     {label:"Altitud de entrenamiento", key:"altitud", editable:false, metaKey:"altitudLugar", metaLocation:true},
-    {label:"Foco del ciclo", key:"foco", editable:true, placeholder:"Foco del ciclo"}
+    {label:"Foco del ciclo", key:"foco", editable:true}
   ];
   $("p-grid").innerHTML = fields.map(function(f){
     var v = String(p[f.key] == null ? "" : p[f.key]).trim();
     if(f.editable){
-      return '<div class="profile-field"><span>'+esc(f.label)+'</span><input type="text" data-profile-key="'+esc(f.key)+'" value="'+esc(v)+'" placeholder="'+esc(f.placeholder || "Por completar")+'" aria-label="'+esc(f.label)+'"></div>';
+      return '<div class="profile-field"><span>'+esc(f.label)+'</span><input type="text" data-profile-key="'+esc(f.key)+'" value="'+esc(v)+'" aria-label="'+esc(f.label)+'"></div>';
     }
     /* Métricas del reloj: en el mismo renglón del valor, a la
        derecha y en texto pequeño y difuminado —
@@ -2503,7 +2460,6 @@ function renderProfile(){
 function applyAthlete(){
   var a = ATHLETES[current];
   $("sessionName").textContent = a.name;
-  $("sessionRole").textContent = a.role;
   document.querySelectorAll(".athleteName").forEach(function(el){ el.textContent = a.name; });
   renderAthleteBar();
   renderProfile();
@@ -2514,7 +2470,7 @@ function applyAthlete(){
 }
 
 /* ===== Actualización automática del programa ===== */
-function setSyncStatus(msg){ var el = $("syncStatus"); if(el) el.textContent = msg; }
+function setSyncStatus(msg){ var el = $("syncStatus"); if(el){ el.textContent = ""; el.hidden = true; } }
 /* Aplica una lista de valores sueltos de Sheets (separados por ";"
    o saltos de línea) a un campo de cada ejercicio, en orden, solo
    donde ese ejercicio aún no trae el dato. Así el descanso, las
@@ -2718,7 +2674,7 @@ function renderSyncData(data){
   var week = mergeDays((rows || []).map(mapProgramRow).filter(Boolean));
   if(!week.length) return false;
   renderWeek(week);
-  setSyncStatus("✓ Sesiones de Entrenamiento actualizadas (" + week.length + " sesiones).");
+  setSyncStatus("");
   return true;
 }
 function syncProgram(){
@@ -2736,27 +2692,27 @@ function syncProgram(){
   }
   if(!syncUrl){
     renderWeek(a.week || TEMPLATE_WEEK);
-    setSyncStatus("Se muestra la plantilla semanal incluida en la app.");
+    setSyncStatus("");
     return;
   }
-  setSyncStatus("Actualizando tus Sesiones de Entrenamiento…");
+  setSyncStatus("");
   fetch(syncUrl + (syncUrl.indexOf("?") >= 0 ? "&" : "?") + "code=" + encodeURIComponent(sessionCode))
     .then(function(res){ return res.text(); })
     .then(function(text){
       var r = parseSyncJson(text);
       if(r.login){
         renderWeek(a.week || TEMPLATE_WEEK);
-        setSyncStatus(ANYONE_MSG);
+        setSyncStatus("");
         return;
       }
       if(r.error || !renderSyncData(r.data)){
         renderWeek(a.week || TEMPLATE_WEEK);
-        setSyncStatus("El endpoint no devolvió tus sesiones; se muestra la plantilla semanal de respaldo.");
+        setSyncStatus("");
       }
     })
     .catch(function(){
       renderWeek(a.week || TEMPLATE_WEEK);
-      setSyncStatus("No se pudo actualizar; se muestra la plantilla semanal de respaldo.");
+      setSyncStatus("");
     });
 }
 
@@ -2802,7 +2758,7 @@ function computeSemaphore(){
       scoreEl = $("semScore"), marker = $("semMarker"), bubble = $("semBubble"), track = $("semTrack");
   box.className = "scorebar";
   if(read===null && sleepH===null && sleepS===null && dolor===null && energia===null && bb===null){
-    title.textContent = "Sin datos todavía";
+    title.textContent = "";
     if(text) text.textContent = "";
     if(scoreEl) scoreEl.innerHTML = "—<small> / 100</small>";
     if(marker){ marker.classList.add("empty"); marker.style.left = "0%"; }
@@ -2898,7 +2854,7 @@ function downloadCsv(rows, filename){
 }
 function renderEntries(){
   var list = $("entriesList");
-  if(!entries.length){ list.innerHTML = '<div class="empty">Todavía no guardas ningún registro en esta sesión.</div>'; }
+  if(!entries.length){ list.innerHTML = ''; }
   else {
     list.innerHTML = entries.map(function(e){
       return '<div class="entry"><strong>'+esc(e.atleta)+' · '+esc(e.fecha)+'</strong><br>'+esc(e.tipo)+' · RPE '+esc(e.rpe||"—")+' · Carga '+(e.carga===""?"—":esc(e.carga))+' · Readiness '+esc(e.read||"—")+'<br><span style="color:var(--muted)">'+esc(e.ajuste||"")+'</span></div>';
@@ -2946,7 +2902,7 @@ $("gateForm").addEventListener("submit", function(ev){
     .then(function(text){
       var r = parseSyncJson(text);
       if(r.login){
-        $("gateError").textContent = ANYONE_MSG;
+        $("gateError").textContent = "Código no válido. Revisa los 4 dígitos e inténtalo de nuevo.";
         return;
       }
       var key = r.data && r.data.athlete;
@@ -2989,14 +2945,6 @@ $("d-carousel").addEventListener("scroll", updateCarCount);
   $(id).addEventListener("change", updateRow);
 });
 $("btnCalc").addEventListener("click", function(){ computeSemaphore(); updateRow(); });
-$("btnCopy").addEventListener("click", function(){
-  var e = updateRow();
-  var tsv = rowArray(e).join("\t");
-  var done = function(){ $("copyStatus").textContent = "✓ Fila copiada."; $("copyStatus").className = "status ok"; };
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(tsv).then(done).catch(function(){ fallbackCopy(tsv); done(); });
-  } else { fallbackCopy(tsv); done(); }
-});
 function fallbackCopy(text){
   var ta = document.createElement("textarea");
   ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
@@ -3004,20 +2952,14 @@ function fallbackCopy(text){
   try{ document.execCommand("copy"); }catch(err){}
   ta.remove();
 }
-$("btnCsv").addEventListener("click", function(){
-  var e = updateRow();
-  downloadCsv([e], "fitness-lab-"+current+"-"+e.fecha+".csv");
-  $("copyStatus").textContent = "CSV descargado con tu registro de hoy.";
-  $("copyStatus").className = "status ok";
-});
 $("btnCsvAll").addEventListener("click", function(){
-  if(!entries.length){ $("copyStatus").textContent = "No hay registros guardados en esta sesión todavía."; return; }
+  if(!entries.length){ return; }
   downloadCsv(entries, "fitness-lab-registros-sesion.csv");
 });
 $("btnAdd").addEventListener("click", function(){
   var e = updateRow();
   entries.push(e); renderEntries();
-  $("copyStatus").textContent = "✓ Registro guardado en esta sesión ("+e.fecha+"). Ya cuenta para tu contraste semanal.";
+  $("copyStatus").textContent = "✓ Guardado.";
   $("copyStatus").className = "status ok";
 });
 
@@ -3029,7 +2971,6 @@ $("btnAdd").addEventListener("click", function(){
   var months = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
   $("todayLabel").textContent = days[now.getDay()]+" "+now.getDate()+" "+months[now.getMonth()];
   var w = $("w-date"); if(w) w.textContent = "Check-in · "+days[now.getDay()]+" "+now.getDate()+" de "+months[now.getMonth()];
-  if(SYNC_URL){ $("gateSyncNote").textContent = "Al entrar con tu código, ves tus Sesiones de Entrenamiento y registras tu check-in de hoy."; }
   renderEntries();
   if(GATE_ENABLED){
     /* Con la puerta activa, sin código válido no se muestra ningún perfil:
