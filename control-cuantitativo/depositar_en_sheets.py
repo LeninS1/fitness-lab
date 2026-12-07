@@ -60,7 +60,7 @@ JSON_PATH = BASE / "ultimas-metricas.json"
 # URL /exec del Apps Script desplegado (v2). Publica, ya esta en index.html.
 DEFAULT_APPS_SCRIPT_URL = (
     "https://script.google.com/macros/s/"
-    "AKfycbxnjdRfxFHvLPXBxT9Ni153NdIrsialCsdL47KenLUQeExVhCO9lONTZKRLlJM7WDuA6A/exec"
+    "AKfycbzttqHDYTBHSL48sxdK9xBVsCmTBLauP5vwMJkWOE9KnA_qjPhiIa-QoPwMPckZUG54NQ/exec"
 )
 
 # JSON (leer_metricas_garmin.py) -> campos que acepta depositMetrics (v2).
