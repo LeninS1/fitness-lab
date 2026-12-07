@@ -162,6 +162,20 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .day .dow{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.02em;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:7px 10px;text-align:center;line-height:1.2}
 .day.gym .dow{background:var(--blue-solid);color:#fff}
 .day.run .dow{background:var(--yellow);color:var(--yellow-ink)}
+/* Píldora del día según la intensidad media de la sesión:
+   promedio = suma de intensidades de los bloques ÷ nº de bloques.
+   9–10 casi rojo · 7–8,9 amarillo-naranja difuminado ·
+   4–6,9 amarillo-verde difuminado · menos de 4 verde (sesión suave,
+   p. ej. solo zona 2). Sin bloques con intensidad, se queda el
+   color por tipo (gym / carrera) de arriba. */
+.day.gym .dow.dow--muy-alta,.day.run .dow.dow--muy-alta,.day .dow.dow--muy-alta{background:linear-gradient(135deg,#ef4444 0%,#b91c1c 55%,#991b1b 100%);color:#fff}
+.day.gym .dow.dow--alta,.day.run .dow.dow--alta,.day .dow.dow--alta{background:linear-gradient(135deg,#f97316 0%,#f59e0b 45%,#facc15 100%);color:#231300}
+.day.gym .dow.dow--media,.day.run .dow.dow--media,.day .dow.dow--media{background:linear-gradient(135deg,#facc15 0%,#a3e635 100%);color:#1c2a05}
+.day.gym .dow.dow--baja,.day.run .dow.dow--baja,.day .dow.dow--baja{background:linear-gradient(135deg,#22c55e 0%,#15803d 100%);color:#fff}
+.detail-head .dow-big.dow--muy-alta{background:linear-gradient(135deg,#ef4444 0%,#b91c1c 55%,#991b1b 100%);color:#fff}
+.detail-head .dow-big.dow--alta{background:linear-gradient(135deg,#f97316 0%,#f59e0b 45%,#facc15 100%);color:#231300}
+.detail-head .dow-big.dow--media{background:linear-gradient(135deg,#facc15 0%,#a3e635 100%);color:#1c2a05}
+.detail-head .dow-big.dow--baja{background:linear-gradient(135deg,#22c55e 0%,#15803d 100%);color:#fff}
 .day strong{display:block;font-size:16px;line-height:1.3;font-weight:800;letter-spacing:-.015em}
 .day p{margin:5px 0 0;color:var(--muted);font-size:14px;line-height:1.55;font-weight:500}
 .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--surface2);color:var(--muted);margin-top:8px;margin-right:5px}
@@ -513,6 +527,35 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 .profile-field input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 16%,transparent)}
 .profile-field.is-watch{background:var(--surface2);border-style:dashed}
 .profile-field.is-watch b{color:var(--ink)}
+/* Foto de perfil: cuando el atleta sube su foto, sustituye a las
+   iniciales en su tarjeta y en la cabecera de su perfil. */
+.athlete .ini{overflow:hidden}
+.athlete .ini img,.profile-ini img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-ini{overflow:hidden}
+/* Edición del perfil: nombre y foto los cambia el propio atleta y
+   se guardan con el botón Guardar perfil. */
+.profile-edit{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
+.profile-edit-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end}
+@media(max-width:560px){.profile-edit-fields{grid-template-columns:1fr}}
+.profile-photo-label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.profile-photo-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative}
+.profile-photo-row input[type="file"]{position:absolute;width:1px;height:1px;min-height:0;opacity:0;overflow:hidden}
+.profile-photo-thumb{width:48px;height:48px;border-radius:14px;background:var(--blue-solid);color:#fff;display:grid;place-items:center;font-weight:800;font-family:var(--display);font-size:15px;flex:0 0 48px;overflow:hidden}
+.profile-photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-photo-remove{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:800;font-size:13.5px;cursor:pointer;min-height:44px;box-shadow:var(--shadow-sm)}
+.profile-photo-remove:hover{border-color:var(--blue)}
+.profile-edit-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.profile-save-status{margin-top:0;min-height:20px}
+/* «Actualizar métricas» junto al nombre: dispara solo el proceso de
+   métricas del reloj de la repo y muestra que está actualizando. */
+.profile-name-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
+.profile-metrics-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:9px 16px;font-size:13px}
+.profile-metrics-btn[disabled]{opacity:.75;cursor:wait;transform:none}
+.profile-metrics-btn.is-updating::before{content:"";width:14px;height:14px;flex:0 0 14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--blue) 30%,transparent);border-top-color:var(--blue);animation:metricsSpin .7s linear infinite}
+@keyframes metricsSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.profile-metrics-btn.is-updating::before{animation:none}}
+.profile-metrics-status{flex:1 1 100%;font-size:13px;font-weight:700;color:var(--muted);min-height:18px;line-height:1.45}
+.profile-metrics-status.updating{color:var(--blue)}
 
 /* Actualizaciones — contraste de carrera */
 .updates-contrast{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-top:6px}
@@ -601,8 +644,28 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <div class="profile-card" id="profileCard" aria-label="Perfil del atleta" hidden>
     <div class="profile-head">
       <div class="profile-ini" id="p-ini" aria-hidden="true">LS</div>
-      <div><h2 id="p-name">Lenin Santana</h2></div>
+      <div class="profile-name-box"><h2 id="p-name">Lenin Santana</h2><button class="btn btn-ghost profile-metrics-btn" id="btnUpdateMetrics" type="button">Actualizar métricas</button><span class="profile-metrics-status" id="metricsStatus" role="status" aria-live="polite"></span></div>
       <button class="btn btn-ghost profile-close" id="btnCloseProfile" type="button">← Volver al panel</button>
+    </div>
+    <!-- Edición del perfil: el atleta cambia su nombre y su foto y
+         los guarda con Guardar perfil (ver saveProfile). -->
+    <div class="profile-edit" aria-label="Editar perfil">
+      <div class="profile-edit-fields">
+        <div class="field"><label for="p-name-input">Nombre</label><input type="text" id="p-name-input" autocomplete="name" maxlength="60"></div>
+        <div>
+          <span class="profile-photo-label" id="p-photo-label">Foto de perfil</span>
+          <div class="profile-photo-row">
+            <div class="profile-photo-thumb" id="p-photo-thumb" aria-hidden="true">LS</div>
+            <label class="attach-btn" for="p-photo-input">Cambiar foto</label>
+            <input type="file" id="p-photo-input" accept="image/*" aria-labelledby="p-photo-label">
+            <button type="button" class="profile-photo-remove" id="btnRemovePhoto" hidden>Quitar foto</button>
+          </div>
+        </div>
+      </div>
+      <div class="profile-edit-actions">
+        <button type="button" class="btn btn-blue" id="btnSaveProfile">Guardar perfil</button>
+        <span class="status profile-save-status" id="profileSaveStatus" role="status" aria-live="polite"></span>
+      </div>
     </div>
     <div class="profile-grid" id="p-grid"></div>
   </div>
@@ -980,6 +1043,17 @@ var TEMPLATE_WEEK = [
    envía los scores del check-in con ese mismo código. */
 var SYNC_URL = "https://script.google.com/macros/s/AKfycbxnjdRfxFHvLPXBxT9Ni153NdIrsialCsdL47KenLUQeExVhCO9lONTZKRLlJM7WDuA6A/exec";
 var syncUrl = SYNC_URL;
+
+/* ===== Actualizar métricas del reloj =====
+   El proceso que puebla las métricas del reloj del perfil (FC en
+   reposo, VO2 máx, altitud, HRV, Body Battery, sueño y readiness)
+   es SOLO el proceso de métricas de la repo (skill
+   metricas_reloj_hyrox de LeninS1/fitness-lab), no todo el proceso.
+   Una página estática no puede despacharlo directo: eso exigiría un
+   token de GitHub dentro de la página. Por eso el botón «Actualizar
+   métricas» muestra el estado de actualización y abre la ejecución
+   en GitHub (Actions de la repo), desde donde se lanza ese proceso. */
+var METRICS_WORKFLOW_URL = "https://github.com/LeninS1/fitness-lab/actions";
 
 /* ===== Puerta de acceso: DESACTIVADA TEMPORALMENTE =====
    GATE_ENABLED = true: la app se abre directo en el perfil de Lenin
@@ -1677,6 +1751,11 @@ function intensityFromHay(hay, tipo, nameNorm){
   if(!hay) return null;
   var compact = hay.replace(/\s+/g, "");
   var tipoNorm = normIntensityText(tipo || "");
+  /* 0 · Zona 2 explícita: trabajo aeróbico suave y continuo. Es el
+     descriptor más específico del bloque (una carrera en zona 2 no
+     sube por ocupar el hueco de principal ni por llamarse sesión),
+     así que manda sobre el tipo genérico: intensidad baja, 3. */
+  if(/\bzona\s*2\b/.test(hay) || /\bzone\s*2\b/.test(hay) || /\bz2\b/.test(hay)) return makeIntensity(3, "Zona 2");
   /* 1 · Muy alta — señales máximas, las más específicas.
      WORKOUT = PRUEBA = MÁXIMA INTENSIDAD: un workout realmente
      es una prueba, y una prueba se da full, a 10 de 10 — no a 9.
@@ -1794,6 +1873,46 @@ function intensityBannerHtml(info){
   if(!info) return "";
   var scoreHtml = (info.score != null) ? '<span class="ib-score">'+esc(info.score)+' / 10</span>' : '';
   return '<div class="intensity-banner ib-'+esc(info.level)+'" role="note" aria-label="'+esc(info.label)+(info.score != null ? " " + esc(info.score) + " de 10" : "")+'"><span class="ib-dot" aria-hidden="true"></span>'+scoreHtml+'</div>';
+}
+/* ===== Intensidad media de la sesión → color de la píldora del día =====
+   Promedio pedido por Lenin: se suman los valores de intensidad de
+   TODOS los bloques de la sesión (principal, accesorios, workout y
+   movilidad, cada uno razonado con inferIntensity) y se divide
+   entre la cantidad de bloques que traen intensidad. Sin ningún
+   bloque con intensidad no se inventa un promedio: la píldora
+   conserva su color por tipo.
+   Intervalos: 9–10 → casi rojo (muy-alta) · 7–8,9 → amarillo-naranja
+   difuminado (alta) · 4–6,9 → amarillo-verde difuminado (media) ·
+   menos de 4 → verde (baja: sesión muy suave, p. ej. solo zona 2). */
+function dayIntensityInfo(d){
+  if(!d) return null;
+  var det = null;
+  try{ det = dayDetail(d); }catch(e){ return null; }
+  if(!det) return null;
+  var scores = [];
+  function collect(list, tipo){
+    (list || []).forEach(function(ex){
+      var info = inferIntensity(ex, tipo);
+      if(info && info.score != null) scores.push(info.score);
+    });
+  }
+  collect(det.movilidad, "Movilidad");
+  collect(det.principal, "Principal");
+  collect(det.accesorios, "Accesorio");
+  collect(det.workout, "Workout");
+  if(!scores.length){
+    /* Respaldo solo con dato propio del día: su campo de intensidad
+       en Sheets ("Muy suave", "7"…), nunca con el objetivo ni el
+       título genéricos. */
+    var own = inferIntensity({ name:"", intensidad: det.intensidad || "" }, "");
+    if(own && own.score != null) scores.push(own.score);
+  }
+  if(!scores.length) return null;
+  var sum = scores.reduce(function(s, v){ return s + v; }, 0);
+  var avg = sum / scores.length;
+  var level = avg >= 9 ? "muy-alta" : (avg >= 7 ? "alta" : (avg >= 4 ? "media" : "baja"));
+  var avgLabel = (Math.round(avg * 10) / 10).toFixed(1).replace(".", ",");
+  return { avg: avg, avgLabel: avgLabel, level: level, count: scores.length };
 }
 /* El Volumen de Sheets llega como UN texto corrido con todos los
    ejercicios del día ("Bench Press 3x6, Chest Fly 3x12, …
@@ -2303,7 +2422,12 @@ function renderAllBlockFiles(){
 function renderWeek(week){
   currentWeek = week || [];
   $("weekList").innerHTML = currentWeek.map(function(d, i){
-    return '<button type="button" class="day '+esc(d.cls)+'" data-day="'+i+'" aria-label="Ver detalle de '+esc(d.dow)+'"><div class="dow">'+esc(d.dow)+'</div><div><strong>'+esc(fmtW(d.title))+'</strong><span class="go">Ver detalle \u2192</span></div></button>';
+    /* Color de la píldora por intensidad media de la sesión
+       (ver dayIntensityInfo): sin promedio, color por tipo. */
+    var ii = dayIntensityInfo(d);
+    var dowCls = "dow" + (ii ? " dow--" + ii.level : "");
+    var avgTxt = ii ? " · Intensidad media de la sesión: " + ii.avgLabel + " de 10" : "";
+    return '<button type="button" class="day '+esc(d.cls)+'" data-day="'+i+'" aria-label="Ver detalle de '+esc(d.dow)+esc(avgTxt)+'"><div class="'+dowCls+'"'+(ii ? ' title="Intensidad media de la sesión: '+esc(ii.avgLabel)+' de 10"' : '')+'>'+esc(d.dow)+'</div><div><strong>'+esc(fmtW(d.title))+'</strong><span class="go">Ver detalle \u2192</span></div></button>';
   }).join("");
   document.querySelectorAll("[data-day]").forEach(function(el){
     el.addEventListener("click", function(){ openDay(parseInt(el.getAttribute("data-day"), 10)); });
@@ -2351,7 +2475,14 @@ function openDay(idx, skipPush){
   var d = currentWeek[idx];
   if(!d) return;
   var det = dayDetail(d);
-  $("d-dow").textContent = d.dow || "Día";
+  /* La píldora del detalle lleva el mismo color por intensidad
+     media que la píldora del día en la semana. */
+  var dowEl = $("d-dow");
+  var dayIi = dayIntensityInfo(d);
+  dowEl.textContent = d.dow || "Día";
+  dowEl.className = "dow-big" + (dayIi ? " dow--" + dayIi.level : "");
+  if(dayIi) dowEl.title = "Intensidad media de la sesión: " + dayIi.avgLabel + " de 10";
+  else dowEl.removeAttribute("title");
   $("d-title").textContent = fmtW(d.title || "Sesión");
   $("d-objetivo").textContent = det.objetivo;
   var estDur = estimateDuration(det, d);
@@ -2675,7 +2806,8 @@ function renderAthleteBar(){
   bar.innerHTML = Object.keys(ATHLETES).map(function(key){
     var a = ATHLETES[key];
     var isOpen = key===current && profileVisible;
-    return '<button type="button" class="athlete" data-athlete="'+key+'" aria-pressed="'+(key===current ? "true" : "false")+'" aria-expanded="'+(isOpen ? "true" : "false")+'"><span class="ini" aria-hidden="true">'+esc(a.ini)+'</span><strong>'+esc(a.name)+'</strong><span class="athlete-cta">'+(isOpen ? 'Perfil abierto ↓' : 'Ver perfil y métricas →')+'</span></button>';
+    var avatar = a.photo ? '<img src="'+esc(a.photo)+'" alt="">' : esc(a.ini);
+    return '<button type="button" class="athlete" data-athlete="'+key+'" aria-pressed="'+(key===current ? "true" : "false")+'" aria-expanded="'+(isOpen ? "true" : "false")+'"><span class="ini" aria-hidden="true">'+avatar+'</span><strong>'+esc(a.name)+'</strong><span class="athlete-cta">'+(isOpen ? 'Perfil abierto ↓' : 'Ver perfil y métricas →')+'</span></button>';
   }).join("");
   bar.querySelectorAll("[data-athlete]").forEach(function(btn){
     btn.addEventListener("click", function(){ selectAthlete(btn.getAttribute("data-athlete")); });
@@ -2706,11 +2838,103 @@ function selectAthlete(key){
   showProfile();
   syncProgram();
 }
+/* ===== Edición del perfil: nombre y foto =====
+   El atleta edita su nombre y su foto en su perfil y los guarda con
+   «Guardar perfil»: el cambio se guarda en los datos del atleta en
+   la app (ATHLETES) y se refleja al momento en su tarjeta, en la
+   barra de sesión y en el check-in, igual que los demás datos
+   personales que el atleta edita en su perfil. La foto elegida se
+   previsualiza antes de guardar; «Quitar foto» vuelve a las
+   iniciales al guardar. */
+var pendingProfilePhoto = null; /* null = sin cambio · "" = quitar · blob:… = foto nueva */
+var pendingProfilePhotoFor = null;
+function initialsFor(name){
+  var parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if(!parts.length) return "";
+  if(parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+}
+function renderProfilePhotoPreview(){
+  var a = ATHLETES[current];
+  if(!a) return;
+  var staged = pendingProfilePhotoFor === current && pendingProfilePhoto !== null;
+  var effective = staged ? pendingProfilePhoto : (a.photo || "");
+  var thumb = $("p-photo-thumb");
+  if(thumb){
+    if(effective) thumb.innerHTML = '<img src="'+esc(effective)+'" alt="">';
+    else thumb.textContent = a.ini || initialsFor(a.name);
+  }
+  var rm = $("btnRemovePhoto");
+  if(rm) rm.hidden = !effective;
+  var iniEl = $("p-ini");
+  if(iniEl){
+    if(a.photo) iniEl.innerHTML = '<img src="'+esc(a.photo)+'" alt="">';
+    else iniEl.textContent = a.ini || "";
+  }
+}
+/* «Actualizar métricas»: pone el botón en estado de actualización
+   (girando, deshabilitado, con aviso) y abre la ejecución en GitHub
+   del proceso de métricas del reloj — solo ese proceso, no el resto
+   de la repo. Al cabo de unos segundos el botón se restaura y el
+   aviso dice dónde quedó lanzada la actualización. */
+function updateWatchMetrics(){
+  var btn = $("btnUpdateMetrics");
+  var st = $("metricsStatus");
+  if(!btn || btn.disabled) return;
+  var original = "Actualizar métricas";
+  btn.disabled = true;
+  btn.classList.add("is-updating");
+  btn.textContent = "Actualizando métricas…";
+  if(st){ st.textContent = "Actualizando métricas del reloj…"; st.className = "profile-metrics-status updating"; }
+  window.open(METRICS_WORKFLOW_URL, "_blank", "noopener");
+  setTimeout(function(){
+    btn.disabled = false;
+    btn.classList.remove("is-updating");
+    btn.textContent = original;
+    if(st){ st.textContent = "Se abrió GitHub: ejecuta ahí el proceso de métricas del reloj."; st.className = "profile-metrics-status"; }
+  }, 3500);
+}
+function saveProfile(){
+  var a = ATHLETES[current];
+  if(!a) return;
+  var nameInp = $("p-name-input");
+  var status = $("profileSaveStatus");
+  var newName = nameInp ? nameInp.value.trim().replace(/\s+/g, " ") : "";
+  if(!newName){
+    if(status){ status.textContent = "Escribe un nombre para guardar."; status.className = "status profile-save-status"; }
+    if(nameInp) nameInp.focus();
+    return;
+  }
+  a.name = newName;
+  a.short = newName.split(" ")[0];
+  a.ini = initialsFor(newName);
+  if(pendingProfilePhotoFor === current && pendingProfilePhoto !== null){
+    if(a.photo && a.photo.indexOf("blob:") === 0 && a.photo !== pendingProfilePhoto){
+      try{ URL.revokeObjectURL(a.photo); }catch(e){}
+    }
+    if(pendingProfilePhoto) a.photo = pendingProfilePhoto;
+    else delete a.photo;
+  }
+  pendingProfilePhoto = null;
+  pendingProfilePhotoFor = null;
+  var photoInput = $("p-photo-input");
+  if(photoInput) photoInput.value = "";
+  applyAthlete();
+  var st = $("profileSaveStatus");
+  if(st){ st.textContent = "✓ Perfil guardado."; st.className = "status ok profile-save-status"; }
+}
 function renderProfile(){
   var a = ATHLETES[current];
   if(!$("p-name")) return;
-  $("p-ini").textContent = a.ini || "";
   $("p-name").textContent = a.name || "";
+  /* Al (re)pintar el perfil se descarta cualquier foto en espera de
+     otro atleta y el formulario de edición refleja lo guardado. */
+  if(pendingProfilePhotoFor !== current){ pendingProfilePhoto = null; pendingProfilePhotoFor = null; }
+  var nameInp = $("p-name-input");
+  if(nameInp) nameInp.value = a.name || "";
+  var photoInput = $("p-photo-input");
+  if(photoInput && pendingProfilePhoto === null) photoInput.value = "";
+  renderProfilePhotoPreview();
   var p = a.profile || {};
   /* Datos personales: los edita el atleta (edad, peso, estatura…).
      Datos del reloj: VO2 máx, FC en reposo y altitud vienen de las
@@ -3249,6 +3473,45 @@ $("checkinForm").addEventListener("keydown", function(ev){
 $("btnLock") && $("btnLock").addEventListener("click", lock);
 var btnCloseProfileEl = $("btnCloseProfile");
 if(btnCloseProfileEl) btnCloseProfileEl.addEventListener("click", hideProfile);
+var btnSaveProfileEl = $("btnSaveProfile");
+if(btnSaveProfileEl) btnSaveProfileEl.addEventListener("click", saveProfile);
+var btnUpdateMetricsEl = $("btnUpdateMetrics");
+if(btnUpdateMetricsEl) btnUpdateMetricsEl.addEventListener("click", updateWatchMetrics);
+var photoInputEl = $("p-photo-input");
+if(photoInputEl) photoInputEl.addEventListener("change", function(){
+  var f = photoInputEl.files && photoInputEl.files[0];
+  var status = $("profileSaveStatus");
+  if(!f) return;
+  if(String(f.type || "").indexOf("image/") !== 0){
+    if(status){ status.textContent = "Elige un archivo de imagen para tu foto."; status.className = "status profile-save-status"; }
+    photoInputEl.value = "";
+    return;
+  }
+  if(pendingProfilePhoto && pendingProfilePhoto.indexOf("blob:") === 0){
+    try{ URL.revokeObjectURL(pendingProfilePhoto); }catch(e){}
+  }
+  pendingProfilePhoto = URL.createObjectURL(f);
+  pendingProfilePhotoFor = current;
+  renderProfilePhotoPreview();
+  if(status){ status.textContent = "Foto lista. Pulsa «Guardar perfil» para guardarla."; status.className = "status profile-save-status"; }
+});
+var btnRemovePhotoEl = $("btnRemovePhoto");
+if(btnRemovePhotoEl) btnRemovePhotoEl.addEventListener("click", function(){
+  if(pendingProfilePhoto && pendingProfilePhoto.indexOf("blob:") === 0){
+    try{ URL.revokeObjectURL(pendingProfilePhoto); }catch(e){}
+  }
+  pendingProfilePhoto = "";
+  pendingProfilePhotoFor = current;
+  if(photoInputEl) photoInputEl.value = "";
+  renderProfilePhotoPreview();
+  var status = $("profileSaveStatus");
+  if(status){ status.textContent = "Foto marcada para quitar. Pulsa «Guardar perfil» para guardar."; status.className = "status profile-save-status"; }
+});
+var nameInputEl = $("p-name-input");
+if(nameInputEl) nameInputEl.addEventListener("keydown", function(ev){
+  /* Enter en el nombre guarda el perfil, no recarga la app. */
+  if(ev.key === "Enter"){ ev.preventDefault(); saveProfile(); }
+});
 $("btnBackProgram").addEventListener("click", function(){
   var r = routeFromHash();
   if(r && r.view === "dia" && pushedRoute){ history.back(); return; }
