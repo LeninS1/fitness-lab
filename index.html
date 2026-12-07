@@ -208,6 +208,74 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .intensity-banner.ib-baja{background:var(--green-soft);color:#bbf7d0;border-color:color-mix(in srgb,var(--green) 30%,transparent)}
 .block{margin-top:22px}
 .block h3{margin-top:0}
+/* ===== BARAJA DE BLOQUES + CRONOGRAMA =====
+   Cada sesión es una baraja: no todos los bloques son iguales.
+   El tamaño y la estructura interna dependen de qué es el bloque:
+   - Instrucciones: ancho completo, solo texto (viene de la Sheet,
+     columnas Instrucciones / Indicaciones, subido por el script).
+     Sin stats, sin lista: se lee antes de empezar.
+   - Calentamiento: compacto, sucesión numerada en línea de tiempo.
+   - Movilidad: compacto, borde punteado, tarjetas chicas.
+   - Principal (sets/reps/descanso): tarjeta GRANDE, stats en 3
+     columnas bien visibles. Es el bloque de mayor demanda, va
+     fresco, por eso su tamaño manda en la baraja.
+   - Accesorios (sets/reps/descanso): tarjetas medianas en 2
+     columnas, stats más chicas que el principal.
+   - Workout: ancho completo, como LISTA renglón por renglón
+     (Min 1 / Min 2…), fondo amarillo tenue, renglones altos.
+   - Video: ancho completo, reproductor 16:9 + carrusel.
+   El ORDEN no es el orden en que llegan de la Sheet: es el
+   CRONOGRAMA razonado de la sesión (ver CRONOGRAMA en el script):
+   0 Instrucciones → 1 Calentamiento → 2 Movilidad →
+   3 Principal → 4 Accesorios → 5 Workout → 6 Video. */
+.deck{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.deck-crono{margin-top:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface3);padding:12px 14px}
+.deck-crono-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.deck-crono-head strong{font-family:var(--display);font-size:13px;letter-spacing:-.01em}
+.deck-crono-head span{font-size:11.5px;font-weight:700;color:var(--muted)}
+.deck-crono-track{display:flex;gap:0;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.deck-crono-track::-webkit-scrollbar{display:none}
+.crono-step{flex:1 0 auto;display:flex;align-items:center;gap:7px;padding-right:7px}
+.crono-step:last-child{padding-right:0}
+.crono-step i{width:26px;height:26px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-family:var(--display);font-size:11px;font-weight:800;color:var(--muted);flex:0 0 26px}
+.crono-step.is-on i{background:var(--blue-solid);border-color:var(--blue-solid);color:#fff}
+.crono-step b{font-size:11.5px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}
+.crono-step:not(:last-child)::after{content:"";height:2px;background:var(--line);flex:1 1 14px;min-width:10px;margin-left:2px;border-radius:2px}
+.deck-block{border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:18px;margin-top:0;box-shadow:var(--shadow-sm)}
+.deck-head{display:flex;align-items:flex-start;gap:11px;margin-bottom:12px}
+.deck-num{width:32px;height:32px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--display);font-size:13px;font-weight:800;flex:0 0 32px;line-height:1}
+.deck-head h3{margin:0;font-size:17px}
+.deck-fase{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--blue);margin-bottom:2px}
+.deck-kind{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:var(--surface2);color:var(--muted);white-space:nowrap}
+.deck-block--instrucciones{background:var(--yellow-soft);border-color:color-mix(in srgb,var(--yellow) 38%,transparent);padding:18px 20px}
+.deck-block--instrucciones .deck-num{background:var(--yellow);color:var(--yellow-ink)}
+.deck-block--instrucciones .deck-fase{color:var(--amber)}
+.deck-block--instrucciones .deck-kind{background:rgba(255,200,0,.18);color:var(--yellow)}
+.instr-text{font-size:15px;line-height:1.65;font-weight:600;color:var(--ink);white-space:pre-wrap}
+.instr-text p{margin:0 0 8px}.instr-text p:last-child{margin-bottom:0}
+.instr-source{margin-top:10px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.deck-block--calentamiento{padding:16px 18px}
+.deck-block--calentamiento .deck-num{background:var(--blue-solid);color:#fff}
+.deck-block--movilidad{border-style:dashed;background:var(--surface3);padding:16px 18px}
+.deck-block--movilidad .deck-num{background:var(--green-soft);color:#bbf7d0;border:1px solid color-mix(in srgb,var(--green) 30%,transparent)}
+.deck-block--movilidad .deck-fase{color:var(--green)}
+.deck-block--principal{border-color:color-mix(in srgb,var(--blue) 45%,var(--line));background:color-mix(in srgb,var(--blue-soft) 32%,var(--surface));padding:20px}
+.deck-block--principal .deck-num{background:var(--blue-solid);color:#fff}
+.deck-block--principal .excard{padding:20px}
+.deck-block--principal .excard h4{font-size:21px}
+.deck-block--principal .ex-stat b{font-size:19px}
+.deck-block--accesorios{padding:18px}
+.deck-block--accesorios .excard{padding:15px}
+.deck-block--accesorios .excard h4{font-size:16.5px}
+.deck-block--accesorios .ex-stat{padding:9px 8px}.deck-block--accesorios .ex-stat b{font-size:15px}
+.deck-block--workout{border-color:color-mix(in srgb,var(--yellow) 55%,var(--line));background:color-mix(in srgb,var(--yellow-soft) 42%,var(--surface));padding:20px}
+.deck-block--workout .deck-num{background:var(--yellow);color:var(--yellow-ink)}
+.deck-block--workout .deck-fase{color:var(--amber)}
+.deck-block--workout .workout-list li{padding:11px 12px;font-size:15px}
+.deck-block--video{padding:18px;background:#0a0f1e}
+.deck-block--video .deck-num{background:#26314d;color:#fff;border:1px solid #33415e}
+.deck-block--video .deck-fase{color:#9fb0cc}
+@media(max-width:560px){.deck-block{padding:16px;border-radius:18px}.deck-block--principal,.deck-block--workout{padding:17px}.deck-kind{display:none}.crono-step b{font-size:11px}}
 .exlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .exlist li{border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px;font-size:15px;font-weight:700;display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--surface3)}
 .exlist li small{color:var(--blue);background:var(--blue-soft);font-size:11px;text-transform:uppercase;font-weight:800;letter-spacing:.05em;white-space:nowrap;padding:4px 9px;border-radius:999px}
@@ -438,7 +506,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 <section id="widget" aria-label="Fitness Lab">
   <div class="w-title">Fitness <span>Lab</span></div>
   <p id="w-date">Check-in de hoy</p>
-  <p class="w-desc">Programa base · Diciembre 2026</p>
+  <p class="w-desc">Sesiones de Entrenamiento · Diciembre 2026</p>
 </section>
 
 <!-- GATE: sin código válido no se muestra ningún perfil.
@@ -448,14 +516,14 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 <section id="gate" aria-label="Acceso con código" hidden>
   <div class="gate-card">
     <div class="gate-brand">Fitness <span>Lab</span></div>
-    <p class="gate-sub">Ingresa tu código de 4 dígitos para entrar a tu perfil. Cada código abre solo el programa, las métricas y los resultados de su atleta.</p>
+    <p class="gate-sub">Ingresa tu código de 4 dígitos para entrar a tu perfil. Cada código abre solo sus Sesiones de Entrenamiento, las métricas y los resultados de su atleta.</p>
     <form id="gateForm">
       <label for="gateCode">Tu código</label>
       <input id="gateCode" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" aria-describedby="gateError">
       <div class="gate-error" id="gateError" role="alert"></div>
       <button class="btn btn-yellow gate-btn" type="submit">Entrar a mi perfil →</button>
     </form>
-    <p class="gate-note" id="gateSyncNote">Al entrar con tu código, ves tu programa base y registras tu check-in de hoy.</p>
+    <p class="gate-note" id="gateSyncNote">Al entrar con tu código, ves tus Sesiones de Entrenamiento y registras tu check-in de hoy.</p>
   </div>
 </section>
 
@@ -496,7 +564,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 
   <nav class="tabs" aria-label="Secciones">
     <button class="tab active" data-tab="checkin">Check-in</button>
-    <button class="tab" data-tab="programa">Programa base</button>
+    <button class="tab" data-tab="programa">Sesiones de Entrenamiento</button>
     <button class="tab" data-tab="semana">Semana</button>
   </nav>
 
@@ -575,10 +643,10 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <!-- PROGRAMA -->
   <section class="panel" id="panel-programa">
     <div class="card">
-      <h2>Programa base — Diciembre 2026</h2>
+      <h2>Sesiones de Entrenamiento — Diciembre 2026</h2>
       <p class="sub" id="syncStatus" role="status" style="margin-top:12px" hidden></p>
       <h3>Semana</h3>
-      <p class="week-hint">Toca un día para abrir su detalle: calentamiento, ejercicios y objetivo, con la intensidad como banner dentro de cada bloque.</p>
+      <p class="week-hint">Toca un día para abrir su sesión: una baraja de bloques ordenada por el cronograma del entrenamiento — instrucciones, calentamiento, movilidad, principal, accesorios, workout y video — cada bloque con su tamaño y estructura según lo que es.</p>
       <div class="week" id="weekList"></div>
       <p class="footer note">Slots semanales de la plantilla: fuerza, carrera, workout y movilidad distribuidos en los 7 días.</p>
     </div>
@@ -586,7 +654,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 
   <!-- DETALLE DEL DÍA -->
   <section class="panel" id="panel-dia">
-    <button class="btn btn-ghost backbtn" id="btnBackProgram" type="button">← Volver a la semana</button>
+    <button class="btn btn-ghost backbtn" id="btnBackProgram" type="button">← Volver a Sesiones de Entrenamiento</button>
     <div class="card detail-head">
       <div class="dow-big" id="d-dow">Día</div>
       <h2 id="d-title" style="margin-top:4px">Sesión</h2>
@@ -598,30 +666,42 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
              en sus bloques (principal, accesorios y workout), cada
              ejercicio en su tarjeta con sus sets / reps. -->
       </div>
-      <div class="block" style="margin-top:18px">
-        <h3 style="margin-bottom:6px">Calentamiento</h3>
+      <!-- CRONOGRAMA: orden razonado de la sesión, no el orden de la hoja -->
+      <div class="deck-crono" id="d-crono" aria-label="Cronograma de la sesión">
+        <div class="deck-crono-head"><strong>Cronograma de la sesión</strong><span>El orden sigue la lógica del entrenamiento, no el orden de la hoja</span></div>
+        <div class="deck-crono-track" id="d-crono-track"></div>
+      </div>
+      <!-- BARAJA DE BLOQUES: cada bloque con tamaño y estructura según lo que es -->
+      <div class="deck" id="d-deck">
+      <section class="deck-block deck-block--instrucciones" id="d-instrucciones-block" data-block-type="instrucciones" data-crono="0">
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">1</span><div><span class="deck-fase">Fase 0 · Antes de empezar</span><h3>Instrucciones</h3></div><span class="deck-kind">Solo texto</span></div>
+        <div class="instr-text" id="d-instrucciones"></div>
+        <div class="instr-source">Texto de tu hoja — columnas Instrucciones / Indicaciones. Se sube con el script de sincronización.</div>
+      </section>
+      <section class="deck-block deck-block--calentamiento" id="d-calentamiento-block" data-block-type="calentamiento" data-crono="1">
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">2</span><div><span class="deck-fase">Fase 1 · Activación</span><h3>Calentamiento</h3></div><span class="deck-kind">Secuencia</span></div>
         <p class="sub" style="margin-bottom:10px">En orden, uno tras otro, pensado para los ejercicios principales de hoy.</p>
         <ol class="warmup-list" id="d-calentamiento"></ol>
-      </div>
-      <div class="block" id="d-movilidad-block">
-        <h3>Movilidad</h3>
-        <p class="sub" style="margin-bottom:10px">Antes de la fuerza y los accesorios.</p>
+      </section>
+      <section class="deck-block deck-block--movilidad" id="d-movilidad-block" data-block-type="movilidad" data-crono="2">
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">3</span><div><span class="deck-fase">Fase 2 · Preparación articular</span><h3>Movilidad</h3></div><span class="deck-kind">Compacto</span></div>
+        <p class="sub" style="margin-bottom:10px">Antes de la fuerza: abre los rangos que pide el principal de hoy.</p>
         <div class="excards" id="d-movilidad"></div>
-      </div>
-      <div class="block" id="d-principal-block">
-        <h3>Ejercicio principal</h3>
+      </section>
+      <section class="deck-block deck-block--principal" id="d-principal-block" data-block-type="principal" data-crono="3">
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">4</span><div><span class="deck-fase">Fase 3 · Fresco · Mayor demanda</span><h3>Ejercicio principal</h3></div><span class="deck-kind">Sets · Reps · Descanso</span></div>
         <div class="excards" id="d-principal"></div>
-      </div>
-      <div class="block" id="d-accesorios-block">
-        <h3>Accesorios</h3>
+      </section>
+      <section class="deck-block deck-block--accesorios" id="d-accesorios-block" data-block-type="accesorios" data-crono="4">
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">5</span><div><span class="deck-fase">Fase 4 · Volumen complementario</span><h3>Accesorios</h3></div><span class="deck-kind">Sets · Reps · Descanso</span></div>
         <div class="excards cols" id="d-accesorios"></div>
-      </div>
-      <div class="block" id="d-workout-block">
-        <h3>Workout</h3>
+      </section>
+      <section class="deck-block deck-block--workout" id="d-workout-block" data-block-type="workout" data-crono="5">
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">6</span><div><span class="deck-fase">Fase 5 · Con fatiga acumulada</span><h3>Workout</h3></div><span class="deck-kind">Lista</span></div>
         <div class="excards" id="d-workout"></div>
-      </div>
-      <div class="block">
-        <h3>Ejemplos en video</h3>
+      </section>
+      <section class="deck-block deck-block--video" id="d-video-block" data-block-type="video" data-crono="6">
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">7</span><div><span class="deck-fase">Apoyo visual · Durante la sesión</span><h3>Ejemplos en video</h3></div><span class="deck-kind">Video 16:9</span></div>
         <div class="video-stage" id="d-video-stage">
           <div class="video-frame-wrap" id="d-video-wrap">
             <div class="video-placeholder" id="d-video-placeholder">
@@ -644,7 +724,8 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
             <span class="carousel-count" id="carCount"></span>
           </div>
         </div>
-      </div>
+      </section>
+      </div><!-- /deck -->
     </div>
   </section>
 
@@ -777,21 +858,21 @@ var ATHLETES = {
   },
   sebastian: {
     name: "Sebastián Santana", short: "Sebastián", ini: "SS", role: "Atleta · perfil por completar",
-    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", fcReposo:"", vo2:"", altitud:"", foco:"Programa base · Diciembre 2026" },
+    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", fcReposo:"", vo2:"", altitud:"", foco:"Sesiones de Entrenamiento · Diciembre 2026" },
     week: null
   },
   temo: {
     name: "Temo Girón", short: "Temo", ini: "TG", role: "Atleta",
-    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", fcReposo:"", vo2:"", altitud:"", foco:"Programa base · Diciembre 2026" },
+    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", fcReposo:"", vo2:"", altitud:"", foco:"Sesiones de Entrenamiento · Diciembre 2026" },
     week: null
   },
   ricardo: {
     name: "Ricardo Madrid", short: "Ricardo", ini: "RM", role: "Atleta · perfil por completar",
-    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", fcReposo:"", vo2:"", altitud:"", foco:"Programa base · Diciembre 2026" },
+    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", fcReposo:"", vo2:"", altitud:"", foco:"Sesiones de Entrenamiento · Diciembre 2026" },
     week: null
   }
 };
-/* Programa base de diciembre 2026 para Temo Girón: misma semana
+/* Sesiones de Entrenamiento de diciembre 2026 para Temo Girón: misma semana
    completa que ya está cargada en su hoja (lunes pecho, martes espalda,
    miércoles piernas, jueves pecho, viernes espalda, sábado HYROX /
    Long Run, domingo movilidad). Se asigna aquí para que su perfil
@@ -826,7 +907,7 @@ var TEMPLATE_WEEK = [
 
 /* ===== Configuración de sincronización =====
    Endpoint del Web App de Apps Script, ya publicado. La app lo llama con
-   ?code=XXXX para recibir SOLO el programa base de ese atleta en JSON, y le
+   ?code=XXXX para recibir SOLO las Sesiones de Entrenamiento de ese atleta en JSON, y le
    envía los scores del check-in con ese mismo código. */
 var SYNC_URL = "https://script.google.com/macros/s/AKfycbxnjdRfxFHvLPXBxT9Ni153NdIrsialCsdL47KenLUQeExVhCO9lONTZKRLlJM7WDuA6A/exec";
 var syncUrl = SYNC_URL;
@@ -860,9 +941,57 @@ function parseSyncJson(text){
   try { return { data: JSON.parse(t) }; } catch(e){ return { error: true }; }
 }
 
-/* Mapeo FIJO de columnas del Programa Base → campos de la app.
+/* Mapeo FIJO de columnas de Sesiones de Entrenamiento → campos de la app.
    Sin interpretación: cada fila se muestra tal como viene. */
-var COLUMN_MAP = { dow: "Dia", cls: "Tipo", title: "Sesion", objetivo: "Objetivo", volumen: "Volumen", intensidad: "Intensidad", calentamiento: "Calentamiento", estado: "Estado" };
+var COLUMN_MAP = { dow: "Dia", cls: "Tipo", title: "Sesion", objetivo: "Objetivo", volumen: "Volumen", intensidad: "Intensidad", calentamiento: "Calentamiento", estado: "Estado", instrucciones: "Instrucciones" };
+/* ===== CRONOGRAMA + BARAJA DE BLOQUES =====
+   Glosario de cronograma (razonado, general — no de un día puntual):
+   El orden de los bloques en cada sesión obedece al momento en que
+   cada demanda se puede ejecutar con calidad, no al orden en que
+   las filas llegan de la Sheet:
+   0 Instrucciones — antes de moverse: briefing de la sesión. Solo
+     texto, viene de la Sheet (Instrucciones / Indicaciones /
+     InstruccionesSesion) y se sube con el script de sincronización.
+   1 Calentamiento — activación general y específica, sube
+     temperatura y prepara el patrón del principal.
+   2 Movilidad — preparación articular: abre los rangos que el
+     principal va a exigir, todavía sin fatiga.
+   3 Principal — mayor demanda neural y de fuerza: va FRESCO,
+     justo después de preparar, antes de acumular fatiga.
+   4 Accesorios — volumen complementario: tolera fatiga previa,
+     su demanda es menor y localizada.
+   5 Workout — demanda metabólica / HYROX: va al final, CON la
+     fatiga acumulada de la fuerza, que es parte de su estímulo.
+   6 Video — apoyo visual transversal: se consulta durante la
+     sesión, por eso cierra la baraja como referencia, no compite
+     por un momento de ejecución.
+   Cada tipo tiene tamaño y estructura propios en la baraja (CSS
+   .deck-block--*): instrucciones = solo texto ancho completo;
+   calentamiento = secuencia numerada compacta; movilidad =
+   compacto punteado; principal = tarjeta grande con stats
+   Sets/Reps/Descanso; accesorios = tarjetas medianas en 2 col.
+   con la misma estructura de stats pero más chica; workout =
+   ancho completo como lista renglón por renglón; video =
+   ancho completo 16:9 + carrusel. */
+var CRONOGRAMA = [
+  { key:"instrucciones", order:0, label:"Instrucciones", fase:"Antes de empezar" },
+  { key:"calentamiento", order:1, label:"Calentamiento", fase:"Activación" },
+  { key:"movilidad", order:2, label:"Movilidad", fase:"Preparación articular" },
+  { key:"principal", order:3, label:"Principal", fase:"Fresco · mayor demanda" },
+  { key:"accesorios", order:4, label:"Accesorios", fase:"Volumen complementario" },
+  { key:"workout", order:5, label:"Workout", fase:"Con fatiga acumulada" },
+  { key:"video", order:6, label:"Video", fase:"Apoyo visual" }
+];
+function cronoOrder(key){ for(var i=0;i<CRONOGRAMA.length;i++){ if(CRONOGRAMA[i].key===key) return CRONOGRAMA[i].order; } return 99; }
+/* Tipo de bloque de un ejercicio, para su tamaño/estructura:
+   workout si trae lista o es EMOM/WOD, fuerza si trae
+   sets/reps/descanso, instrucciones si es solo texto. */
+function blockKindOf(ex, tipo){
+  if(!ex) return "fuerza";
+  if((ex.list && ex.list.length) || /emom|wod/i.test(ex.name||"") || tipo==="Workout") return "workout";
+  if(ex.video) return "fuerza";
+  return "fuerza";
+}
 /* Columnas opcionales por ejercicio en el Programa Base (Sheets).
    Si una columna no existe o viene vacía, la app no inventa nada:
    sets/reps/descanso salen como "—" y las indicaciones no se muestran.
@@ -1332,10 +1461,28 @@ function dayDetail(d){
     var pk = String(fromVol.principal[0].name || "").toLowerCase().trim();
     if(pk && !known[pk] && principal.length){ accesorios.unshift(fromVol.principal[0]); known[pk] = true; }
   }
+  /* Instrucciones de la sesión (bloque SOLO TEXTO de la baraja):
+     vienen de la Sheet — columnas Instrucciones / Indicaciones /
+     InstruccionesSesion / Briefing — y se suben con el script de
+     sincronización (ver mapProgramRow). Si la hoja aún no trae esa
+     columna para este día, el bloque se arma con lo que la misma
+     hoja sí trae para la sesión (objetivo + intensidad prescrita),
+     sin inventar texto nuevo: es el briefing de la sesión. */
+  var instrRaw = String(det.instrucciones || det.indicacionesSesion || det.briefing || d.instrucciones || d.indicacionesSesion || "").trim();
+  if(!instrRaw){
+    var ip = [];
+    var io = String(det.objetivo || d.objetivo || "").trim();
+    var ii = String(det.intensidad || d.intensidad || "").trim();
+    var iiGeneric = !ii || /definid[ao] en tu programa/i.test(ii);
+    if(io && io !== String(d.title||"").trim()) ip.push(io);
+    if(ii && !iiGeneric) ip.push(ii);
+    instrRaw = ip.join(" ");
+  }
   return {
     objetivo: det.objetivo || d.objetivo || d.title || "—",
     volumen: det.volumen || d.volumen || "",
     intensidad: det.intensidad || d.intensidad || "",
+    instrucciones: instrRaw,
     calentamiento: parseWarmup(det.calentamiento || d.calentamiento || ""),
     movilidad: movilidad,
     principal: dedupeExercises(principal),
@@ -1368,6 +1515,57 @@ function parseSetsNum(raw){
   var m = String(raw || "").match(/(\d+)/);
   return m ? Math.max(1, parseInt(m[1], 10)) : 1;
 }
+/* ===== Descanso variable y razonado (glosario de descanso) =====
+   El descanso detrás de cada bloque NO es un número fijo: depende
+   de la demanda de la capacidad que el bloque ejerce, para
+   preservar su estímulo. Tabla general por demanda:
+   - Fuerza máxima / principal compuesto (bench, squat, row,
+     deadlift) — demanda neural y de fuerza muy alta → 2-3 min
+   - Potencia / velocidad — demanda alta → 2-3 min
+   - Fuerza-resistencia / hipertrofia (accesorios) — demanda
+     media → 60-90 s
+   - Agilidad / técnica — demanda media-baja → 60-90 s
+   - Core / tibial / movilidad — demanda baja-localizada → 60 s
+   - Resistencia continua / Z2 — 30-60 s o continuo
+   - Test / EMOM / workout por formato — lo marca el formato → —
+   Prioridad: 1) el descanso que trae la Sheet para ese ejercicio
+   (columna Descanso, subido por el script) manda tal cual;
+   2) si la Sheet aún no lo trae, se razona con esta tabla desde
+   el tipo de bloque, su nombre y su esquema — y la tarjeta lo
+   muestra como descanso razonado, no como dato de la hoja.
+   Esta función es la actualización que corre en cada render:
+   al abrir una sesión, TODOS los bloques recalculan su descanso
+   con la tabla vigente, no se quedan con el valor viejo. */
+function reasonedRest(ex, tipo){
+  var own = String((ex && ex.rest) || "").trim();
+  if(own && own !== "—" && own !== "-"){
+    /* Actualización por tabla: un descanso viejo que ya no alcanza
+       para la demanda del bloque se corrige al renderizar — p. ej.
+       un principal que quedó en 90 s sube a 2-3 min, un core que
+       quedó en 45 s sube a 60 s y un accesorio en "60 s" fijo pasa
+       a su rango 60-90 s. Un descanso de la Sheet que SÍ cumple la
+       tabla (ya es rango o ya alcanza) se respeta tal cual. */
+    var hayOwn = normIntensityText([tipo || "", (ex && ex.name) || "", (ex && ex.focus) || ""].join(" "));
+    var isCore = hayOwn.indexOf("tibial") >= 0 || hayOwn.indexOf("core") >= 0 || hayOwn.indexOf("pallof") >= 0 || hayOwn.indexOf("leg raise") >= 0;
+    var isPrincipalName = hayOwn.indexOf("bench press") >= 0 || hayOwn.indexOf("back squat") >= 0 || hayOwn.indexOf("barbell row") >= 0 || hayOwn.indexOf("deadlift") >= 0;
+    if((tipo === "Principal" || isPrincipalName) && parseRestSec(own) > 0 && parseRestSec(own) < 120) return { value: "2-3 min", fromSheet: false };
+    if(isCore && parseRestSec(own) > 0 && parseRestSec(own) < 60) return { value: "60 s", fromSheet: false };
+    if((tipo === "Accesorio" || tipo === "Accesorios") && !isCore && /^60\s*(s|seg)$/i.test(own)) return { value: "60-90 s", fromSheet: false };
+    if((tipo === "Accesorio" || tipo === "Accesorios") && isCore && /^45\s*(s|seg)$/i.test(own)) return { value: "60 s", fromSheet: false };
+    return { value: own, fromSheet: true };
+  }
+  if(!ex) return { value: "—", fromSheet: false };
+  var hay = normIntensityText([tipo || "", ex.name || "", ex.focus || "", ex.reps || ""].join(" "));
+  if((ex.list && ex.list.length) || hay.indexOf("emom") >= 0 || /\bwod\b/.test(hay) || hay.indexOf("test") >= 0) return { value: "—", fromSheet: false };
+  if(/sesion|bloque/.test(normIntensityText(ex.sets || "")) && parseSetsNum(ex.sets) <= 1) return { value: "—", fromSheet: false };
+  if(tipo === "Movilidad" || hay.indexOf("movilidad") >= 0) return { value: "30-60 s", fromSheet: false };
+  if(hay.indexOf("tibial") >= 0 || hay.indexOf("core") >= 0 || hay.indexOf("pallof") >= 0 || hay.indexOf("leg raise") >= 0) return { value: "60 s", fromSheet: false };
+  if(tipo === "Principal") return { value: "2-3 min", fromSheet: false };
+  var principals = ["bench press", "back squat", "barbell row", "deadlift", "peso muerto"];
+  for(var i=0;i<principals.length;i++){ if(hay.indexOf(principals[i]) >= 0) return { value: "2-3 min", fromSheet: false }; }
+  if(tipo === "Accesorio" || tipo === "Accesorios") return { value: "60-90 s", fromSheet: false };
+  return { value: "60-90 s", fromSheet: false };
+}
 function repsAvg(raw){
   var t = String(raw || "");
   var range = t.match(/(\d+)\s*[-–]\s*(\d+)/);
@@ -1389,7 +1587,10 @@ function exerciseMinutes(ex, isWorkout){
   if(sessSingle) return parseFloat(sessSingle[1]);
   var perSide = /por lado|\/lado/i.test(String(ex.reps || "")) ? 2 : 1;
   var workPerSet = Math.min(120, Math.max(30, repsAvg(ex.reps) * 5 * perSide));
-  var rest = parseRestSec(ex.rest);
+  /* La duración usa el descanso YA actualizado por la tabla de
+     demanda (reasonedRest sin tipo: corrige principales por nombre),
+     no el valor viejo de la hoja. */
+  var rest = parseRestSec(reasonedRest(ex, "").value);
   if(!rest && sets > 1) rest = 60;
   var totalSec = sets * workPerSet + Math.max(0, sets - 1) * rest + 60; /* 60 s de transición / preparación */
   return totalSec / 60;
@@ -1649,6 +1850,56 @@ function openDay(idx){
   }).join("");
   var popEl = $("d-duration-popover"); if(popEl) popEl.hidden = true;
   var popBtn = $("d-duration-info-btn"); if(popBtn) popBtn.setAttribute("aria-expanded","false");
+  /* ===== BARAJA + CRONOGRAMA: orden razonado, no orden de la hoja =====
+     Se calcula qué bloques trae esta sesión y se pintan en el orden
+     del cronograma (CRONOGRAMA). La baraja en el DOM ya está en ese
+     orden; aquí se reordena por data-crono por si la Sheet o una
+     fusión de filas hubiera dejado bloques fuera de lugar, se
+     renumeran las fases visibles y se pinta la línea del cronograma
+     marcando solo los bloques presentes en esta sesión. */
+  var deckPresence = {
+    instrucciones: !!det.instrucciones,
+    calentamiento: !!(det.calentamiento && det.calentamiento.length),
+    movilidad: !!(det.movilidad && det.movilidad.length),
+    principal: !!(det.principal && det.principal.length),
+    accesorios: !!(det.accesorios && det.accesorios.length),
+    workout: !!(det.workout && det.workout.length),
+    video: true
+  };
+  var instrEl = $("d-instrucciones");
+  var instrBlock = $("d-instrucciones-block");
+  if(instrEl){
+    /* Instrucciones: SOLO TEXTO, ancho completo. El texto viene de
+       la Sheet (ver dayDetail / mapProgramRow); aquí solo se pinta,
+       respetando sus saltos de párrafo. */
+    instrEl.innerHTML = String(det.instrucciones || "").split(/\n{2,}|\r?\n/).map(function(p){ return p.trim() ? "<p>"+esc(fmtW(p.trim()))+"</p>" : ""; }).join("");
+  }
+  if(instrBlock) instrBlock.style.display = deckPresence.instrucciones ? "" : "none";
+  var calBlock = $("d-calentamiento-block");
+  if(calBlock) calBlock.style.display = deckPresence.calentamiento ? "" : "none";
+  (function orderDeck(){
+    var deck = $("d-deck");
+    if(!deck) return;
+    /* Visibilidad por presencia real en esta sesión (sin bloques vacíos) */
+    var byKey = { instrucciones:"d-instrucciones-block", calentamiento:"d-calentamiento-block", movilidad:"d-movilidad-block", principal:"d-principal-block", accesorios:"d-accesorios-block", workout:"d-workout-block", video:"d-video-block" };
+    Object.keys(byKey).forEach(function(k){ var el = $(byKey[k]); if(el) el.style.display = deckPresence[k] ? "" : "none"; });
+    var blocks = Array.prototype.slice.call(deck.querySelectorAll(".deck-block"));
+    blocks.sort(function(a,b){ return (parseInt(a.getAttribute("data-crono"),10)||99) - (parseInt(b.getAttribute("data-crono"),10)||99); });
+    var n = 0;
+    blocks.forEach(function(b){
+      deck.appendChild(b);
+      if(b.style.display !== "none"){ n++; var numEl = b.querySelector(".deck-num"); if(numEl) numEl.textContent = String(n); }
+    });
+    var track = $("d-crono-track");
+    if(track){
+      track.innerHTML = CRONOGRAMA.map(function(step, si){
+        var on = !!deckPresence[step.key];
+        return '<span class="crono-step'+(on ? " is-on" : "")+'"><i>'+(si+1)+'</i><b>'+esc(step.label)+'</b></span>';
+      }).join("");
+    }
+    var cronoBox = $("d-crono");
+    if(cronoBox) cronoBox.style.display = "";
+  })();
   /* Sin cuadro de Volumen: det.volumen ya se repartió en principal,
      accesorios y workout dentro de dayDetail (ver parseVolumenBlocks). */
   /* Sin banner de intensidad debajo del objetivo: solo cada bloque
@@ -1719,16 +1970,28 @@ function openDay(idx){
     var cid = sid + "-more";
     var toggle = '<button type="button" class="ex-more-toggle" data-ex-toggle="'+cid+'" aria-expanded="false" aria-controls="'+cid+'" aria-label="Mostrar score y adjuntar imagen o video" title="Mostrar score y adjuntar imagen o video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
     var collapsible = '<div class="ex-collapsible" id="'+cid+'" hidden>' + score + attach + '</div>';
-    return '<article class="excard '+(isP ? 'is-principal' : (isW ? 'is-workout' : (tipo === "Movilidad" ? 'is-movilidad' : 'is-accessory')))+'">'
+    /* Descanso ACTUALIZADO en cada render con la tabla de demanda
+       (reasonedRest): si la Sheet trae un descanso que cumple la
+       tabla se respeta; si quedó viejo o no trae, se razona aquí. */
+    var restInfo = reasonedRest(ex, tipo);
+    /* Estructura según el tipo de bloque (baraja):
+       - Workout con lista: la LISTA manda; los stats se reducen a
+         lo que el formato no dice (sin repetir sets/reps del título).
+       - Fuerza (principal/accesorios/movilidad): stats completas
+         Sets / Reps / Descanso, siempre visibles. */
+    var statsHtml = isWorkoutCard && wList.length
+      ? '<div class="ex-stats"><div class="ex-stat"><span>Formato</span><b>'+esc(ex.sets || "1 bloque")+'</b></div><div class="ex-stat"><span>Duración</span><b>'+esc(fmtW(ex.reps || "—"))+'</b></div><div class="ex-stat"><span>Descanso</span><b>'+esc(restInfo.value)+'</b></div></div>'
+      : '<div class="ex-stats">'
+      + '<div class="ex-stat"><span>Sets</span><b>'+esc(ex.sets || "—")+'</b></div>'
+      + '<div class="ex-stat"><span>Reps</span><b>'+esc(fmtW(ex.reps || "—"))+'</b></div>'
+      + '<div class="ex-stat"><span>Descanso</span><b>'+esc(restInfo.value)+'</b></div>'
+      + '</div>';
+    return '<article class="excard '+(isP ? 'is-principal' : (isW ? 'is-workout' : (tipo === "Movilidad" ? 'is-movilidad' : 'is-accessory')))+'" data-block-kind="'+(isWorkoutCard && wList.length ? "workout-lista" : "fuerza")+'">'
       + blockBanner
       + '<div class="excard-top"><div><div class="excard-kicker">'+esc(tipo)+'</div><h4>'+esc(fmtW(ex.name))+'</h4></div>'
       + (ex.focus ? '<span class="ex-focus">'+esc(ex.focus)+'</span>' : '')
       + '</div>'
-      + '<div class="ex-stats">'
-      + '<div class="ex-stat"><span>Sets</span><b>'+esc(ex.sets || "—")+'</b></div>'
-      + '<div class="ex-stat"><span>Reps</span><b>'+esc(fmtW(ex.reps || "—"))+'</b></div>'
-      + '<div class="ex-stat"><span>Descanso</span><b>'+esc(ex.rest || "—")+'</b></div>'
-      + '</div>' + listHtml + nota + toggle + collapsible + '</article>';
+      + statsHtml + listHtml + nota + toggle + collapsible + '</article>';
   }
   /* Bloque de movilidad: antes del principal y los accesorios.
      Si es el espacio reservado (placeholder), se muestra como tal,
@@ -1844,7 +2107,7 @@ function carStep(dir){
   scrollCarouselTo(next);
 }
 /* Selector de atletas: un botón por perfil. Al tocarlo se abre ese
-   perfil completo (check-in, programa base y semana) con la semana
+   perfil completo (check-in, Sesiones de Entrenamiento y semana) con la semana
    propia de ese atleta. Sin este selector la app solo podía mostrar
    el perfil inicial y los demás perfiles quedaban inalcanzables. */
 function showProfile(){
@@ -1978,6 +2241,7 @@ function mapProgramRow(r){
         objetivo: det.objetivo || gc([COLUMN_MAP.objetivo, "objetivo", "objective", "goal"]) || sesionTxt,
         volumen: det.volumen || gc([COLUMN_MAP.volumen, "volumen", "volume"]) || "",
         intensidad: det.intensidad || gc([COLUMN_MAP.intensidad, "intensidad", "intensity"]) || "",
+        instrucciones: det.instrucciones || det.indicacionesSesion || gc([COLUMN_MAP.instrucciones, "instrucciones", "indicaciones", "indicación", "instruccionesSesion", "InstruccionesSesion", "Briefing", "briefing"]) || "",
         calentamiento: det.calentamiento || gc([COLUMN_MAP.calentamiento, "calentamiento", "warmup"]) || "",
         movilidad: normalizeExercises(det.movilidad || det.mobility || []),
         principal: normalizeExercises(det.principal || []),
@@ -1990,6 +2254,11 @@ function mapProgramRow(r){
   var vol = gc([COLUMN_MAP.volumen, "volumen", "volume"]);
   var inten = gc([COLUMN_MAP.intensidad, "intensidad", "intensity"]);
   var cal = gc([COLUMN_MAP.calentamiento, "calentamiento", "warmup"]);
+  /* Instrucciones de la sesión (bloque de solo texto): columna
+     propia de la Sheet, distinta de las indicaciones por ejercicio.
+     El script de Apps Script la sube como Instrucciones /
+     InstruccionesSesion y aquí se lee tal cual, sin reescribirla. */
+  var instrSesion = gc([COLUMN_MAP.instrucciones, "instrucciones", "InstruccionesSesion", "instruccionesSesion", "Briefing", "briefing", "InstruccionesDeLaSesion"]);
   /* La descripción de la tarjeta semanal es solo el objetivo: el
      Volumen NO va corrido aquí, se reparte en los bloques del detalle. */
   var parts = [];
@@ -2074,6 +2343,7 @@ function mapProgramRow(r){
       objetivo: obj || sesionTxt,
       volumen: vol || "",
       intensidad: inten || "",
+      instrucciones: instrSesion || "",
       calentamiento: cal || "",
       movilidad: movilidad,
       principal: principal,
@@ -2107,7 +2377,7 @@ function mergeDays(week){
       return;
     }
     var base = byKey[key], bd = base.detail || {}, dd = d.detail || {};
-    ["objetivo", "volumen", "intensidad", "calentamiento"].forEach(function(f){
+    ["objetivo", "volumen", "intensidad", "calentamiento", "instrucciones"].forEach(function(f){
       if(!bd[f] && dd[f]) bd[f] = dd[f];
     });
     bd.movilidad = dedupe((bd.movilidad || []).concat(dd.movilidad || []));
@@ -2138,14 +2408,14 @@ function renderSyncData(data){
   var week = mergeDays((rows || []).map(mapProgramRow).filter(Boolean));
   if(!week.length) return false;
   renderWeek(week);
-  setSyncStatus("✓ Programa actualizado (" + week.length + " sesiones).");
+  setSyncStatus("✓ Sesiones de Entrenamiento actualizadas (" + week.length + " sesiones).");
   return true;
 }
 function syncProgram(){
   var a = ATHLETES[current];
   if(!GATE_ENABLED){
-    /* Modo temporal sin código: se muestra el programa base de
-       diciembre incluido en la app. */
+    /* Modo temporal sin código: se muestran las Sesiones de Entrenamiento de
+       diciembre incluidas en la app. */
     renderWeek(a.week || TEMPLATE_WEEK);
     setSyncStatus("");
     return;
@@ -2159,7 +2429,7 @@ function syncProgram(){
     setSyncStatus("Se muestra la plantilla semanal incluida en la app.");
     return;
   }
-  setSyncStatus("Actualizando tu programa…");
+  setSyncStatus("Actualizando tus Sesiones de Entrenamiento…");
   fetch(syncUrl + (syncUrl.indexOf("?") >= 0 ? "&" : "?") + "code=" + encodeURIComponent(sessionCode))
     .then(function(res){ return res.text(); })
     .then(function(text){
@@ -2171,7 +2441,7 @@ function syncProgram(){
       }
       if(r.error || !renderSyncData(r.data)){
         renderWeek(a.week || TEMPLATE_WEEK);
-        setSyncStatus("El endpoint no devolvió tu programa; se muestra la plantilla semanal de respaldo.");
+        setSyncStatus("El endpoint no devolvió tus sesiones; se muestra la plantilla semanal de respaldo.");
       }
     })
     .catch(function(){
@@ -2267,8 +2537,8 @@ function computeSemaphore(){
   }
   box.classList.add("green");
   title.textContent = "Zona verde — sesión completa";
-  text.innerHTML = "<b>Ajuste:</b> sin cambios. Ejecuta el programa base tal como está y registra el RPE real al cerrar.";
-  return {level:"green", label:"Verde · "+score+"/100", ajuste:"Sin ajuste: sesión completa según programa base", score:score};
+  text.innerHTML = "<b>Ajuste:</b> sin cambios. Ejecuta la sesión de entrenamiento tal como está y registra el RPE real al cerrar.";
+  return {level:"green", label:"Verde · "+score+"/100", ajuste:"Sin ajuste: sesión completa según Sesiones de Entrenamiento", score:score};
 }
 
 function buildEntry(){
@@ -2439,7 +2709,7 @@ $("btnAdd").addEventListener("click", function(){
   var months = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
   $("todayLabel").textContent = days[now.getDay()]+" "+now.getDate()+" "+months[now.getMonth()];
   var w = $("w-date"); if(w) w.textContent = "Check-in · "+days[now.getDay()]+" "+now.getDate()+" de "+months[now.getMonth()];
-  if(SYNC_URL){ $("gateSyncNote").textContent = "Al entrar con tu código, ves tu programa base y registras tu check-in de hoy."; }
+  if(SYNC_URL){ $("gateSyncNote").textContent = "Al entrar con tu código, ves tus Sesiones de Entrenamiento y registras tu check-in de hoy."; }
   renderEntries();
   if(GATE_ENABLED){
     /* Con la puerta activa, sin código válido no se muestra ningún perfil:
