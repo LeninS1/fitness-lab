@@ -400,6 +400,21 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .warmup-help-btn::after{content:"";position:absolute;inset:-12px}
 .warmup-help-btn:hover{background:#2c384e;border-color:#7688a3}
 .warmup-help-btn:focus-visible{outline:2px solid #94a3b8;outline-offset:2px}
+/* Info «i» de métrica: esquina superior derecha de cada tarjeta de
+   métrica (Métricas del día, perfil, check-in compacto). Sutil y muy
+   pequeño, mismo estilo que el superíndice de ayuda del
+   calentamiento: «i» itálica en serif, 16 px. El texto NO va dentro
+   de la tarjeta (tienen overflow:hidden y se recortaría): se muestra
+   en un desplegable único fijado al viewport, junto al botón. */
+.metric-info-btn{position:absolute;top:7px;right:7px;width:16px;height:16px;min-height:16px;padding:0;border-radius:4px;border:1px solid #5b6b84;background:#232d3f;color:#d6deeb;font-family:Georgia,"Times New Roman",serif;font-size:10px;font-weight:700;font-style:italic;line-height:1;display:inline-grid;place-items:center;cursor:pointer;box-shadow:none;z-index:3}
+.metric-info-btn::after{content:"";position:absolute;inset:-10px}
+.metric-info-btn:hover{background:#2c384e;border-color:#7688a3}
+.metric-info-btn:focus-visible{outline:2px solid #94a3b8;outline-offset:2px}
+.metric-info-btn[aria-expanded="true"]{background:#2c384e;border-color:#94a3b8}
+.has-metric-info>span:first-child,.has-metric-info>label{padding-right:24px}
+.metric-info-pop{position:fixed;z-index:9999;max-width:min(260px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px -12px rgba(0,0,0,.55);padding:11px 12px 12px;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.metric-info-pop[hidden]{display:none !important}
+.metric-info-pop strong{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .warmup-help{margin-top:9px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .warmup-help[hidden]{display:none !important}
 .warmup-figures{width:100%;color:#a8bdd6}
@@ -3427,6 +3442,144 @@ function formatExtraMetricValue(def, raw){
   var numTxt = (Math.round(n * 100) / 100).toString().replace(".", ".");
   return numTxt + (def.suffix || "");
 }
+/* ===== Info «i» de cada métrica (GLOSARIO-METRICAS.md) =====
+   Qué mide cada métrica y para qué sirve, en 1–2 renglones, sin
+   valores inventados. La «i» es sutil y muy pequeña, como el
+   superíndice de ayuda del calentamiento, y va en la esquina
+   superior derecha de cada tarjeta de métrica: «Métricas del día»,
+   perfil (FC máxima, modelo de reloj) y check-in compacto. Al
+   tocarla muestra el texto en un desplegable único fijado al
+   viewport (las tarjetas tienen overflow:hidden). Se cierra tocando
+   de nuevo, tocando fuera, con Esc o al hacer scroll. */
+var METRIC_INFO = {
+  fc:"FC en reposo: latidos por minuto al despertar, en reposo. Sube con fatiga o enfermedad y baja con la adaptación al entreno; sirve para ver si el cuerpo viene recuperado.",
+  hrv:"HRV: variabilidad entre latidos durante el sueño, en ms. Refleja el equilibrio del sistema nervioso; baja con estrés y fatiga, y alta con buena recuperación.",
+  hrvWeekly:"HRV semanal: media de HRV de los últimos 7 días. Da el contexto del valor de anoche: una noche baja dentro de una semana estable pesa menos.",
+  hrvBaselineLow:"HRV baseline bajo: límite inferior del rango basal personal del reloj. Si el HRV de anoche cae por debajo, el reloj lo marca fuera de rango.",
+  hrvBaselineHigh:"HRV baseline alto: límite superior del rango basal personal del reloj. El HRV de anoche se compara contra este rango, no contra un número fijo.",
+  bb:"Body Battery: energía disponible del cuerpo, de 0 a 100. Se carga durmiendo y se gasta con el esfuerzo y el estrés; sirve para decidir cuánto exigirle al día.",
+  bbCharged:"Body Battery cargado: cuánto recuperó la batería del cuerpo, sobre todo durante el sueño. Es lo que se sumó, no el nivel final.",
+  bbDrained:"Body Battery drenado: cuánto gastó la batería del cuerpo durante el día (entreno, estrés, actividad). Es lo que se restó, no el nivel final.",
+  bbMax:"Body Battery máx: pico de energía del día, normalmente al despertar. Es el nivel de partida del día.",
+  bbMin:"Body Battery mín: piso de energía del día, normalmente de noche. Marca hasta dónde se vació la batería.",
+  readiness:"Readiness: qué tan listo está el cuerpo para entrenar hoy, de 0 a 100. El reloj ya pondera sueño, recuperación, HRV y carga; sirve para ajustar la sesión del día.",
+  sleepScore:"Score de sueño: calidad del sueño de anoche, de 0 a 100. Resume duración, fases y regularidad; sirve para ver si la noche recuperó.",
+  sleepHours:"Sueño (horas): horas dormidas anoche. Junto al score, dice si la cantidad alcanzó para recuperar.",
+  sleepDeep:"Sueño profundo: horas de sueño profundo. Es la fase más reparadora para el cuerpo; sirve para ver si la noche restauró de verdad.",
+  sleepRem:"Sueño REM: horas de sueño REM, la fase de los sueños. Sirve para completar el cuadro de cómo se repartió la noche entre fases.",
+  sleepLight:"Sueño ligero: horas de sueño ligero, la fase más larga de la noche. Sirve para ver cómo se repartió el sueño entre fases.",
+  vo2:"VO2 máx: capacidad aeróbica estimada por el reloj, en ml/kg/min. Solo existe con carreras GPS al aire libre; sirve para seguir la forma aeróbica mes a mes.",
+  altitud:"Altitud de entrenamiento: altitud a la que se entrenó, en metros. Sirve para leer el esfuerzo en altura (el aire rinde menos) y no comparar ritmos con el llano.",
+  stress:"Estrés: nivel de estrés del día según el reloj, de 0 a 100. Sube con esfuerzo, tensión o mala recuperación; sirve para ver la carga total, no solo la del entreno.",
+  spo2:"SpO2: saturación de oxígeno en sangre, en %. El reloj la mide sobre todo durmiendo; sirve como señal de aclimatación en altura y de salud general.",
+  respiration:"Respiración: respiraciones por minuto, medidas durante el sueño. Sube con enfermedad o esfuerzo acumulado; sirve como señal temprana de que algo viene.",
+  steps:"Pasos: pasos totales del día. Miden la actividad fuera del entreno; sirven para ver si el día fue activo o sedentario.",
+  distance:"Distancia: distancia total recorrida en el día, en km. Es la suma de caminar, correr y moverse; sirve para ver el volumen de movimiento.",
+  kcal:"kcal totales: energía gastada en el día, en kilocalorías. Incluye metabolismo basal y actividad; sirve para contrastar gasto con comida.",
+  intensityMin:"Minutos de intensidad: minutos del día con esfuerzo moderado o alto. Sirven para ver si el día sumó estímulo, además del entreno.",
+  carga:"Carga: carga del entreno según el reloj (duración por intensidad). Sirve para sumar la semana y no pasarse de volumen.",
+  acwr:"ACWR: relación entre la carga de esta semana y el promedio de las últimas semanas. Sirve para ver si la carga subió de golpe (riesgo) o se mantiene.",
+  trainingStatus:"Estado de entrenamiento: etiqueta de tendencia del reloj (Productivo, Mantenimiento, Recuperación, Tenso…). Se lee semana a semana; no cambia la sesión de hoy por sí solo.",
+  performance:"Rendimiento: condición de rendimiento durante una actividad, de −20 a +20. Solo vale para la actividad en la que se midió, nunca como dato de la mañana.",
+  enduranceScore:"Puntuación de resistencia: capacidad de sostener esfuerzo prolongado, según VO2 máx y cargas. Es un dato de largo plazo: se sigue mes a mes, no día a día.",
+  energia:"Energía: cómo te sientes hoy, de 1 a 10. Es tu percepción, no la del reloj; sirve para contrastarla con Readiness y Body Battery.",
+  dolor:"Dolor / molestia: dolor o molestia de hoy, de 0 a 10. Es tu percepción; sirve para frenar a tiempo si algo duele más de lo normal.",
+  motiv:"Motivación: ganas de entrenar hoy, de 1 a 10. Es tu percepción; sirve para ver si el freno es físico o de ánimo.",
+  dur:"Duración: minutos que duró la sesión. Sirve para sumar el volumen de la semana.",
+  rpe:"RPE: esfuerzo percibido de la sesión, de 1 a 10. Es tu percepción del esfuerzo; sirve para contrastar lo planeado con lo que costó de verdad.",
+  fcMax:"FC máxima: tu frecuencia cardiaca máxima, solo si la conoces (prueba o registro del reloj). Sirve para calcular tus zonas; si no se conoce, se deja sin dato.",
+  modeloReloj:"Modelo de reloj: el modelo exacto de tu reloj. La app solo muestra las métricas que ese modelo mide: si el reloj no arroja una métrica, su tarjeta no aparece, no queda vacía."
+};
+var _metricInfoPop = null;
+var _metricInfoBtn = null;
+function closeMetricInfoPop(){
+  if(_metricInfoPop) _metricInfoPop.hidden = true;
+  if(_metricInfoBtn){ _metricInfoBtn.setAttribute("aria-expanded", "false"); _metricInfoBtn = null; }
+}
+function ensureMetricInfoPop(){
+  if(_metricInfoPop) return _metricInfoPop;
+  _metricInfoPop = document.createElement("div");
+  _metricInfoPop.className = "metric-info-pop";
+  _metricInfoPop.id = "metricInfoPop";
+  _metricInfoPop.setAttribute("role", "dialog");
+  _metricInfoPop.hidden = true;
+  document.body.appendChild(_metricInfoPop);
+  document.addEventListener("click", function(ev){
+    if(!_metricInfoPop || _metricInfoPop.hidden) return;
+    if(_metricInfoPop.contains(ev.target)) return;
+    if(_metricInfoBtn && _metricInfoBtn.contains(ev.target)) return;
+    closeMetricInfoPop();
+  });
+  document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") closeMetricInfoPop(); });
+  window.addEventListener("resize", function(){ closeMetricInfoPop(); });
+  window.addEventListener("scroll", function(){ closeMetricInfoPop(); }, true);
+  return _metricInfoPop;
+}
+function attachMetricInfo(block, key, label){
+  if(!block || !key || !METRIC_INFO[key]) return;
+  if(block.querySelector(".metric-info-btn")) return;
+  var pop = ensureMetricInfoPop();
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "metric-info-btn";
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-controls", "metricInfoPop");
+  btn.setAttribute("aria-label", "Qué es: " + (label || key));
+  btn.title = "Qué mide";
+  btn.textContent = "i";
+  btn.addEventListener("click", function(ev){
+    ev.stopPropagation();
+    if(_metricInfoBtn === btn && !pop.hidden){ closeMetricInfoPop(); return; }
+    closeMetricInfoPop();
+    pop.innerHTML = "<strong>" + esc(label || key) + "</strong>" + esc(METRIC_INFO[key]);
+    pop.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    _metricInfoBtn = btn;
+    var r = btn.getBoundingClientRect();
+    var pw = Math.min(260, window.innerWidth - 24);
+    pop.style.maxWidth = pw + "px";
+    pop.style.visibility = "hidden";
+    pop.style.left = "0px";
+    pop.style.top = "0px";
+    var ph = pop.offsetHeight;
+    var left = Math.max(12, Math.min(r.right - pw, window.innerWidth - pw - 12));
+    var top = r.bottom + 6;
+    if(top + ph > window.innerHeight - 8) top = Math.max(8, r.top - ph - 6);
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+    pop.style.visibility = "";
+  });
+  block.appendChild(btn);
+  block.classList.add("has-metric-info");
+}
+/* ===== Catálogo por modelo de reloj (MODELOS-RELOJ.md) =====
+   Qué métricas arroja cada modelo (solo las verificadas con ✓:
+   las «?» no entran hasta verificarse). La app solo muestra las
+   que el modelo del atleta arroja (campo modeloReloj del perfil, ya
+   creado); nunca tarjetas vacías. Si el modelo está vacío o no está
+   en el catálogo, no se oculta nada por desconocido. Las claves son
+   las de las tarjetas de «Métricas del día»: metric de las 8
+   principales y key de EXTRA_METRICS. Las de Coros usan sus nombres
+   propios y no se traducen etiquetas de Garmin. */
+var WATCH_MODEL_METRICS = {
+  "fenix 8": ["fc","hrv","hrvWeekly","hrvBaselineLow","hrvBaselineHigh","bb","bbCharged","bbDrained","bbMax","bbMin","readiness","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","altitud","stress","spo2","respiration","steps","distance","kcal","intensityMin"],
+  "forerunner 955": ["fc","hrv","hrvWeekly","hrvBaselineLow","hrvBaselineHigh","bb","bbCharged","bbDrained","bbMax","bbMin","readiness","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","altitud","stress","spo2","respiration","steps","distance","kcal","intensityMin"],
+  "forerunner 255": ["fc","hrv","hrvWeekly","hrvBaselineLow","hrvBaselineHigh","bb","bbCharged","bbDrained","bbMax","bbMin","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","altitud","stress","spo2","respiration","steps","distance","kcal","intensityMin"],
+  "pace 3": ["fc","hrv","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","spo2","steps","distance","kcal","altitud"],
+  "apex 2": ["fc","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","spo2","steps","distance","kcal","altitud"],
+  "vertix 2": ["fc","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","spo2","stress","steps","distance","kcal","altitud"]
+};
+function normModelName(v){
+  return String(v == null ? "" : v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+}
+function modelSupportsMetric(model, infoKey){
+  var m = normModelName(model);
+  if(!m) return true; /* Sin modelo: no se oculta nada por desconocido. */
+  var key = null;
+  Object.keys(WATCH_MODEL_METRICS).forEach(function(k){ if(!key && m.indexOf(k) >= 0) key = k; });
+  if(!key) return true; /* Modelo no catalogado: no se oculta nada. */
+  return WATCH_MODEL_METRICS[key].indexOf(infoKey) >= 0;
+}
 /* ===== «Métricas del día»: bloque único con TODAS las métricas =====
    Las que vivían en el perfil (FC en reposo, VO2 máx, Altitud y las
    ampliadas) se fusionan aquí con las que ya estaban en el check-in,
@@ -3435,7 +3588,10 @@ function formatExtraMetricValue(def, raw){
    barra inferior y símbolo en la esquina. Las 8 principales siempre
    se muestran (con "—" si no hay dato); las ampliadas solo si traen
    valor. VO2 no se duplica: la extra (vo2Extra) se salta porque ya
-   está como principal. La palabra "reloj" no aparece en este bloque. */
+   está como principal. Si el perfil trae un modelo de reloj conocido,
+   las tarjetas que ese modelo no arroja no se pintan (ver
+   modelSupportsMetric); sin modelo, se muestra todo. La palabra
+   "reloj" no aparece en este bloque. */
 function renderDayMetrics(){
   var grid = $("dayMetricsGrid");
   if(!grid) return;
@@ -3495,14 +3651,18 @@ function renderDayMetrics(){
   EXTRA_METRICS.forEach(function(def){
     if(def.key === "vo2Extra") return; /* VO2 ya está como principal */
     if(!isPresentMetricValue(store[def.key])) return;
-    cards.push({label: def.label, metric: def.metric, icon: def.icon,
+    cards.push({label: def.label, metric: def.metric, icon: def.icon, info: def.key,
       display: formatExtraMetricValue(def, store[def.key]),
       meta: metaMain("")});
   });
+  /* Solo lo que el modelo del atleta arroja: sin modelo conocido,
+     se muestra todo (no se oculta nada por desconocido). */
+  var modeloReloj = String(prof.modeloReloj || "").trim();
+  cards = cards.filter(function(c){ return modelSupportsMetric(modeloReloj, c.info || c.metric); });
   grid.innerHTML = cards.map(function(c, idx){
     var metaHtml = c.meta ? '<span class="pf-when">' + esc(c.meta) + "</span>" : "";
     if(c.metric === "altitud" && c.meta && c.meta.indexOf("<span") === 0){ metaHtml = c.meta; }
-    return '<div class="profile-field is-watch" data-metric="' + esc(c.metric) + '" style="--d:' + (idx * 0.05) + 's"><span>' + esc(c.label) + '</span><div class="pf-row"><b class="' + (c.display === "—" ? "pending" : "") + '">' + esc(c.display) + "</b>" + metaHtml + "</div></div>";
+    return '<div class="profile-field is-watch" data-metric="' + esc(c.metric) + '" data-info="' + esc(c.info || c.metric) + '" style="--d:' + (idx * 0.05) + 's"><span>' + esc(c.label) + '</span><div class="pf-row"><b class="' + (c.display === "—" ? "pending" : "") + '">' + esc(c.display) + "</b>" + metaHtml + "</div></div>";
   }).join("");
   decorateDayMetrics();
 }
@@ -3512,6 +3672,8 @@ function decorateDayMetrics(){
     var metric = field.getAttribute("data-metric") || "foco";
     var icon = metric;
     ensureMetricDecor(field, icon);
+    var labEl = field.querySelector("span");
+    attachMetricInfo(field, field.getAttribute("data-info") || metric, labEl ? labEl.textContent : metric);
     var b = field.querySelector("b");
     var raw = b ? b.textContent : "";
     applyMetricVisual(field, metric, raw, false);
@@ -4496,6 +4658,8 @@ function decorateCheckinMetrics(){
     field.setAttribute("data-metric", cfg.metric);
     field.style.setProperty("--d", (idx * 0.04) + "s");
     ensureMetricDecor(field, cfg.icon);
+    var lab = field.querySelector("label");
+    attachMetricInfo(field, cfg.metric, lab ? lab.textContent : cfg.metric);
     el.addEventListener("input", function(){ refreshCheckinMetrics(id); });
     el.addEventListener("change", function(){ refreshCheckinMetrics(id); });
   });
@@ -4508,6 +4672,8 @@ function decorateProfileMetrics(){
     var metric = field.getAttribute("data-metric") || "foco";
     var icon = PROFILE_METRIC_ICONS[field.getAttribute("data-profile-metric")] || PROFILE_METRIC_ICONS[metric] || "foco";
     ensureMetricDecor(field, icon);
+    var labEl = field.querySelector("span");
+    attachMetricInfo(field, field.getAttribute("data-profile-metric"), labEl ? labEl.textContent : metric);
     var inp = field.querySelector("[data-profile-key]");
     var b = field.querySelector("b");
     var raw = inp ? inp.value : (b ? b.textContent : "");

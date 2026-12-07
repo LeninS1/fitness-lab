@@ -4,7 +4,9 @@ Leer las métricas del reloj (Garmin / Coros) para Fitness Lab HYROX,
 guardarlas con su fecha y contrastarlas con los scores subjetivos del
 atleta. Sin inventar datos.
 
-Fuente de verdad: `~/workspace/hyrox-training/GLOSARIO-METRICAS-RELOJ.md`.
+Fuente de verdad: `GLOSARIO-METRICAS-RELOJ.md` y
+`GLOSARIO-METRICAS.md` (qué mide cada métrica y para qué sirve), y
+`MODELOS-RELOJ.md` (qué arroja cada modelo).
 Las métricas del reloj son solo lectura: el atleta nunca las edita.
 
 ## Procedimiento
@@ -46,6 +48,24 @@ Las métricas del reloj son solo lectura: el atleta nunca las edita.
    carga aguda fuera de rango → ajustar volumen. El ajuste se decide con
    los datos, no se inventa.
 
+## Regla por modelo de reloj (7 Dic 2026)
+
+**La app solo muestra las métricas que el modelo del atleta (campo
+`modeloReloj` del perfil, ya creado) arroja, nunca tarjetas vacías.**
+Implementado en `index.html` (`WATCH_MODEL_METRICS` /
+`modelSupportsMetric`, en `renderDayMetrics`): si el modelo no arroja
+la métrica, la tarjeta no se pinta; si el modelo está vacío o no está
+catalogado, no se oculta nada por desconocido. Las métricas «?» del
+catálogo no entran al filtro hasta verificarse. Cada tarjeta lleva
+además una «i» sutil en la esquina superior derecha que al tocarla
+muestra qué mide esa métrica y para qué sirve (`METRIC_INFO` en
+`index.html`, textos en `GLOSARIO-METRICAS.md`); también en el perfil
+(FC máxima, modelo de reloj) y en el check-in compacto. Los campos
+subjetivos del check-in (energía, dolor, motivación, RPE, carga,
+duración) llevan su propia «i» y nunca se filtran por modelo: son
+percepción del atleta, no del reloj. No se mapean etiquetas de Garmin
+sobre un Coros ni viceversa.
+
 ## Ejemplos
 
 - **FC en reposo 43 ppm, 6 Dic 2026, 06:40** (Lenin, Garmin): se guarda
@@ -60,6 +80,8 @@ Las métricas del reloj son solo lectura: el atleta nunca las edita.
 ## Lo que no se hace
 
 - No inventar métricas que el reloj no midió ni estimó.
+- No mostrar tarjetas de métricas que el modelo del atleta no arroja
+  (ver la regla por modelo arriba y `MODELOS-RELOJ.md`).
 - No poner fecha y hora a VO2máx: solo fecha.
 - No deducir ubicación si el reloj no la arroja.
 - No dejar que el atleta edite las métricas del reloj.

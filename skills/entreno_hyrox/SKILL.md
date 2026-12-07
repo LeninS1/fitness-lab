@@ -32,11 +32,18 @@ El bloque «Entreno» del reloj no es una métrica sola, es un panel:
 
 ## Procedimiento
 
-1. Leer el modelo de reloj del perfil del atleta
-   (`MODELOS-RELOJ.md`). Solo se buscan y se muestran las métricas
-   que ese modelo realmente arroja. Un reloj sencillo NO muestra
-   tarjetas vacías de métricas que no mide: el campo queda fuera del
-   panel, no en «sin dato» visible.
+1. Leer el modelo de reloj del perfil del atleta (campo
+   `modeloReloj`, ya creado en el perfil, commit 5c8ac24) y
+   consultarlo en `MODELOS-RELOJ.md`. **Regla: la app solo muestra
+   las métricas que ese modelo realmente arroja, nunca tarjetas
+   vacías.** En la app esto ya está implementado
+   (`WATCH_MODEL_METRICS` / `modelSupportsMetric` en `index.html`,
+   en `renderDayMetrics`): si el modelo no arroja la métrica, la
+   tarjeta no se pinta. Si el modelo está vacío o no está
+   catalogado, no se oculta nada por desconocido. Un reloj sencillo
+   NO muestra tarjetas vacías de métricas que no mide: el campo
+   queda fuera del panel, no en «sin dato» visible. Las métricas
+   «?» del catálogo no entran al filtro hasta verificarse.
 2. Leer cada campo de la última lectura (`ultimas-metricas.json` /
    control de Sheets del atleta), con su fecha (y hora cuando aplique):
    Readiness y Estado con fecha del día; Rendimiento y Última
@@ -78,10 +85,20 @@ El bloque «Entreno» del reloj no es una métrica sola, es un panel:
 - No promediar el panel Entreno con la Escala del día: son dos
   números distintos, uno de Garmin y uno propio.
 - No mostrar tarjetas vacías de campos que el modelo del atleta no
-  mide (ver `MODELOS-RELOJ.md`).
+  mide (ver `MODELOS-RELOJ.md` y la regla del paso 1).
 - No usar el Rendimiento de una actividad como dato de la mañana
   siguiente, ni la Resistencia como decisión del día.
 - No copiar el dato del día anterior como si fuera el de hoy.
 - No mapear etiquetas de Garmin sobre un Coros (o viceversa): cada
   marca tiene sus propias métricas; sin equivalencia verificada, no
   se traduce.
+
+## Info «i» de cada métrica (7 Dic 2026)
+
+Cada tarjeta de métrica lleva en la esquina superior derecha una «i»
+sutil y muy pequeña que al tocarla muestra qué mide esa métrica y
+para qué sirve (`METRIC_INFO` en `index.html`, textos en
+`GLOSARIO-METRICAS.md`). Aplica a «Métricas del día», perfil y
+check-in compacto. La «i» del calentamiento (superíndice en los
+movimientos con guía) sigue como estaba: estaba presente en el
+código, no se había quitado.
