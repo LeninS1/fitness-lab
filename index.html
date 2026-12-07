@@ -320,8 +320,11 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .warmup-figures{width:100%;color:#a8bdd6}
 .warmup-planes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%}
 .warmup-plane{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 4px 4px;text-align:center}
-.warmup-plane>span{display:block;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8fa0b8;margin-bottom:4px}
+.warmup-plane>span{display:block;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8fa0b8;margin-bottom:2px}
 .warmup-plane svg{width:100%;height:auto;display:block}
+.warmup-plane .plane-micro{display:block;font-size:8.5px;font-weight:600;line-height:1.35;color:#7c8db0;margin-top:3px;padding:0 2px}
+.warmup-plane.is-pending{border-style:dashed}
+.warmup-pending{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;color:#7c8db0;font-size:10px;font-weight:700;line-height:1.4;padding:8px 4px}
 .warmup-help-text{font-size:13px;line-height:1.45;color:var(--ink);font-weight:600;margin:0}
 .warmup-help-text strong{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;margin:0 0 3px;font-weight:800}
 @media(max-width:380px){.warmup-planes{gap:6px}.warmup-plane>span{font-size:8px}}
@@ -1195,7 +1198,7 @@ var WARMUP_GUIDES = [
     text:"Tumbado, una mano en el abdomen. Inhala por la nariz inflando el abdomen y exhala lento por la boca." },
   { match:["goblet squat"], figure:"goblet",
     text:"Peso pegado al pecho y pies al ancho de hombros. Baja con la espalda recta y sube empujando el suelo." },
-  { match:["movilidad de cuello","movilidad de cadera y hombro","movilidad de hombro"], figure:"mobility",
+  { match:["movilidad de cuello","movilidad de cadera y hombro","movilidad de hombro"], figure:"pending",
     text:"Mueve la articulación en círculos amplios y lentos, sin dolor. Respira normal y no fuerces el rango." }
 ];
 function warmupGuideFor(name){
@@ -1208,133 +1211,311 @@ function warmupGuideFor(name){
   }
   return null;
 }
-/* Figura en TRES PLANOS, generada con código, estilo vector y
-   lenguaje visual simple, sin imágenes importadas. Cada movimiento
-   se muestra en tres ilustraciones:
-   - Sagital: vista lateral (de perfil).
-   - Frontal: vista de frente.
-   - Transversal: vista desde arriba (cenital).
-   La flecha curva indica el giro / sentido de rotación del
-   movimiento en cada plano donde hay rotación. Trazos grises
-   formales para la flecha y la banda; el cuerpo en línea simple. */
+/* Figura en TRES PLANOS desde UN SOLO MODELO por movimiento.
+   Regla de construcción (corrección profunda): primero se define
+   el modelo del movimiento — postura del cuerpo y objeto (banca,
+   banda, pared, peso) en tres ejes — y cada plano es la
+   PROYECCIÓN de ese mismo modelo, no un dibujo independiente:
+   - Sagital = perfil de verdad: se mira de costado, UN solo brazo
+     y UNA sola pierna visibles (el lado cercano). Si se ve
+     simétrico, eso es un frontal, no un sagital.
+   - Frontal = de frente: ambos lados, y el objeto se ve ANCHO
+     (la banca a lo ancho, la banda en U entre las dos manos).
+   - Transversal = cenital, desde arriba: SIN suelo y sin piernas
+     laterales; cabeza arriba, pies abajo, y el objeto aparece
+     como su HUELLA en planta (la banca como rectángulo bajo las
+     manos, la pared como línea ancha, la banda como línea/arco
+     entre las manos). El objeto NUNCA se omite en ningún plano.
+   - La flecha curva aparece SOLO donde hay giro y solo en el
+     plano del eje que gira (apertura y rotación de hombro giran
+     en el plano transversal → flecha solo ahí; el gato se arquea
+     en el sagital → flecha solo ahí; la rotación torácica se ve
+     en el frontal → flecha solo ahí; el 90/90 gira en el
+     transversal → flecha solo ahí). Los demás movimientos llevan
+     flecha recta en su plano de desplazamiento, o ninguna.
+   - Cada plano lleva micro-etiqueta numerada (1·2·3) para leer
+     las tres vistas en secuencia como un mismo cuerpo.
+   - Si un movimiento no tiene figura propia, se muestra
+     «Figura pendiente»: nunca una plantilla genérica de pie. */
 function warmupFigureSVG(kind){
-  var head = function(cx,cy){ return '<circle cx="'+cx+'" cy="'+cy+'" r="7" fill="none" stroke="currentColor" stroke-width="3"/>'; };
-  var ground = '<line x1="8" y1="63" x2="112" y2="63" stroke="currentColor" stroke-width="2" opacity=".45"/>';
-  var band = 'stroke="#94a3b8" stroke-width="3" fill="none" stroke-linecap="round"';
-  var body = 'stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"';
-  var arrow = 'stroke="#94a3b8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
-  function curvedArrow(cx,cy,r){
-    var x1=cx-r, y1=cy, x2=cx+r*0.72, y2=cy-r*0.7;
-    return '<path d="M '+x1+' '+y1+' A '+r+' '+r+' 0 0 1 '+x2+' '+y2+'" '+arrow+'/>'
-      + '<path d="M '+(x2-7)+' '+(y2+1)+' L '+(x2+2)+' '+(y2-3)+' L '+(x2-1)+' '+(y2+6)+'" '+arrow+'/>';
+  var B = 'stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  var O = 'stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".85"';
+  var BAND = 'stroke="#94a3b8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  var ARR = 'stroke="#94a3b8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  var GND = '<line x1="8" y1="72" x2="112" y2="72" stroke="currentColor" stroke-width="2" opacity=".45"/>';
+  function head(cx,cy,r){ return '<circle cx="'+cx+'" cy="'+cy+'" r="'+(r||7)+'" fill="none" stroke="currentColor" stroke-width="3"/>'; }
+  function svg(label,inner){ return '<svg viewBox="0 0 120 80" role="img" aria-label="'+label+'">'+inner+'</svg>'; }
+  function arcArrow(cx,cy,r,a0,a1){
+    var x1=(cx+r*Math.cos(a0)).toFixed(1), y1=(cy+r*Math.sin(a0)).toFixed(1);
+    var x2=(cx+r*Math.cos(a1)).toFixed(1), y2=(cy+r*Math.sin(a1)).toFixed(1);
+    var tx=-Math.sin(a1), ty=Math.cos(a1);
+    var bx=parseFloat(x2), by=parseFloat(y2);
+    return '<path d="M '+x1+' '+y1+' A '+r+' '+r+' 0 0 1 '+x2+' '+y2+'" '+ARR+'/>'
+      + '<path d="M '+(bx-tx*8+ (bx-cx)*0.12).toFixed(1)+' '+(by-ty*8+(by-cy)*0.12).toFixed(1)+' L '+x2+' '+y2+' L '+(bx-tx*1+(bx-cx)*0.28).toFixed(1)+' '+(by-ty*1+(by-cy)*0.28).toFixed(1)+'" '+ARR+'/>';
   }
-  var isRotation = (kind==="shoulder-rotation"||kind==="thoracic"||kind==="hip"||kind==="cat-cow"||kind==="mobility"||kind==="band-open");
-  /* ---- SAGITAL (perfil) ---- */
-  var inner = "";
-  if(kind === "incline"){
-    inner = ground + '<rect x="82" y="30" width="26" height="33" rx="3" fill="none" stroke="currentColor" stroke-width="3"/>'
-      + head(28,16) + '<line x1="33" y1="22" x2="60" y2="56" '+body+'/>'
-      + '<line x1="38" y1="30" x2="84" y2="34" '+body+'/>'
-      + '<line x1="60" y1="56" x2="52" y2="62" '+body+'/><line x1="60" y1="56" x2="70" y2="62" '+body+'/>';
-  } else if(kind === "band-open"){
-    inner = ground + head(60,14) + '<line x1="60" y1="21" x2="60" y2="46" '+body+'/>'
-      + '<line x1="60" y1="28" x2="22" y2="24" '+body+'/><line x1="60" y1="28" x2="98" y2="24" '+body+'/>'
-      + '<path d="M22 24 Q60 40 98 24" '+band+'/>'
-      + '<line x1="60" y1="46" x2="48" y2="62" '+body+'/><line x1="60" y1="46" x2="72" y2="62" '+body+'/>' + curvedArrow(96,10,8);
-  } else if(kind === "shoulder-rotation"){
-    inner = ground + head(52,14) + '<line x1="52" y1="21" x2="52" y2="46" '+body+'/>'
-      + '<line x1="52" y1="27" x2="52" y2="40" '+body+'/><line x1="52" y1="40" x2="78" y2="40" '+body+'/>'
-      + curvedArrow(84,30,11)
-      + '<line x1="52" y1="46" x2="42" y2="62" '+body+'/><line x1="52" y1="46" x2="64" y2="62" '+body+'/>';
-  } else if(kind === "face-pull"){
-    inner = ground + head(60,16) + '<line x1="60" y1="23" x2="60" y2="46" '+body+'/>'
-      + '<line x1="60" y1="28" x2="38" y2="18" '+body+'/><line x1="60" y1="28" x2="82" y2="18" '+body+'/>'
-      + '<line x1="38" y1="18" x2="52" y2="14" '+band+'/><line x1="82" y1="18" x2="68" y2="14" '+band+'/>'
-      + '<line x1="60" y1="46" x2="48" y2="62" '+body+'/><line x1="60" y1="46" x2="72" y2="62" '+body+'/>';
-  } else if(kind === "cat-cow"){
-    inner = ground + head(26,30)
-      + '<path d="M32 32 Q60 18 88 32" '+body+'/>'
-      + '<line x1="38" y1="36" x2="38" y2="62" '+body+'/><line x1="84" y1="36" x2="84" y2="62" '+body+'/>'
-      + curvedArrow(60,10,14);
-  } else if(kind === "thoracic"){
-    inner = ground + head(28,34)
-      + '<line x1="34" y1="38" x2="82" y2="38" '+body+'/>'
-      + '<line x1="40" y1="38" x2="40" y2="62" '+body+'/><line x1="82" y1="38" x2="82" y2="62" '+body+'/>'
-      + '<line x1="52" y1="36" x2="72" y2="14" '+body+'/>'
-      + curvedArrow(86,16,9);
-  } else if(kind === "hip"){
-    inner = ground + head(60,12) + '<line x1="60" y1="19" x2="60" y2="42" '+body+'/>'
-      + '<line x1="60" y1="27" x2="44" y2="36" '+body+'/><line x1="60" y1="27" x2="76" y2="36" '+body+'/>'
-      + '<path d="M60 42 L38 42 L38 56" '+body+'/><path d="M60 42 L84 42 L84 56" '+body+'/>' + curvedArrow(96,14,8);
-  } else if(kind === "ankle"){
-    inner = ground + '<line x1="98" y1="8" x2="98" y2="63" stroke="currentColor" stroke-width="4"/>'
-      + head(44,14) + '<line x1="44" y1="21" x2="44" y2="40" '+body+'/>'
-      + '<line x1="44" y1="40" x2="70" y2="46" '+body+'/><line x1="70" y1="46" x2="88" y2="62" '+body+'/>'
-      + '<line x1="44" y1="40" x2="34" y2="62" '+body+'/>'
-      + '<path d="M76 38 L90 38" '+band+'/><path d="M86 33 L91 38 L86 43" '+band+'/>';
-  } else if(kind === "breathing"){
-    inner = ground + head(20,52)
-      + '<line x1="27" y1="56" x2="86" y2="56" '+body+'/>'
-      + '<line x1="86" y1="56" x2="104" y2="62" '+body+'/>'
-      + '<circle cx="52" cy="50" r="6" fill="none" '+band+'/>'
-      + '<path d="M52 40 L52 30" '+band+'/><path d="M47 35 L52 29 L57 35" '+band+'/>';
-  } else if(kind === "goblet"){
-    inner = ground + head(60,12) + '<line x1="60" y1="19" x2="60" y2="42" '+body+'/>'
-      + '<rect x="53" y="24" width="14" height="12" rx="2" '+band+'/>'
-      + '<line x1="60" y1="42" x2="44" y2="54" '+body+'/><line x1="44" y1="54" x2="44" y2="62" '+body+'/>'
-      + '<line x1="60" y1="42" x2="76" y2="54" '+body+'/><line x1="76" y1="54" x2="76" y2="62" '+body+'/>';
+  function straightArrow(x1,y1,x2,y2){
+    var dx=x2-x1, dy=y2-y1, L=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/L, uy=dy/L;
+    return '<path d="M '+x1+' '+y1+' L '+x2+' '+y2+'" '+ARR+'/>'
+      + '<path d="M '+(x2-ux*7-uy*4)+' '+(y2-uy*7+ux*4)+' L '+x2+' '+y2+' L '+(x2-ux*7+uy*4)+' '+(y2-uy*7-ux*4)+'" '+ARR+'/>';
+  }
+  var S="", F="", T="", mS="", mF="", mT="";
+  if(kind==="incline"){
+    /* MODELO: plancha inclinada, manos sobre una banca frente al
+       cuerpo, cuerpo recto en diagonal, pies en el suelo. */
+    S = GND
+      + '<rect x="88" y="34" width="20" height="38" rx="2" '+O+'/>'           /* banca de perfil: angosta y alta */
+      + head(24,18)
+      + '<line x1="30" y1="25" x2="58" y2="58" '+B+'/>'                        /* tronco en diagonal */
+      + '<line x1="36" y1="33" x2="90" y2="38" '+B+'/>'                        /* UN brazo a la banca */
+      + '<line x1="58" y1="58" x2="48" y2="71" '+B+'/>';                       /* UNA pierna al suelo */
+    mS = "Perfil: un brazo, banca de lado";
+    F = GND
+      + '<rect x="16" y="52" width="88" height="13" rx="2" '+O+'/>'           /* banca ANCHA de frente */
+      + head(60,12)
+      + '<line x1="60" y1="19" x2="60" y2="42" '+B+'/>'
+      + '<line x1="60" y1="27" x2="32" y2="50" '+B+'/><line x1="60" y1="27" x2="88" y2="50" '+B+'/>'
+      + '<line x1="60" y1="42" x2="50" y2="71" '+B+'/><line x1="60" y1="42" x2="70" y2="71" '+B+'/>';
+    mF = "Frente: banca a lo ancho, manos sobre ella";
+    T = '<rect x="24" y="16" width="72" height="16" rx="2" '+O+'/>'           /* huella de la banca en planta */
+      + head(60,10,6)
+      + '<line x1="38" y1="24" x2="82" y2="24" '+B+'/>'                        /* hombros */
+      + '<line x1="42" y1="24" x2="42" y2="32" '+B+'/><line x1="78" y1="24" x2="78" y2="32" '+B+'/>'
+      + '<path d="M46 24 L52 56 M74 24 L68 56" '+B+'/>'
+      + '<line x1="46" y1="68" x2="56" y2="68" '+B+'/><line x1="64" y1="68" x2="74" y2="68" '+B+'/>'; /* pies abajo */
+    mT = "Desde arriba: huella de la banca bajo las manos";
+  } else if(kind==="band-open"){
+    /* MODELO: de pie, banda tomada con ambas manos frente al
+       pecho; los brazos se abren hacia los lados en el plano
+       horizontal (giro sobre el eje vertical). */
+    S = GND
+      + head(56,14)
+      + '<line x1="56" y1="21" x2="56" y2="48" '+B+'/>'
+      + '<line x1="56" y1="28" x2="94" y2="28" '+B+'/>'                        /* UN brazo, hacia el frente */
+      + '<line x1="94" y1="20" x2="94" y2="38" '+BAND+'/>'                      /* banda de perfil: una LÍNEA */
+      + '<line x1="56" y1="48" x2="50" y2="71" '+B+'/>';                       /* UNA pierna */
+    mS = "Perfil: un brazo al frente, la banda es una línea";
+    F = GND
+      + head(60,13)
+      + '<line x1="60" y1="20" x2="60" y2="46" '+B+'/>'
+      + '<line x1="60" y1="28" x2="18" y2="26" '+B+'/><line x1="60" y1="28" x2="102" y2="26" '+B+'/>'
+      + '<path d="M18 26 Q60 56 102 26" '+BAND+'/>'                            /* banda en U */
+      + '<line x1="60" y1="46" x2="49" y2="71" '+B+'/><line x1="60" y1="46" x2="71" y2="71" '+B+'/>';
+    mF = "Frente: brazos abiertos, banda en U";
+    T = head(60,10,6)
+      + '<line x1="38" y1="24" x2="82" y2="24" '+B+'/>'
+      + '<line x1="38" y1="24" x2="12" y2="24" '+B+'/><line x1="82" y1="24" x2="108" y2="24" '+B+'/>'
+      + '<path d="M12 24 Q60 4 108 24" '+BAND+'/>'                             /* banda en planta, frente al pecho */
+      + '<path d="M48 24 L52 56 M72 24 L68 56" '+B+'/>'
+      + '<line x1="45" y1="68" x2="55" y2="68" '+B+'/><line x1="65" y1="68" x2="75" y2="68" '+B+'/>'
+      + arcArrow(24,24,13,-0.4,-2.2);                                          /* giro SOLO aquí: eje vertical */
+    mT = "Desde arriba: los brazos se abren, la banda queda frente al pecho";
+  } else if(kind==="shoulder-rotation"){
+    /* MODELO: de pie, codo pegado al costado y flexionado 90°,
+       antebrazo gira hacia afuera; banda anclada al frente.
+       El giro es sobre el eje del brazo: plano transversal. */
+    S = GND
+      + head(50,14)
+      + '<line x1="50" y1="21" x2="50" y2="48" '+B+'/>'
+      + '<line x1="50" y1="28" x2="50" y2="42" '+B+'/><line x1="50" y1="42" x2="80" y2="42" '+B+'/>'
+      + '<line x1="80" y1="42" x2="106" y2="42" '+BAND+'/>'                    /* banda de perfil: línea al ancla */
+      + '<line x1="106" y1="30" x2="106" y2="54" '+O+'/>'
+      + '<line x1="50" y1="48" x2="44" y2="71" '+B+'/>';
+    mS = "Perfil: codo pegado, antebrazo al frente, banda en línea";
+    F = GND
+      + head(60,13)
+      + '<line x1="60" y1="20" x2="60" y2="46" '+B+'/>'
+      + '<line x1="60" y1="28" x2="44" y2="42" '+B+'/>'
+      + '<line x1="60" y1="28" x2="78" y2="30" '+B+'/><line x1="78" y1="30" x2="94" y2="16" '+B+'/>'
+      + '<line x1="94" y1="16" x2="94" y2="46" '+BAND+'/><line x1="94" y1="46" x2="70" y2="46" '+BAND+'/>'
+      + '<line x1="60" y1="46" x2="49" y2="71" '+B+'/><line x1="60" y1="46" x2="71" y2="71" '+B+'/>';
+    mF = "Frente: un antebrazo sube, banda tensa al costado";
+    T = head(60,10,6)
+      + '<line x1="38" y1="24" x2="82" y2="24" '+B+'/>'
+      + '<line x1="82" y1="24" x2="82" y2="38" '+B+'/><line x1="82" y1="38" x2="102" y2="26" '+B+'/>'
+      + '<line x1="102" y1="26" x2="110" y2="40" '+BAND+'/>'
+      + '<line x1="38" y1="24" x2="36" y2="40" '+B+'/>'
+      + '<path d="M48 24 L52 56 M72 24 L68 56" '+B+'/>'
+      + '<line x1="45" y1="68" x2="55" y2="68" '+B+'/><line x1="65" y1="68" x2="75" y2="68" '+B+'/>'
+      + arcArrow(82,38,17,2.6,0.7);                                            /* giro SOLO aquí */
+    mT = "Desde arriba: el antebrazo gira hacia afuera, codo fijo";
+  } else if(kind==="face-pull"){
+    /* MODELO: de pie, banda anclada al frente a la altura de la
+       cara; se jala hacia la frente con codos altos y abiertos. */
+    S = GND
+      + head(46,16)
+      + '<line x1="46" y1="23" x2="46" y2="48" '+B+'/>'
+      + '<line x1="46" y1="29" x2="64" y2="20" '+B+'/><line x1="64" y1="20" x2="56" y2="12" '+B+'/>'
+      + '<line x1="56" y1="12" x2="104" y2="12" '+BAND+'/>'
+      + '<line x1="104" y1="4" x2="104" y2="24" '+O+'/>'
+      + '<line x1="46" y1="48" x2="40" y2="71" '+B+'/>';
+    mS = "Perfil: un codo alto, banda en línea a la frente";
+    F = GND
+      + head(60,15)
+      + '<line x1="60" y1="22" x2="60" y2="46" '+B+'/>'
+      + '<line x1="60" y1="28" x2="34" y2="14" '+B+'/><line x1="60" y1="28" x2="86" y2="14" '+B+'/>'
+      + '<line x1="46" y1="12" x2="74" y2="12" '+BAND+'/>'
+      + '<line x1="60" y1="46" x2="49" y2="71" '+B+'/><line x1="60" y1="46" x2="71" y2="71" '+B+'/>';
+    mF = "Frente: codos altos y abiertos, banda a la frente";
+    T = head(60,12,6)
+      + '<line x1="38" y1="26" x2="82" y2="26" '+B+'/>'
+      + '<line x1="38" y1="26" x2="24" y2="12" '+B+'/><line x1="82" y1="26" x2="96" y2="12" '+B+'/>'
+      + '<line x1="50" y1="6" x2="70" y2="6" '+BAND+'/>'
+      + '<path d="M48 26 L52 56 M72 26 L68 56" '+B+'/>'
+      + '<line x1="45" y1="68" x2="55" y2="68" '+B+'/><line x1="65" y1="68" x2="75" y2="68" '+B+'/>';
+    mT = "Desde arriba: manos junto a la cabeza, banda frente a la cara";
+  } else if(kind==="cat-cow"){
+    /* MODELO: cuadrupedia, columna que se arquea y se redondea.
+       El movimiento ocurre en el plano sagital. */
+    S = GND
+      + head(22,34)
+      + '<path d="M29 36 Q60 20 90 36" '+B+'/>'
+      + '<line x1="36" y1="40" x2="36" y2="71" '+B+'/><line x1="86" y1="40" x2="86" y2="71" '+B+'/>'
+      + arcArrow(60,26,20,3.5,5.6);                                            /* arco SOLO aquí */
+    mS = "Perfil: la espalda se arquea y se redondea";
+    F = GND
+      + head(60,26)
+      + '<line x1="44" y1="34" x2="76" y2="34" '+B+'/>'
+      + '<line x1="46" y1="34" x2="42" y2="71" '+B+'/><line x1="74" y1="34" x2="78" y2="71" '+B+'/>'
+      + '<line x1="52" y1="46" x2="50" y2="71" '+B+'/><line x1="68" y1="46" x2="70" y2="71" '+B+'/>';
+    mF = "Frente: cabeza y apoyos de frente, cuerpo hacia atrás";
+    T = head(60,8,6)
+      + '<line x1="60" y1="14" x2="60" y2="58" '+B+'/>'
+      + '<line x1="44" y1="24" x2="76" y2="24" '+B+'/>'
+      + '<line x1="44" y1="24" x2="36" y2="32" '+B+'/><line x1="76" y1="24" x2="84" y2="32" '+B+'/>'
+      + '<line x1="46" y1="56" x2="38" y2="66" '+B+'/><line x1="74" y1="56" x2="82" y2="66" '+B+'/>';
+    mT = "Desde arriba: cabeza arriba, cadera abajo, cuatro apoyos";
+  } else if(kind==="thoracic"){
+    /* MODELO: cuadrupedia, una mano tras la nuca; el tronco gira
+       y el codo se abre hacia el techo. El giro se lee en el
+       frontal; en planta los hombros quedan cruzados. */
+    S = GND
+      + head(22,36)
+      + '<line x1="29" y1="40" x2="88" y2="40" '+B+'/>'
+      + '<line x1="38" y1="40" x2="38" y2="71" '+B+'/><line x1="84" y1="40" x2="84" y2="71" '+B+'/>'
+      + '<line x1="34" y1="38" x2="26" y2="28" '+B+'/>';
+    mS = "Perfil: cuadrupedia, mano tras la nuca";
+    F = GND
+      + head(54,28)
+      + '<line x1="40" y1="36" x2="76" y2="36" '+B+'/>'
+      + '<line x1="44" y1="36" x2="40" y2="71" '+B+'/><line x1="72" y1="36" x2="76" y2="71" '+B+'/>'
+      + '<line x1="66" y1="34" x2="88" y2="14" '+B+'/>'
+      + arcArrow(66,36,24,4.4,5.9);                                            /* giro SOLO aquí */
+    mF = "Frente: el codo se abre hacia el techo al girar";
+    T = head(52,8,6)
+      + '<line x1="52" y1="14" x2="64" y2="58" '+B+'/>'
+      + '<line x1="38" y1="20" x2="78" y2="30" '+B+'/>'
+      + '<line x1="40" y1="22" x2="32" y2="32" '+B+'/>'
+      + '<line x1="50" y1="56" x2="42" y2="66" '+B+'/><line x1="76" y1="58" x2="84" y2="66" '+B+'/>';
+    mT = "Desde arriba: hombros cruzados por el giro del tronco";
+  } else if(kind==="hip"){
+    /* MODELO: sentado en el suelo, piernas en 90/90; la cadera
+       gira de un lado al otro sobre el eje vertical. */
+    S = GND
+      + head(48,12)
+      + '<line x1="48" y1="19" x2="48" y2="46" '+B+'/>'
+      + '<line x1="48" y1="46" x2="76" y2="46" '+B+'/><line x1="76" y1="46" x2="76" y2="62" '+B+'/>'
+      + '<line x1="48" y1="28" x2="36" y2="44" '+B+'/>';
+    mS = "Perfil: sentado, una pierna al frente en 90°";
+    F = GND
+      + head(60,11)
+      + '<line x1="60" y1="18" x2="60" y2="42" '+B+'/>'
+      + '<line x1="60" y1="26" x2="42" y2="38" '+B+'/><line x1="60" y1="26" x2="78" y2="38" '+B+'/>'
+      + '<path d="M60 42 L32 42 L32 58" '+B+'/><path d="M60 42 L88 42 L88 58" '+B+'/>';
+    mF = "Frente: una pierna adelante y otra atrás, ambas en 90°";
+    T = head(60,8,6)
+      + '<line x1="44" y1="22" x2="76" y2="22" '+B+'/>'
+      + '<path d="M48 30 L26 30 L26 48" '+B+'/><path d="M72 30 L94 44 L82 56" '+B+'/>'
+      + '<line x1="48" y1="66" x2="58" y2="66" '+B+'/><line x1="64" y1="66" x2="72" y2="66" '+B+'/>'
+      + arcArrow(60,34,30,0.5,1.7);                                            /* giro SOLO aquí */
+    mT = "Desde arriba: las piernas forman el 90/90 y la cadera gira";
+  } else if(kind==="ankle"){
+    /* MODELO: de pie en zancada frente a una pared, talón fijo;
+       la rodilla avanza hacia la pared en el plano sagital. */
+    S = GND
+      + '<line x1="102" y1="6" x2="102" y2="72" stroke="currentColor" stroke-width="4"/>'
+      + head(42,13)
+      + '<line x1="42" y1="20" x2="42" y2="42" '+B+'/>'
+      + '<line x1="42" y1="42" x2="70" y2="48" '+B+'/><line x1="70" y1="48" x2="86" y2="71" '+B+'/>'
+      + '<line x1="42" y1="42" x2="28" y2="71" '+B+'/>'
+      + straightArrow(64,36,86,36);
+    mS = "Perfil: la rodilla avanza a la pared, talón fijo";
+    F = GND
+      + '<rect x="10" y="6" width="100" height="66" rx="2" '+O+' opacity=".35"/>'
+      + head(60,14)
+      + '<line x1="60" y1="21" x2="60" y2="44" '+B+'/>'
+      + '<line x1="60" y1="28" x2="42" y2="40" '+B+'/><line x1="60" y1="28" x2="78" y2="40" '+B+'/>'
+      + '<line x1="60" y1="44" x2="56" y2="58" '+B+'/><line x1="56" y1="58" x2="56" y2="71" '+B+'/>'
+      + '<line x1="60" y1="44" x2="76" y2="71" '+B+'/>';
+    mF = "Frente: pared ancha detrás, rodilla al centro";
+    T = '<line x1="14" y1="10" x2="106" y2="10" stroke="currentColor" stroke-width="4"/>'
+      + head(60,20,6)
+      + '<line x1="44" y1="30" x2="76" y2="30" '+B+'/>'
+      + '<line x1="56" y1="34" x2="56" y2="16" '+B+'/>'
+      + '<line x1="64" y1="38" x2="76" y2="62" '+B+'/>'
+      + '<line x1="50" y1="70" x2="60" y2="70" '+B+'/><line x1="72" y1="70" x2="82" y2="70" '+B+'/>';
+    mT = "Desde arriba: pared arriba, pie delantero junto a ella";
+  } else if(kind==="breathing"){
+    /* MODELO: tumbado boca arriba sobre un tapete, una mano en
+       el abdomen que sube al inhalar (plano sagital). */
+    S = GND
+      + head(18,60)
+      + '<line x1="25" y1="64" x2="84" y2="64" '+B+'/>'
+      + '<line x1="84" y1="64" x2="104" y2="70" '+B+'/>'
+      + '<path d="M40 64 Q52 52 64 64" '+B+'/>'
+      + '<circle cx="52" cy="56" r="4" fill="none" '+BAND+'/>'
+      + straightArrow(52,48,52,36);
+    mS = "Perfil: tumbado, el abdomen sube al inhalar";
+    F = '<rect x="34" y="4" width="52" height="72" rx="3" '+O+' opacity=".4"/>'
+      + head(60,12)
+      + '<line x1="60" y1="19" x2="60" y2="46" '+B+'/>'
+      + '<line x1="60" y1="27" x2="44" y2="36" '+B+'/><line x1="60" y1="27" x2="76" y2="36" '+B+'/>'
+      + '<circle cx="60" cy="40" r="5" fill="none" '+BAND+'/>'
+      + '<line x1="60" y1="46" x2="52" y2="70" '+B+'/><line x1="60" y1="46" x2="68" y2="70" '+B+'/>';
+    mF = "Frente: sobre el tapete, mano en el abdomen";
+    T = '<rect x="36" y="4" width="48" height="72" rx="3" '+O+'/>'
+      + head(60,12,6)
+      + '<line x1="42" y1="24" x2="78" y2="24" '+B+'/>'
+      + '<line x1="48" y1="24" x2="46" y2="44" '+B+'/><line x1="72" y1="24" x2="74" y2="44" '+B+'/>'
+      + '<circle cx="60" cy="38" r="5" fill="none" '+BAND+'/>'
+      + '<line x1="52" y1="52" x2="50" y2="68" '+B+'/><line x1="68" y1="52" x2="70" y2="68" '+B+'/>';
+    mT = "Desde arriba: huella del tapete, cabeza arriba y pies abajo";
+  } else if(kind==="goblet"){
+    /* MODELO: sentadilla con el peso pegado al pecho; baja en
+       el plano sagital, rodillas abiertas en el frontal. */
+    S = GND
+      + head(52,12)
+      + '<line x1="52" y1="19" x2="58" y2="40" '+B+'/>'
+      + '<rect x="60" y="22" width="10" height="12" rx="2" '+BAND+'/>'
+      + '<line x1="56" y1="27" x2="64" y2="30" '+B+'/>'
+      + '<line x1="58" y1="40" x2="42" y2="52" '+B+'/><line x1="42" y1="52" x2="74" y2="54" '+B+'/><line x1="74" y1="54" x2="74" y2="71" '+B+'/>';
+    mS = "Perfil: cadera atrás, un brazo al peso en el pecho";
+    F = GND
+      + head(60,11)
+      + '<line x1="60" y1="18" x2="60" y2="40" '+B+'/>'
+      + '<line x1="60" y1="25" x2="52" y2="33" '+B+'/><line x1="60" y1="25" x2="68" y2="33" '+B+'/>'
+      + '<rect x="52" y="28" width="16" height="13" rx="2" '+BAND+'/>'
+      + '<line x1="60" y1="40" x2="38" y2="52" '+B+'/><line x1="38" y1="52" x2="38" y2="71" '+B+'/>'
+      + '<line x1="60" y1="40" x2="82" y2="52" '+B+'/><line x1="82" y1="52" x2="82" y2="71" '+B+'/>';
+    mF = "Frente: peso al pecho, rodillas abiertas";
+    T = head(60,10,6)
+      + '<line x1="40" y1="24" x2="80" y2="24" '+B+'/>'
+      + '<circle cx="60" cy="16" r="4" fill="none" '+BAND+'/>'
+      + '<path d="M48 24 L50 50 M72 24 L70 50" '+B+'/>'
+      + '<line x1="34" y1="66" x2="48" y2="66" '+B+'/><line x1="72" y1="66" x2="86" y2="66" '+B+'/>';
+    mT = "Desde arriba: peso frente al pecho, pies anchos abajo";
   } else {
-    inner = ground + head(60,14) + '<line x1="60" y1="21" x2="60" y2="46" '+body+'/>'
-      + '<line x1="60" y1="28" x2="84" y2="20" '+body+'/><line x1="60" y1="28" x2="40" y2="38" '+body+'/>'
-      + curvedArrow(92,16,9)
-      + '<line x1="60" y1="46" x2="48" y2="62" '+body+'/><line x1="60" y1="46" x2="72" y2="62" '+body+'/>';
+    /* Sin figura propia: pendiente, nunca plantilla genérica. */
+    var pend = '<div class="warmup-pending" role="img" aria-label="Figura pendiente"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Figura<br>pendiente</span></div>';
+    return '<div class="warmup-planes">'
+      + '<div class="warmup-plane is-pending"><span>1 · Sagital</span>'+pend+'</div>'
+      + '<div class="warmup-plane is-pending"><span>2 · Frontal</span>'+pend+'</div>'
+      + '<div class="warmup-plane is-pending"><span>3 · Transversal</span>'+pend+'</div>'
+      + '</div>';
   }
-  var sagital = '<svg viewBox="0 0 120 72" role="img" aria-label="Vista sagital, de perfil">' + inner + '</svg>';
-  /* ---- FRONTAL (de frente) ---- */
-  var frontArms = "", frontExtra = "";
-  if(kind==="band-open"){ frontArms='<line x1="60" y1="28" x2="20" y2="26" '+body+'/><line x1="60" y1="28" x2="100" y2="26" '+body+'/><path d="M20 26 Q60 42 100 26" '+band+'/>'; }
-  else if(kind==="shoulder-rotation"){ frontArms='<line x1="60" y1="28" x2="38" y2="42" '+body+'/><line x1="60" y1="28" x2="84" y2="28" '+body+'/><line x1="84" y1="28" x2="84" y2="12" '+body+'/>'; frontExtra=curvedArrow(96,22,9); }
-  else if(kind==="face-pull"){ frontArms='<line x1="60" y1="28" x2="36" y2="16" '+body+'/><line x1="60" y1="28" x2="84" y2="16" '+body+'/>'; }
-  else if(kind==="incline"){ frontArms='<line x1="60" y1="28" x2="34" y2="40" '+body+'/><line x1="60" y1="28" x2="86" y2="40" '+body+'/>'; }
-  else if(kind==="goblet"){ frontArms='<line x1="60" y1="28" x2="52" y2="36" '+body+'/><line x1="60" y1="28" x2="68" y2="36" '+body+'/><rect x="53" y="30" width="14" height="12" rx="2" '+band+'/>'; }
-  else if(kind==="hip"){ frontArms='<line x1="60" y1="28" x2="42" y2="38" '+body+'/><line x1="60" y1="28" x2="78" y2="38" '+body+'/>'; frontExtra=curvedArrow(98,14,8); }
-  else if(kind==="thoracic"){ frontArms='<line x1="60" y1="28" x2="40" y2="40" '+body+'/><line x1="60" y1="28" x2="86" y2="12" '+body+'/>'; frontExtra=curvedArrow(96,26,9); }
-  else if(kind==="cat-cow"){ frontArms='<line x1="60" y1="28" x2="40" y2="52" '+body+'/><line x1="60" y1="28" x2="80" y2="52" '+body+'/>'; frontExtra=curvedArrow(60,8,12); }
-  else if(kind==="breathing"){ frontArms='<line x1="60" y1="28" x2="42" y2="38" '+body+'/><line x1="60" y1="28" x2="78" y2="38" '+body+'/><circle cx="60" cy="40" r="6" fill="none" '+band+'/>'; }
-  else if(kind==="ankle"){ frontArms='<line x1="60" y1="28" x2="42" y2="40" '+body+'/><line x1="60" y1="28" x2="78" y2="40" '+body+'/>'; }
-  else { frontArms='<line x1="60" y1="28" x2="36" y2="38" '+body+'/><line x1="60" y1="28" x2="88" y2="18" '+body+'/>'; frontExtra=curvedArrow(94,14,8); }
-  var frontLegs = (kind==="hip")
-    ? '<path d="M60 44 L36 44 L36 58" '+body+'/><path d="M60 44 L86 44 L86 58" '+body+'/>'
-    : (kind==="cat-cow"||kind==="thoracic")
-    ? '<line x1="52" y1="44" x2="44" y2="62" '+body+'/><line x1="68" y1="44" x2="76" y2="62" '+body+'/>'
-    : '<line x1="60" y1="44" x2="48" y2="62" '+body+'/><line x1="60" y1="44" x2="72" y2="62" '+body+'/>';
-  var frontalInner = ground + head(60,13) + '<line x1="60" y1="20" x2="60" y2="44" '+body+'/>'
-    + frontArms + frontLegs + frontExtra;
-  if(kind==="breathing"){ frontalInner = ground + head(60,10) + '<line x1="60" y1="17" x2="60" y2="44" '+body+'/>'
-    + '<line x1="60" y1="28" x2="42" y2="38" '+body+'/><line x1="60" y1="28" x2="78" y2="38" '+body+'/>'
-    + '<circle cx="60" cy="38" r="7" fill="none" '+band+'/>'
-    + '<line x1="60" y1="44" x2="48" y2="62" '+body+'/><line x1="60" y1="44" x2="72" y2="62" '+body+'/>'; }
-  var frontal = '<svg viewBox="0 0 120 72" role="img" aria-label="Vista frontal, de frente">' + frontalInner + '</svg>';
-  /* ---- TRANSVERSAL (desde arriba) ---- */
-  var topArms = "";
-  if(kind==="band-open"){ topArms='<line x1="34" y1="36" x2="12" y2="36" '+body+'/><line x1="86" y1="36" x2="108" y2="36" '+body+'/>'; }
-  else if(kind==="shoulder-rotation"){ topArms='<line x1="34" y1="36" x2="18" y2="48" '+body+'/><line x1="86" y1="36" x2="102" y2="22" '+body+'/>'; }
-  else if(kind==="face-pull"){ topArms='<line x1="34" y1="36" x2="18" y2="20" '+body+'/><line x1="86" y1="36" x2="102" y2="20" '+body+'/>'; }
-  else if(kind==="incline"){ topArms='<line x1="34" y1="36" x2="20" y2="52" '+body+'/><line x1="86" y1="36" x2="100" y2="52" '+body+'/>'; }
-  else if(kind==="hip"){ topArms='<line x1="34" y1="36" x2="18" y2="28" '+body+'/><line x1="86" y1="36" x2="102" y2="28" '+body+'/>'; }
-  else { topArms='<line x1="34" y1="36" x2="16" y2="30" '+body+'/><line x1="86" y1="36" x2="104" y2="30" '+body+'/>'; }
-  var transversalInner = '<circle cx="60" cy="36" r="27" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 4" opacity=".55"/>'
-    + '<line x1="34" y1="36" x2="86" y2="36" '+body+'/>'
-    + topArms
-    + '<line x1="52" y1="44" x2="44" y2="62" '+body+'/><line x1="68" y1="44" x2="76" y2="62" '+body+'/>'
-    + '<circle cx="60" cy="36" r="10" fill="none" stroke="currentColor" stroke-width="3"/>'
-    + '<circle cx="60" cy="36" r="3" fill="currentColor"/>'
-    + curvedArrow(60,36,32);
-  var transversal = '<svg viewBox="0 0 120 72" role="img" aria-label="Vista transversal, desde arriba">' + transversalInner + '</svg>';
   return '<div class="warmup-planes">'
-    + '<div class="warmup-plane"><span>Sagital</span>'+sagital+'</div>'
-    + '<div class="warmup-plane"><span>Frontal</span>'+frontal+'</div>'
-    + '<div class="warmup-plane"><span>Transversal</span>'+transversal+'</div>'
+    + '<div class="warmup-plane"><span>1 · Sagital — Perfil</span>'+svg("Vista sagital, de perfil",S)+'<small class="plane-micro">'+mS+'</small></div>'
+    + '<div class="warmup-plane"><span>2 · Frontal — Frente</span>'+svg("Vista frontal, de frente",F)+'<small class="plane-micro">'+mF+'</small></div>'
+    + '<div class="warmup-plane"><span>3 · Transversal — Cenital</span>'+svg("Vista transversal, desde arriba",T)+'<small class="plane-micro">'+mT+'</small></div>'
     + '</div>';
 }
 /* Ejercicio: acepta objeto ya armando, o texto tipo
