@@ -198,6 +198,9 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .intensity-banner{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:8px;font-size:11.5px;line-height:1.25;font-weight:700;margin-bottom:8px;border:1px solid transparent;max-width:100%}
 .intensity-banner .ib-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 6px}
 .intensity-banner .ib-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.intensity-banner .ib-score{font-family:var(--display);font-size:12.5px;font-weight:800;line-height:1;background:rgba(255,255,255,.22);border-radius:6px;padding:3px 6px;white-space:nowrap}
+.intensity-banner.ib-media .ib-score{background:rgba(22,18,0,.14)}
+.intensity-banner.ib-baja .ib-score{background:rgba(34,197,94,.18)}
 .intensity-banner .ib-note{font-weight:600;opacity:.92}
 .intensity-banner.ib-muy-alta{background:#7f1d1d;color:#fff;border-color:#7f1d1d}
 .intensity-banner.ib-alta{background:var(--red);color:#fff;border-color:var(--red)}
@@ -997,9 +1000,9 @@ function parseExerciseString(str){
   var m = t.match(/^(.+?)\s*[—–-]\s*(\d+)\s*[x×]\s*([0-9]+(?:\s*[-–]\s*[0-9]+)?(?:\s*por lado)?)\s*(?:·|,)?\s*(?:descanso\s*)?([0-9]+\s*(?:s|min|seg))?\s*$/i);
   if(m){ ex.name = m[1].trim(); ex.sets = m[2]; ex.reps = m[3].trim(); if(m[4]) ex.rest = m[4].trim(); return ex; }
   /* Formato de la columna Volumen de Sheets, sin guion:
-     "Bench Press 3x6 RPE7", "Seated Straight Leg Over Kettlebell
+     "Bench Press 3x6 RPE…", "Seated Straight Leg Over Kettlebell
      3x10-12/10-12", "Pallof Press 3x12/lado". Lo que sigue a las reps
-     (RPE7, descanso…) queda como nota, no se pierde ni se inventa. */
+     (el RPE escrito, descanso…) queda como nota, no se pierde ni se inventa. */
   var mv = t.match(/^(.+?)\s+(\d+)\s*[x×]\s*([0-9]+(?:\s*[-–]\s*[0-9]+)?(?:\s*\/\s*[0-9]+(?:\s*[-–]\s*[0-9]+)?)?(?:\s*\/\s*lado)?(?:\s+por lado)?)\s*(.*)$/i);
   if(mv){
     ex.name = mv[1].trim(); ex.sets = mv[2]; ex.reps = mv[3].replace(/\s+/g, "").replace("/", "/");
@@ -1063,46 +1066,166 @@ function normalizeExercises(list, fallbackFocus){
   var arr = Array.isArray(list) ? list : String(list).split(/\r?\n|;/).map(function(s){ return s.trim(); }).filter(Boolean);
   return arr.map(function(item){ return normalizeExercise(item, fallbackFocus); }).filter(function(e){ return e.name; });
 }
-/* Intensidad como banner, no como cuadro aparte.
-   La intensidad viene de la columna Intensidad de Sheets (o del dato
-   incluido en la app) y se traduce a un banner visible dentro de
-   cada bloque. Reglas:
-   - "muy alta" → Intensidad muy alta
-   - "alta" → Intensidad alta
-   - "media / moderada / controlada" → Intensidad media
-   - "baja / suave / muy suave / técnica / calidad" → Intensidad baja
-     + Calidad priorizada (día de técnica, no de carga)
-   - Texto genérico ("Definida en tu programa…") → sin banner, no se
-     inventa una intensidad que Sheets no estableció. */
+/* ===== Intensidad por bloque — semáforo 1–10 (glosario) =====
+   La intensidad es POR BLOQUE, nunca un solo número por día: es la
+   intensidad deseada que el entrenador prescribe para ese bloque,
+   razonada desde las keywords de su propio texto (nombre, tipo de
+   bloque, sets × reps, indicaciones, lista del workout y su campo
+   propio de intensidad en Sheets). Rangos del glosario:
+   - 1–3  baja / técnica  (movilidad, técnica, recuperación)
+   - 4–6  media           (accesorios, trabajo controlado)
+   - 7–8  alta            (fuerza principal, RPE 7–8)
+   - 9–10 muy alta        (test, máximo, prefatigado, max reps)
+   Reglas de keywords, de la más específica a la más general — la
+   keyword más específica del bloque manda:
+   - test / máximo / fresco / prefatigado / max reps → 9–10
+   - EMOM / WOD / simulador / comprometida           → 8–9
+   - principal / compuesto / RPE 7–8 / 3x6           → 7–8
+   - accesorio / 3x12 / 3x15 / RPE controlado        → 4–6
+   - técnica / suave / movilidad / descanso          → 1–3
+   Si el bloque no trae ninguna keyword, NO se pone banner: queda
+   sin dato, no se inventa una intensidad.
+   La lógica es GENERAL, por tipo de bloque y por la fase que el
+   propio bloque trae escrita — no está atada a ningún mes ni a un
+   RPE fijo: el número exacto dentro de cada rango sale de las
+   señales del bloque (su RPE escrito, cualquiera que sea; su
+   esquema de reps; sus keywords de fase como test, fresco o
+   prefatigado). Solo cuando la única señal es el rango (p. ej. un
+   bloque marcado solo como principal) se muestra el inicio de ese
+   rango como valor representativo.
+   Ejemplos del glosario: Bench Press 3x6 (principal) → 7;
+   EMOM con Power Clean max reps @185-225 lb → 9 (max reps manda
+   sobre EMOM); Long Run comprometida → 9; Chest Fly 3x12 → 5;
+   Movilidad → 2. */
+function normIntensityText(v){
+  return String(v == null ? "" : v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/×/g, "x");
+}
+function makeIntensity(score, note){
+  score = Math.max(1, Math.min(10, Math.round(score)));
+  if(score >= 9) return { score:score, level:"muy-alta", rank:4, label:"Intensidad muy alta", note:note || "Da todo en este bloque" };
+  if(score >= 7) return { score:score, level:"alta", rank:3, label:"Intensidad alta", note:note || "Ahí va la carga fuerte" };
+  if(score >= 4) return { score:score, level:"media", rank:2, label:"Intensidad media", note:note || "RPE controlado" };
+  return { score:score, level:"baja", rank:1, label:"Intensidad baja", note:note || "Calidad priorizada" };
+}
+/* Motor de keywords sobre un texto ya normalizado. tipo es el tipo
+   de bloque ("Principal", "Accesorio", "Workout", "Movilidad") y
+   nameNorm el nombre del ejercicio, que pesan como keywords propias
+   ("principal", "accesorio", "movilidad" del glosario). Devuelve
+   {score, level, rank, label, note} o null si no hay keyword. */
+function intensityFromHay(hay, tipo, nameNorm){
+  if(!hay) return null;
+  var compact = hay.replace(/\s+/g, "");
+  var tipoNorm = normIntensityText(tipo || "");
+  /* 1 · Muy alta — señales máximas, las más específicas */
+  if(hay.indexOf("max reps") >= 0) return makeIntensity(9, "max reps");
+  if(hay.indexOf("prefatigad") >= 0) return makeIntensity(10, "Prefatigado");
+  if(hay.indexOf("maximo") >= 0 || hay.indexOf("maxima") >= 0) return makeIntensity(10, "Máximo");
+  if(/\btest\b/.test(hay)) return makeIntensity(9, "Test");
+  if(hay.indexOf("fresco") >= 0) return makeIntensity(9, "Ritmo fresco");
+  if(/\bpr\b/.test(hay)) return makeIntensity(9, "Test");
+  /* 2 · Movilidad / descanso como identidad del bloque: manda sobre
+     el hueco que ocupa (un bloque de movilidad en el slot principal
+     sigue siendo baja, no alta). */
+  if(tipoNorm === "movilidad") return makeIntensity(2, "Calidad priorizada");
+  if(nameNorm.indexOf("movilidad") >= 0) return makeIntensity(2, "Calidad priorizada");
+  if(nameNorm.indexOf("descanso") >= 0) return makeIntensity(1, "Calidad priorizada");
+  if(nameNorm.indexOf("recuperacion") >= 0) return makeIntensity(2, "Calidad priorizada");
+  /* 3 · Formatos de workout / carrera exigente → 8–9 */
+  if(hay.indexOf("comprometid") >= 0) return makeIntensity(9, "Ritmo comprometido");
+  if(hay.indexOf("simulador") >= 0) return makeIntensity(8, "Simulador");
+  if(hay.indexOf("emom") >= 0) return makeIntensity(8, "EMOM");
+  if(/\bwod\b/.test(hay)) return makeIntensity(8, "WOD");
+  /* 4 · Técnica / suave: descriptor de fase propio del bloque,
+     manda sobre el tipo genérico (principal / accesorio). */
+  if(hay.indexOf("tecnica") >= 0) return makeIntensity(2, "Calidad priorizada");
+  if(hay.indexOf("suave") >= 0) return makeIntensity(2, "Calidad priorizada");
+  /* 5 · Esquemas de reps altas concretos (3x15, 3x12): más
+     específicos que el nombre y el tipo del accesorio. */
+  if(compact.indexOf("3x15") >= 0) return makeIntensity(4, "RPE controlado");
+  if(compact.indexOf("3x12") >= 0) return makeIntensity(5, "RPE controlado");
+  /* 6 · Accesorios por nombre (ejemplos del glosario) y por tipo:
+     su rango es 4–6 aunque el bloque traiga un RPE heredado del
+     día; un accesorio no sube a alta por ese RPE. */
+  var accessoryNames = ["chest fly", "strict press", "pallof press", "tibial raise", "hip thrust", "rfess"];
+  for(var ai = 0; ai < accessoryNames.length; ai++){
+    if(hay.indexOf(accessoryNames[ai]) >= 0 && tipoNorm !== "principal") return makeIntensity(5, "RPE controlado");
+  }
+  if(tipoNorm === "accesorio") return makeIntensity(5, "RPE controlado");
+  /* 7 · RPE explícito del bloque: el número escrito manda tal cual,
+     sea el que sea y en la fase que sea (no hay un RPE fijo de la
+     app); si viene como rango, se toma su inicio. Va antes de los
+     esquemas de reps y del tipo principal: un principal prescrito
+     a RPE 8 es 8 y uno a RPE 6 es 6, no un valor por defecto. */
+  var rpeM = hay.match(/rpe\s*(\d+)(?:\s*-\s*(\d+))?/);
+  if(rpeM){
+    var rpeScore = parseInt(rpeM[1], 10);
+    if(!isNaN(rpeScore)) return makeIntensity(rpeScore, "RPE " + rpeM[1] + (rpeM[2] ? "-" + rpeM[2] : ""));
+  }
+  if(hay.indexOf("rpe controlado") >= 0 || hay.indexOf("rpe controlad") >= 0) return makeIntensity(5, "RPE controlado");
+  /* 8 · Esquema pesado concreto (3x6): tras el RPE, porque un
+     principal con RPE escrito se rige por ese RPE, no por el 3x6. */
+  if(compact.indexOf("3x6") >= 0) return makeIntensity(7, "Ahí va la carga fuerte");
+  /* 9 · Principal / compuesto → rango 7–8 en cualquier fase. El 7
+     de aquí es solo el inicio representativo del rango cuando el
+     bloque no trae un RPE ni una keyword de fase más precisa; si
+     los trae, ya mandaron arriba (RPE escrito, test, máximo…). */
+  var principalNames = ["bench press", "back squat", "barbell row"];
+  for(var pi = 0; pi < principalNames.length; pi++){
+    if(hay.indexOf(principalNames[pi]) >= 0) return makeIntensity(7, "Ahí va la carga fuerte");
+  }
+  if(hay.indexOf("principal") >= 0 || hay.indexOf("compuesto") >= 0 || hay.indexOf("carga fuerte") >= 0) return makeIntensity(7, "Ahí va la carga fuerte");
+  if(tipoNorm === "principal") return makeIntensity(7, "Ahí va la carga fuerte");
+  /* 10 · Genéricos finales */
+  if(hay.indexOf("accesorio") >= 0 || hay.indexOf("controlad") >= 0) return makeIntensity(5, "RPE controlado");
+  if(hay.indexOf("descanso") >= 0) return makeIntensity(1, "Calidad priorizada");
+  return null;
+}
+/* Intensidad de UN bloque: se razona SOLO desde su propio texto.
+   Si el bloque no trae ninguna keyword propia, queda sin dato
+   (null) y la tarjeta no muestra banner: NO hereda la intensidad
+   del día ni usa ningún texto del día como respaldo. */
+function inferIntensity(ex, tipo){
+  if(!ex || ex.placeholder) return null;
+  /* Intensidad numérica directa de Sheets para este bloque ("7",
+     "9/10"): es un dato, no una keyword, y manda tal cual. */
+  var rawOwn = String(ex.intensidad == null ? "" : ex.intensidad).trim();
+  var numM = rawOwn.match(/^(10|[1-9])\s*(?:\/\s*10)?$/);
+  if(numM) return makeIntensity(parseInt(numM[1], 10), "");
+  var vol = "";
+  if(ex.sets && ex.reps) vol = String(ex.sets) + "x" + String(ex.reps);
+  else if(ex.reps) vol = String(ex.reps);
+  var hay = normIntensityText([tipo || "", ex.name || "", ex.focus || "", vol, ex.nota || "", ex.intensidad || "", (ex.list || []).join(" ")].join(" "));
+  var nameNorm = normIntensityText(ex.name || "");
+  var found = intensityFromHay(hay, tipo, nameNorm);
+  if(found) return found;
+  /* Palabras de nivel escritas solo en el campo propio de intensidad
+     de este bloque en Sheets ("muy alta", "alta", "media", "baja"). */
+  var own = normIntensityText(rawOwn);
+  if(own){
+    if(own.indexOf("definida en tu programa") >= 0 || own.indexOf("definido en tu programa") >= 0) return null;
+    if(own.indexOf("muy alta") >= 0) return makeIntensity(9, "");
+    if(own.indexOf("muy baja") >= 0 || own.indexOf("muy suave") >= 0) return makeIntensity(2, "Calidad priorizada");
+    if(own.indexOf("alta") >= 0) return makeIntensity(7, "");
+    if(own.indexOf("media") >= 0 || own.indexOf("moderada") >= 0) return makeIntensity(5, "");
+    if(own.indexOf("baja") >= 0) return makeIntensity(2, "Calidad priorizada");
+  }
+  /* Sin keyword propia en este bloque: sin dato, sin banner.
+     No se hereda la intensidad del día. */
+  return null;
+}
+/* Compatibilidad: intensidad razonada desde un texto suelto. */
 function parseIntensity(raw){
   var t = String(raw == null ? "" : raw).trim();
   if(!t) return null;
-  var low = t.toLowerCase();
-  if(low.indexOf("definida en tu programa") >= 0 || low.indexOf("definido en tu programa") >= 0) return null;
-  var wantsQuality = low.indexOf("técnica") >= 0 || low.indexOf("tecnica") >= 0 || low.indexOf("calidad") >= 0;
-  if(low.indexOf("muy alta") >= 0) return { level:"muy-alta", rank:4, label:"Intensidad muy alta", note:"Da todo en este bloque · Respeta el descanso entre sets" };
-  if(low.indexOf("muy suave") >= 0 || low.indexOf("muy baja") >= 0) return { level:"baja", rank:1, label:"Intensidad baja", note:"Calidad priorizada" };
-  if(wantsQuality || low.indexOf("baja") >= 0 || low.indexOf("suave") >= 0) return { level:"baja", rank:1, label:"Intensidad baja", note:"Calidad priorizada" };
-  if(low.indexOf("alta") >= 0) return { level:"alta", rank:3, label:"Intensidad alta", note:"Ahí va la carga fuerte" };
-  if(low.indexOf("media") >= 0 || low.indexOf("moderada") >= 0 || low.indexOf("controlad") >= 0) return { level:"media", rank:2, label:"Intensidad media", note:"RPE controlado" };
-  return { level:"media", rank:2, label:"Intensidad", note:t };
-}
-function bannerForBlock(dayInfo, tipo){
-  if(!dayInfo) return null;
-  /* El principal conserva la intensidad del día. Los accesorios, en
-     un día alto o muy alto, bajan un escalón: RPE controlado. En un
-     día bajo, ambos bloques privilegian la técnica. */
-  if(tipo === "Accesorio" && dayInfo.rank >= 3){
-    return { level:"media", rank:2, label:"Intensidad media", note:"RPE controlado" };
-  }
-  return dayInfo;
+  return inferIntensity({ name:t, intensidad:t }, "");
 }
 function intensityBannerHtml(info){
   if(!info) return "";
-  return '<div class="intensity-banner ib-'+esc(info.level)+'" role="note"><span class="ib-dot" aria-hidden="true"></span><span class="ib-label">'+esc(info.label)+'</span>'+(info.note ? '<span class="ib-note">· '+esc(info.note)+'</span>' : '')+'</div>';
+  var scoreHtml = (info.score != null) ? '<span class="ib-score">'+esc(info.score)+' / 10</span>' : '';
+  return '<div class="intensity-banner ib-'+esc(info.level)+'" role="note" aria-label="'+esc(info.label)+(info.score != null ? " " + esc(info.score) + " de 10" : "")+'"><span class="ib-dot" aria-hidden="true"></span>'+scoreHtml+'<span class="ib-label">'+esc(info.label)+'</span>'+(info.note ? '<span class="ib-note">· '+esc(info.note)+'</span>' : '')+'</div>';
 }
 /* El Volumen de Sheets llega como UN texto corrido con todos los
-   ejercicios del día ("Bench Press 3x6 RPE7, Chest Fly 3x12 RPE7, …
+   ejercicios del día ("Bench Press 3x6, Chest Fly 3x12, …
    | Workout: EMOM 20 min, Min 1 …, Min 2 …"). No se muestra como
    cuadro aparte: se REPARTE en sus bloques — el primer ejercicio es
    el principal, los demás son accesorios (cada uno en su tarjeta) y
@@ -1529,8 +1652,10 @@ function openDay(idx){
   /* Sin cuadro de Volumen: det.volumen ya se repartió en principal,
      accesorios y workout dentro de dayDetail (ver parseVolumenBlocks). */
   /* Sin banner de intensidad debajo del objetivo: solo cada bloque
-     de ejercicio lleva su propio banner de intensidad. */
-  var dayIntensity = parseIntensity(det.intensidad);
+     de ejercicio lleva su propio banner de intensidad, razonado por
+     bloque desde sus keywords propias (ver inferIntensity). Si un
+     bloque no trae ninguna keyword propia, no hay banner: queda
+     sin dato y no hereda la intensidad del día. */
   /* Calentamiento como sucesión numerada */
   var warmEl = $("d-calentamiento");
   if(det.calentamiento.length){
@@ -1547,12 +1672,11 @@ function openDay(idx){
   function exCard(ex, tipo){
     var isP = tipo === "Principal";
     var isW = tipo === "Workout";
-    /* Banner de intensidad dentro del bloque: si el ejercicio trae
-       su propia intensidad desde Sheets, esa manda; si no, se usa la
-       del día ajustada por bloque (principal conserva, accesorio baja
-       un escalón en días altos). */
-    var ownIntensity = ex.intensidad ? parseIntensity(ex.intensidad) : null;
-    var blockBanner = intensityBannerHtml(ownIntensity || bannerForBlock(dayIntensity, tipo));
+    /* Banner de intensidad dentro del bloque, semáforo 1–10: se
+       razona por bloque desde sus keywords (nombre, tipo, sets×reps,
+       indicaciones, lista e intensidad propia de Sheets); la keyword
+       más específica manda. Sin keywords, sin banner (sin dato). */
+    var blockBanner = intensityBannerHtml(inferIntensity(ex, tipo));
     /* Workout SIEMPRE como lista: si el ejercicio trae renglones
        (list/items) o su nota es un EMOM corrido ("Min 1: … · Min 2: …"),
        se pinta un renglón por minuto / movimiento, nunca corrido.
