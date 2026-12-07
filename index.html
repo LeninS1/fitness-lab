@@ -162,6 +162,11 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 [data-metric="energia"][data-has-value="true"]>.metric-corner svg,[data-metric="motiv"][data-has-value="true"]>.metric-corner svg{animation:metricFlicker 1.5s ease-in-out infinite;transform-origin:50% 85%}
 [data-metric="dur"][data-has-value="true"]>.metric-corner svg{animation:metricTick 2s ease-in-out infinite;transform-origin:center}
 [data-metric="rpe"][data-has-value="true"]>.metric-corner svg{animation:metricBars 1.4s ease-in-out infinite;transform-origin:50% 100%}
+[data-metric="stress"][data-has-value="true"]>.metric-corner svg{animation:metricPulseGlow 2.4s ease-in-out infinite}
+[data-metric="spo2"][data-has-value="true"]>.metric-corner svg,[data-metric="respiration"][data-has-value="true"]>.metric-corner svg,[data-metric="sleepDeep"][data-has-value="true"]>.metric-corner svg,[data-metric="sleepRem"][data-has-value="true"]>.metric-corner svg,[data-metric="sleepLight"][data-has-value="true"]>.metric-corner svg{animation:metricFloat 3.2s ease-in-out infinite}
+[data-metric="steps"][data-has-value="true"]>.metric-corner svg,[data-metric="distance"][data-has-value="true"]>.metric-corner svg{animation:metricTick 2s ease-in-out infinite;transform-origin:center}
+[data-metric="kcal"][data-has-value="true"]>.metric-corner svg{animation:metricFlicker 1.5s ease-in-out infinite;transform-origin:50% 85%}
+[data-metric="intensityMin"][data-has-value="true"]>.metric-corner svg{animation:metricTick 2s ease-in-out infinite;transform-origin:center}
 [data-tone="bad"][data-has-value="true"]{border-color:color-mix(in srgb,#ef4444 48%,var(--line))}
 @media(prefers-reduced-motion:reduce){.field,.profile-field{animation:none;transition:none}.field:hover,.profile-field:hover{transform:none}.metric-bar i{transition:none}[data-metric]>.metric-corner svg,[data-metric]>.metric-corner{animation:none !important}.metric-pop{animation:none}}
 
@@ -601,6 +606,12 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 .profile-head p{margin:3px 0 0;color:var(--muted);font-size:13.5px;font-weight:700}
 .profile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
 @media(max-width:700px){.profile-grid{grid-template-columns:1fr 1fr}}
+/* Más métricas del reloj — debajo de las tarjetas del perfil */
+.extra-metrics{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.extra-metrics[hidden]{display:none !important}
+.extra-metrics-title{font-family:var(--display);font-size:17px;margin:0;letter-spacing:-.015em;font-weight:700;line-height:1.2}
+.extra-grid{margin-top:12px}
+.extra-grid .profile-field b{overflow-wrap:anywhere}
 .profile-field{background:var(--surface3);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
 .profile-field span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .profile-field b{display:block;font-size:14.5px;line-height:1.35;font-weight:800;letter-spacing:-.01em}
@@ -757,6 +768,14 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       </div>
     </div>
     <div class="profile-grid" id="p-grid"></div>
+    <!-- Más métricas del reloj: bloque de SOLO LECTURA debajo de las
+         tarjetas que ya existen. Solo se muestra si action=updateMetrics
+         devolvió al menos una de estas métricas con valor; las que
+         vengan vacías o sin dato no se muestran (ver renderExtraMetrics). -->
+    <div class="extra-metrics" id="extraMetricsWrap" hidden>
+      <h3 class="extra-metrics-title">Más métricas del reloj</h3>
+      <div class="profile-grid extra-grid" id="p-extra-grid"></div>
+    </div>
   </div>
 
   <nav class="tabs" aria-label="Secciones">
@@ -3101,6 +3120,89 @@ function syncActionUrl(action){
   if(sessionCode) url += "&code=" + encodeURIComponent(sessionCode);
   return url;
 }
+/* ===== Más métricas del reloj (bloque de solo lectura del perfil) =====
+   Definición FIJA de las métricas nuevas que devuelve
+   action=updateMetrics. Cada una trae: key (dónde se guarda en
+   a.extraMetrics), label (tal como se muestra), aliases (nombres
+   que el Apps Script puede usar, en español o inglés, sin importar
+   mayúsculas), metric (clave de evaluateMetric: de ahí salen el
+   color según el valor y la barra), icon (símbolo de la esquina
+   inferior derecha) y suffix/format para mostrar el valor.
+   Solo se muestran las que traigan valor: ver renderExtraMetrics. */
+function isPresentMetricValue(v){
+  if(v === null || v === undefined) return false;
+  var s = String(v).trim();
+  if(!s || s === "—" || s === "-") return false;
+  var low = s.toLowerCase();
+  if(low === "null" || low === "undefined" || low === "nan" || low.indexOf("sin dato") === 0 || low.indexOf("sin estimación") === 0 || low.indexOf("sin estimacion") === 0) return false;
+  return true;
+}
+var EXTRA_METRICS = [
+  {key:"hrvWeekly", label:"HRV semanal", metric:"hrv", icon:"hrv", suffix:" ms", aliases:["hrvWeekly","hrvSemanal","HRV semanal","hrvWeek","weeklyHrv","hrv7d","hrvPromedioSemanal","hrvLastWeek","lastWeekHrv"]},
+  {key:"hrvBaselineLow", label:"HRV baseline bajo", metric:"hrv", icon:"hrv", suffix:" ms", aliases:["hrvBaselineLow","hrvBaselineLo","hrvBaseBajo","HRV baseline bajo","hrvBaselineMin","baselineLow","hrvBaselineLower","hrvLowerBaseline"]},
+  {key:"hrvBaselineHigh", label:"HRV baseline alto", metric:"hrv", icon:"hrv", suffix:" ms", aliases:["hrvBaselineHigh","hrvBaselineHi","hrvBaseAlto","HRV baseline alto","hrvBaselineMax","baselineHigh","hrvBaselineUpper","hrvUpperBaseline"]},
+  {key:"bbCharged", label:"Body Battery cargado", metric:"bb", icon:"bb", suffix:"", aliases:["bbCharged","bodyBatteryCharged","bbCargado","Body Battery cargado","bodyBatteryCharge","bbCharge","bodyBatteryChargedValue"]},
+  {key:"bbDrained", label:"Body Battery drenado", metric:"bb", icon:"bb", suffix:"", aliases:["bbDrained","bodyBatteryDrained","bbDrenado","Body Battery drenado","bodyBatteryDrain","bbDrain","bodyBatteryDrainedValue"]},
+  {key:"bbMax", label:"Body Battery máx", metric:"bb", icon:"bb", suffix:"", aliases:["bbMax","bodyBatteryMax","bbMaximo","Body Battery máx","Body Battery max","bodyBatteryHighest","bbHighest","bodyBatteryHigh"]},
+  {key:"bbMin", label:"Body Battery mín", metric:"bb", icon:"bb", suffix:"", aliases:["bbMin","bodyBatteryMin","bbMinimo","Body Battery mín","Body Battery min","bodyBatteryLowest","bbLowest","bodyBatteryLow"]},
+  {key:"stressAvg", label:"Estrés promedio", metric:"stress", icon:"stress", suffix:"", aliases:["stressAvg","stressAverage","estresPromedio","estrés promedio","averageStress","stressMean","estresMedio","avgStress"]},
+  {key:"stressMax", label:"Estrés máximo", metric:"stress", icon:"stress", suffix:"", aliases:["stressMax","stressMaximum","estresMaximo","estrés máximo","maxStress","highestStress","maxStressLevel"]},
+  {key:"spo2Avg", label:"SpO2 promedio", metric:"spo2", icon:"spo2", suffix:" %", aliases:["spo2Avg","spo2Average","spo2Promedio","SpO2 promedio","spO2Avg","spO2Average","averageSpo2","avgSpo2","spo2","pulseOxAvg","oxygenSaturationAvg"]},
+  {key:"respirationAvg", label:"Respiración promedio", metric:"respiration", icon:"respiration", suffix:" rpm", aliases:["respirationAvg","respirationAverage","respiracionPromedio","respiración promedio","avgRespiration","averageRespiration","respirationRate","breathingRate","avgWakingRespiration"]},
+  {key:"steps", label:"Pasos", metric:"steps", icon:"steps", suffix:"", format:"int", aliases:["steps","pasos","totalSteps","stepCount","dailySteps"]},
+  {key:"distance", label:"Distancia", metric:"distance", icon:"distance", suffix:" km", aliases:["distance","distancia","distanceKm","totalDistance","distanceInKm","distanciaKm"]},
+  {key:"kcalTotal", label:"kcal totales", metric:"kcal", icon:"kcal", suffix:" kcal", format:"int", aliases:["kcalTotal","totalKcal","kcalTotales","caloriasTotales","totalCalories","totalCaloriesKcal","kcal","calorias","totalKcalories"]},
+  {key:"intensityMinutes", label:"Minutos de intensidad", metric:"intensityMin", icon:"intensityMin", suffix:" min", format:"int", aliases:["intensityMinutes","minutosIntensidad","minutos de intensidad","intensityMins","totalIntensityMinutes","intensityMinutesTotal"]},
+  {key:"sleepDeep", label:"Sueño profundo", metric:"sleepDeep", icon:"sleepDeep", suffix:" h", aliases:["sleepDeep","suenoProfundo","sueño profundo","deepSleep","deepSleepHours","suenoProfundoHoras","deepSleepDuration"]},
+  {key:"sleepRem", label:"Sueño REM", metric:"sleepRem", icon:"sleepRem", suffix:" h", aliases:["sleepRem","suenoRem","sueño REM","sueño rem","remSleep","remSleepHours","suenoRemHoras","remSleepDuration"]},
+  {key:"sleepLight", label:"Sueño ligero", metric:"sleepLight", icon:"sleepLight", suffix:" h", aliases:["sleepLight","suenoLigero","sueño ligero","lightSleep","lightSleepHours","suenoLigeroHoras","lightSleepDuration"]},
+  {key:"vo2Extra", label:"VO2 máx", metric:"vo2", icon:"vo2", suffix:"", aliases:["vo2","vo2max","VO2 máx","VO2Max","vo2Max"]}
+];
+function formatExtraMetricValue(def, raw){
+  var s = String(raw == null ? "" : raw).trim();
+  if(!isPresentMetricValue(s)) return "";
+  /* Si el valor ya trae unidad o texto, se respeta tal cual. */
+  if(/[a-záéíóú%]/i.test(s)) return s;
+  var n = parseFloat(s.replace(",", "."));
+  if(isNaN(n)) return s;
+  if(def.format === "int"){
+    var rounded = Math.round(n);
+    var grouped = String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return grouped + (def.suffix || "");
+  }
+  /* Distancia / sueño / respiración: hasta 2 decimales, sin ceros sobrantes. */
+  var numTxt = (Math.round(n * 100) / 100).toString().replace(".", ".");
+  return numTxt + (def.suffix || "");
+}
+function renderExtraMetrics(){
+  var wrap = $("extraMetricsWrap");
+  var grid = $("p-extra-grid");
+  if(!wrap || !grid) return;
+  var a = ATHLETES[current];
+  var store = (a && a.extraMetrics && typeof a.extraMetrics === "object") ? a.extraMetrics : {};
+  var visible = EXTRA_METRICS.filter(function(def){ return isPresentMetricValue(store[def.key]); });
+  if(!visible.length){ grid.innerHTML = ""; wrap.hidden = true; return; }
+  wrap.hidden = false;
+  grid.innerHTML = visible.map(function(def, idx){
+    var display = formatExtraMetricValue(def, store[def.key]);
+    return '<div class="profile-field is-watch" data-metric="'+esc(def.metric)+'" data-extra-metric="'+esc(def.key)+'" style="--d:'+(idx*0.05)+'s"><span>'+esc(def.label)+'</span><div class="pf-row"><b>'+esc(display)+'</b></div></div>';
+  }).join("");
+  decorateExtraMetrics();
+}
+function decorateExtraMetrics(){
+  var grid = $("p-extra-grid"); if(!grid) return;
+  grid.querySelectorAll(".profile-field").forEach(function(field){
+    var key = field.getAttribute("data-extra-metric") || "";
+    var def = null;
+    for(var i=0;i<EXTRA_METRICS.length;i++){ if(EXTRA_METRICS[i].key === key){ def = EXTRA_METRICS[i]; break; } }
+    var metric = field.getAttribute("data-metric") || (def ? def.metric : "foco");
+    var icon = def ? def.icon : "foco";
+    ensureMetricDecor(field, icon);
+    var b = field.querySelector("b");
+    var raw = b ? b.textContent : "";
+    applyMetricVisual(field, metric, raw, false);
+  });
+}
 /* Extrae las métricas del reloj de la respuesta del proceso,
    acepte los nombres en español o en inglés. Devuelve null si la
    respuesta no trae ninguna métrica aprovechable. */
@@ -3108,7 +3210,28 @@ function extractWatchMetrics(data){
   if(!data || typeof data !== "object") return null;
   var src = data.metrics || data.metricas || data.watch || data.reloj || data;
   if(!src || typeof src !== "object") return null;
-  function pick(names){ var v = getCol(src, names); return v || ""; }
+  var extraSrc = data.extraMetrics || data.masMetricas || data.moreMetrics || data.extra || null;
+  function pick(names){ var v = getCol(src, names); if(v) return v; if(src !== data){ v = getCol(data, names); if(v) return v; } if(extraSrc && typeof extraSrc === "object"){ v = getCol(extraSrc, names); if(v) return v; } return ""; }
+  function normKey(k){ return String(k == null ? "" : k).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); }
+  function pickNormalized(names){
+    var direct = pick(names); if(direct) return direct;
+    var wants = names.map(normKey);
+    var bags = [src, data]; if(extraSrc && typeof extraSrc === "object") bags.push(extraSrc);
+    if(src && typeof src === "object"){ Object.keys(src).forEach(function(k){ var nested = src[k]; if(nested && typeof nested === "object" && !Array.isArray(nested)) bags.push(nested); }); }
+    for(var b=0;b<bags.length;b++){
+      var bag = bags[b]; if(!bag || typeof bag !== "object") continue;
+      var keys = Object.keys(bag);
+      for(var i=0;i<wants.length;i++){
+        for(var j=0;j<keys.length;j++){
+          if(normKey(keys[j]) === wants[i]){
+            var v = bag[keys[j]];
+            if(v !== null && v !== undefined && String(v).trim() !== "") return String(v).trim();
+          }
+        }
+      }
+    }
+    return "";
+  }
   var m = {
     fcReposo: pick(["fcReposo", "FC en reposo", "frecuenciaCardiacaReposo", "restingHeartRate", "fc"]),
     fcReposoAt: pick(["fcReposoAt", "fcFechaHora", "fechaFc", "actualizado", "updatedAt", "fechaHora", "fecha"]),
@@ -3120,9 +3243,17 @@ function extractWatchMetrics(data){
     bodyBattery: pick(["bodyBattery", "Body Battery", "bb"]),
     readiness: pick(["readiness", "Readiness"]),
     sleepScore: pick(["sleepScore", "scoreSueno", "score de sueño", "suenoScore"]),
-    sleepHours: pick(["sleepHours", "suenoHoras", "sueño horas", "horasSueno"])
+    sleepHours: pick(["sleepHours", "suenoHoras", "sueño horas", "horasSueno"]),
+    extra: {}
   };
-  var any = m.fcReposo || m.vo2 || m.altitud || m.hrv || m.bodyBattery || m.readiness || m.sleepScore;
+  var extraAny = false;
+  EXTRA_METRICS.forEach(function(def){
+    var v = pickNormalized(def.aliases);
+    if(isPresentMetricValue(v)){ m.extra[def.key] = v; extraAny = true; }
+  });
+  /* VO2 máx también vive en el bloque nuevo: si ya vino arriba, se refleja ahí. */
+  if(!m.extra.vo2Extra && isPresentMetricValue(m.vo2)){ m.extra.vo2Extra = m.vo2; extraAny = true; }
+  var any = m.fcReposo || m.vo2 || m.altitud || m.hrv || m.bodyBattery || m.readiness || m.sleepScore || extraAny;
   return any ? m : null;
 }
 function metricNumber(v){
@@ -3155,6 +3286,14 @@ function applyWatchMetrics(m){
   if(m.bodyBattery) applied.push("Body Battery " + metricNumber(m.bodyBattery));
   if(m.readiness) applied.push("Readiness " + metricNumber(m.readiness));
   if(m.sleepScore) applied.push("Score de sueño " + metricNumber(m.sleepScore));
+  /* Más métricas del reloj: se guardan por atleta para el bloque
+     de solo lectura del perfil. Solo entran las que traen valor. */
+  var extraCount = 0;
+  if(a && m.extra && typeof m.extra === "object"){
+    if(!a.extraMetrics || typeof a.extraMetrics !== "object") a.extraMetrics = {};
+    Object.keys(m.extra).forEach(function(k){ if(isPresentMetricValue(m.extra[k])){ a.extraMetrics[k] = m.extra[k]; extraCount++; } });
+  }
+  if(extraCount) applied.push("Más métricas del reloj: " + extraCount + (extraCount === 1 ? " valor" : " valores"));
   if(typeof refreshCheckinMetrics === "function") refreshCheckinMetrics();
   if(typeof updateRow === "function") updateRow();
   return applied;
@@ -3437,6 +3576,7 @@ function renderProfile(){
     return '<div class="profile-field is-watch" data-metric="'+esc(metricKey)+'" data-profile-metric="'+esc(f.key)+'" style="--d:'+(idx*0.05)+'s"><span>'+esc(f.label)+'</span><div class="pf-row"><b class="'+(v ? "" : "pending")+'">'+esc(v || "—")+'</b>'+metaHtml+'</div></div>';
   }).join("");
   if(typeof decorateProfileMetrics === "function") decorateProfileMetrics();
+  if(typeof renderExtraMetrics === "function") renderExtraMetrics();
   $("p-grid").querySelectorAll("[data-profile-key]").forEach(function(inp){
     inp.addEventListener("input", function(){
       var k = inp.getAttribute("data-profile-key");
@@ -3777,13 +3917,23 @@ var METRIC_ICONS = {
   edad:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',
   vo2:'<path d="M3 8h9.5a2.8 2.8 0 1 0-2.8-2.8M2 12.5h14a2.8 2.8 0 1 1-2.8 2.8M3 17h6"/>',
   altitud:'<path d="M3 20L10 6.5l4 7.5 2.4-3.8L21 20z"/><path d="M10 6.5l-1.2 2.3M10 6.5l1.4 2.7" />',
-  foco:'<circle cx="12" cy="12" r="8.5"/><path d="M12 2.8v3.4M12 17.8v3.4M2.8 12h3.4M17.8 12h3.4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>'
+  foco:'<circle cx="12" cy="12" r="8.5"/><path d="M12 2.8v3.4M12 17.8v3.4M2.8 12h3.4M17.8 12h3.4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+  stress:'<polyline points="2.5 12 6 12 8 5.5 11 18.5 13.2 12 21.5 12" fill="none"/>',
+  spo2:'<path d="M12 3s6 6.1 6 10.1a6 6 0 0 1-12 0C6 9.1 12 3 12 3z"/><path d="M9.2 13.2a2.9 2.9 0 0 0 2 3.3"/>',
+  respiration:'<path d="M3 8h9.5a2.8 2.8 0 1 0-2.8-2.8M2 12.5h14a2.8 2.8 0 1 1-2.8 2.8M3 17h6"/>',
+  steps:'<ellipse cx="8.2" cy="6.8" rx="2.6" ry="3.6"/><ellipse cx="15.8" cy="15.2" rx="2.6" ry="3.6"/><circle cx="5.2" cy="3.4" r=".9" fill="currentColor" stroke="none"/><circle cx="11" cy="3.4" r=".9" fill="currentColor" stroke="none"/><circle cx="13" cy="11.8" r=".9" fill="currentColor" stroke="none"/><circle cx="18.8" cy="11.8" r=".9" fill="currentColor" stroke="none"/>',
+  distance:'<path d="M12 21s-6-5.1-6-10a6 6 0 0 1 12 0c0 4.9-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>',
+  kcal:'<path d="M12 3s5.5 4.6 5.5 9.7a5.5 5.5 0 0 1-11 0c0-2 1-3.8 2.3-5.2.3 1 .9 1.8 1.7 2.3C10.3 7.6 11 5.2 12 3z" fill="currentColor" stroke="none"/>',
+  intensityMin:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  sleepDeep:'<path d="M20 13.2A8.5 8.5 0 1 1 10.8 4a7 7 0 0 0 9.2 9.2z" fill="currentColor" stroke="none"/>',
+  sleepRem:'<path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  sleepLight:'<path d="M20 13.2A8.5 8.5 0 1 1 10.8 4a7 7 0 0 0 9.2 9.2z"/><path d="M17.5 3.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z" fill="currentColor" stroke="none"/>'
 };
 function metricIconSvg(name){
   var inner = METRIC_ICONS[name] || METRIC_ICONS.foco;
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+inner+'</svg>';
 }
-var METRIC_IDENTITY = {fc:"#f87171",hrv:"#2dd4bf",bb:"#4ade80",readiness:"#38bdf8",sleepScore:"#818cf8",sleepHours:"#60a5fa",energia:"#fbbf24",dolor:"#fb7185",motiv:"#fb923c",dur:"#38bdf8",rpe:"#f97316",carga:"#94a3b8",fecha:"#94a3b8",tipo:"#60a5fa",obs:"#94a3b8",disciplina:"#60a5fa",peso:"#38bdf8",estatura:"#2dd4bf",edad:"#fbbf24",vo2:"#7dd3fc",altitud:"#34d399",foco:"#facc15"};
+var METRIC_IDENTITY = {fc:"#f87171",hrv:"#2dd4bf",bb:"#4ade80",readiness:"#38bdf8",sleepScore:"#818cf8",sleepHours:"#60a5fa",energia:"#fbbf24",dolor:"#fb7185",motiv:"#fb923c",dur:"#38bdf8",rpe:"#f97316",carga:"#94a3b8",fecha:"#94a3b8",tipo:"#60a5fa",obs:"#94a3b8",disciplina:"#60a5fa",peso:"#38bdf8",estatura:"#2dd4bf",edad:"#fbbf24",vo2:"#7dd3fc",altitud:"#34d399",foco:"#facc15",stress:"#f59e0b",spo2:"#38bdf8",respiration:"#7dd3fc",steps:"#4ade80",distance:"#34d399",kcal:"#fb923c",intensityMin:"#fbbf24",sleepDeep:"#818cf8",sleepRem:"#a78bfa",sleepLight:"#60a5fa"};
 function parseMetricNum(v){
   if(v == null) return NaN;
   var s = String(v).trim();
@@ -3821,6 +3971,23 @@ function evaluateMetric(metric, raw){
       if(!hasNum) break; return {has:true, tone: n <= 3 ? "good" : n <= 6 ? "warn" : "neutral", color: n <= 3 ? "#22c55e" : n <= 6 ? "#eab308" : n <= 8 ? "#f97316" : "#ef4444", pct:n * 10};
     case "vo2":
       if(!hasNum) break; return byTone(n < 35 ? "bad" : n < 42 ? "warn" : n < 50 ? "good" : "excellent", n / 60 * 100);
+    case "stress":
+      if(!hasNum) break; return byTone(n <= 25 ? "excellent" : n <= 50 ? "good" : n <= 75 ? "warn" : "bad", n);
+    case "spo2":
+      if(!hasNum) break; return byTone(n >= 95 ? "excellent" : n >= 92 ? "good" : n >= 88 ? "warn" : "bad", n);
+    case "respiration":
+      if(!hasNum) break; return byTone((n >= 12 && n <= 18) ? "excellent" : (n >= 10 && n <= 20) ? "good" : (n >= 8 && n <= 22) ? "warn" : "bad", n / 24 * 100);
+    case "steps":
+      if(!hasNum) break; return byTone(n < 4000 ? "bad" : n < 7000 ? "warn" : n < 10000 ? "good" : "excellent", n / 12000 * 100);
+    case "distance": if(!hasNum) break; return neutral(n / 10 * 100);
+    case "kcal": if(!hasNum) break; return neutral(n / 3000 * 100);
+    case "intensityMin":
+      if(!hasNum) break; return byTone(n < 20 ? "warn" : n < 60 ? "good" : "excellent", n / 150 * 100);
+    case "sleepDeep":
+      if(!hasNum) break; return byTone(n < 0.8 ? "bad" : n < 1.3 ? "warn" : n < 1.8 ? "good" : "excellent", n / 2.5 * 100);
+    case "sleepRem":
+      if(!hasNum) break; return byTone(n < 0.8 ? "bad" : n < 1.3 ? "warn" : n < 1.8 ? "good" : "excellent", n / 2.5 * 100);
+    case "sleepLight": if(!hasNum) break; return neutral(n / 5 * 100);
     case "dur": if(!hasNum) break; return neutral(n / 180 * 100);
     case "carga": if(!hasNum) break; return neutral(n / 800 * 100);
     case "altitud": if(!hasNum) break; return neutral(n / 3000 * 100);
