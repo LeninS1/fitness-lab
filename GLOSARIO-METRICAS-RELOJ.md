@@ -69,3 +69,17 @@ del mismo renglón del valor.
 - El contraste es: métrica objetiva del reloj contra score subjetivo del
   atleta (energía, dolor, motivación). Si discrepan, se reporta, no se
   promedia ni se corrige el dato del reloj.
+
+## Disparo desde la app (7 Dic 2026)
+
+- **Botón «Actualizar métricas»**: ya no abre GitHub. Dispara el workflow
+  desde la app: app → Apps Script (`triggerWorkflow`) → API de GitHub
+  (`workflow_dispatch`) → workflow lee Garmin → deposita en Sheets →
+  app consulta `workflowStatus` cada 10 s → `updateMetrics` muestra los
+  valores. Estados honestos: lanzando, leyendo el reloj, listo o falló.
+- **GITHUB_TOKEN**: token de GitHub guardado SOLO en Propiedades del
+  script. Necesita permiso «Actions: Read and write» (fine-grained, solo
+  este repo) o scope `workflow` (classic PAT). Nunca va en la repo, en
+  Sheets ni en el código de la app.
+- **Solo Lenin**: el workflow lee solo su Garmin. El botón de otro atleta
+  no dispara la lectura de su reloj; para ellos sigue el .FIT.

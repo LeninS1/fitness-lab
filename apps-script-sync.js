@@ -9,6 +9,22 @@
 // Seguridad: si llega code, se valida contra Accesos y debe coincidir con el atleta pedido.
 // Sin code se sirve igual SOLO porque la puerta está desactivada temporalmente; al reactivarla, exigir código siempre.
 // depositMetrics exige el token guardado en Propiedades del script (METRICS_TOKEN), nunca en la repo ni en Sheets.
+//
+// Actualización 7 Dic 2026 — el botón «Actualizar métricas» de la app ya NO
+// obliga a ir a GitHub Actions:
+//   POST {action:"triggerWorkflow", athlete, code} -> dispara el workflow
+//     «Actualizar metricas Garmin» en GitHub (workflow_dispatch) y devuelve
+//     {ok:true, dispatched:true} o {ok:true, alreadyRunning:true}.
+//   GET  ?action=workflowStatus[&code=...] -> último run de ese workflow
+//     {status, conclusion, created_at, html_url}; la app lo consulta cada
+//     10 s hasta que termina y solo entonces llama a updateMetrics.
+//   El token de GitHub vive SOLO en Propiedades del script (GITHUB_TOKEN),
+//   nunca en la repo, ni en Sheets, ni en el código de la app (la app es
+//   estática y pública: cualquier secreto que lleve sería público).
+//   LIMITACIÓN HONESTA: el workflow solo lee la cuenta de Garmin de Lenin
+//   (Secrets GARMIN_EMAIL/GARMIN_PASSWORD son solo suyos). triggerWorkflow
+//   rechaza a cualquier atleta que no sea lenin; para los demás atletas la
+//   vía sigue siendo el archivo .FIT o su propio workflow con sus Secrets.
 
 // Columnas Programa Base Dic 2026 (A:M): ... K Calentamiento, L Descanso, M Indicaciones
 // Columnas Control diario (A:AJ; A:Q originales intactas, R:AJ métricas del reloj ampliadas 7 Dic 2026):
@@ -57,6 +73,7 @@ function doGet(e) {
   const action = (e.parameter.action || '').trim();
   if (action === 'profiles') return getProfiles(e);
   if (action === 'updateMetrics') return getUpdateMetrics(e);
+  if (action === 'workflowStatus') return getWorkflowStatus(e);
 
   const athlete = athleteFromCode(e.parameter.code || '');
   if (!athlete) return json({ ok: false, error: 'Código no válido' });
@@ -87,6 +104,7 @@ function doPost(e) {
   const action = (body.action || '').trim();
   if (action === 'saveProfile') return postSaveProfile(body);
   if (action === 'depositMetrics') return postDepositMetrics(body);
+  if (action === 'triggerWorkflow') return postTriggerWorkflow(body);
 
   const athlete = athleteFromCode(body.code || '');
   if (!athlete) return json({ ok: false, error: 'Código no válido' });
@@ -245,6 +263,111 @@ function postDepositMetrics(body) {
   const row = watch.concat(['', '', '', '', '', '', '', '', ''], extra);
   sheet.appendRow(row);
   return json({ ok: true, saved: true, athlete: athlete, row: sheet.getLastRow() });
+}
+
+// ---- Disparar el workflow de Garmin desde el botón de la app ----
+// La app es estática (GitHub Pages) y pública: NO puede guardar un token
+// de GitHub, porque cualquiera lo leería en el código. Por eso el botón
+// no llama a GitHub directo: llama aquí, al Apps Script, y es el script
+// (que corre como Lenin) el que llama a la API de GitHub con el token
+// guardado en Propiedades del script (GITHUB_TOKEN). El token nunca sale
+// del servidor de Google: ni la app ni la repo ni Sheets lo ven.
+//
+// API de GitHub (verificada contra la documentación pública):
+//   POST /repos/{owner}/{repo}/actions/workflows/{workflow}/dispatches
+//     body {ref:"main", inputs:{fecha:""}} -> 204 No Content, SIN run id.
+//     Por eso no se puede devolver el run al instante: la app consulta
+//     getWorkflowStatus() cada 10 s hasta que el run termina.
+//   GET  /repos/{owner}/{repo}/actions/workflows/{workflow}/runs?per_page=1
+//     -> último run {status, conclusion, created_at, html_url}.
+// Permiso que necesita el token: «Actions: Read and write» (fine-grained,
+// solo para este repo) o scope «workflow» (classic PAT). Sin ese permiso
+// GitHub responde 403 y aquí se devuelve el error tal cual, sin inventar.
+const GITHUB_OWNER = 'LeninS1';
+const GITHUB_REPO = 'fitness-lab';
+const GITHUB_WORKFLOW_FILE = 'actualizar-metricas-garmin.yml';
+const GITHUB_API = 'https://api.github.com';
+
+function githubToken_() {
+  return PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN') || '';
+}
+function githubFetch_(path, method, payload) {
+  const token = githubToken_();
+  if (!token) return { ok: false, error: 'Falta configurar GITHUB_TOKEN en Propiedades del script' };
+  const options = {
+    method: method,
+    muteHttpExceptions: true,
+    headers: {
+      'Authorization': 'Bearer ' + token,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    }
+  };
+  if (payload !== undefined) {
+    options.contentType = 'application/json';
+    options.payload = JSON.stringify(payload);
+  }
+  try {
+    const res = UrlFetchApp.fetch(GITHUB_API + path, options);
+    const code = res.getResponseCode();
+    const text = res.getContentText() || '';
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+    return { ok: code >= 200 && code < 300, code: code, data: data, text: text };
+  } catch (e) {
+    return { ok: false, error: 'No se pudo contactar a GitHub: ' + e };
+  }
+}
+function latestWorkflowRun_() {
+  const res = githubFetch_('/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO + '/actions/workflows/' + GITHUB_WORKFLOW_FILE + '/runs?per_page=1');
+  if (!res.ok) return { error: res.error || ('GitHub respondió ' + res.code), code: res.code };
+  const runs = (res.data && res.data.workflow_runs) || [];
+  if (!runs.length) return { run: null };
+  const r = runs[0];
+  return { run: { status: r.status, conclusion: r.conclusion, created_at: r.created_at, html_url: r.html_url, run_number: r.run_number, name: r.name } };
+}
+function getWorkflowStatus(e) {
+  const code = e.parameter.code || '';
+  if (code && !checkedAthlete(code)) return json({ ok: false, error: 'Código no válido' });
+  const latest = latestWorkflowRun_();
+  if (latest.error) return json({ ok: false, error: latest.error });
+  return json({ ok: true, run: latest.run });
+}
+function postTriggerWorkflow(body) {
+  const athlete = String(body.athlete || '').trim();
+  const code = body.code || '';
+  if (code) {
+    const checked = checkedAthlete(code);
+    if (!checked || checked !== athlete) return json({ ok: false, error: 'Código no válido para este atleta' });
+  }
+  if (!ATHLETE_NAMES[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
+  // LIMITACIÓN HONESTA: el workflow lee SOLO la cuenta de Garmin de Lenin.
+  // Para otro atleta dispararlo escribiría las métricas de Lenin en su
+  // control (o fallaría), así que se rechaza de frente.
+  if (athlete !== 'lenin') {
+    return json({ ok: false, error: 'La lectura automática del reloj solo está disponible para Lenin. Para los demás atletas la vía es el archivo .FIT.' });
+  }
+  if (!githubToken_()) {
+    return json({ ok: false, error: 'Falta configurar GITHUB_TOKEN en Propiedades del script', needsSetup: true });
+  }
+  // Si ya hay un run en curso, no se dispara otro: se devuelve el actual.
+  const latest = latestWorkflowRun_();
+  if (latest.error) return json({ ok: false, error: latest.error });
+  if (latest.run && ['queued', 'in_progress', 'waiting', 'pending', 'requested'].indexOf(latest.run.status) >= 0) {
+    return json({ ok: true, alreadyRunning: true, run: latest.run });
+  }
+  const fecha = String(body.fecha || '').trim();
+  const res = githubFetch_(
+    '/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO + '/actions/workflows/' + GITHUB_WORKFLOW_FILE + '/dispatches',
+    'post',
+    { ref: 'main', inputs: { fecha: fecha } }
+  );
+  if (!res.ok) {
+    const detail = (res.data && res.data.message) ? res.data.message : '';
+    return json({ ok: false, error: 'GitHub no aceptó el disparo (código ' + res.code + ')' + (detail ? ': ' + detail : '. Revisa que el token tenga permiso Actions y que el workflow tenga workflow_dispatch.') });
+  }
+  // 204 No Content: disparado, sin run id. La app lo sigue con workflowStatus.
+  return json({ ok: true, dispatched: true });
 }
 
 function json(obj) {

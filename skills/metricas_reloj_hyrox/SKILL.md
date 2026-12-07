@@ -64,3 +64,29 @@ Las métricas del reloj son solo lectura: el atleta nunca las edita.
 - No deducir ubicación si el reloj no la arroja.
 - No dejar que el atleta edite las métricas del reloj.
 - No usar el dato del día anterior como si fuera el de hoy.
+
+## Disparar la lectura desde el botón «Actualizar métricas» (7 Dic 2026)
+
+El botón ya no obliga a ir a GitHub Actions. Flujo completo:
+
+1. La app (estática, pública) hace POST al Apps Script con
+   `{action:"triggerWorkflow", athlete, code}`. La app NUNCA guarda el
+   token de GitHub: en una página pública sería público.
+2. El Apps Script valida el código contra Accesos y que el atleta sea
+   `lenin`, y llama a la API de GitHub
+   `POST /repos/LeninS1/fitness-lab/actions/workflows/actualizar-metricas-garmin.yml/dispatches`
+   con `{ref:"main", inputs:{fecha:""}}`, usando el token guardado solo en
+   Propiedades del script (`GITHUB_TOKEN`). GitHub responde 204, sin run id.
+3. La app consulta cada 10 s `GET ?action=workflowStatus` (último run:
+   status, conclusion, created_at) hasta que termina (máx. ~2 min).
+4. Solo entonces llama a `updateMetrics` y muestra los valores.
+5. Si ya hay un run en curso, no se dispara otro: se devuelve
+   `{alreadyRunning:true}` y la app espera a ese run.
+6. Si `GITHUB_TOKEN` no está configurado, el botón cae de forma honesta a
+   leer solo la última fila depositada (`updateMetrics`) y avisa que falta
+   configurar el token.
+
+LIMITACIÓN: el workflow lee SOLO la cuenta de Garmin de Lenin (Secrets
+`GARMIN_EMAIL`/`GARMIN_PASSWORD` son solo suyos). `triggerWorkflow`
+rechaza a cualquier atleta que no sea Lenin. Para los demás atletas la vía
+sigue siendo el archivo .FIT o su propio workflow con sus Secrets.
