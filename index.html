@@ -140,14 +140,24 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .profile-field.is-watch b{font-family:var(--display);font-size:19px;letter-spacing:-.02em}
 .profile-field[data-has-value="true"] b{color:color-mix(in srgb,var(--m-color) 78%,var(--ink))}
 .profile-field input{padding-right:4px}
-.metric-corner{position:absolute;right:9px;bottom:9px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--m-color) 18%,var(--surface));border:1px solid color-mix(in srgb,var(--m-color) 38%,transparent);color:var(--m-color);opacity:.5;z-index:2;pointer-events:none;transition:opacity .3s ease,background .3s ease,box-shadow .3s ease}
-/* Centrado vertical en .profile-field: su padding inferior es 40px y la
-   barra ocupa los 4px de abajo, así que la zona libre del icono va de 4 a
-   40px; con bottom:8px el icono de 28px queda a 4px del contenido y a 4px
-   de la barra (antes, con 9px, quedaba a 3px arriba y 5px abajo, pegado
-   al contenido). En .field el 9px ya está centrado (padding 42px), por
-   eso no se toca la regla general. */
-.profile-field>.metric-corner{bottom:8px}
+.metric-corner{position:absolute;right:9px;top:50%;bottom:auto;transform:translateY(-50%);width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--m-color) 18%,var(--surface));border:1px solid color-mix(in srgb,var(--m-color) 38%,transparent);color:var(--m-color);opacity:.5;z-index:2;pointer-events:none;transition:opacity .3s ease,background .3s ease,box-shadow .3s ease}
+/* Centrado vertical REAL del icono (medido en la captura del 7 dic):
+   con bottom:8px el icono quedaba centrado solo dentro de su franja
+   inferior de 36px (5px arriba / ~4px abajo en la tarjeta FC), pero esa
+   franja es solo el fondo de una tarjeta de ~123px, asi que el centro
+   del icono quedaba al ~80% de la altura de la tarjeta, no en su centro
+   vertical. Peor: el grid estira todas las tarjetas de una fila a la
+   altura de la mas alta (Altitud tiene 2 lineas de meta), asi que en
+   esas filas el hueco de arriba crecia a ~23px y el de abajo seguia en
+   4px. Ningun bottom fijo lo centra en todas. Por eso el icono va
+   centrado en TODA la tarjeta: top:50% con translateY(-50%). Su centro
+   queda exactamente a mitad de la tarjeta, con el mismo aire arriba y
+   abajo, en cualquier fila. El texto no se mete debajo del icono: el
+   valor y la meta llevan padding-right:40px y los inputs 48px. */
+.profile-field .pf-row b{padding-right:40px}
+.profile-field .pf-row .pf-when,.profile-field .pf-row .pf-loc{padding-right:40px}
+.field input,.field select{padding-right:48px}
+.profile-field input{padding-right:48px}
 .metric-corner svg{width:17px;height:17px;display:block}
 [data-has-value="true"]>.metric-corner{opacity:1;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--m-color) 70%,transparent)}
 .metric-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:color-mix(in srgb,var(--m-color) 14%,transparent);z-index:1;pointer-events:none}
@@ -653,6 +663,8 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 .profile-field input{width:100%;border:0;border-bottom:2px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:var(--ink);font-weight:700;font-size:14.5px;min-height:36px;line-height:1.3}
 .profile-field input::placeholder{color:var(--muted2);font-weight:600}
 .profile-field input:focus{border-bottom-color:var(--blue);outline:none;box-shadow:none}
+/* El icono centrado (top:50%) queda a la altura del input: que el texto no se meta debajo de el. */
+.profile-field input{padding-right:48px}
 .profile-field.is-watch{background:var(--surface2);border-style:dashed}
 .profile-field.is-watch b{color:var(--ink)}
 /* Foto de perfil: cuando el atleta sube su foto, sustituye a las
