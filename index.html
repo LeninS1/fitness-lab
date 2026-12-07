@@ -295,6 +295,21 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .warmup-body strong{display:block;font-size:14px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
 .warmup-body span{display:block;color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.4;margin-top:1px}
 .warmup-empty{color:var(--muted);font-size:13.5px;font-weight:600;border:1.5px dashed var(--line);border-radius:var(--radius-sm);padding:12px 14px;text-align:center;background:var(--surface3)}
+/* Ayuda de movimiento poco conocido: superíndice tocable al final
+   del nombre. Al tocarlo se abre, dentro del mismo paso, una
+   instrucción breve (2–3 renglones) y una figura simple generada
+   con código (SVG en línea según el movimiento, sin imágenes). */
+.warmup-sup{display:inline-block;vertical-align:super;line-height:0;margin-left:5px}
+.warmup-help-btn{width:20px;height:20px;min-height:20px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--yellow) 60%,transparent);background:var(--yellow);color:var(--yellow-ink);font-family:var(--display);font-size:12px;font-weight:800;line-height:1;display:inline-grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px -2px rgba(255,200,0,.6)}
+.warmup-help-btn:hover{filter:brightness(1.06)}
+.warmup-help-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.warmup-help{margin-top:9px;border-top:1px dashed var(--line);padding-top:10px;display:flex;gap:12px;align-items:flex-start}
+.warmup-help[hidden]{display:none !important}
+.warmup-figure{flex:0 0 104px;width:104px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;color:var(--blue)}
+.warmup-figure svg{width:100%;height:auto;display:block}
+.warmup-help-text{font-size:13px;line-height:1.45;color:var(--ink);font-weight:600;margin:0;align-self:center}
+.warmup-help-text strong{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin:0 0 3px;font-weight:800}
+@media(max-width:380px){.warmup-help{flex-direction:column}.warmup-figure{flex-basis:auto}}
 
 /* Tarjetas de ejercicio — principal y accesorios */
 .excards{display:grid;gap:14px}
@@ -1090,6 +1105,122 @@ function parseWarmupPart(part){
   var dose = t.match(/^(.+?)\s+(\d+\s*[x×]\s*[0-9][^\s]*(?:\s*\/\s*\S+)?|\d+\s*(?:min|seg|s|reps)\b.*)$/i);
   if(dose) return { name: dose[1].trim(), detail: dose[2].trim() };
   return { name: t, detail: "" };
+}
+/* ===== Ayuda de calentamiento: movimientos poco conocidos =====
+   Algunos movimientos del calentamiento no se conocen por el
+   nombre (flexiones inclinadas suaves, apertura con banda
+   elástica…). Esos llevan al final un superíndice tocable «?»:
+   al tocarlo se abre una instrucción de cómo se hace, de 2–3
+   renglones máximo, con una figura simple GENERADA CON CÓDIGO
+   (SVG en línea elegido en función del nombre del movimiento).
+   No se importan imágenes. Si un movimiento no está en esta
+   tabla, no lleva superíndice: no se inventa ayuda genérica. */
+function normWarmupName(v){
+  return String(v == null ? "" : v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+var WARMUP_GUIDES = [
+  { match:["flexiones inclinadas","flexion inclinada","lagartijas inclinadas"], figure:"incline",
+    text:"Manos en una banca o pared, cuerpo recto en diagonal. Baja el pecho con control y empuja hasta extender los brazos." },
+  { match:["apertura con banda","aperturas con banda","apertura con banda elastica"], figure:"band-open",
+    text:"Sujeta la banda frente al pecho con los brazos casi extendidos. Abre hacia los lados juntando las escápulas y regresa lento." },
+  { match:["rotaciones de hombro con banda","rotacion de hombro con banda","rotacion externa con banda"], figure:"shoulder-rotation",
+    text:"Codo pegado al cuerpo y flexionado a 90°. Gira el antebrazo hacia afuera con la banda, sin despegar el codo." },
+  { match:["face pull"], figure:"face-pull",
+    text:"Jala la banda hacia la frente con los codos altos y abiertos. Aprieta la espalda alta y regresa con control." },
+  { match:["gato","cat cow","cat-cow"], figure:"cat-cow",
+    text:"En cuatro puntos, arquea la espalda mirando al frente. Luego redondéala metiendo la barbilla, al ritmo de la respiración." },
+  { match:["rotaciones toracicas","rotacion toracica"], figure:"thoracic",
+    text:"En cuadrupedia, una mano tras la nuca. Gira el tronco abriendo el codo hacia el techo y regresa despacio." },
+  { match:["90/90","movilidad de cadera"], figure:"hip",
+    text:"Sentado con las piernas en 90°, una adelante y otra atrás. Gira desde la cadera para cambiar de lado, despacio." },
+  { match:["movilidad de tobillo","tobillo contra pared"], figure:"ankle",
+    text:"Pie frente a la pared y talón pegado al suelo. Lleva la rodilla hacia la pared sin levantar el talón." },
+  { match:["respiracion diafragmatica","respiracion"], figure:"breathing",
+    text:"Tumbado, una mano en el abdomen. Inhala por la nariz inflando el abdomen y exhala lento por la boca." },
+  { match:["goblet squat"], figure:"goblet",
+    text:"Peso pegado al pecho y pies al ancho de hombros. Baja con la espalda recta y sube empujando el suelo." },
+  { match:["movilidad de cuello","movilidad de cadera y hombro","movilidad de hombro"], figure:"mobility",
+    text:"Mueve la articulación en círculos amplios y lentos, sin dolor. Respira normal y no fuerces el rango." }
+];
+function warmupGuideFor(name){
+  var n = normWarmupName(name);
+  if(!n) return null;
+  for(var i=0;i<WARMUP_GUIDES.length;i++){
+    for(var j=0;j<WARMUP_GUIDES[i].match.length;j++){
+      if(n.indexOf(normWarmupName(WARMUP_GUIDES[i].match[j])) >= 0) return WARMUP_GUIDES[i];
+    }
+  }
+  return null;
+}
+/* Figura simple generada con código, en función del tipo de
+   movimiento: monigote de líneas en SVG, sin imágenes importadas.
+   La banda elástica va en amarillo; el cuerpo, en el azul de la app. */
+function warmupFigureSVG(kind){
+  var head = function(cx,cy){ return '<circle cx="'+cx+'" cy="'+cy+'" r="7" fill="none" stroke="currentColor" stroke-width="3"/>'; };
+  var ground = '<line x1="8" y1="63" x2="112" y2="63" stroke="currentColor" stroke-width="2" opacity=".45"/>';
+  var band = 'stroke="#ffc800" stroke-width="3" fill="none" stroke-linecap="round"';
+  var body = 'stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  var inner = "";
+  if(kind === "incline"){
+    inner = ground + '<rect x="82" y="30" width="26" height="33" rx="3" fill="none" stroke="currentColor" stroke-width="3"/>'
+      + head(28,16) + '<line x1="33" y1="22" x2="60" y2="56" '+body+'/>'
+      + '<line x1="38" y1="30" x2="84" y2="34" '+body+'/>'
+      + '<line x1="60" y1="56" x2="52" y2="62" '+body+'/><line x1="60" y1="56" x2="70" y2="62" '+body+'/>';
+  } else if(kind === "band-open"){
+    inner = ground + head(60,14) + '<line x1="60" y1="21" x2="60" y2="46" '+body+'/>'
+      + '<line x1="60" y1="28" x2="22" y2="24" '+body+'/><line x1="60" y1="28" x2="98" y2="24" '+body+'/>'
+      + '<path d="M22 24 Q60 40 98 24" '+band+'/>'
+      + '<line x1="60" y1="46" x2="48" y2="62" '+body+'/><line x1="60" y1="46" x2="72" y2="62" '+body+'/>';
+  } else if(kind === "shoulder-rotation"){
+    inner = ground + head(52,14) + '<line x1="52" y1="21" x2="52" y2="46" '+body+'/>'
+      + '<line x1="52" y1="27" x2="52" y2="40" '+body+'/><line x1="52" y1="40" x2="78" y2="40" '+body+'/>'
+      + '<path d="M82 32 A14 14 0 0 0 70 24" '+band+'/><path d="M68 20 L70 26 L76 22" '+band+'/>'
+      + '<line x1="52" y1="46" x2="42" y2="62" '+body+'/><line x1="52" y1="46" x2="64" y2="62" '+body+'/>';
+  } else if(kind === "face-pull"){
+    inner = ground + head(60,16) + '<line x1="60" y1="23" x2="60" y2="46" '+body+'/>'
+      + '<line x1="60" y1="28" x2="38" y2="18" '+body+'/><line x1="60" y1="28" x2="82" y2="18" '+body+'/>'
+      + '<line x1="38" y1="18" x2="52" y2="14" '+band+'/><line x1="82" y1="18" x2="68" y2="14" '+band+'/>'
+      + '<line x1="60" y1="46" x2="48" y2="62" '+body+'/><line x1="60" y1="46" x2="72" y2="62" '+body+'/>';
+  } else if(kind === "cat-cow"){
+    inner = ground + head(26,30)
+      + '<path d="M32 32 Q60 18 88 32" '+body+'/>'
+      + '<line x1="38" y1="36" x2="38" y2="62" '+body+'/><line x1="84" y1="36" x2="84" y2="62" '+body+'/>'
+      + '<path d="M40 12 Q60 4 80 12" '+band+'/><path d="M78 6 L80 12 L74 13" '+band+'/>';
+  } else if(kind === "thoracic"){
+    inner = ground + head(28,34)
+      + '<line x1="34" y1="38" x2="82" y2="38" '+body+'/>'
+      + '<line x1="40" y1="38" x2="40" y2="62" '+body+'/><line x1="82" y1="38" x2="82" y2="62" '+body+'/>'
+      + '<line x1="52" y1="36" x2="72" y2="14" '+body+'/>'
+      + '<path d="M78 10 A12 12 0 0 1 88 20" '+band+'/>';
+  } else if(kind === "hip"){
+    inner = ground + head(60,12) + '<line x1="60" y1="19" x2="60" y2="42" '+body+'/>'
+      + '<line x1="60" y1="27" x2="44" y2="36" '+body+'/><line x1="60" y1="27" x2="76" y2="36" '+body+'/>'
+      + '<path d="M60 42 L38 42 L38 56" '+body+'/><path d="M60 42 L84 42 L84 56" '+body+'/>';
+  } else if(kind === "ankle"){
+    inner = ground + '<line x1="98" y1="8" x2="98" y2="63" stroke="currentColor" stroke-width="4"/>'
+      + head(44,14) + '<line x1="44" y1="21" x2="44" y2="40" '+body+'/>'
+      + '<line x1="44" y1="40" x2="70" y2="46" '+body+'/><line x1="70" y1="46" x2="88" y2="62" '+body+'/>'
+      + '<line x1="44" y1="40" x2="34" y2="62" '+body+'/>'
+      + '<path d="M76 38 L90 38" '+band+'/><path d="M86 33 L91 38 L86 43" '+band+'/>';
+  } else if(kind === "breathing"){
+    inner = ground + head(20,52)
+      + '<line x1="27" y1="56" x2="86" y2="56" '+body+'/>'
+      + '<line x1="86" y1="56" x2="104" y2="62" '+body+'/>'
+      + '<circle cx="52" cy="50" r="6" fill="none" '+band+'/>'
+      + '<path d="M52 40 L52 30" '+band+'/><path d="M47 35 L52 29 L57 35" '+band+'/>';
+  } else if(kind === "goblet"){
+    inner = ground + head(60,12) + '<line x1="60" y1="19" x2="60" y2="42" '+body+'/>'
+      + '<rect x="53" y="24" width="14" height="12" rx="2" '+band+'/>'
+      + '<line x1="60" y1="42" x2="44" y2="54" '+body+'/><line x1="44" y1="54" x2="44" y2="62" '+body+'/>'
+      + '<line x1="60" y1="42" x2="76" y2="54" '+body+'/><line x1="76" y1="54" x2="76" y2="62" '+body+'/>';
+  } else {
+    /* mobility genérica: círculos de rango alrededor de la articulación */
+    inner = ground + head(60,14) + '<line x1="60" y1="21" x2="60" y2="46" '+body+'/>'
+      + '<line x1="60" y1="28" x2="84" y2="20" '+body+'/><line x1="60" y1="28" x2="40" y2="38" '+body+'/>'
+      + '<circle cx="88" cy="18" r="9" fill="none" '+band+'/><path d="M94 11 L97 18 L90 18" '+band+'/>'
+      + '<line x1="60" y1="46" x2="48" y2="62" '+body+'/><line x1="60" y1="46" x2="72" y2="62" '+body+'/>';
+  }
+  return '<svg viewBox="0 0 120 72" role="img" aria-label="Figura simple del movimiento">' + inner + '</svg>';
 }
 /* Ejercicio: acepta objeto ya armando, o texto tipo
    "Bench Press — 3×6 · descanso 90 s" / "Bench Press (3x6, 90 s)".
@@ -1966,8 +2097,27 @@ function openDay(idx){
   var warmEl = $("d-calentamiento");
   if(det.calentamiento.length){
     warmEl.innerHTML = det.calentamiento.map(function(step, si){
-      return '<li class="warmup-step"><div class="warmup-num" aria-hidden="true">'+(si+1)+'</div><div class="warmup-body"><strong>'+esc(fmtW(step.name))+'</strong>'+(step.detail ? '<span>'+esc(fmtW(step.detail))+'</span>' : '')+'</div></li>';
+      /* Superíndice «?» solo en los movimientos poco conocidos
+         (ver WARMUP_GUIDES): al tocarlo se abre su instrucción
+         breve (2–3 renglones) con la figura generada por código. */
+      var guide = warmupGuideFor(step.name);
+      var helpBtn = "", helpPanel = "";
+      if(guide){
+        var hid = "warmup-help-" + si;
+        helpBtn = '<sup class="warmup-sup"><button type="button" class="warmup-help-btn" data-warmup-help-btn="'+hid+'" aria-expanded="false" aria-controls="'+hid+'" aria-label="Cómo se hace: '+esc(step.name)+'" title="Cómo se hace">?</button></sup>';
+        helpPanel = '<div class="warmup-help" id="'+hid+'" hidden><div class="warmup-figure" aria-hidden="true">'+warmupFigureSVG(guide.figure)+'</div><p class="warmup-help-text"><strong>Cómo se hace</strong>'+esc(guide.text)+'</p></div>';
+      }
+      return '<li class="warmup-step"><div class="warmup-num" aria-hidden="true">'+(si+1)+'</div><div class="warmup-body"><strong>'+esc(fmtW(step.name))+helpBtn+'</strong>'+(step.detail ? '<span>'+esc(fmtW(step.detail))+'</span>' : '')+helpPanel+'</div></li>';
     }).join("");
+    warmEl.querySelectorAll("[data-warmup-help-btn]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var panel = document.getElementById(btn.getAttribute("data-warmup-help-btn"));
+        if(!panel) return;
+        var willShow = panel.hidden;
+        panel.hidden = !willShow;
+        btn.setAttribute("aria-expanded", willShow ? "true" : "false");
+      });
+    });
   } else {
     warmEl.innerHTML = '<li class="warmup-empty">Calentamiento definido en tu programa del ciclo.</li>';
   }
