@@ -85,7 +85,8 @@ a{min-height:36px;display:inline-flex;align-items:center}
 .tab:hover{color:var(--ink)}
 .tab.active{background:var(--ink);color:var(--bg);box-shadow:0 6px 16px -6px rgba(11,18,32,.45)}
 .tab:focus-visible,.athlete:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
-@media(max-width:700px){.tabs{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr}.tab{text-align:center;padding:11px 6px;font-size:13px}}
+.tab-short{display:none}
+@media(max-width:700px){.tabs{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;position:sticky;top:8px;z-index:60}.tab{text-align:center;padding:11px 6px;font-size:13px}.tab-long{display:none}.tab-short{display:inline}}
 
 section.panel{display:none}
 section.panel.active{display:block;animation:fadeIn .25s ease both}
@@ -169,7 +170,8 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .week-hint{color:var(--muted);font-size:13.5px;margin:0 0 12px;font-weight:600;line-height:1.55}
 
 /* Detalle del día */
-.backbtn{margin-bottom:14px}
+.backbtn{margin-bottom:14px;position:sticky;top:12px;z-index:45;box-shadow:var(--shadow-sm)}
+@media(max-width:700px){.backbtn{top:76px}}
 .detail-head .dow-big{font-family:var(--display);font-size:15px;font-weight:800;color:var(--blue);line-height:1;letter-spacing:.06em;text-transform:uppercase;background:var(--blue-soft);display:inline-block;padding:7px 12px;border-radius:999px}
 .detail-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin:18px 0 0;align-items:stretch}
 @media(max-width:560px){.detail-grid{grid-template-columns:1fr 1fr;gap:10px}.detail-stat{padding:13px}.detail-stat b{font-size:13.5px}}
@@ -183,11 +185,13 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .duration-info-btn:hover{border-color:var(--blue);background:var(--surface2)}
 .duration-info-btn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .duration-info-btn svg{width:12px;height:12px;display:block}
+.duration-info-btn::after{content:"";position:absolute;inset:-11px}
 .duration-popover{position:absolute;top:38px;right:10px;width:248px;max-width:calc(100vw - 48px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 36px -12px rgba(11,18,32,.28);padding:14px;z-index:30;text-align:left}
 .duration-popover[hidden]{display:none}
 .duration-popover-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .duration-popover-head strong{font-family:var(--display);font-size:13.5px;letter-spacing:-.01em}
-.duration-popover-close{width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface3);color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:15px;line-height:1}
+.duration-popover-close{width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface3);color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:15px;line-height:1;position:relative}
+.duration-popover-close::after{content:"";position:absolute;inset:-9px}
 .duration-breakdown{list-style:none;margin:0;padding:10px 0 0;border-top:1px solid var(--line);display:grid;gap:5px}
 .duration-breakdown li{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.35}
 .duration-breakdown li b{font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap}
@@ -247,21 +251,13 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .deck-head h3{margin:0;font-size:17px}
 .deck-fase{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--blue);margin-bottom:2px}
 .deck-kind{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:var(--surface2);color:var(--muted);white-space:nowrap}
-.deck-block--descargas{padding:16px 18px;border-color:color-mix(in srgb,var(--blue) 35%,var(--line))}
-.deck-block--descargas .deck-num{background:var(--blue-solid);color:#fff}
-.deck-block--descargas .deck-fase{color:var(--blue)}
-.fit-note{margin:0 0 12px;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.55}
-.fit-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.fit-file{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:var(--surface3)}
-.fit-ico{width:38px;height:38px;border-radius:11px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;flex:0 0 38px}
-.fit-ico svg{width:19px;height:19px;display:block}
-.fit-info{min-width:0;flex:1 1 auto}
-.fit-info strong{display:block;font-size:14px;font-weight:800;letter-spacing:-.01em;line-height:1.3;word-break:break-all}
-.fit-info span{display:block;color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.45;margin-top:1px}
-.fit-dl{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 15px;font-weight:800;font-size:13px;text-decoration:none;min-height:44px;box-shadow:var(--shadow-sm)}
-.fit-dl:hover{border-color:var(--blue);color:var(--blue)}
+/* Para tu reloj: bloque pequeño, solo el botón de descarga .FIT */
+.deck-block--descargas{padding:10px;border-color:color-mix(in srgb,var(--blue) 35%,var(--line))}
+.fit-list{display:flex;flex-wrap:wrap;gap:8px}
+.fit-dl{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--blue-solid);color:#fff;border-radius:999px;padding:10px 18px;font-weight:800;font-size:14px;text-decoration:none;min-height:48px;box-shadow:var(--shadow-sm);cursor:pointer}
+.fit-dl:hover{background:var(--blue-solid-hover)}
 .fit-dl:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
-@media(max-width:480px){.fit-file{flex-wrap:wrap}.fit-dl{margin-left:50px}}
+.fit-dl:disabled{opacity:.65;cursor:wait}
 .deck-block--instrucciones{background:var(--yellow-soft);border-color:color-mix(in srgb,var(--yellow) 38%,transparent);padding:18px 20px}
 .deck-block--instrucciones .deck-num{background:var(--yellow);color:var(--yellow-ink)}
 .deck-block--instrucciones .deck-fase{color:var(--amber)}
@@ -315,7 +311,8 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
    instrucción breve (2–3 renglones) y una figura simple generada
    con código (SVG en línea según el movimiento, sin imágenes). */
 .warmup-sup{display:inline-block;vertical-align:super;line-height:0;margin-left:5px}
-.warmup-help-btn{width:20px;height:20px;min-height:20px;padding:0;border-radius:4px;border:1px solid #5b6b84;background:#232d3f;color:#d6deeb;font-family:Georgia,"Times New Roman",serif;font-size:12px;font-weight:700;font-style:italic;line-height:1;display:inline-grid;place-items:center;cursor:pointer;box-shadow:none}
+.warmup-help-btn{width:20px;height:20px;min-height:20px;padding:0;border-radius:4px;border:1px solid #5b6b84;background:#232d3f;color:#d6deeb;font-family:Georgia,"Times New Roman",serif;font-size:12px;font-weight:700;font-style:italic;line-height:1;display:inline-grid;place-items:center;cursor:pointer;box-shadow:none;position:relative}
+.warmup-help-btn::after{content:"";position:absolute;inset:-12px}
 .warmup-help-btn:hover{background:#2c384e;border-color:#7688a3}
 .warmup-help-btn:focus-visible{outline:2px solid #94a3b8;outline-offset:2px}
 .warmup-help{margin-top:9px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px;align-items:stretch}
@@ -379,7 +376,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
    Solo se ve una flecha hacia abajo; al hacer clic se muestra
    score y Adjuntar imagen o video. Sets, reps y
    descanso quedan siempre visibles fuera de este bloque. */
-.ex-more-toggle{margin-top:14px;width:100%;min-height:40px;padding:6px 12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:999px;background:var(--surface3);color:var(--muted);cursor:pointer;box-shadow:none;transition:border-color .15s ease,color .15s ease,background .15s ease}
+.ex-more-toggle{margin-top:14px;width:100%;min-height:44px;padding:6px 12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:999px;background:var(--surface3);color:var(--muted);cursor:pointer;box-shadow:none;transition:border-color .15s ease,color .15s ease,background .15s ease}
 .excard.is-principal .ex-more-toggle{background:var(--surface)}
 .ex-more-toggle:hover{border-color:var(--blue);color:var(--blue)}
 .ex-more-toggle:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
@@ -590,7 +587,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <!-- Session bar: perfil abierto -->
   <div class="sessionbar">
     <div><strong id="sessionName">—</strong></div>
-    <button class="btn btn-ghost" id="btnLock" type="button">Bloquear · cambiar código</button>
   </div>
   <!-- Selector de atleta: sin esto no había forma de abrir otro perfil
        que el inicial; cada botón abre el perfil de ese atleta con su
@@ -610,8 +606,8 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 
   <nav class="tabs" aria-label="Secciones">
     <button class="tab active" data-tab="checkin">Check-in</button>
-    <button class="tab" data-tab="programa">Sesiones de Entrenamiento</button>
-    <button class="tab" data-tab="semana">Semana</button>
+    <button class="tab" data-tab="programa"><span class="tab-long">Sesiones de Entrenamiento</span><span class="tab-short">Sesiones</span></button>
+    <button class="tab" data-tab="semana">Contraste</button>
   </nav>
 
   <!-- CHECK-IN -->
@@ -675,7 +671,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
           <strong>Misma prueba</strong>
         </div>
       </div>
-      <div class="updates-result"><b>Mejor resultado hoy.</b> En la misma prueba, el resultado de hoy supera al de hace un mes.</div>
     </div>
 
     <div class="card" id="registroCard" hidden>
@@ -690,7 +685,8 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
     <div class="card">
       <h2>Registros de esta sesión</h2>
       <div id="entriesList"></div>
-      <div class="actions"><button class="btn btn-ghost" id="btnCsvAll" type="button">Descargar todos en CSV</button></div>
+      <div class="actions"><button class="btn btn-ghost" id="btnCsvAll" type="button">Descargar CSV</button></div>
+      <div class="status" id="csvStatus" role="status" aria-live="polite"></div>
     </div>
   </section>
 
@@ -720,10 +716,8 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <!-- CRONOGRAMA: orden razonado de la sesión, no el orden de la hoja -->
       <!-- BARAJA DE BLOQUES: cada bloque con tamaño y estructura según lo que es -->
       <div class="deck" id="d-deck">
-      <section class="deck-block deck-block--descargas" id="d-descargas-block" data-block-type="descargas" data-crono="-1">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">1</span><div><span class="deck-fase">Para tu reloj</span><h3>Archivos de la sesión</h3></div></div>
-        <p class="fit-note">Descarga los archivos .FIT de esta sesión e impórtalos en Garmin Connect para tenerla lista en tu reloj.</p>
-        <ul class="fit-list" id="d-descargas"></ul>
+      <section class="deck-block deck-block--descargas" id="d-descargas-block" data-block-type="descargas" data-crono="-1" aria-label="Para tu reloj">
+        <div class="fit-list" id="d-descargas"></div>
       </section>
       <section class="deck-block deck-block--instrucciones" id="d-instrucciones-block" data-block-type="instrucciones" data-crono="0">
         <div class="deck-head"><span class="deck-num" aria-hidden="true">1</span><div><h3>Instrucciones</h3></div></div>
@@ -781,10 +775,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
     <div class="card">
       <h2>Contraste semanal</h2>
       <div class="kv"><span>Carga aguda</span><b id="w-acute">—</b></div>
-      <div class="kv"><span>Días registrados en esta sesión</span><b id="w-days">0</b></div>
-      <div class="kv"><span>RPE promedio</span><b id="w-rpe">—</b></div>
-      <div class="kv"><span>Sueño promedio (h)</span><b id="w-sleep">—</b></div>
-      <div class="kv"><span>Readiness promedio</span><b id="w-read">—</b></div>
     </div>
   </section>
 
@@ -808,12 +798,12 @@ var ATHLETES = {
           {name:"Bench press con barra vacía", detail:"10 reps · Técnica y recorrido completo"},
           {name:"Bench press progresivo ligero", detail:"6 reps al ~50% · Última aproximación antes de las series de trabajo"}
         ],
-        principal:[{name:"Bench Press", focus:"Pectoral", sets:"3", reps:"6", rest:"90 s"}],
+        principal:[{name:"Bench Press", focus:"Pectoral", sets:"3", reps:"6", rest:"2-3 min"}],
         accesorios:[
-          {name:"Chest Fly", focus:"Pectoral", sets:"3", reps:"12", rest:"60 s"},
-          {name:"Strict Press", focus:"Deltoide anterior", sets:"3", reps:"8", rest:"60 s"},
-          {name:"Hanging Leg Raise", focus:"Core", sets:"3", reps:"10-12", rest:"45 s"},
-          {name:"Pallof Press", focus:"Core / oblicuos", sets:"3", reps:"12 por lado", rest:"45 s"}
+          {name:"Chest Fly", focus:"Pectoral", sets:"3", reps:"12", rest:"60-90 s"},
+          {name:"Strict Press", focus:"Deltoide anterior", sets:"3", reps:"8", rest:"60-90 s"},
+          {name:"Hanging Leg Raise", focus:"Core", sets:"3", reps:"10-12", rest:"60 s"},
+          {name:"Pallof Press", focus:"Core / oblicuos", sets:"3", reps:"12 por lado", rest:"60 s"}
         ]}},
       {dow:"Martes", cls:"gym", title:"Gym — Espalda · énfasis romboides, trapecios y erectores", desc:"Principal: Barbell Row. Accesorios: romboides, trapecios y erectores espinales.", tags:[],
        detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"", intensidad:"",
@@ -824,11 +814,11 @@ var ATHLETES = {
           {name:"Face pull con banda", detail:"12 reps · Activa romboides y deltoide posterior"},
           {name:"Remo ligero con banda o mancuerna", detail:"10 reps · Aproximación progresiva antes de la carga de trabajo"}
         ],
-        principal:[{name:"Barbell Row", focus:"Espalda · dorsal y espalda alta", sets:"3", reps:"8", rest:"90 s"}],
+        principal:[{name:"Barbell Row", focus:"Espalda · dorsal y espalda alta", sets:"3", reps:"8", rest:"2-3 min"}],
         accesorios:[
-          {name:"Remo sentado en polea, agarre cerrado", focus:"Romboides", sets:"3", reps:"12", rest:"60 s"},
-          {name:"Encogimientos con mancuernas", focus:"Trapecios", sets:"3", reps:"12", rest:"60 s"},
-          {name:"Hiperextensiones en banco", focus:"Erectores espinales", sets:"3", reps:"12", rest:"60 s"}
+          {name:"Remo sentado en polea, agarre cerrado", focus:"Romboides", sets:"3", reps:"12", rest:"60-90 s"},
+          {name:"Encogimientos con mancuernas", focus:"Trapecios", sets:"3", reps:"12", rest:"60-90 s"},
+          {name:"Hiperextensiones en banco", focus:"Erectores espinales", sets:"3", reps:"12", rest:"60-90 s"}
         ]}},
       {dow:"Miércoles", cls:"gym", title:"Gym — Piernas completo · énfasis flexores, tibial y glúteos", desc:"Principal: back squat. Accesorios: flexores (isquios), musculatura tibial y glúteos.", tags:[],
        detail:{objetivo:"Pierna completa, con énfasis en flexores (isquios), musculatura tibial y glúteos.", volumen:"", intensidad:"",
@@ -840,11 +830,11 @@ var ATHLETES = {
           {name:"Goblet squat ligera", detail:"8 reps · Activa el patrón antes de la barra"},
           {name:"Back squat con barra vacía", detail:"8 reps · Última aproximación antes de las series de trabajo"}
         ],
-        principal:[{name:"Back squat", focus:"Pierna · cuádriceps y glúteo", sets:"4", reps:"8", rest:"2 min"}],
+        principal:[{name:"Back squat", focus:"Pierna · cuádriceps y glúteo", sets:"4", reps:"8", rest:"2-3 min"}],
         accesorios:[
-          {name:"Peso muerto rumano", focus:"Flexores / isquios", sets:"3", reps:"10", rest:"75 s"},
-          {name:"Tibial raises contra pared", focus:"Musculatura tibial", sets:"3", reps:"15", rest:"45 s"},
-          {name:"Hip thrust", focus:"Glúteos", sets:"3", reps:"12", rest:"60 s"}
+          {name:"Peso muerto rumano", focus:"Flexores / isquios", sets:"3", reps:"10", rest:"60-90 s"},
+          {name:"Tibial raises contra pared", focus:"Musculatura tibial", sets:"3", reps:"15", rest:"60 s"},
+          {name:"Hip thrust", focus:"Glúteos", sets:"3", reps:"12", rest:"60-90 s"}
         ]}},
       {dow:"Jueves", cls:"gym", title:"Gym — Pecho + deltoide anterior + core/oblicuos", desc:"Principal: bench press. Accesorios: pectoral, deltoide anterior y trabajo de core / oblicuos.", tags:[],
        detail:{objetivo:"Pecho y deltoide anterior, con trabajo de core / oblicuos.", volumen:"", intensidad:"",
@@ -856,12 +846,12 @@ var ATHLETES = {
           {name:"Bench press con barra vacía", detail:"10 reps · Técnica y recorrido completo"},
           {name:"Bench press progresivo ligero", detail:"6 reps al ~50% · Última aproximación antes de las series de trabajo"}
         ],
-        principal:[{name:"Bench Press", focus:"Pectoral", sets:"3", reps:"6", rest:"90 s"}],
+        principal:[{name:"Bench Press", focus:"Pectoral", sets:"3", reps:"6", rest:"2-3 min"}],
         accesorios:[
-          {name:"Chest Fly", focus:"Pectoral", sets:"3", reps:"12", rest:"60 s"},
-          {name:"Strict Press", focus:"Deltoide anterior", sets:"3", reps:"8", rest:"60 s"},
-          {name:"Hanging Leg Raise", focus:"Core", sets:"3", reps:"10-12", rest:"45 s"},
-          {name:"Pallof Press", focus:"Core / oblicuos", sets:"3", reps:"12 por lado", rest:"45 s"}
+          {name:"Chest Fly", focus:"Pectoral", sets:"3", reps:"12", rest:"60-90 s"},
+          {name:"Strict Press", focus:"Deltoide anterior", sets:"3", reps:"8", rest:"60-90 s"},
+          {name:"Hanging Leg Raise", focus:"Core", sets:"3", reps:"10-12", rest:"60 s"},
+          {name:"Pallof Press", focus:"Core / oblicuos", sets:"3", reps:"12 por lado", rest:"60 s"}
         ]}},
       {dow:"Viernes", cls:"gym", title:"Gym — Espalda · énfasis romboides, trapecios y erectores", desc:"Principal: Barbell Row. Accesorios: romboides, trapecios y erectores espinales.", tags:[],
        detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"", intensidad:"",
@@ -872,11 +862,11 @@ var ATHLETES = {
           {name:"Face pull con banda", detail:"12 reps · Activa romboides y deltoide posterior"},
           {name:"Remo ligero con banda o mancuerna", detail:"10 reps · Aproximación progresiva antes de la carga de trabajo"}
         ],
-        principal:[{name:"Barbell Row", focus:"Espalda · dorsal y espalda alta", sets:"3", reps:"8", rest:"90 s"}],
+        principal:[{name:"Barbell Row", focus:"Espalda · dorsal y espalda alta", sets:"3", reps:"8", rest:"2-3 min"}],
         accesorios:[
-          {name:"Remo sentado en polea, agarre cerrado", focus:"Romboides", sets:"3", reps:"12", rest:"60 s"},
-          {name:"Encogimientos con mancuernas", focus:"Trapecios", sets:"3", reps:"12", rest:"60 s"},
-          {name:"Hiperextensiones en banco", focus:"Erectores espinales", sets:"3", reps:"12", rest:"60 s"}
+          {name:"Remo sentado en polea, agarre cerrado", focus:"Romboides", sets:"3", reps:"12", rest:"60-90 s"},
+          {name:"Encogimientos con mancuernas", focus:"Trapecios", sets:"3", reps:"12", rest:"60-90 s"},
+          {name:"Hiperextensiones en banco", focus:"Erectores espinales", sets:"3", reps:"12", rest:"60-90 s"}
         ]}},
       {dow:"Sábado", cls:"run", title:"Workout HYROX", desc:"Workout del ciclo o carrera larga, según la semana (7–13, 14–20, 21–27, 28–31).", tags:["Workout"],
        detail:{objetivo:"Workout del ciclo o carrera larga, según la semana (7–13, 14–20, 21–27, 28–31).", volumen:"", intensidad:"",
@@ -1163,7 +1153,9 @@ function splitCommaDosed(text){
 function parseWarmupPart(part){
   var t = String(part || "").replace(/^\d+\s*[.)-]\s*/, "").trim();
   var m = t.split(/\s·\s|\s—\s|\s–\s/);
-  if(m.length > 1) return { name: m[0].trim(), detail: m.slice(1).join(" · ").trim() };
+  /* Solo la dosis: lo que sigue al primer separador tras la dosis
+     (el porqué del paso) no se muestra. */
+  if(m.length > 1) return { name: m[0].trim(), detail: m[1].trim() };
   /* Sin separador: la dosis final (2x30s/lado, 2x15, 3 min) pasa a
      ser el detalle y el movimiento queda como título del paso. */
   var dose = t.match(/^(.+?)\s+(\d+\s*[x×]\s*[0-9][^\s]*(?:\s*\/\s*\S+)?|\d+\s*(?:min|seg|s|reps)\b.*)$/i);
@@ -2136,7 +2128,45 @@ function renderWeek(week){
     el.addEventListener("click", function(){ openDay(parseInt(el.getAttribute("data-day"), 10)); });
   });
 }
-function openDay(idx){
+/* Descarga .FIT real con Blob: fetch del archivo de assets/fit/,
+   Blob binario y URL de objeto temporal. Sin data: base64. */
+function downloadFitFile(btn){
+  var href = btn.getAttribute("data-fit-href");
+  var name = btn.getAttribute("data-fit-name") || "workout.fit";
+  if(!href) return;
+  var original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Descargando…";
+  function restore(){ btn.disabled = false; btn.textContent = original; }
+  fetch(href)
+    .then(function(res){
+      if(!res.ok) throw new Error("fit " + res.status);
+      return res.arrayBuffer();
+    })
+    .then(function(buf){
+      var blob = new Blob([buf], { type: "application/octet-stream" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      restore();
+    })
+    .catch(function(){
+      /* Respaldo: enlace temporal al mismo archivo real (no base64). */
+      var a = document.createElement("a");
+      a.href = href;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      restore();
+    });
+}
+function openDay(idx, skipPush){
   var d = currentWeek[idx];
   if(!d) return;
   var det = dayDetail(d);
@@ -2184,11 +2214,19 @@ function openDay(idx){
      viene en fitFiles del día; sin archivos, el bloque no se muestra. */
   var fitEl = $("d-descargas");
   if(fitEl){
+    /* .FIT como archivo real servido con Blob: se trae el archivo
+       real de assets/fit/ con fetch, se envuelve en un Blob y se
+       descarga desde su URL de objeto. Nunca data: base64: en
+       móvil / iOS un enlace data: no descarga, y un enlace directo
+       puede navegar fuera de la vista en vez de descargar. */
+    /* Solo el botón: sin título, sin nota, sin nombre ni descripción.
+       El nombre real del archivo va solo en aria-label / data. */
     fitEl.innerHTML = (det.fitFiles || []).map(function(f){
-      return '<li class="fit-file"><span class="fit-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg></span>'
-        + '<div class="fit-info"><strong>'+esc(f.name)+'</strong>'+(f.desc ? '<span>'+esc(f.desc)+'</span>' : '')+'</div>'
-        + '<a class="fit-dl" href="'+esc(f.href)+'" download="'+esc(f.name)+'">Descargar</a></li>';
+      return '<button type="button" class="fit-dl" data-fit-href="'+esc(f.href)+'" data-fit-name="'+esc(f.name)+'" aria-label="Descargar archivo para tu reloj: '+esc(f.name)+'">Descargar para tu reloj</button>';
     }).join("");
+    fitEl.querySelectorAll("[data-fit-href]").forEach(function(btn){
+      btn.addEventListener("click", function(){ downloadFitFile(btn); });
+    });
   }
   (function orderDeck(){
     var deck = $("d-deck");
@@ -2390,11 +2428,12 @@ function openDay(idx){
     return '<div class="slide"><button type="button" class="slide-btn" data-video="'+i+'" aria-pressed="false" aria-label="'+esc(aria)+'"><div class="thumb">'+thumbInner+'</div><div class="slide-body"><strong>'+esc(fmtW(ex.name))+'</strong><span data-hint>'+esc(hintTxt)+'</span></div></button></div>';
   }).join("");
   car.querySelectorAll("[data-video]").forEach(function(btn){
-    btn.addEventListener("click", function(){
+    btn.addEventListener("click", function(ev){
+      /* Miniatura: carga el video en el reproductor SIN saltar a él:
+         sin scroll, sin scrollCarouselTo y sin mover la página. */
+      if(ev) ev.preventDefault();
       var i = parseInt(btn.getAttribute("data-video"), 10);
       loadVideo(i);
-      var stage = $("d-video-stage");
-      if(stage) stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
   });
   car.scrollLeft = 0;
@@ -2420,7 +2459,7 @@ function openDay(idx){
   updateCarCount();
   document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab==="programa"); });
   document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-dia"); });
-  window.scrollTo({top:0, behavior:"smooth"});
+  if(!skipPush) pushRoute("#/dia/" + idx);
 }
 function updateCarCount(){
   var slides = currentExercises.length;
@@ -2448,8 +2487,6 @@ function hideProfile(){
   var pc = $("profileCard");
   if(pc) pc.hidden = true;
   renderAthleteBar();
-  var bar = $("athleteBar");
-  if(bar) bar.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 function renderAthleteBar(){
   var bar = $("athleteBar");
@@ -2465,19 +2502,28 @@ function renderAthleteBar(){
 }
 function selectAthlete(key){
   if(!ATHLETES[key]) return;
-  var changed = key !== current;
+  if(key === current){
+    /* Tocar la misma tarjeta abre o cierra su perfil, en el sitio,
+       sin saltos de pantalla. */
+    if(profileVisible) hideProfile(); else showProfile();
+    return;
+  }
   current = key;
-  if(changed){
-    entries = [];
-    blockScores = {};
-    renderEntries();
+  entries = [];
+  blockScores = {};
+  renderEntries();
+  /* Al cambiar de atleta se sale del detalle del atleta anterior,
+     esté el detalle activo en pantalla o solo en la ruta (#/dia/N). */
+  var diaPanel = $("panel-dia");
+  var rutaDia = routeFromHash();
+  if((diaPanel && diaPanel.classList.contains("active")) || (rutaDia && rutaDia.view === "dia")){
+    switchTab("programa", true);
+    replaceRoute("#/programa");
   }
   applyAthlete();
   /* Solo al hacer clic en el bloque/nombre del atleta se abre su perfil y sus métricas */
   showProfile();
   syncProgram();
-  var pc = $("profileCard");
-  if(pc) pc.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 function renderProfile(){
   var a = ATHLETES[current];
@@ -2791,9 +2837,9 @@ function showGate(){
   $("gate").hidden = false;
   $("gateCode").value = "";
   $("gateError").textContent = "";
-  window.scrollTo({top: 0});
+  /* Sin scrollTo(top): ningún cambio de vista mueve la página arriba. */
   var codeInput = $("gateCode");
-  if(codeInput){ try{ codeInput.focus(); }catch(e){} }
+  if(codeInput){ try{ codeInput.focus({ preventScroll: true }); }catch(e){} }
 }
 function unlock(key, openProfile){
   current = key;
@@ -2811,7 +2857,7 @@ function unlock(key, openProfile){
   if(bar) bar.style.display = GATE_ENABLED ? "none" : "";
   applyAthlete();
   syncProgram();
-  switchTab("checkin");
+  switchTab("checkin", true);
 }
 function lock(){
   if(!GATE_ENABLED) return; // puerta desactivada temporalmente: no hay nada que bloquear
@@ -2932,20 +2978,36 @@ function renderEntries(){
   var mine = entries;
   var totalCarga = mine.reduce(function(s,e){ return s + (parseFloat(e.carga)||0); }, 0);
   $("w-acute").textContent = mine.length ? String(totalCarga) : "—";
-  $("w-days").textContent = String(mine.length);
-  var rpes = mine.map(function(e){return parseFloat(e.rpe);}).filter(function(v){return !isNaN(v);});
-  $("w-rpe").textContent = rpes.length ? (rpes.reduce(function(a,b){return a+b;},0)/rpes.length).toFixed(1) : "—";
-  var sleeps = mine.map(function(e){return parseFloat(e.suenoH);}).filter(function(v){return !isNaN(v);});
-  $("w-sleep").textContent = sleeps.length ? (sleeps.reduce(function(a,b){return a+b;},0)/sleeps.length).toFixed(1)+" h" : "—";
-  var reads = mine.map(function(e){return parseFloat(e.read);}).filter(function(v){return !isNaN(v);});
-  $("w-read").textContent = reads.length ? Math.round(reads.reduce(function(a,b){return a+b;},0)/reads.length) : "—";
 }
 
-/* Tabs */
-function switchTab(name){
+/* Tabs + historial con hash: cada vista deja su ruta en el hash
+   (#/checkin, #/programa, #/semana, #/dia/N) para que el botón
+   Atrás de Android vuelva a la lista dentro de la app, no salga. */
+var pushedRoute = false; /* true solo si esta sesión empujó rutas propias al historial */
+function pushRoute(hash){ pushedRoute = true; try{ history.pushState(null, "", hash); }catch(e){} }
+function replaceRoute(hash){ try{ history.replaceState(null, "", hash); }catch(e){} }
+function routeFromHash(){
+  var h = String(location.hash || "").replace(/^#\/?/, "");
+  if(h.indexOf("dia/") === 0){
+    var n = parseInt(h.slice(4), 10);
+    return isNaN(n) ? null : { view: "dia", idx: n };
+  }
+  if(h === "checkin" || h === "programa" || h === "semana") return { view: h };
+  return null;
+}
+function applyRoute(){
+  if($("app").hidden) return; /* tras la puerta de código no se aplica ruta */
+  var r = routeFromHash();
+  if(!r){ replaceRoute("#/checkin"); switchTab("checkin", true); return; } /* ruta inicial en el historial: Atrás no sale de la app sin vista previa */
+  if(r.view === "dia") openDay(r.idx, true);
+  else switchTab(r.view, true);
+}
+window.addEventListener("popstate", applyRoute);
+window.addEventListener("hashchange", applyRoute);
+function switchTab(name, skipPush){
   document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab===name); });
   document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-"+name); });
-  window.scrollTo({top:0, behavior:"smooth"});
+  if(!skipPush) pushRoute("#/" + name);
 }
 document.querySelectorAll("[data-tab]").forEach(function(el){
   el.addEventListener("click", function(){ switchTab(el.dataset.tab); });
@@ -2988,10 +3050,30 @@ $("gateForm").addEventListener("submit", function(ev){
       $("gateError").textContent = "El endpoint no respondió. Revisa tu conexión e inténtalo de nuevo.";
     });
 });
-$("btnLock").addEventListener("click", lock);
+/* El check-in NUNCA se envía: sin este preventDefault, pulsar Enter
+   en el teclado móvil recargaba la página y volvía al inicio. */
+$("checkinForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  updateRow();
+});
+/* Enter dentro de un campo del check-in tampoco envía ni recarga:
+   en móvil ese Enter era el que devolvía a la pantalla de inicio. */
+$("checkinForm").addEventListener("keydown", function(ev){
+  if(ev.key !== "Enter") return;
+  var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+  if(tag === "textarea") return;
+  ev.preventDefault();
+  updateRow();
+});
+$("btnLock") && $("btnLock").addEventListener("click", lock);
 var btnCloseProfileEl = $("btnCloseProfile");
 if(btnCloseProfileEl) btnCloseProfileEl.addEventListener("click", hideProfile);
-$("btnBackProgram").addEventListener("click", function(){ switchTab("programa"); });
+$("btnBackProgram").addEventListener("click", function(){
+  var r = routeFromHash();
+  if(r && r.view === "dia" && pushedRoute){ history.back(); return; }
+  switchTab("programa", true);
+  replaceRoute("#/programa");
+});
 (function(){
   var btn = $("d-duration-info-btn"), pop = $("d-duration-popover"), closeBtn = $("d-duration-close");
   if(!btn || !pop) return;
@@ -3022,10 +3104,24 @@ function fallbackCopy(text){
   ta.remove();
 }
 $("btnCsvAll").addEventListener("click", function(){
-  if(!entries.length){ return; }
+  var st = $("csvStatus");
+  if(!entries.length){
+    if(st){ st.textContent = "No hay registros en esta sesión para descargar."; st.className = "status"; }
+    return;
+  }
   downloadCsv(entries, "fitness-lab-registros-sesion.csv");
+  if(st){ st.textContent = "✓ CSV descargado."; st.className = "status ok"; }
 });
 $("btnAdd").addEventListener("click", function(){
+  /* Guardar solo crea registro con fecha y al menos un dato del día. */
+  var hasData = ["f-sueno-h","f-sueno-s","f-fc","f-hrv","f-bb","f-read","f-dur","f-rpe","f-energia","f-dolor","f-motiv","f-carga","f-obs"].some(function(id){
+    return String($(id).value || "").trim() !== "";
+  });
+  if(!$("f-fecha").value || !hasData){
+    $("copyStatus").textContent = "Para guardar necesitas la fecha y al menos un dato del día.";
+    $("copyStatus").className = "status";
+    return;
+  }
   var e = updateRow();
   entries.push(e); renderEntries();
   $("copyStatus").textContent = "✓ Guardado.";
@@ -3047,11 +3143,13 @@ $("btnAdd").addEventListener("click", function(){
     showGate();
   } else {
     /* Puerta desactivada temporalmente: sin código, se abre directo el
-       perfil de Lenin Santana (TEMP_ATHLETE) y se oculta el botón de
-       bloqueo, que solo tiene sentido con la puerta activa. */
-    $("btnLock").style.display = "none";
+       perfil de Lenin Santana (TEMP_ATHLETE). El botón de bloqueo ya
+       no está en la vista del atleta. */
     unlock(TEMP_ATHLETE);
   }
+  /* Si la app se abre con una ruta en el hash (p. ej. #/dia/2), se
+     entra directo a esa vista. */
+  applyRoute();
 })();
 </script>
 </body>
