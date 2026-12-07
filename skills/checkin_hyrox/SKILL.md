@@ -18,6 +18,14 @@ y subjetivo (atleta: horas de sueño percibidas, energía 0–10, dolor /
 molestia 0–10, motivación 0–10, observaciones). El check-in decide el
 **ajuste** del día, no la intensidad prescrita.
 
+Formato: todos los campos del check-in son tarjetas compactas, en la
+misma rejilla de 4 columnas y con el mismo estilo que «Métricas del
+día» y el perfil (misma tarjeta, color por valor, barra inferior con la
+longitud del valor en su escala, símbolo propio centrado a la derecha).
+Los campos subjetivos siguen siendo editables en la tarjeta misma;
+observaciones sigue a lo ancho, en tarjeta compacta. No se elimina
+ninguna métrica ni campo.
+
 ## Procedimiento
 
 1. Leer el check-in del día: fecha, lado objetivo (Readiness, Body

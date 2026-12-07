@@ -88,6 +88,26 @@ días; no se cambian por atleta ni por fase.
   el entrenador, no un componente de la puntuación. Un atleta muy
   motivado con el cuerpo en rojo sigue en rojo.
 
+## Formato: tarjetas compactas, como «Métricas del día»
+
+Los campos del check-in se muestran como tarjetas compactas, en la
+misma rejilla de 4 columnas y con el mismo estilo que las tarjetas de
+«Métricas del día» y del perfil: misma tarjeta, mismo color por valor,
+misma barra inferior con la longitud del valor en su escala y mismo
+símbolo pequeño propio de cada campo, centrado verticalmente a la
+derecha. Los campos subjetivos siguen siendo editables — el atleta los
+llena en la tarjeta misma — y las métricas del reloj del formulario
+siguen como campos ocultos (la lógica de semáforo, guardado y CSV las
+sigue leyendo por id).
+
+No se elimina ninguna métrica ni campo en el cambio de formato: fecha,
+entrenamiento de hoy, sueño (horas), energía, dolor / molestia,
+motivación, duración, RPE, carga y observaciones siguen todos, con los
+mismos ids y la misma lógica de guardado. Observaciones sigue a lo
+ancho (ocupa toda la fila) pero en tarjeta compacta. Los campos
+subjetivos no llevan fecha ni hora debajo: son los valores de hoy y la
+fecha es la tarjeta de Fecha del propio check-in.
+
 ## El contraste: objetivo contra subjetivo
 
 El valor del check-in está en poner los dos lados frente a frente, no en

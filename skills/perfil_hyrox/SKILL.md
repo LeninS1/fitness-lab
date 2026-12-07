@@ -16,9 +16,12 @@ reloj es solo lectura.
    métricas del reloj (Garmin / Coros), cada una con su fecha y hora
    cuando aplica.
 2. Separar las dos partes del perfil y aplicar la regla de cada una:
-   - **Datos personales (edad, peso, estatura, disciplina, foco)**:
+   - **Datos personales (edad, peso, estatura, disciplina, sexo, fecha
+     de nacimiento, categoría HYROX, años entrenando, objetivo
+     principal, FC máxima si se conoce, modelo de reloj, foco)**:
      los edita el atleta. Se muestran tal como él los entregó y se
-     actualizan solo cuando él los cambia.
+     actualizan solo cuando él los cambia. Los campos que no entregó
+     quedan "sin dato".
    - **Métricas del reloj (FC en reposo, VO2máx, altitud)**: solo
      lectura. Se muestran con su fecha (y hora cuando aplica) en texto
      pequeño, con menos contraste, alineada a la derecha del mismo
@@ -32,6 +35,11 @@ reloj es solo lectura.
    inventar, no aproximar, no copiar el dato de otro atleta:
    - Atleta sin datos personales entregados → perfil vacío, cada campo
      "sin dato".
+   - Campo nuevo sin entregar (sexo, fecha de nacimiento, categoría
+     HYROX, años entrenando, objetivo principal, FC máxima, modelo de
+     reloj) → ese campo "sin dato"; el resto del perfil se muestra igual.
+   - FC máxima sin test ni estimación del reloj → "sin dato". Nunca se
+     calcula como 220 − edad ni se pone un valor típico.
    - Reloj sin sincronizar o métrica no medida → esa métrica "sin dato".
    - VO2máx sin carreras GPS al aire libre → "sin dato".
    - Altitud sin ubicación del reloj → ubicación "sin dato".
@@ -65,8 +73,10 @@ reloj es solo lectura.
 
 ## Lo que no se hace
 
-- No inventar edad, peso, estatura, disciplina ni foco si el atleta no
-  los entregó.
+- No inventar edad, peso, estatura, disciplina, sexo, fecha de
+  nacimiento, categoría HYROX, años entrenando, objetivo principal, FC
+  máxima, modelo de reloj ni foco si el atleta no los entregó.
+- No calcular la FC máxima como 220 − edad ni poner un valor típico.
 - No copiar el perfil ni las cargas de un atleta a otro.
 - No dejar que el atleta edite las métricas del reloj.
 - No poner fecha y hora a VO2máx: solo fecha.

@@ -101,16 +101,23 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .rule strong{font-family:var(--display);letter-spacing:-.01em}
 
 /* Form */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:12px}}
+/* Formulario del check-in: misma rejilla compacta de 4 columnas que
+   el perfil / «Métricas del día» (2 en móvil). Los campos del
+   check-in son tarjetas compactas, no bloques anchos. */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:700px){.grid{grid-template-columns:1fr 1fr;gap:12px}}
 .field{display:flex;flex-direction:column;gap:7px;min-width:0}
 .field.full{grid-column:1/-1}
-.field label{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface3);color:var(--ink);width:100%;font-weight:600;transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
-.field textarea{min-height:84px;resize:vertical;line-height:1.5}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:var(--surface);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 16%,transparent)}
-.field.readonly input{background:var(--surface2);color:var(--muted);border-style:dashed;cursor:not-allowed;font-weight:700}
-.field.readonly input:focus{border-color:var(--line);box-shadow:none;background:var(--surface2)}
+.field label{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+/* Inputs compactos estilo tarjeta de métrica (igual que
+   .profile-field): sin rectángulo interior; solo una línea inferior
+   al enfocar. El valor es lo que se lee, no el cuadro. */
+.field input,.field select,.field textarea{border:0;border-bottom:2px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:var(--ink);width:100%;font-weight:700;font-size:14.5px;min-height:36px;line-height:1.3;transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted2);font-weight:600}
+.field textarea{min-height:56px;resize:vertical;line-height:1.5}
+.field input:focus,.field select:focus,.field textarea:focus{border-bottom-color:var(--blue);background:transparent;outline:none;box-shadow:none}
+.field.readonly input{background:transparent;color:var(--muted);border-bottom:2px dashed var(--line);cursor:not-allowed;font-weight:700}
+.field.readonly input:focus{border-bottom-color:var(--line);box-shadow:none;background:transparent}
 .grid-divider{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:14px;font-weight:700;letter-spacing:-.01em;margin-top:14px;padding:10px 14px;background:var(--surface2);border-radius:999px}
 .grid-divider span{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:700;margin-left:2px}
 .grid-divider::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--yellow);flex:0 0 8px;box-shadow:0 0 0 3px color-mix(in srgb,var(--yellow) 25%,transparent)}
@@ -127,13 +134,13 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
    data-has-value y las variables --m-color y --m-pct en cada
    bloque; aquí solo se pinta y se anima desde esos datos. */
 .field,.profile-field{--m-color:#64748b;--m-pct:0%;position:relative;overflow:hidden;isolation:isolate}
-.field{padding:13px 13px 42px;border:1px solid color-mix(in srgb,var(--m-color) 26%,var(--line));border-radius:18px;background:linear-gradient(155deg,color-mix(in srgb,var(--m-color) 15%,var(--surface3)) 0%,var(--surface3) 58%);transition:border-color .35s ease,background .35s ease,box-shadow .35s ease,transform .18s ease;animation:metricIn .45s ease both;animation-delay:var(--d,0s)}
+.field{padding:12px 12px 40px;border:1px solid color-mix(in srgb,var(--m-color) 26%,var(--line));border-radius:18px;background:linear-gradient(155deg,color-mix(in srgb,var(--m-color) 15%,var(--surface3)) 0%,var(--surface3) 58%);transition:border-color .35s ease,background .35s ease,box-shadow .35s ease,transform .18s ease;animation:metricIn .45s ease both;animation-delay:var(--d,0s);min-height:92px}
 .field:hover{transform:translateY(-1px);box-shadow:0 10px 24px -14px color-mix(in srgb,var(--m-color) 65%,transparent)}
 .field:focus-within{border-color:color-mix(in srgb,var(--m-color) 55%,var(--line));box-shadow:0 0 0 4px color-mix(in srgb,var(--m-color) 16%,transparent)}
 .field label{color:color-mix(in srgb,var(--m-color) 62%,var(--muted));padding-right:6px}
 .field[data-has-value="true"] input,.field[data-has-value="true"] select{background:color-mix(in srgb,var(--m-color) 9%,var(--surface3));border-color:color-mix(in srgb,var(--m-color) 42%,var(--line));font-weight:800}
 .field.readonly[data-has-value="true"] input{background:color-mix(in srgb,var(--m-color) 14%,var(--surface2));color:var(--ink);border-color:color-mix(in srgb,var(--m-color) 45%,var(--line))}
-.field.full{padding-bottom:42px}
+.field.full{padding-bottom:40px}
 .profile-field{padding:12px 12px 40px;border-color:color-mix(in srgb,var(--m-color) 26%,var(--line));background:linear-gradient(155deg,color-mix(in srgb,var(--m-color) 14%,var(--surface3)) 0%,var(--surface3) 60%);transition:border-color .35s ease,background .35s ease,box-shadow .35s ease,transform .18s ease;animation:metricIn .45s ease both;animation-delay:var(--d,0s);min-height:92px}
 .profile-field:hover{transform:translateY(-1px);box-shadow:0 10px 24px -14px color-mix(in srgb,var(--m-color) 65%,transparent)}
 .profile-field>span:first-child{color:color-mix(in srgb,var(--m-color) 62%,var(--muted))}
@@ -659,6 +666,9 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 .profile-field input{width:100%;border:0;border-bottom:2px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:var(--ink);font-weight:700;font-size:14.5px;min-height:36px;line-height:1.3}
 .profile-field input::placeholder{color:var(--muted2);font-weight:600}
 .profile-field input:focus{border-bottom-color:var(--blue);outline:none;box-shadow:none}
+/* Select del perfil (Sexo): mismo estilo compacto sin rectángulo. */
+.profile-field select{width:100%;border:0;border-bottom:2px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:var(--ink);font-weight:700;font-size:14.5px;min-height:36px;line-height:1.3}
+.profile-field select:focus{border-bottom-color:var(--blue);outline:none;box-shadow:none}
 /* El icono centrado (top:50%) queda a la altura del input: que el texto no se meta debajo de el. */
 .profile-field input{padding-right:48px}
 .profile-field.is-watch{background:var(--surface2);border-style:dashed}
@@ -1012,7 +1022,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 var ATHLETES = {
   lenin: {
     name: "Lenin Santana", short: "Lenin", ini: "LS", role: "Atleta",
-    profile: { disciplina:"HYROX · Atleta híbrido", peso:"88.0 kg", estatura:"", edad:"", fcReposo:"43 ppm", fcReposoAt:"6 dic · 6:42", vo2:"Sin estimación aún", vo2At:"", altitud:"2,150 m", altitudLugar:"Ciudad de México", foco:"Diciembre 2026 · Hipertrofia" },
+    profile: { disciplina:"HYROX · Atleta híbrido", peso:"88.0 kg", estatura:"", edad:"", sexo:"", fechaNacimiento:"", categoriaHyrox:"", anosEntrenando:"", objetivo:"", fcMax:"", modeloReloj:"", fcReposo:"43 ppm", fcReposoAt:"6 dic · 6:42", vo2:"Sin estimación aún", vo2At:"", altitud:"2,150 m", altitudLugar:"Ciudad de México", foco:"Diciembre 2026 · Hipertrofia" },
     week: [
       {dow:"Lunes", cls:"gym", title:"Gym — Pecho + deltoide anterior + core/oblicuos", desc:"Principal: bench press. Accesorios: pectoral, deltoide anterior y trabajo de core / oblicuos.", tags:[],
        detail:{objetivo:"Pecho y deltoide anterior, con trabajo de core / oblicuos.", volumen:"", intensidad:"",
@@ -1119,17 +1129,17 @@ var ATHLETES = {
   },
   sebastian: {
     name: "Sebastián Santana", short: "Sebastián", ini: "SS", role: "Atleta",
-    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", fcReposo:"", vo2:"", altitud:"", foco:"" },
+    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", sexo:"", fechaNacimiento:"", categoriaHyrox:"", anosEntrenando:"", objetivo:"", fcMax:"", modeloReloj:"", fcReposo:"", vo2:"", altitud:"", foco:"" },
     week: null
   },
   temo: {
     name: "Temo Girón", short: "Temo", ini: "TG", role: "Atleta",
-    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", fcReposo:"", vo2:"", altitud:"", foco:"Sesiones de Entrenamiento · Diciembre 2026" },
+    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", sexo:"", fechaNacimiento:"", categoriaHyrox:"", anosEntrenando:"", objetivo:"", fcMax:"", modeloReloj:"", fcReposo:"", vo2:"", altitud:"", foco:"Sesiones de Entrenamiento · Diciembre 2026" },
     week: null
   },
   ricardo: {
     name: "Ricardo Madrid", short: "Ricardo", ini: "RM", role: "Atleta",
-    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", fcReposo:"", vo2:"", altitud:"", foco:"" },
+    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", sexo:"", fechaNacimiento:"", categoriaHyrox:"", anosEntrenando:"", objetivo:"", fcMax:"", modeloReloj:"", fcReposo:"", vo2:"", altitud:"", foco:"" },
     week: null
   }
 };
@@ -3984,19 +3994,36 @@ function renderProfile(){
   renderProfilePhotoPreview();
   var p = a.profile || {};
   /* El perfil desplegable es SOLO para modificar los datos personales
-     del atleta (nombre, foto, disciplina, peso, estatura, edad,
-     foco). Las métricas NO viven aquí: están todas en el bloque
-     «Métricas del día» (ver renderDayMetrics). */
+     del atleta (nombre, foto, disciplina, peso, estatura, edad, sexo,
+     fecha de nacimiento, categoría HYROX, años entrenando, objetivo
+     principal, FC máxima si se conoce, modelo de reloj, foco). Las
+     métricas NO viven aquí: están todas en el bloque «Métricas del
+     día» (ver renderDayMetrics). Los campos nuevos quedan vacíos
+     («Sin dato») hasta que el atleta los llene: ningún valor se
+     inventa ni se deduce. */
   var fields = [
     {label:"Disciplina", key:"disciplina", editable:true},
     {label:"Peso", key:"peso", editable:true},
     {label:"Estatura", key:"estatura", editable:true},
     {label:"Edad", key:"edad", editable:true},
+    {label:"Sexo", key:"sexo", editable:true, type:"select", options:["","Femenino","Masculino"]},
+    {label:"Fecha de nacimiento", key:"fechaNacimiento", editable:true, type:"date"},
+    {label:"Categoría HYROX", key:"categoriaHyrox", editable:true, placeholder:"Sin dato"},
+    {label:"Años entrenando", key:"anosEntrenando", editable:true, type:"number", placeholder:"Sin dato"},
+    {label:"Objetivo principal", key:"objetivo", editable:true, placeholder:"Sin dato"},
+    {label:"FC máxima (si se conoce)", key:"fcMax", editable:true, type:"number", placeholder:"Sin dato · ppm"},
+    {label:"Modelo de reloj", key:"modeloReloj", editable:true, placeholder:"Sin dato"},
     {label:"Foco del ciclo", key:"foco", editable:true}
   ];
   $("p-grid").innerHTML = fields.map(function(f, idx){
     var v = String(p[f.key] == null ? "" : p[f.key]).trim();
-    return '<div class="profile-field" data-metric="' + esc(f.key) + '" data-profile-metric="' + esc(f.key) + '" style="--d:' + (idx * 0.05) + 's"><span>' + esc(f.label) + '</span><input type="text" data-profile-key="' + esc(f.key) + '" value="' + esc(v) + '" aria-label="' + esc(f.label) + '"></div>';
+    var ctrl;
+    if(f.type === "select"){
+      ctrl = '<select data-profile-key="' + esc(f.key) + '" aria-label="' + esc(f.label) + '">' + f.options.map(function(o){ return '<option value="' + esc(o) + '"' + (o === v ? " selected" : "") + '>' + (o === "" ? "Sin dato" : esc(o)) + '</option>'; }).join("") + '</select>';
+    } else {
+      ctrl = '<input type="' + (f.type || "text") + '" data-profile-key="' + esc(f.key) + '" value="' + esc(v) + '" aria-label="' + esc(f.label) + '"' + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : "") + (f.type === "number" ? ' min="0" inputmode="numeric"' : "") + '>';
+    }
+    return '<div class="profile-field" data-metric="' + esc(f.key) + '" data-profile-metric="' + esc(f.key) + '" style="--d:' + (idx * 0.05) + 's"><span>' + esc(f.label) + '</span>' + ctrl + '</div>';
   }).join("");
   if(typeof decorateProfileMetrics === "function") decorateProfileMetrics();
   if(typeof renderDayMetrics === "function") renderDayMetrics();
@@ -4342,6 +4369,11 @@ var METRIC_ICONS = {
   vo2:'<path d="M3 8h9.5a2.8 2.8 0 1 0-2.8-2.8M2 12.5h14a2.8 2.8 0 1 1-2.8 2.8M3 17h6"/>',
   altitud:'<path d="M3 20L10 6.5l4 7.5 2.4-3.8L21 20z"/><path d="M10 6.5l-1.2 2.3M10 6.5l1.4 2.7" />',
   foco:'<circle cx="12" cy="12" r="8.5"/><path d="M12 2.8v3.4M12 17.8v3.4M2.8 12h3.4M17.8 12h3.4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+  sexo:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.6a5 5 0 0 1 5 4.9"/>',
+  categoriaHyrox:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4.5a2.5 2.5 0 0 0 2.6 3.9M17 5h2.5a2.5 2.5 0 0 1-2.6 3.9M12 14v3M8.5 20h7M10 17h4"/>',
+  anosEntrenando:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  objetivo:'<path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/>',
+  modeloReloj:'<rect x="7" y="7" width="10" height="10" rx="3"/><path d="M9 7V3.5h6V7M9 17v3.5h6V17M12 10v2l1.5 1"/>',
   stress:'<polyline points="2.5 12 6 12 8 5.5 11 18.5 13.2 12 21.5 12" fill="none"/>',
   spo2:'<path d="M12 3s6 6.1 6 10.1a6 6 0 0 1-12 0C6 9.1 12 3 12 3z"/><path d="M9.2 13.2a2.9 2.9 0 0 0 2 3.3"/>',
   respiration:'<path d="M3 8h9.5a2.8 2.8 0 1 0-2.8-2.8M2 12.5h14a2.8 2.8 0 1 1-2.8 2.8M3 17h6"/>',
@@ -4357,7 +4389,7 @@ function metricIconSvg(name){
   var inner = METRIC_ICONS[name] || METRIC_ICONS.foco;
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+inner+'</svg>';
 }
-var METRIC_IDENTITY = {fc:"#f87171",hrv:"#2dd4bf",bb:"#4ade80",readiness:"#38bdf8",sleepScore:"#818cf8",sleepHours:"#60a5fa",energia:"#fbbf24",dolor:"#fb7185",motiv:"#fb923c",dur:"#38bdf8",rpe:"#f97316",carga:"#94a3b8",fecha:"#94a3b8",tipo:"#60a5fa",obs:"#94a3b8",disciplina:"#60a5fa",peso:"#38bdf8",estatura:"#2dd4bf",edad:"#fbbf24",vo2:"#7dd3fc",altitud:"#34d399",foco:"#facc15",stress:"#f59e0b",spo2:"#38bdf8",respiration:"#7dd3fc",steps:"#4ade80",distance:"#34d399",kcal:"#fb923c",intensityMin:"#fbbf24",sleepDeep:"#818cf8",sleepRem:"#a78bfa",sleepLight:"#60a5fa"};
+var METRIC_IDENTITY = {fc:"#f87171",hrv:"#2dd4bf",bb:"#4ade80",readiness:"#38bdf8",sleepScore:"#818cf8",sleepHours:"#60a5fa",energia:"#fbbf24",dolor:"#fb7185",motiv:"#fb923c",dur:"#38bdf8",rpe:"#f97316",carga:"#94a3b8",fecha:"#94a3b8",tipo:"#60a5fa",obs:"#94a3b8",disciplina:"#60a5fa",peso:"#38bdf8",estatura:"#2dd4bf",edad:"#fbbf24",vo2:"#7dd3fc",altitud:"#34d399",foco:"#facc15",stress:"#f59e0b",spo2:"#38bdf8",respiration:"#7dd3fc",steps:"#4ade80",distance:"#34d399",kcal:"#fb923c",intensityMin:"#fbbf24",sleepDeep:"#818cf8",sleepRem:"#a78bfa",sleepLight:"#60a5fa",sexo:"#f472b6",fechaNacimiento:"#94a3b8",categoriaHyrox:"#60a5fa",anosEntrenando:"#2dd4bf",objetivo:"#facc15",fcMax:"#f87171",modeloReloj:"#38bdf8"};
 function parseMetricNum(v){
   if(v == null) return NaN;
   var s = String(v).trim();
@@ -4418,6 +4450,8 @@ function evaluateMetric(metric, raw){
     case "peso": if(!hasNum) break; return neutral(n / 120 * 100);
     case "estatura": if(!hasNum) break; return neutral(n < 3 ? n / 2 * 100 : n / 200 * 100);
     case "edad": if(!hasNum) break; return neutral(n / 80 * 100);
+    case "fcMax": if(!hasNum) break; return neutral(n / 200 * 100);
+    case "anosEntrenando": if(!hasNum) break; return neutral(n / 20 * 100);
     default:
       if(text) return {has:true, tone:"neutral", color:identity, pct:0};
       break;
@@ -4467,14 +4501,14 @@ function decorateCheckinMetrics(){
   });
   refreshCheckinMetrics();
 }
-var PROFILE_METRIC_ICONS = {disciplina:"disciplina",peso:"peso",estatura:"estatura",edad:"edad",fc:"fc",fcReposo:"fc",vo2:"vo2",altitud:"altitud",foco:"foco"};
+var PROFILE_METRIC_ICONS = {disciplina:"disciplina",peso:"peso",estatura:"estatura",edad:"edad",fc:"fc",fcReposo:"fc",vo2:"vo2",altitud:"altitud",foco:"foco",sexo:"sexo",fechaNacimiento:"calendar",categoriaHyrox:"categoriaHyrox",anosEntrenando:"anosEntrenando",objetivo:"objetivo",fcMax:"fc",modeloReloj:"modeloReloj"};
 function decorateProfileMetrics(){
   var grid = $("p-grid"); if(!grid) return;
   grid.querySelectorAll(".profile-field").forEach(function(field){
     var metric = field.getAttribute("data-metric") || "foco";
     var icon = PROFILE_METRIC_ICONS[field.getAttribute("data-profile-metric")] || PROFILE_METRIC_ICONS[metric] || "foco";
     ensureMetricDecor(field, icon);
-    var inp = field.querySelector("input[data-profile-key]");
+    var inp = field.querySelector("[data-profile-key]");
     var b = field.querySelector("b");
     var raw = inp ? inp.value : (b ? b.textContent : "");
     applyMetricVisual(field, metric, raw, false);

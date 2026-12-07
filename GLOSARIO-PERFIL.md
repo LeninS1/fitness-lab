@@ -27,11 +27,22 @@ El perfil tiene dos partes, con reglas distintas. No se mezclan.
 | Peso | Peso corporal, en kg |
 | Estatura | Estatura, en cm |
 | Disciplina | Disciplina principal del atleta (por ejemplo, HYROX) |
+| Sexo | Sexo del atleta (Femenino / Masculino) |
+| Fecha de nacimiento | Fecha de nacimiento del atleta (no sustituye a la edad: la edad la sigue poniendo el atleta) |
+| Categoría HYROX | Categoría en la que compite (por ejemplo, Open Men Solo, Pro Women Doubles) |
+| Años entrenando | Años que lleva entrenando, en total |
+| Objetivo principal | Objetivo principal del atleta (por ejemplo, bajar de 70 min en HYROX) |
+| FC máxima (si se conoce) | Frecuencia cardiaca máxima, en ppm, solo si se conoce (medida en test o estimada por el reloj). Nunca se calcula como 220 − edad ni se pone un valor típico: si no se conoce, queda "sin dato" |
+| Modelo de reloj | Modelo del reloj o banda que usa (por ejemplo, Garmin Forerunner 965). Es el dato que usa el catálogo por modelo (`MODELOS-RELOJ.md`): solo se buscan y muestran las métricas que ese modelo realmente arroja |
 | Foco | En qué está enfocado el atleta en este ciclo (por ejemplo, ganar músculo, bajar tiempo de carrera) |
 
 Estos datos los escribe y los actualiza el propio atleta, desde su
 perfil. Cambian con el tiempo (el peso, el foco) y el atleta es quien
-sabe cuándo cambiaron. Nadie más los edita por él.
+sabe cuándo cambiaron. Nadie más los edita por él. Los campos nuevos
+(sexo, fecha de nacimiento, categoría HYROX, años entrenando, objetivo
+principal, FC máxima, modelo de reloj) quedan vacíos — "sin dato" —
+hasta que el atleta los llene; ningún valor se inventa, se deduce ni se
+copia de otro atleta.
 
 ### Métricas del reloj: solo lectura
 
@@ -68,6 +79,8 @@ nombre se abre el perfil, con un botón para volver al panel.
 | Situación | Qué se muestra |
 |---|---|
 | Atleta sin datos personales entregados | Perfil vacío; cada campo "sin dato" |
+| Sexo, fecha de nacimiento, categoría HYROX, años entrenando, objetivo principal, FC máxima o modelo de reloj sin entregar | Ese campo "sin dato"; el resto del perfil se muestra igual |
+| FC máxima sin test ni estimación del reloj | "sin dato" (nunca 220 − edad ni un valor típico) |
 | Atleta sin reloj sincronizado | Métricas "sin dato" |
 | VO2máx sin carreras GPS al aire libre | "sin dato" (el reloj no lo estima solo con cinta) |
 | Altitud sin ubicación del reloj | Valor con fecha y hora, ubicación "sin dato" |
