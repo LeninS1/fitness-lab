@@ -61,7 +61,8 @@ function doGet(e) {
     sessions.push({
       cycle: r[0], week: r[1], day: r[2], weekday: DAY_MAP[dayName] ?? null,
       block: r[3], session: r[4], type: TYPE_MAP[r[5]] || null, type_label: r[5],
-      goal: r[6], volume: r[7], intensity: r[8], status: r[9], warmup: r[10] || ''
+      goal: r[6], volume: r[7], intensity: r[8], status: r[9], warmup: r[10] || '',
+      descanso: r[11] || '', indicaciones: r[12] || ''
     });
   }
   return json({ ok: true, athlete: athlete, header: header, sessions: sessions });
