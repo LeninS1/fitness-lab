@@ -127,9 +127,13 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
    representa el valor que muestra (verde = óptimo, lima = bien,
    ámbar = atención, rojo = bajo/alto según la métrica), lleva una
    barra inferior cuya longitud es el valor en su escala, y un
-   símbolo pequeño centrado verticalmente a la derecha propio de esa
-   métrica, animado con el gesto de lo que mide (la FC late, el
-   HRV dibuja su onda, la batería pulsa, la flama parpadea…).
+   símbolo pequeño FIJO en la esquina superior derecha propio de esa
+   métrica, animado SOLO en su svg interior con el gesto de lo que
+   mide (la FC late, el HRV dibuja su onda, la batería pulsa, la
+   flama parpadea…): la animación nunca va en el contenedor
+   posicionado (.metric-corner), para que el icono no se mueva de
+   su sitio. La «i» de info va como superíndice pegada al valor
+   (ver .metric-info-btn / attachMetricInfo).
    El JS (decorateMetricBlocks) pone data-metric / data-tone /
    data-has-value y las variables --m-color y --m-pct en cada
    bloque; aquí solo se pinta y se anima desde esos datos. */
@@ -141,26 +145,34 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .field[data-has-value="true"] input,.field[data-has-value="true"] select{background:color-mix(in srgb,var(--m-color) 9%,var(--surface3));border-color:color-mix(in srgb,var(--m-color) 42%,var(--line));font-weight:800}
 .field.readonly[data-has-value="true"] input{background:color-mix(in srgb,var(--m-color) 14%,var(--surface2));color:var(--ink);border-color:color-mix(in srgb,var(--m-color) 45%,var(--line))}
 .field.full{padding-bottom:40px}
-.profile-field{padding:12px 12px 40px;border-color:color-mix(in srgb,var(--m-color) 26%,var(--line));background:linear-gradient(155deg,color-mix(in srgb,var(--m-color) 14%,var(--surface3)) 0%,var(--surface3) 60%);transition:border-color .35s ease,background .35s ease,box-shadow .35s ease,transform .18s ease;animation:metricIn .45s ease both;animation-delay:var(--d,0s);min-height:92px}
+.profile-field{padding:12px 12px 40px;border:1px solid color-mix(in srgb,var(--m-color) 26%,var(--line));background:linear-gradient(155deg,color-mix(in srgb,var(--m-color) 14%,var(--surface3)) 0%,var(--surface3) 60%);transition:border-color .35s ease,background .35s ease,box-shadow .35s ease,transform .18s ease;animation:metricIn .45s ease both;animation-delay:var(--d,0s);min-height:92px}
 .profile-field:hover{transform:translateY(-1px);box-shadow:0 10px 24px -14px color-mix(in srgb,var(--m-color) 65%,transparent)}
 .profile-field>span:first-child{color:color-mix(in srgb,var(--m-color) 62%,var(--muted))}
 .profile-field.is-watch b{font-family:var(--display);font-size:19px;letter-spacing:-.02em}
 .profile-field[data-has-value="true"] b{color:color-mix(in srgb,var(--m-color) 78%,var(--ink))}
 .profile-field input{padding-right:4px}
-.metric-corner{position:absolute;right:9px;top:50%;bottom:auto;transform:translateY(-50%);width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--m-color) 18%,var(--surface));border:1px solid color-mix(in srgb,var(--m-color) 38%,transparent);color:var(--m-color);opacity:.5;z-index:2;pointer-events:none;transition:opacity .3s ease,background .3s ease,box-shadow .3s ease}
-.field>.metric-corner,.profile-field>.metric-corner{top:50%;bottom:auto;transform:translateY(-50%)}
-/* Centrado vertical del icono en TODAS las tarjetas con icono
-   (check-in .field y perfil / «Métricas del día» .profile-field):
-   la regla base ya lo centra (top:50% + translateY(-50%)), y esta
-   regla de hijo directo lo blindan por especificidad: ningún bottom
-   fijo posterior puede volver a anclarlo a la franja inferior, que
-   es lo que lo dejaba arriba (al ~80% de la altura) en la captura
-   del 7 dic. El centro del icono queda exactamente a mitad de la
-   tarjeta, con el mismo aire arriba y abajo, en cualquier fila. */
-.profile-field .pf-row b{padding-right:40px}
-.profile-field .pf-row .pf-when,.profile-field .pf-row .pf-loc{padding-right:40px}
-.field input,.field select{padding-right:48px}
-.profile-field input{padding-right:48px}
+/* Icono de la métrica FIJO en la esquina superior derecha de TODAS
+   las tarjetas con icono (check-in .field y perfil / «Métricas del
+   día» .profile-field): top fijo + transform:none, sin centrado
+   vertical. El centrado vertical (top:50% + translateY(-50%)) se
+   quitó el 9 dic: en tarjetas altas el icono quedaba flotando a
+   mitad de la tarjeta, lejos del valor, y cualquier animación con
+   transform en el contenedor lo desplazaba; fijo arriba a la
+   derecha no depende de la altura de la tarjeta ni de la
+   animación. La animación, si la hay, va solo en el svg interior
+   (ver las reglas [data-metric] de abajo). La etiqueta deja 32 px
+   libres a la derecha para no meterse debajo del icono (su borde
+   izquierdo queda 25 px dentro del contenido). */
+.metric-corner{position:absolute;right:9px;top:7px;bottom:auto;transform:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--m-color) 18%,var(--surface));border:1px solid color-mix(in srgb,var(--m-color) 38%,transparent);color:var(--m-color);opacity:.5;z-index:2;pointer-events:none;transition:opacity .3s ease,background .3s ease,box-shadow .3s ease}
+.field>.metric-corner,.profile-field>.metric-corner{top:7px;bottom:auto;transform:none}
+.field>label,.profile-field>span:first-child{padding-right:32px}
+/* Fila del valor en «Métricas del día» (.pf-row): valor + «i»
+   superíndice en la misma fila (flex con wrap); el valor se encoge
+   con puntos suspensivos sin tapar nunca a la «i», y la meta
+   (fecha/hora) baja a su propio renglón completo. La regla vive
+   junto a las demás de .pf-row, más abajo (una sola definición). */
+.field input,.field select{padding-right:4px}
+.profile-field input{padding-right:4px}
 .metric-corner svg{width:17px;height:17px;display:block}
 [data-has-value="true"]>.metric-corner{opacity:1;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--m-color) 70%,transparent)}
 .metric-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:color-mix(in srgb,var(--m-color) 14%,transparent);z-index:1;pointer-events:none}
@@ -177,7 +189,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 @keyframes metricBars{0%,100%{transform:scaleY(.72)}50%{transform:scaleY(1)}}
 [data-metric="fc"][data-has-value="true"]>.metric-corner svg{animation:metricBeat 1.15s ease-in-out infinite;transform-origin:center}
 [data-metric="hrv"][data-has-value="true"]>.metric-corner svg .wave-path{stroke-dasharray:14 14;animation:metricWaveDraw 1.6s linear infinite}
-[data-metric="bb"][data-has-value="true"]>.metric-corner,[data-metric="readiness"][data-has-value="true"]>.metric-corner{animation:metricPulseGlow 2.4s ease-in-out infinite}
+[data-metric="bb"][data-has-value="true"]>.metric-corner svg,[data-metric="readiness"][data-has-value="true"]>.metric-corner svg{animation:metricPulseGlow 2.4s ease-in-out infinite}
 [data-metric="sleepScore"][data-has-value="true"]>.metric-corner svg,[data-metric="sleepHours"][data-has-value="true"]>.metric-corner svg,[data-metric="vo2"][data-has-value="true"]>.metric-corner svg{animation:metricFloat 3.2s ease-in-out infinite}
 [data-metric="energia"][data-has-value="true"]>.metric-corner svg,[data-metric="motiv"][data-has-value="true"]>.metric-corner svg{animation:metricFlicker 1.5s ease-in-out infinite;transform-origin:50% 85%}
 [data-metric="dur"][data-has-value="true"]>.metric-corner svg{animation:metricTick 2s ease-in-out infinite;transform-origin:center}
@@ -400,18 +412,31 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .warmup-help-btn::after{content:"";position:absolute;inset:-12px}
 .warmup-help-btn:hover{background:#2c384e;border-color:#7688a3}
 .warmup-help-btn:focus-visible{outline:2px solid #94a3b8;outline-offset:2px}
-/* Info «i» de métrica: esquina superior derecha de cada tarjeta de
-   métrica (Métricas del día, perfil, check-in compacto). Sutil y muy
-   pequeño, mismo estilo que el superíndice de ayuda del
-   calentamiento: «i» itálica en serif, 16 px. El texto NO va dentro
-   de la tarjeta (tienen overflow:hidden y se recortaría): se muestra
-   en un desplegable único fijado al viewport, junto al botón. */
-.metric-info-btn{position:absolute;top:7px;right:7px;width:16px;height:16px;min-height:16px;padding:0;border-radius:4px;border:1px solid #5b6b84;background:#232d3f;color:#d6deeb;font-family:Georgia,"Times New Roman",serif;font-size:10px;font-weight:700;font-style:italic;line-height:1;display:inline-grid;place-items:center;cursor:pointer;box-shadow:none;z-index:3}
+/* Info «i» de métrica: SUPERÍNDICE del valor (9 dic). Ya NO va en
+   la esquina superior derecha de la tarjeta — ahí queda ahora el
+   icono de la métrica (.metric-corner) — sino pegada arriba a la
+   derecha del número: en «Métricas del día» va justo después del
+   <b> del valor en la misma fila (.pf-row flex); en perfil y
+   check-in, donde el valor es un input/select, va a la derecha del
+   campo dentro de .metric-value-wrap (ver attachMetricInfo, que la
+   coloca en su sitio; aquí solo se pinta). Sutil y muy pequeña,
+   mismo estilo que el superíndice de ayuda del calentamiento: «i»
+   itálica en serif, 16 px. position:relative (no absolute) para que
+   el ::after amplíe el área táctil alrededor del botón y nada más.
+   El texto NO va dentro de la tarjeta (tienen overflow:hidden y se
+   recortaría): se muestra en un desplegable único fijado al
+   viewport, junto al botón. */
+.metric-info-btn{position:relative;display:inline-grid;vertical-align:super;flex:0 0 auto;width:16px;height:16px;min-height:16px;margin:0;padding:0;border-radius:4px;border:1px solid #5b6b84;background:#232d3f;color:#d6deeb;font-family:Georgia,"Times New Roman",serif;font-size:10px;font-weight:700;font-style:italic;line-height:1;place-items:center;cursor:pointer;box-shadow:none;z-index:3}
 .metric-info-btn::after{content:"";position:absolute;inset:-10px}
 .metric-info-btn:hover{background:#2c384e;border-color:#7688a3}
 .metric-info-btn:focus-visible{outline:2px solid #94a3b8;outline-offset:2px}
 .metric-info-btn[aria-expanded="true"]{background:#2c384e;border-color:#94a3b8}
-.has-metric-info>span:first-child,.has-metric-info>label{padding-right:24px}
+/* Valor editable (perfil / check-in) con su «i» superíndice: el
+   campo ocupa el ancho y la «i» queda arriba a su derecha, con
+   margen arriba para no tocar el icono de la esquina. */
+.metric-value-wrap{display:flex;align-items:flex-start;gap:5px;margin-top:6px}
+.field .metric-value-wrap input,.field .metric-value-wrap select,.field .metric-value-wrap textarea,.profile-field .metric-value-wrap input,.profile-field .metric-value-wrap select,.profile-field .metric-value-wrap textarea{flex:1 1 auto;min-width:0;width:auto}
+.metric-value-wrap .metric-info-btn{margin-top:3px}
 .metric-info-pop{position:fixed;z-index:9999;max-width:min(260px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px -12px rgba(0,0,0,.55);padding:11px 12px 12px;font-size:12.5px;line-height:1.5;color:var(--ink)}
 .metric-info-pop[hidden]{display:none !important}
 .metric-info-pop strong{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
@@ -661,13 +686,24 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 .extra-metrics-title{font-family:var(--display);font-size:17px;margin:0;letter-spacing:-.015em;font-weight:700;line-height:1.2}
 .extra-grid{margin-top:12px}
 .extra-grid .profile-field b{overflow-wrap:anywhere}
-.profile-field{background:var(--surface3);border:1px solid var(--line);border-radius:14px;padding:11px 12px 40px}
+/* NOTA (9 dic, tarea 2): aquí había una segunda regla .profile-field
+   (fondo plano, radio 14 px, padding 11 px) que pisaba la definición
+   única de arriba (línea ~144: degradado, radio 18 px, padding
+   12 px, min-height 92 px) y dejaba al perfil con otro estilo que
+   «Métricas del día» y que el check-in .field. Se eliminó: una sola
+   definición gobierna TODAS las tarjetas .profile-field, y solo
+   quedan aquí las reglas propias del contenido del perfil. */
 /* Fecha/hora/ubicación DEBAJO del valor, en un solo renglón completo:
    el valor va en su propio renglón y la meta debajo, a la izquierda,
    en texto pequeño y difuminado, sin truncar (nada de "CIUDAD DE MÉX"). */
-.profile-field .pf-row{display:block}
-.profile-field .pf-row b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.profile-field .pf-row .pf-when,.profile-field .pf-row .pf-loc{display:block;font-size:10.5px;line-height:1.35;font-weight:600;color:#6f7f9a;opacity:.85;text-align:left;white-space:nowrap;max-width:100%;margin-top:5px}
+/* Fila del valor en «Métricas del día»: flex con wrap — valor + «i»
+   superíndice en la misma fila (la «i» pegada al número), meta
+   (fecha/hora) en su propio renglón completo. El valor se encoge
+   con puntos suspensivos sin tapar nunca a la «i». */
+.profile-field .pf-row{display:flex;flex-wrap:wrap;align-items:flex-start}
+.profile-field .pf-row b{flex:0 1 auto;min-width:0;max-width:calc(100% - 26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-field .pf-row .pf-when,.profile-field .pf-row .pf-loc{flex:1 1 100%;font-size:10.5px;line-height:1.35;font-weight:600;color:#6f7f9a;opacity:.85;text-align:left;white-space:nowrap;max-width:100%;margin-top:5px}
+.profile-field .pf-row .metric-info-btn{flex:0 0 auto;margin:5px 0 0 5px}
 .profile-field span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .profile-field b{display:block;font-size:14.5px;line-height:1.35;font-weight:800;letter-spacing:-.01em}
 .profile-field b.pending{color:var(--muted);font-weight:700}
@@ -677,15 +713,18 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
    meta debajo del valor, a la izquierda, en un solo renglón. */
 /* Valor editable sin segundo rectángulo interior: el input no lleva
    borde ni fondo propio, así su borde ya no choca con el símbolo de
-   la esquina inferior derecha. Al enfocar, solo un subrayado. */
+   la esquina superior derecha. Al enfocar, solo un subrayado. */
 .profile-field input{width:100%;border:0;border-bottom:2px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:var(--ink);font-weight:700;font-size:14.5px;min-height:36px;line-height:1.3}
 .profile-field input::placeholder{color:var(--muted2);font-weight:600}
 .profile-field input:focus{border-bottom-color:var(--blue);outline:none;box-shadow:none}
 /* Select del perfil (Sexo): mismo estilo compacto sin rectángulo. */
 .profile-field select{width:100%;border:0;border-bottom:2px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:var(--ink);font-weight:700;font-size:14.5px;min-height:36px;line-height:1.3}
 .profile-field select:focus{border-bottom-color:var(--blue);outline:none;box-shadow:none}
-/* El icono centrado (top:50%) queda a la altura del input: que el texto no se meta debajo de el. */
-.profile-field input{padding-right:48px}
+/* El icono ya no va centrado a la altura del input (9 dic: fijo en
+   la esquina superior derecha): el input no necesita reservar 48 px
+   a la derecha. La «i» superíndice, cuando la hay, va en su propio
+   hueco dentro de .metric-value-wrap. */
+.profile-field input{padding-right:4px}
 .profile-field.is-watch{background:var(--surface2);border-style:dashed}
 .profile-field.is-watch b{color:var(--ink)}
 /* Foto de perfil: cuando el atleta sube su foto, sustituye a las
@@ -3507,9 +3546,10 @@ function formatExtraMetricValue(def, raw){
 /* ===== Info «i» de cada métrica (GLOSARIO-METRICAS.md) =====
    Qué mide cada métrica y para qué sirve, en 1–2 renglones, sin
    valores inventados. La «i» es sutil y muy pequeña, como el
-   superíndice de ayuda del calentamiento, y va en la esquina
-   superior derecha de cada tarjeta de métrica: «Métricas del día»,
-   perfil (FC máxima, modelo de reloj) y check-in compacto. Al
+   superíndice de ayuda del calentamiento, y va como SUPERÍNDICE
+   del valor en cada tarjeta de métrica: «Métricas del día»,
+   perfil (FC máxima, modelo de reloj) y check-in compacto; en la
+   esquina superior derecha queda el icono de la métrica. Al
    tocarla muestra el texto en un desplegable único fijado al
    viewport (las tarjetas tienen overflow:hidden). Se cierra tocando
    de nuevo, tocando fuera, con Esc o al hacer scroll. */
@@ -3611,7 +3651,28 @@ function attachMetricInfo(block, key, label){
     pop.style.top = top + "px";
     pop.style.visibility = "";
   });
-  block.appendChild(btn);
+  /* Colocación (9 dic): la «i» es SUPERÍNDICE del valor, no un
+     absoluto en la esquina (ahí va el icono de la métrica).
+     - Valor en <b> («Métricas del día»): justo después del <b>
+       dentro de .pf-row (flex), pegada al número.
+     - Valor editable (input/select/textarea, perfil y check-in):
+       el campo se envuelve en .metric-value-wrap (flex) y la «i»
+       queda arriba a su derecha.
+     Sin elemento de valor, queda al final del bloque. */
+  var valEl = block.querySelector(".pf-row b") || block.querySelector("input,select,textarea");
+  if(valEl && valEl.tagName === "B"){
+    valEl.parentNode.insertBefore(btn, valEl.nextSibling);
+  } else if(valEl){
+    /* div (no span): .profile-field span tiene display:block con
+       más especificidad y pisaría el display:flex del wrap. */
+    var wrap = document.createElement("div");
+    wrap.className = "metric-value-wrap";
+    valEl.parentNode.insertBefore(wrap, valEl);
+    wrap.appendChild(valEl);
+    wrap.appendChild(btn);
+  } else {
+    block.appendChild(btn);
+  }
   block.classList.add("has-metric-info");
 }
 /* ===== Catálogo por modelo de reloj (MODELOS-RELOJ.md) =====
@@ -4073,7 +4134,7 @@ function finishWorkout(){
   }
   if(!syncUrl){ finish("No hay conexión para guardar los scores en tu tabla. Inténtalo más tarde.", false); return; }
   var fechaEl = $("f-fecha");
-  var payload = { action: "saveScores", athlete: current, code: sessionCode || "", fecha: (fechaEl && fechaEl.value) || new Date().toISOString().slice(0, 10), dia: currentDayDow || "", scores: scores };
+  var payload = { action: "saveScores", athlete: current, code: sessionCode || "", fecha: (fechaEl && fechaEl.value) || localDateISO_(new Date()), dia: currentDayDow || "", scores: scores };
   syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
     .then(function(data){
       var ok = data && (data.ok === true || data.saved === true || data.status === "ok");
@@ -4464,6 +4525,132 @@ function mergeDays(week){
   });
   return order;
 }
+/* ===== Fecha y entrenamiento de hoy automáticos (tarea 1, 8 Dic 2026)
+   - La fecha es la fecha LOCAL del dispositivo (componentes
+     año-mes-día), nunca UTC: new Date().toISOString() es UTC y de
+     noche en México ya da el día siguiente. f-fecha queda de solo
+     lectura y siempre se fija a hoy al entrar y al sincronizar.
+   - El entrenamiento de hoy viene de Sheets: el servidor lo manda
+     en data.todayTraining (ver apps-script-sync.js); si el script
+     desplegado es viejo y no lo trae, se deriva de la semana ya
+     cargada buscando el día de hoy. Nada de hoy va a mano en el
+     código: ni fecha, ni día, ni sesión, ni tipo.
+   - f-tipo se fija a ese tipo y queda deshabilitado, porque viene
+     de Sheets. Sin sesión hoy en Sheets, queda en
+     "Sin sesión programada" (valor real, no inventado) y NO se pone
+     un tipo por defecto. */
+var DIAS_SEMANA_ES_APP_ = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+var MESES_CORTOS_APP_ = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+function localDateISO_(d){
+  d = d || new Date();
+  var m = String(d.getMonth() + 1).padStart(2, "0");
+  var day = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+function todayLabelEs_(d){
+  d = d || new Date();
+  return DIAS_SEMANA_ES_APP_[d.getDay()] + " " + d.getDate() + " " + MESES_CORTOS_APP_[d.getMonth()];
+}
+function normDiaApp_(s){
+  return String(s || "").toLowerCase()
+    .replace(/[áàäâ]/g, "a").replace(/[éèëê]/g, "e").replace(/[íìïî]/g, "i")
+    .replace(/[óòöô]/g, "o").replace(/[úùüû]/g, "u").replace(/ñ/g, "n")
+    .replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+}
+var todayDateGuarded_ = false;
+function setTodayDate_(){
+  var el = $("f-fecha"); if(!el) return;
+  el.value = localDateISO_(new Date());
+  el.readOnly = true;
+  /* Blindaje: si algo intenta cambiar la fecha a mano (el picker
+     de algunos navegadores ignora readOnly en type=date), se
+     vuelve a fijar a hoy. Asignar .value por código no dispara
+     estos eventos, así que no hay bucle. */
+  if(!todayDateGuarded_){
+    todayDateGuarded_ = true;
+    el.addEventListener("change", function(){ setTodayDate_(); });
+    el.addEventListener("input", function(){ setTodayDate_(); });
+  }
+}
+/* Mapea el Tipo de Sheets a una opción del select f-tipo. Devuelve
+   "" si no corresponde a ninguna opción (entonces no se inventa un
+   tipo: se muestra "Sin sesión programada"). */
+function tipoOptionFor_(label, cls){
+  var t = normDiaApp_(label || "");
+  if(!t && cls) t = normDiaApp_({gym:"Gym", run:"Carrera", mobility:"Movilidad"}[cls] || "");
+  if(t === "gym") return "Gym";
+  if(t === "carrera" || t === "run" || t === "correr") return "Carrera";
+  if(t === "workout" || t === "workout hyrox" || t === "wod" || t === "emom" || t === "hyrox" || t.indexOf("workout") === 0) return "Workout HYROX";
+  if(t === "movilidad" || t === "mobility") return "Movilidad";
+  if(t === "descanso" || t === "rest") return "Descanso";
+  if(t === "mixto" || t === "mixta") return "Mixto";
+  return "";
+}
+function weekToTodayTraining_(d, now){
+  now = now || new Date();
+  var tipoLabel = (d.tags && d.tags[0]) || "";
+  return {
+    fecha: localDateISO_(now),
+    dia: String(d.dow || ""),
+    sesion: String(d.title || ""),
+    tipo: d.cls || null,
+    tipo_label: tipoLabel,
+    bloque: "",
+    objetivo: String((d.detail && d.detail.objetivo) || d.desc || "")
+  };
+}
+/* Respaldo (script desplegado viejo, sin todayTraining): deriva el
+   entrenamiento de hoy de la semana ya cargada. Coincidencia
+   exacta contra la etiqueta del día (día + número + mes); si no hay,
+   por nombre de día de semana ("Martes"). */
+function deriveTodayTrainingFromWeek_(week){
+  if(!week || !week.length) return null;
+  var now = new Date();
+  var label = todayLabelEs_(now);
+  var weekday = DIAS_SEMANA_ES_APP_[now.getDay()];
+  var byWeekday = null;
+  for(var i = 0; i < week.length; i++){
+    var d = week[i]; if(!d) continue;
+    var dow = String(d.dow || "").trim();
+    if(!dow) continue;
+    var first = dow.split(" ")[0];
+    /* Respaldo por día de semana SOLO si el dow no trae número de
+       día (p. ej. "Martes" a secas, como la semana plantilla): si
+       trae fecha ("Martes 15 Dic") y no es hoy, no vale como
+       respaldo — si no, un martes de otra semana pasaría por hoy. */
+    if(!byWeekday && !/\d/.test(dow) && normDiaApp_(first) === normDiaApp_(weekday)) byWeekday = d;
+    if(normDiaApp_(dow) === normDiaApp_(label)) return weekToTodayTraining_(d, now);
+  }
+  return byWeekday ? weekToTodayTraining_(byWeekday, now) : null;
+}
+function applyTodayTraining_(tt){
+  setTodayDate_();
+  var sel = $("f-tipo"); if(!sel) return;
+  var opt = tt ? tipoOptionFor_(tt.tipo_label || tt.tipo, tt.tipo) : "";
+  var noneOpt = null;
+  for(var i = 0; i < sel.options.length; i++){
+    if(sel.options[i].value === "Sin sesión programada") noneOpt = sel.options[i];
+  }
+  if(!noneOpt){
+    noneOpt = document.createElement("option");
+    noneOpt.value = "Sin sesión programada";
+    noneOpt.textContent = "Sin sesión programada";
+    sel.appendChild(noneOpt);
+  }
+  if(tt && opt){
+    sel.value = opt;
+    sel.title = tt.sesion || "";
+  } else {
+    /* Sin sesión hoy en Sheets: valor real, sin inventar un tipo. */
+    sel.value = "Sin sesión programada";
+    sel.title = "Sin sesión programada en Sheets para hoy";
+  }
+  sel.disabled = true;
+  if(typeof updateRow === "function"){ try{ updateRow(); }catch(e){} }
+}
+function applyTodayFromWeek_(week){
+  applyTodayTraining_(deriveTodayTrainingFromWeek_(week));
+}
 function renderSyncData(data){
   /* El endpoint de Apps Script devuelve el programa en el campo
      "sessions" (no en "program" ni en "rows"): esa es la fuente
@@ -4480,6 +4667,9 @@ function renderSyncData(data){
   var week = mergeDays((rows || []).map(mapProgramRow).filter(Boolean));
   if(!week.length) return false;
   renderWeek(week);
+  /* Entrenamiento de hoy: del servidor si lo trae (todayTraining);
+     si no (script viejo desplegado), de la semana ya cargada. */
+  applyTodayTraining_((data && data.todayTraining) || deriveTodayTrainingFromWeek_(week));
   setSyncStatus("");
   return true;
 }
@@ -4489,6 +4679,7 @@ function syncProgram(){
     /* Modo temporal sin código: se muestran las Sesiones de Entrenamiento de
        diciembre incluidas en la app. */
     renderWeek(a.week || TEMPLATE_WEEK);
+    applyTodayFromWeek_(a.week || TEMPLATE_WEEK);
     setSyncStatus("");
     return;
   }
@@ -4498,6 +4689,7 @@ function syncProgram(){
   }
   if(!syncUrl){
     renderWeek(a.week || TEMPLATE_WEEK);
+    applyTodayFromWeek_(a.week || TEMPLATE_WEEK);
     setSyncStatus("");
     return;
   }
@@ -4508,16 +4700,19 @@ function syncProgram(){
       var r = parseSyncJson(text);
       if(r.login){
         renderWeek(a.week || TEMPLATE_WEEK);
+        applyTodayFromWeek_(a.week || TEMPLATE_WEEK);
         setSyncStatus("");
         return;
       }
       if(r.error || !renderSyncData(r.data)){
         renderWeek(a.week || TEMPLATE_WEEK);
+        applyTodayFromWeek_(a.week || TEMPLATE_WEEK);
         setSyncStatus("");
       }
     })
     .catch(function(){
       renderWeek(a.week || TEMPLATE_WEEK);
+      applyTodayFromWeek_(a.week || TEMPLATE_WEEK);
       setSyncStatus("");
     });
 }
@@ -4563,7 +4758,7 @@ function lock(){
 
 /* ===== Vida de las métricas: color según valor + símbolo =====
    Cada bloque (check-in y perfil) recibe: un símbolo pequeño en
-   su esquina inferior derecha propio de la métrica, una barra
+   su esquina superior derecha propio de la métrica, una barra
    inferior con la longitud del valor en su escala, y un color que
    representa QUÉ TAN BIEN está ese valor (no un color fijo por
    bloque): verde óptimo, lima bien, ámbar atención, rojo bajo —
@@ -4805,7 +5000,7 @@ function buildEntry(){
   if(carga===null && dur!==null && rpe!==null) carga = Math.round(dur*rpe);
   return {
     atleta: ATHLETES[current].name,
-    fecha: $("f-fecha").value || new Date().toISOString().slice(0,10),
+    fecha: $("f-fecha").value || localDateISO_(new Date()),
     suenoH: $("f-sueno-h").value, suenoS: $("f-sueno-s").value,
     fc: $("f-fc").value, hrv: $("f-hrv").value, bb: $("f-bb").value, read: $("f-read").value,
     carga: carga===null ? "" : carga,
@@ -5064,7 +5259,7 @@ $("btnAdd").addEventListener("click", function(){
 /* Init */
 (function init(){
   var now = new Date();
-  $("f-fecha").value = now.toISOString().slice(0,10);
+  setTodayDate_();
   var days = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
   var months = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
   $("todayLabel").textContent = days[now.getDay()]+" "+now.getDate()+" "+months[now.getMonth()];

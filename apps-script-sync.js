@@ -27,7 +27,7 @@
 //   vía sigue siendo el archivo .FIT o su propio workflow con sus Secrets.
 
 // Columnas Programa Base Dic 2026 (A:M): ... K Calentamiento, L Descanso, M Indicaciones
-// Columnas Control diario (A:AJ; A:Q originales intactas, R:AJ métricas del reloj ampliadas 7 Dic 2026):
+// Columnas Control diario (A:AL; A:Q originales intactas, R:AL métricas del reloj ampliadas 7 Dic 2026):
 // Fecha, Sueño score, Sueño horas, FC reposo, HRV, Body Battery, Readiness, Carga aguda, Entrenamiento, Duración, RPE, Carga sesión, Energía, Dolor, Motivación, Observaciones, Ajuste
 
 const PROGRAM_FILES = {
@@ -47,6 +47,82 @@ const TYPE_MAP = { 'Gym': 'gym', 'Carrera': 'run', 'Movilidad': 'mobility' };
 const DAY_MAP = { 'Lunes': 1, 'Martes': 2, 'Miércoles': 3, 'Jueves': 4, 'Viernes': 5, 'Sábado': 6, 'Domingo': 0 };
 
 const ACCESOS_ID = '1m7J8IiiHLzH0r_TivM-Y4ZmwdV9HRY5AQdEFjE82Df0';
+
+// ---- Entrenamiento de hoy (tarea 1, 8 Dic 2026) ----
+// La fecha y el entrenamiento de hoy salen de Sheets, nunca a mano:
+// doGet incluye todayTraining en su respuesta y además existe la
+// acción GET ?action=todayTraining. El "hoy" se calcula EN EL
+// SERVIDOR en zona America/Mexico_City (Utilities.formatDate), no
+// con la fecha UTC del dispositivo ni del servidor.
+//   todayTraining = {fecha:"yyyy-MM-dd", dia:"<día de hoy>",
+//     sesion, tipo ("gym"/"run"/...), tipo_label ("Gym"/...),
+//     bloque, objetivo} o null si hoy no hay fila programada.
+// Coincidencia: primero exacta contra la etiqueta del día
+// (etiqueta día + número + mes); si no hay, respaldo por nombre de día de
+// semana ("Martes"). Las filas con Estado "Cancelado" no cuentan.
+// LIMITACIÓN HONESTA: el Apps Script DESPLEGADO en producción es
+// una versión vieja sin todayTraining. Este archivo es un borrador:
+// Lenin debe pegarlo completo y redesplegar (Implementar > Nueva
+// implementación). Hasta entonces la app usa su respaldo: derivar
+// el entrenamiento de hoy de la semana ya cargada.
+var DIAS_SEMANA_ES_ = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+var MESES_CORTOS_ES_GS_ = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+function normDia_(s) {
+  return String(s || '').toLowerCase()
+    .replace(/[áàäâ]/g, 'a').replace(/[éèëê]/g, 'e').replace(/[íìïî]/g, 'i')
+    .replace(/[óòöô]/g, 'o').replace(/[úùüû]/g, 'u').replace(/ñ/g, 'n')
+    .replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+}
+function todayPartsMx_() {
+  var now = new Date();
+  var iso = Utilities.formatDate(now, 'America/Mexico_City', 'yyyy-MM-dd');
+  var dowNum = Number(Utilities.formatDate(now, 'America/Mexico_City', 'u')); // 1=Lun .. 7=Dom
+  var weekday = DIAS_SEMANA_ES_[dowNum % 7];
+  var p = iso.split('-');
+  var label = weekday + ' ' + Number(p[2]) + ' ' + MESES_CORTOS_ES_GS_[Number(p[1]) - 1];
+  return { fecha: iso, weekday: weekday, label: label };
+}
+// Pura sobre las filas crudas de "Programa Base Dic 2026" (A:M):
+// misma lógica que usa el harness de pruebas en Node.
+function todayTrainingFromRows_(rows, today) {
+  if (!rows || !rows.length || !today) return null;
+  var exact = null, byWeekday = null;
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i];
+    if (!r[0] || !r[2]) continue;
+    if (r[9] === 'Cancelado') continue;
+    var dia = String(r[2]).trim();
+    var first = dia.split(' ')[0];
+    // Respaldo por día de semana SOLO si la celda no trae número de
+    // día (p. ej. "Martes" a secas): si trae fecha ("Martes 15 Dic")
+    // y no es hoy, no vale como respaldo — si no, un martes de otra
+    // semana pasaría por hoy cuando la fila de hoy falta o está
+    // cancelada.
+    if (!byWeekday && !/\d/.test(dia) && normDia_(first) === normDia_(today.weekday)) byWeekday = r;
+    if (normDia_(dia) === normDia_(today.label)) { exact = r; break; }
+  }
+  var r = exact || byWeekday;
+  if (!r) return null;
+  return {
+    fecha: today.fecha,
+    dia: String(r[2]).trim(),
+    sesion: String(r[4] || '').trim(),
+    tipo: TYPE_MAP[r[5]] || null,
+    tipo_label: String(r[5] || '').trim(),
+    bloque: String(r[3] || '').trim(),
+    objetivo: String(r[6] || '').trim()
+  };
+}
+function getTodayTraining_(e) {
+  var code = e.parameter.code || '';
+  var athlete = athleteFromCode(code);
+  if (!athlete) athlete = String(e.parameter.athlete || 'lenin').trim();
+  if (!PROGRAM_FILES[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
+  const ss = SpreadsheetApp.openById(PROGRAM_FILES[athlete]);
+  const sheet = ss.getSheetByName('Programa Base Dic 2026');
+  const rows = sheet.getDataRange().getValues();
+  return json({ ok: true, athlete: athlete, todayTraining: todayTrainingFromRows_(rows, todayPartsMx_()) });
+}
 function athleteFromCode(code) {
   if (!code) return null;
   const ss = SpreadsheetApp.openById(ACCESOS_ID);
@@ -74,6 +150,7 @@ function doGet(e) {
   if (action === 'profiles') return getProfiles(e);
   if (action === 'updateMetrics') return getUpdateMetrics(e);
   if (action === 'workflowStatus') return getWorkflowStatus(e);
+  if (action === 'todayTraining') return getTodayTraining_(e);
 
   const athlete = athleteFromCode(e.parameter.code || '');
   if (!athlete) return json({ ok: false, error: 'Código no válido' });
@@ -96,7 +173,10 @@ function doGet(e) {
       descanso: r[11] || '', indicaciones: r[12] || ''
     });
   }
-  return json({ ok: true, athlete: athlete, header: header, sessions: sessions });
+  // Entrenamiento de hoy (tarea 1): calculado en el servidor en
+  // America/Mexico_City. null si hoy no hay fila programada.
+  const todayTraining = todayTrainingFromRows_(rows, todayPartsMx_());
+  return json({ ok: true, athlete: athlete, header: header, sessions: sessions, todayTraining: todayTraining });
 }
 
 function doPost(e) {
@@ -185,14 +265,16 @@ function postSaveProfile(body) {
 }
 
 // ---- Métricas del reloj ----
-// Columnas del control (A:AJ, ampliadas 7 Dic 2026; A:Q intactas):
+// Columnas del control (A:AL, ampliadas 7 Dic 2026; A:Q intactas):
 // A Fecha, B Sueño score, C Sueño horas, D FC reposo, E HRV, F Body Battery,
 // G Readiness, H Carga aguda, I:Q check-in del atleta (Entrenamiento...Ajuste),
 // R HRV semanal, S HRV baseline bajo, T HRV baseline alto, U BB cargado,
 // V BB drenado, W BB máx, X BB mín, Y Estrés promedio, Z Estrés máx,
 // AA SpO2 promedio, AB Respiración promedio, AC Pasos, AD Distancia,
 // AE Kcal totales, AF Minutos intensidad, AG Sueño profundo, AH Sueño REM,
-// AI Sueño ligero, AJ VO2máx.
+// AI Sueño ligero, AJ VO2máx, AK BB actual, AL hora del BB actual
+// ("7 dic · 12:11", texto; el encabezado de AK/AL hay que ponerlo en
+// Sheets, el depósito escribe por posición aunque no haya encabezado).
 // Lee la última fila con datos del control del atleta y la devuelve en los nombres que la app acepta.
 function getUpdateMetrics(e) {
   const athlete = String(e.parameter.athlete || '').trim();
@@ -229,6 +311,7 @@ function getUpdateMetrics(e) {
       vo2: v(35), vo2At: v(35) === '' ? '' : fecha, altitud: '', altitudLugar: '',
       hrvSemanal: v(17), hrvBaselineBajo: v(18), hrvBaselineAlto: v(19),
       bbCargado: v(20), bbDrenado: v(21), bbMax: v(22), bbMin: v(23),
+      bbActual: v(36), bbActualHora: v(37),
       estresPromedio: v(24), estresMax: v(25),
       spo2Promedio: v(26), respiracionPromedio: v(27),
       pasos: v(28), distanciaKm: v(29), kcalTotales: v(30),
@@ -256,10 +339,11 @@ function fmtFechaCorta_(val) {
 // Depósito para el workflow de Garmin (GitHub Actions): anexa o actualiza la fila de la fecha.
 // Exige token en Propiedades del script: METRICS_TOKEN. Campos aceptados:
 // fecha, sueno_score, sueno_horas, fc_reposo, hrv, body_battery, readiness, carga_aguda
-// (A:H) y los ampliados R:AJ (hrv_semanal, hrv_baseline_bajo/alto, bb_cargado,
+// (A:H) y los ampliados R:AL (hrv_semanal, hrv_baseline_bajo/alto, bb_cargado,
 // bb_drenado, bb_max, bb_min, estres_promedio, estres_max, spo2_promedio,
 // respiracion_promedio, pasos, distancia_km, kcal_totales, minutos_intensidad,
-// sueno_profundo_h, sueno_rem_h, sueno_ligero_h, vo2max).
+// sueno_profundo_h, sueno_rem_h, sueno_ligero_h, vo2max, bb_actual,
+// bb_actual_hora). AK = BB actual, AL = hora del BB actual.
 // Al actualizar una fila existente NUNCA toca I:Q (datos del check-in del atleta).
 function postDepositMetrics(body) {
   const expected = PropertiesService.getScriptProperties().getProperty('METRICS_TOKEN');
@@ -271,7 +355,7 @@ function postDepositMetrics(body) {
   const fecha = String(body.fecha || '');
   const g = function(k) { return body[k] ?? ''; };
   const watch = [fecha, g('sueno_score'), g('sueno_horas'), g('fc_reposo'), g('hrv'), g('body_battery'), g('readiness'), g('carga_aguda')];
-  const extra = [g('hrv_semanal'), g('hrv_baseline_bajo'), g('hrv_baseline_alto'), g('bb_cargado'), g('bb_drenado'), g('bb_max'), g('bb_min'), g('estres_promedio'), g('estres_max'), g('spo2_promedio'), g('respiracion_promedio'), g('pasos'), g('distancia_km'), g('kcal_totales'), g('minutos_intensidad'), g('sueno_profundo_h'), g('sueno_rem_h'), g('sueno_ligero_h'), g('vo2max')];
+  const extra = [g('hrv_semanal'), g('hrv_baseline_bajo'), g('hrv_baseline_alto'), g('bb_cargado'), g('bb_drenado'), g('bb_max'), g('bb_min'), g('estres_promedio'), g('estres_max'), g('spo2_promedio'), g('respiracion_promedio'), g('pasos'), g('distancia_km'), g('kcal_totales'), g('minutos_intensidad'), g('sueno_profundo_h'), g('sueno_rem_h'), g('sueno_ligero_h'), g('vo2max'), g('bb_actual'), g('bb_actual_hora')];
   const rows = sheet.getDataRange().getValues();
   for (let i = 1; i < rows.length; i++) {
     const cell = rows[i][0] instanceof Date ? Utilities.formatDate(rows[i][0], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(rows[i][0] || '');
