@@ -1,3 +1,4 @@
 fecha,sueno_h,sueno_score,hrv_ms,hrv_semanal,fc_reposo,body_battery_manana,bb_cargado,bb_drenado,body_battery_actual,readiness,estres_promedio,estres_max,spo2_promedio,respiracion_promedio,pasos,distancia_km,kcal_totales,minutos_intensidad,sueno_profundo_h,sueno_rem_h,sueno_ligero_h,carga_dia,sesiones,minutos_total,km_carrera,min_z2_carrera,min_z2_erg,fuerza_min,rpe_dia,notas
 2026-12-07,8.45,75.0,83.0,85.0,47.0,72.0,53.0,46.0,27.0,56.0,27.0,92.0,,12.0,5147.0,4.39,2338.0,54.0,1.23,1.22,6.0,,,,,,,,,Garmin Connect 2026-12-07 (lectura automatica GitHub Actions)
 2026-12-08,6.53,61.0,95.0,85.0,44.0,88.0,52.0,24.0,64.0,50.0,16.0,98.0,,12.0,2658.0,2.27,1123.0,43.0,1.52,0.0,5.02,,,,,,,,,Garmin Connect 2026-12-08 (lectura automatica GitHub Actions)
+2026-12-09,8.51,95.0,94.0,86.0,42.0,100.0,51.0,3.0,100.0,76.0,8.0,70.0,,12.0,139.0,0.12,618.0,0.0,1.7,1.92,4.9,,,,,,,,,Garmin Connect 2026-12-09 (lectura automatica GitHub Actions)
