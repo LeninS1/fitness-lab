@@ -146,6 +146,17 @@ que Chest Fly y Strict Press comparten la celda M2 del lunes 7 Dic.
 Cuando se trabaje cada ejercicio por separado, sus bases se afinan
 aquí por separado.
 
+#### Seated banded tibial curl 3x15 (accesorio, miércoles, Temo — guardado 8 Dic 2026)
+
+Base razonada con Lenin (8 Dic 2026), posición corregida por él:
+sentado en L, 90° en la cadera, rodillas extendidas (no rodilla a
+90°). Viñetas escritas en Sheets, columna IndicacionesAccesorios del
+miércoles (N4), 4.ª posición:
+
+- Sentado en L, piernas extendidas y tronco erguido a 90° en la cadera, banda anclada al frente y pasada por el empeine.
+- Levanta la punta del pie hacia la espinilla en 2 s y baja en 3 s sin soltar la tensión.
+- Rango completo en cada repetición, talón apoyado y rodillas extendidas y quietas.
+
 ## Perfil del atleta (archivo pendiente, aún no existe)
 
 La skill, cuando el archivo exista, debe leer el **perfil del atleta**

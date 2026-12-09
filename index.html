@@ -380,6 +380,9 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .deck-block--workout .deck-num{background:var(--yellow);color:var(--yellow-ink)}
 .deck-block--workout .deck-fase{color:var(--amber)}
 .deck-block--workout .workout-list li{padding:11px 12px;font-size:15px}
+.deck-block--skill{border-color:color-mix(in srgb,var(--amber) 55%,var(--line));background:color-mix(in srgb,var(--amber-soft) 42%,var(--surface));padding:20px}
+.deck-block--skill .deck-num{background:var(--amber);color:#241a05}
+.deck-block--skill .deck-fase{color:var(--amber)}
 .deck-block--video{padding:18px;background:#0a0f1e}
 .deck-block--video .deck-num{background:#26314d;color:#fff;border:1px solid #33415e}
 .deck-block--video .deck-fase{color:#9fb0cc}
@@ -1019,7 +1022,11 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
         <div class="deck-head"><span class="deck-num" aria-hidden="true">4</span><div><h3>Accesorios</h3></div></div>
         <div class="excards cols" id="d-accesorios"></div>
       </section>
-      <section class="deck-block deck-block--workout" id="d-workout-block" data-block-type="workout" data-crono="5">
+      <section class="deck-block deck-block--skill" id="d-skill-block" data-block-type="skill" data-crono="5">
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">5</span><div><h3>Skill</h3></div></div>
+        <div class="excards" id="d-skill"></div>
+      </section>
+      <section class="deck-block deck-block--workout" id="d-workout-block" data-block-type="workout" data-crono="6">
         <div class="deck-head"><span class="deck-num" aria-hidden="true">5</span><div><h3>Workout</h3></div></div>
         <div class="excards" id="d-workout"></div>
       </section>
@@ -1027,13 +1034,13 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
            registran los scores que el atleta escribió en los bloques
            de hoy y se guardan en su tabla de Google Sheets (ver
            finishWorkout). Sin número: no es un bloque más. -->
-      <section class="deck-block deck-block--finalizar" id="d-finalizar-block" data-block-type="finalizar" data-crono="6" data-no-num="true" aria-label="Finalizar entrenamiento">
+      <section class="deck-block deck-block--finalizar" id="d-finalizar-block" data-block-type="finalizar" data-crono="7" data-no-num="true" aria-label="Finalizar entrenamiento">
         <button type="button" class="finish-btn" id="btnFinishWorkout">Entrenamiento finalizado</button>
         <div class="finish-status" id="finishStatus" role="status" aria-live="polite"></div>
       </section>
       <!-- Ejemplos en video: NO forma parte del entrenamiento, va
            DESPUÉS del final (después del botón de cierre) y SIN número. -->
-      <section class="deck-block deck-block--video" id="d-video-block" data-block-type="video" data-crono="7" data-no-num="true">
+      <section class="deck-block deck-block--video" id="d-video-block" data-block-type="video" data-crono="8" data-no-num="true">
         <div class="deck-head"><div><h3>Ejemplos en video</h3></div></div>
         <div class="video-stage" id="d-video-stage">
           <div class="video-frame-wrap" id="d-video-wrap">
@@ -1248,6 +1255,35 @@ ATHLETES.temo.week = JSON.parse(JSON.stringify(ATHLETES.lenin.week));
     martes.desc = (martes.desc || "") + " Workout después del gym: AMRAP 15 min.";
     martes.tags = (martes.tags || []).concat(["Workout"]);
   }
+  var miercoles = null;
+  for(var i=0;i<ATHLETES.temo.week.length;i++){
+    var dowM = String(ATHLETES.temo.week[i].dow || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    if(dowM === "miercoles"){ miercoles = ATHLETES.temo.week[i]; break; }
+  }
+  if(miercoles){
+    if(!miercoles.detail) miercoles.detail = {};
+    var accM = miercoles.detail.accesorios || [];
+    /* Tibial raises → Calf raises, y se agrega el tibial curl con
+       banda (sentado en L, 90° en la cadera), como en su hoja. */
+    accM = accM.map(function(a){
+      if(a.name === "Tibial raises contra pared") return {name:"Calf raises", focus:"Pantorrilla", sets:"3", reps:"15", rest:"60-90 s"};
+      return a;
+    });
+    accM.push({name:"Seated banded tibial curl", focus:"Tibial", sets:"3", reps:"15", rest:"60-90 s", nota:"Sentado en L, piernas extendidas y tronco erguido a 90° en la cadera, banda anclada al frente y pasada por el empeine. Levanta la punta del pie hacia la espinilla en 2 s y baja en 3 s sin soltar la tensión. Rango completo en cada repetición, talón apoyado y rodillas extendidas y quietas."});
+    miercoles.detail.accesorios = accM;
+    /* Bloque de Skill antes del workout: handstand hold, con sus
+       instrucciones de progresión en pared. */
+    miercoles.detail.skill = [
+      {name:"Práctica de handstand hold", focus:"Skill", sets:"1 bloque", reps:"10-15 min", rest:"",
+       nota:"Inicia en la pared y ve despegando poco a poco una pierna y luego las dos. Después practica el hold sin pared."}
+    ];
+    miercoles.detail.workout = [
+      {name:"FOR TIME 4 SETS / CAP 20", focus:"Workout", sets:"4 sets", reps:"CAP 20 min", rest:"",
+       list:["20 mts HSW", "400 mts Run @Carrera comprometida"]}
+    ];
+    miercoles.desc = (miercoles.desc || "") + " Skill y workout después del gym: handstand hold, FOR TIME 4 SETS / CAP 20.";
+    miercoles.tags = (miercoles.tags || []).concat(["Skill", "Workout"]);
+  }
 })();
 /* Archivos .FIT por sesión: los genera la skill de Garmin desde los
    bloques de cada sesión (sets, reps y descansos del principal y los
@@ -1268,7 +1304,7 @@ var FIT_FILES = {
     "Lunes": [{name:"temo-lunes-fuerza.fit", href:"data:application/octet-stream;base64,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", desc:"Fuerza · Bench Press y accesorios, con sets, reps y descansos"},
               {name:"temo-lunes-emom-20.fit", href:"data:application/octet-stream;base64,DiBUCE4FAAAuRklUaW1AAAAAAAUAAQABAoQCAoQEBIYFAoQABf8AAABg/3hFDwBAAAAaAAQEAQAGAoQIDAcLAQAAChQARU1PTSAyMCBtaW4AGkAAABsAB/4ChAAhBwEBAAIEhgMBAAQEhgcBAAAAAFBvd2VyIENsZWFuIG1heCByZXBzIEAxODUtMjI1IGxiAABg6gAAAgAAAAAAQAAAGwAH/gKEAA4HAQEAAgSGAwEABASGBwEAAAEAMjAwIG0gY2FycmVyYQAAYOoAAAIAAAAAAEAAABsAB/4ChAAhBwEBAAIEhgMBAAQEhgcBAAACAFBvd2VyIENsZWFuIG1heCByZXBzIEAxODUtMjI1IGxiAABg6gAAAgAAAAAAQAAAGwAH/gKEAA4HAQEAAgSGAwEABASGBwEAAAMAMjAwIG0gY2FycmVyYQAAYOoAAAIAAAAAAEAAABsAB/4ChAAhBwEBAAIEhgMBAAQEhgcBAAAEAFBvd2VyIENsZWFuIG1heCByZXBzIEAxODUtMjI1IGxiAABg6gAAAgAAAAAAQAAAGwAH/gKEAA4HAQEAAgSGAwEABASGBwEAAAUAMjAwIG0gY2FycmVyYQAAYOoAAAIAAAAAAEAAABsAB/4ChAAhBwEBAAIEhgMBAAQEhgcBAAAGAFBvd2VyIENsZWFuIG1heCByZXBzIEAxODUtMjI1IGxiAABg6gAAAgAAAAAAQAAAGwAH/gKEAA4HAQEAAgSGAwEABASGBwEAAAcAMjAwIG0gY2FycmVyYQAAYOoAAAIAAAAAAEAAABsAB/4ChAAhBwEBAAIEhgMBAAQEhgcBAAAIAFBvd2VyIENsZWFuIG1heCByZXBzIEAxODUtMjI1IGxiAABg6gAAAgAAAAAAQAAAGwAH/gKEAA4HAQEAAgSGAwEABASGBwEAAAkAMjAwIG0gY2FycmVyYQAAYOoAAAIAAAAAAEAAABsAB/4ChAAhBwEBAAIEhgMBAAQEhgcBAAAKAFBvd2VyIENsZWFuIG1heCByZXBzIEAxODUtMjI1IGxiAABg6gAAAgAAAAAAQAAAGwAH/gKEAA4HAQEAAgSGAwEABASGBwEAAAsAMjAwIG0gY2FycmVyYQAAYOoAAAIAAAAAAEAAABsAB/4ChAAhBwEBAAIEhgMBAAQEhgcBAAAMAFBvd2VyIENsZWFuIG1heCByZXBzIEAxODUtMjI1IGxiAABg6gAAAgAAAAAAQAAAGwAH/gKEAA4HAQEAAgSGAwEABASGBwEAAA0AMjAwIG0gY2FycmVyYQAAYOoAAAIAAAAAAEAAABsAB/4ChAAhBwEBAAIEhgMBAAQEhgcBAAAOAFBvd2VyIENsZWFuIG1heCByZXBzIEAxODUtMjI1IGxiAABg6gAAAgAAAAAAQAAAGwAH/gKEAA4HAQEAAgSGAwEABASGBwEAAA8AMjAwIG0gY2FycmVyYQAAYOoAAAIAAAAAAEAAABsAB/4ChAAhBwEBAAIEhgMBAAQEhgcBAAAQAFBvd2VyIENsZWFuIG1heCByZXBzIEAxODUtMjI1IGxiAABg6gAAAgAAAAAAQAAAGwAH/gKEAA4HAQEAAgSGAwEABASGBwEAABEAMjAwIG0gY2FycmVyYQAAYOoAAAIAAAAAAEAAABsAB/4ChAAhBwEBAAIEhgMBAAQEhgcBAAASAFBvd2VyIENsZWFuIG1heCByZXBzIEAxODUtMjI1IGxiAABg6gAAAgAAAAAAQAAAGwAH/gKEAA4HAQEAAgSGAwEABASGBwEAABMAMjAwIG0gY2FycmVyYQAAYOoAAAIAAAAAADXZ", desc:"Workout · EMOM 20 min, minuto a minuto"}],
     "Martes": [{name:"temo-martes-fuerza.fit", href:"data:application/octet-stream;base64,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", desc:"Fuerza · Barbell Row y accesorios, con sets, reps y descansos"}, {name:"temo-martes-amrap-15.fit", href:"data:application/octet-stream;base64,DCDmUgUDAAAuRklUQAAAAAAEAAEAAQKEAgKEBASGAAUBAAAANJx6RUAAABoABf4ChAQBAAYChAgyBwsBAAAAAAoKAEFNUkFQIDE1IG1pbgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGkAAABsAB/4ChAAyBwEBAAIEhgMBAAQEhgcBAAAAAERldmlsIFByZXNzIDEwLTgtNi00LTIgQDcwIGxiAAAAAAAAAAAAAAAAAAAAAAAAAAAAHQoAAAACAAAAAAAAAQBCdXJwZWVzIG92ZXIgdGhlIERCIDEwLTgtNi00LTIAAAAAAAAAAAAAAAAAAAAAAAAAAB0KAAAAAgAAAAAAAAIARGV2aWwgUHJlc3MgMTAtOC02LTQtMiBANzAgbGIAAAAAAAAAAAAAAAAAAAAAAAAAAAAdCAAAAAIAAAAAAAADAEJ1cnBlZXMgb3ZlciB0aGUgREIgMTAtOC02LTQtMgAAAAAAAAAAAAAAAAAAAAAAAAAAHQgAAAACAAAAAAAABABEZXZpbCBQcmVzcyAxMC04LTYtNC0yIEA3MCBsYgAAAAAAAAAAAAAAAAAAAAAAAAAAAB0GAAAAAgAAAAAAAAUAQnVycGVlcyBvdmVyIHRoZSBEQiAxMC04LTYtNC0yAAAAAAAAAAAAAAAAAAAAAAAAAAAdBgAAAAIAAAAAAAAGAERldmlsIFByZXNzIDEwLTgtNi00LTIgQDcwIGxiAAAAAAAAAAAAAAAAAAAAAAAAAAAAHQQAAAACAAAAAAAABwBCdXJwZWVzIG92ZXIgdGhlIERCIDEwLTgtNi00LTIAAAAAAAAAAAAAAAAAAAAAAAAAAB0EAAAAAgAAAAAAAAgARGV2aWwgUHJlc3MgMTAtOC02LTQtMiBANzAgbGIAAAAAAAAAAAAAAAAAAAAAAAAAAAAdAgAAAAIAAAAAAAAJAEJ1cnBlZXMgb3ZlciB0aGUgREIgMTAtOC02LTQtMgAAAAAAAAAAAAAAAAAAAAAAAAAAHQIAAAACAAAAAACNIg==", desc:"Workout · AMRAP 15 min, escalera 10-8-6-4-2"}],
-    "Miércoles": [{name:"temo-miercoles-fuerza.fit", href:"data:application/octet-stream;base64,DiBUCI8FAAAuRklUpPFAAAAAAAUAAQABAoQCAoQEBIYFAoQABf8AAABg/3hFCgBAAAAaAAQEAQAGAoQIEwcLAQAAChkATWllcmNvbGVzIC0gRnVlcnphABRAAAAbAAf+AoQACwcBAQACBIYDAQAEBIYHAQAAAABCYWNrIHNxdWF0AB0IAAAAAgAAAAAAQAAAGwAH/gKEAAkHAQEAAgSGAwEABASGBwEAAAEARGVzY2Fuc28AAMDUAQACAAAAAAFAAAAbAAf+AoQACwcBAQACBIYDAQAEBIYHAQAAAgBCYWNrIHNxdWF0AB0IAAAAAgAAAAAAQAAAGwAH/gKEAAkHAQEAAgSGAwEABASGBwEAAAMARGVzY2Fuc28AAMDUAQACAAAAAAFAAAAbAAf+AoQACwcBAQACBIYDAQAEBIYHAQAABABCYWNrIHNxdWF0AB0IAAAAAgAAAAAAQAAAGwAH/gKEAAkHAQEAAgSGAwEABASGBwEAAAUARGVzY2Fuc28AAMDUAQACAAAAAAFAAAAbAAf+AoQACwcBAQACBIYDAQAEBIYHAQAABgBCYWNrIHNxdWF0AB0IAAAAAgAAAAAAQAAAGwAH/gKEAAkHAQEAAgSGAwEABASGBwEAAAcARGVzY2Fuc28AAMDUAQACAAAAAAFAAAAbAAf+AoQAEwcBAQACBIYDAQAEBIYHAQAACABQZXNvIG11ZXJ0byBydW1hbm8AHQoAAAACAAAAAABAAAAbAAf+AoQACQcBAQACBIYDAQAEBIYHAQAACQBEZXNjYW5zbwAA+CQBAAIAAAAAAUAAABsAB/4ChAATBwEBAAIEhgMBAAQEhgcBAAAKAFBlc28gbXVlcnRvIHJ1bWFubwAdCgAAAAIAAAAAAEAAABsAB/4ChAAJBwEBAAIEhgMBAAQEhgcBAAALAERlc2NhbnNvAAD4JAEAAgAAAAABQAAAGwAH/gKEABMHAQEAAgSGAwEABASGBwEAAAwAUGVzbyBtdWVydG8gcnVtYW5vAB0KAAAAAgAAAAAAQAAAGwAH/gKEAAkHAQEAAgSGAwEABASGBwEAAA0ARGVzY2Fuc28AAPgkAQACAAAAAAFAAAAbAAf+AoQAGwcBAQACBIYDAQAEBIYHAQAADgBUaWJpYWwgcmFpc2VzIGNvbnRyYSBwYXJlZAAdDwAAAAIAAAAAAEAAABsAB/4ChAAJBwEBAAIEhgMBAAQEhgcBAAAPAERlc2NhbnNvAADIrwAAAgAAAAABQAAAGwAH/gKEABsHAQEAAgSGAwEABASGBwEAABAAVGliaWFsIHJhaXNlcyBjb250cmEgcGFyZWQAHQ8AAAACAAAAAABAAAAbAAf+AoQACQcBAQACBIYDAQAEBIYHAQAAEQBEZXNjYW5zbwAAyK8AAAIAAAAAAUAAABsAB/4ChAAbBwEBAAIEhgMBAAQEhgcBAAASAFRpYmlhbCByYWlzZXMgY29udHJhIHBhcmVkAB0PAAAAAgAAAAAAQAAAGwAH/gKEAAkHAQEAAgSGAwEABASGBwEAABMARGVzY2Fuc28AAMivAAACAAAAAAFAAAAbAAf+AoQACwcBAQACBIYDAQAEBIYHAQAAFABIaXAgdGhydXN0AB0MAAAAAgAAAAAAQAAAGwAH/gKEAAkHAQEAAgSGAwEABASGBwEAABUARGVzY2Fuc28AAGDqAAACAAAAAAFAAAAbAAf+AoQACwcBAQACBIYDAQAEBIYHAQAAFgBIaXAgdGhydXN0AB0MAAAAAgAAAAAAQAAAGwAH/gKEAAkHAQEAAgSGAwEABASGBwEAABcARGVzY2Fuc28AAGDqAAACAAAAAAFAAAAbAAf+AoQACwcBAQACBIYDAQAEBIYHAQAAGABIaXAgdGhydXN0AB0MAAAAAgAAAAAAykE=", desc:"Fuerza · Back squat y accesorios, con sets, reps y descansos"}],
+    "Miércoles": [{name:"temo-miercoles-fuerza.fit", href:"data:application/octet-stream;base64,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", desc:"Fuerza · Back squat y accesorios, con sets, reps y descansos"}, {name:"temo-miercoles-for-time.fit", href:"data:application/octet-stream;base64,DCDmUtECAAAuRklUQAAAAAAEAAEAAQKEAgKEBASGAAUBAAAAEnF7RUAAABoABv4ChAQBAAYChAgyBwsBABFJBwAAAAoIAEZPUiBUSU1FIDQgU0VUUyAvIENBUCAyMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGkZPUiBUSU1FIDQgc2V0czogMjAgbSBIU1cgKyA0MDAgbSBSdW4gQENhcnJlcmEgY29tcHJvbWV0aWRhLiBDQVAgMjAgbWluLgBAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAAAyMCBtdHMgSFNXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHQBwAAAgAAAAAAAAEANDAwIG10cyBSdW4gQENhcnJlcmEgY29tcHJvbWV0aWRhAAAAAAAAAAAAAAAAAAAAAAABQJwAAAIAAAAAAAACADIwIG10cyBIU1cAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdAHAAACAAAAAAAAAwA0MDAgbXRzIFJ1biBAQ2FycmVyYSBjb21wcm9tZXRpZGEAAAAAAAAAAAAAAAAAAAAAAAFAnAAAAgAAAAAAAAQAMjAgbXRzIEhTVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0AcAAAIAAAAAAAAFADQwMCBtdHMgUnVuIEBDYXJyZXJhIGNvbXByb21ldGlkYQAAAAAAAAAAAAAAAAAAAAAAAUCcAAACAAAAAAAABgAyMCBtdHMgSFNXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHQBwAAAgAAAAAAAAcANDAwIG10cyBSdW4gQENhcnJlcmEgY29tcHJvbWV0aWRhAAAAAAAAAAAAAAAAAAAAAAABQJwAAAIAAAAAALhe", desc:"Workout · FOR TIME 4 SETS / CAP 20, 20 m HSW + 400 m Run"}],
     "Jueves": [{name:"temo-jueves-fuerza.fit", href:"data:application/octet-stream;base64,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", desc:"Fuerza · Bench Press y accesorios, con sets, reps y descansos"}],
     "Viernes": [{name:"temo-viernes-fuerza.fit", href:"data:application/octet-stream;base64,DiBUCJYFAAAuRklUZZdAAAAAAAUAAQABAoQCAoQEBIYFAoQABf8AAABg/3hFDABAAAAaAAQEAQAGAoQIEQcLAQAAChcAVmllcm5lcyAtIEZ1ZXJ6YQAUQAAAGwAH/gKEAAwHAQEAAgSGAwEABASGBwEAAAAAQmFyYmVsbCBSb3cAHQgAAAACAAAAAABAAAAbAAf+AoQACQcBAQACBIYDAQAEBIYHAQAAAQBEZXNjYW5zbwAAkF8BAAIAAAAAAUAAABsAB/4ChAAMBwEBAAIEhgMBAAQEhgcBAAACAEJhcmJlbGwgUm93AB0IAAAAAgAAAAAAQAAAGwAH/gKEAAkHAQEAAgSGAwEABASGBwEAAAMARGVzY2Fuc28AAJBfAQACAAAAAAFAAAAbAAf+AoQADAcBAQACBIYDAQAEBIYHAQAABABCYXJiZWxsIFJvdwAdCAAAAAIAAAAAAEAAABsAB/4ChAAJBwEBAAIEhgMBAAQEhgcBAAAFAERlc2NhbnNvAACQXwEAAgAAAAABQAAAGwAH/gKEACYHAQEAAgSGAwEABASGBwEAAAYAUmVtbyBzZW50YWRvIGVuIHBvbGVhLCBhZ2FycmUgY2VycmFkbwAdDAAAAAIAAAAAAEAAABsAB/4ChAAJBwEBAAIEhgMBAAQEhgcBAAAHAERlc2NhbnNvAABg6gAAAgAAAAABQAAAGwAH/gKEACYHAQEAAgSGAwEABASGBwEAAAgAUmVtbyBzZW50YWRvIGVuIHBvbGVhLCBhZ2FycmUgY2VycmFkbwAdDAAAAAIAAAAAAEAAABsAB/4ChAAJBwEBAAIEhgMBAAQEhgcBAAAJAERlc2NhbnNvAABg6gAAAgAAAAABQAAAGwAH/gKEACYHAQEAAgSGAwEABASGBwEAAAoAUmVtbyBzZW50YWRvIGVuIHBvbGVhLCBhZ2FycmUgY2VycmFkbwAdDAAAAAIAAAAAAEAAABsAB/4ChAAJBwEBAAIEhgMBAAQEhgcBAAALAERlc2NhbnNvAABg6gAAAgAAAAABQAAAGwAH/gKEAB0HAQEAAgSGAwEABASGBwEAAAwARW5jb2dpbWllbnRvcyBjb24gbWFuY3Vlcm5hcwAdDAAAAAIAAAAAAEAAABsAB/4ChAAJBwEBAAIEhgMBAAQEhgcBAAANAERlc2NhbnNvAABg6gAAAgAAAAABQAAAGwAH/gKEAB0HAQEAAgSGAwEABASGBwEAAA4ARW5jb2dpbWllbnRvcyBjb24gbWFuY3Vlcm5hcwAdDAAAAAIAAAAAAEAAABsAB/4ChAAJBwEBAAIEhgMBAAQEhgcBAAAPAERlc2NhbnNvAABg6gAAAgAAAAABQAAAGwAH/gKEAB0HAQEAAgSGAwEABASGBwEAABAARW5jb2dpbWllbnRvcyBjb24gbWFuY3Vlcm5hcwAdDAAAAAIAAAAAAEAAABsAB/4ChAAJBwEBAAIEhgMBAAQEhgcBAAARAERlc2NhbnNvAABg6gAAAgAAAAABQAAAGwAH/gKEABoHAQEAAgSGAwEABASGBwEAABIASGlwZXJleHRlbnNpb25lcyBlbiBiYW5jbwAdDAAAAAIAAAAAAEAAABsAB/4ChAAJBwEBAAIEhgMBAAQEhgcBAAATAERlc2NhbnNvAABg6gAAAgAAAAABQAAAGwAH/gKEABoHAQEAAgSGAwEABASGBwEAABQASGlwZXJleHRlbnNpb25lcyBlbiBiYW5jbwAdDAAAAAIAAAAAAEAAABsAB/4ChAAJBwEBAAIEhgMBAAQEhgcBAAAVAERlc2NhbnNvAABg6gAAAgAAAAABQAAAGwAH/gKEABoHAQEAAgSGAwEABASGBwEAABYASGlwZXJleHRlbnNpb25lcyBlbiBiYW5jbwAdDAAAAAIAAAAAAAWc", desc:"Fuerza · Barbell Row y accesorios, con sets, reps y descansos"}],
     "Sábado": [{name:"temo-sabado-workout-hyrox.fit", href:"data:application/octet-stream;base64,DiBUCOMBAAAuRklU50xAAAAAAAUAAQABAoQCAoQEBIYFAoQABf8AAABg/3hFDQBAAAAaAAQEAQAGAoQIFwcLAQAACgYAU2FiYWRvIC0gV29ya291dCBIWVJPWAAaQAAAGwAH/gKEABIHAQEAAgSGAwEABASGBwEAAAAAQmljaSBvIHJlbW8gc3VhdmUAACC/AgACAAAAAAJAAAAbAAf+AoQAHQcBAQACBIYDAQAEBIYHAQAAAQBNb3ZpbGlkYWQgZGUgY2FkZXJhIHkgaG9tYnJvAAUAAAAAAgAAAAAAQAAAGwAH/gKEABMHAQEAAgSGAwEABASGBwEAAAIAU2VudGFkaWxsYSBhbCBhaXJlAAUAAAAAAgAAAAAAQAAAGwAH/gKEABUHAQEAAgSGAwEABASGBwEAAAMARGVzcGxhbnRlcyBjYW1pbmFuZG8ABQAAAAACAAAAAABAAAAbAAf+AoQALwcBAQACBIYDAQAEBIYHAQAABABQcmFjdGljYSBsaWdlcmEgZGUgbG9zIG1vdmltaWVudG9zIGRlbCB3b3Jrb3V0AAUAAAAAAgAAAAAAQAAAGwAH/gKEABgHAQEAAgSGAwEABASGBwEAAAUAV29ya291dCBIWVJPWCBkZWwgY2ljbG8ABQAAAAACAAAAAAButg==", desc:"Workout HYROX del ciclo, con su calentamiento"}],
@@ -1358,9 +1394,13 @@ var COLUMN_MAP = { dow: "Dia", cls: "Tipo", title: "Sesion", objetivo: "Objetivo
      justo después de preparar, antes de acumular fatiga.
    4 Accesorios — volumen complementario: tolera fatiga previa,
      su demanda es menor y localizada.
-   5 Workout — demanda metabólica / HYROX: va al final, CON la
+   5 Skill — práctica técnica: va antes del workout, con la fuerza
+     ya hecha pero sin la fatiga metabólica del workout; es
+     aprendizaje de un patrón, no series con pausa ni esfuerzo
+     máximo.
+   6 Workout — demanda metabólica / HYROX: va al final, CON la
      fatiga acumulada de la fuerza, que es parte de su estímulo.
-   6 Video — apoyo visual transversal: se consulta durante la
+   7 Video — apoyo visual transversal: se consulta durante la
      sesión, por eso cierra la baraja como referencia, no compite
      por un momento de ejecución.
    Cada tipo tiene tamaño y estructura propios en la baraja (CSS
@@ -1377,9 +1417,10 @@ var CRONOGRAMA = [
   { key:"movilidad", order:2, label:"Movilidad", fase:"Preparación articular" },
   { key:"principal", order:3, label:"Principal", fase:"Fresco · mayor demanda" },
   { key:"accesorios", order:4, label:"Accesorios", fase:"Volumen complementario" },
-  { key:"workout", order:5, label:"Workout", fase:"Con fatiga acumulada" },
-  { key:"finalizar", order:6, label:"Entrenamiento finalizado", fase:"Cierre · registra los scores" },
-  { key:"video", order:7, label:"Video", fase:"Fuera del entrenamiento · después del final" }
+  { key:"skill", order:5, label:"Skill", fase:"Técnica · antes del workout" },
+  { key:"workout", order:6, label:"Workout", fase:"Con fatiga acumulada" },
+  { key:"finalizar", order:7, label:"Entrenamiento finalizado", fase:"Cierre · registra los scores" },
+  { key:"video", order:8, label:"Video", fase:"Fuera del entrenamiento · después del final" }
 ];
 function cronoOrder(key){ for(var i=0;i<CRONOGRAMA.length;i++){ if(CRONOGRAMA[i].key===key) return CRONOGRAMA[i].order; } return 99; }
 /* Tipo de bloque de un ejercicio, para su tamaño/estructura:
@@ -2312,23 +2353,50 @@ function dayIntensityInfo(d){
    el principal, los demás son accesorios (cada uno en su tarjeta) y
    la parte tras "|" es el workout, como lista Min 1 / Min 2. */
 function parseVolumenBlocks(volumen){
-  var out = { principal: [], accesorios: [], workout: [] };
+  var out = { principal: [], accesorios: [], workout: [], skill: [] };
   var text = String(volumen || "").trim();
   if(!text) return out;
   var low = text.toLowerCase();
   if(low.indexOf("definido en tu programa") >= 0 || low.indexOf("definida en tu programa") >= 0) return out;
   var segments = text.split(/\s*\|\s*/);
   var gymText = segments[0] || "";
-  var workoutText = segments.slice(1).join(" | ").replace(/^\s*workout\s*:\s*/i, "").trim();
+  /* Segmentos tras el gym: "Skill:" va a su propio bloque (antes del
+     workout) y "Workout:" al workout; lo demás se trata como workout. */
+  var skillText = "";
+  var workoutParts = [];
+  segments.slice(1).forEach(function(seg){
+    var s = String(seg || "").trim();
+    if(/^skill\s*:/i.test(s)) skillText = s.replace(/^\s*skill\s*:\s*/i, "").trim();
+    else workoutParts.push(s);
+  });
+  var workoutText = workoutParts.join(" | ").replace(/^\s*workout\s*:\s*/i, "").trim();
   /* También sin "|": un "Workout:" a mitad del texto separa el bloque. */
   if(!workoutText){
     var wi = gymText.search(/\bworkout\s*:/i);
     if(wi >= 0){ workoutText = gymText.slice(wi).replace(/^\s*workout\s*:\s*/i, "").trim(); gymText = gymText.slice(0, wi).trim(); }
   }
+  /* También sin "|": un "Skill:" a mitad del texto separa el bloque. */
+  if(!skillText){
+    var si = gymText.search(/\bskill\s*:/i);
+    if(si >= 0){
+      var sk = gymText.slice(si);
+      var wj = sk.search(/\bworkout\s*:/i);
+      if(wj >= 0){ skillText = sk.slice(0, wj).replace(/^\s*skill\s*:\s*/i, "").trim(); }
+      else { skillText = sk.replace(/^\s*skill\s*:\s*/i, "").trim(); gymText = gymText.slice(0, si).trim(); }
+    }
+  }
   if(gymText){
     var gymParts = gymText.split(/;\s*/).length > 1 ? gymText.split(/;\s*/) : splitCommaDosed(gymText);
     var gymEx = gymParts.map(function(p){ return parseExerciseString(p); }).filter(function(e){ return e.name; });
     if(gymEx.length){ out.principal = [gymEx[0]]; out.accesorios = gymEx.slice(1); }
+  }
+  if(skillText){
+    /* Skill: "10-15 min práctica de handstand hold". La duración va
+       en reps y el nombre es la práctica, con mayúscula inicial. */
+    var skDur = (skillText.match(/(\d+\s*[–-]\s*\d+\s*min)/i) || [])[1] || "";
+    var skName = skillText.replace(/^\s*\d+\s*[–-]\s*\d+\s*min\s*/i, "").trim() || skillText;
+    skName = skName.charAt(0).toUpperCase() + skName.slice(1);
+    out.skill = [{ name: skName, focus: "Skill", sets: "1 bloque", reps: skDur, rest: "", nota: "", list: [], intensidad: "", video: "" }];
   }
   if(workoutText){
     var wl = extractMinList(workoutText);
@@ -2364,6 +2432,34 @@ function parseVolumenBlocks(volumen){
       if(amItems.length >= 2){
         var amDur = amTitle.match(/(\d+)\s*min/i);
         out.workout = [{ name: amTitle, focus: "Workout", sets: "1 bloque", reps: amDur ? amDur[1] + " min" : "", rest: "", nota: "", list: amItems, intensidad: "", video: "" }];
+      } else {
+        out.workout = normalizeExercises([workoutText]);
+      }
+    } else if(/^FOR TIME\s+\d+\s*SETS?\s*\/\s*CAP\s*\d+/i.test(workoutText)){
+      /* FOR TIME sin "Min N": "FOR TIME 4 SETS / CAP 20, 20 mts HSW,
+         400 mts Run @Carrera comprometida". El título queda solo
+         "FOR TIME 4 SETS / CAP 20" y cada movimiento es un renglón de
+         la lista; los sets y el cap van en los stats, sin descanso
+         (trabajo continuo, como el AMRAP). */
+      var ftTitle = workoutText.match(/^FOR TIME\s+\d+\s*SETS?\s*\/\s*CAP\s*\d+/i)[0].trim();
+      var ftRest = workoutText.slice(ftTitle.length).replace(/^[\s,:\-]+/, "").trim();
+      var ftItems = [];
+      if(ftRest){
+        var ftDepth = 0, ftCur = "";
+        for(var ftI = 0; ftI < ftRest.length; ftI++){
+          var ftCh = ftRest[ftI];
+          if(ftCh === "(") ftDepth++;
+          if(ftCh === ")") ftDepth = Math.max(0, ftDepth - 1);
+          if(ftCh === "," && ftDepth === 0){ ftItems.push(ftCur.trim()); ftCur = ""; }
+          else ftCur += ftCh;
+        }
+        if(ftCur.trim()) ftItems.push(ftCur.trim());
+        ftItems = ftItems.filter(Boolean);
+      }
+      if(ftItems.length >= 2){
+        var ftSets = (ftTitle.match(/(\d+)\s*SETS?/i) || [])[1] || "";
+        var ftCap = (ftTitle.match(/CAP\s*(\d+)/i) || [])[1] || "";
+        out.workout = [{ name: ftTitle, focus: "Workout", sets: ftSets ? ftSets + " sets" : "1 bloque", reps: ftCap ? "CAP " + ftCap + " min" : "", rest: "", nota: "", list: ftItems, intensidad: "", video: "" }];
       } else {
         out.workout = normalizeExercises([workoutText]);
       }
@@ -2439,6 +2535,7 @@ function dayDetail(d){
   var accesorios = dropTitle(normalizeExercises(det.accesorios || d.accesorios || []));
   var movilidad = normalizeExercises(det.movilidad || d.movilidad || det.mobility || []);
   var workout = normalizeExercises(det.workout || d.workout || []);
+  var skill = normalizeExercises(det.skill || d.skill || []);
   /* Movilidad Lun/Mié/Vie (y martes) para Lenin y Temo: si el día
      corresponde y aún no trae ejercicio de movilidad desde Sheets,
      se deja el espacio listo SIN inventar el ejercicio. */
@@ -2448,6 +2545,7 @@ function dayDetail(d){
   var fromVol = parseVolumenBlocks(det.volumen || d.volumen || "");
   if(!principal.length && fromVol.principal.length) principal = fromVol.principal;
   if(!workout.length && fromVol.workout.length) workout = fromVol.workout;
+  if(!skill.length && fromVol.skill.length) skill = fromVol.skill;
   /* Workout del lunes de Temo: NO se elimina. Si la semana viene de
      Sheets y esa fila llega sin workout, el detalle lo restaura
      siempre, después del gym, como lista:
@@ -2501,6 +2599,7 @@ function dayDetail(d){
     movilidad: foldRestBlocks(movilidad),
     principal: foldRestBlocks(dedupeExercises(principal)),
     accesorios: foldRestBlocks(dedupeExercises(accesorios)),
+    skill: foldRestBlocks(dedupeExercises(skill)),
     workout: foldRestBlocks(dedupeExercises(workout))
   };
 }
@@ -2960,6 +3059,7 @@ function openDay(idx, skipPush){
     movilidad: !!(det.movilidad && det.movilidad.length),
     principal: !!(det.principal && det.principal.length),
     accesorios: !!(det.accesorios && det.accesorios.length),
+    skill: !!(det.skill && det.skill.length),
     workout: !!(det.workout && det.workout.length),
     finalizar: true,
     video: true
@@ -2998,7 +3098,7 @@ function openDay(idx, skipPush){
     var deck = $("d-deck");
     if(!deck) return;
     /* Visibilidad por presencia real en esta sesión (sin bloques vacíos) */
-    var byKey = { descargas:"d-descargas-block", calentamiento:"d-calentamiento-block", movilidad:"d-movilidad-block", principal:"d-principal-block", accesorios:"d-accesorios-block", workout:"d-workout-block", finalizar:"d-finalizar-block", video:"d-video-block" };
+    var byKey = { descargas:"d-descargas-block", calentamiento:"d-calentamiento-block", movilidad:"d-movilidad-block", principal:"d-principal-block", accesorios:"d-accesorios-block", skill:"d-skill-block", workout:"d-workout-block", finalizar:"d-finalizar-block", video:"d-video-block" };
     Object.keys(byKey).forEach(function(k){ var el = $(byKey[k]); if(el) el.style.display = deckPresence[k] ? "" : "none"; });
     var blocks = Array.prototype.slice.call(deck.querySelectorAll(".deck-block"));
     blocks.sort(function(a,b){ return (parseInt(a.getAttribute("data-crono"),10)||99) - (parseInt(b.getAttribute("data-crono"),10)||99); });
@@ -3131,16 +3231,19 @@ function openDay(idx, skipPush){
          lo que el formato no dice (sin repetir sets/reps del título).
        - Fuerza (principal/accesorios/movilidad): stats completas
          Sets / Reps / Descanso, siempre visibles. */
-    /* AMRAP: trabajo continuo, sin descanso entre ejercicios ni entre
-       rondas — la tarjeta no muestra ningún stat de Descanso (ni
-       siquiera un guion). Los demás workouts conservan su stat. */
+    /* AMRAP y FOR TIME: trabajo continuo, sin descanso entre
+       ejercicios ni entre rondas — la tarjeta no muestra ningún stat
+       de Descanso (ni siquiera un guion). La Skill tampoco lleva
+       descanso: es práctica técnica, no series con pausa. Los demás
+       bloques conservan su stat. */
     var isAmrap = /^AMRAP\b/i.test(String(ex.name || ""));
+    var isNoRest = isAmrap || /^FOR TIME\b/i.test(String(ex.name || "")) || tipo === "Skill";
     var statsHtml = isWorkoutCard && wList.length
-      ? '<div class="ex-stats"><div class="ex-stat"><span>Formato</span><b>'+esc(ex.sets || "1 bloque")+'</b></div><div class="ex-stat"><span>Duración</span><b>'+esc(fmtW(ex.reps || "—"))+'</b></div>' + (isAmrap ? '' : '<div class="ex-stat"><span>Descanso</span><b>'+esc(restInfo.value)+'</b></div>') + '</div>'
+      ? '<div class="ex-stats"><div class="ex-stat"><span>Formato</span><b>'+esc(ex.sets || "1 bloque")+'</b></div><div class="ex-stat"><span>Duración</span><b>'+esc(fmtW(ex.reps || "—"))+'</b></div>' + (isNoRest ? '' : '<div class="ex-stat"><span>Descanso</span><b>'+esc(restInfo.value)+'</b></div>') + '</div>'
       : '<div class="ex-stats">'
       + '<div class="ex-stat"><span>Sets</span><b>'+esc(ex.sets || "—")+'</b></div>'
       + '<div class="ex-stat"><span>Reps</span><b>'+esc(fmtW(ex.reps || "—"))+'</b></div>'
-      + (isAmrap ? '' : '<div class="ex-stat"><span>Descanso</span><b>'+esc(restInfo.value)+'</b></div>')
+      + (isNoRest ? '' : '<div class="ex-stat"><span>Descanso</span><b>'+esc(restInfo.value)+'</b></div>')
       + '</div>';
     return '<article class="excard '+(isP ? 'is-principal' : (isW ? 'is-workout' : (tipo === "Movilidad" ? 'is-movilidad' : 'is-accessory')))+'" data-block-kind="'+(isWorkoutCard && wList.length ? "workout-lista" : "fuerza")+'">'
       + blockStatusHtml(key)
@@ -3166,6 +3269,13 @@ function openDay(idx, skipPush){
   $("d-principal-block").style.display = det.principal.length ? "" : "none";
   $("d-accesorios").innerHTML = det.accesorios.map(function(ex){ return exCard(ex, "Accesorio"); }).join("");
   $("d-accesorios-block").style.display = det.accesorios.length ? "" : "none";
+  /* Bloque de Skill ANTES del workout: solo aparece cuando el día
+     trae práctica técnica, como el handstand hold del miércoles de
+     Temo. Sin skill en Sheets, no se muestra ningún bloque vacío. */
+  var sEl = $("d-skill");
+  if(sEl) sEl.innerHTML = (det.skill || []).map(function(ex){ return exCard(ex, "Skill"); }).join("");
+  var sBlock = $("d-skill-block");
+  if(sBlock) sBlock.style.display = (det.skill && det.skill.length) ? "" : "none";
   /* Bloque de workout DESPUÉS del gym (principal + accesorios):
      solo aparece cuando el día trae workout, como el EMOM del lunes
      de Temo que viene de su hoja. Sin workout en Sheets, no se
@@ -4443,6 +4553,10 @@ function mapProgramRow(r){
   if(notaRow && target && !target.nota) target.nota = notaRow;
   applyListValues(accesorios, gc(["IndicacionesAccesorios", "NotasAccesorios"]), "nota");
   applyListValues(workout, gc(["IndicacionesWorkout", "NotasWorkout"]), "nota");
+  /* Bloque de Skill (práctica técnica, antes del workout): sale del
+     Volumen ("Skill: ...") y sus indicaciones de IndicacionesSkill. */
+  var skillFromVol = vol ? (parseVolumenBlocks(vol).skill || []) : [];
+  applyListValues(skillFromVol, gc(["IndicacionesSkill", "NotasSkill"]), "nota");
   /* Descanso por ejercicio cuando viene en su propia columna. */
   applyListValues(accesorios, gc(["DescansoAccesorios"]), "rest");
   applyListValues(workout, gc(["DescansoWorkout"]), "rest");
@@ -4481,6 +4595,7 @@ function mapProgramRow(r){
       movilidad: movilidad,
       principal: principal,
       accesorios: accesorios,
+      skill: skillFromVol,
       workout: workout
     }
   };
@@ -4505,7 +4620,7 @@ function mergeDays(week){
     var key = String(d.dow || "").toLowerCase().trim() || ("__" + idx);
     if(!byKey[key]){
       byKey[key] = d;
-      if(!d.detail) d.detail = { principal: [], accesorios: [], workout: [] };
+      if(!d.detail) d.detail = { principal: [], accesorios: [], workout: [], skill: [] };
       order.push(d);
       return;
     }
@@ -4516,6 +4631,7 @@ function mergeDays(week){
     bd.movilidad = dedupe((bd.movilidad || []).concat(dd.movilidad || []));
     bd.principal = dedupe((bd.principal || []).concat(dd.principal || []));
     bd.accesorios = dedupe((bd.accesorios || []).concat(dd.accesorios || []));
+    bd.skill = dedupe((bd.skill || []).concat(dd.skill || []));
     bd.workout = dedupe((bd.workout || []).concat(dd.workout || []));
     base.detail = bd;
     if(!base.title && d.title) base.title = d.title;

@@ -41,8 +41,9 @@ el contenido concreto de cada bloque, no el orden.
 | 2 | Movilidad de preparación | Solo si prepara el principal del día (tobillo para sentadilla, torácica para bench). Va antes de cargar, nunca después del principal. |
 | 3 | Principal (fuerza compuesta) | Va fresco, con el sistema nervioso intacto. Es el bloque de mayor intensidad 7–8 y mayor descanso 2–3 min. Si va después de un workout o de accesorios fatigantes, ya no es principal. |
 | 4 | Accesorios | Van después del principal, con la fatiga del principal ya encima. Intensidad 4–6, descanso 60–90 seg. Su función es volumen, no carga máxima. |
-| 5 | Workout (EMOM, WOD, simulador) | Va después del gym, nunca antes del principal. Su función es fuerza comprometida bajo fatiga, no fuerza fresca. Intensidad 8–10 según formato. |
-| 6 | Estiramiento / vuelta a la calma | Cierra la sesión. Baja la activación, no se hace trabajo pesado después de él. |
+| 5 | Skill (práctica técnica) | Va después de los accesorios y antes del workout: con la fuerza ya hecha pero sin la fatiga metabólica del workout. Es aprendizaje de un patrón (p. ej. handstand hold), no series con pausa ni esfuerzo máximo. Sin descanso. |
+| 6 | Workout (EMOM, WOD, simulador, FOR TIME) | Va después del gym y de la skill, nunca antes del principal. Su función es fuerza comprometida bajo fatiga, no fuerza fresca. Intensidad 8–10 según formato. |
+| 7 | Estiramiento / vuelta a la calma | Cierra la sesión. Baja la activación, no se hace trabajo pesado después de él. |
 
 Lectura de la tabla: el orden protege el estímulo. El principal necesita
 frescura; los accesorios necesitan la fatiga del principal; el workout

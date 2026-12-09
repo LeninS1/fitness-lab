@@ -56,6 +56,7 @@ from fit_tool.profile.profile_type import (
     Manufacturer,
     ShoulderPressExerciseName,
     Sport,
+    SubSport,
     WorkoutStepDuration,
     WorkoutStepTarget,
 )
@@ -86,11 +87,13 @@ def _file_id() -> FileIdMessage:
 
 
 def _build(name: str, sport: Sport, steps: list[WorkoutStepMessage],
-           description: str = "") -> bytes:
+           description: str = "", sub_sport=None) -> bytes:
     workout = WorkoutMessage()
     workout.message_index = 0
     workout.workout_name = name
     workout.sport = sport
+    if sub_sport is not None:
+        workout.sub_sport = sub_sport
     workout.num_valid_steps = len(steps)
     if description:
         workout.workout_description = description
