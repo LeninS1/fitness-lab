@@ -43,6 +43,17 @@ Nunca un solo valor por día.
    "sin dato" y reportar al entrenador.
 7. Si Sheets ya trae descanso escrito, ese es la fuente; la tabla sirve
    para verificar que es coherente con la capacidad y la intensidad.
+   Un «descanso 2 min» escrito tras un ejercicio pertenece a ESE
+   ejercicio: se pliega dentro de su tarjeta antes de repartir
+   principal/accesorios, y si la fila trae un descanso del día en una
+   sola duración («2 min»), ese valor rellena los ejercicios que sigan
+   sin descanso. El 60–90 seg de la tabla solo aplica cuando Sheets no
+   trae ningún descanso para ese ejercicio, nunca encima de un valor
+   escrito (bug 9 Dic 2026: Strict Press y Pullover mostraban 60–90
+   seg aunque Sheets decía 2 min).
+8. Un superset NO es un workout: es un accesorio más (corrección 9 Dic
+   2026, lunes de Marc Faucon). Su 3x va en Sets, sus reps como viñetas
+   («8 Bar dips» / «12 Bench dips») y su descanso en su bloque Descanso.
 8. El descanso prescrito no cambia con el check-in del atleta; el check-in
    decide el ajuste del día (recortar volumen o carga), no acortar el
    descanso del principal.

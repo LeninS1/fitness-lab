@@ -1465,6 +1465,7 @@ function cronoOrder(key){ for(var i=0;i<CRONOGRAMA.length;i++){ if(CRONOGRAMA[i]
    sets/reps/descanso, instrucciones si es solo texto. */
 function blockKindOf(ex, tipo){
   if(!ex) return "fuerza";
+  if(ex.isSuperset) return "fuerza";
   if((ex.list && ex.list.length) || /emom|wod/i.test(ex.name||"") || tipo==="Workout") return "workout";
   if(ex.video) return "fuerza";
   return "fuerza";
@@ -1572,7 +1573,14 @@ function splitCommaDosed(text){
   var out = [], buf = "";
   parts.forEach(function(p, i){
     buf = buf ? buf + ", " + p : p;
-    var hasDose = /\d+\s*[x×]\s*\S+/.test(buf) || /\d+\s*(km|m|min|s|seg|reps)\b/i.test(buf) || i === parts.length - 1;
+    /* Un superset («Superset 3x: Bar dips 8, Bench dips 12,
+       descanso 2 min») es UN solo ejercicio: sus comas internas
+       no parten. Solo se cierra cuando llega su descanso o es el
+       último trozo. */
+    var inSuperset = /^superset\b/i.test(buf);
+    var hasDose = inSuperset
+      ? (/descanso\s*\d+\s*(?:min|seg|s)/i.test(buf) || i === parts.length - 1)
+      : (/\d+\s*[x×]\s*\d/.test(buf) || /\d+\s*(km|m|min|s|seg|reps)\b/i.test(buf) || i === parts.length - 1);
     if(hasDose){ out.push(buf); buf = ""; }
   });
   if(buf) out.push(buf);
@@ -1978,12 +1986,42 @@ function stripRpeText(v){
   var text = s.replace(/\s*\bRPE\s*\d+(?:\s*[-–]\s*\d+)?/gi, "").replace(/\s{2,}/g, " ").replace(/\s+([,·|)])/g, "$1").trim();
   return { text: text, rpe: m ? m[1].replace(/\s+/g, "") : "" };
 }
+/* Superset como accesorio (corrección 9 Dic 2026, lunes de Marc):
+   «Superset 3x: Bar dips 8, Bench dips 12, descanso 2 min».
+   Devuelve {name:"Superset", sets:"3", reps:"8 / 12",
+   rest:"2 min", list:["8 Bar dips","12 Bench dips"],
+   isSuperset:true} o null si no es un superset. Las reps van
+   como viñetas («8 Bar dips» / «12 Bench dips»), nunca en el
+   título; el 3x va en el stat Sets, el descanso en su stat. */
+function parseSupersetText(t){
+  var m = String(t || "").trim().match(/^superset\s+(\d+)\s*x\s*:?\s*(.+)$/i);
+  if(!m) return null;
+  var tail = String(m[2] || "").trim();
+  var rest = "";
+  var rd = tail.match(/descanso\s*([0-9]+\s*(?:min|seg|s))\s*$/i);
+  if(rd){ rest = rd[1].trim(); tail = tail.slice(0, rd.index).replace(/[,;\s]+$/, "").trim(); }
+  var items = tail.split(/,/).map(function(s){ return s.trim(); }).filter(Boolean).map(function(s){
+    var im = s.match(/^(.+?)\s+(\d+(?:\s*[-–]\s*\d+)?)\s*$/);
+    return im ? im[2].replace(/\s+/g, "") + " " + im[1].trim() : s;
+  });
+  if(!items.length) return null;
+  var reps = items.map(function(s){ var n = s.match(/^(\d+(?:\s*[-–]\s*\d+)?)/); return n ? n[1].replace(/\s+/g, "") : ""; }).filter(Boolean).join(" / ");
+  return { name: "Superset", focus: "Superset", sets: m[1], reps: reps || "", rest: rest, nota: "", intensidad: "", video: "", list: items, isSuperset: true };
+}
 function parseExerciseString(str){
   var t0 = String(str || "").trim();
   var tRpe = stripRpeText(t0);
   var t = tRpe.text;
-  var ex = { name: t, focus: "", sets: "", reps: "", rest: "", nota: "", intensidad: "", video: "", list: [] };
+  var ex = { name: t, focus: "", sets: "", reps: "", rest: "", nota: "", intensidad: "", video: "", list: [], isSuperset: false };
   if(tRpe.rpe) ex.intensidad = "RPE " + tRpe.rpe;
+  /* Superset: NO es un workout, es un accesorio más. «Superset 3x:
+     Bar dips 8, Bench dips 12, descanso 2 min» → tarjeta de
+     accesorio con nombre solo «Superset», sets = 3 en su stat,
+     descanso = 2 min en su stat, y las reps en viñetas debajo
+     («8 Bar dips» / «12 Bench dips»), como el EMOM de Temo.
+     El 3x nunca va en el título. */
+  var sup = parseSupersetText(t);
+  if(sup) return sup;
   /* Workout corrido en una sola cadena ("EMOM 20 min, Min 1 …, Min 2 …"):
      el título es el workout y cada Min es un renglón de su lista. */
   var minList = extractMinList(t);
@@ -2059,6 +2097,7 @@ function normalizeExercise(item, fallbackFocus){
       rest: item.rest != null && String(item.rest).trim() !== "" ? String(item.rest).trim() : (item.descanso != null ? String(item.descanso).trim() : ""),
       nota: nt,
       list: lst,
+      isSuperset: !!(item.isSuperset || (/^superset\b/i.test(nm) && lst.length)),
       intensidad: intenOwn,
       video: String(item.video || item.videoDrive || item.drive || item.videoUrl || item.videoURL || item.enlaceVideo || item.linkVideo || "").trim()
     };
@@ -2388,7 +2427,9 @@ function dayIntensityInfo(d){
    | Workout: EMOM 20 min, Min 1 …, Min 2 …"). No se muestra como
    cuadro aparte: se REPARTE en sus bloques — el primer ejercicio es
    el principal, los demás son accesorios (cada uno en su tarjeta) y
-   la parte tras "|" es el workout, como lista Min 1 / Min 2. */
+   la parte tras "|" es el workout, como lista Min 1 / Min 2.
+   Excepción: un "Superset" tras "|" NO es workout, es un accesorio
+   más (ver parseSupersetText). */
 function parseVolumenBlocks(volumen){
   var out = { principal: [], accesorios: [], workout: [], skill: [] };
   var text = String(volumen || "").trim();
@@ -2398,12 +2439,16 @@ function parseVolumenBlocks(volumen){
   var segments = text.split(/\s*\|\s*/);
   var gymText = segments[0] || "";
   /* Segmentos tras el gym: "Skill:" va a su propio bloque (antes del
-     workout) y "Workout:" al workout; lo demás se trata como workout. */
+     workout) y "Workout:" al workout; un "Superset:" NO es workout,
+     es un accesorio más (corrección 9 Dic 2026, lunes de Marc);
+     lo demás se trata como workout. */
   var skillText = "";
+  var supersetText = "";
   var workoutParts = [];
   segments.slice(1).forEach(function(seg){
     var s = String(seg || "").trim();
     if(/^skill\s*:/i.test(s)) skillText = s.replace(/^\s*skill\s*:\s*/i, "").trim();
+    else if(/^superset\b/i.test(s)) supersetText = (supersetText ? supersetText + ", " : "") + s;
     else workoutParts.push(s);
   });
   var workoutText = workoutParts.join(" | ").replace(/^\s*workout\s*:\s*/i, "").trim();
@@ -2425,7 +2470,20 @@ function parseVolumenBlocks(volumen){
   if(gymText){
     var gymParts = gymText.split(/;\s*/).length > 1 ? gymText.split(/;\s*/) : splitCommaDosed(gymText);
     var gymEx = gymParts.map(function(p){ return parseExerciseString(p); }).filter(function(e){ return e.name; });
+    /* Los «descanso 2 min» van PEGADOS al ejercicio que los precede
+       (Bench Press, descanso 2 min → Bench descansa 2 min). Se
+       pliegan ANTES de repartir principal/accesorios, porque si no
+       el descanso del principal quedaba en la lista de accesorios y
+       el principal caía al 2-3 min razonado (bug 9 Dic 2026, lunes
+       de Marc). */
+    gymEx = foldRestBlocks(gymEx);
     if(gymEx.length){ out.principal = [gymEx[0]]; out.accesorios = gymEx.slice(1); }
+  }
+  /* Superset tras "|": accesorio, no workout. Su 3x va en Sets,
+     sus reps en viñetas y su descanso en su stat. */
+  if(supersetText){
+    var supEx = parseSupersetText(supersetText);
+    if(supEx) out.accesorios.push(supEx);
   }
   if(skillText){
     /* Skill: "10-15 min práctica de handstand hold". La duración va
@@ -2436,6 +2494,9 @@ function parseVolumenBlocks(volumen){
     out.skill = [{ name: skName, focus: "Skill", sets: "1 bloque", reps: skDur, rest: "", nota: "", list: [], intensidad: "", video: "" }];
   }
   if(workoutText){
+    /* Un superset que llegue aquí por otra vía tampoco es workout. */
+    var supW = parseSupersetText(workoutText);
+    if(supW){ out.accesorios.push(supW); return out; }
     var wl = extractMinList(workoutText);
     if(wl && wl.items.length){
       var wName = wl.title || "Workout";
@@ -2533,9 +2594,9 @@ function isRestOnlyBlock(ex){
 function restOnlyValue(ex){
   var own = String((ex && ex.rest) || "").trim();
   if(own && own !== "—" && own !== "-") return own;
-  var m = String((ex && ex.name) || "").match(/(\d+(?:[.,]\d+)?\s*(?:min|seg|s)\b)/i);
+  var m = String((ex && ex.name) || "").match(/(\d+(?:[.,]\d+)?\s*[-–]\s*\d+(?:[.,]\d+)?\s*(?:min|seg|s)\b|\d+(?:[.,]\d+)?\s*(?:min|seg|s)\b)/i);
   if(m) return m[1].replace(/\s+/g, " ").trim();
-  var mn = String((ex && ex.nota) || "").match(/(\d+(?:[.,]\d+)?\s*(?:min|seg|s)\b)/i);
+  var mn = String((ex && ex.nota) || "").match(/(\d+(?:[.,]\d+)?\s*[-–]\s*\d+(?:[.,]\d+)?\s*(?:min|seg|s)\b|\d+(?:[.,]\d+)?\s*(?:min|seg|s)\b)/i);
   return mn ? mn[1].replace(/\s+/g, " ").trim() : "";
 }
 function foldRestBlocks(list){
@@ -2626,6 +2687,24 @@ function dayDetail(d){
     if(io && io !== String(d.title||"").trim()) ip.push(io);
     instrRaw = ip.join(" ");
   }
+  /* BUG 9 Dic 2026 (lunes de Marc): el orden era dedupe ANTES de
+     foldRestBlocks. dedupe eliminaba los «descanso 2 min» repetidos
+     (mismo nombre) y solo el primer accesorio heredaba los 2 min;
+     los demás quedaban sin descanso y reasonedRest les inventaba
+     «60-90 s», un valor que nunca se indicó. Ahora se pliega
+     PRIMERO (cada «descanso 2 min» va dentro del ejercicio anterior)
+     y luego se dedupa — los bloques de descanso ya no existen para
+     ser eliminados. Además, si la fila trae un descanso del día en
+     una sola duración («2 min», columna L), ese valor rellena los
+     ejercicios que sigan sin descanso, en vez del 60-90 razonado. */
+  function finishList(list){
+    var folded = foldRestBlocks(list || []);
+    var dayRest = String(det.descanso || d.descanso || "").trim();
+    if(/^\d+(?:[.,]\d+)?\s*(?:min|seg|s)$/i.test(dayRest)){
+      folded.forEach(function(ex){ if(!String(ex.rest || "").trim()) ex.rest = dayRest; });
+    }
+    return dedupeExercises(folded);
+  }
   return {
     objetivo: det.objetivo || d.objetivo || d.title || "—",
     volumen: det.volumen || d.volumen || "",
@@ -2633,11 +2712,11 @@ function dayDetail(d){
     instrucciones: instrRaw,
     fitFiles: d.fitFiles || det.fitFiles || [],
     calentamiento: parseWarmup(det.calentamiento || d.calentamiento || ""),
-    movilidad: foldRestBlocks(movilidad),
-    principal: foldRestBlocks(dedupeExercises(principal)),
-    accesorios: foldRestBlocks(dedupeExercises(accesorios)),
-    skill: foldRestBlocks(dedupeExercises(skill)),
-    workout: foldRestBlocks(dedupeExercises(workout))
+    movilidad: finishList(movilidad),
+    principal: finishList(principal),
+    accesorios: finishList(accesorios),
+    skill: finishList(skill),
+    workout: finishList(workout)
   };
 }
 /* ===== Duración estimada de la sesión =====
@@ -3238,7 +3317,8 @@ function openDay(idx, skipPush){
       var fromNota = extractMinList(notaText);
       if(fromNota && fromNota.items.length){ wList = fromNota.items; notaText = fromNota.title || ""; }
     }
-    var isWorkoutCard = isW || /emom|wod/i.test(ex.name || "") || wList.length > 0;
+    var isSuperset = !!ex.isSuperset;
+    var isWorkoutCard = !isSuperset && (isW || /emom|wod/i.test(ex.name || "") || wList.length > 0);
     if(!wList.length && isWorkoutCard && notaText && /[·|]/.test(notaText)){
       var splitNota = notaText.split(/\s*[·|]\s*/).map(function(s){ return s.trim(); }).filter(Boolean);
       if(splitNota.length > 1){ wList = splitNota; notaText = ""; }
@@ -4568,6 +4648,7 @@ function mapProgramRow(r){
         intensidad: det.intensidad || gc([COLUMN_MAP.intensidad, "intensidad", "intensity"]) || "",
         instrucciones: det.instrucciones || det.indicacionesSesion || gc([COLUMN_MAP.instrucciones, "instrucciones", "indicaciones", "indicación", "instruccionesSesion", "InstruccionesSesion", "Briefing", "briefing"]) || "",
         calentamiento: det.calentamiento || gc([COLUMN_MAP.calentamiento, "calentamiento", "warmup"]) || "",
+        descanso: det.descanso || gc(["Descanso", "DescansoEntreSets", "Rest", "rest"]) || "",
         movilidad: normalizeExercises(det.movilidad || det.mobility || []),
         principal: normalizeExercises(det.principal || []),
         accesorios: normalizeExercises(det.accesorios || det.accessories || []),
@@ -4674,6 +4755,7 @@ function mapProgramRow(r){
       intensidad: inten || "",
       instrucciones: instrSesion || "",
       calentamiento: cal || "",
+      descanso: rowRest || "",
       movilidad: movilidad,
       principal: principal,
       accesorios: accesorios,
