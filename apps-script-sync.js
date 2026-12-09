@@ -35,15 +35,17 @@ const PROGRAM_FILES = {
   lenin: '17bXYM_7SAScXnYY1tHROySGIAm1qHdWE_Cl0bwntMI8',
   sebastian: '1SEoehj7fRVpNIAelcB8xSi4fuDa67PA4ORBkCvDmuvw',
   temo: '18JXNWvmoTUNmVFyi8SxgN3vAuBcPjoo0Z90IaCJgIwY',
-  ricardo: '1aUl2fLZ-tXISGlvJc9OCe_nYO-1S2IRmIrBTivM-qwg'
+  ricardo: '1aUl2fLZ-tXISGlvJc9OCe_nYO-1S2IRmIrBTivM-qwg',
+  marc: '18uPmZH8V-6n2EIgoHZdjHaCXihjf5KgNzsCqkDhrT5o'
 };
 const CONTROL_FILES = {
   lenin: '1C03yIE_KU6hMxDZW0RMe9PbAvelJjgECk1q_AIUbdjU',
   sebastian: '1rmcMUZB-itXG48siVDIj4z8-QM4NdiaxVv-2e4ClbhQ',
   temo: '1EiQXjmhvkZXZQ_MSMVws0LpjkmHY9_62k7FsAa76nW8',
-  ricardo: '128wncsTz_rBfkhpVT9gdyss7JcOpBOG4mO7W5Sdc0Fw'
+  ricardo: '128wncsTz_rBfkhpVT9gdyss7JcOpBOG4mO7W5Sdc0Fw',
+  marc: '10GxapPPoVyUzmRvCzohqjinT22aDivQ1TE_sfxWqfwk'
 };
-const ATHLETE_NAMES = { lenin: 'Lenin Santana', sebastian: 'Sebastián Santana', temo: 'Temo Girón', ricardo: 'Ricardo Madrid' };
+const ATHLETE_NAMES = { lenin: 'Lenin Santana', sebastian: 'Sebastián Santana', temo: 'Temo Girón', ricardo: 'Ricardo Madrid', marc: 'Marc Faucon' };
 const TYPE_MAP = { 'Gym': 'gym', 'Carrera': 'run', 'Movilidad': 'mobility' };
 const DAY_MAP = { 'Lunes': 1, 'Martes': 2, 'Miércoles': 3, 'Jueves': 4, 'Viernes': 5, 'Sábado': 6, 'Domingo': 0 };
 
@@ -135,6 +137,7 @@ function athleteFromCode(code) {
       if (name.includes('sebastián') || name.includes('sebastian')) return 'sebastian';
       if (name.includes('temo')) return 'temo';
       if (name.includes('ricardo')) return 'ricardo';
+      if (name.includes('marc')) return 'marc';
     }
   }
   return null;
