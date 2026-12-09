@@ -157,6 +157,13 @@ miércoles (N4), 4.ª posición:
 - Levanta la punta del pie hacia la espinilla en 2 s y baja en 3 s sin soltar la tensión.
 - Rango completo en cada repetición, talón apoyado y rodillas extendidas y quietas.
 
+#### Práctica de handstand hold 10-15 min (Skill, miércoles, Temo — guardado 8 Dic 2026)
+
+Base desde Sheets, columna IndicacionesSkill del miércoles (O4), instrucción de Lenin (8 Dic 2026): progresión en pared antes de practicar sin pared.
+
+- Inicia en la pared y ve despegando poco a poco una pierna y luego las dos.
+- Después practica el hold sin pared.
+
 ## Perfil del atleta (archivo pendiente, aún no existe)
 
 La skill, cuando el archivo exista, debe leer el **perfil del atleta**
