@@ -1,10 +1,10 @@
 {
   "atleta": "Lenin Santana",
   "fecha": "2026-12-09",
-  "fecha_lectura": "9 dic · 11:33",
+  "fecha_lectura": "9 dic · 12:14",
   "fuente": "Garmin Connect (python-garminconnect, GitHub Actions)",
   "fc_reposo": 42.0,
-  "fc_reposo_fecha_hora": "9 dic · 11:33",
+  "fc_reposo_fecha_hora": "9 dic · 12:14",
   "hrv_ms": 94.0,
   "hrv_estado": "BALANCED",
   "hrv_semanal": 86.0,
