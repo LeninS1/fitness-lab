@@ -181,23 +181,22 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 @keyframes metricIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes metricPop{0%{transform:scale(1)}35%{transform:scale(1.018)}100%{transform:scale(1)}}
 @keyframes metricBeat{0%,100%{transform:scale(1)}18%{transform:scale(1.22)}36%{transform:scale(1)}54%{transform:scale(1.14)}72%{transform:scale(1)}}
-@keyframes metricFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes metricFloat{0%,100%{transform:translateY(0)}25%{transform:translateY(-1px)}75%{transform:translateY(1px)}}
 @keyframes metricPulseGlow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--m-color) 0%,transparent)}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--m-color) 18%,transparent)}}
 @keyframes metricFlicker{0%,100%{transform:scale(1) rotate(-1.5deg)}30%{transform:scale(1.13) rotate(1.5deg)}60%{transform:scale(.96) rotate(0deg)}}
-@keyframes metricWaveDraw{to{stroke-dashoffset:-56}}
 @keyframes metricTick{0%,100%{transform:rotate(0deg)}50%{transform:rotate(7deg)}}
 @keyframes metricBars{0%,100%{transform:scaleY(.72)}50%{transform:scaleY(1)}}
 [data-metric="fc"][data-has-value="true"]>.metric-corner svg{animation:metricBeat 1.15s ease-in-out infinite;transform-origin:center}
-[data-metric="hrv"][data-has-value="true"]>.metric-corner svg .wave-path{stroke-dasharray:14 14;animation:metricWaveDraw 1.6s linear infinite}
+[data-metric="hrv"][data-has-value="true"]>.metric-corner svg{animation:metricFloat 3.2s ease-in-out infinite}
 [data-metric="bb"][data-has-value="true"]>.metric-corner svg,[data-metric="readiness"][data-has-value="true"]>.metric-corner svg{animation:metricPulseGlow 2.4s ease-in-out infinite}
 [data-metric="sleepScore"][data-has-value="true"]>.metric-corner svg,[data-metric="sleepHours"][data-has-value="true"]>.metric-corner svg,[data-metric="vo2"][data-has-value="true"]>.metric-corner svg{animation:metricFloat 3.2s ease-in-out infinite}
-[data-metric="energia"][data-has-value="true"]>.metric-corner svg,[data-metric="motiv"][data-has-value="true"]>.metric-corner svg{animation:metricFlicker 1.5s ease-in-out infinite;transform-origin:50% 85%}
+[data-metric="energia"][data-has-value="true"]>.metric-corner svg,[data-metric="motiv"][data-has-value="true"]>.metric-corner svg{animation:metricFlicker 1.5s ease-in-out infinite;transform-origin:center}
 [data-metric="dur"][data-has-value="true"]>.metric-corner svg{animation:metricTick 2s ease-in-out infinite;transform-origin:center}
-[data-metric="rpe"][data-has-value="true"]>.metric-corner svg{animation:metricBars 1.4s ease-in-out infinite;transform-origin:50% 100%}
+[data-metric="rpe"][data-has-value="true"]>.metric-corner svg{animation:metricBars 1.4s ease-in-out infinite;transform-origin:50% 50%}
 [data-metric="stress"][data-has-value="true"]>.metric-corner svg{animation:metricPulseGlow 2.4s ease-in-out infinite}
 [data-metric="spo2"][data-has-value="true"]>.metric-corner svg,[data-metric="respiration"][data-has-value="true"]>.metric-corner svg,[data-metric="sleepDeep"][data-has-value="true"]>.metric-corner svg,[data-metric="sleepRem"][data-has-value="true"]>.metric-corner svg,[data-metric="sleepLight"][data-has-value="true"]>.metric-corner svg{animation:metricFloat 3.2s ease-in-out infinite}
 [data-metric="steps"][data-has-value="true"]>.metric-corner svg,[data-metric="distance"][data-has-value="true"]>.metric-corner svg{animation:metricTick 2s ease-in-out infinite;transform-origin:center}
-[data-metric="kcal"][data-has-value="true"]>.metric-corner svg{animation:metricFlicker 1.5s ease-in-out infinite;transform-origin:50% 85%}
+[data-metric="kcal"][data-has-value="true"]>.metric-corner svg{animation:metricFlicker 1.5s ease-in-out infinite;transform-origin:center}
 [data-metric="intensityMin"][data-has-value="true"]>.metric-corner svg{animation:metricTick 2s ease-in-out infinite;transform-origin:center}
 [data-tone="bad"][data-has-value="true"]{border-color:color-mix(in srgb,#ef4444 48%,var(--line))}
 @media(prefers-reduced-motion:reduce){.field,.profile-field{animation:none;transition:none}.field:hover,.profile-field:hover{transform:none}.metric-bar i{transition:none}[data-metric]>.metric-corner svg,[data-metric]>.metric-corner{animation:none !important}.metric-pop{animation:none}}
@@ -4943,9 +4942,40 @@ var METRIC_ICONS = {
   sleepRem:'<path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   sleepLight:'<path d="M20 13.2A8.5 8.5 0 1 1 10.8 4a7 7 0 0 0 9.2 9.2z"/><path d="M17.5 3.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z" fill="currentColor" stroke="none"/>'
 };
+/* Centrado del glifo dentro de su recuadro (9 dic 2026): el svg de
+   17 px SÍ quedaba centrado en el recuadro de 28 px (display:grid +
+   place-items:center), pero el DIBUJO no: cada icono ocupa un
+   rectángulo distinto dentro del viewBox 0 0 24 24 (la batería es
+   una pastilla fina y=8-16, el VO2 va corrido a la izquierda y
+   arriba, la carga y la altitud cargan hacia abajo, la flama y la
+   gota hacia arriba…), así que con el mismo viewBox unos se veían
+   centrados (Energía) y otros corridos 1-2 px (HRV, Body Battery,
+   VO2…). La corrección es por icono: el viewBox es un cuadrado
+   centrado en el centro geométrico del dibujo real (caja medida
+   con getBBox + 1 px de trazo, lado = lado mayor + 4 px de aire),
+   así el centro del dibujo coincide con el centro del recuadro en
+   TODOS los iconos, sin tocar a mano cada uno. Medido en Chromium
+   headless: antes, desviación del centro del dibujo hasta 1.24 px
+   (VO2) y 0.89 px (altitud); con este mapa, ≤0.1 px. */
+var METRIC_ICON_VIEWBOX = {
+  calendar:"0 0 24 24", dumbbell:"0 0 24 24", sleepScore:"-0.2 0.5 23.5 23.5",
+  fc:"0.5 1 23.1 23.1", hrv:"-1 -1 26 26", bb:"-0.5 -0.2 24.5 24.5",
+  readiness:"1 0.7 22 22", sleepHours:"0 1 23 23", energia:"-1 -0.5 25 25",
+  dolor:"0.5 0.5 23 23", motiv:"1.4 0 21.2 21.2", dur:"0.5 0.5 23 23",
+  rpe:"1 1 22 22", carga:"2.9 4.8 18.2 18.2", obs:"1 1 22 22",
+  disciplina:"0.5 0.5 23 23", peso:"1 1 22 22", estatura:"0.8 0 24 24",
+  edad:"1.2 1.4 21.6 21.6", vo2:"-1 -1.2 22.8 22.8", altitud:"0 1.2 24 24",
+  foco:"-0.2 -0.2 24.4 24.4", sexo:"0.5 0.7 23 23", categoriaHyrox:"1 1 22 22",
+  anosEntrenando:"0 0 24 24", objetivo:"0 1 23 23", modeloReloj:"0.5 0.5 23 23",
+  stress:"-0.5 -0.5 25 25", spo2:"0.9 0 22.1 22.1", respiration:"-1 -1.2 22.8 22.8",
+  steps:"0.8 -0.5 22.3 22.3", distance:"1 2 22 22", kcal:"1.4 0 21.2 21.2",
+  intensityMin:"0.5 0.5 23 23", sleepDeep:"0 1 23 23", sleepRem:"-0.5 -0.5 25 25",
+  sleepLight:"-0.2 0.5 23.5 23.5"
+};
 function metricIconSvg(name){
   var inner = METRIC_ICONS[name] || METRIC_ICONS.foco;
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+inner+'</svg>';
+  var vb = METRIC_ICON_VIEWBOX[name] || "0 0 24 24";
+  return '<svg viewBox="'+vb+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+inner+'</svg>';
 }
 var METRIC_IDENTITY = {fc:"#f87171",hrv:"#2dd4bf",bb:"#4ade80",readiness:"#38bdf8",sleepScore:"#818cf8",sleepHours:"#60a5fa",energia:"#fbbf24",dolor:"#fb7185",motiv:"#fb923c",dur:"#38bdf8",rpe:"#f97316",carga:"#94a3b8",fecha:"#94a3b8",tipo:"#60a5fa",obs:"#94a3b8",disciplina:"#60a5fa",peso:"#38bdf8",estatura:"#2dd4bf",edad:"#fbbf24",vo2:"#7dd3fc",altitud:"#34d399",foco:"#facc15",stress:"#f59e0b",spo2:"#38bdf8",respiration:"#7dd3fc",steps:"#4ade80",distance:"#34d399",kcal:"#fb923c",intensityMin:"#fbbf24",sleepDeep:"#818cf8",sleepRem:"#a78bfa",sleepLight:"#60a5fa",sexo:"#f472b6",fechaNacimiento:"#94a3b8",categoriaHyrox:"#60a5fa",anosEntrenando:"#2dd4bf",objetivo:"#facc15",fcMax:"#f87171",modeloReloj:"#38bdf8"};
 function parseMetricNum(v){
