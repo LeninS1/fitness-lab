@@ -4,12 +4,12 @@
 Lee `ultimas-metricas.json` (escrito por `leer_metricas_garmin.py`) y la
 deposita en la hoja de control de Google Sheets del atleta, via POST al
 Apps Script ya desplegado (action=depositMetrics, v2). El Apps Script
-hace upsert por fecha en las columnas A:AJ del control (A:H basicas:
+hace upsert por fecha en las columnas A:AL del control (A:H basicas:
 Fecha, Sueno score, Sueno horas, FC reposo, HRV, Body Battery,
-Readiness, Carga aguda; R:AJ ampliadas 7 Dic 2026: HRV semanal y
+Readiness, Carga aguda; R:AL ampliadas 7 Dic 2026: HRV semanal y
 baseline, BB cargado/drenado/max/min, estres prom/max, SpO2,
 respiracion, pasos, distancia, kcal, minutos intensidad, fases de
-sueno y VO2max); correrlo dos veces el mismo dia no duplica la fila.
+sueno y VO2max; AK: BB actual, AL: hora del BB actual "7 dic · 12:11"); correrlo dos veces el mismo dia no duplica la fila.
 
 Por que esta via y no una service account de Google Sheets:
   - El handler ya existe y esta desplegado en el Apps Script v2, con
@@ -60,11 +60,11 @@ JSON_PATH = BASE / "ultimas-metricas.json"
 # URL /exec del Apps Script desplegado (v2). Publica, ya esta en index.html.
 DEFAULT_APPS_SCRIPT_URL = (
     "https://script.google.com/macros/s/"
-    "AKfycbwN8vjCX9A61l6NFTCarumuj6RF7bDEMnS3YYoXnys056EYwM1k5wDMu3-ZLPEz9L1k-A/exec"
+    "AKfycbxGXw00tJnkKy5wghOOIUzUj6kcHjX_85rGBZaQu49T65r2krP-O3RMFkjPY1lhl7xW/exec"
 )
 
 # JSON (leer_metricas_garmin.py) -> campos que acepta depositMetrics (v2).
-# A:H son las basicas; R:AJ son las ampliadas el 7 Dic 2026 (ver
+# A:H son las basicas; R:AL son las ampliadas el 7 Dic 2026 (ver
 # encabezado del control). Las columnas I:Q (Entrenamiento...Ajuste)
 # son del check-in del atleta y el deposito nunca las toca.
 FIELD_MAP = {
@@ -82,6 +82,8 @@ FIELD_MAP = {
     "bb_drenado": "bb_drenado",
     "bb_max": "bb_max",
     "bb_min": "bb_min",
+    "body_battery_actual": "bb_actual",
+    "body_battery_actual_hora": "bb_actual_hora",
     "estres_promedio": "estres_promedio",
     "estres_max": "estres_max",
     "spo2_promedio": "spo2_promedio",
