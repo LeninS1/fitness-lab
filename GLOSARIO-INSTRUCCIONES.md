@@ -164,6 +164,30 @@ Base desde Sheets, columna IndicacionesSkill del miércoles (O4), instrucción d
 - Inicia en la pared y ve despegando poco a poco una pierna y luego las dos.
 - Después practica el hold sin pared.
 
+#### Remo en polea al abdomen 3x12 (accesorio, miércoles, Marc Faucon — guardado 9 Dic 2026)
+
+Base desde Sheets, columna Indicaciones del miércoles (M3), instrucción de Lenin (9 Dic 2026). Ejercicio nuevo en el glosario, como pidió Lenin.
+
+- Agarre cerrado.
+
+#### Remo en polea alta al pecho 3x12 (accesorio, miércoles, Marc Faucon — guardado 9 Dic 2026)
+
+Base desde Sheets, columna Indicaciones del miércoles (M3), instrucción de Lenin (9 Dic 2026).
+
+- Codos hacia adelante, estirar en la medida en que se sienta la espalda y no los brazos.
+
+#### Leg raises en diagonal acostado 3x12/12 (accesorio, lunes, Marc Faucon — guardado 9 Dic 2026)
+
+Base desde Sheets, columna Indicaciones del lunes (M2), instrucción de Lenin (9 Dic 2026).
+
+- Levantar las piernas con la fuerza del abdomen, los pies van a la altura de las rodillas y el regreso es lento y consciente.
+
+#### Jefferson curl (accesorio, miércoles, Marc Faucon — guardado 9 Dic 2026)
+
+Base desde Sheets, columna Indicaciones del miércoles (M3), instrucción de Lenin (9 Dic 2026). Vale para los dos: el 2x sin peso y el 3x @KB/DB ligera.
+
+- Movimiento muy lento y controlado, manteniendo cadera fija; en el que usa peso, usar un peso que no provoque hacer fuerza con la espalda alta o brazos.
+
 ## Perfil del atleta (archivo pendiente, aún no existe)
 
 La skill, cuando el archivo exista, debe leer el **perfil del atleta**
