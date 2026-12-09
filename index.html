@@ -641,6 +641,24 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .kv:last-child{border-bottom:none}
 .kv span{color:var(--muted);font-weight:600} .kv b{text-align:right;font-weight:800;letter-spacing:-.01em}
 .kv a{color:var(--blue);font-weight:800;text-decoration:none}
+
+/* Contraste semanal (9 Dic 2026): semáforo + tendencia 7 días.
+   Los datos vienen de control-cuantitativo/metricas.csv, que el
+   workflow de Garmin actualiza cada mañana. Sin dato = sin dato:
+   nunca se inventa un valor. */
+.sem-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.sem-dot.green{background:var(--green)} .sem-dot.amber{background:var(--amber)} .sem-dot.red{background:var(--red)} .sem-dot.grey{background:var(--muted)}
+.sem-verdict{margin-top:14px;padding:12px 14px;border-radius:var(--radius-sm);font-weight:800;font-size:14.5px;line-height:1.45}
+.sem-verdict.green{background:var(--green-soft);color:#bbf7d0}
+.sem-verdict.amber{background:var(--amber-soft);color:#fde68a}
+.sem-verdict.red{background:var(--red-soft);color:#fecaca}
+.trend-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.trend-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.trend-table th,.trend-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.trend-table th:first-child,.trend-table td:first-child{text-align:left}
+.trend-table th{color:var(--muted);font-weight:700;font-size:12.5px}
+.trend-table tfoot td{font-weight:800;border-bottom:none;color:var(--ink)}
+@media(max-width:560px){.trend-table{font-size:12px}.trend-table th,.trend-table td{padding:6px 3px}.trend-table .sem-dot{width:8px;height:8px;margin-right:4px}.trend-table .col-estres{display:none}}
 ol.steps{margin:12px 0 0;padding-left:20px;line-height:1.65;font-size:14.5px;color:var(--muted);font-weight:500}
 ol.steps b{color:var(--ink)}
 pre.rowbox{background:#050a18;color:#dbeafe;border-radius:var(--radius-sm);padding:16px;overflow-x:auto;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid #1e293b}
@@ -893,7 +911,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <nav class="tabs" aria-label="Secciones">
     <button class="tab active" data-tab="checkin">Check-in</button>
     <button class="tab" data-tab="programa"><span class="tab-long">Sesiones de Entrenamiento</span><span class="tab-short">Sesiones</span></button>
-    <button class="tab" data-tab="semana">Contraste</button>
+    <button class="tab" data-tab="semana">Semana</button>
   </nav>
 
   <!-- CHECK-IN -->
@@ -1082,8 +1100,15 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <!-- SEMANA -->
   <section class="panel" id="panel-semana">
     <div class="card">
-      <h2>Contraste semanal</h2>
-      <div class="kv"><span>Carga aguda</span><b id="w-acute">—</b></div>
+      <h2>Semáforo semanal</h2>
+      <p class="sub" id="weekUpdated">Cargando datos de la semana…</p>
+      <div id="weekSemaphore"></div>
+      <p class="sub" id="weekLoadNote" hidden></p>
+    </div>
+    <div class="card">
+      <h2>Tendencia · últimos 7 días</h2>
+      <div class="trend-wrap"><div id="weekTrend"></div></div>
+      <p class="sub" id="weekTrendNote"></p>
     </div>
   </section>
 
@@ -5226,7 +5251,123 @@ function renderEntries(){
   }
   var mine = entries;
   var totalCarga = mine.reduce(function(s,e){ return s + (parseFloat(e.carga)||0); }, 0);
-  $("w-acute").textContent = mine.length ? String(totalCarga) : "—";
+  var wa = $("w-acute"); if(wa) wa.textContent = mine.length ? String(totalCarga) : "—"; /* w-acute ya no existe en el panel: el semáforo lee metricas.csv */
+}
+
+/* CONTRASTE SEMANAL (9 Dic 2026) — Semáforo + tendencia 7 días.
+   Fuente: control-cuantitativo/metricas.csv (misma carpeta que la
+   app en GitHub Pages), que el workflow de Garmin actualiza cada
+   mañana. Se lee al abrir la pestaña, nunca al abrir la app, para
+   no retrasar el check-in. Sin dato = sin dato: la carga aguda,
+   la crónica y el ACWR hoy no existen porque Garmin no devuelve
+   carga y carga_dia está vacía en el CSV; aparecen solos cuando
+   haya carga registrada por día. */
+var weekContrastLoaded = false;
+function parseCsvText(text){
+  var rows = [], row = [], cur = "", inQ = false;
+  text = String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  for(var i = 0; i < text.length; i++){
+    var ch = text[i];
+    if(inQ){
+      if(ch === '"'){ if(text[i+1] === '"'){ cur += '"'; i++; } else inQ = false; }
+      else cur += ch;
+    } else if(ch === '"'){ inQ = true; }
+    else if(ch === ","){ row.push(cur); cur = ""; }
+    else if(ch === "\n"){ row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += ch;
+  }
+  if(cur !== "" || row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+function weekNum(v){ var n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isNaN(n) ? null : n; }
+function fmtFechaCorta(iso){
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+  if(!m) return String(iso || "—");
+  var meses = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  return parseInt(m[3], 10) + " " + meses[parseInt(m[2], 10) - 1];
+}
+function avgNums(vals){ var v = vals.filter(function(x){ return x != null; }); if(!v.length) return null; return Math.round(v.reduce(function(a,b){ return a+b; }, 0) / v.length * 10) / 10; }
+function toneDot(tone){ var cls = tone === "bad" ? "red" : tone === "warn" ? "amber" : (tone === "good" || tone === "excellent") ? "green" : "grey"; return '<span class="sem-dot ' + cls + '" aria-hidden="true"></span>'; }
+function renderWeekContrast(rows){
+  var sem = $("weekSemaphore"), upd = $("weekUpdated"), note = $("weekLoadNote"),
+      trend = $("weekTrend"), tnote = $("weekTrendNote");
+  if(!rows.length){
+    if(upd) upd.textContent = "Todavía no hay días con dato en metricas.csv.";
+    if(sem) sem.innerHTML = "";
+    if(trend) trend.innerHTML = "";
+    return;
+  }
+  rows.sort(function(a,b){ return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; });
+  var w7 = rows.slice(-7), last = rows[rows.length - 1];
+  if(upd) upd.textContent = "Hasta " + fmtFechaCorta(last.fecha) + " · " + rows.length + " día(s) con dato en total.";
+  function col(key){ return w7.map(function(r){ return weekNum(r[key]); }); }
+  var rdy = weekNum(last.readiness), bb = weekNum(last.body_battery_manana),
+      hrv = weekNum(last.hrv_ms), suenoH = weekNum(last.sueno_h), suenoScore = weekNum(last.sueno_score),
+      hrvSem = weekNum(last.hrv_semanal);
+  function val(v, suffix){ return v == null ? "sin dato" : (String(v) + (suffix || "")); }
+  function semRow(label, text, tone){ return '<div class="kv"><span>' + toneDot(tone) + esc(label) + '</span><b>' + esc(text) + '</b></div>'; }
+  var evRdy = evaluateMetric("readiness", rdy), evHrv = evaluateMetric("hrv", hrv),
+      evSueno = evaluateMetric("sleepHours", suenoH), evBb = evaluateMetric("bb", bb);
+  var html = "";
+  html += semRow("Readiness hoy", val(rdy), evRdy.tone);
+  html += semRow("HRV anoche", val(hrv, " ms") + (hrvSem != null ? " · semanal " + hrvSem + " ms" : ""), evHrv.tone);
+  html += semRow("Sueño anoche", suenoH == null ? "sin dato" : suenoH + " h" + (suenoScore != null ? " · score " + suenoScore : ""), evSueno.tone);
+  html += semRow("Body Battery mañana", val(bb), evBb.tone);
+  html += semRow("Carga aguda 7 d / ACWR", "sin dato", "empty");
+  if(sem) sem.innerHTML = html;
+  if(note){ note.hidden = false; note.textContent = "La carga no está: Garmin no devuelve carga aguda/crónica y carga_dia está vacía en el CSV. El ACWR aparece solo cuando haya carga registrada por día."; }
+  /* Veredicto de hoy: regla del skill (Readiness <40 o Body Battery
+     <50 → recortar 30–40%); si no, el peor tono de las 4 señales. */
+  var verdict, vcls;
+  if((rdy != null && rdy < 40) || (bb != null && bb < 50)){ verdict = "Recortar 30–40% la sesión de hoy."; vcls = "red"; }
+  else if([evRdy.tone, evHrv.tone, evSueno.tone, evBb.tone].indexOf("bad") >= 0 || [evRdy.tone, evHrv.tone, evSueno.tone, evBb.tone].indexOf("warn") >= 0){ verdict = "Atención: al menos una señal viene baja; valora bajar la intensidad hoy."; vcls = "amber"; }
+  else { verdict = "Verde: entrenar según lo programado."; vcls = "green"; }
+  if(sem) sem.innerHTML += '<div class="sem-verdict ' + vcls + '">' + esc(verdict) + '</div>';
+  /* Tendencia: una fila por día, punto de color con el tono de la app. */
+  function cell(metric, v, fmt, cls){ if(v == null) return '<td class="' + (cls || "") + '">—</td>'; var ev = evaluateMetric(metric, v); return '<td class="' + (cls || "") + '">' + toneDot(ev.tone) + esc(fmt(v)) + "</td>"; }
+  var t = '<table class="trend-table"><thead><tr><th>Fecha</th><th>FC</th><th>HRV</th><th>Sueño</th><th>BB</th><th>Readiness</th><th class="col-estres">Estrés</th></tr></thead><tbody>';
+  w7.forEach(function(r){
+    t += "<tr><td>" + esc(fmtFechaCorta(r.fecha)) + "</td>"
+      + cell("fc", weekNum(r.fc_reposo), function(v){ return Math.round(v); })
+      + cell("hrv", weekNum(r.hrv_ms), function(v){ return Math.round(v); })
+      + cell("sleepHours", weekNum(r.sueno_h), function(v){ return v + " h"; })
+      + cell("bb", weekNum(r.body_battery_manana), function(v){ return Math.round(v); })
+      + cell("readiness", weekNum(r.readiness), function(v){ return Math.round(v); })
+      + cell("stress", weekNum(r.estres_promedio), function(v){ return Math.round(v); }, "col-estres")
+      + "</tr>";
+  });
+  function avgCell(v, cls){ return '<td class="' + (cls || "") + '">' + (v == null ? "—" : esc(String(v))) + "</td>"; }
+  t += '</tbody><tfoot><tr><td>Promedio</td>'
+    + avgCell(avgNums(col("fc_reposo"))) + avgCell(avgNums(col("hrv_ms")))
+    + avgCell(avgNums(col("sueno_h"))) + avgCell(avgNums(col("body_battery_manana")))
+    + avgCell(avgNums(col("readiness"))) + avgCell(avgNums(col("estres_promedio")), "col-estres")
+    + "</tr></tfoot></table>";
+  if(trend) trend.innerHTML = t;
+  if(tnote) tnote.textContent = "Promedios de los " + w7.length + " día(s) con dato. Los puntos usan los mismos umbrales de «Métricas del día»; donde no hay dato, «—».";
+}
+function loadWeekContrast(force){
+  if(weekContrastLoaded && !force) return;
+  weekContrastLoaded = true;
+  var upd = $("weekUpdated");
+  if(!window.fetch){ if(upd) upd.textContent = "Este navegador no puede leer el archivo de la semana."; return; }
+  fetch("control-cuantitativo/metricas.csv", {cache:"no-store"}).then(function(res){
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    return res.text();
+  }).then(function(text){
+    var grid = parseCsvText(text);
+    if(grid.length < 2) throw new Error("CSV vacío");
+    var head = grid[0].map(function(h){ return String(h || "").trim(); });
+    var rows = grid.slice(1).map(function(r){
+      var o = {};
+      head.forEach(function(h, i){ o[h] = (r[i] == null ? "" : r[i]).trim(); });
+      return o;
+    }).filter(function(o){ return o.fecha; });
+    renderWeekContrast(rows);
+  }).catch(function(){
+    if(upd) upd.textContent = "No se pudo leer control-cuantitativo/metricas.csv. Revisa la conexión e inténtalo de nuevo.";
+    var sem = $("weekSemaphore"); if(sem) sem.innerHTML = "";
+    var trend = $("weekTrend"); if(trend) trend.innerHTML = "";
+  });
 }
 
 /* Tabs + historial con hash: cada vista deja su ruta en el hash
@@ -5256,6 +5397,7 @@ window.addEventListener("hashchange", applyRoute);
 function switchTab(name, skipPush){
   document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab===name); });
   document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-"+name); });
+  if(name === "semana") loadWeekContrast();
   if(!skipPush) pushRoute("#/" + name);
 }
 document.querySelectorAll("[data-tab]").forEach(function(el){
