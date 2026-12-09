@@ -3885,12 +3885,6 @@ function renderDayMetrics(){
     }
     return updated || "";
   }
-  function metaTwo(main, extra){
-    var h = "";
-    if(main) h += '<span class="pf-when">' + esc(main) + "</span>";
-    if(extra) h += '<span class="pf-when">' + esc(extra) + "</span>";
-    return h;
-  }
   var fcVal = String(prof.fcReposo || "").trim();
   if(!fcVal && fieldVal("f-fc")) fcVal = metricNumber(fieldVal("f-fc")) + " ppm";
   var fcMeta = String(prof.fcReposoAt || "").trim();
@@ -3914,7 +3908,7 @@ function renderDayMetrics(){
     {label:"VO2 máx", metric:"vo2", icon:"vo2", display: vo2Val || "—",
      meta: /^sin/i.test(vo2Val) ? "" : (vo2Meta ? metaMain(vo2Meta) : (updated || ""))},
     {label:"Altitud de entrenamiento", metric:"altitud", icon:"altitud", display: altVal || "—",
-     meta: /^sin/i.test(altVal) ? "" : metaTwo(altLoc, updated)}
+     meta: /^sin/i.test(altVal) ? "" : altLoc}
   ];
   EXTRA_METRICS.forEach(function(def){
     if(def.key === "vo2Extra") return; /* VO2 ya está como principal */
@@ -3929,7 +3923,6 @@ function renderDayMetrics(){
   cards = cards.filter(function(c){ return modelSupportsMetric(modeloReloj, c.info || c.metric); });
   grid.innerHTML = cards.map(function(c, idx){
     var metaHtml = c.meta ? '<span class="pf-when">' + esc(c.meta) + "</span>" : "";
-    if(c.metric === "altitud" && c.meta && c.meta.indexOf("<span") === 0){ metaHtml = c.meta; }
     return '<div class="profile-field is-watch" data-metric="' + esc(c.metric) + '" data-info="' + esc(c.info || c.metric) + '" style="--d:' + (idx * 0.05) + 's"><span>' + esc(c.label) + '</span><div class="pf-row"><b class="' + (c.display === "—" ? "pending" : "") + '">' + esc(c.display) + "</b>" + metaHtml + "</div></div>";
   }).join("");
   decorateDayMetrics();
