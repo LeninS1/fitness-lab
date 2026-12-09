@@ -6,6 +6,7 @@
 //   GET  ?action=profiles[&code=...]                     -> {profiles:{lenin:{name,photo}, ...}}
 //   POST {action:"saveProfile", athlete, code, name, photo} -> {ok:true} (hoja "Perfiles" del archivo de Accesos)
 //   POST {action:"depositMetrics", token, athlete, ...}  -> {ok:true} (para el workflow de Garmin: anexa/actualiza la fila de la fecha en el control)
+//   POST {action:"saveScores", athlete, code, fecha, dia, scores:[{dia,bloque,ejercicio,score,estado}]} -> {ok:true, saved:true} (botón «Entrenamiento finalizado»: una fila por día en el control del atleta, detalle por bloque en Observaciones P; ver GLOSARIO-FINALIZAR-ENTRENAMIENTO.md)
 // Seguridad: si llega code, se valida contra Accesos y debe coincidir con el atleta pedido.
 // Sin code se sirve igual SOLO porque la puerta está desactivada temporalmente; al reactivarla, exigir código siempre.
 // depositMetrics exige el token guardado en Propiedades del script (METRICS_TOKEN), nunca en la repo ni en Sheets.
@@ -183,6 +184,7 @@ function doPost(e) {
   const body = JSON.parse(e.postData.contents);
   const action = (body.action || '').trim();
   if (action === 'saveProfile') return postSaveProfile(body);
+  if (action === 'saveScores') return postSaveScores(body);
   if (action === 'depositMetrics') return postDepositMetrics(body);
   if (action === 'triggerWorkflow') return postTriggerWorkflow(body);
 
@@ -262,6 +264,53 @@ function postSaveProfile(body) {
   }
   sheet.appendRow([athlete, name, photo]);
   return json({ ok: true, saved: true, athlete: athlete });
+}
+
+// ---- Scores del botón «Entrenamiento finalizado» ----
+// Contrato (index.html, finishWorkout): POST {action:"saveScores", athlete,
+// code, fecha, dia, scores:[{dia, bloque, ejercicio, score, estado}]}.
+// Destino (GLOSARIO-FINALIZAR-ENTRENAMIENTO.md): archivo de control diario
+// del atleta, pestaña con su nombre, UNA fila por día (columna A = fecha);
+// el detalle por bloque va en Observaciones (P), con formato
+// "Ejercicio: score 8; Ejercicio 2: sin dato". Un score vacío es
+// "sin dato", nunca cero ni valor inventado. Si ya existe fila de esa
+// fecha (check-in o depósito del reloj), se actualiza solo P y se
+// conserva todo lo demás; nunca se anexa una segunda fila del día.
+// Sin al menos un score con valor no se guarda nada y se responde
+// ok:false, para que la app no muestre el ✓ de guardado.
+function postSaveScores(body) {
+  const athlete = String(body.athlete || '').trim();
+  const code = body.code || '';
+  if (code) {
+    const checked = checkedAthlete(code);
+    if (!checked || checked !== athlete) return json({ ok: false, error: 'Código no válido para este atleta' });
+  }
+  if (!CONTROL_FILES[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
+  const scores = Array.isArray(body.scores) ? body.scores : [];
+  const conScore = scores.filter(function(s) { return String((s && s.score) || '').trim() !== ''; });
+  if (!conScore.length) return json({ ok: false, error: 'Sin scores con valor: no se guarda nada' });
+  const fecha = String(body.fecha || '').trim();
+  if (!fecha) return json({ ok: false, error: 'Sin fecha' });
+  const detalle = scores.map(function(s) {
+    const ej = String((s && s.ejercicio) || '').trim() || 'Sin ejercicio';
+    const sc = String((s && s.score) || '').trim();
+    return sc ? (ej + ': score ' + sc) : (ej + ': sin dato');
+  }).join('; ');
+  const ss = SpreadsheetApp.openById(CONTROL_FILES[athlete]);
+  const sheet = ss.getSheetByName(ATHLETE_NAMES[athlete]);
+  const rows = sheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    const cell = rows[i][0] instanceof Date ? Utilities.formatDate(rows[i][0], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(rows[i][0] || '').trim();
+    if (cell === fecha) {
+      sheet.getRange(i + 1, 16).setValue(detalle);
+      return json({ ok: true, saved: true, athlete: athlete, row: i + 1, scores: conScore.length });
+    }
+  }
+  const row = new Array(17).fill('');
+  row[0] = fecha;
+  row[15] = detalle;
+  sheet.appendRow(row);
+  return json({ ok: true, saved: true, athlete: athlete, row: sheet.getLastRow(), scores: conScore.length });
 }
 
 // ---- Métricas del reloj ----
