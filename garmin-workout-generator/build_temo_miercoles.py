@@ -34,7 +34,7 @@ OUT_DIR = Path("/home/hatch/workspace/ts-spaces/fitness-lab-compartida/assets/fi
 # (nombre, sets, reps, descanso tras cada serie en s)
 FUERZA = [
     ("Back Squat", 3, 6, 90),          # principal
-    ("RFESS", 3, 8, 60),
+    ("Romanian Deadlift", 3, 8, 60),
     ("Hip Thrust", 3, 8, 60),
     ("Calf raises @agrega peso", 3, 15, 60),
     ("Seated banded tibial curl", 3, 15, 60),
