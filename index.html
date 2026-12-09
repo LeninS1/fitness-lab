@@ -437,7 +437,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
    El texto NO va dentro de la tarjeta (tienen overflow:hidden y se
    recortaría): se muestra en un desplegable único fijado al
    viewport, junto al botón. */
-.metric-info-btn{position:relative;display:inline-grid;vertical-align:super;flex:0 0 auto;width:16px;height:16px;min-height:16px;margin:0;padding:0;border-radius:4px;border:1px solid #5b6b84;background:#232d3f;color:#d6deeb;font-family:Georgia,"Times New Roman",serif;font-size:10px;font-weight:700;font-style:italic;line-height:1;place-items:center;cursor:pointer;box-shadow:none;z-index:3}
+.metric-info-btn{position:relative;display:inline-grid;vertical-align:super;flex:0 0 auto;width:13px;height:13px;min-height:13px;margin:0;padding:0;border-radius:3px;border:1px solid #5b6b84;background:#232d3f;color:#d6deeb;font-family:Georgia,"Times New Roman",serif;font-size:8px;font-weight:700;font-style:italic;line-height:1;place-items:center;cursor:pointer;box-shadow:none;z-index:3}
 .metric-info-btn::after{content:"";position:absolute;inset:-10px}
 .metric-info-btn:hover{background:#2c384e;border-color:#7688a3}
 .metric-info-btn:focus-visible{outline:2px solid #94a3b8;outline-offset:2px}
@@ -447,7 +447,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
    margen arriba para no tocar el icono de la esquina. */
 .metric-value-wrap{display:flex;align-items:flex-start;gap:5px;margin-top:6px}
 .field .metric-value-wrap input,.field .metric-value-wrap select,.field .metric-value-wrap textarea,.profile-field .metric-value-wrap input,.profile-field .metric-value-wrap select,.profile-field .metric-value-wrap textarea{flex:1 1 auto;min-width:0;width:auto}
-.metric-value-wrap .metric-info-btn{margin-top:3px}
+.metric-value-wrap .metric-info-btn{margin-top:1px}
 .metric-info-pop{position:fixed;z-index:9999;max-width:min(260px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px -12px rgba(0,0,0,.55);padding:11px 12px 12px;font-size:12.5px;line-height:1.5;color:var(--ink)}
 .metric-info-pop[hidden]{display:none !important}
 .metric-info-pop strong{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
@@ -732,7 +732,7 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 .profile-field .pf-row{display:flex;flex-wrap:wrap;align-items:flex-start}
 .profile-field .pf-row b{flex:0 1 auto;min-width:0;max-width:calc(100% - 26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .profile-field .pf-row .pf-when,.profile-field .pf-row .pf-loc{flex:1 1 100%;font-size:10.5px;line-height:1.35;font-weight:600;color:#6f7f9a;opacity:.85;text-align:left;white-space:nowrap;max-width:100%;margin-top:5px}
-.profile-field .pf-row .metric-info-btn{flex:0 0 auto;margin:5px 0 0 5px}
+.profile-field .pf-row .metric-info-btn{flex:0 0 auto;margin:1px 0 0 4px} /* «i» SUPERÍNDICE del valor (Lenin, 9 dic 12:05): 13 px y pegada arriba, no a media altura del número; el área táctil sigue siendo grande por el ::after de la base */
 .profile-field span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .profile-field b{display:block;font-size:14.5px;line-height:1.35;font-weight:800;letter-spacing:-.01em}
 .profile-field b.pending{color:var(--muted);font-weight:700}
@@ -1099,7 +1099,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <h2>Semáforo semanal</h2>
       <p class="sub" id="weekUpdated">Cargando datos de la semana…</p>
       <div id="weekSemaphore"></div>
-      <p class="sub" id="weekLoadNote" hidden></p>
     </div>
     <div class="card">
       <h2>Tendencia · últimos 7 días</h2>
@@ -5285,8 +5284,13 @@ function renderEntries(){
    mañana. Se lee al abrir la pestaña, nunca al abrir la app, para
    no retrasar el check-in. Sin dato = sin dato: la carga aguda,
    la crónica y el ACWR hoy no existen porque Garmin no devuelve
-   carga y carga_dia está vacía en el CSV; aparecen solos cuando
-   haya carga registrada por día. */
+   carga y carga_dia está vacía en el CSV. REGLA (Lenin, 9 dic):
+   eso NO se imprime en la página: ni la fila «Carga aguda / ACWR
+   — sin dato» ni ninguna nota explicando que falta la carga. Lo
+   que Lenin debe saber se le dice en la conversación, no en el
+   código de la página; en la app solo va lo esencial para
+   entrenar. La fila de carga solo vuelve cuando haya carga real
+   que mostrar. */
 var weekContrastLoaded = false;
 function parseCsvText(text){
   var rows = [], row = [], cur = "", inQ = false;
@@ -5314,7 +5318,7 @@ function fmtFechaCorta(iso){
 function avgNums(vals){ var v = vals.filter(function(x){ return x != null; }); if(!v.length) return null; return Math.round(v.reduce(function(a,b){ return a+b; }, 0) / v.length * 10) / 10; }
 function toneDot(tone){ var cls = tone === "bad" ? "red" : tone === "warn" ? "amber" : (tone === "good" || tone === "excellent") ? "green" : "grey"; return '<span class="sem-dot ' + cls + '" aria-hidden="true"></span>'; }
 function renderWeekContrast(rows){
-  var sem = $("weekSemaphore"), upd = $("weekUpdated"), note = $("weekLoadNote"),
+  var sem = $("weekSemaphore"), upd = $("weekUpdated"),
       trend = $("weekTrend"), tnote = $("weekTrendNote");
   if(!rows.length){
     if(upd) upd.textContent = "Todavía no hay días con dato en metricas.csv.";
@@ -5338,9 +5342,7 @@ function renderWeekContrast(rows){
   html += semRow("HRV anoche", val(hrv, " ms") + (hrvSem != null ? " · semanal " + hrvSem + " ms" : ""), evHrv.tone);
   html += semRow("Sueño anoche", suenoH == null ? "sin dato" : suenoH + " h" + (suenoScore != null ? " · score " + suenoScore : ""), evSueno.tone);
   html += semRow("Body Battery mañana", val(bb), evBb.tone);
-  html += semRow("Carga aguda 7 d / ACWR", "sin dato", "empty");
   if(sem) sem.innerHTML = html;
-  if(note){ note.hidden = false; note.textContent = "La carga no está: Garmin no devuelve carga aguda/crónica y carga_dia está vacía en el CSV. El ACWR aparece solo cuando haya carga registrada por día."; }
   /* Veredicto de hoy: regla del skill (Readiness <40 o Body Battery
      <50 → recortar 30–40%); si no, el peor tono de las 4 señales. */
   var verdict, vcls;
