@@ -127,8 +127,8 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
    representa el valor que muestra (verde = óptimo, lima = bien,
    ámbar = atención, rojo = bajo/alto según la métrica), lleva una
    barra inferior cuya longitud es el valor en su escala, y un
-   símbolo pequeño propio de esa métrica, centrado verticalmente a
-   la derecha de la tarjeta, animado SOLO en su svg interior con
+   símbolo pequeño propio de esa métrica, en la esquina superior
+   derecha de la tarjeta, animado SOLO en su svg interior con
    el gesto de lo que mide (la FC late, la batería pulsa, la flama
    parpadea…): la animación nunca va en el contenedor posicionado
    (.metric-corner), para que el icono no se mueva de su sitio.
@@ -151,33 +151,29 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .profile-field.is-watch b{font-family:var(--display);font-size:19px;letter-spacing:-.02em}
 .profile-field[data-has-value="true"] b{color:color-mix(in srgb,var(--m-color) 78%,var(--ink))}
 .profile-field input{padding-right:4px}
-/* Icono de la métrica CENTRADO VERTICALMENTE en TODA la tarjeta
+/* Icono de la métrica en la ESQUINA SUPERIOR DERECHA de su tarjeta
    (check-in .field y perfil / «Métricas del día» .profile-field):
-   mismo aire arriba y abajo, sea cual sea la altura de la tarjeta.
-   Es la regla de Lenin (7 dic: «siguen estando arriba»); el
-   arreglo anterior del viewBox solo centraba el dibujo DENTRO del
-   recuadro (≤1 px) y el recuadro seguía clavado arriba, por eso
-   en pantalla no se notaba nada.
-   OTRA VÍA que top:50% + translateY(-50%): ese centrado se quitó
-   el 9 dic y, además, este archivo trae `transform:none` en el
-   propio .metric-corner, que anularía en silencio cualquier
-   translateY que se volviera a poner. Aquí no hay transform: el
-   recuadro tiene altura fija (28 px) con top:0 + bottom:0 y
-   margin auto arriba y abajo, que lo centra verticalmente sin
-   depender de ningún transform y sin que las animaciones del svg
-   interior lo muevan. La animación, si la hay, va solo en el svg
-   interior (ver las reglas [data-metric] de abajo). La etiqueta
-   deja 32 px libres a la derecha para no meterse debajo del icono
-   (su borde izquierdo queda 25 px dentro del contenido). */
-.metric-corner{position:absolute;right:9px;top:0;bottom:0;margin-top:auto;margin-bottom:auto;height:28px;width:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--m-color) 18%,var(--surface));border:1px solid color-mix(in srgb,var(--m-color) 38%,transparent);color:var(--m-color);opacity:.5;z-index:2;pointer-events:none;transition:opacity .3s ease,background .3s ease,box-shadow .3s ease}
+   el recuadro de 28 px va clavado arriba a la derecha (top:9px,
+   right:9px), sea cual sea la altura de la tarjeta. Es la regla de
+   Lenin (9 dic 11:49: «ese bloque debe estar en la esquina superior
+   derecha del bloque que lo contiene»); antes el recuadro estaba
+   centrado verticalmente en toda la tarjeta (pedido del 7 dic),
+   pero eso ya no es lo que quiere. Lo que NO cambia: el dibujo
+   sigue centrado DENTRO del recuadro (grid + place-items:center y
+   el viewBox por icono), así que el icono no se mueve de su sitio.
+   Sin transform: el recuadro no depende de ningún translate y las
+   animaciones van solo en el svg interior (ver las reglas
+   [data-metric] de abajo). La etiqueta deja 32 px libres a la
+   derecha para no meterse debajo del icono (su borde izquierdo
+   queda 25 px dentro del contenido). */
+.metric-corner{position:absolute;right:9px;top:9px;height:28px;width:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--m-color) 18%,var(--surface));border:1px solid color-mix(in srgb,var(--m-color) 38%,transparent);color:var(--m-color);opacity:.5;z-index:2;pointer-events:none;transition:opacity .3s ease,background .3s ease,box-shadow .3s ease}
 /* El recuadro ES un <span>, y la regla genérica `.profile-field span`
    (display:block; margin-bottom:4px; color:var(--muted)) le gana en
    especificidad a `.metric-corner` y lo rompe por dentro: le quita
-   el grid que centra el dibujo, le fija margin-bottom:4px (eso
-   anulaba el margin auto y mandaba el recuadro abajo) y le cambia
-   el color. Esta regla, más específica, lo blinda: grid, margins
-   auto y color de la métrica, por encima de la genérica. */
-.field>.metric-corner,.profile-field>.metric-corner{display:grid;place-items:center;margin-top:auto;margin-bottom:auto;color:var(--m-color)}
+   el grid que centra el dibujo, le fija margin-bottom:4px y le cambia
+   el color. Esta regla, más específica, lo blinda: grid, margin:0
+   y color de la métrica, por encima de la genérica. */
+.field>.metric-corner,.profile-field>.metric-corner{display:grid;place-items:center;margin:0;color:var(--m-color)}
 .field>label,.profile-field>span:first-child{padding-right:32px}
 /* Fila del valor en «Métricas del día» (.pf-row): valor + «i»
    superíndice en la misma fila (flex con wrap); el valor se encoge
