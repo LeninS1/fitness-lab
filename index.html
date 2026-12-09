@@ -3591,11 +3591,17 @@ function syncActionUrl(action){
    action=updateMetrics, sin pulsar el botón; (2) la última lectura
    aplicada se guarda en localStorage por atleta, y al abrir se
    pinta la caché de inmediato mientras llega el servidor; sin
-   red, la caché sigue mostrando los valores. La hora que se
-   muestra debajo de cada valor es la hora en que se OBTUVO la
-   lectura ("actualizado 7 dic · 11:52"); la fecha de la lectura
-   ("7 dic 2026") es la que devuelve el servidor y NO se le
-   inventa una hora de medición. */
+   red, la caché sigue mostrando los valores. La fecha/hora que se
+   muestra debajo de cada valor es la de la ÚLTIMA LECTURA DEL
+   RELOJ, nunca la hora en que se abre la app (9 dic 2026: Lenin
+   vio «9 dic · 11:44» al abrir, que era la hora de apertura, no
+   la de la lectura; la lectura real era «9 dic · 11:33»). Esa
+   hora vive en control-cuantitativo/ultimas-metricas.json
+   (fecha_lectura), que escribe el workflow al leer Garmin, y
+   solo existe para Lenin; para los demás atletas la etiqueta es
+   la fecha de la última fila que devuelve el servidor
+   («9 dic 2026»), sin inventarle ninguna hora. La caché guarda
+   esa etiqueta del servidor, no la hora en que se guardó. */
 var MESES_CORTOS_ES_ = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 function formatFechaHoraCorta_(d){
   if(!(d instanceof Date) || isNaN(d.getTime())) return "";
@@ -3608,7 +3614,7 @@ function saveWatchMetricsCache(m, fechaLectura){
   try{
     localStorage.setItem(watchMetricsCacheKey_(current), JSON.stringify({
       savedAt: new Date().toISOString(),
-      savedLabel: formatFechaHoraCorta_(new Date()),
+      savedLabel: (m && m.fetchedLabel) || "", /* etiqueta del servidor (última lectura), nunca la hora en que se guardó */
       fechaLectura: fechaLectura || "",
       metrics: m
     }));
@@ -3622,6 +3628,22 @@ function loadWatchMetricsCache(athlete){
     if(!c || !c.metrics || typeof c.metrics !== "object") return null;
     return c;
   }catch(e){ return null; }
+}
+/* Etiqueta de fecha/hora de la última lectura del reloj (ver el
+   comentario de persistencia de arriba). La hora real vive en
+   control-cuantitativo/ultimas-metricas.json (fecha_lectura), que
+   escribe el workflow al leer Garmin; ese archivo solo existe
+   para Lenin. Para los demás atletas, o si el archivo no se puede
+   leer, la etiqueta honesta es la fecha de la última fila
+   (fechaFallback, p. ej. «9 dic 2026»), sin inventarle hora.
+   Nunca rechaza: si algo falla, devuelve el fallback. */
+function fetchReadingLabel(athlete, fechaFallback){
+  var fallback = fechaFallback || "";
+  if(athlete !== "lenin" || !window.fetch) return Promise.resolve(fallback);
+  return fetch("control-cuantitativo/ultimas-metricas.json", {cache:"no-store"})
+    .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+    .then(function(j){ return (j && j.fecha_lectura) ? String(j.fecha_lectura) : fallback; })
+    .catch(function(){ return fallback; });
 }
 function applyWatchMetricsFromCache(athlete){
   var c = loadWatchMetricsCache(athlete);
@@ -3647,11 +3669,13 @@ function loadWatchMetricsAuto(){
     .then(function(data){
       var m = extractWatchMetrics(data);
       if(!m) return;
-      m.fetchedLabel = formatFechaHoraCorta_(new Date());
       m.fechaLectura = (data && data.fecha) || m.fechaLectura || "";
-      applyWatchMetrics(m);
-      saveWatchMetricsCache(m, m.fechaLectura);
-      renderProfile();
+      return fetchReadingLabel(current, m.fechaLectura).then(function(label){
+        m.fetchedLabel = label;
+        applyWatchMetrics(m);
+        saveWatchMetricsCache(m, m.fechaLectura);
+        renderProfile();
+      });
     })
     .catch(function(){ /* Sin red: se queda la caché ya pintada. */ });
 }
@@ -3896,9 +3920,11 @@ function renderDayMetrics(){
     return n === "" ? v : n + (suffix || "");
   }
   function metaMain(main){
-    /* Fecha/hora de la obtención debajo del valor: si la meta propia
-       es solo fecha sin hora, se le añade la hora en que se obtuvo;
-       si ya trae hora, esa es la del dato y no se duplica. */
+    /* Fecha/hora de la ÚLTIMA LECTURA DEL RELOJ debajo del valor
+       (updated = etiqueta del servidor, nunca la hora de apertura):
+       si la meta propia es solo fecha sin hora, se le añade la hora
+       de la lectura; si ya trae hora, esa es la del dato y no se
+       duplica. Sin hora en la etiqueta, la fecha va sola. */
     if(main){
       if(main.indexOf(":") >= 0) return main;
       if(updatedTime) return main + " · " + updatedTime;
@@ -4027,8 +4053,9 @@ function metricNumber(v){
    de solo lectura del check-in. Devuelve el resumen aplicado. */
 function applyWatchMetrics(m){
   var a = ATHLETES[current];
-  /* Hora en que se obtuvo esta lectura: nunca es una hora de
-     medición inventada, es la hora de la obtención / de la caché. */
+  /* Etiqueta de la última lectura del reloj (del servidor o de la
+     caché, que guarda la del servidor): nunca es la hora en que
+     se abre la app ni una hora de medición inventada. */
   if(a){
     if(m.fetchedLabel) a.watchMetricsUpdatedAt = m.fetchedLabel;
     if(m.fechaLectura) a.watchMetricsFecha = m.fechaLectura;
@@ -4120,18 +4147,20 @@ function updateWatchMetrics(){
           else finish("El proceso terminó sin devolver métricas nuevas. Inténtalo de nuevo en unos minutos.", false);
           return;
         }
-        m.fetchedLabel = formatFechaHoraCorta_(new Date());
         m.fechaLectura = (data && data.fecha) || m.fechaLectura || "";
-        var applied = applyWatchMetrics(m);
-        saveWatchMetricsCache(m, m.fechaLectura);
-        renderProfile();
-        if(isFallback) finish("La lectura en vivo aún no está configurada. Mostrando la última lectura guardada: " + applied.join(" · ") + ".", true);
-        /* 7 Dic 2026, pedido de Lenin: tras una lectura correcta NO se
-           muestra ningún texto debajo del botón. Los valores ya se ven
-           en «Métricas del día», cada uno con su fecha y hora; el
-           estado solo se usa mientras la lectura corre («Lanzando la
-           lectura…» / «Leyendo tus métricas…») y para avisar si falla. */
-        else finish("", true);
+        return fetchReadingLabel(current, m.fechaLectura).then(function(label){
+          m.fetchedLabel = label;
+          var applied = applyWatchMetrics(m);
+          saveWatchMetricsCache(m, m.fechaLectura);
+          renderProfile();
+          if(isFallback) finish("La lectura en vivo aún no está configurada. Mostrando la última lectura guardada: " + applied.join(" · ") + ".", true);
+          /* 7 Dic 2026, pedido de Lenin: tras una lectura correcta NO se
+             muestra ningún texto debajo del botón. Los valores ya se ven
+             en «Métricas del día», cada uno con su fecha y hora; el
+             estado solo se usa mientras la lectura corre («Lanzando la
+             lectura…» / «Leyendo tus métricas…») y para avisar si falla. */
+          else finish("", true);
+        });
       })
       .catch(function(){
         if(isFallback) finish("La lectura en vivo aún no está configurada y no se pudo leer la última lectura guardada.", false);
