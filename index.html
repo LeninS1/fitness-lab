@@ -2518,35 +2518,58 @@ function parseVolumenBlocks(volumen){
   if(!text) return out;
   var low = text.toLowerCase();
   if(low.indexOf("definido en tu programa") >= 0 || low.indexOf("definida en tu programa") >= 0) return out;
-  var segments = text.split(/\s*\|\s*/);
-  var gymText = segments[0] || "";
-  /* Segmentos tras el gym: "Skill:" va a su propio bloque (antes del
-     workout) y "Workout:" al workout; un "Superset:" NO es workout,
-     es un accesorio más (corrección 9 Dic 2026, lunes de Marc);
-     lo demás se trata como workout. */
+  /* Cada segmento tras "|" se clasifica POR SU PREFIJO, no por su
+     posición (corrección 9 Dic 2026, jueves de Temo): antes, el
+     segmento 0 se asumía gym y el resto workout, así que un
+     "Skill: ..." AL INICIO se comía el texto y el gym entero
+     (Bench Press, Chest Fly…) se perdía — o caía como un solo
+     workout. Ahora "Skill:" va a su bloque, "Superset:" a
+     accesorios, "Workout:" al workout, y un segmento sin prefijo
+     es gym, salvo que su propio texto sea un workout (EMOM /
+     AMRAP / FOR TIME / Min 1). */
   var skillText = "";
   var supersetText = "";
   var workoutParts = [];
-  segments.slice(1).forEach(function(seg){
+  var gymSegments = [];
+  text.split(/\s*\|\s*/).forEach(function(seg){
     var s = String(seg || "").trim();
+    if(!s) return;
     if(/^skill\s*:/i.test(s)) skillText = s.replace(/^\s*skill\s*:\s*/i, "").trim();
     else if(/^superset\b/i.test(s)) supersetText = (supersetText ? supersetText + ", " : "") + s;
-    else workoutParts.push(s);
+    else if(/^workout\s*:/i.test(s)) workoutParts.push(s.replace(/^\s*workout\s*:\s*/i, "").trim());
+    else if(/^(EMOM|AMRAP|FOR TIME|WOD)\b/i.test(s) || /\bMin\s*\d+\s*:/i.test(s)) workoutParts.push(s);
+    else gymSegments.push(s);
   });
-  var workoutText = workoutParts.join(" | ").replace(/^\s*workout\s*:\s*/i, "").trim();
+  var gymText = gymSegments.join(", ");
+  var workoutText = workoutParts.join(" | ").trim();
   /* También sin "|": un "Workout:" a mitad del texto separa el bloque. */
   if(!workoutText){
     var wi = gymText.search(/\bworkout\s*:/i);
     if(wi >= 0){ workoutText = gymText.slice(wi).replace(/^\s*workout\s*:\s*/i, "").trim(); gymText = gymText.slice(0, wi).trim(); }
   }
-  /* También sin "|": un "Skill:" a mitad del texto separa el bloque. */
+  /* También sin "|": un "Skill:" a mitad del texto separa el bloque.
+     Se quita SOLO el tramo del skill del gym; el resto (antes y,
+     si lo hay, el workout que sigue) se conserva. */
   if(!skillText){
     var si = gymText.search(/\bskill\s*:/i);
     if(si >= 0){
       var sk = gymText.slice(si);
       var wj = sk.search(/\bworkout\s*:/i);
-      if(wj >= 0){ skillText = sk.slice(0, wj).replace(/^\s*skill\s*:\s*/i, "").trim(); }
-      else { skillText = sk.replace(/^\s*skill\s*:\s*/i, "").trim(); gymText = gymText.slice(0, si).trim(); }
+      if(wj >= 0){
+        skillText = sk.slice(0, wj).replace(/^\s*skill\s*:\s*/i, "").trim();
+        gymText = (gymText.slice(0, si) + " " + sk.slice(wj)).replace(/\s+/g, " ").trim();
+      }
+      else {
+        /* Skill a mitad sin "|": el skill termina en la coma que
+           introduce el siguiente ejercicio con dosis ("..., Chest
+           Fly 3x12"); ese ejercicio vuelve al gym, no se lo traga
+           el skill. Sin esa coma, el skill llega hasta el final. */
+        var bnd = sk.search(/,\s*(?=[^,]*?\d+\s*[x×]\s*\d+)/);
+        if(bnd >= 0){
+          skillText = sk.slice(0, bnd).replace(/^\s*skill\s*:\s*/i, "").trim();
+          gymText = (gymText.slice(0, si) + ", " + sk.slice(bnd + 1)).replace(/\s+/g, " ").trim();
+        } else { skillText = sk.replace(/^\s*skill\s*:\s*/i, "").trim(); gymText = gymText.slice(0, si).trim(); }
+      }
     }
   }
   if(gymText){
@@ -2568,12 +2591,29 @@ function parseVolumenBlocks(volumen){
     if(supEx) out.accesorios.push(supEx);
   }
   if(skillText){
-    /* Skill: "10-15 min práctica de handstand hold". La duración va
-       en reps y el nombre es la práctica, con mayúscula inicial. */
-    var skDur = (skillText.match(/(\d+\s*[–-]\s*\d+\s*min)/i) || [])[1] || "";
-    var skName = skillText.replace(/^\s*\d+\s*[–-]\s*\d+\s*min\s*/i, "").trim() || skillText;
-    skName = skName.charAt(0).toUpperCase() + skName.slice(1);
-    out.skill = [{ name: skName, focus: "Skill", sets: "1 bloque", reps: skDur, rest: "", nota: "", list: [], intensidad: "", video: "" }];
+    /* Skill con dosis ("Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB",
+       jueves de Temo, 9 Dic 2026): se parsea como ejercicio — sets 4,
+       reps 6 — y el tempo (5X1X) y la colocación (@Sobre Paralelas/KB)
+       van en el stat Reps, NUNCA en nota: la nota queda libre para
+       que la instrucción llegue de Sheets (IndicacionesSkill) o del
+       glosario (INSTRUCCIONES_BASE / notaBase). Si el tempo fuera a
+       nota, taparía la instrucción. Sin dosis, como antes: duración
+       ("10-15 min práctica de handstand hold") en reps y 1 bloque. */
+    var skParsed = parseExerciseString(skillText);
+    if(skParsed && skParsed.sets){
+      var skReps = String(skParsed.reps || "").trim();
+      var skExtra = String(skParsed.nota || "").trim();
+      var skTempo = (skExtra.match(/\(([^)]+)\)/) || [])[1] || "";
+      var skAt = (skExtra.match(/@\s*(.+)$/) || [])[1] || "";
+      if(skTempo) skReps = (skReps ? skReps + " " : "") + "(" + skTempo.trim() + ")";
+      if(skAt) skReps = (skReps ? skReps + " " : "") + "@" + skAt.trim();
+      out.skill = [{ name: skParsed.name, focus: "Skill", sets: skParsed.sets, reps: skReps, rest: "", nota: "", list: [], intensidad: skParsed.intensidad || "", video: "" }];
+    } else {
+      var skDur = (skillText.match(/(\d+\s*[–-]\s*\d+\s*min)/i) || [])[1] || "";
+      var skName = skillText.replace(/^\s*\d+\s*[–-]\s*\d+\s*min\s*/i, "").trim() || skillText;
+      skName = skName.charAt(0).toUpperCase() + skName.slice(1);
+      out.skill = [{ name: skName, focus: "Skill", sets: "1 bloque", reps: skDur, rest: "", nota: "", list: [], intensidad: "", video: "" }];
+    }
   }
   if(workoutText){
     /* Un superset que llegue aquí por otra vía tampoco es workout. */
