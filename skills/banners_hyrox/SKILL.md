@@ -17,8 +17,10 @@ inventa fuera de esa estructura.
 
 ## Registro de banners (hoy)
 
-Hay dos tipos activos: **RPE** y **Técnica** (azul, solo bloques
-Skill, activo 9 Dic 2026).
+Hay cuatro tipos activos: **RPE**, **Técnica** (azul, solo bloques
+Skill, activo 9 Dic 2026), **Movilidad** (azul, solo bloques
+Movilidad, activo 9 Dic 2026) y **Base Aeróbica** (azul más claro,
+solo el bloque Base Aeróbica, activo 9 Dic 2026).
 
 ## Procedimiento
 
@@ -35,12 +37,28 @@ Skill, activo 9 Dic 2026).
      la técnica (ver skill `bloques_hyrox`). Se muestra como
      «Técnica» en azul, junto al banner RPE cuando el Skill trae
      intensidad prescrita. Ningún otro bloque lo lleva.
+   - **Movilidad**: lo llevan solo los bloques Movilidad. Se muestra
+     como «Movilidad» en azul (`--blue`), junto al banner RPE cuando
+     el bloque trae intensidad prescrita. Ningún otro bloque lo lleva.
+     Ejemplo: Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB, Temo,
+     jueves 10 Dic 2026.
+   - **Base Aeróbica**: lo lleva solo el bloque Base Aeróbica. Se
+     muestra como «Base Aeróbica» en azul, pero más claro que el de
+     Movilidad (fondo #bfdbfe, texto #1e3a8a). Ejemplo: 20 min Bike
+     Erg @Zona 2, Temo, jueves 10 Dic 2026.
 3. Si un bloque no tiene dato para un tipo de banner, ese bloque queda
    sin ese banner y se reporta "sin dato". No se inventa el valor, no
    se hereda el banner de otro bloque del día, no se promedia.
 4. Un bloque lleva, como mucho, un banner de cada tipo activo. Un bloque Skill lleva el banner Técnica y, si trae intensidad
    prescrita, también el RPE. Nunca se mezclan dos tipos en una
    sola etiqueta.
+5. **Los banners van juntos (corrección Lenin, 9 Dic 2026):** todos
+   los banners de una tarjeta van en un solo grupo
+   (`.excard-banners`), a la izquierda, en fila, en el orden RPE,
+   Técnica, Movilidad, Base Aeróbica. Ningún banner va alineado a
+   la derecha, y la píldora de foco va justo después del grupo,
+   también a la izquierda. No usar `margin-left:auto` en ningún
+   banner ni en la píldora de foco.
 5. El banner no cambia con el check-in ni con el score del atleta:
    lo prescrito es lo prescrito; lo hecho se registra aparte (ver
    skill `finalizar_entrenamiento_hyrox`).

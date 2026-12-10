@@ -31,6 +31,8 @@ estructura. Ningún banner nuevo se inventa fuera de ella.
 |---|---|---|---|
 | RPE | Activo, es el único que existe hoy | "RPE N de 10" (por ejemplo, "RPE 6 de 10") | Intensidad prescrita del bloque (ver `GLOSARIO-INTENSIDAD.md`) |
 | Técnica | Activo (9 Dic 2026) | "Técnica" en azul | Bloque Skill, por su naturaleza técnica (ver `GLOSARIO-BLOQUES.md`) |
+| Movilidad | Activo (9 Dic 2026) | "Movilidad" en azul | Bloque Movilidad (ver `GLOSARIO-BLOQUES.md`) |
+| Base Aeróbica | Activo (9 Dic 2026) | "Base Aeróbica" en azul, más claro que Movilidad | Bloque Base Aeróbica (ver `GLOSARIO-BLOQUES.md`) |
 
 ## Banner RPE (el único activo)
 
@@ -63,6 +65,36 @@ estructura. Ningún banner nuevo se inventa fuera de ella.
   control.
 - Ejemplo: Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB, Temo,
   jueves 10 Dic 2026.
+
+## Banner Movilidad (activo, 9 Dic 2026)
+
+- Tipo activo para los bloques Movilidad: dice «Movilidad», en azul
+  (`--blue`, #3b82f6, fondo azul con texto blanco), junto al banner
+  RPE cuando el bloque trae intensidad prescrita.
+- Solo lo llevan los bloques Movilidad. Ningún otro bloque lo lleva.
+- Ejemplo: Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB, Temo,
+  jueves 10 Dic 2026 (bloque Movilidad al inicio, antes del
+  principal).
+
+## Banner Base Aeróbica (activo, 9 Dic 2026)
+
+- Tipo activo para el bloque Base Aeróbica: dice «Base Aeróbica»,
+  en azul pero más claro que el de Movilidad (fondo #bfdbfe, texto
+  azul oscuro #1e3a8a, borde #93c5fd).
+- Solo lo lleva el bloque Base Aeróbica. Ningún otro bloque lo lleva.
+- Ejemplo: 20 min Bike Erg @Zona 2, Temo, jueves 10 Dic 2026,
+  después de la prueba.
+
+## Los banners van juntos (corrección Lenin, 9 Dic 2026)
+
+- Todos los banners de una tarjeta van juntos, en un solo grupo
+  (`.excard-banners`), a la izquierda, en fila: RPE, Técnica,
+  Movilidad, Base Aeróbica, en ese orden. Ningún banner va alineado
+  a la derecha, y la píldora de foco va justo después del grupo,
+  también a la izquierda.
+- Antes, la píldora de foco (`.ex-focus`) y el banner de objetivo
+  (`.objetivo-banner`) usaban `margin-left:auto` y se iban a la
+  derecha, separando el grupo. Eso quedó quitado.
 
 ## Reglas generales
 

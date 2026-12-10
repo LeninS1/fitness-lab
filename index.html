@@ -328,13 +328,28 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .tecnica-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid var(--blue-solid);background:var(--blue-solid);color:#fff;max-width:100%}
 .tecnica-banner .ib-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
 .tecnica-banner .ib-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+/* Grupo de banners (9 Dic 2026, corrección Lenin): todos los banners
+   de una tarjeta van JUNTOS en este grupo, a la izquierda, en fila.
+   Ningún banner va alineado a la derecha. */
+.excard-banners{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+/* Banner de Movilidad (9 Dic 2026): solo bloques Movilidad.
+   Misma forma que RPE/Técnica, en azul. Dice «Movilidad». */
+.movilidad-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid var(--blue);background:var(--blue);color:#fff;max-width:100%}
+.movilidad-banner .ib-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
+.movilidad-banner .ib-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+/* Banner de Base Aeróbica (9 Dic 2026): solo el bloque Base
+   Aeróbica. Misma forma, en azul pero más claro que Movilidad:
+   fondo azul claro con texto azul oscuro. Dice «Base Aeróbica». */
+.base-aerobica-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid #93c5fd;background:#bfdbfe;color:#1e3a8a;max-width:100%}
+.base-aerobica-banner .ib-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
+.base-aerobica-banner .ib-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 /* Banner de Objetivo por bloque (9 Dic 2026, ver
    GLOSARIO-OBJETIVO-SESION.md): píldora pequeña en el encabezado
    de cada bloque de la sesión, como el banner de RPE pero sin
    semáforo: una sola palabra de la lista cerrada. Sin objetivo
    declarado en Sheets para ese bloque, dice «sin dato», en gris,
    nunca inventado. */
-.objetivo-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid color-mix(in srgb,var(--blue) 45%,transparent);background:color-mix(in srgb,var(--blue-soft) 55%,transparent);color:var(--blue);margin-left:auto;white-space:nowrap;flex:0 0 auto}
+.objetivo-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid color-mix(in srgb,var(--blue) 45%,transparent);background:color-mix(in srgb,var(--blue-soft) 55%,transparent);color:var(--blue);white-space:nowrap;flex:0 0 auto}
 .objetivo-banner .ob-label{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
 .objetivo-banner .ob-value{font-family:var(--display);font-size:11.5px;font-weight:800}
 .objetivo-banner.is-sin-dato{background:var(--surface2);border-color:var(--line);color:var(--muted)}
@@ -485,11 +500,13 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .excards{display:grid;gap:14px}
 @media(min-width:700px){.excards.cols{grid-template-columns:1fr 1fr}}
 .excard{position:relative;border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--surface);box-shadow:var(--shadow-sm);overflow:hidden}
-/* Fila superior de la tarjeta: a la izquierda el banner de RPE y a
-   la misma altura, alineado a la derecha, el grupo muscular. El
-   margen derecho deja libre la esquina para el ícono de estado. */
+/* Fila superior de la tarjeta: todos los banners juntos, a la
+   izquierda, en un solo grupo (.excard-banners), y la píldora de
+   foco justo después, también a la izquierda. Nada va alineado a
+   la derecha (corrección Lenin 9 Dic 2026). El margen derecho
+   deja libre la esquina para el ícono de estado. */
 .excard-meta{display:flex;align-items:center;gap:10px;padding-right:36px;min-height:20px;margin-bottom:6px}
-.excard-meta .ex-focus{margin-left:auto}
+.excard-meta .ex-focus{margin-left:0}
 /* Ícono de estado en la esquina superior derecha de cada bloque:
    círculo vacío = sin registrar · palomita = score registrado ·
    tacha = actividad registrada con el score vacío. */
@@ -2415,6 +2432,16 @@ function intensityBannerHtml(info){
 function tecnicaBannerHtml(){
   return '<div class="tecnica-banner" role="note" aria-label="Técnica"><span class="ib-dot" aria-hidden="true"></span><span class="ib-label">Técnica</span></div>';
 }
+/* Banner de Movilidad (9 Dic 2026, GLOSARIO-BANNERS.md): solo para
+   bloques Movilidad. Misma forma que el banner de RPE, en azul. */
+function movilidadBannerHtml(){
+  return '<div class="movilidad-banner" role="note" aria-label="Movilidad"><span class="ib-dot" aria-hidden="true"></span><span class="ib-label">Movilidad</span></div>';
+}
+/* Banner de Base Aeróbica (9 Dic 2026): solo para el bloque Base
+   Aeróbica. Misma forma, en azul pero más claro que Movilidad. */
+function baseAerobicaBannerHtml(){
+  return '<div class="base-aerobica-banner" role="note" aria-label="Base Aeróbica"><span class="ib-dot" aria-hidden="true"></span><span class="ib-label">Base Aeróbica</span></div>';
+}
 /* ===== Objetivo por bloque + Objetivo del Entrenamiento (9 Dic 2026,
    ver GLOSARIO-OBJETIVO-SESION.md) =====
    - Lista cerrada de 13 valores, una sola palabra. Solo vale el valor
@@ -3689,6 +3716,8 @@ function openDay(idx, skipPush){
     /* Banner de Técnica: solo los bloques Skill lo llevan, junto
        al RPE si el Skill trae intensidad prescrita. */
     var tecnicaBanner = (tipo === "Skill") ? tecnicaBannerHtml() : "";
+    var movilidadBanner = (tipo === "Movilidad") ? movilidadBannerHtml() : "";
+    var baseAerobicaBanner = isBaseAerobica ? baseAerobicaBannerHtml() : "";
     /* Workout SIEMPRE como lista: si el ejercicio trae renglones
        (list/items) o su nota es un EMOM corrido ("Min 1: … · Min 2: …"),
        se pinta un renglón por minuto / movimiento, nunca corrido.
@@ -3771,8 +3800,12 @@ function openDay(idx, skipPush){
     return '<article class="excard '+(isPrueba ? 'is-prueba ' : '')+(isBaseAerobica ? 'is-base-aerobica ' : '')+(isP ? 'is-principal' : (isW ? 'is-workout' : (tipo === "Movilidad" ? 'is-movilidad' : 'is-accessory')))+'" data-block-kind="'+((isWorkoutCard && wList.length) || isBaseAerobica ? "workout-lista" : "fuerza")+'">'
       + blockStatusHtml(key)
       + '<div class="excard-meta">'
+      + '<div class="excard-banners">'
       + blockBanner
       + tecnicaBanner
+      + movilidadBanner
+      + baseAerobicaBanner
+      + '</div>'
       + (ex.focus ? '<span class="ex-focus">'+esc(ex.focus)+'</span>' : '')
       + '</div>'
       + '<div class="excard-top"><div><h4>'+esc(fmtW(stripRpeText(ex.name).text))+'</h4></div>'
