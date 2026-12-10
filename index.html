@@ -322,6 +322,16 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .intensity-banner.ib-alta{background:var(--red);color:#fff;border-color:var(--red)}
 .intensity-banner.ib-media{background:var(--yellow);color:var(--yellow-ink);border-color:color-mix(in srgb,var(--yellow) 55%,transparent)}
 .intensity-banner.ib-baja{background:var(--green-soft);color:#bbf7d0;border-color:color-mix(in srgb,var(--green) 30%,transparent)}
+/* Banner de Objetivo por bloque (9 Dic 2026, ver
+   GLOSARIO-OBJETIVO-SESION.md): píldora pequeña en el encabezado
+   de cada bloque de la sesión, como el banner de RPE pero sin
+   semáforo: una sola palabra de la lista cerrada. Sin objetivo
+   declarado en Sheets para ese bloque, dice «sin dato», en gris,
+   nunca inventado. */
+.objetivo-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid color-mix(in srgb,var(--blue) 45%,transparent);background:color-mix(in srgb,var(--blue-soft) 55%,transparent);color:var(--blue);margin-left:auto;white-space:nowrap;flex:0 0 auto}
+.objetivo-banner .ob-label{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.objetivo-banner .ob-value{font-family:var(--display);font-size:11.5px;font-weight:800}
+.objetivo-banner.is-sin-dato{background:var(--surface2);border-color:var(--line);color:var(--muted)}
 .block{margin-top:22px}
 .block h3{margin-top:0}
 /* ===== BARAJA DE BLOQUES + CRONOGRAMA =====
@@ -1020,7 +1030,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <div class="dow-big" id="d-dow">Día</div>
       <h2 id="d-title" style="margin-top:4px">Sesión</h2>
       <div class="detail-grid">
-        <div class="detail-stat"><span>Objetivo</span><b id="d-objetivo">—</b></div>
+        <div class="detail-stat"><span>Objetivo del Entrenamiento</span><b id="d-objetivo">—</b></div>
         <div class="detail-stat duration-stat"><span>Duración estimada</span><button type="button" class="duration-info-btn" id="d-duration-info-btn" aria-label="Ver desglose de la duración estimada" aria-expanded="false" aria-controls="d-duration-popover" title="Ver desglose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="2"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.5" fill="currentColor" stroke="currentColor"/></svg></button><b id="d-duracion">—</b><div class="duration-popover" id="d-duration-popover" role="dialog" aria-label="Desglose de la duración estimada" hidden><div class="duration-popover-head"><strong>Desglose</strong><button type="button" class="duration-popover-close" id="d-duration-close" aria-label="Cerrar desglose">×</button></div><ul class="duration-breakdown" id="d-duracion-breakdown"></ul></div></div>
         <!-- Sin cuadro aparte de Volumen: el volumen de Sheets se reparte
              en sus bloques (principal, accesorios y workout), cada
@@ -1118,7 +1128,7 @@ var ATHLETES = {
     profile: { disciplina:"HYROX · Atleta híbrido", peso:"88.0 kg", estatura:"", edad:"", sexo:"", fechaNacimiento:"", categoriaHyrox:"", anosEntrenando:"", objetivo:"", fcMax:"", modeloReloj:"", fcReposo:"43 ppm", fcReposoAt:"6 dic · 6:42", vo2:"Sin estimación aún", vo2At:"", altitud:"2,150 m", altitudLugar:"Ciudad de México", foco:"Diciembre 2026 · Hipertrofia" },
     week: [
       {dow:"Lunes", cls:"gym", title:"Gym — Pecho + deltoide anterior + core/oblicuos", desc:"Principal: bench press. Accesorios: pectoral, deltoide anterior y trabajo de core / oblicuos.", tags:[],
-       detail:{objetivo:"Pecho y deltoide anterior, con trabajo de core / oblicuos.", volumen:"", intensidad:"",
+       detail:{objetivo:"hipertrofia", volumen:"", intensidad:"",
         calentamiento:[
           {name:"Cinta o bici suave", detail:"3 min · Sube la temperatura antes de cargar el hombro"},
           {name:"Rotaciones de hombro con banda", detail:"10 por lado · Prepara el manguito para el bench press"},
@@ -1135,7 +1145,7 @@ var ATHLETES = {
           {name:"Pallof Press", focus:"Core / oblicuos", sets:"3", reps:"12 por lado", rest:"60 s"}
         ]}},
       {dow:"Martes", cls:"gym", title:"Gym — Espalda · énfasis romboides, trapecios y erectores", desc:"Principal: Barbell Row. Accesorios: romboides, trapecios y erectores espinales.", tags:[],
-       detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"", intensidad:"",
+       detail:{objetivo:"hipertrofia", volumen:"", intensidad:"",
         calentamiento:[
           {name:"Remo ergómetro suave", detail:"3 min · Mismo patrón de jalón del ejercicio principal"},
           {name:"Gato–vaca", detail:"8 reps · Movilidad torácica y de columna"},
@@ -1150,7 +1160,7 @@ var ATHLETES = {
           {name:"Hiperextensiones en banco", focus:"Erectores espinales", sets:"3", reps:"12", rest:"60-90 s"}
         ]}},
       {dow:"Miércoles", cls:"gym", title:"Gym — Piernas completo · énfasis flexores, tibial y glúteos", desc:"Principal: back squat. Accesorios: flexores (isquios), musculatura tibial y glúteos.", tags:[],
-       detail:{objetivo:"Pierna completa, con énfasis en flexores (isquios), musculatura tibial y glúteos.", volumen:"", intensidad:"",
+       detail:{objetivo:"hipertrofia", volumen:"", intensidad:"",
         calentamiento:[
           {name:"Bici suave", detail:"3 min · Calienta rodilla y cadera"},
           {name:"Movilidad de cadera 90/90", detail:"8 por lado · Rotación interna y externa para la sentadilla"},
@@ -1166,7 +1176,7 @@ var ATHLETES = {
           {name:"Hip thrust", focus:"Glúteos", sets:"3", reps:"12", rest:"60-90 s"}
         ]}},
       {dow:"Jueves", cls:"gym", title:"Gym — Pecho + deltoide anterior + core/oblicuos", desc:"Principal: bench press. Accesorios: pectoral, deltoide anterior y trabajo de core / oblicuos.", tags:[],
-       detail:{objetivo:"Pecho y deltoide anterior, con trabajo de core / oblicuos.", volumen:"", intensidad:"",
+       detail:{objetivo:"hipertrofia", volumen:"", intensidad:"",
         calentamiento:[
           {name:"Cinta o bici suave", detail:"3 min · Sube la temperatura antes de cargar el hombro"},
           {name:"Rotaciones de hombro con banda", detail:"10 por lado · Prepara el manguito para el bench press"},
@@ -1183,7 +1193,7 @@ var ATHLETES = {
           {name:"Pallof Press", focus:"Core / oblicuos", sets:"3", reps:"12 por lado", rest:"60 s"}
         ]}},
       {dow:"Viernes", cls:"gym", title:"Gym — Espalda · énfasis romboides, trapecios y erectores", desc:"Principal: Barbell Row. Accesorios: romboides, trapecios y erectores espinales.", tags:[],
-       detail:{objetivo:"Espalda, con énfasis en romboides, trapecios y erectores espinales.", volumen:"", intensidad:"",
+       detail:{objetivo:"hipertrofia", volumen:"", intensidad:"",
         calentamiento:[
           {name:"Remo ergómetro suave", detail:"3 min · Mismo patrón de jalón del ejercicio principal"},
           {name:"Gato–vaca", detail:"8 reps · Movilidad torácica y de columna"},
@@ -2353,6 +2363,67 @@ function intensityBannerHtml(info){
   var scoreHtml = (info.score != null) ? '<span class="ib-label">RPE</span><span class="ib-score">'+esc(info.score)+' de 10</span>' : '<span class="ib-label">RPE</span>';
   return '<div class="intensity-banner ib-'+esc(info.level)+'" role="note" aria-label="RPE'+(info.score != null ? " " + esc(info.score) + " de 10" : "")+' · '+esc(info.label)+'"><span class="ib-dot" aria-hidden="true"></span>'+scoreHtml+'</div>';
 }
+/* ===== Objetivo por bloque + Objetivo del Entrenamiento (9 Dic 2026,
+   ver GLOSARIO-OBJETIVO-SESION.md) =====
+   - Lista cerrada de 13 valores, una sola palabra. Solo vale el valor
+     exacto (sin acentos al comparar, con acento al mostrar): una frase
+     como «Hipertrofia diciembre, pectoral superior» NO se recorta ni
+     se interpreta, se marca inválida y queda «sin dato» hasta que
+     Sheets traiga la palabra sola. No se inventa ni se deduce nada.
+   - Cada bloque tiene su propio objetivo, que sale de su fila en
+     Sheets (columna Objetivo, r[6]): en el modelo de una fila por
+     bloque, la fila trae su Bloque del día y su Objetivo; en el
+     modelo actual de una fila por día (Bloque del día = Gym), esa
+     fila ES el bloque Gym y su objetivo es el de Principal y
+     Accesorios (su Volumen se reparte entre esos dos). Los demás
+     bloques sin fila propia quedan «sin dato».
+   - El Objetivo del Entrenamiento es la unión sin duplicar, en orden
+     de aparición del cronograma, de los objetivos de los bloques. */
+var OBJETIVOS_VALIDOS = ["hipertrofia","fuerza","potencia","fuerza-resistencia","resistencia","técnica","velocidad","movilidad","recuperación","descarga","test","simulador","acondicionamiento"];
+function sinAcentosObjetivo(s){ return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+function normalizarObjetivo(raw){
+  var t = sinAcentosObjetivo(raw).replace(/[.\s,;]+$/, "").trim().replace(/\s+/g, " ");
+  if(!t) return "";
+  for(var i = 0; i < OBJETIVOS_VALIDOS.length; i++){
+    if(sinAcentosObjetivo(OBJETIVOS_VALIDOS[i]) === t) return OBJETIVOS_VALIDOS[i];
+  }
+  return "";
+}
+function capitalizarObjetivo(v){
+  var n = normalizarObjetivo(v);
+  return n ? n.charAt(0).toUpperCase() + n.slice(1) : "";
+}
+function dedupObjetivos(vals){
+  var seen = {}, out = [];
+  (vals || []).forEach(function(v){
+    var n = normalizarObjetivo(v);
+    if(n && !seen[n]){ seen[n] = true; out.push(n); }
+  });
+  return out;
+}
+function objetivosEntrenamientoTexto(vals){
+  var ds = dedupObjetivos(vals);
+  if(!ds.length) return "sin dato";
+  return ds.map(function(v){ return v.charAt(0).toUpperCase() + v.slice(1); }).join(", ");
+}
+function claveBloqueObjetivo(raw){
+  var t = sinAcentosObjetivo(raw).replace(/\s+/g, " ").trim();
+  if(!t) return "";
+  if(t === "gym" || t === "gimnasio") return "gym";
+  if(t.indexOf("calent") === 0) return "calentamiento";
+  if(t.indexOf("movilidad") === 0 || t === "mobility") return "movilidad";
+  if(t.indexOf("principal") === 0) return "principal";
+  if(t.indexOf("accesorio") === 0) return "accesorios";
+  if(t.indexOf("skill") === 0) return "skill";
+  if(t.indexOf("workout") === 0 || t === "wod" || t.indexOf("emom") === 0) return "workout";
+  return "";
+}
+function objetivoBannerHtml(valor){
+  var n = normalizarObjetivo(valor);
+  if(!n) return '<span class="objetivo-banner is-sin-dato" role="note" aria-label="Objetivo: sin dato"><span class="ob-label">Objetivo</span><span class="ob-value">sin dato</span></span>';
+  var cap = n.charAt(0).toUpperCase() + n.slice(1);
+  return '<span class="objetivo-banner" role="note" aria-label="Objetivo: '+esc(cap)+'"><span class="ob-label">Objetivo</span><span class="ob-value">'+esc(cap)+'</span></span>';
+}
 /* ===== Estado de cada bloque de entrenamiento (esquina superior
    derecha) =====
    - Sin registro: círculo vacío.
@@ -2705,8 +2776,36 @@ function dayDetail(d){
     }
     return dedupeExercises(folded);
   }
+  /* Objetivo por bloque + Objetivo del Entrenamiento (9 Dic 2026,
+     ver GLOSARIO-OBJETIVO-SESION.md):
+     - El objetivo de cada bloque sale de su fila en Sheets
+       (objetivosPorBloque, que trae mapProgramRow). En el modelo
+       actual de una fila por día (Bloque del día = Gym), la fila ES
+       el bloque Gym y su Volumen se reparte en Principal y
+       Accesorios: su objetivo es el de esos dos bloques. Los demás
+       bloques sin fila propia quedan «sin dato», no se les inventa
+       uno ni heredan el del día.
+     - El Objetivo del Entrenamiento es la lista deduplicada, en
+       orden del cronograma (calentamiento → movilidad → principal →
+       accesorios → skill → workout), de los objetivos de los bloques:
+       si Principal y Accesorios comparten «hipertrofia», se imprime
+       una sola vez, no dos. Sin ningún objetivo válido: «sin dato».
+     - El título de la sesión ya NO es objetivo: si el día no trae
+       objetivo válido, no se pone el título en su lugar. */
+  var objPorBloqueRaw = (det.objetivosPorBloque && typeof det.objetivosPorBloque === "object") ? det.objetivosPorBloque : {};
+  var objetivoDia = normalizarObjetivo(det.objetivo || d.objetivo || "") || normalizarObjetivo(objPorBloqueRaw.dia || objPorBloqueRaw.gym || "");
+  var objetivosPorBloque = {};
+  ["calentamiento", "movilidad", "principal", "accesorios", "skill", "workout"].forEach(function(k){
+    var propio = normalizarObjetivo(objPorBloqueRaw[k] || "");
+    if(propio){ objetivosPorBloque[k] = propio; return; }
+    if((k === "principal" || k === "accesorios") && objetivoDia){ objetivosPorBloque[k] = objetivoDia; return; }
+    objetivosPorBloque[k] = "";
+  });
+  var objetivoEntrenamiento = objetivosEntrenamientoTexto(["calentamiento", "movilidad", "principal", "accesorios", "skill", "workout"].map(function(k){ return objetivosPorBloque[k]; }));
   return {
-    objetivo: det.objetivo || d.objetivo || d.title || "—",
+    objetivo: objetivoEntrenamiento,
+    objetivoEntrenamiento: objetivoEntrenamiento,
+    objetivosPorBloque: objetivosPorBloque,
     volumen: det.volumen || d.volumen || "",
     intensidad: det.intensidad || d.intensidad || "",
     instrucciones: instrRaw,
@@ -3087,7 +3186,8 @@ var INSTRUCCIONES_BASE = {
   "remo en polea al abdomen": "Agarre cerrado.",
   "remo en polea alta al pecho": "Codos hacia adelante, estirar en la medida en que se sienta la espalda y no los brazos.",
   "leg raises en diagonal acostado": "Levantar las piernas con la fuerza del abdomen, los pies van a la altura de las rodillas y el regreso es lento y consciente.",
-  "jefferson curl": "Movimiento muy lento y controlado, manteniendo cadera fija; en el que usa peso, usar un peso que no provoque hacer fuerza con la espalda alta o brazos."
+  "jefferson curl": "Movimiento muy lento y controlado, manteniendo cadera fija; en el que usa peso, usar un peso que no provoque hacer fuerza con la espalda alta o brazos.",
+  "knee push ups": "Bajada en 5 s, subida explosiva, pausa de 1 s arriba. Manos sobre paralelas o KB, rodillas en el piso. Control total, sin rebotes, sin ir al fallo."
 };
 function notaBase(name){
   var k = String(name || "").toLowerCase()
@@ -3180,6 +3280,20 @@ function openDay(idx, skipPush){
   else dowEl.removeAttribute("title");
   $("d-title").textContent = fmtW(stripRpeText(d.title || "Sesión").text);
   $("d-objetivo").textContent = det.objetivo;
+  /* Banner de Objetivo por bloque (9 Dic 2026): una píldora pequeña
+     en el encabezado de cada bloque de la sesión, como el banner de
+     RPE. El valor sale de la fila/bloque en Sheets; sin objetivo
+     declarado, «sin dato». Se pinta en cada apertura del día (el
+     banner viejo se quita primero, para no duplicarlo). */
+  (function pintarObjetivosBloque(){
+    var mapa = { calentamiento:"d-calentamiento-block", movilidad:"d-movilidad-block", principal:"d-principal-block", accesorios:"d-accesorios-block", skill:"d-skill-block", workout:"d-workout-block" };
+    Object.keys(mapa).forEach(function(k){
+      var block = $(mapa[k]); if(!block) return;
+      var head = block.querySelector(".deck-head"); if(!head) return;
+      var viejo = head.querySelector(".objetivo-banner"); if(viejo) viejo.remove();
+      head.insertAdjacentHTML("beforeend", objetivoBannerHtml((det.objetivosPorBloque || {})[k] || ""));
+    });
+  })();
   var estDur = estimateDuration(det, d);
   $("d-duracion").textContent = formatDuration(estDur.total);
   $("d-duracion-breakdown").innerHTML = estDur.parts.map(function(p){
@@ -4637,6 +4751,24 @@ function mapProgramRow(r){
   var tipo = gc([COLUMN_MAP.cls, "tipo", "type"]);
   var dow = gc([COLUMN_MAP.dow, "dia", "día", "dow", "day"]);
   var sesionTxt = gc([COLUMN_MAP.title, "sesion", "sesión", "título", "titulo", "title", "session", "name"]) || tipo || "";
+  /* Objetivo por bloque (9 Dic 2026, ver GLOSARIO-OBJETIVO-SESION.md):
+     el Apps Script ya sube cada fila con su Bloque del día (r[3]) y
+     su Objetivo (r[6]); aquí se leen tal cual. La clave es el bloque
+     de esa fila («principal», «accesorios»…); si la fila es el día
+     entero (Bloque del día = Gym o vacío), su objetivo se guarda
+     como «dia»: dayDetail lo hereda solo en Principal y Accesorios,
+     que son el contenido de esa fila Gym. Un valor fuera de la lista
+     cerrada no se guarda: queda «sin dato», nunca recortado. */
+  var bloqueFila = gc(["Bloque", "BloqueDelDia", "Bloque del día", "block", "bloque"]) || (r && r.block) || (det && det.block) || (det && det.bloque) || "";
+  var objFila = gc([COLUMN_MAP.objetivo, "objetivo", "objective", "goal"]);
+  var objNormFila = normalizarObjetivo(objFila);
+  var objPorBloqueFila = {};
+  if(det && det.objetivosPorBloque && typeof det.objetivosPorBloque === "object"){
+    Object.keys(det.objetivosPorBloque).forEach(function(k){ var v = normalizarObjetivo(det.objetivosPorBloque[k]); if(v) objPorBloqueFila[k] = v; });
+  }
+  var claveFila = claveBloqueObjetivo(bloqueFila);
+  if(claveFila && claveFila !== "gym" && objNormFila) objPorBloqueFila[claveFila] = objNormFila;
+  if((claveFila === "gym" || !claveFila) && objNormFila) objPorBloqueFila.dia = objNormFila;
   /* Fila ya estructurada (trae su propio detail con bloques): se
      respeta tal cual, solo se normalizan sus ejercicios. */
   if(det && (dow || sesionTxt)){
@@ -4644,10 +4776,11 @@ function mapProgramRow(r){
       dow: dow || "",
       cls: r.cls || ((tipo in TIPO_CLASS) ? TIPO_CLASS[tipo] : ""),
       title: sesionTxt,
-      desc: r.desc || gc([COLUMN_MAP.objetivo, "objetivo", "objective", "goal"]) || "",
+      desc: r.desc || capitalizarObjetivo(det.objetivo || objFila) || "",
       tags: (r.tags && r.tags.length) ? r.tags : (tipo ? [tipo] : []),
       detail: {
-        objetivo: det.objetivo || gc([COLUMN_MAP.objetivo, "objetivo", "objective", "goal"]) || sesionTxt,
+        objetivo: capitalizarObjetivo(det.objetivo || objFila) || "",
+        objetivosPorBloque: objPorBloqueFila,
         volumen: det.volumen || gc([COLUMN_MAP.volumen, "volumen", "volume"]) || "",
         intensidad: det.intensidad || gc([COLUMN_MAP.intensidad, "intensidad", "intensity"]) || "",
         instrucciones: det.instrucciones || det.indicacionesSesion || gc([COLUMN_MAP.instrucciones, "instrucciones", "indicaciones", "indicación", "instruccionesSesion", "InstruccionesSesion", "Briefing", "briefing"]) || "",
@@ -4669,10 +4802,12 @@ function mapProgramRow(r){
      El script de Apps Script la sube como Instrucciones /
      InstruccionesSesion y aquí se lee tal cual, sin reescribirla. */
   var instrSesion = gc([COLUMN_MAP.instrucciones, "instrucciones", "InstruccionesSesion", "instruccionesSesion", "Briefing", "briefing", "InstruccionesDeLaSesion"]);
-  /* La descripción de la tarjeta semanal es solo el objetivo: el
-     Volumen NO va corrido aquí, se reparte en los bloques del detalle. */
-  var parts = [];
-  if(obj) parts.push(obj);
+  /* La descripción de la tarjeta semanal es solo el objetivo, ya
+     normalizado a una palabra de la lista cerrada: una frase como
+     «Hipertrofia diciembre, pectoral superior» no se muestra tal
+     cual, queda vacía («sin dato» en el detalle) hasta que Sheets
+     traiga la palabra sola. El Volumen NO va corrido aquí, se
+     reparte en los bloques del detalle. */
   /* Ejercicios desde Sheets: Principal, Accesorios y Workout son
      bloques de la MISMA fila/día. El workout va después del gym en
      el detalle; si la fila ES un workout (Tipo = Workout/WOD/EMOM),
@@ -4751,10 +4886,11 @@ function mapProgramRow(r){
     dow: dow || "",
     cls: (tipo in TIPO_CLASS) ? TIPO_CLASS[tipo] : "",
     title: sesionTxt,
-    desc: parts.join(" · "),
+    desc: capitalizarObjetivo(obj),
     tags: tipo ? [tipo] : [],
     detail: {
-      objetivo: obj || sesionTxt,
+      objetivo: capitalizarObjetivo(obj),
+      objetivosPorBloque: objPorBloqueFila,
       volumen: vol || "",
       intensidad: inten || "",
       instrucciones: instrSesion || "",
@@ -4796,6 +4932,14 @@ function mergeDays(week){
     ["objetivo", "volumen", "intensidad", "calentamiento", "instrucciones"].forEach(function(f){
       if(!bd[f] && dd[f]) bd[f] = dd[f];
     });
+    /* Objetivo por bloque (9 Dic 2026): al fusionar filas del mismo
+       día, cada bloque conserva SU objetivo (el primero no vacío por
+       bloque manda); sin esto, el objetivo de la segunda fila se
+       perdía y todos los bloques heredaban el de la primera. */
+    var bObj = bd.objetivosPorBloque || {};
+    var dObj = dd.objetivosPorBloque || {};
+    Object.keys(dObj).forEach(function(k){ if(!bObj[k] && dObj[k]) bObj[k] = dObj[k]; });
+    bd.objetivosPorBloque = bObj;
     bd.movilidad = dedupe((bd.movilidad || []).concat(dd.movilidad || []));
     bd.principal = dedupe((bd.principal || []).concat(dd.principal || []));
     bd.accesorios = dedupe((bd.accesorios || []).concat(dd.accesorios || []));

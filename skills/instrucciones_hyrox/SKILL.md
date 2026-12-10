@@ -64,6 +64,14 @@ una decisión.
 2. Si el ejercicio no tiene base en el glosario, razonar desde el
    movimiento mismo: qué es lo específico que el atleta no puede
    deducir de los números (tempo, rango, pausa, orden, condición).
+   **Regla de Lenin (9 Dic 2026): cada vez que se mencione un
+   movimiento nuevo, razonarlo con profundidad** — qué es, qué bloque
+   es, tempo, posición, por qué va ahí, de qué es progresión — y
+   Lenin lo revisa; así se enriquece el glosario. La estructura de
+   los bloques se razona en función de su contenido: no es la misma
+   para skill, workout y accesorios (skill = técnica/control, fresco,
+   sin ir al fallo; workout = prueba máxima 10/10; accesorios =
+   volumen complementario).
 3. Leer el **perfil del atleta** si existe (ver abajo). En función
    de él, decidir el detalle y la forma: qué apuntar, cuánto
    detalle, si hace falta la instrucción o basta con los números.
