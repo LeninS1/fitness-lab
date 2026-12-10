@@ -106,6 +106,10 @@ Aplicar la tabla del glosario. Por bloque:
 - Entra como workout, pero es una **medición de rendimiento**, no
   un entrenamiento para cansar. Se detecta por la palabra
   «Prueba» en el título («Prueba 1 Km Run @Corredora mecánica»).
+- Es **un solo esfuerzo: Formato «1 set», Duración «1 esfuerzo»**.
+  **No lleva descanso: ni stat de Descanso, ni siquiera un guion**
+  (corrección de Lenin, 9 Dic 2026). Tampoco lleva sets múltiples
+  ni lista: la distancia va en el nombre, no en Reps.
 - Se pinta con **contorno rojo** para distinguirla del workout
   normal (contorno amarillo). Banner RPE 10/10, sin descanso.
 - **Su score va a la hoja de Scores del atleta** (una hoja por

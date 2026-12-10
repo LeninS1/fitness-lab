@@ -54,10 +54,11 @@ viva en su propio bloque ámbar después de los accesorios.
 | Accesorios | Volumen complementario | Nombre del ejercicio | Sí | Sí | Sí, en su stat; nunca inventado | Si la ejecución es específica (control, rango, tempo) | RPE |
 | Superset (dentro de Accesorios) | Dos movimientos seguidos, sin pausa entre ellos | Solo «Superset» | Sí, el 3x va en Sets, nunca en el título | «8 / 12», y viñetas «8 Bar dips» / «12 Bench dips» debajo | Sí, en su stat | Las del superset, si las trae | RPE |
 | Workout | Prueba máxima | Nombre del formato (EMOM, AMRAP, FOR TIME) | Formato, no sets | Duración o lista por renglón | No en AMRAP ni FOR TIME: trabajo continuo | La lista misma es la instrucción (Min 1 / Min 2) | RPE 10/10 |
-| Prueba (dentro de Workout) | Medición de rendimiento, no entrenamiento para cansar | «Prueba 1 Km Run» | Formato, no sets | Duración o el tiempo medido | No: trabajo continuo, se mide | Su score va a la hoja de Scores del atleta | RPE 10/10 |
+| Prueba (dentro de Workout) | Medición de rendimiento, un solo esfuerzo | Nombre de la prueba («Prueba 1 Km Run @Corredora mecánica») | «1 set» (Formato) | «1 esfuerzo» (Duración) | **No lleva: ni stat de Descanso, ni siquiera un guion** | La distancia va en el nombre, no en Reps | RPE 10/10 |
+| Prueba (dentro de Workout) | Medición de rendimiento, no entrenamiento para cansar | «Prueba 1 Km Run» | **1 (un solo esfuerzo)** | Duración o el tiempo medido | **No: 1 set, sin descanso** | Su score va a la hoja de Scores del atleta | RPE 10/10 |
 | Base Aeróbica | Trabajo continuo en Zona 2, cierre aeróbico | Nombre del equipo/movimiento (Bike Erg) | «1 bloque», no sets | Duración («20 min») | No: trabajo continuo | La zona («Zona 2») debajo del nombre | RPE 3 (Zona 2) |
 | Skill | Práctica técnica | Nombre del movimiento | Sí, el esquema (4x6) o «1 bloque» | Sí, reps o duración (10–15 min) | No: es práctica, no series con pausa | **Siempre**, debajo del nombre, en viñetas cortas, con tempo, posición y control | **Técnica (azul)** + RPE si trae intensidad prescrita |
-| Movilidad | Preparar rango/articulación | Nombre del movimiento | Sí | Sí | Sí, el que traiga | Si el movimiento es poco conocido | RPE solo si trae intensidad prescrita |
+| Movilidad | Preparar rango/articulación | Nombre del movimiento | Sí | Sí | Sí, **3 min** si es bloque de técnica con tempo (Knee Push Ups); 30–60 seg si es movilidad suave sin tempo | Si el movimiento es poco conocido | RPE solo si trae intensidad prescrita |
 | Calentamiento | Activación | Nombre del movimiento | Sí | Sí | No lleva stat propio | Poco conocido: superíndice + instrucción 2–3 renglones + ilustración | Sin banner |
 
 ## Principal
@@ -109,7 +110,8 @@ viva en su propio bloque ámbar después de los accesorios.
   muestra ningún stat de Descanso, ni siquiera un guion. FOR TIME
   tampoco.
 - Lleva: título del formato, stat Formato, stat Duración, lista,
-  banner RPE 10/10.
+  banner RPE 10/10. **Salvo la Prueba, que no lleva lista: es un
+  solo esfuerzo (ver abajo).**
 - No lleva instrucciones aparte: la lista misma es la instrucción.
 - Ejemplos reales: EMOM 20 de Temo (Min 1 Power Clean max reps
   @185-225 lb, Min 2 200 m carrera); AMRAP 15 min (Devil Press
@@ -119,6 +121,24 @@ viva en su propio bloque ámbar después de los accesorios.
 - Dentro de workout hay n variables (EMOM, AMRAP, FOR TIME, test,
   simulador, intervalos): cada formato se razona por separado y la
   skill se enriquece formato por formato, sin generalizar.
+
+## Prueba (dentro de Workout)
+
+- Entra como workout, pero es una **medición de rendimiento**, no
+  un entrenamiento para cansar. Se detecta por la palabra
+  «Prueba» en el título («Prueba 1 Km Run @Corredora mecánica»).
+- Es **un solo esfuerzo: formato «1 set / 1 esfuerzo»**.
+  **No lleva descanso: ni stat de Descanso, ni siquiera un guion**
+  (corrección de Lenin, 9 Dic 2026). Tampoco lleva sets múltiples
+  ni lista de movimientos: la distancia de la prueba va en el
+  nombre, no en Reps.
+- Se pinta con **contorno rojo** para distinguirla del workout
+  normal (contorno amarillo). Banner RPE 10/10.
+- **Su score va a la hoja de Scores del atleta** (una hoja por
+  atleta, en su carpeta personal dentro de PROGRAMACION).
+- Ejemplo real: jueves 10 Dic 2026, Temo, Prueba 1 Km Run en
+  corredora mecánica, después de los accesorios, antes de la Base
+  Aeróbica.
 
 ## Prueba: un workout que se mide, con contorno rojo
 
@@ -133,7 +153,8 @@ viva en su propio bloque ámbar después de los accesorios.
   del workout normal, que lleva contorno amarillo.
 - Lleva: título de la prueba, stat Formato, stat Duración, banner
   RPE 10/10 (una prueba de rendimiento se da full, como un workout).
-  No lleva descanso: trabajo continuo, se mide.
+  **Es 1 set, un solo esfuerzo, sin descanso**: no hay segundo set
+  ni stat de Descanso.
 - Ejemplo real: jueves 10 Dic 2026, Temo — «Prueba 1 Km Run
   @Corredora mecánica», después de los accesorios, antes de la Base
   Aeróbica. Su tiempo va a «Scores - Temo Girón».
