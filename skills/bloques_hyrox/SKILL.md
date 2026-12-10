@@ -102,6 +102,28 @@ Aplicar la tabla del glosario. Por bloque:
   simulador, intervalos): cada formato se razona por separado y
   esta skill se enriquece formato por formato, sin generalizar.
 
+**Prueba (dentro de Workout)**
+- Entra como workout, pero es una **medición de rendimiento**, no
+  un entrenamiento para cansar. Se detecta por la palabra
+  «Prueba» en el título («Prueba 1 Km Run @Corredora mecánica»).
+- Se pinta con **contorno rojo** para distinguirla del workout
+  normal (contorno amarillo). Banner RPE 10/10, sin descanso.
+- **Su score va a la hoja de Scores del atleta** (una hoja por
+  atleta, en su carpeta personal dentro de PROGRAMACION).
+- Ejemplo: jueves 10 Dic 2026, Temo, Prueba 1 Km Run en corredora
+  mecánica, después de los accesorios.
+
+**Base Aeróbica**
+- Trabajo continuo en **Zona 2**, **después del workout/prueba**,
+  como cierre aeróbico del día. No compite con la fuerza ni con
+  la prueba.
+- Lleva: título (Bike Erg), Formato «1 bloque», Duración
+  («20 min»). **Sin sets, sin reps y sin descanso.**
+- La zona va debajo del nombre («Zona 2»), nunca en un stat.
+  Banner RPE 3 (Zona 2).
+- En Sheets: `| Base Aeróbica: 20 min Bike Erg @Zona 2` al final
+  del Volumen. Ejemplo: jueves 10 Dic 2026, Temo.
+
 **Skill**
 - Se privilegia la **técnica**: banner **Técnica color azul**,
   junto al RPE si trae intensidad prescrita.

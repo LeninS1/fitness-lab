@@ -40,7 +40,8 @@ En los stats **SETS y REPS solo va el número, nunca nada más**.
 ## Orden de la sesión
 
 Instrucciones → Calentamiento → Movilidad → Principal → Accesorios
-→ Skill → Workout → Video. El Skill va antes del workout y, cuando
+→ Skill → Workout → Base Aeróbica → Video. La Base Aeróbica va
+después del workout/prueba, como cierre aeróbico del día. El Skill va antes del workout y, cuando
 el entrenador lo prescribe antes del principal (práctica fresca),
 su posición en la sesión es antes del principal, aunque la tarjeta
 viva en su propio bloque ámbar después de los accesorios.
@@ -53,6 +54,8 @@ viva en su propio bloque ámbar después de los accesorios.
 | Accesorios | Volumen complementario | Nombre del ejercicio | Sí | Sí | Sí, en su stat; nunca inventado | Si la ejecución es específica (control, rango, tempo) | RPE |
 | Superset (dentro de Accesorios) | Dos movimientos seguidos, sin pausa entre ellos | Solo «Superset» | Sí, el 3x va en Sets, nunca en el título | «8 / 12», y viñetas «8 Bar dips» / «12 Bench dips» debajo | Sí, en su stat | Las del superset, si las trae | RPE |
 | Workout | Prueba máxima | Nombre del formato (EMOM, AMRAP, FOR TIME) | Formato, no sets | Duración o lista por renglón | No en AMRAP ni FOR TIME: trabajo continuo | La lista misma es la instrucción (Min 1 / Min 2) | RPE 10/10 |
+| Prueba (dentro de Workout) | Medición de rendimiento, no entrenamiento para cansar | «Prueba 1 Km Run» | Formato, no sets | Duración o el tiempo medido | No: trabajo continuo, se mide | Su score va a la hoja de Scores del atleta | RPE 10/10 |
+| Base Aeróbica | Trabajo continuo en Zona 2, cierre aeróbico | Nombre del equipo/movimiento (Bike Erg) | «1 bloque», no sets | Duración («20 min») | No: trabajo continuo | La zona («Zona 2») debajo del nombre | RPE 3 (Zona 2) |
 | Skill | Práctica técnica | Nombre del movimiento | Sí, el esquema (4x6) o «1 bloque» | Sí, reps o duración (10–15 min) | No: es práctica, no series con pausa | **Siempre**, debajo del nombre, en viñetas cortas, con tempo, posición y control | **Técnica (azul)** + RPE si trae intensidad prescrita |
 | Movilidad | Preparar rango/articulación | Nombre del movimiento | Sí | Sí | Sí, el que traiga | Si el movimiento es poco conocido | RPE solo si trae intensidad prescrita |
 | Calentamiento | Activación | Nombre del movimiento | Sí | Sí | No lleva stat propio | Poco conocido: superíndice + instrucción 2–3 renglones + ilustración | Sin banner |
@@ -117,6 +120,42 @@ viva en su propio bloque ámbar después de los accesorios.
   simulador, intervalos): cada formato se razona por separado y la
   skill se enriquece formato por formato, sin generalizar.
 
+## Prueba: un workout que se mide, con contorno rojo
+
+- Una **Prueba** entra como workout, pero **no es un workout
+  normal**: es una medición de rendimiento. No se hace para cansar,
+  se hace para medir, y **su score va a la hoja de Scores del
+  atleta** (una hoja por atleta, en su carpeta personal dentro de
+  PROGRAMACION).
+- Se detecta por la palabra **«Prueba»** en el título del workout
+  («Prueba 1 Km Run @Corredora mecánica»). Se pinta con
+  **contorno rojo** (`is-prueba`, borde 2 px rojo) para distinguirla
+  del workout normal, que lleva contorno amarillo.
+- Lleva: título de la prueba, stat Formato, stat Duración, banner
+  RPE 10/10 (una prueba de rendimiento se da full, como un workout).
+  No lleva descanso: trabajo continuo, se mide.
+- Ejemplo real: jueves 10 Dic 2026, Temo — «Prueba 1 Km Run
+  @Corredora mecánica», después de los accesorios, antes de la Base
+  Aeróbica. Su tiempo va a «Scores - Temo Girón».
+- No confundir con un test de medición (tobillo, knee-to-wall,
+  talón): ese es una medición de control, de intensidad baja (2),
+  no una prueba de rendimiento.
+
+## Base Aeróbica
+
+- Trabajo **continuo en Zona 2**, como cierre aeróbico del día,
+  **después del workout/prueba**. No compite con la fuerza ni con
+  la prueba: es recuperación activa y volumen aeróbico.
+- Lleva: título del equipo/movimiento (Bike Erg), stat Formato
+  («1 bloque») y stat Duración («20 min»). **Sin sets, sin reps y
+  sin descanso**: es trabajo continuo, no series.
+- La zona va en la nota, debajo del nombre («Zona 2»), nunca en
+  un stat. Banner RPE 3 (Zona 2, intensidad baja).
+- En Sheets se escribe al final del Volumen, con el prefijo
+  `Base Aeróbica:`: `| Base Aeróbica: 20 min Bike Erg @Zona 2`.
+- Ejemplo real: jueves 10 Dic 2026, Temo — 20 min Bike Erg @Zona 2,
+  después de la Prueba 1 Km Run.
+
 ## Skill
 
 - **Se privilegia la técnica.** Es práctica, no fuerza: se hace
@@ -177,6 +216,10 @@ viva en su propio bloque ámbar después de los accesorios.
   `Principal, Accesorios | Skill: ... | Workout: ...`.
 - `Skill:` abre el bloque Skill; `Workout:` abre el workout;
   `Superset:` tras `|` NO es workout, es un accesorio más.
+- `Prueba` en el título de un workout lo marca como bloque de
+  Prueba: contorno rojo, su score va a la hoja de Scores.
+- `Base Aeróbica:` abre el bloque Base Aeróbica, siempre al final
+  del Volumen: `| Base Aeróbica: 20 min Bike Erg @Zona 2`.
 - **Columna L (Descanso entre sets)**: el descanso del día; si
   trae una sola duración («2 min»), rellena los ejercicios sin
   descanso propio.
