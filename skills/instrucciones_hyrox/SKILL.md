@@ -56,6 +56,17 @@ una decisión.
 
 ### Paso 2 — Si sí, ¿qué instrucciones dar, en función del movimiento?
 
+**Niveles de instrucción (regla Lenin, 9 Dic 2026):** cada movimiento
+tiene sus instrucciones en 5 niveles en `GLOSARIO-MOVIMIENTOS.md`
+(46 movimientos de Lenin, Temo y Marc): Primerizo, Principiante,
+Intermedio, Avanzado, Elite. Al insertar el bloque de instrucciones,
+la skill elige el nivel según la **categoría asignada al atleta en
+su perfil**. Si el atleta no tiene categoría asignada, usa
+**Intermedio** como default y lo dice. La categoría es del atleta,
+no del movimiento: el mismo movimiento se explica distinto a un
+primerizo que a un elite. Dentro del nivel elegido, las viñetas son
+1–3, cortas, en imperativo, solo técnica.
+
 1. Leer las **instrucciones base del ejercicio en el glosario**
    (sección "Proceso retroalimentativo"), si ese ejercicio ya se
    trabajó. Son la base para razonar, **no un texto para copiar y

@@ -104,6 +104,27 @@ todo, el movimiento no lleva instrucciones y no se inventa texto para
 rellenar. Un movimiento sin instrucciones no es un hueco: es una
 decisión.
 
+## Niveles de instrucción (regla 9 Dic 2026)
+
+Cada movimiento del glosario completo (`GLOSARIO-MOVIMIENTOS.md`,
+46 movimientos de Lenin, Temo y Marc, Programa Base Dic 2026) trae
+sus instrucciones en **5 niveles**:
+
+1. **Primerizo** — nunca lo ha hecho: qué es, paso a paso básico, seguridad.
+2. **Principiante** — ya lo conoce: técnica básica, errores comunes.
+3. **Intermedio** — domina la técnica: tempo, rango, respiración.
+4. **Avanzado** — ejecución pulida: control, carga, progresión.
+5. **Elite** — ejecución de competencia: detalle fino, eficiencia.
+
+La skill `instrucciones_hyrox`, al insertar el bloque de
+instrucciones en la app, elige el nivel según la **categoría
+asignada al atleta en su perfil** (Primerizo / Principiante /
+Intermedio / Avanzado / Elite). Si el atleta no tiene categoría
+asignada, usa **Intermedio** como default y lo dice. La categoría es
+del atleta, no del movimiento: el mismo movimiento se explica distinto
+a un primerizo que a un elite. Cada nivel lleva 1–3 viñetas cortas,
+sin inventar datos del atleta, solo técnica del movimiento.
+
 ## Proceso retroalimentativo: instrucciones base por ejercicio
 
 Este glosario va acumulando, **a grandes rasgos**, las instrucciones de
