@@ -1,0 +1,166 @@
+# Glosario — Bloques de entrenamiento (Fitness Lab HYROX)
+
+Variable **Bloque**: cada parte de una sesión del día, con su propia
+estructura. **La estructura se razona en función del contenido del
+bloque, no es la misma para todos.** Un bloque de skill no se arma
+como un bloque de workout, ni un workout como unos accesorios, ni
+unos accesorios como el principal. Cada bloque lleva los campos que
+su contenido exige, y nunca lleva los que su contenido no pide.
+
+Regla de Lenin (9 Dic 2026): cada vez que se mencione un movimiento
+nuevo, razonarlo con profundidad — qué es, qué bloque es, tempo,
+posición, por qué va ahí, de qué es progresión — y Lenin lo revisa;
+así se enriquece el glosario de movimientos. La estructura de los
+bloques se razona igual: en función de su contenido.
+
+## Orden de la sesión
+
+Instrucciones → Calentamiento → Movilidad → Principal → Accesorios
+→ Skill → Workout → Video. El Skill va antes del workout y, cuando
+el entrenador lo prescribe antes del principal (práctica fresca),
+su posición en la sesión es antes del principal, aunque la tarjeta
+viva en su propio bloque ámbar después de los accesorios.
+
+## Tabla general: qué lleva cada bloque
+
+| Bloque | Para qué | Título | Sets | Reps | Descanso | Instrucciones | Banner |
+|---|---|---|---|---|---|---|---|
+| Principal | Fuerza compuesta, fresco | Nombre del ejercicio | Sí, el esquema (3x6) | Sí | Sí, 2–3 min (máxima 3–5 min) | Solo si el movimiento es poco conocido o tiene ejecución específica | RPE |
+| Accesorios | Volumen complementario | Nombre del ejercicio | Sí | Sí | Sí, en su stat; nunca inventado | Si la ejecución es específica (control, rango, tempo) | RPE |
+| Superset (dentro de Accesorios) | Dos movimientos seguidos, sin pausa entre ellos | Solo «Superset» | Sí, el 3x va en Sets, nunca en el título | «8 / 12», y viñetas «8 Bar dips» / «12 Bench dips» debajo | Sí, en su stat | Las del superset, si las trae | RPE |
+| Workout | Prueba máxima | Nombre del formato (EMOM, AMRAP, FOR TIME) | Formato, no sets | Duración o lista por renglón | No en AMRAP ni FOR TIME: trabajo continuo | La lista misma es la instrucción (Min 1 / Min 2) | RPE 10/10 |
+| Skill | Práctica técnica | Nombre del movimiento | Sí, el esquema (4x6) o «1 bloque» | Sí, reps o duración (10–15 min) | No: es práctica, no series con pausa | **Siempre**, debajo del nombre, en viñetas cortas, con tempo, posición y control | **Técnica (azul)** + RPE si trae intensidad prescrita |
+| Movilidad | Preparar rango/articulación | Nombre del movimiento | Sí | Sí | Sí, el que traiga | Si el movimiento es poco conocido | RPE solo si trae intensidad prescrita |
+| Calentamiento | Activación | Nombre del movimiento | Sí | Sí | No lleva stat propio | Poco conocido: superíndice + instrucción 2–3 renglones + ilustración | Sin banner |
+
+## Principal
+
+- Fuerza compuesta, fresco, el ejercicio que manda en la sesión
+  (Bench Press 3x6, Back Squat 3x6, Barbell Row 3x8).
+- Lleva: título, Sets, Reps, Descanso (2–3 min; fuerza máxima
+  3–5 min), banner RPE (7–8).
+- No lleva instrucciones salvo que el movimiento sea poco conocido
+  o tenga una ejecución específica que los números no digan. Un
+  Bench Press 3x6 no lleva texto: los números ya lo dicen todo.
+- El RPE nunca va en el título: para eso está el banner.
+
+## Accesorios
+
+- Volumen complementario después del principal, en cuadrícula de
+  2x2 (Chest Fly, Strict Press, Pullover, core/tibial).
+- Cada tarjeta lleva: título, Sets, Reps, Descanso en su stat.
+- El descanso es el de Sheets; **nunca inventado**. Si Sheets dice
+  2 min, la tarjeta dice 2 min, no 60–90 seg (corrección 9 Dic 2026,
+  lunes de Marc: el código eliminaba los «descanso 2 min» repetidos
+  antes de plegarlos y solo el primer accesorio heredaba los 2 min).
+- Llevan instrucciones cuando la ejecución es específica (control,
+  rango, tempo), desde la base del glosario de instrucciones,
+  razonada, no copiada tal cual.
+- Banner RPE (5–7, típico 6).
+
+### Superset: un accesorio, no un workout
+
+- Un superset NO es un workout. Es el 4.º accesorio de la
+  cuadrícula 2x2.
+- Su título es solo «Superset»: el 3x es la cantidad de sets y va
+  en el bloque de Sets, nunca en el título.
+- Sus reps van como viñetas debajo del nombre: «8 Bar dips» y
+  debajo «12 Bench dips» (como el workout de Temo, que tampoco
+  forma parte del título).
+- Su descanso va en el bloque de Descanso (2 min en el lunes de
+  Marc), nunca 60–90 seg inventado.
+- Ejemplo real: lunes de Marc Faucon, 14 Dic 2026 — Superset 3x:
+  8 Bar dips, 12 Bench dips, descanso 2 min.
+
+## Workout
+
+- Una prueba es máxima intensidad: **10/10 full**.
+- Formato lista por renglón, nunca línea corrida: EMOM «Min 1 /
+  Min 2», AMRAP con su escalera de reps, FOR TIME con su CAP.
+- Las reps, tiempos y movimientos van en la lista, no en el título.
+- **AMRAP no lleva descansos**: trabajo continuo, la tarjeta no
+  muestra ningún stat de Descanso, ni siquiera un guion. FOR TIME
+  tampoco.
+- Lleva: título del formato, stat Formato, stat Duración, lista,
+  banner RPE 10/10.
+- No lleva instrucciones aparte: la lista misma es la instrucción.
+- Ejemplos reales: EMOM 20 de Temo (Min 1 Power Clean max reps
+  @185-225 lb, Min 2 200 m carrera); AMRAP 15 min (Devil Press
+  10-8-6-4-2 @70 lb, Burpees over the DB 10-8-6-4-2, sin descansos);
+  FOR TIME 4 SETS / CAP 20 (20 m HSW, 400 m Run @Carrera
+  comprometida).
+- Dentro de workout hay n variables (EMOM, AMRAP, FOR TIME, test,
+  simulador, intervalos): cada formato se razona por separado y la
+  skill se enriquece formato por formato, sin generalizar.
+
+## Skill
+
+- **Se privilegia la técnica.** Es práctica, no fuerza: se hace
+  fresco, antes del principal o antes del workout, sin ir al fallo.
+- Lleva: título, Sets (el esquema, 4x6, o «1 bloque» si es
+  práctica por tiempo), Reps o duración (10–15 min), banner
+  **Técnica color azul**, y **siempre instrucciones** debajo del
+  nombre, en viñetas cortas, con tempo, posición y control.
+- **No lleva stat de Descanso**: es práctica técnica, no series
+  con pausa.
+- Las instrucciones son obligatorias en Skill, aunque el movimiento
+  parezca conocido: lo que se practica es la ejecución, y la
+  ejecución hay que escribirla (tempo, posición, control, qué no
+  hacer).
+- Ejemplo real: Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB,
+  Temo, jueves 10 Dic 2026, antes del Bench Press. Tempo 5X1X:
+  bajada en 5 s, subida explosiva, pausa de 1 s arriba. Manos sobre
+  paralelas o KB, rodillas en el piso. Control total, sin rebotes,
+  sin ir al fallo. Progresión del handstand hold del miércoles.
+- Otro ejemplo real: práctica de handstand hold 10–15 min,
+  Temo, miércoles 9 Dic 2026 — «Inicia en la pared y ve despegando
+  poco a poco una pierna y luego las dos. Después practica el hold
+  sin pared.»
+
+## Movilidad
+
+- Prepara la articulación o el rango que el principal del día
+  exige (tobillo, cadera, torácica).
+- Lleva: título, Sets, Reps, Descanso el que traiga, instrucciones
+  solo si el movimiento es poco conocido.
+- Va antes de la fuerza si prepara el principal, o como sesión
+  propia (domingo, recuperación).
+
+## Calentamiento
+
+- Activación, pasos numerados, movimientos en orden.
+- Los movimientos poco conocidos llevan superíndice formal que
+  abre una instrucción de 2–3 renglones y una ilustración vectorial
+  en 3 planos (sagital, frontal, transversal) con flecha de giro.
+- No lleva banner ni stat de descanso propio.
+
+## Cómo se escribe en Sheets
+
+- **Volumen (columna H)**: el gym va corrido, separado por comas;
+  los segmentos tras el gym se separan con `|`:
+  `Principal, Accesorios | Skill: ... | Workout: ...`.
+- `Skill:` abre el bloque Skill; `Workout:` abre el workout;
+  `Superset:` tras `|` NO es workout, es un accesorio más.
+- **Columna L (Descanso entre sets)**: el descanso del día; si
+  trae una sola duración («2 min»), rellena los ejercicios sin
+  descanso propio.
+- **Columna M (Indicaciones por bloque)**: instrucción de la
+  sesión, no por ejercicio.
+- **Columna N (IndicacionesAccesorios)**: indicaciones por
+  accesorio, en orden, separadas por `;`.
+- **Columna O (IndicacionesSkill)**: indicaciones del Skill.
+  Las columnas N y O solo llegan a la app tras el redespliegue del
+  Apps Script; mientras tanto, la indicación por ejercicio vive en
+  `INSTRUCCIONES_BASE` en `index.html` (ver
+  `GLOSARIO-INSTRUCCIONES.md`).
+
+## Qué nunca lleva un bloque
+
+- Nunca texto de lógica interna, razones por las que va cada cosa,
+  etiquetas internas, textos de ejemplo ni mensajes de sistema.
+- Nunca un descanso inventado: si Sheets no trae descanso, el
+  bloque queda sin dato o con el razonado por la skill de descanso,
+  nunca con un valor que nadie prescribió.
+- Nunca el RPE en el título: para eso está el banner.
+- Nunca un bloque vacío: sin skill en Sheets, no se muestra ningún
+  bloque Skill vacío; sin workout, no se muestra workout vacío.

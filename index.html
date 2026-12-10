@@ -322,6 +322,12 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .intensity-banner.ib-alta{background:var(--red);color:#fff;border-color:var(--red)}
 .intensity-banner.ib-media{background:var(--yellow);color:var(--yellow-ink);border-color:color-mix(in srgb,var(--yellow) 55%,transparent)}
 .intensity-banner.ib-baja{background:var(--green-soft);color:#bbf7d0;border-color:color-mix(in srgb,var(--green) 30%,transparent)}
+/* Banner de Técnica (9 Dic 2026, ver GLOSARIO-BLOQUES.md): solo
+   para bloques Skill, que privilegian la técnica. Misma forma que
+   el banner de RPE, en azul sólido. Dice «Técnica». */
+.tecnica-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid var(--blue-solid);background:var(--blue-solid);color:#fff;max-width:100%}
+.tecnica-banner .ib-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
+.tecnica-banner .ib-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 /* Banner de Objetivo por bloque (9 Dic 2026, ver
    GLOSARIO-OBJETIVO-SESION.md): píldora pequeña en el encabezado
    de cada bloque de la sesión, como el banner de RPE pero sin
@@ -2363,6 +2369,11 @@ function intensityBannerHtml(info){
   var scoreHtml = (info.score != null) ? '<span class="ib-label">RPE</span><span class="ib-score">'+esc(info.score)+' de 10</span>' : '<span class="ib-label">RPE</span>';
   return '<div class="intensity-banner ib-'+esc(info.level)+'" role="note" aria-label="RPE'+(info.score != null ? " " + esc(info.score) + " de 10" : "")+' · '+esc(info.label)+'"><span class="ib-dot" aria-hidden="true"></span>'+scoreHtml+'</div>';
 }
+/* Banner de Técnica (9 Dic 2026, GLOSARIO-BLOQUES.md): solo para
+   bloques Skill. Misma forma que el banner de RPE, en azul. */
+function tecnicaBannerHtml(){
+  return '<div class="tecnica-banner" role="note" aria-label="Técnica"><span class="ib-dot" aria-hidden="true"></span><span class="ib-label">Técnica</span></div>';
+}
 /* ===== Objetivo por bloque + Objetivo del Entrenamiento (9 Dic 2026,
    ver GLOSARIO-OBJETIVO-SESION.md) =====
    - Lista cerrada de 13 valores, una sola palabra. Solo vale el valor
@@ -3424,6 +3435,9 @@ function openDay(idx, skipPush){
        indicaciones, lista e intensidad propia de Sheets); la keyword
        más específica manda. Sin keywords, sin banner (sin dato). */
     var blockBanner = intensityBannerHtml(inferIntensity(ex, tipo));
+    /* Banner de Técnica: solo los bloques Skill lo llevan, junto
+       al RPE si el Skill trae intensidad prescrita. */
+    var tecnicaBanner = (tipo === "Skill") ? tecnicaBannerHtml() : "";
     /* Workout SIEMPRE como lista: si el ejercicio trae renglones
        (list/items) o su nota es un EMOM corrido ("Min 1: … · Min 2: …"),
        se pinta un renglón por minuto / movimiento, nunca corrido.
@@ -3507,6 +3521,7 @@ function openDay(idx, skipPush){
       + blockStatusHtml(key)
       + '<div class="excard-meta">'
       + blockBanner
+      + tecnicaBanner
       + (ex.focus ? '<span class="ex-focus">'+esc(ex.focus)+'</span>' : '')
       + '</div>'
       + '<div class="excard-top"><div><h4>'+esc(fmtW(stripRpeText(ex.name).text))+'</h4></div>'

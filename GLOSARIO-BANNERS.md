@@ -30,7 +30,7 @@ estructura. Ningún banner nuevo se inventa fuera de ella.
 | Tipo | Estado | Qué dice | Fuente |
 |---|---|---|---|
 | RPE | Activo, es el único que existe hoy | "RPE N de 10" (por ejemplo, "RPE 6 de 10") | Intensidad prescrita del bloque (ver `GLOSARIO-INTENSIDAD.md`) |
-| Técnica | Pendiente, a priorizar después | Sin contenido definido | Sin definir. No inventar. |
+| Técnica | Activo (9 Dic 2026) | "Técnica" en azul | Bloque Skill, por su naturaleza técnica (ver `GLOSARIO-BLOQUES.md`) |
 
 ## Banner RPE (el único activo)
 
@@ -50,14 +50,19 @@ estructura. Ningún banner nuevo se inventa fuera de ella.
 - El banner RPE no se toca en esta entrega: sigue como está, solo se
   registra aquí como primer banner del glosario interno.
 
-## Banner Técnica (pendiente)
+## Banner Técnica (activo, 9 Dic 2026)
 
-- Tipo reservado para un futuro banner de técnica, a priorizar
-  después. No tiene contenido definido en esta entrega.
-- No se inventa qué diría, qué bloques lo llevarían, ni cómo se
-  razonaría. Cuando Lenin lo priorice, se define su glosario propio
-  y su skill, siguiendo la estructura común de arriba.
-- Hasta entonces, ningún bloque lleva banner de técnica.
+- Tipo activo para los bloques Skill, que privilegian la técnica:
+  dice «Técnica», en azul, junto al banner RPE cuando el Skill
+  trae intensidad prescrita.
+- Solo lo llevan los bloques Skill. Ningún otro bloque lo lleva.
+- Su lógica es la de bloques (`GLOSARIO-BLOQUES.md` y skill
+  `bloques_hyrox`): en Skill se practica la ejecución, por eso el
+  banner marca técnica y el bloque siempre lleva instrucciones
+  debajo del nombre, en viñetas cortas, con tempo, posición y
+  control.
+- Ejemplo: Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB, Temo,
+  jueves 10 Dic 2026.
 
 ## Reglas generales
 

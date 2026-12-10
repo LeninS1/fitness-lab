@@ -17,8 +17,8 @@ inventa fuera de esa estructura.
 
 ## Registro de banners (hoy)
 
-Solo hay un tipo activo: **RPE**. El tipo **técnica** está reservado
-como pendiente, a priorizar después, sin contenido definido.
+Hay dos tipos activos: **RPE** y **Técnica** (azul, solo bloques
+Skill, activo 9 Dic 2026).
 
 ## Procedimiento
 
@@ -31,13 +31,15 @@ como pendiente, a priorizar después, sin contenido definido.
      prescrita explícita. Su valor se razona con la skill
      `intensidad_hyrox` (keywords, rangos 1–3 / 4–6 / 7–8 / 9–10).
      Se muestra como "RPE N de 10".
-   - **Técnica**: pendiente. Ningún bloque lo lleva hoy. No se
-     inventa ni se asigna por defecto.
+   - **Técnica**: lo llevan solo los bloques Skill, que privilegian
+     la técnica (ver skill `bloques_hyrox`). Se muestra como
+     «Técnica» en azul, junto al banner RPE cuando el Skill trae
+     intensidad prescrita. Ningún otro bloque lo lleva.
 3. Si un bloque no tiene dato para un tipo de banner, ese bloque queda
    sin ese banner y se reporta "sin dato". No se inventa el valor, no
    se hereda el banner de otro bloque del día, no se promedia.
-4. Un bloque lleva, como mucho, un banner de cada tipo activo. Hoy,
-   como mucho un banner: el RPE. Nunca se mezclan dos tipos en una
+4. Un bloque lleva, como mucho, un banner de cada tipo activo. Un bloque Skill lleva el banner Técnica y, si trae intensidad
+   prescrita, también el RPE. Nunca se mezclan dos tipos en una
    sola etiqueta.
 5. El banner no cambia con el check-in ni con el score del atleta:
    lo prescrito es lo prescrito; lo hecho se registra aparte (ver
@@ -45,7 +47,8 @@ como pendiente, a priorizar después, sin contenido definido.
 
 ## Cómo añadir un banner nuevo (para después)
 
-Cuando Lenin priorice un tipo nuevo (por ejemplo, técnica), se hace
+Cuando Lenin priorice un tipo nuevo (por ejemplo, un banner de
+objetivo de bloque), se hace
 en este orden, sin saltarse pasos:
 
 1. Definir su entrada en `GLOSARIO-BANNERS.md`: qué dice, qué
