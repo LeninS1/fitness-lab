@@ -107,15 +107,15 @@ viva en su propio bloque ámbar después de los accesorios.
   parezca conocido: lo que se practica es la ejecución, y la
   ejecución hay que escribirla (tempo, posición, control, qué no
   hacer).
-- Ejemplo real: Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB,
-  Temo, jueves 10 Dic 2026, antes del Bench Press. Tempo 5X1X:
-  bajada en 5 s, subida explosiva, pausa de 1 s arriba. Manos sobre
-  paralelas o KB, rodillas en el piso. Control total, sin rebotes,
-  sin ir al fallo. Progresión del handstand hold del miércoles.
-- Otro ejemplo real: práctica de handstand hold 10–15 min,
+- Ejemplo real: práctica de handstand hold 10–15 min,
   Temo, miércoles 9 Dic 2026 — «Inicia en la pared y ve despegando
   poco a poco una pierna y luego las dos. Después practica el hold
   sin pared.»
+- **No confundir con Movilidad:** Knee Push Ups 4x6 (5X1X)
+  @Sobre Paralelas/KB, Temo, jueves 10 Dic 2026, se guardó primero
+  como Skill y Lenin lo corrigió el 9 Dic 2026: **es Movilidad, no
+  Skill**, y va al inicio del día. El banner Técnica es solo para
+  Skill real.
 
 ## Movilidad
 
@@ -125,6 +125,18 @@ viva en su propio bloque ámbar después de los accesorios.
   solo si el movimiento es poco conocido.
 - Va antes de la fuerza si prepara el principal, o como sesión
   propia (domingo, recuperación).
+- Va al inicio del día (orden 2 del cronograma), antes del
+  principal. **No lleva banner Técnica**: ese es solo para Skill
+  real.
+- Ejemplo real: Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB,
+  Temo, jueves 10 Dic 2026, antes del Bench Press. Es Movilidad,
+  no Skill (corrección de Lenin, 9 Dic 2026): técnica y control,
+  fresco, sin ir al fallo. Tempo 5X1X: bajada en 5 s, subida
+  explosiva, pausa de 1 s arriba. Manos sobre paralelas o KB,
+  rodillas en el piso. Control total, sin rebotes, sin ir al
+  fallo. Progresión del handstand hold del miércoles. En Sheets se
+  escribe «Movilidad: Knee Push Ups 4x6 (5X1X) @Sobre
+  Paralelas/KB» al inicio del Volumen.
 
 ## Calentamiento
 

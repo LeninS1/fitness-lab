@@ -101,18 +101,26 @@ Aplicar la tabla del glosario. Por bloque:
   con pausa.
 - Se hace fresco, antes del principal o antes del workout, sin ir
   al fallo.
-- Ejemplo: Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB, Temo,
-  jueves 10 Dic 2026 — bajada 5 s, subida explosiva, pausa 1 s
-  arriba, manos sobre paralelas o KB, rodillas en el piso, control
-  total, sin rebotes, sin ir al fallo. Progresión del handstand
-  hold del miércoles.
-- Otro ejemplo: handstand hold 10–15 min, Temo, miércoles 9 Dic
+- Ejemplo: handstand hold 10–15 min, Temo, miércoles 9 Dic
   2026.
+- **No confundir con Movilidad:** Knee Push Ups 4x6 (5X1X)
+  @Sobre Paralelas/KB, Temo, jueves 10 Dic 2026, se guardó primero
+  como Skill y Lenin lo corrigió el 9 Dic 2026: **es Movilidad, no
+  Skill**, y va al inicio del día. El banner Técnica es solo para
+  Skill real.
 
 **Movilidad**
 - Título, Sets, Reps, Descanso el que traiga, instrucciones solo
   si el movimiento es poco conocido. Antes de la fuerza si prepara
   el principal, o sesión propia (domingo).
+- Va al inicio del día (orden 2 del cronograma), antes del
+  principal. **No lleva banner Técnica.**
+- Ejemplo: Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB, Temo,
+  jueves 10 Dic 2026 — bajada 5 s, subida explosiva, pausa 1 s
+  arriba, manos sobre paralelas o KB, rodillas en el piso, control
+  total, sin rebotes, sin ir al fallo. Progresión del handstand
+  hold del miércoles. En Sheets: «Movilidad: Knee Push Ups 4x6
+  (5X1X) @Sobre Paralelas/KB» al inicio del Volumen.
 
 **Calentamiento**
 - Pasos numerados. Poco conocido: superíndice + instrucción

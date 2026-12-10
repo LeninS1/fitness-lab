@@ -188,13 +188,13 @@ Base desde Sheets, columna Indicaciones del miércoles (M3), instrucción de Len
 
 - Movimiento muy lento y controlado, manteniendo cadera fija; en el que usa peso, usar un peso que no provoque hacer fuerza con la espalda alta o brazos.
 
-#### Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB (Skill, jueves, Temo — guardado 9 Dic 2026)
+#### Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB (Movilidad, jueves, Temo — guardado 9 Dic 2026, corregido 9 Dic 2026: NO es Skill, es Movilidad)
 
-Movimiento nuevo en el glosario, razonado con Lenin (9 Dic 2026). Skill de técnica y control, no fuerza principal: se practica fresco antes del Bench Press, no al fallo.
+Movimiento nuevo en el glosario, razonado con Lenin (9 Dic 2026). Movilidad de técnica y control, no fuerza principal: se practica fresco antes del Bench Press, no al fallo.
 
 - **Tempo 5X1X:** bajada en 5 s (excéntrico lento y controlado), subida explosiva (X), pausa de 1 s arriba en extensión, sin pausa extra al final. Si se pone solo «4x6», se pierde lo que busca Lenin: el control excéntrico.
 - **Posición @Sobre Paralelas/KB:** manos sobre paralelas o KB, rodillas en el piso. Las manos elevadas quitan carga, dan más rango para bajar el pecho y dejan practicar el patrón de empuje sin que el peso del cuerpo lo rompa.
-- **Por qué es Skill y va antes del principal:** es práctica del patrón, no trabajo al fallo; va fresco, antes del Bench Press, no cansado después.
+- **Por qué es Movilidad y va antes del principal:** es práctica del patrón, no trabajo al fallo; va fresco, antes del Bench Press, no cansado después. Va al inicio del día, en el bloque de Movilidad (orden 2 del cronograma), no en el bloque Skill (orden 5).
 - **Progresión:** del handstand hold del miércoles (empuje vertical) a este empuje en horizontal con control.
 
 Instrucción para la app:

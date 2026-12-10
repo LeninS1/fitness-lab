@@ -2513,7 +2513,7 @@ function dayIntensityInfo(d){
    Excepción: un "Superset" tras "|" NO es workout, es un accesorio
    más (ver parseSupersetText). */
 function parseVolumenBlocks(volumen){
-  var out = { principal: [], accesorios: [], workout: [], skill: [] };
+  var out = { principal: [], accesorios: [], workout: [], skill: [], movilidad: [] };
   var text = String(volumen || "").trim();
   if(!text) return out;
   var low = text.toLowerCase();
@@ -2523,11 +2523,14 @@ function parseVolumenBlocks(volumen){
      segmento 0 se asumía gym y el resto workout, así que un
      "Skill: ..." AL INICIO se comía el texto y el gym entero
      (Bench Press, Chest Fly…) se perdía — o caía como un solo
-     workout. Ahora "Skill:" va a su bloque, "Superset:" a
-     accesorios, "Workout:" al workout, y un segmento sin prefijo
-     es gym, salvo que su propio texto sea un workout (EMOM /
-     AMRAP / FOR TIME / Min 1). */
+     workout. Ahora "Skill:" va a su bloque, "Movilidad:" va a su
+     bloque de movilidad (corrección 9 Dic 2026: Knee Push Ups del
+     jueves de Temo NO es Skill, es Movilidad, y va al inicio),
+     "Superset:" a accesorios, "Workout:" al workout, y un segmento
+     sin prefijo es gym, salvo que su propio texto sea un workout
+     (EMOM / AMRAP / FOR TIME / Min 1). */
   var skillText = "";
+  var movilidadText = "";
   var supersetText = "";
   var workoutParts = [];
   var gymSegments = [];
@@ -2535,6 +2538,7 @@ function parseVolumenBlocks(volumen){
     var s = String(seg || "").trim();
     if(!s) return;
     if(/^skill\s*:/i.test(s)) skillText = s.replace(/^\s*skill\s*:\s*/i, "").trim();
+    else if(/^movilidad\s*:/i.test(s)) movilidadText = s.replace(/^\s*movilidad\s*:\s*/i, "").trim();
     else if(/^superset\b/i.test(s)) supersetText = (supersetText ? supersetText + ", " : "") + s;
     else if(/^workout\s*:/i.test(s)) workoutParts.push(s.replace(/^\s*workout\s*:\s*/i, "").trim());
     else if(/^(EMOM|AMRAP|FOR TIME|WOD)\b/i.test(s) || /\bMin\s*\d+\s*:/i.test(s)) workoutParts.push(s);
@@ -2569,6 +2573,29 @@ function parseVolumenBlocks(volumen){
           skillText = sk.slice(0, bnd).replace(/^\s*skill\s*:\s*/i, "").trim();
           gymText = (gymText.slice(0, si) + ", " + sk.slice(bnd + 1)).replace(/\s+/g, " ").trim();
         } else { skillText = sk.replace(/^\s*skill\s*:\s*/i, "").trim(); gymText = gymText.slice(0, si).trim(); }
+      }
+    }
+  }
+  /* También sin "|": un "Movilidad:" a mitad del texto separa el
+     bloque (corrección 9 Dic 2026, Knee Push Ups del jueves de Temo:
+     NO es Skill, es Movilidad). Espejo del bloque Skill de arriba:
+     se quita SOLO el tramo de movilidad del gym; el resto (antes y,
+     si lo hay, el workout que sigue) se conserva. */
+  if(!movilidadText){
+    var mi = gymText.search(/\bmovilidad\s*:/i);
+    if(mi >= 0){
+      var mk = gymText.slice(mi);
+      var mj = mk.search(/\bworkout\s*:/i);
+      if(mj >= 0){
+        movilidadText = mk.slice(0, mj).replace(/^\s*movilidad\s*:\s*/i, "").trim();
+        gymText = (gymText.slice(0, mi) + " " + mk.slice(mj)).replace(/\s+/g, " ").trim();
+      }
+      else {
+        var mbnd = mk.search(/,\s*(?=[^,]*?\d+\s*[x×]\s*\d+)/);
+        if(mbnd >= 0){
+          movilidadText = mk.slice(0, mbnd).replace(/^\s*movilidad\s*:\s*/i, "").trim();
+          gymText = (gymText.slice(0, mi) + ", " + mk.slice(mbnd + 1)).replace(/\s+/g, " ").trim();
+        } else { movilidadText = mk.replace(/^\s*movilidad\s*:\s*/i, "").trim(); gymText = gymText.slice(0, mi).trim(); }
       }
     }
   }
@@ -2613,6 +2640,31 @@ function parseVolumenBlocks(volumen){
       var skName = skillText.replace(/^\s*\d+\s*[–-]\s*\d+\s*min\s*/i, "").trim() || skillText;
       skName = skName.charAt(0).toUpperCase() + skName.slice(1);
       out.skill = [{ name: skName, focus: "Skill", sets: "1 bloque", reps: skDur, rest: "", nota: "", list: [], intensidad: "", video: "" }];
+    }
+  }
+  if(movilidadText){
+    /* Movilidad con dosis ("Knee Push Ups 4x6 (5X1X) @Sobre
+       Paralelas/KB", jueves de Temo, 9 Dic 2026): se parsea como
+       ejercicio — sets 4, reps 6 — y el tempo (5X1X) y la colocación
+       (@Sobre Paralelas/KB) van en el stat Reps, NUNCA en nota, igual
+       que en Skill: la nota queda libre para que la instrucción
+       llegue de Sheets (IndicacionesSkill) o del glosario
+       (INSTRUCCIONES_BASE / notaBase). Sin dosis, duración en reps
+       y 1 bloque, como en Skill. */
+    var moParsed = parseExerciseString(movilidadText);
+    if(moParsed && moParsed.sets){
+      var moReps = String(moParsed.reps || "").trim();
+      var moExtra = String(moParsed.nota || "").trim();
+      var moTempo = (moExtra.match(/\(([^)]+)\)/) || [])[1] || "";
+      var moAt = (moExtra.match(/@\s*(.+)$/) || [])[1] || "";
+      if(moTempo) moReps = (moReps ? moReps + " " : "") + "(" + moTempo.trim() + ")";
+      if(moAt) moReps = (moReps ? moReps + " " : "") + "@" + moAt.trim();
+      out.movilidad = [{ name: moParsed.name, focus: "Movilidad", sets: moParsed.sets, reps: moReps, rest: "", nota: "", list: [], intensidad: moParsed.intensidad || "", video: "" }];
+    } else {
+      var moDur = (movilidadText.match(/(\d+\s*[–-]\s*\d+\s*min)/i) || [])[1] || "";
+      var moName = movilidadText.replace(/^\s*\d+\s*[–-]\s*\d+\s*min\s*/i, "").trim() || movilidadText;
+      moName = moName.charAt(0).toUpperCase() + moName.slice(1);
+      out.movilidad = [{ name: moName, focus: "Movilidad", sets: "1 bloque", reps: moDur, rest: "", nota: "", list: [], intensidad: "", video: "" }];
     }
   }
   if(workoutText){
@@ -2766,6 +2818,7 @@ function dayDetail(d){
   if(!principal.length && fromVol.principal.length) principal = fromVol.principal;
   if(!workout.length && fromVol.workout.length) workout = fromVol.workout;
   if(!skill.length && fromVol.skill.length) skill = fromVol.skill;
+  if(!movilidad.length && fromVol.movilidad.length) movilidad = fromVol.movilidad;
   /* Workout del lunes de Temo: NO se elimina. Si la semana viene de
      Sheets y esa fila llega sin workout, el detalle lo restaura
      siempre, después del gym, como lista:
@@ -4914,6 +4967,12 @@ function mapProgramRow(r){
      Volumen ("Skill: ...") y sus indicaciones de IndicacionesSkill. */
   var skillFromVol = vol ? (parseVolumenBlocks(vol).skill || []) : [];
   applyListValues(skillFromVol, gc(["IndicacionesSkill", "NotasSkill"]), "nota");
+  /* Bloque de Movilidad desde el Volumen ("Movilidad: ...", corrección
+     9 Dic 2026: Knee Push Ups del jueves de Temo NO es Skill, es
+     Movilidad): sus indicaciones llegan de IndicacionesSkill, la
+     columna donde Lenin las escribió ese día. */
+  var movilidadFromVol = vol ? (parseVolumenBlocks(vol).movilidad || []) : [];
+  applyListValues(movilidadFromVol, gc(["IndicacionesSkill", "NotasSkill"]), "nota");
   /* Descanso por ejercicio cuando viene en su propia columna. */
   applyListValues(accesorios, gc(["DescansoAccesorios"]), "rest");
   applyListValues(workout, gc(["DescansoWorkout"]), "rest");
@@ -4951,7 +5010,7 @@ function mapProgramRow(r){
       instrucciones: instrSesion || "",
       calentamiento: cal || "",
       descanso: rowRest || "",
-      movilidad: movilidad,
+      movilidad: movilidad.length ? movilidad : movilidadFromVol,
       principal: principal,
       accesorios: accesorios,
       skill: skillFromVol,
