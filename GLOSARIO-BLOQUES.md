@@ -13,6 +13,30 @@ posición, por qué va ahí, de qué es progresión — y Lenin lo revisa;
 así se enriquece el glosario de movimientos. La estructura de los
 bloques se razona igual: en función de su contenido.
 
+## Regla SETS/REPS (Lenin, 9 Dic 2026)
+
+En los stats **SETS y REPS solo va el número, nunca nada más**.
+- **SETS**: solo el número de sets (3, 4).
+- **REPS**: únicamente la cantidad de repeticiones. Lo máximo que
+  puede haber es una barra diagonal con un valor que indica
+  repeticiones por costado, porque es un ejercicio unilateral
+  (ej. `10-12/10-12`, `12/lado`). Fuera de eso, nada más.
+- El **tempo** (ej. `5X1X`) y la **colocación** (ej. `@Sobre
+  Paralelas/KB`) **nunca van en REPS**: van en la instrucción del
+  movimiento, debajo del nombre. Ejemplo real: el bloque de
+  Movilidad de Temo, Knee Push Ups, mostraba en REPS
+  `6 (5X1X) @Sobre Paralelas/KB`; ahora REPS dice solo `6`, y el
+  tempo y la colocación se leen en su instrucción:
+  «Bajada en 5 s, subida explosiva, pausa de 1 s arriba. Manos
+  sobre paralelas o KB, rodillas en el piso. Control total, sin
+  rebotes, sin ir al fallo.»
+- Excepción: los bloques de workout/skill por tiempo no llevan
+  sets/reps sino Formato/Duración («1 bloque», «20 min»,
+  «CAP 20 min»); ahí el stat renderizado es Formato o Duración,
+  no Sets/Reps. El superset mantiene «8 / 12» en REPS: son dos
+  cantidades de repeticiones, una por movimiento, y sus viñetas
+  van debajo.
+
 ## Orden de la sesión
 
 Instrucciones → Calentamiento → Movilidad → Principal → Accesorios

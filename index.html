@@ -2009,6 +2009,31 @@ function stripRpeText(v){
    isSuperset:true} o null si no es un superset. Las reps van
    como viñetas («8 Bar dips» / «12 Bench dips»), nunca en el
    título; el 3x va en el stat Sets, el descanso en su stat. */
+/* REGLA SETS/REPS (Lenin, 9 Dic 2026): en los stats SETS y REPS
+   solo va el número, nunca nada más. REPS es únicamente la cantidad
+   de repeticiones, o N/N por costado cuando el ejercicio es
+   unilateral (ej. 10-12/10-12). El tempo (5X1X) y la colocación
+   (@Sobre Paralelas/KB) NUNCA van en REPS: van en la instrucción
+   del movimiento, debajo del nombre. Lo mismo en SETS: solo el
+   número de sets. Excepción: los bloques de workout/skill por
+   tiempo no llevan sets/reps sino Formato/Duración («1 bloque»,
+   «20 min», «CAP 20 min») — ahí el stat renderizado es Formato o
+   Duración, no Sets/Reps. */
+function cleanDoseReps(v){
+  var s = String(v == null ? "" : v).trim();
+  if(!s) return "";
+  if(/^\d+\s*min$/i.test(s) || /^CAP\s+\d+\s*min$/i.test(s)) return s;
+  var m = s.match(/^(\d+(?:\s*[-–]\s*\d+)?(?:\s*\/\s*\d+(?:\s*[-–]\s*\d+)?)?(?:\s*\/\s*lado)?(?:\s+por lado)?)/i);
+  if(!m) return s;
+  return m[1].replace(/\s+/g, "");
+}
+function cleanDoseSets(v){
+  var s = String(v == null ? "" : v).trim();
+  if(!s) return "";
+  if(/^1 bloque$/i.test(s)) return s;
+  var m = s.match(/^(\d+)/);
+  return m ? m[1] : s;
+}
 function parseSupersetText(t){
   var m = String(t || "").trim().match(/^superset\s+(\d+)\s*x\s*:?\s*(.+)$/i);
   if(!m) return null;
@@ -2108,8 +2133,8 @@ function normalizeExercise(item, fallbackFocus){
     return {
       name: nm,
       focus: String(item.focus || item.musculo || item.grupo || fallbackFocus || "").trim(),
-      sets: item.sets != null && String(item.sets).trim() !== "" ? String(item.sets).trim() : "",
-      reps: item.reps != null && String(item.reps).trim() !== "" ? String(item.reps).trim() : "",
+      sets: item.sets != null && String(item.sets).trim() !== "" ? cleanDoseSets(item.sets) : "",
+      reps: item.reps != null && String(item.reps).trim() !== "" ? cleanDoseReps(item.reps) : "",
       rest: item.rest != null && String(item.rest).trim() !== "" ? String(item.rest).trim() : (item.descanso != null ? String(item.descanso).trim() : ""),
       nota: nt,
       list: lst,
@@ -2119,6 +2144,8 @@ function normalizeExercise(item, fallbackFocus){
     };
   }
   var parsed = parseExerciseString(String(item || ""));
+  parsed.sets = cleanDoseSets(parsed.sets);
+  parsed.reps = cleanDoseReps(parsed.reps);
   parsed.intensidad = parsed.intensidad || "";
   parsed.video = parsed.video || "";
   if(fallbackFocus && !parsed.focus) parsed.focus = fallbackFocus;
@@ -2620,21 +2647,28 @@ function parseVolumenBlocks(volumen){
   if(skillText){
     /* Skill con dosis ("Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB",
        jueves de Temo, 9 Dic 2026): se parsea como ejercicio — sets 4,
-       reps 6 — y el tempo (5X1X) y la colocación (@Sobre Paralelas/KB)
-       van en el stat Reps, NUNCA en nota: la nota queda libre para
-       que la instrucción llegue de Sheets (IndicacionesSkill) o del
-       glosario (INSTRUCCIONES_BASE / notaBase). Si el tempo fuera a
-       nota, taparía la instrucción. Sin dosis, como antes: duración
+       reps 6, SOLO el número (regla SETS/REPS, Lenin, 9 Dic 2026).
+       El tempo (5X1X) y la colocación (@Sobre Paralelas/KB) NUNCA
+       van en REPS: van en la instrucción del movimiento, debajo del
+       nombre. La nota queda vacía para que la instrucción llegue de
+       INSTRUCCIONES_BASE / notaBase (que para Knee Push Ups ya dice
+       el tempo en palabras y la colocación); solo si el movimiento
+       no tiene base se deja una nota mínima con tempo/colocación,
+       para no perder el dato. Sin dosis, como antes: duración
        ("10-15 min práctica de handstand hold") en reps y 1 bloque. */
     var skParsed = parseExerciseString(skillText);
     if(skParsed && skParsed.sets){
-      var skReps = String(skParsed.reps || "").trim();
-      var skExtra = String(skParsed.nota || "").trim();
-      var skTempo = (skExtra.match(/\(([^)]+)\)/) || [])[1] || "";
-      var skAt = (skExtra.match(/@\s*(.+)$/) || [])[1] || "";
-      if(skTempo) skReps = (skReps ? skReps + " " : "") + "(" + skTempo.trim() + ")";
-      if(skAt) skReps = (skReps ? skReps + " " : "") + "@" + skAt.trim();
-      out.skill = [{ name: skParsed.name, focus: "Skill", sets: skParsed.sets, reps: skReps, rest: "", nota: "", list: [], intensidad: skParsed.intensidad || "", video: "" }];
+      var skNota = "";
+      if(!notaBase(skParsed.name)){
+        var skExtra = String(skParsed.nota || "").trim();
+        var skTempo = (skExtra.match(/\(([^)]+)\)/) || [])[1] || "";
+        var skAt = (skExtra.match(/@\s*(.+)$/) || [])[1] || "";
+        var skParts = [];
+        if(skTempo) skParts.push("Tempo (" + skTempo.trim() + ").");
+        if(skAt) skParts.push("Sobre " + skAt.trim() + ".");
+        skNota = skParts.join(" ");
+      }
+      out.skill = [{ name: skParsed.name, focus: "Skill", sets: cleanDoseSets(skParsed.sets), reps: cleanDoseReps(skParsed.reps), rest: "", nota: skNota, list: [], intensidad: skParsed.intensidad || "", video: "" }];
     } else {
       var skDur = (skillText.match(/(\d+\s*[–-]\s*\d+\s*min)/i) || [])[1] || "";
       var skName = skillText.replace(/^\s*\d+\s*[–-]\s*\d+\s*min\s*/i, "").trim() || skillText;
@@ -2645,21 +2679,28 @@ function parseVolumenBlocks(volumen){
   if(movilidadText){
     /* Movilidad con dosis ("Knee Push Ups 4x6 (5X1X) @Sobre
        Paralelas/KB", jueves de Temo, 9 Dic 2026): se parsea como
-       ejercicio — sets 4, reps 6 — y el tempo (5X1X) y la colocación
-       (@Sobre Paralelas/KB) van en el stat Reps, NUNCA en nota, igual
-       que en Skill: la nota queda libre para que la instrucción
-       llegue de Sheets (IndicacionesSkill) o del glosario
-       (INSTRUCCIONES_BASE / notaBase). Sin dosis, duración en reps
-       y 1 bloque, como en Skill. */
+       ejercicio — sets 4, reps 6, SOLO el número (regla SETS/REPS,
+       Lenin, 9 Dic 2026). El tempo (5X1X) y la colocación
+       (@Sobre Paralelas/KB) NUNCA van en REPS: van en la
+       instrucción del movimiento, debajo del nombre. La nota queda
+       vacía para que la instrucción llegue de INSTRUCCIONES_BASE /
+       notaBase (que para Knee Push Ups ya dice el tempo en palabras
+       y la colocación); solo si el movimiento no tiene base se deja
+       una nota mínima con tempo/colocación, para no perder el dato.
+       Sin dosis, duración en reps y 1 bloque, como en Skill. */
     var moParsed = parseExerciseString(movilidadText);
     if(moParsed && moParsed.sets){
-      var moReps = String(moParsed.reps || "").trim();
-      var moExtra = String(moParsed.nota || "").trim();
-      var moTempo = (moExtra.match(/\(([^)]+)\)/) || [])[1] || "";
-      var moAt = (moExtra.match(/@\s*(.+)$/) || [])[1] || "";
-      if(moTempo) moReps = (moReps ? moReps + " " : "") + "(" + moTempo.trim() + ")";
-      if(moAt) moReps = (moReps ? moReps + " " : "") + "@" + moAt.trim();
-      out.movilidad = [{ name: moParsed.name, focus: "Movilidad", sets: moParsed.sets, reps: moReps, rest: "", nota: "", list: [], intensidad: moParsed.intensidad || "", video: "" }];
+      var moNota = "";
+      if(!notaBase(moParsed.name)){
+        var moExtra = String(moParsed.nota || "").trim();
+        var moTempo = (moExtra.match(/\(([^)]+)\)/) || [])[1] || "";
+        var moAt = (moExtra.match(/@\s*(.+)$/) || [])[1] || "";
+        var moParts = [];
+        if(moTempo) moParts.push("Tempo (" + moTempo.trim() + ").");
+        if(moAt) moParts.push("Sobre " + moAt.trim() + ".");
+        moNota = moParts.join(" ");
+      }
+      out.movilidad = [{ name: moParsed.name, focus: "Movilidad", sets: cleanDoseSets(moParsed.sets), reps: cleanDoseReps(moParsed.reps), rest: "", nota: moNota, list: [], intensidad: moParsed.intensidad || "", video: "" }];
     } else {
       var moDur = (movilidadText.match(/(\d+\s*[–-]\s*\d+\s*min)/i) || [])[1] || "";
       var moName = movilidadText.replace(/^\s*\d+\s*[–-]\s*\d+\s*min\s*/i, "").trim() || movilidadText;

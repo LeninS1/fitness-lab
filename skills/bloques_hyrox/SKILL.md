@@ -22,6 +22,20 @@ ahí, de qué es progresión — y Lenin lo revisa; así se enriquece el
 glosario de movimientos. La estructura de los bloques se razona
 igual: en función de su contenido.
 
+## Regla SETS/REPS (Lenin, 9 Dic 2026)
+
+En los stats **SETS y REPS solo va el número, nunca nada más**.
+SETS: solo el número de sets. REPS: únicamente la cantidad de
+repeticiones; lo máximo que puede haber es una barra diagonal con
+un valor de repeticiones por costado en un ejercicio unilateral
+(ej. `10-12/10-12`, `12/lado`). El tempo (`5X1X`) y la colocación
+(`@Sobre Paralelas/KB`) nunca van en REPS: van en la instrucción
+del movimiento, debajo del nombre. Ejemplo real: Knee Push Ups de
+Temo mostraba `6 (5X1X) @Sobre Paralelas/KB` en REPS; ahora REPS
+dice solo `6` y el tempo/colocación se leen en su instrucción.
+Excepción: workout/skill por tiempo llevan Formato/Duración
+(«1 bloque», «20 min», «CAP 20 min»), no Sets/Reps.
+
 ## Procedimiento
 
 ### Paso 1 — ¿Qué bloque es, por su contenido?
@@ -156,6 +170,10 @@ próxima vez la skill razone desde esa base.
 - No clasificar un superset como workout.
 - No inventar descansos, intensidades ni instrucciones.
 - No poner el RPE en el título de ningún bloque.
+- No poner tempo, colocación (`@...`) ni nada que no sea el número
+  en los stats SETS y REPS: REPS es solo la cantidad de
+  repeticiones (máximo `N/N` por costado en un unilateral); el
+  tempo y la colocación van en la instrucción del movimiento.
 - No mostrar bloques vacíos: sin skill en Sheets, no hay bloque
   Skill; sin workout, no hay workout.
 - No publicar residuos internos: razones, etiquetas de lógica,
