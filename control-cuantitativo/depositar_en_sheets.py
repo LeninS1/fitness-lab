@@ -50,6 +50,7 @@ import argparse
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -163,20 +164,42 @@ def main(argv=None) -> int:
 
     url = os.environ.get("APPS_SCRIPT_URL") or DEFAULT_APPS_SCRIPT_URL
     body = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        url, data=body,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            result = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        print(f"El Apps Script devolvio HTTP {exc.code}; no se deposito nada.",
-              file=sys.stderr)
-        return 3
-    except Exception as exc:  # noqa: BLE001 - error de red = no depositado
-        print(f"No se pudo contactar el Apps Script: {exc}", file=sys.stderr)
+    # El transporte al Apps Script es inestable (11 Dic 2026: 2 de 3 POST
+    # murieron en transito con IncompleteRead/RemoteDisconnected antes de
+    # entregar la respuesta, y la corrida del 10 Dic fallo asi con un solo
+    # intento). El upsert por fecha hace seguro reintentar: se reintenta
+    # solo ante errores de transporte, nunca ante un rechazo limpio del
+    # script (ok=false) ni ante un HTTP de error.
+    result = None
+    last_exc = None
+    for attempt in range(1, 4):
+        req = urllib.request.Request(
+            url, data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                result = json.loads(resp.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as exc:
+            print(f"El Apps Script devolvio HTTP {exc.code}; no se deposito nada.",
+                  file=sys.stderr)
+            return 3
+        except Exception as exc:  # noqa: BLE001 - transporte inestable: reintentar
+            last_exc = exc
+            print(
+                f"Intento {attempt}/3: fallo de transporte ({exc})"
+                + ("; reintentando..." if attempt < 3 else "."),
+                file=sys.stderr,
+            )
+            if attempt < 3:
+                time.sleep(5)
+    if result is None:
+        print(
+            f"No se pudo contactar el Apps Script tras 3 intentos: {last_exc}",
+            file=sys.stderr,
+        )
         return 3
 
     if not result.get("ok") or not result.get("saved"):
