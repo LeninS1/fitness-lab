@@ -57,8 +57,7 @@ una decisión.
 ### Paso 2 — Si sí, ¿qué instrucciones dar, en función del movimiento?
 
 **Niveles de instrucción (regla Lenin, 9 Dic 2026):** cada movimiento
-tiene sus instrucciones en 5 niveles en `GLOSARIO-MOVIMIENTOS.md`
-(46 movimientos de Lenin, Temo y Marc): Primerizo, Principiante,
+tiene sus instrucciones en 5 niveles: Primerizo, Principiante,
 Intermedio, Avanzado, Elite. Al insertar el bloque de instrucciones,
 la skill elige el nivel según la **categoría asignada al atleta en
 su perfil**. Si el atleta no tiene categoría asignada, usa
@@ -66,6 +65,30 @@ su perfil**. Si el atleta no tiene categoría asignada, usa
 no del movimiento: el mismo movimiento se explica distinto a un
 primerizo que a un elite. Dentro del nivel elegido, las viñetas son
 1–3, cortas, en imperativo, solo técnica.
+
+**Dónde vive cada entrada (estándar 11–12 Dic 2026):** los
+movimientos se organizan por **familia según su función**, un archivo
+por familia (`GLOSARIO-MOVIMIENTOS-SKILL.md`, `-HALTEROFILIA`,
+`-FUERZA`, `-ACCESORIOS`, `-MOVILIDAD`, `-ACTIVACION-CORE`, `-HYROX`,
+`-SALTOS`); `GLOSARIO-MOVIMIENTOS.md` es el índice y el estándar de
+entrada. Las pruebas no se instruyen en niveles: su protocolo vive en
+`GLOSARIO-PRUEBAS.md`. Mientras Lenin revisa la reestructuración
+(Fase 4), las 46 entradas actuales siguen en
+`GLOSARIO-MOVIMIENTOS.md` con el formato anterior; al buscar un
+movimiento se revisa primero su archivo de familia y, si la entrada
+aún no migró, el índice. La llave es el nombre exacto de Sheets sin
+dosis; las filas viejas con dosis en el nombre se resuelven por la
+lista de alias del índice.
+
+De la entrada nueva, esta skill usa: los bullets del nivel elegido,
+los **errores comunes jerarquizados** (la instrucción apunta primero
+al error más frecuente, con su cue) y la **rep válida solo donde es
+intrínseca** (estaciones HYROX, tests, rango en movilidad) y solo
+como control cuando Lenin lo activó en
+`GLOSARIO-TOMA-DECISIONES.md`. El encabezado (patrón, equipo, fuente,
+jerarquía) es razonamiento interno: la fuente nunca se pinta en la
+app. Qué escalón de la jerarquía abajo/arriba recibe el atleta lo
+razona `asignacion_movimientos_hyrox`, no esta skill.
 
 1. Leer las **instrucciones base del ejercicio en el glosario**
    (sección "Proceso retroalimentativo"), si ese ejercicio ya se
