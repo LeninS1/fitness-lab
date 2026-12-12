@@ -111,14 +111,14 @@ aprueba, se amplía la lista en este glosario y en la skill.
 
 | Valor (Sheets) | Qué significa en una línea | Qué tipo de sesión es |
 |---|---|---|
-| `hipertrofia` | Ganar masa muscular: acumular volumen con técnica controlada. | Gym, principal + accesorios, RPE 7–8 en el principal (ver `GLOSARIO-INTENSIDAD.md`), descanso 60–90 seg en accesorios, 2–3 min en el principal (ver `GLOSARIO-DESCANSO.md`). |
+| `hipertrofia` | Ganar masa muscular: acumular volumen con técnica controlada. | Gym, principal + accesorios, RPE 7–8 en el principal (ver `GLOSARIO-INTENSIDAD.md`), descanso 2 min en accesorios (regla Lenin 9 Dic 2026), 2–3 min en el principal (ver `GLOSARIO-DESCANSO.md`). |
 | `fuerza` | Mover más carga con técnica: series cortas, carga alta. | Gym, principal compuesto fresco, intensidad 7–8, descanso 2–3 min entre series. |
 | `potencia` | Mover una carga rápido: velocidad de ejecución bajo carga. | Gym, Power Clean, salto, lanzamiento; intensidad 7–8, descanso 2–3 min, porque lo que se recupera es el sistema nervioso. |
 | `fuerza-resistencia` | Sostener fuerza bajo fatiga: técnica que aguanta cuando cansa. | Gym + HYROX, accesorios y trabajo con carga repetida; intensidad 4–6, descanso 60–90 seg. |
 | `resistencia` | Base aeróbica: sostener esfuerzo largo a ritmo controlado. | Carrera Z2, Long Run suave, trabajo continuo; intensidad 3–4, descanso 30–60 seg o continuo. |
 | `técnica` | Aprender o pulir el gesto: calidad antes que carga o tiempo. | Skill, HSW, transiciones, patrón de movimiento; intensidad 1–3, descanso 60–90 seg. |
 | `velocidad` | Ir más rápido: desplazamiento, sprint, ritmo de carrera. | Carrera, intervalos, 1 km; intensidad 8–9 en intervalos, descanso 2–3 min si es potencia/velocidad bajo carga, continuo si es carrera. |
-| `movilidad` | Ganar o mantener rango: preparar la articulación que el principal exige. | Sesión propia o bloque de apertura; intensidad 1–3, descanso 30–60 seg. |
+| `movilidad` | Ganar o mantener rango: preparar la articulación que el principal exige. | Sesión propia o bloque de apertura; intensidad 1–3, descanso 3 min si es bloque de técnica con tempo (regla Lenin 9 Dic 2026), 30–60 seg si es movilidad suave sin tempo. |
 | `recuperación` | Recuperar: día suave, sin estímulo nuevo, para bajar fatiga. | Sesión corta y suave, movilidad ligera, trote suave; intensidad 1–3, descanso 30–60 seg o continuo. |
 | `descarga` | Descargar: misma estructura, con carga y volumen reducidos a propósito dentro del ciclo. | Semana de descarga (p. ej. semana 4); intensidad baja un nivel respecto a la semana normal, descansos sin cambio salvo que Sheets diga lo contrario. |
 | `test` | Medir el rendimiento máximo en una prueba definida. | Test fresco o prefatigado (1 km carrera, Row 1.000 m, SkiErg 1.000 m); intensidad 9–10, el formato del test marca el descanso, sin extra. No confundir con un test que mide rango (tobillo, knee-to-wall): eso es medición de control, intensidad 2, y su objetivo es `técnica` o `movilidad`, no `test` (ver `GLOSARIO-INTENSIDAD.md`). |
@@ -133,7 +133,7 @@ contexto, pero la intensidad y el descanso de cada bloque se siguen
 razonando desde su propio texto (ver `GLOSARIO-INTENSIDAD.md` y
 `GLOSARIO-DESCANSO.md`). El objetivo no cambia el rango de un bloque
 por sí solo: un accesorio en un día de `fuerza` sigue a 4–6 y a
-60–90 seg, y un principal en un día de `hipertrofia` sigue a 7–8 y
+2 min, y un principal en un día de `hipertrofia` sigue a 7–8 y
 a 2–3 min. Lo que cambia es qué se prioriza si hay conflicto entre
 bloques: el objetivo del entrenamiento es el que se protege.
 

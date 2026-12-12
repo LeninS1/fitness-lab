@@ -66,7 +66,7 @@ En Sheets en minúscula; en la app con primera mayúscula.
 7. Cómo manda el objetivo en intensidad y descanso:
    - `hipertrofia` → se protege el volumen con técnica controlada:
      principal 7–8, accesorios 4–6, descanso 2–3 min en principal,
-     60–90 seg en accesorios.
+     2 min en accesorios (regla Lenin 9 Dic 2026).
    - `fuerza` → se protege la carga con técnica: principal 7–8,
      descanso 2–3 min entre series.
    - `potencia` → se protege la velocidad de ejecución: descanso
@@ -80,7 +80,8 @@ En Sheets en minúscula; en la app con primera mayúscula.
    - `velocidad` → se protege el ritmo: intervalos 8–9, descanso
      según sea bajo carga (2–3 min) o carrera (continuo).
    - `movilidad` → se protege el rango: intensidad 1–3, descanso
-     30–60 seg.
+     3 min si es bloque de técnica con tempo (regla Lenin 9 Dic
+     2026), 30–60 seg si es movilidad suave sin tempo.
    - `recuperación` → se protege bajar la fatiga: intensidad 1–3,
      sin estímulo nuevo.
    - `descarga` → se protege la descarga: misma estructura, carga y
