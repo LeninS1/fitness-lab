@@ -80,6 +80,10 @@
       <button class="sec" id="vel">Velocidad 1×</button>
       <button class="sec" id="cuadro">Cuadro siguiente</button>
       <progress id="prog" value="0" max="1" hidden></progress>
+      <details style="margin:8px 0"><summary style="cursor:pointer;font-weight:700">Protocolo de grabación HML</summary>
+      <div class="sub">Cámara fija, plano lateral, cuerpo completo con margen, buena luz,
+      mínimo 1080p/30fps, H.264 preferido. Referencia conocida en cuadro si quieres metros.
+      Texto completo en la repo: hybrid-mechanics-lab/PROTOCOLO-GRABACION-HML.md</div></details>
       <div class="sub" id="estado">Elige un video para empezar. Cámara fija, cuerpo completo, buena luz, plano lateral.</div>
       <div class="aviso" id="ocluido"></div><div id="resumen" style="margin-top:10px;line-height:1.6"></div>
     </div>
@@ -339,6 +343,20 @@ function resumen(){
     Velocidad angular pico: rodilla <b>${Math.round(pico(vel(rod)))}°/s</b> · cadera <b>${Math.round(pico(vel(cad)))}°/s</b><br>
     Simetría rodilla: diferencia media <b>${media(dif)}°</b> en ${dif.length} cuadros con ambos lados<br>
     Simetría cadera: diferencia media <b>${media(difC)}°</b> en ${difC.length} cuadros con ambos lados`;
+  if(reps.length){
+    const filas=reps.map((r,k)=>{
+      const i0=frames.findIndex(f=>f.t>=r.t-1), i1=frames.findIndex(f=>f.t>=r.t+1);
+      const tramo=a=>a.slice(Math.max(0,i0),i1<0?undefined:i1);
+      const dur=k? (r.t-reps[k-1].t).toFixed(2)+"s" : "—";
+      return `<tr><td>${k+1}</td><td>${r.t.toFixed(2)}s</td><td>${dur}</td>
+        <td>${rom(tramo(rod))}°</td><td>${rom(tramo(cad))}°</td>
+        <td>${Math.round(pico(vel(tramo(rod))))}°/s</td></tr>`;
+    }).join("");
+    el.innerHTML+=`<br><b>Tabla por rep</b>
+      <table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px">
+      <tr style="color:#93a3b5;text-align:left"><th>Rep</th><th>Fondo</th><th>Duración</th>
+      <th>ROM rodilla</th><th>ROM cadera</th><th>Vel. pico rodilla</th></tr>${filas}</table>`;
+  }
 }
 function serie(nombre){
   let vals=frames.map(f=>angulo(f.pts,ANGULOS[nombre].p));
