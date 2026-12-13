@@ -40,8 +40,14 @@
   input[type=url]{width:100%;padding:10px 12px;border-radius:10px;
     border:1px solid var(--borde);background:var(--panel2);color:var(--texto);font-size:13px}
   input[type=url]:focus{outline:2px solid var(--acento2);outline-offset:1px}
-  label{display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0;
-    font-size:13.5px;cursor:pointer;color:#d5dde7}
+  label{display:inline-flex;align-items:center;gap:7px;margin:4px 6px 4px 0;
+    font-size:13px;font-weight:600;cursor:pointer;color:#aebccb;
+    background:var(--panel2);border:1px solid var(--borde);border-radius:999px;
+    padding:6px 12px;transition:all .15s;user-select:none}
+  label:hover{border-color:#3a5070;color:var(--texto)}
+  label:has(input:checked){background:#1d2c47;border-color:var(--acento);color:var(--texto)}
+  label:has(input:checked)::after{content:"";width:7px;height:7px;border-radius:50%;
+    background:var(--acento)}
   input[type=checkbox],input[type=radio]{accent-color:var(--acento);width:15px;height:15px;cursor:pointer}
   .nums{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
   .num{flex:1;min-width:92px;background:var(--panel2);border:1px solid var(--borde);
@@ -61,7 +67,6 @@
 <body>
 <header>
   <h1><span class="hml">HYBRID MECHANICS LAB</span> · Panel de análisis</h1><span class="badge">HML</span>
-  <div class="sub">Sube tu video, el panel detecta la pose en tu navegador y dibuja el mecanismo. Sin dato = no se inventa.</div>
 </header>
 <main>
   <section>
