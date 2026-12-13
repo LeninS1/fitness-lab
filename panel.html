@@ -114,7 +114,9 @@ document.querySelectorAll("input[type=checkbox]").forEach(i=>i.addEventListener(
 $("cargarDrive").addEventListener("click", async ()=>{
   const link=$("driveLink").value.trim();
   const m=link.match(/\/d\/([\w-]+)/)||link.match(/[?&]id=([\w-]+)/);
-  if(!m){$("estado").textContent="Ese link no trae el ID del archivo de Drive.";return;}
+  if(!m){$("estado").textContent=link.includes("photos.")?
+      "Ese es un link de Google Fotos, no de Drive. Descarga el video y subelo con Seleccionar archivo, o subelo a Drive compartido con link y pega ese link.":
+      "Ese link no trae el ID del archivo de Drive. Debe verse como drive.google.com/file/d/...";return;}
   $("estado").textContent="Descargando video desde Drive…";
   try{
     const r=await fetch(`https://drive.usercontent.google.com/download?id=${m[1]}&export=download&confirm=t`);
@@ -199,7 +201,39 @@ function dibujar(){
       for(let x=0;x<W;x+=42){ctx.beginPath();ctx.moveTo(x,suelo);ctx.lineTo(x-17,suelo+19);ctx.stroke();}
     }
   }
+  // Cabeza estandarizada HML: circulo blanco con sonrisa, rota con el tronco
+  {
+    const hi=P("LEFT_SHOULDER"),hd=P("RIGHT_SHOULDER"),ci=P("LEFT_HIP"),cd=P("RIGHT_HIP");
+    if(hi&&hd&&ci&&cd){
+      const cuello=[(hi[0]+hd[0])/2,(hi[1]+hd[1])/2];
+      const pelvis=[(ci[0]+cd[0])/2,(ci[1]+cd[1])/2];
+      let eje=[cuello[0]-pelvis[0],cuello[1]-pelvis[1]];
+      const norma=Math.hypot(...eje)||1; eje=[eje[0]/norma,eje[1]/norma];
+      const perp=[-eje[1],eje[0]];
+      const radio=Math.max(16,0.65*Math.hypot(hi[0]-hd[0],hi[1]-hd[1]));
+      const cx=cuello[0]+eje[0]*radio*1.25, cy=cuello[1]+eje[1]*radio*1.25;
+      ctx.strokeStyle="#fff";ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(...cuello);ctx.lineTo(cx-eje[0]*radio,cy-eje[1]*radio);ctx.stroke();
+      ctx.beginPath();ctx.arc(cx,cy,radio,0,7);ctx.stroke();
+      ctx.fillStyle="#fff";
+      for(const lado of [-1,1]){
+        ctx.beginPath();
+        ctx.arc(cx+perp[0]*lado*radio*0.35+eje[0]*radio*0.2,
+                cy+perp[1]*lado*radio*0.35+eje[1]*radio*0.2,
+                Math.max(2,radio*0.09),0,7);ctx.fill();
+      }
+      ctx.lineWidth=2.5;ctx.beginPath();
+      for(let k=0;k<=40;k++){
+        const th=Math.PI*k/40;
+        const x=cx-eje[0]*radio*0.05+perp[0]*radio*0.5*Math.cos(th)-eje[0]*radio*0.45*Math.sin(th);
+        const y=cy-eje[1]*radio*0.05+perp[1]*radio*0.5*Math.cos(th)-eje[1]*radio*0.45*Math.sin(th);
+        k?ctx.lineTo(x,y):ctx.moveTo(x,y);
+      }
+      ctx.stroke();
+    }
+  }
   if($("verPuntos").checked) for(const n of Object.keys(f.pts)){
+    if(/NOSE|EYE|EAR|MOUTH/.test(n)) continue;
     const p=P(n);
     ctx.fillStyle = /NOSE|EYE|EAR|MOUTH/.test(n) ? "#00ff80"
       : n.includes("SHOULDER") ? "#ffe600" : n.includes("ELBOW") ? "#00e5ff"
