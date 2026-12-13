@@ -278,6 +278,7 @@ function dibujar(){
     }
   }
   if($("verPuntos").checked) for(const n of Object.keys(f.pts)){
+    if(/NOSE|EYE|EAR|MOUTH/.test(n)) continue;
     const p=P(n);
     ctx.fillStyle = /NOSE|EYE|EAR|MOUTH/.test(n) ? "#00ff80"
       : n.includes("SHOULDER") ? "#ffe600" : n.includes("ELBOW") ? "#00e5ff"
