@@ -82,11 +82,15 @@
       <progress id="prog" value="0" max="1" hidden></progress>
       <div class="sub" id="estado">Elige un video para empezar. Cámara fija, cuerpo completo, buena luz, plano lateral.</div>
       <div class="aviso" id="ocluido"></div><div id="resumen" style="margin-top:10px;line-height:1.6"></div>
-      <div class="nums" id="nums"></div>
     </div>
   </section>
   <section>
-    <div class="card">
+    <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+      <div>
+        <h3>Ángulos en tiempo real</h3>
+        <div class="nums" id="nums"></div>
+      </div>
+      <div>
       <h3>Segmentos</h3><div id="seg"></div>
       <h3>Ángulos</h3><div id="ang"></div>
       <h3>Vista</h3>
@@ -95,6 +99,7 @@
       <label><input type="checkbox" id="verEtiquetas" checked> Etiquetas</label>
       <label><input type="checkbox" id="soloMecanismo"> Solo mecanismo (sin video)</label>
       <label><input type="checkbox" id="filtrar" checked> Filtrar gráfica (media móvil)</label>
+      </div>
     </div>
     <div class="card">
       <h3>Gráfica general — todos los eslabones</h3>
