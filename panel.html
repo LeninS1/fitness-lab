@@ -34,6 +34,11 @@
   <section>
     <div class="card">
       <input type="file" id="archivo" accept="video/mp4,video/quicktime,video/*">
+      <div style="margin:10px 0">
+        <input type="url" id="driveLink" placeholder="O pega el link del video en Drive (compartido con link)"
+          style="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #223047;background:#0b0e13;color:#e8ecf1">
+        <button class="sec" id="cargarDrive">Cargar desde Drive</button>
+      </div>
       <div class="escena" id="escena">
         <video id="v" controls playsinline loop muted></video>
         <canvas class="overlay" id="ov"></canvas>
@@ -107,6 +112,22 @@ checks($("ang"), ANGULOS, ["Rodilla izq","Cadera izq","Tobillo izq","Hombro izq"
 const activos = (id,obj)=>[...document.querySelectorAll(`#${id} input:checked`)].map(i=>i.dataset.n);
 document.querySelectorAll("input[type=checkbox]").forEach(i=>i.addEventListener("change",()=>{dibujar();grafica();}));
 
+$("cargarDrive").addEventListener("click", async ()=>{
+  const link=$("driveLink").value.trim();
+  const m=link.match(/\/d\/([\w-]+)/)||link.match(/[?&]id=([\w-]+)/);
+  if(!m){$("estado").textContent="Ese link no trae el ID del archivo de Drive.";return;}
+  $("estado").textContent="Descargando video desde Drive…";
+  try{
+    const r=await fetch(`https://drive.usercontent.google.com/download?id=${m[1]}&export=download&confirm=t`);
+    if(!r.ok) throw new Error("Drive respondió "+r.status);
+    const blob=await r.blob();
+    if(blob.type.includes("text/html")) throw new Error("Drive devolvió una página, no el video: revisa que esté compartido como «cualquiera con el link»");
+    v.src=URL.createObjectURL(blob); frames=[];
+    $("estado").textContent="Video de Drive cargado. Dale «Analizar video».";
+  }catch(err){
+    $("estado").textContent="No se pudo bajar de Drive: "+err.message+". Si el archivo es privado, el panel público no puede entrar sin tu sesión de Google.";
+  }
+});
 $("archivo").addEventListener("change", e=>{
   const f=e.target.files[0]; if(!f) return;
   v.src=URL.createObjectURL(f); frames=[];
