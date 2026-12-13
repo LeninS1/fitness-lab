@@ -236,6 +236,47 @@ function dibujar(){
       for(let x=0;x<W;x+=42){ctx.beginPath();ctx.moveTo(x,suelo);ctx.lineTo(x-17,suelo+19);ctx.stroke();}
     }
   }
+  // Centro de masa estimado y su recorrido (fracciones de Leva 1996)
+  {
+    const SEG_COM=[["LEFT_SHOULDER","RIGHT_SHOULDER",6.94,.5],
+      ["LEFT_SHOULDER","LEFT_HIP",21.73,.5],["RIGHT_SHOULDER","RIGHT_HIP",21.73,.5],
+      ["LEFT_SHOULDER","LEFT_ELBOW",2.71,.436],["RIGHT_SHOULDER","RIGHT_ELBOW",2.71,.436],
+      ["LEFT_ELBOW","LEFT_WRIST",1.62,.43],["RIGHT_ELBOW","RIGHT_WRIST",1.62,.43],
+      ["LEFT_HIP","LEFT_KNEE",14.16,.433],["RIGHT_HIP","RIGHT_KNEE",14.16,.433],
+      ["LEFT_KNEE","LEFT_ANKLE",4.33,.433],["RIGHT_KNEE","RIGHT_ANKLE",4.33,.433],
+      ["LEFT_ANKLE","LEFT_FOOT_INDEX",1.37,.429],["RIGHT_ANKLE","RIGHT_FOOT_INDEX",1.37,.429]];
+    const comDe=fr=>{
+      let sx=0,sy=0,masa=0;
+      for(const [a,b,m,fc] of SEG_COM){
+        if(fr.pts[a]&&fr.pts[b]){
+          sx+=m*(fr.pts[a][0]+fc*(fr.pts[b][0]-fr.pts[a][0]))*W;
+          sy+=m*(fr.pts[a][1]+fc*(fr.pts[b][1]-fr.pts[a][1]))*H;
+          masa+=m;
+        }
+      }
+      return masa>60?[sx/masa,sy/masa]:null;
+    };
+    ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=2;ctx.beginPath();
+    let iniciado=false,actual=null;
+    for(const fr of frames){
+      if(fr.t>v.currentTime) break;
+      const c=comDe(fr); if(!c) continue;
+      iniciado?ctx.lineTo(...c):ctx.moveTo(...c); iniciado=true; actual=c;
+    }
+    ctx.stroke();
+    if(actual){
+      ctx.fillStyle="#fff";ctx.strokeStyle="#000";ctx.lineWidth=1.5;
+      ctx.beginPath();
+      for(let k=0;k<10;k++){
+        const ang=-Math.PI/2+k*Math.PI/5, r=k%2?5:11;
+        const x=actual[0]+r*Math.cos(ang), y=actual[1]+r*Math.sin(ang);
+        k?ctx.lineTo(x,y):ctx.moveTo(x,y);
+      }
+      ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.font="bold 12px system-ui";ctx.fillStyle="#fff";
+      ctx.fillText("COM",actual[0]+14,actual[1]-10);
+    }
+  }
   if($("verPuntos").checked) for(const n of Object.keys(f.pts)){
     const p=P(n);
     ctx.fillStyle = /NOSE|EYE|EAR|MOUTH/.test(n) ? "#00ff80"
