@@ -5,29 +5,62 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panel de análisis — Hybrid Mechanics Lab</title>
 <style>
-  body{margin:0;background:#0b0e13;color:#e8ecf1;font-family:system-ui,sans-serif}
-  header{padding:14px 18px} h1{font-size:19px;margin:0}
-  .sub{color:#9aa7b4;font-size:13px;margin-top:4px}
-  main{display:grid;grid-template-columns:minmax(300px,460px) 1fr;gap:16px;padding:0 18px 18px}
-  @media(max-width:820px){main{grid-template-columns:1fr}}
-  .card{background:#131922;border:1px solid #223047;border-radius:14px;padding:14px;margin-bottom:16px}
-  .escena{position:relative;background:#000;border-radius:10px;overflow:hidden}
-  video{width:100%;display:block} canvas.overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  :root{--bg:#070a0f;--panel:#101722;--panel2:#0b111b;--borde:#223047;
+    --texto:#eef2f7;--muted:#93a3b5;--acento:#ffd400;--acento2:#00e5ff}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--texto);
+    background:radial-gradient(1100px 500px at 15% -10%,#16233a 0,transparent 60%),
+      radial-gradient(900px 450px at 95% -10%,#10202e 0,transparent 55%),var(--bg);
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  header{padding:22px 22px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+  h1{font-size:22px;margin:0;letter-spacing:.02em;font-weight:800}
+  h1 .hml{color:var(--acento)}
+  .badge{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:#0b0e13;background:var(--acento);border-radius:999px;padding:3px 10px}
+  .sub{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.5}
+  header .sub{flex-basis:100%}
+  main{display:grid;grid-template-columns:minmax(320px,470px) 1fr;gap:18px;
+    padding:4px 22px 24px;max-width:1680px;margin:0 auto}
+  @media(max-width:860px){main{grid-template-columns:1fr;padding:4px 14px 18px}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--borde);border-radius:16px;padding:16px 18px;margin-bottom:18px;
+    box-shadow:0 12px 32px rgba(0,0,0,.35)}
+  .escena{position:relative;background:#000;border-radius:12px;overflow:hidden;
+    border:1px solid var(--borde)}
+  video{width:100%;display:block}
+  canvas.overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   canvas.grafica{width:100%;height:320px}
-  button{background:#ffd400;border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
-  button.sec{background:#223047;color:#e8ecf1}
-  label{display:inline-block;margin:3px 10px 3px 0;font-size:14px;cursor:pointer}
-  .nums{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-  .num{flex:1;min-width:90px;background:#0b0e13;border-radius:10px;padding:10px;text-align:center}
-  .num b{font-size:24px;display:block}
-  progress{width:100%;height:14px}
-  .aviso{color:#ffb020;font-size:13px}
-  h3{margin:8px 0 6px;font-size:15px}
+  button{background:var(--acento);color:#111;border:0;border-radius:10px;
+    padding:10px 18px;font-weight:800;font-size:14px;cursor:pointer;
+    margin:6px 6px 6px 0;transition:transform .08s,filter .15s}
+  button:hover{filter:brightness(1.08)} button:active{transform:translateY(1px)}
+  button.sec{background:#1b2942;color:var(--texto);border:1px solid var(--borde);font-weight:700}
+  input[type=file]{font-size:13px;color:var(--muted);max-width:100%}
+  input[type=url]{width:100%;padding:10px 12px;border-radius:10px;
+    border:1px solid var(--borde);background:var(--panel2);color:var(--texto);font-size:13px}
+  input[type=url]:focus{outline:2px solid var(--acento2);outline-offset:1px}
+  label{display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0;
+    font-size:13.5px;cursor:pointer;color:#d5dde7}
+  input[type=checkbox],input[type=radio]{accent-color:var(--acento);width:15px;height:15px;cursor:pointer}
+  .nums{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .num{flex:1;min-width:92px;background:var(--panel2);border:1px solid var(--borde);
+    border-radius:12px;padding:10px;text-align:center;font-size:12px;color:var(--muted)}
+  .num b{font-size:24px;display:block;line-height:1.15}
+  progress{width:100%;height:10px;accent-color:var(--acento)}
+  .aviso{color:#ffb020;font-size:13px;margin-top:6px}
+  #resumen{margin-top:12px;line-height:1.65;font-size:13.5px;background:var(--panel2);
+    border:1px solid var(--borde);border-radius:12px;padding:12px 14px}
+  #resumen:empty{display:none}
+  h3{margin:14px 0 8px;font-size:13px;font-weight:800;letter-spacing:.1em;
+    text-transform:uppercase;color:#c8d4e2}
+  h3:first-child{margin-top:2px}
+  ::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:#223047;border-radius:8px}
 </style>
 </head>
 <body>
 <header>
-  <h1>Hybrid Mechanics Lab — Panel de análisis</h1>
+  <h1><span class="hml">HYBRID MECHANICS LAB</span> · Panel de análisis</h1><span class="badge">HML</span>
   <div class="sub">Sube tu video, el panel detecta la pose en tu navegador y dibuja el mecanismo. Sin dato = no se inventa.</div>
 </header>
 <main>
