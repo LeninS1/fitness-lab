@@ -94,21 +94,9 @@
     </div>
   </section>
   <section>
-    <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
-      <div>
-        <h3>Ángulos en tiempo real</h3>
-        <div class="nums" id="nums"></div>
-      </div>
-      <div>
-      <h3>Segmentos</h3><div id="seg"></div>
-      <h3>Ángulos</h3><div id="ang"></div>
-      <h3>Vista</h3>
-      <label><input type="checkbox" id="verPuntos" checked> Puntos</label>
-      <label><input type="checkbox" id="verLineas" checked> Líneas</label>
-      <label><input type="checkbox" id="verEtiquetas" checked> Etiquetas</label>
-      <label><input type="checkbox" id="soloMecanismo"> Solo mecanismo (sin video)</label>
-      <label><input type="checkbox" id="filtrar" checked> Filtrar gráfica (media móvil)</label>
-      </div>
+    <div class="card">
+      <h3>Ángulos en tiempo real</h3>
+      <div class="nums" id="nums"></div>
     </div>
     <div class="card">
       <h3>Gráfica general — todos los eslabones</h3>
@@ -118,6 +106,16 @@
       <div class="sub">Gráfica sincronizada con el video. Arrastra la línea vertical para moverte en el video desde la gráfica.</div>
       <h3>Gráfica por eslabón — inclinación vs horizontal</h3>
       <div id="eslabones" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px"></div>
+    </div>
+    <div class="card">
+      <h3>Segmentos</h3><div id="seg"></div>
+      <h3>Ángulos</h3><div id="ang"></div>
+      <h3>Vista</h3>
+      <label><input type="checkbox" id="verPuntos" checked> Puntos</label>
+      <label><input type="checkbox" id="verLineas" checked> Líneas</label>
+      <label><input type="checkbox" id="verEtiquetas" checked> Etiquetas</label>
+      <label><input type="checkbox" id="soloMecanismo"> Solo mecanismo (sin video)</label>
+      <label><input type="checkbox" id="filtrar" checked> Filtrar gráfica (media móvil)</label>
     </div>
   </section>
 </main>
