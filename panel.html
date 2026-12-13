@@ -48,7 +48,7 @@
       <button class="sec" id="cuadro">Cuadro siguiente</button>
       <progress id="prog" value="0" max="1" hidden></progress>
       <div class="sub" id="estado">Elige un video para empezar. Cámara fija, cuerpo completo, buena luz, plano lateral.</div>
-      <div class="aviso" id="ocluido"></div>
+      <div class="aviso" id="ocluido"></div><div id="resumen" style="margin-top:10px;line-height:1.6"></div>
       <div class="nums" id="nums"></div>
     </div>
   </section>
@@ -64,7 +64,9 @@
       <label><input type="checkbox" id="filtrar" checked> Filtrar gráfica (media móvil)</label>
     </div>
     <div class="card">
-      <h3>Gráfica general — ángulos articulares</h3>
+      <h3>Gráfica general — todos los eslabones</h3>
+      <label><input type="radio" name="general" value="eslabones" checked> Eslabones (inclinación)</label>
+      <label><input type="radio" name="general" value="angulos"> Ángulos articulares</label>
       <canvas class="grafica" id="g" width="1000" height="340"></canvas>
       <div class="sub">Gráfica sincronizada con el video. Clic para saltar a ese momento.</div>
       <h3>Gráfica por eslabón — inclinación vs horizontal</h3>
@@ -109,7 +111,7 @@ function checks(contenedor, obj, activos){
 checks($("seg"), SEGMENTOS, Object.keys(SEGMENTOS));
 checks($("ang"), ANGULOS, ["Rodilla izq","Cadera izq","Tobillo izq","Hombro izq","Codo izq"]);
 const activos = (id,obj)=>[...document.querySelectorAll(`#${id} input:checked`)].map(i=>i.dataset.n);
-document.querySelectorAll("input[type=checkbox]").forEach(i=>i.addEventListener("change",()=>{dibujar();grafica();}));
+document.querySelectorAll("input[type=checkbox],input[name=general]").forEach(i=>i.addEventListener("change",()=>{dibujar();grafica();}));
 
 $("cargarDrive").addEventListener("click", async ()=>{
   const link=$("driveLink").value.trim();
@@ -174,7 +176,7 @@ $("procesar").addEventListener("click", async ()=>{
     $("prog").hidden=true; v.currentTime=0;
     const conDet=frames.filter(f=>Object.keys(f.pts).length).length;
     $("estado").textContent=`Listo: ${frames.length} cuadros analizados, detección en ${conDet}. Reproduce el video.`;
-    dibujar(); grafica();
+    dibujar(); grafica(); resumen();
   }catch(err){
     $("estado").textContent="Error al analizar: "+err.message+". Si el video es HEVC, conviértelo a H.264 y vuelve a subirlo.";
   }
@@ -257,6 +259,39 @@ function dibujar(){
   const der=["RIGHT_KNEE","RIGHT_WRIST"].filter(n=>!f.pts[n]);
   $("ocluido").textContent=der.length?"Lado derecho parcialmente ocluido en este cuadro: sin dato, no se inventa.":"";
 }
+function resumen(){
+  const el=$("resumen"); if(!el||!frames.length) return;
+  const dt=frames.length>1?frames[1].t-frames[0].t:0.1;
+  const cad=frames.map(f=>angulo(f.pts,["LEFT_SHOULDER","LEFT_HIP","LEFT_KNEE"]));
+  const rod=frames.map(f=>angulo(f.pts,["LEFT_HIP","LEFT_KNEE","LEFT_ANKLE"]));
+  const vel=a=>a.map((v,i)=>i&&v!==null&&a[i-1]!==null?(v-a[i-1])/dt:null);
+  const pico=a=>Math.max(...a.filter(v=>v!==null).map(Math.abs),0);
+  // reps: valles de cadera
+  let reps=[]; 
+  for(let i=2;i<cad.length-2;i++){
+    if(cad[i]!==null&&cad[i]<cad[i-1]&&cad[i]<=cad[i+1]&&cad[i]<90&&
+       (!reps.length||frames[i].t-reps[reps.length-1].t>0.8))
+      reps.push({t:frames[i].t,cad:cad[i]});
+  }
+  // simetria
+  let dif=[],difC=[];
+  for(const f of frames){
+    const ri=angulo(f.pts,["LEFT_HIP","LEFT_KNEE","LEFT_ANKLE"]);
+    const rd=angulo(f.pts,["RIGHT_HIP","RIGHT_KNEE","RIGHT_ANKLE"]);
+    if(ri!==null&&rd!==null)dif.push(Math.abs(ri-rd));
+    const ci=angulo(f.pts,["LEFT_SHOULDER","LEFT_HIP","LEFT_KNEE"]);
+    const cd=angulo(f.pts,["RIGHT_SHOULDER","RIGHT_HIP","RIGHT_KNEE"]);
+    if(ci!==null&&cd!==null)difC.push(Math.abs(ci-cd));
+  }
+  const media=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):"sin dato";
+  const rom=a=>{const v=a.filter(x=>x!==null);return v.length?Math.round(Math.max(...v)-Math.min(...v)):"sin dato";};
+  el.innerHTML=`<b>Resumen HML</b><br>
+    Reps detectadas: <b>${reps.length}</b>${reps.length?" (fondo en "+reps.map(r=>r.t.toFixed(1)+"s").join(", ")+")":""}<br>
+    ROM rodilla izq: <b>${rom(rod)}°</b> · ROM cadera izq: <b>${rom(cad)}°</b><br>
+    Velocidad angular pico: rodilla <b>${Math.round(pico(vel(rod)))}°/s</b> · cadera <b>${Math.round(pico(vel(cad)))}°/s</b><br>
+    Simetría rodilla: diferencia media <b>${media(dif)}°</b> en ${dif.length} cuadros con ambos lados<br>
+    Simetría cadera: diferencia media <b>${media(difC)}°</b> en ${difC.length} cuadros con ambos lados`;
+}
 function serie(nombre){
   let vals=frames.map(f=>angulo(f.pts,ANGULOS[nombre].p));
   if($("filtrar").checked) vals=vals.map((_,i)=>{
@@ -264,18 +299,33 @@ function serie(nombre){
     return w.length?w.reduce((a,b)=>a+b,0)/w.length:null;});
   return vals;
 }
+function serieEslabon(m){
+  let vals=frames.map(f=>inclinacion(f.pts,m[1],m[2]));
+  if($("filtrar").checked) vals=vals.map((_,i)=>{
+    const w=vals.slice(Math.max(0,i-3),i+4).filter(x=>x!==null);
+    return w.length?w.reduce((x,y)=>x+y,0)/w.length:null;});
+  return vals;
+}
 function grafica(){
   const W=g.width,H=g.height,P=46; gtx.clearRect(0,0,W,H);
   if(!frames.length) return;
+  const modo=document.querySelector("input[name=general]:checked").value;
   const tmax=frames[frames.length-1].t||1;
-  gtx.strokeStyle="#2a3a52"; gtx.fillStyle="#9aa7b4"; gtx.font="12px system-ui";
-  for(let a=0;a<=180;a+=45){const y=H-P-(a/200)*(H-2*P);
-    gtx.beginPath();gtx.moveTo(P,y);gtx.lineTo(W-12,y);gtx.stroke();gtx.fillText(a+"°",8,y+4);}
-  const X=t=>P+(t/tmax)*(W-P-16), Y=a=>H-P-(a/200)*(H-2*P);
-  for(const nombre of activos("ang",ANGULOS)){
-    const vals=serie(nombre); gtx.strokeStyle=ANGULOS[nombre].c; gtx.lineWidth=2.2; gtx.beginPath();
+  const min=modo==="eslabones"?-180:0, max=modo==="eslabones"?180:200;
+  const X=t=>P+(t/tmax)*(W-P-16), Y=a=>H-P-((a-min)/(max-min))*(H-2*P);
+  gtx.font="12px system-ui";
+  // Rejilla cada 10 grados; etiqueta cada 30 para que se lea (regla Lenin 13 Dic)
+  for(let a=min;a<=max;a+=10){const y=Y(a);
+    gtx.strokeStyle=a%30===0?"#2a3a52":"#1a2436"; gtx.lineWidth=1;
+    gtx.beginPath();gtx.moveTo(P,y);gtx.lineTo(W-12,y);gtx.stroke();
+    if(a%30===0){gtx.fillStyle="#9aa7b4";gtx.fillText(a+"°",4,y+4);}}
+  const curvas = modo==="eslabones"
+    ? ESLABONES.map(m=>({c:m[3],vals:serieEslabon(m)}))
+    : activos("ang",ANGULOS).map(n=>({c:ANGULOS[n].c,vals:serie(n)}));
+  for(const curva of curvas){
+    gtx.strokeStyle=curva.c; gtx.lineWidth=2.2; gtx.beginPath();
     let trazo=false;
-    vals.forEach((a,i)=>{ if(a===null){trazo=false;return;}
+    curva.vals.forEach((a,i)=>{ if(a===null){trazo=false;return;}
       const x=X(frames[i].t),y=Y(a); trazo?gtx.lineTo(x,y):gtx.moveTo(x,y); trazo=true; });
     gtx.stroke();
   }
@@ -302,8 +352,10 @@ function graficasEslabon(){
   for(const m of mini){
     const c=m.cv.getContext("2d"),W=m.cv.width,H=m.cv.height,P=26;
     c.clearRect(0,0,W,H); c.strokeStyle="#2a3a52"; c.fillStyle="#9aa7b4"; c.font="10px system-ui";
-    for(const a of [-180,-90,0,90,180]){const y=H-P-((a+180)/360)*(H-2*P);
-      c.beginPath();c.moveTo(P,y);c.lineTo(W-6,y);c.stroke();c.fillText(a+"°",2,y+3);}
+    for(let a=-180;a<=180;a+=10){const y=H-P-((a+180)/360)*(H-2*P);
+      c.strokeStyle=a%60===0?"#2a3a52":"#1a2436";
+      c.beginPath();c.moveTo(P,y);c.lineTo(W-6,y);c.stroke();
+      if(a%60===0){c.fillStyle="#9aa7b4";c.fillText(a+"°",2,y+3);}}
     let vals=frames.map(f=>inclinacion(f.pts,m.a,m.b));
     if($("filtrar").checked) vals=vals.map((_,i)=>{
       const w=vals.slice(Math.max(0,i-3),i+4).filter(x=>x!==null);
