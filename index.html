@@ -500,21 +500,24 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .excards{display:grid;gap:14px}
 @media(min-width:700px){.excards.cols{grid-template-columns:1fr 1fr}}
 /* Carrusel de subbloques (Lenin 14 Dic 2026): bloque con >2
-   ejercicios = carrusel horizontal deslizable, una tarjeta
-   principal visible y la siguiente asomando; bloque con ≤2
-   (ej. Potencia con 2) se queda apilado/cuadrícula actual.
+   ejercicios = carrusel horizontal deslizable con UNA sola
+   tarjeta visible a la vez, centrada, al 100% del ancho útil,
+   sin asomar la siguiente ni ver la mitad de otra; al deslizar
+   se ve la siguiente, una por una. Bloque con ≤2 (ej. Potencia
+   con 2) se queda apilado/cuadrícula actual, sin carrusel.
+   Indicador 1 / 4 y puntos centrados, en amarillo Fitness Lab.
    touch-action pan-x pan-y: el dedo desliza el carrusel en
    horizontal sin atrapar el scroll vertical de la página. */
 .excards.is-carousel{display:block}
-.ex-carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior-x:contain;align-items:stretch}
+.ex-carousel{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior-x:contain;align-items:stretch}
 .ex-carousel::-webkit-scrollbar{display:none}
-.ex-carousel>.excard{flex:0 0 min(88%,560px);scroll-snap-align:start}
-.ex-carousel-nav{display:flex;align-items:center;gap:10px;margin-top:2px}
-.ex-carousel-dots{display:flex;gap:2px;align-items:center}
+.ex-carousel>.excard{flex:0 0 100%;width:100%;max-width:100%;margin:0 auto;scroll-snap-align:center;scroll-snap-stop:always}
+.ex-carousel-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px;text-align:center}
+.ex-carousel-dots{display:flex;gap:2px;align-items:center;justify-content:center}
 .ex-carousel-dot{width:28px;height:28px;min-height:28px;padding:0;border:none;background:none;cursor:pointer;display:grid;place-items:center}
 .ex-carousel-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line)}
-.ex-carousel-dot.is-on::before{background:var(--blue);width:22px;border-radius:999px}
-.ex-carousel-count{font-weight:800;font-size:13px;color:var(--muted)}
+.ex-carousel-dot.is-on::before{background:var(--yellow);width:22px;border-radius:999px;box-shadow:0 0 0 3px color-mix(in srgb,var(--yellow) 25%,transparent)}
+.ex-carousel-count{font-weight:800;font-size:13px;color:var(--yellow);min-width:44px;text-align:center}
 .excard{position:relative;border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--surface);box-shadow:var(--shadow-sm);overflow:hidden}
 /* Fila superior de la tarjeta: todos los banners juntos, a la
    izquierda, en un solo grupo (.excard-banners), y la píldora de

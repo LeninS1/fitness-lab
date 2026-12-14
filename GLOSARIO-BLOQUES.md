@@ -544,8 +544,11 @@ decide en este glosario y en el Protocolo; el parseo vive en
 - **Subbloques en carrusel si son más de 2** (Lenin, 14 Dic
   2026): bloque con **>2 ejercicios** (ej. movilidad del lunes
   con 4, accesorios, workout) se presenta como **carrusel
-  horizontal deslizable**, una tarjeta principal visible, la
-  siguiente asomando, con puntos y contador (1 / 4). Bloque con
+  horizontal deslizable**, **una sola tarjeta visible a la
+  vez, centrada, al 100% del ancho útil, sin asomar la
+  siguiente ni ver la mitad de otra**; al deslizar se ve la
+  siguiente, una por una. Indicador y puntos **centrados, en
+  amarillo** Fitness Lab (1 / 4, 2 / 4). Bloque con
   **≤2 ejercicios** (ej. potencia con 2) **no** entra como
   carrusel: se queda apilado/cuadrícula actual. En móvil se
   desliza con el dedo sin atrapar el scroll vertical. La tarjeta

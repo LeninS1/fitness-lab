@@ -205,9 +205,11 @@ Aplicar la tabla del glosario. Por bloque:
 
 **Accesorios**
 - Presentación (Lenin, 14 Dic 2026): bloque con >2 ejercicios =
-  carrusel horizontal deslizable con puntos y contador; ≤2 =
-  apilado/cuadrícula actual, sin carrusel (ej. potencia con 2).
-  Aplica a movilidad, accesorios, workout y todo bloque.
+  carrusel horizontal deslizable, una sola tarjeta visible a
+  la vez, centrada, al 100% del ancho útil, sin asomar la
+  siguiente; indicador 1 / 4 y puntos centrados en amarillo;
+  ≤2 = apilado/cuadrícula actual, sin carrusel (ej. potencia
+  con 2). Aplica a movilidad, accesorios, workout y todo bloque.
 - Cada tarjeta: título, Sets, Reps, Descanso en
   su stat, banner RPE (5–7, típico 6).
 - Descanso el de Sheets, **nunca inventado**. Si Sheets dice
