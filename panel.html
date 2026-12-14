@@ -13,24 +13,24 @@
       radial-gradient(900px 450px at 95% -10%,#10202e 0,transparent 55%),var(--bg);
     font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     -webkit-font-smoothing:antialiased}
-  header{padding:12px 16px 8px;display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
-  h1{font-size:22px;margin:0;letter-spacing:.02em;font-weight:800}
+  header{padding:9px 16px 5px;display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+  h1{font-size:20px;margin:0;letter-spacing:.02em;font-weight:800}
   h1 .hml{color:var(--acento)}
   .badge{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
     color:#0b0e13;background:var(--acento);border-radius:999px;padding:3px 10px}
   .sub{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.5}
   header .sub{flex-basis:100%}
   main{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:14px;
-    padding:2px 14px 14px;max-width:none;margin:0}
+    padding:2px 12px 10px;max-width:none;margin:0}
   @media(max-width:860px){main{grid-template-columns:1fr;padding:4px 14px 18px}}
   .card{background:linear-gradient(180deg,var(--panel),var(--panel2));
-    border:1px solid var(--borde);border-radius:14px;padding:12px 14px;margin-bottom:12px;
+    border:1px solid var(--borde);border-radius:14px;padding:9px 12px;margin-bottom:9px;
     box-shadow:0 12px 32px rgba(0,0,0,.35)}
   .escena{position:relative;background:#000;border-radius:12px;overflow:hidden;
     border:1px solid var(--borde)}
   video{width:100%;display:block;max-height:52vh;object-fit:contain;background:#000}
   canvas.overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  canvas.grafica{width:100%;height:250px;cursor:ew-resize;touch-action:none}
+  canvas.grafica{width:100%;height:228px;cursor:ew-resize;touch-action:none}
   button{background:var(--acento);color:#111;border:0;border-radius:10px;
     padding:10px 18px;font-weight:800;font-size:14px;cursor:pointer;
     margin:6px 6px 6px 0;transition:transform .08s,filter .15s}
@@ -41,14 +41,15 @@
     border:1px solid var(--borde);background:var(--panel2);color:var(--texto);font-size:13px}
   input[type=url]:focus{outline:2px solid var(--acento2);outline-offset:1px}
   /* Controles: filas neutras con interruptor, sin contornos amarillos */
-  #seg,#ang,.vista{display:grid;grid-template-columns:1fr;gap:6px}
-  .controles{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:16px}
+  #seg,.vista{display:grid;grid-template-columns:1fr;gap:5px}
+  #ang{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .controles{display:grid;grid-template-columns:.85fr 1.9fr .95fr;gap:14px}
   @media(max-width:1100px){.controles{grid-template-columns:1fr 1fr}}
   @media(max-width:640px){.controles{grid-template-columns:1fr}}
   label{display:flex;align-items:center;gap:10px;margin:0;
     font-size:13.5px;font-weight:600;cursor:pointer;color:#8fa1b5;
     background:#0d1420;border:1px solid #1c293d;border-radius:10px;
-    padding:10px 12px;transition:background .15s,border-color .15s,color .15s;user-select:none}
+    padding:6px 10px;transition:background .15s,border-color .15s,color .15s;user-select:none}
   label:hover{background:#111b2b;color:#c8d4e2}
   label:has(input:checked){background:#16233a;border-color:#334a6b;color:#eef3f9}
   label input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;
@@ -59,9 +60,9 @@
   label input[type=checkbox]:checked{background:#3d6fb4}
   label input[type=checkbox]:checked::after{left:17px;background:#fff}
   label input[type=radio]{accent-color:#3d6fb4;width:15px;height:15px;cursor:pointer;flex:none}
-  .nums{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .nums{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}
   .num{flex:1;min-width:92px;background:var(--panel2);border:1px solid var(--borde);
-    border-radius:12px;padding:10px;text-align:center;font-size:12px;color:var(--muted)}
+    border-radius:12px;padding:7px;text-align:center;font-size:12px;color:var(--muted)}
   .num b{font-size:20px;display:block;line-height:1.15}
   progress{width:100%;height:10px;accent-color:var(--acento)}
   .aviso{color:#ffb020;font-size:13px;margin-top:6px}
@@ -71,6 +72,15 @@
   h3{margin:10px 0 6px;font-size:13px;font-weight:800;letter-spacing:.1em;
     text-transform:uppercase;color:#c8d4e2}
   h3:first-child{margin-top:2px}
+  .modo{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 7px}
+  .modo label{flex:1;min-width:180px}
+  /* Escritorio: una sola pantalla, sin scroll de pagina; cada columna
+     desplaza por dentro solo si su contenido excede (resumen/tabla) */
+  @media(min-width:1100px){
+    body{height:100vh;overflow:hidden}
+    main{height:calc(100vh - 46px)}
+    main>section{overflow-y:auto;min-height:0;padding-right:2px}
+  }
   ::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:#223047;border-radius:8px}
 </style>
 </head>
@@ -110,8 +120,10 @@
     </div>
     <div class="card">
       <h3>Gráfica general — todos los eslabones</h3>
+      <div class="modo">
       <label><input type="radio" name="general" value="eslabones" checked> Eslabones (inclinación)</label>
       <label><input type="radio" name="general" value="angulos"> Ángulos articulares</label>
+      </div>
       <canvas class="grafica" id="g" width="1600" height="520"></canvas>
       <div class="sub">Gráfica sincronizada con el video. Arrastra la línea vertical para moverte en el video desde la gráfica.</div>
       <h3>Gráfica por eslabón — inclinación vs horizontal</h3>
@@ -483,7 +495,7 @@ const ESLABONES=[["Tronco","LEFT_HIP","LEFT_SHOULDER","#ffd400"],["Brazo","LEFT_
 const mini=ESLABONES.map(([nombre,a,b,c])=>{
   const d=document.createElement("div");
   d.innerHTML=`<div style="color:${c};font-weight:700;font-size:13px">${nombre}</div>`;
-  const cv=document.createElement("canvas"); cv.width=600; cv.height=300; cv.style.width="100%"; cv.style.height="118px";
+  const cv=document.createElement("canvas"); cv.width=600; cv.height=300; cv.style.width="100%"; cv.style.height="108px";
   d.appendChild(cv); $("eslabones").appendChild(d);
   return {nombre,a,b,c,cv};
 });
