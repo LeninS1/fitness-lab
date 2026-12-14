@@ -4959,7 +4959,7 @@ var WATCH_MODEL_METRICS = {
   "forerunner 255": ["fc","hrv","hrvWeekly","hrvBaselineLow","hrvBaselineHigh","bb","bbCharged","bbDrained","bbMax","bbMin","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","altitud","stress","spo2","respiration","steps","distance","kcal","intensityMin"],
   "pace 3": ["fc","hrv","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","spo2","steps","distance","kcal","altitud"],
   "apex 2": ["fc","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","spo2","steps","distance","kcal","altitud"],
-  "vertix 2": ["fc","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","spo2","stress","steps","distance","kcal","altitud"]
+  "vertix 2": ["fc","hrv","readiness","vo2"] /* Vertix 2 de Temo, modelo dado por Lenin 14 Dic 2026; metricas verificadas en su cuenta Training Hub ese dia */
 };
 function normModelName(v){
   return String(v == null ? "" : v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
