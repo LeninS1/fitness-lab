@@ -188,6 +188,7 @@ function doPost(e) {
   const action = (body.action || '').trim();
   if (action === 'saveProfile') return postSaveProfile(body);
   if (action === 'saveScores') return postSaveScores(body);
+  if (action === 'uploadAttachment') return postUploadAttachment(body);
   if (action === 'depositMetrics') return postDepositMetrics(body);
   if (action === 'triggerWorkflow') return postTriggerWorkflow(body);
 
@@ -299,6 +300,31 @@ function postSaveScores(body) {
     const sc = String((s && s.score) || '').trim();
     return sc ? (ej + ': score ' + sc) : (ej + ': sin dato');
   }).join('; ');
+  // Resultados en la Sheet del PROGRAMA (decisión Lenin 14 Dic 2026):
+  // columna N «Resultados» de la fila del día, con los scores y los
+  // links de adjuntos (los archivos viven en Drive, no en Sheets).
+  var detallePrograma = detalle;
+  var adj = Array.isArray(body.adjuntos) ? body.adjuntos : [];
+  if (adj.length) {
+    detallePrograma += ' | Adjuntos: ' + adj.map(function(a) {
+      return String((a && a.ejercicio) || 'archivo') + ' ' + String((a && a.url) || '');
+    }).join('; ');
+  }
+  try {
+    var ssProg = SpreadsheetApp.openById(PROGRAM_FILES[athlete]);
+    var shProg = ssProg.getSheetByName('Programa Base Dic 2026');
+    if (shProg) {
+      if (!String(shProg.getRange(1, 14).getValue() || '').trim()) shProg.getRange(1, 14).setValue('Resultados');
+      var rowsProg = shProg.getDataRange().getValues();
+      var diaBuscado = normDia_(body.dia || '');
+      for (var pi = 1; pi < rowsProg.length; pi++) {
+        if (normDia_(rowsProg[pi][2]) === diaBuscado && diaBuscado) {
+          shProg.getRange(pi + 1, 14).setValue(detallePrograma);
+          break;
+        }
+      }
+    }
+  } catch (eProg) { /* el control sigue siendo el registro principal */ }
   const ss = SpreadsheetApp.openById(CONTROL_FILES[athlete]);
   const sheet = ss.getSheetByName(ATHLETE_NAMES[athlete]);
   const rows = sheet.getDataRange().getValues();
@@ -336,6 +362,31 @@ function getUpdateMetrics(e) {
     if (!checked || checked !== athlete) return json({ ok: false, error: 'Código no válido para este atleta' });
   }
   if (!CONTROL_FILES[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
+  // Resultados en la Sheet del PROGRAMA (decisión Lenin 14 Dic 2026):
+  // columna N «Resultados» de la fila del día, con los scores y los
+  // links de adjuntos (los archivos viven en Drive, no en Sheets).
+  var detallePrograma = detalle;
+  var adj = Array.isArray(body.adjuntos) ? body.adjuntos : [];
+  if (adj.length) {
+    detallePrograma += ' | Adjuntos: ' + adj.map(function(a) {
+      return String((a && a.ejercicio) || 'archivo') + ' ' + String((a && a.url) || '');
+    }).join('; ');
+  }
+  try {
+    var ssProg = SpreadsheetApp.openById(PROGRAM_FILES[athlete]);
+    var shProg = ssProg.getSheetByName('Programa Base Dic 2026');
+    if (shProg) {
+      if (!String(shProg.getRange(1, 14).getValue() || '').trim()) shProg.getRange(1, 14).setValue('Resultados');
+      var rowsProg = shProg.getDataRange().getValues();
+      var diaBuscado = normDia_(body.dia || '');
+      for (var pi = 1; pi < rowsProg.length; pi++) {
+        if (normDia_(rowsProg[pi][2]) === diaBuscado && diaBuscado) {
+          shProg.getRange(pi + 1, 14).setValue(detallePrograma);
+          break;
+        }
+      }
+    }
+  } catch (eProg) { /* el control sigue siendo el registro principal */ }
   const ss = SpreadsheetApp.openById(CONTROL_FILES[athlete]);
   const sheet = ss.getSheetByName(ATHLETE_NAMES[athlete]);
   const rows = sheet.getDataRange().getValues();
@@ -402,6 +453,31 @@ function postDepositMetrics(body) {
   if (!expected || String(body.token || '') !== expected) return json({ ok: false, error: 'Token no válido' });
   const athlete = String(body.athlete || 'lenin').trim();
   if (!CONTROL_FILES[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
+  // Resultados en la Sheet del PROGRAMA (decisión Lenin 14 Dic 2026):
+  // columna N «Resultados» de la fila del día, con los scores y los
+  // links de adjuntos (los archivos viven en Drive, no en Sheets).
+  var detallePrograma = detalle;
+  var adj = Array.isArray(body.adjuntos) ? body.adjuntos : [];
+  if (adj.length) {
+    detallePrograma += ' | Adjuntos: ' + adj.map(function(a) {
+      return String((a && a.ejercicio) || 'archivo') + ' ' + String((a && a.url) || '');
+    }).join('; ');
+  }
+  try {
+    var ssProg = SpreadsheetApp.openById(PROGRAM_FILES[athlete]);
+    var shProg = ssProg.getSheetByName('Programa Base Dic 2026');
+    if (shProg) {
+      if (!String(shProg.getRange(1, 14).getValue() || '').trim()) shProg.getRange(1, 14).setValue('Resultados');
+      var rowsProg = shProg.getDataRange().getValues();
+      var diaBuscado = normDia_(body.dia || '');
+      for (var pi = 1; pi < rowsProg.length; pi++) {
+        if (normDia_(rowsProg[pi][2]) === diaBuscado && diaBuscado) {
+          shProg.getRange(pi + 1, 14).setValue(detallePrograma);
+          break;
+        }
+      }
+    }
+  } catch (eProg) { /* el control sigue siendo el registro principal */ }
   const ss = SpreadsheetApp.openById(CONTROL_FILES[athlete]);
   const sheet = ss.getSheetByName(ATHLETE_NAMES[athlete]);
   const fecha = String(body.fecha || '');
@@ -538,4 +614,30 @@ function json(obj) {
 // Después de autorizar, se puede borrar.
 function probarGitHub() {
   return latestWorkflowRun_();
+}
+
+// ---- Adjuntos de atletas a Drive (14 Dic 2026) ----
+// Carpeta «videos atletas» / carpeta por atleta. El archivo NO va a
+// Sheets; a Sheets solo llega el link, dentro de Resultados.
+const VIDEOS_ATLETAS_FOLDER_ID = '1OPJgjQZfbZ7Bm4g7lQHvVz_E4gUXE1Z6';
+function carpetaAtleta_(athlete) {
+  var nombre = ATHLETE_NAMES[athlete];
+  var raiz = DriveApp.getFolderById(VIDEOS_ATLETAS_FOLDER_ID);
+  var it = raiz.getFoldersByName(nombre);
+  return it.hasNext() ? it.next() : raiz.createFolder(nombre);
+}
+function postUploadAttachment(body) {
+  const athlete = String(body.athlete || '').trim();
+  const code = body.code || '';
+  if (code) {
+    const checked = checkedAthlete(code);
+    if (!checked || checked !== athlete) return json({ ok: false, error: 'Código no válido para este atleta' });
+  }
+  if (!ATHLETE_NAMES[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
+  if (!body.base64) return json({ ok: false, error: 'Sin archivo' });
+  var bytes = Utilities.base64Decode(body.base64);
+  var nombre = [body.fecha || '', body.ejercicio || '', body.nombre || 'archivo'].filter(String).join(' - ');
+  var blob = Utilities.newBlob(bytes, body.tipo || 'application/octet-stream', nombre);
+  var file = carpetaAtleta_(athlete).createFile(blob);
+  return json({ ok: true, saved: true, athlete: athlete, url: file.getUrl(), name: nombre });
 }

@@ -3354,7 +3354,7 @@ function ytVideoId(name){
   if(VIDEO_MAP[n]) return VIDEO_MAP[n];
   if(n.indexOf("bench press") >= 0) return VIDEO_MAP["bench press"];
   if(n.indexOf("chest fly") >= 0 || n.indexOf("dumbbell fly") >= 0) return VIDEO_MAP["chest fly"];
-  if(n.indexOf("strict press") >= 0 || n.indexOf("overhead press") >= 0 || n.indexOf("shoulder press") >= 0) return VIDEO_MAP["strict press"];
+  if(n.indexOf("push press") >= 0 || n.indexOf("strict press") >= 0 || n.indexOf("overhead press") >= 0 || n.indexOf("shoulder press") >= 0) return VIDEO_MAP["strict press"];
   if(n.indexOf("hanging leg") >= 0 || n.indexOf("leg raise") >= 0) return VIDEO_MAP["hanging leg raise"];
   if(n.indexOf("pallof") >= 0) return VIDEO_MAP["pallof press"];
   if(n.indexOf("barbell row") >= 0 || n.indexOf("remo con barra") >= 0) return VIDEO_MAP["barbell row"];
@@ -4051,7 +4051,11 @@ function openDay(idx, skipPush){
   var ph0 = $("d-video-placeholder");
   var badge0 = $("d-video-badge");
   if(exercises.length){
-    loadVideo(0);
+    var firstVid = 0;
+    for(var vi=0; vi<exercises.length; vi++){
+      if(driveFileIdFor(exercises[vi]) || ytVideoId(exercises[vi].name)){ firstVid = vi; break; }
+    }
+    loadVideo(firstVid);
   } else {
     iframe0.removeAttribute("src");
     iframe0.hidden = true;
@@ -4943,8 +4947,37 @@ function finishWorkout(){
   }
   if(!syncUrl){ finish("No hay conexión para guardar los scores en tu tabla. Inténtalo más tarde.", false); return; }
   var fechaEl = $("f-fecha");
-  var payload = { action: "saveScores", athlete: current, code: sessionCode || "", fecha: (fechaEl && fechaEl.value) || localDateISO_(new Date()), dia: currentDayDow || "", scores: scores };
-  syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+  var fechaHoy = (fechaEl && fechaEl.value) || localDateISO_(new Date());
+  /* Adjuntos del día: NO van a Sheets, van a Drive, carpeta
+     «videos atletas» / carpeta del atleta (Apps Script
+     action=uploadAttachment). El link devuelto se anexa al
+     resultado que se deposita en la columna Resultados. */
+  var adjuntos = Object.keys(blockFiles).map(function(k){
+    return { key: k, entry: blockFiles[k] };
+  }).filter(function(a){ return a.entry && a.entry.blob; });
+  function subirAdjunto(a){
+    return new Promise(function(resolve){
+      var reader = new FileReader();
+      reader.onload = function(){
+        var dataUrl = String(reader.result || "");
+        var base64 = dataUrl.indexOf(",") >= 0 ? dataUrl.split(",")[1] : "";
+        var parts = String(a.key).split("|");
+        syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "uploadAttachment", athlete: current, code: sessionCode || "",
+            fecha: fechaHoy, dia: currentDayDow || "", ejercicio: parts.slice(2).join("|") || "",
+            nombre: a.entry.name, tipo: a.entry.type || "application/octet-stream", base64: base64 }) })
+          .then(function(data){ resolve(data && data.url ? { ejercicio: parts.slice(2).join("|") || "", url: data.url } : null); })
+          .catch(function(){ resolve(null); });
+      };
+      reader.onerror = function(){ resolve(null); };
+      reader.readAsDataURL(a.entry.blob);
+    });
+  }
+  Promise.all(adjuntos.map(subirAdjunto)).then(function(subidos){
+    var links = subidos.filter(Boolean);
+    var payload = { action: "saveScores", athlete: current, code: sessionCode || "", fecha: fechaHoy, dia: currentDayDow || "", scores: scores, adjuntos: links };
+    return syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+  })
     .then(function(data){
       var ok = data && (data.ok === true || data.saved === true || data.status === "ok");
       if(ok) finish("✓ Entrenamiento finalizado: " + withScore.length + (withScore.length === 1 ? " score guardado" : " scores guardados") + " en tu tabla.", true);
