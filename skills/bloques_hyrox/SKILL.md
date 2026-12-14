@@ -36,6 +36,51 @@ dice solo `6` y el tempo/colocación se leen en su instrucción.
 Excepción: workout/skill por tiempo llevan Formato/Duración
 («1 bloque», «20 min», «CAP 20 min»), no Sets/Reps.
 
+## Estructura oficial de sesión — Bloque 1 (aprobada por Lenin, 14 Dic 2026)
+
+Orden fijo: calentamiento → movilidad por zona del día →
+potencia Lun/Mié/Vie → principal → accesorios → core/extra que
+encaje → carrera/workout → vuelta a la calma → video.
+
+**Regla de la zona del día:** todo bloque obedece a la(s) zona(s)
+que se busca trabajar ese día; nada de movilidad de pierna el
+día de pecho. Un bloque entra solo si sirve a la zona del día o
+al objetivo HYROX, no roba al siguiente bloque y el
+readiness/HRV/sueño lo aguanta.
+
+- Movilidad **diario por zona**: Lun/Jue hombro/torácica/escápula
+  (Jue suma tobillo/cadera antes de correr), Mar torácica/
+  dorsal/hombro 15 min, Mié cadera/tobillo/torácica, Vie dorsal/
+  hombro/torácica, Sáb cadera/tobillo/hombro 8 min, Dom
+  principal 25–40 min. Antes de potencia, activa 8–12 min.
+- Potencia **Lun empuje, Mié pierna, Vie tirón**, un bloque por
+  grupo basta, fresca 3–5×3–5, descanso 2–3 min, nunca al fallo.
+- Skill/estrategia, base aeróbica, grip (final de espalda),
+  microdosis pantorrilla/tibial (aparte de accesorios de pierna,
+  Mié/Sáb) y respiración por tarea (correr, fuerza, sled push,
+  recuperación) solo donde encajan sin robar al siguiente bloque.
+- Parámetros de medición del bloque: composición InBody inicio
+  vs cierre, rendimiento gym por zona, carrera FC/ritmo y
+  1 km cada 2–3 semanas, HYROX sábado tiempo/FC por estación y
+  roxzone, recuperación readiness/HRV/sueño tendencia 7 días,
+  ROM tobillo knee-to-wall en cm cada 2 semanas. Detalle en
+  `GLOSARIO-BLOQUES.md`.
+
+## Cómo se articulan los valores en el sitio web / app
+
+Cada bloque, tarjeta propia en orden de cronograma; sets solo
+número, reps solo número; descanso dentro del bloque (accesorios
+2 min, movilidad 3 min, principal/potencia 2–3 min; AMRAP,
+prueba, base aeróbica, skill y calentamiento sin stat de
+descanso); peso con `@`; RPE solo en banner, razonado desde el
+texto del propio bloque; banners juntos a la izquierda (RPE,
+Técnica, Movilidad azul, Base Aeróbica azul claro); instrucciones
+debajo del nombre según nivel del atleta; workout lista por
+renglón; prueba contorno rojo sin descanso; base aeróbica banner
+azul claro; skill banner Técnica. En la app solo lo esencial
+para el atleta, sin lógica interna. Verificación en página
+renderizada, no solo en código.
+
 ## Procedimiento
 
 ### Paso 1 — ¿Qué bloque es, por su contenido?
@@ -57,7 +102,16 @@ aparece en el texto:
 - **Skill**: práctica técnica, fresco, sin ir al fallo. Va tras
   `Skill:`, antes del principal si así se prescribe, o antes del
   workout.
-- **Movilidad**: prepara rango/articulación para el principal.
+- **Movilidad**: prepara rango/articulación para el principal,
+  diario por zona del día.
+- **Potencia**: fuerza rápida neural, fresca Lun/Mié/Vie, un
+  bloque por grupo, 3–5×3–5, nunca al fallo.
+- **Skill/estrategia**: técnica HYROX a baja fatiga.
+- **Grip**: agarre al final del día de espalda.
+- **Microdosis pantorrilla/tibial**: dosis corta frecuente,
+  aparte de los accesorios de pierna.
+- **Respiración/vuelta a la calma**: respiración por tarea y
+  bajar FC al final.
 - **Calentamiento**: activación, pasos numerados.
 
 Si una parte no encaja en ningún bloque, no se fuerza en uno: se
@@ -150,11 +204,12 @@ Aplicar la tabla del glosario. Por bloque:
   Skill real.
 
 **Movilidad**
-- Título, Sets, Reps, Descanso el que traiga, instrucciones solo
-  si el movimiento es poco conocido. Antes de la fuerza si prepara
-  el principal, o sesión propia (domingo).
-- Va al inicio del día (orden 2 del cronograma), antes del
-  principal. **No lleva banner Técnica.**
+- Título, Sets, Reps, Descanso **3 min**, instrucciones solo
+  si el movimiento es poco conocido. Diario por zona del día,
+  antes de potencia/principal; domingo sesión principal.
+- Va al inicio del día, antes de potencia/principal. Banner
+  **Movilidad azul**, junto al RPE si trae intensidad. **No lleva
+  banner Técnica** (solo Skill real).
 - Ejemplo: Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB, Temo,
   jueves 10 Dic 2026 — bajada 5 s, subida explosiva, pausa 1 s
   arriba, manos sobre paralelas o KB, rodillas en el piso, control

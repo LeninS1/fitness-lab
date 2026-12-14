@@ -77,6 +77,13 @@ autorización expresa, en Google Calendar solo con fechas exactas.
 - **Descarga:** ¿semana de descarga dentro del bloque? Sí (ej.
   semana de Navidad ligera) / no. Sin descarga, la progresión se
   estanca por fatiga acumulada, no por falta de estímulo.
+- **Parámetros de medición del bloque:** una vez listo el
+  bloque, establecer cómo medir qué tan bien está haciendo, no
+  sensaciones: composición (InBody inicio vs cierre),
+  rendimiento gym por zona, carrera FC/ritmo, HYROX/estaciones y
+  roxzone, recuperación readiness/HRV/sueño tendencia 7 días, y
+  movilidad ROM en cm. Cada parámetro con meta, frecuencia de
+  medición y regla de ajuste si no va bien.
 
 ## 3. Atleta
 
@@ -287,8 +294,12 @@ Educar la respiración **por tarea**, no una técnica única:
   Mié pierna, Vie tirón, un bloque por grupo, fresco 3–5×3–5;
   skill/estrategia, base aeróbica, grip al final de espalda,
   microdosis pantorrilla/tibial aparte de accesorios, respiración
-  por tarea — estructura propuesta 14 Dic, aprobación de Lenin
-  pendiente al registrarse este ejemplo.
+  por tarea — **estructura aprobada por Lenin el 14 Dic 2026**
+  («Sí, ya si surge algo se ajusta»), ya no pendiente. Orden:
+  calentamiento → movilidad por zona del día → potencia
+  Lun/Mié/Vie → principal → accesorios → core/extra que encaje →
+  carrera/workout → vuelta a la calma. Regla de la zona del día
+  vigente para todo bloque.
 - **Volumen:** series semanales con +20% pedido por Lenin,
   condicionado a monitoreo: pectoral 17–22, espalda 19–24,
   hombro 12–17, brazo 10–14/músculo, pierna 14–19 + sábado,
@@ -299,6 +310,19 @@ Educar la respiración **por tarea**, no una técnica única:
   600, Sáb comprometida; 4ª Z2 domingo solo si readiness alto.
 - **Monitoreo:** controles cada 2–3 semanas desde diciembre
   (1 km, Row/SkiErg 1,000 m, medio simulador mensual).
-- **Pendiente al cierre del ejemplo:** aprobar estructura de
-  sesión y reescribir Semana 1 con +20%, potencia Lun-Mié-Vie y
-  movilidad por zona antes de escribirla en Sheets.
+- **Parámetros de medición del bloque** (Lenin, 14 Dic 2026:
+  una vez listo el bloque, establecer cómo medir qué tan bien
+  está haciendo): 1) composición InBody inicio vs cierre, meta
+  87–89 kg, músculo 46.5–47.5 kg, grasa 9–11% al 1 Feb 2027;
+  2) rendimiento gym, reps/carga en principal por zona semana a
+  semana; 3) carrera, FC en Z2 al mismo ritmo, ritmo en Z3 alta
+  a misma FC con banda, 1 km cada 2–3 semanas; 4) HYROX sábado,
+  tiempo y FC por estación y roxzone; 5) recuperación,
+  readiness/HRV/sueño/FC reposo tendencia 7 días, recorte si
+  readiness <50 dos días o HRV desbalanceada; 6) movilidad, ROM
+  tobillo izquierdo knee-to-wall en cm cada 2 semanas.
+- **Pendiente al cierre del ejemplo:** bajar a movimientos por
+  bloque de cada día (empezando por accesorios, Lenin 14 Dic) y
+  reescribir Semana 1 con +20%, potencia Lun-Mié-Vie y movilidad
+  por zona antes de escribirla en Sheets. La estructura ya está
+  aprobada; lo pendiente es movimientos, no estructura.

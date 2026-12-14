@@ -39,12 +39,110 @@ En los stats **SETS y REPS solo va el número, nunca nada más**.
 
 ## Orden de la sesión
 
-Instrucciones → Calentamiento → Movilidad → Principal → Accesorios
-→ Skill → Workout → Base Aeróbica → Video. La Base Aeróbica va
-después del workout/prueba, como cierre aeróbico del día. El Skill va antes del workout y, cuando
-el entrenador lo prescribe antes del principal (práctica fresca),
-su posición en la sesión es antes del principal, aunque la tarjeta
-viva en su propio bloque ámbar después de los accesorios.
+Instrucciones → Calentamiento → Movilidad (por zona del día) →
+Potencia (solo si toca, fresca) → Principal → Accesorios →
+Core/extra que encaje → Carrera/Workout → Vuelta a la calma →
+Video. La Base Aeróbica va después del workout/prueba o tras el
+gym, como cierre aeróbico del día, donde encaje sin robar al
+siguiente bloque. El Skill/estrategia va antes del workout y,
+cuando el entrenador lo prescribe antes del principal (práctica
+fresca), su posición en la sesión es antes del principal, aunque
+la tarjeta viva en su propio bloque después de los accesorios.
+
+## Estructura oficial de sesión — Bloque 1 de Lenin (aprobada 14 Dic 2026)
+
+Proceso retroalimentativo: lo deliberado sin estructura el 14 Dic
+2026 se vuelve estructura estándar. Si surge algo, se ajusta y el
+ajuste se registra aquí, no se improvisa por día.
+
+**Regla de la zona del día (Lenin, 14 Dic 2026): todo bloque del
+día obedece a la(s) zona(s) que se busca trabajar ese día.** Nada
+de movilidad de pierna el día de pecho, nada de core pesado antes
+de sentadilla, nada de grip al fallo antes de espalda. Un bloque
+entra solo si cumple las tres: 1) sirve a la zona del día o al
+objetivo HYROX, 2) no roba al bloque siguiente, 3) el
+readiness/HRV/sueño de anoche lo aguanta. Si una es no, fuera.
+Entrenar lo máximo que el cuerpo sea apto = más estímulos que
+sumen sin interferir, no más horas ni más fatiga.
+
+Orden fijo: calentamiento → movilidad por zona del día →
+potencia Lun/Mié/Vie → principal → accesorios → core/extra que
+encaje → carrera/workout → vuelta a la calma. Video al final.
+
+- **Movilidad diario por zona:** Lun/Jue hombro, torácica,
+  escápula (Jue suma tobillo/cadera cortos antes de correr);
+  Mar torácica, dorsal, hombro, 15 min sin potencia; Mié cadera,
+  tobillo (izquierdo énfasis) y torácica; Vie dorsal, hombro,
+  torácica; Sáb cadera, tobillo, hombro, 8 min; Dom movilidad
+  principal 25–40 min cuerpo completo correctivo, es la sesión.
+  Antes de potencia es activa y específica (8–12 min); el
+  estiramiento largo pasivo antes de esfuerzo explosivo baja la
+  potencia. Diario corto gana a semanal largo para ROM limitado.
+- **Potencia Lun/Mié/Vie, un bloque por grupo basta:** Lun empuje,
+  Mié pierna, Vie tirón. Fresca al inicio, 3–5×3–5, intención
+  máxima, descanso 2–3 min, nunca al fallo. Es neural: más
+  volumen no es más potencia, es fatiga que roba al principal.
+- **Skill/estrategia:** bloque corto de técnica a baja fatiga
+  (sled técnica, wall balls ritmo, transiciones roxzone,
+  estrategia por km), solo donde encaje (ej. Mar tras principal).
+  La técnica fresca se aprende; cansado se refuerza el error.
+  Banner Técnica.
+- **Base aeróbica:** Z2 20–30 min tras el gym (ej. Vie) o tras
+  workout/prueba; suma motor sin daño muscular. En bloque de
+  hipertrofia es apoyo; su suficiencia se juzga por volumen
+  aeróbico semanal y FC/ritmo, no por una sesión (ver Protocolo).
+- **Grip:** al final del día de espalda (Mar/Vie), colgado o
+  farmer carry corto. Encaja donde el tirón ya cargó el agarre.
+- **Microdosis pantorrilla/tibial:** aparte de los accesorios de
+  pierna del miércoles, 2–3 series cortas al final de Mié y Sáb
+  (Sáb solo si el workout no las destruyó). Responde a
+  frecuencia, no a una sesión destruida.
+- **Respiración por tarea:** no se respira igual corriendo, en
+  fuerza, en sled push ni recuperando. Correr: ritmo
+  respiración-zancada, nasal en Z2, boca en Z3 alta. Fuerza:
+  brace, inhalar, apretar tronco, exhalar en el esfuerzo. Sled
+  push: exhalación corta y forzada por paso, tronco inclinado y
+  comprimido. Roxzone/vuelta a la calma: exhalación larga nasal
+  para bajar FC. Se practica en la tarea, no teoría suelta; la
+  instrucción va en el movimiento, por nivel del atleta.
+- **Vuelta a la calma:** 5 min diario, bajar FC, movilidad suave
+  de la zona trabajada; ayuda al sueño, donde crece el músculo.
+- **Lo que no se agrega** aunque haya ganas de entrenar más:
+  otro workout a fondo entre semana, pierna extra, carrera
+  intensa el día antes del sábado comprometido, o cualquier
+  bloque de otra zona. Roba al principal y al sábado, que miden
+  el nivel.
+
+Calendario semanal Bloque 1 (14 Dic 2026–31 Ene 2027): Lun
+pectoral/hombros/core-flexores + Z2 30–40 min; Mar espalda
+completa/brazos + grip + skill; Mié pierna completa +
+microdosis; Jue igual Lun + Z3 alta/intervalos con HRM 600; Vie
+igual Mar + potencia tirón + base aeróbica opcional; Sáb workout
+largo HYROX comprometido (segunda pierna, sin gym extra); Dom
+descanso/movilidad principal, Z2 corta solo si readiness alto.
+
+### Parámetros de medición del bloque
+
+Una vez listo el bloque se establecen parámetros para medir qué
+tan bien está haciendo, no sensaciones:
+
+1. **Composición:** InBody inicio vs cierre (Bloque 1: 10 Dic
+   2026, 88.3 kg, músculo 46.2 kg, grasa 8.6 kg/9.7% → meta
+   1 Feb 2027: 87–89 kg, músculo 46.5–47.5 kg, grasa 9–11%).
+   Si sube grasa y no músculo, se recorta el superávit.
+2. **Rendimiento gym:** reps y carga en principal por zona,
+   semana a semana. Reps que caen dos semanas con el volumen
+   aplicado = sobrecarga, no progreso.
+3. **Carrera:** FC en Z2 al mismo ritmo, ritmo en Z3 alta a
+   misma FC con banda, 1 km de control cada 2–3 semanas.
+4. **HYROX:** tiempo y FC por estación en el sábado
+   comprometido, roxzone incluida; ahí se ve la fuerza bajo
+   fatiga, el limitante de Lenin.
+5. **Recuperación:** readiness, HRV, sueño y FC en reposo,
+   tendencia de 7 días. Readiness <50 dos días o HRV
+   desbalanceada → recortar volumen esa semana.
+6. **Movilidad:** ROM tobillo izquierdo knee-to-wall cada
+   2 semanas, en cm. Número, no sensación.
 
 ## Tabla general: qué lleva cada bloque
 
@@ -56,10 +154,15 @@ viva en su propio bloque ámbar después de los accesorios.
 | Workout | Prueba máxima | Nombre del formato (EMOM, AMRAP, FOR TIME) | Formato, no sets | Duración o lista por renglón | No en AMRAP ni FOR TIME: trabajo continuo | La lista misma es la instrucción (Min 1 / Min 2) | RPE 10/10 |
 | Prueba (dentro de Workout) | Medición de rendimiento, un solo esfuerzo | Nombre de la prueba («Prueba 1 Km Run @Corredora mecánica») | «1 set» (Formato) | «1 esfuerzo» (Duración) | **No lleva: ni stat de Descanso, ni siquiera un guion** | La distancia va en el nombre, no en Reps | RPE 10/10 |
 | Prueba (dentro de Workout) | Medición de rendimiento, no entrenamiento para cansar | «Prueba 1 Km Run» | **1 (un solo esfuerzo)** | Duración o el tiempo medido | **No: 1 set, sin descanso** | Su score va a la hoja de Scores del atleta | RPE 10/10 |
-| Base Aeróbica | Trabajo continuo en Zona 2, cierre aeróbico | Nombre del equipo/movimiento (Bike Erg) | «1 bloque», no sets | Duración («20 min») | No: trabajo continuo | La zona («Zona 2») debajo del nombre | RPE 3 (Zona 2) |
+| Base Aeróbica | Trabajo continuo en Zona 2, cierre aeróbico | Nombre del equipo/movimiento (Bike Erg) | «1 bloque», no sets | Duración («20 min») | No: trabajo continuo | La zona («Zona 2») debajo del nombre | **Base Aeróbica (azul claro)** + RPE 3 (Zona 2) |
 | Skill | Práctica técnica | Nombre del movimiento | Sí, el esquema (4x6) o «1 bloque» | Sí, reps o duración (10–15 min) | No: es práctica, no series con pausa | **Siempre**, debajo del nombre, en viñetas cortas, con tempo, posición y control | **Técnica (azul)** + RPE si trae intensidad prescrita |
-| Movilidad | Preparar rango/articulación | Nombre del movimiento | Sí | Sí | Sí, **3 min** si es bloque de técnica con tempo (Knee Push Ups); 30–60 seg si es movilidad suave sin tempo | Si el movimiento es poco conocido | RPE solo si trae intensidad prescrita |
+| Movilidad | Preparar rango/articulación, diario por zona del día | Nombre del movimiento | Sí | Sí | Sí, **3 min** | Si el movimiento es poco conocido | **Movilidad (azul)** + RPE si trae intensidad prescrita |
 | Calentamiento | Activación | Nombre del movimiento | Sí | Sí | No lleva stat propio | Poco conocido: superíndice + instrucción 2–3 renglones + ilustración | Sin banner |
+| Potencia | Fuerza rápida, neural, fresca Lun/Mié/Vie | Nombre del movimiento | Sí, 3–5 | Sí, 3–5 | Sí, 2–3 min | Solo si ejecución específica; intención máxima, nunca al fallo | RPE |
+| Skill/estrategia | Técnica HYROX a baja fatiga | Nombre de la práctica | «1 bloque» o esquema | Duración o reps | No: es práctica | **Siempre**, viñetas cortas | **Técnica (azul)** + RPE si trae intensidad |
+| Grip | Agarre, al final de espalda | Nombre (colgado, farmer carry) | Sí | Tiempo o distancia | Sí, 2 min | Solo si ejecución específica | RPE |
+| Microdosis pantorrilla/tibial | Frecuencia, aparte de accesorios de pierna | Nombre del movimiento | Sí, 2–3 | Sí | Sí, 2 min | Si poco conocido | RPE |
+| Respiración / vuelta a la calma | Bajar FC, educar respiración por tarea | Nombre de la práctica | «1 bloque» | Duración («5 min») | No: trabajo continuo | La práctica misma, viñetas cortas | Sin banner o RPE bajo |
 
 ## Principal
 
@@ -253,6 +356,58 @@ viva en su propio bloque ámbar después de los accesorios.
   Apps Script; mientras tanto, la indicación por ejercicio vive en
   `INSTRUCCIONES_BASE` en `index.html` (ver
   `GLOSARIO-INSTRUCCIONES.md`).
+
+## Cómo se articulan los valores en el sitio web / app
+
+Conocimiento retroalimentativo de cómo cada bloque decidido se
+pinta en la app (Fitness Lab, GitHub Pages). La estructura se
+decide en este glosario y en el Protocolo; el parseo vive en
+`index.html`, pero estos valores son el contrato entre ambos:
+
+- **Cada bloque se pinta como tarjeta propia**, en orden de
+  cronograma de la sesión (calentamiento → movilidad por zona →
+  potencia → principal → accesorios → core/extra → carrera/
+  workout → vuelta a la calma → video). Sin bloque en Sheets no
+  se pinta tarjeta vacía.
+- **Sets solo número, reps solo número** (máximo `N/N` por
+  costado en unilateral). Tempo y colocación van en la
+  instrucción, debajo del nombre, nunca en los stats.
+- **Descanso dentro del bloque**, en su stat, nunca como bloque
+  aparte ni inventado: accesorios **2 min siempre**, movilidad
+  **3 min**, principal/potencia **2–3 min** (máxima 3–5 min).
+  AMRAP, FOR TIME, prueba, base aeróbica y vuelta a la calma no
+  llevan stat de descanso, ni siquiera un guion. Skill y
+  calentamiento tampoco llevan stat de descanso.
+- **Peso siempre con `@`** (ej. `@185-225 lb`, `@Zona 2` en la
+  nota de base aeróbica); la app no duplica el `@` ni toca
+  distancias/reps ya escritas.
+- **RPE solo en banner**, nunca en el título ni repetido en
+  indicaciones. La intensidad se razona desde el texto del
+  propio bloque; un workout no es 10/10 por posición, solo si su
+  propio texto lo dice (workout/prueba/EMOM/max reps/máximo).
+- **Banners juntos a la izquierda**, en contenedor flex con
+  separación, orden RPE, Técnica, Movilidad, Base Aeróbica;
+  nunca alineados a la derecha. **Movilidad banner azul, base
+  aeróbica banner azul claro, skill banner Técnica azul.**
+- **Instrucciones debajo del nombre del movimiento**, viñetas
+  cortas, según el nivel del atleta (Primerizo a Elite, ver
+  `GLOSARIO-INSTRUCCIONES.md` / `GLOSARIO-MOVIMIENTOS.md`); en
+  Skill/estrategia siempre, en principal solo si poco conocido
+  o ejecución específica.
+- **Workout lista por renglón** (`- Min 1` / `- Min 2`), nunca
+  línea corrida; reps y tiempos en la lista, no en el título.
+- **Prueba contorno rojo, sin descanso**, formato «1 set /
+  1 esfuerzo», distancia en el nombre, score a la hoja de
+  Scores del atleta.
+- **Base aeróbica banner azul claro**, formato «1 bloque»,
+  duración en stat, zona debajo del nombre, sin sets/reps.
+- **En la app solo va lo esencial para el atleta**, lo que Lenin
+  dice explícitamente para entrenar: sin lógica interna, razones,
+  etiquetas internas, ejemplos ni mensajes de sistema. Lo que
+  Lenin debe saber se dice en la conversación, no en la página.
+- Un arreglo visual o de datos no se da por resuelto con
+  evidencia de código: la verificación es en la página
+  renderizada / teléfono de Lenin tras cerrar y recargar.
 
 ## Qué nunca lleva un bloque
 
