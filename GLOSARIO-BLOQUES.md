@@ -338,8 +338,10 @@ tan bien está haciendo, no sensaciones:
 
 ## Accesorios
 
-- Volumen complementario después del principal, en cuadrícula de
-  2x2 (Chest Fly, Strict Press, Pullover, core/tibial).
+- Volumen complementario después del principal (Chest Fly,
+  Strict Press, Pullover, core/tibial). Presentación: carrusel
+  si son más de 2 ejercicios, cuadrícula/apilado si son ≤2
+  (Lenin, 14 Dic 2026).
 - Cada tarjeta lleva: título, Sets, Reps, Descanso en su stat.
 - El descanso es el de Sheets; **nunca inventado**. Si Sheets dice
   2 min, la tarjeta dice 2 min, no 60–90 seg (corrección 9 Dic 2026,
@@ -539,6 +541,16 @@ decide en este glosario y en el Protocolo; el parseo vive en
   potencia → principal → accesorios → core/extra → carrera/
   workout → vuelta a la calma → video). Sin bloque en Sheets no
   se pinta tarjeta vacía.
+- **Subbloques en carrusel si son más de 2** (Lenin, 14 Dic
+  2026): bloque con **>2 ejercicios** (ej. movilidad del lunes
+  con 4, accesorios, workout) se presenta como **carrusel
+  horizontal deslizable**, una tarjeta principal visible, la
+  siguiente asomando, con puntos y contador (1 / 4). Bloque con
+  **≤2 ejercicios** (ej. potencia con 2) **no** entra como
+  carrusel: se queda apilado/cuadrícula actual. En móvil se
+  desliza con el dedo sin atrapar el scroll vertical. La tarjeta
+  no cambia por dentro: banners, sets/reps/descanso,
+  instrucciones, score y video quedan igual.
 - **`nxn` al inicio del nombre** (`4x12 Chest Fly`, nunca
   `Chest Fly 4x12`; Lenin, 14 Dic 2026), también en Sheets y
   en listados. **Sets solo número, reps solo número** en los

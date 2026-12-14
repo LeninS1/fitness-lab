@@ -168,8 +168,7 @@ aparece en el texto:
   (3x6 Bench Press, 3x6 Back Squat, 3x8 Barbell Row). Un solo
   ejercicio, el primero del gym.
 - **Accesorios**: volumen complementario después del principal
-  (Chest Fly, Strict Press, Pullover, core, tibial). Varios, en
-  cuadrícula 2x2.
+  (Chest Fly, Strict Press, Pullover, core, tibial).
 - **Superset**: dos movimientos seguidos sin pausa entre ellos.
   Es un accesorio, **nunca un workout**, aunque venga tras `|`.
 - **Workout**: prueba máxima, con formato propio (EMOM, AMRAP,
@@ -205,7 +204,11 @@ Aplicar la tabla del glosario. Por bloque:
 - RPE nunca en el título.
 
 **Accesorios**
-- Cuadrícula 2x2; cada tarjeta: título, Sets, Reps, Descanso en
+- Presentación (Lenin, 14 Dic 2026): bloque con >2 ejercicios =
+  carrusel horizontal deslizable con puntos y contador; ≤2 =
+  apilado/cuadrícula actual, sin carrusel (ej. potencia con 2).
+  Aplica a movilidad, accesorios, workout y todo bloque.
+- Cada tarjeta: título, Sets, Reps, Descanso en
   su stat, banner RPE (5–7, típico 6).
 - Descanso el de Sheets, **nunca inventado**. Si Sheets dice
   2 min, la tarjeta dice 2 min, no 60–90 seg.

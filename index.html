@@ -499,6 +499,22 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 /* Tarjetas de ejercicio — principal y accesorios */
 .excards{display:grid;gap:14px}
 @media(min-width:700px){.excards.cols{grid-template-columns:1fr 1fr}}
+/* Carrusel de subbloques (Lenin 14 Dic 2026): bloque con >2
+   ejercicios = carrusel horizontal deslizable, una tarjeta
+   principal visible y la siguiente asomando; bloque con ≤2
+   (ej. Potencia con 2) se queda apilado/cuadrícula actual.
+   touch-action pan-x pan-y: el dedo desliza el carrusel en
+   horizontal sin atrapar el scroll vertical de la página. */
+.excards.is-carousel{display:block}
+.ex-carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior-x:contain;align-items:stretch}
+.ex-carousel::-webkit-scrollbar{display:none}
+.ex-carousel>.excard{flex:0 0 min(88%,560px);scroll-snap-align:start}
+.ex-carousel-nav{display:flex;align-items:center;gap:10px;margin-top:2px}
+.ex-carousel-dots{display:flex;gap:2px;align-items:center}
+.ex-carousel-dot{width:28px;height:28px;min-height:28px;padding:0;border:none;background:none;cursor:pointer;display:grid;place-items:center}
+.ex-carousel-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line)}
+.ex-carousel-dot.is-on::before{background:var(--blue);width:22px;border-radius:999px}
+.ex-carousel-count{font-weight:800;font-size:13px;color:var(--muted)}
 .excard{position:relative;border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--surface);box-shadow:var(--shadow-sm);overflow:hidden}
 /* Fila superior de la tarjeta: todos los banners juntos, a la
    izquierda, en un solo grupo (.excard-banners), y la píldora de
@@ -4042,28 +4058,77 @@ function openDay(idx, skipPush){
       + instrHtml
       + statsHtml + listHtml + toggle + collapsible + '</article>';
   }
+  /* Presentación de subbloques (Lenin 14 Dic 2026): bloque con
+     más de 2 ejercicios = carrusel horizontal de tarjetas;
+     con 2 o menos = apilado/cuadrícula actual, sin carrusel.
+     La tarjeta no cambia por dentro: banners, sets/reps/
+     descanso, instrucciones, score y adjuntar quedan igual. */
+  function renderExCards(el, list, tipo){
+    if(!el) return;
+    var cards = (list || []).map(function(ex){ return exCard(ex, tipo); });
+    if(cards.length <= 2){
+      el.classList.remove("is-carousel");
+      el.innerHTML = cards.join("");
+      return;
+    }
+    el.classList.add("is-carousel");
+    var dots = cards.map(function(_, i){
+      return '<button type="button" class="ex-carousel-dot'+(i===0?' is-on':'')+'" data-ex-dot="'+i+'" aria-label="Ejercicio '+(i+1)+' de '+cards.length+'"></button>';
+    }).join("");
+    el.innerHTML = '<div class="ex-carousel" data-ex-carousel tabindex="0" aria-label="'+esc(tipo)+', '+cards.length+' ejercicios, desliza para verlos">'
+      + cards.join("") + '</div>'
+      + '<div class="ex-carousel-nav"><div class="ex-carousel-dots">'+dots+'</div>'
+      + '<span class="ex-carousel-count" data-ex-count>1 / '+cards.length+'</span></div>';
+    var track = el.querySelector("[data-ex-carousel]");
+    var count = el.querySelector("[data-ex-count]");
+    var dotEls = Array.prototype.slice.call(el.querySelectorAll("[data-ex-dot]"));
+    function setActive(i){
+      dotEls.forEach(function(d, di){ d.classList.toggle("is-on", di===i); });
+      if(count) count.textContent = (i+1) + " / " + cards.length;
+    }
+    dotEls.forEach(function(d, i){
+      d.addEventListener("click", function(){
+        var card = track.children[i];
+        if(card) track.scrollTo({left: card.offsetLeft - track.offsetLeft, behavior:"smooth"});
+        setActive(i);
+      });
+    });
+    var ticking = false;
+    track.addEventListener("scroll", function(){
+      if(ticking) return; ticking = true;
+      requestAnimationFrame(function(){
+        ticking = false;
+        var best = 0, bestDist = Infinity;
+        Array.prototype.forEach.call(track.children, function(card, i){
+          var dist = Math.abs((card.offsetLeft - track.offsetLeft) - track.scrollLeft);
+          if(dist < bestDist){ bestDist = dist; best = i; }
+        });
+        setActive(best);
+      });
+    }, {passive:true});
+  }
   /* Bloque de movilidad: antes del principal y los accesorios.
      Si es el espacio reservado (placeholder), se muestra como tal,
      sin inventar ejercicio, sets ni reps. */
   var mobEl = $("d-movilidad");
   if(mobEl){
-    mobEl.innerHTML = (det.movilidad || []).map(function(ex){ return exCard(ex, "Movilidad"); }).join("");
+    renderExCards(mobEl, det.movilidad || [], "Movilidad");
   }
   var mobBlock = $("d-movilidad-block");
   if(mobBlock) mobBlock.style.display = (det.movilidad && det.movilidad.length) ? "" : "none";
   var potEl = $("d-potencia");
-  if(potEl) potEl.innerHTML = (det.potencia || []).map(function(ex){ return exCard(ex, "Potencia"); }).join("");
+  renderExCards(potEl, det.potencia || [], "Potencia");
   var potBlock = $("d-potencia-block");
   if(potBlock) potBlock.style.display = (det.potencia && det.potencia.length) ? "" : "none";
-  $("d-principal").innerHTML = det.principal.map(function(ex){ return exCard(ex, "Principal"); }).join("");
+  renderExCards($("d-principal"), det.principal, "Principal");
   $("d-principal-block").style.display = det.principal.length ? "" : "none";
-  $("d-accesorios").innerHTML = det.accesorios.map(function(ex){ return exCard(ex, "Accesorio"); }).join("");
+  renderExCards($("d-accesorios"), det.accesorios, "Accesorio");
   $("d-accesorios-block").style.display = det.accesorios.length ? "" : "none";
   /* Bloque de Skill ANTES del workout: solo aparece cuando el día
      trae práctica técnica, como el handstand hold del miércoles de
      Temo. Sin skill en Sheets, no se muestra ningún bloque vacío. */
   var sEl = $("d-skill");
-  if(sEl) sEl.innerHTML = (det.skill || []).map(function(ex){ return exCard(ex, "Skill"); }).join("");
+  renderExCards(sEl, det.skill || [], "Skill");
   var sBlock = $("d-skill-block");
   if(sBlock) sBlock.style.display = (det.skill && det.skill.length) ? "" : "none";
   /* Bloque de workout DESPUÉS del gym (principal + accesorios):
@@ -4071,14 +4136,14 @@ function openDay(idx, skipPush){
      de Temo que viene de su hoja. Sin workout en Sheets, no se
      muestra ningún bloque vacío ni se inventa uno. */
   var wEl = $("d-workout");
-  if(wEl) wEl.innerHTML = det.workout.map(function(ex){ return exCard(ex, "Workout"); }).join("");
+  renderExCards(wEl, det.workout, "Workout");
   var wBlock = $("d-workout-block");
   if(wBlock) wBlock.style.display = det.workout.length ? "" : "none";
   /* Bloque de Base Aeróbica DESPUÉS del workout/prueba: trabajo
      continuo en Zona 2, como cierre aeróbico del día. Solo aparece
      cuando el día trae Base Aeróbica en Sheets. */
   var baEl = $("d-base-aerobica");
-  if(baEl) baEl.innerHTML = (det.baseAerobica || []).map(function(ex){ return exCard(ex, "Base Aeróbica"); }).join("");
+  renderExCards(baEl, det.baseAerobica || [], "Base Aeróbica");
   var baBlock = $("d-base-aerobica-block");
   if(baBlock) baBlock.style.display = (det.baseAerobica && det.baseAerobica.length) ? "" : "none";
   document.querySelectorAll("[data-ex-toggle]").forEach(function(btn){
