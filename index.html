@@ -4969,7 +4969,10 @@ function normModelName(v){
    y modelos, MODELOS-RELOJ*.md). Body Battery y Readiness son de
    Garmin; en Coros es Recovery. Nunca etiquetas de otra marca. */
 var WATCH_BRAND_METRICS = {
-  coros: ["fc","hrv","readiness","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","altitud","stress","spo2","steps","distance","kcal"],
+  coros: ["fc","hrv","readiness","vo2"], /* Verificado en la cuenta de Temo, Training Hub 14 Dic 2026:
+     Recovery 100%, FC reposo 55, Overnight HRV sin dato (faltan 5 noches
+     durmiendo con el reloj), VO2max sin valor, carga TL. Sueno, estres,
+     SpO2, pasos y altitud no aparecen en su cuenta web: no se muestran. */
   garmin: null, /* Garmin: catalogo por modelo de arriba */
   apple: ["fc","hrv","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","spo2","respiration","steps","distance","kcal"],
   amazfit: ["fc","hrv","readiness","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","stress","spo2","steps","distance","kcal"]
