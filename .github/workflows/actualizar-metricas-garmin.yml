@@ -99,9 +99,9 @@ jobs:
         run: python3 control-cuantitativo/depositar_en_sheets.py
       - name: Leer Coros de Temo
         env:
-          TEMO_COROS_EMAIL: ${{ secrets.TEMO_COROS_EMAIL }}
-          TEMO_COROS_PASSWORD: ${{ secrets.TEMO_COROS_PASSWORD }}
-        run: python3 control-cuantitativo/leer_metricas_coros.py
+          TEMO_COROS_CLIENT_ID: ${{ secrets.TEMO_COROS_CLIENT_ID }}
+          TEMO_COROS_REFRESH_TOKEN: ${{ secrets.TEMO_COROS_REFRESH_TOKEN }}
+        run: python3 control-cuantitativo/leer_metricas_coros_mcp.py
       - name: Depositar metricas de Temo en Sheets
         env:
           METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
