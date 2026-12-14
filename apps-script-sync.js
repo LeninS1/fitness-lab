@@ -655,7 +655,7 @@ function getYtSearch_(e) {
   var hit = cache.get(key);
   if (hit) return json({ ok: true, q: q, videoId: hit, cache: true });
   var url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' ejercicio técnica');
-  var html = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'Accept-Language': 'es-MX,es;q=0.9' } }).getContentText();
+  var html = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'Accept-Language': 'es-MX,es;q=0.9', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', 'Cookie': 'CONSENT=YES+cb.20240101-00-p0.es+FX+001; SOCS=CAI' } }).getContentText();
   var m = html.match(/"videoId":"([A-Za-z0-9_-]{11})"/);
   if (!m) return json({ ok: false, error: 'Sin resultados', q: q });
   cache.put(key, m[1], 21600);
