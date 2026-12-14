@@ -651,12 +651,21 @@ function getYtSearch_(e) {
   var q = String(e.parameter.q || '').trim();
   if (!q) return json({ ok: false, error: 'Sin búsqueda' });
   var cache = CacheService.getScriptCache();
-  var key = 'yt:' + q.toLowerCase();
+  var key = 'yt2:' + q.toLowerCase();
   var hit = cache.get(key);
   if (hit) return json({ ok: true, q: q, videoId: hit, cache: true });
-  var url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' ejercicio técnica');
-  var html = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'Accept-Language': 'es-MX,es;q=0.9', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', 'Cookie': 'CONSENT=YES+cb.20240101-00-p0.es+FX+001; SOCS=CAI' } }).getContentText();
-  var m = html.match(/"videoId":"([A-Za-z0-9_-]{11})"/);
+  var headers = { 'Accept-Language': 'es-MX,es;q=0.9', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' };
+  // YouTube bloquea la búsqueda desde el servidor (página de
+  // consentimiento); DuckDuckGo sí devuelve videos de YouTube que
+  // coinciden con las keywords. Primer resultado = el que se muestra.
+  var ddg = 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent('site:youtube.com ' + q + ' ejercicio');
+  var html = UrlFetchApp.fetch(ddg, { muteHttpExceptions: true, headers: headers }).getContentText();
+  var m = html.match(/youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})/);
+  if (!m) {
+    var yt = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' ejercicio técnica');
+    html = UrlFetchApp.fetch(yt, { muteHttpExceptions: true, headers: headers }).getContentText();
+    m = html.match(/"videoId":"([A-Za-z0-9_-]{11})"/);
+  }
   if (!m) return json({ ok: false, error: 'Sin resultados', q: q });
   cache.put(key, m[1], 21600);
   return json({ ok: true, q: q, videoId: m[1] });
