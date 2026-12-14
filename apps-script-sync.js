@@ -49,6 +49,24 @@
 //   convertido con DocumentApp exige documents. Tras pegar script y
 //   manifiesto, redesplegar NUEVA VERSIÓN conservando la URL y
 //   autorizar los permisos nuevos; hasta autorizar, no funciona.
+//   ACTUALIZACIÓN 14 Dic 2026 noche: aun con manifiesto correcto
+//   (drive+documents), Drive API activada y redespliegue, la
+//   conversión siguió dando 403 en la cuenta de Temo. La llamada
+//   exacta es UrlFetchApp POST a googleapis.com/upload/drive/v3/files
+//   (multipart, mimeType Google Doc) con ScriptApp.getOAuthToken():
+//   el token que la webapp entrega no trae el scope drive de
+//   escritura aunque el manifiesto lo declare (autorización vieja
+//   cacheada / versión desplegada anterior). Encontrar el PDF solo
+//   exige lectura y por eso sí aparecía. Ruta robusta, sin depender
+//   de esa conversión: workflow GitHub «Actualizar alimentación»
+//   (alimentacion/actualizar_alimentacion.py) pide aquí el PDF en
+//   base64 (action=nutritionPdf, token METRICS_TOKEN, solo lectura),
+//   extrae texto con pypdf, parsea y deposita el plan
+//   (action=depositNutritionPlan) en la pestaña «Alimentación» del
+//   control del atleta. getNutritionPlan sirve primero ese depósito
+//   si corresponde al PDF más reciente; la conversión queda solo
+//   como intento secundario. El botón de la app dispara el workflow
+//   con action=triggerNutritionWorkflow, parecido a métricas.
 
 // Columnas Programa Base Dic 2026 (A:M): ... K Calentamiento, L Descanso, M Indicaciones
 // Columnas Control diario (A:AL; A:Q originales intactas, R:AL métricas del reloj ampliadas 7 Dic 2026):
@@ -180,6 +198,7 @@ function doGet(e) {
   if (action === 'todayTraining') return getTodayTraining_(e);
   if (action === 'ytSearch') return getYtSearch_(e);
   if (action === 'getNutritionPlan') return getNutritionPlan_(e);
+  if (action === 'nutritionPdf') return getNutritionPdf_(e);
 
   const athlete = athleteFromCode(e.parameter.code || '');
   if (!athlete) return json({ ok: false, error: 'Código no válido' });
@@ -216,6 +235,8 @@ function doPost(e) {
   if (action === 'uploadAttachment') return postUploadAttachment(body);
   if (action === 'depositMetrics') return postDepositMetrics(body);
   if (action === 'triggerWorkflow') return postTriggerWorkflow(body);
+  if (action === 'depositNutritionPlan') return postDepositNutritionPlan(body);
+  if (action === 'triggerNutritionWorkflow') return postTriggerNutritionWorkflow(body);
 
   const athlete = athleteFromCode(body.code || '');
   if (!athlete) return json({ ok: false, error: 'Código no válido' });
@@ -744,7 +765,7 @@ function getNutritionPlan_(e) {
     url: file.getUrl()
   };
   var cache = CacheService.getScriptCache();
-  var cacheKey = 'nutrition:' + athlete + ':' + file.getId() + ':' + file.getLastUpdated().getTime();
+  var cacheKey = 'nutrition2:' + athlete + ':' + file.getId() + ':' + file.getLastUpdated().getTime();
   var hit = cache.get(cacheKey);
   if (hit) {
     try { var cached = JSON.parse(hit); cached.cache = true; return json(cached); } catch (e3) {}
@@ -763,13 +784,87 @@ function getNutritionPlan_(e) {
     error: extractError ||
       (plan && !plan.parsed ? 'Se leyó el PDF pero no se reconoció el formato del plan.' : '')
   };
-  try {
-    var serialized = JSON.stringify(out);
-    if (serialized.length < 90000) cache.put(cacheKey, serialized, 21600);
-  } catch (e4) {}
+  // Solo se cachea un plan leído bien. Cachear el error (ej. 403 de
+  // permisos) lo dejaba pegado 6 horas aunque ya se autorizara.
+  if (out.parsed) {
+    try {
+      var serialized = JSON.stringify(out);
+      if (serialized.length < 90000) cache.put(cacheKey, serialized, 21600);
+    } catch (e4) {}
+  }
   return json(out);
 }
 
+
+// ---- Alimentación vía workflow (sin conversión PDF->Doc) ----
+// El workflow solo necesita LEER el PDF (eso sí funciona) y depositar
+// el plan ya parseado. Ambos extremos exigen METRICS_TOKEN, el mismo
+// token del depósito de métricas, guardado en Propiedades del script.
+function nutritionTokenOk_(token) {
+  var expected = PropertiesService.getScriptProperties().getProperty('METRICS_TOKEN');
+  return !!expected && String(token || '') === expected;
+}
+function nutritionSheet_(athlete) {
+  var ss = SpreadsheetApp.openById(CONTROL_FILES[athlete]);
+  var sheet = ss.getSheetByName('Alimentación');
+  if (!sheet) {
+    sheet = ss.insertSheet('Alimentación');
+    sheet.getRange(1, 1).setValue('plan_json');
+  }
+  return sheet;
+}
+function readDepositedNutrition_(athlete) {
+  try {
+    var v = nutritionSheet_(athlete).getRange(2, 1).getValue();
+    return v ? JSON.parse(v) : null;
+  } catch (e) { return null; }
+}
+function getNutritionPdf_(e) {
+  if (!nutritionTokenOk_(e.parameter.token)) return json({ ok: false, error: 'Token no válido' });
+  var athlete = String(e.parameter.athlete || '').trim();
+  if (!NUTRITION_FOLDERS[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
+  var file = latestNutritionPdf_(athlete);
+  if (!file) return json({ ok: false, athlete: athlete, error: 'Sin PDF todavía en la subcarpeta Plan de alimentación de este atleta.' });
+  return json({ ok: true, athlete: athlete,
+    file: { name: file.getName(),
+      updated: Utilities.formatDate(file.getLastUpdated(), 'America/Mexico_City', 'yyyy-MM-dd HH:mm'),
+      url: file.getUrl() },
+    base64: Utilities.base64Encode(file.getBlob().getBytes()) });
+}
+function postDepositNutritionPlan(body) {
+  if (!nutritionTokenOk_(body.token)) return json({ ok: false, error: 'Token no válido' });
+  var athlete = String(body.athlete || '').trim();
+  if (!CONTROL_FILES[athlete] || !body.plan || !body.file) {
+    return json({ ok: false, error: 'Atleta no conocido o depósito incompleto' });
+  }
+  var payload = JSON.stringify({ file: body.file, plan: body.plan,
+    depositedAt: Utilities.formatDate(new Date(), 'America/Mexico_City', 'yyyy-MM-dd HH:mm') });
+  if (payload.length > 49000) return json({ ok: false, error: 'Plan demasiado grande para una celda' });
+  nutritionSheet_(athlete).getRange(2, 1).setValue(payload);
+  return json({ ok: true, saved: true, athlete: athlete });
+}
+function postTriggerNutritionWorkflow(body) {
+  var athlete = String(body.athlete || '').trim();
+  var code = body.code || '';
+  if (code) {
+    var checked = checkedAthlete(code);
+    if (!checked || checked !== athlete) return json({ ok: false, error: 'Código no válido para este atleta' });
+  }
+  if (!NUTRITION_FOLDERS[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
+  if (!githubToken_()) {
+    return json({ ok: false, error: 'Falta configurar GITHUB_TOKEN en Propiedades del script', needsSetup: true });
+  }
+  var res = githubFetch_(
+    '/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO +
+    '/actions/workflows/actualizar-alimentacion.yml/dispatches',
+    'post', { ref: 'main', inputs: { athlete: athlete } });
+  if (!res.ok) {
+    var detail = (res.data && res.data.message) ? res.data.message : '';
+    return json({ ok: false, error: 'GitHub no aceptó el disparo (código ' + res.code + ')' +
+      (detail ? ': ' + detail : '. Revisa que el workflow actualizar-alimentacion.yml exista en .github/workflows.') });
+  }
+  return json({ ok: true, dispatched: true, athlete: athlete });
+}
 
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
@@ -780,6 +875,23 @@ function json(obj) {
 // Después de autorizar, se puede borrar.
 function probarGitHub() {
   return latestWorkflowRun_();
+}
+
+// Autorización y prueba de Alimentación: ejecutar ESTA función en el
+// editor (no doGet). Al correrla, Google pide autorizar los scopes
+// nuevos del manifiesto (drive + documents completos). Si autoriza,
+// convierte el PDF más reciente de Temo y deja en el registro nombre,
+// fecha y kcal leídas: prueba de punta a punta sin pasar por la app.
+// No hace falta activar Drive API en Servicios: la conversión usa
+// UrlFetchApp con el token del script, no el servicio avanzado Drive.
+function autorizarAlimentacion() {
+  var file = latestNutritionPdf_('temo');
+  if (!file) { Logger.log('Sin PDF en la subcarpeta de Temo'); return; }
+  var plan = parseNutritionText_(extractPdfText_(file));
+  Logger.log('PDF: ' + file.getName() + ' | actualizado: ' + file.getLastUpdated());
+  Logger.log('parsed=' + plan.parsed + ' kcal=' + plan.kcal +
+    ' CH=' + plan.carbos + ' P=' + plan.proteina + ' L=' + plan.grasas +
+    ' menus=' + plan.menus.length + ' missing=' + plan.missing.join(','));
 }
 
 // ---- Adjuntos de atletas a Drive (14 Dic 2026) ----

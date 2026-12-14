@@ -5411,12 +5411,54 @@ function updateNutrition(){
             (data.file && data.file.updated ? " (" + data.file.updated + ")" : "") + ".");
         return;
       }
-      finish(data.file
-        ? "Se encontró " + data.file.name +
-          (data.file.updated ? " (" + data.file.updated + ")" : "") +
-          " en tu subcarpeta, pero no se pudo plasmar: " +
-          (data.error || "formato no reconocido.") + " Ábrelo con «Ver PDF del plan»."
-        : (data.error || "Sin PDF todavía en tu subcarpeta Plan de alimentación."));
+      if(data.file){
+        /* La conversión PDF->Doc en Apps Script dio 403 de scopes
+           aun con manifiesto correcto (14 Dic 2026). Ruta robusta:
+           disparar el workflow que baja el PDF, lo parsea en Python
+           y deposita el plan; aquí se espera y se vuelve a leer. */
+        setStatus("Se encontró " + data.file.name + ". Procesándolo…");
+        var payload = { action: "triggerNutritionWorkflow", athlete: athleteAtStart, code: sessionCode || "" };
+        syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+          .then(function(trig){
+            if(!trig || trig.ok === false){
+              finish("Se encontró " + data.file.name + ", pero no se pudo procesar: " +
+                ((trig && trig.error) || data.error || "formato no reconocido.") +
+                " Ábrelo con «Ver PDF del plan».");
+              return;
+            }
+            var tries = 0;
+            (function poll(){
+              if(current !== athleteAtStart) return;
+              tries++;
+              syncFetchJson(syncActionUrl("getNutritionPlan"))
+                .then(function(d2){
+                  if(current !== athleteAtStart) return;
+                  if(d2 && d2.plan && renderNutritionPlan(d2)){
+                    d2.athlete = athleteAtStart;
+                    try { localStorage.setItem(nutritionCacheKey_(athleteAtStart), JSON.stringify(d2)); } catch(e){}
+                    finish("Plan actualizado desde " + (d2.file ? d2.file.name : data.file.name) +
+                      (d2.file && d2.file.updated ? " (" + d2.file.updated + ")" : "") + ".");
+                    return;
+                  }
+                  if(tries >= 18){
+                    finish("El procesamiento sigue en curso. Vuelve a pulsar «Actualizar alimentación» en un minuto.");
+                    return;
+                  }
+                  setTimeout(poll, 10000);
+                })
+                .catch(function(){
+                  if(tries >= 18){ finish("No se pudo confirmar el plan procesado. Vuelve a pulsar «Actualizar alimentación»."); return; }
+                  setTimeout(poll, 10000);
+                });
+            })();
+          })
+          .catch(function(){
+            finish("Se encontró " + data.file.name + ", pero no se pudo procesar: " +
+              (data.error || "formato no reconocido.") + " Ábrelo con «Ver PDF del plan».");
+          });
+        return;
+      }
+      finish(data.error || "Sin PDF todavía en tu subcarpeta Plan de alimentación.");
     })
     .catch(function(){
       finish("No se pudo leer tu plan. Revisa tu conexión; si el Apps Script aún no se redespliega con la acción de alimentación, el botón no puede leer Drive todavía.");

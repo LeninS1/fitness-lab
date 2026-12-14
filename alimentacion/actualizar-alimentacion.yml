@@ -1,0 +1,58 @@
+# Actualizar alimentación: parsea el PDF más reciente del atleta SIN
+# convertirlo en Drive (esa conversión dio 403 de scopes en Apps
+# Script aun con manifiesto correcto, 14 Dic 2026).
+#
+# Flujo: pide el PDF en base64 al Apps Script (action=nutritionPdf,
+# solo lectura de Drive), extrae texto con pypdf, parsea el formato
+# fijo de Luis Angel Villafranco y deposita el plan de vuelta
+# (action=depositNutritionPlan) en la pestaña «Alimentación» del
+# control del atleta. La app lo lee con getNutritionPlan.
+#
+# INSTALACIÓN (una vez, Lenin): GitHub no deja subir workflows por
+# API, así que este archivo se copia a mano a
+# .github/workflows/actualizar-alimentacion.yml en la repo.
+# Secrets necesarios (Settings > Secrets and variables > Actions):
+#   METRICS_TOKEN: el mismo token de Propiedades del script.
+#   APPS_SCRIPT_URL: la URL /exec vigente del Apps Script.
+name: Actualizar alimentacion
+
+on:
+  workflow_dispatch:
+    inputs:
+      athlete:
+        description: "Atleta (lenin, sebastian, temo, ricardo, marc)"
+        required: true
+        default: "temo"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: actualizar-alimentacion-${{ inputs.athlete }}
+  cancel-in-progress: false
+
+jobs:
+  actualizar-alimentacion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar pypdf
+        run: pip install pypdf
+
+      - name: Verificar parser (sin red)
+        run: python3 alimentacion/actualizar_alimentacion.py --self-test
+
+      - name: Leer PDF, parsear y depositar plan
+        env:
+          ATHLETE: ${{ inputs.athlete }}
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+        run: python3 alimentacion/actualizar_alimentacion.py
