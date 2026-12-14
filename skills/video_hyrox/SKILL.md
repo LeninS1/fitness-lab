@@ -59,3 +59,7 @@ anuncios, nunca video de otro ejercicio.
 - No sustituir el video con una foto: para eso está la ilustración, que
   es otro bloque.
 - No inventar un enlace ni dar por válido un enlace roto o vacío.
+
+## Actualización 14 Dic 2026 (Lenin)
+YouTube restaurado aunque traiga anuncios. Drive propio manda si existe.
+Sin ID en el mapa = «Sin video», no inventar ni poner video ajeno.

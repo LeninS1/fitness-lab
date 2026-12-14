@@ -85,3 +85,9 @@ manda.
 - El video propio es el único válido. Que un ejercicio sea conocido no
   quita que lleve su video cuando se grabe; que sea poco conocido no
   autoriza usar un video ajeno.
+
+## Actualización 14 Dic 2026 (Lenin)
+Se restauran los videos de YouTube aunque traigan anuncios, con los IDs
+reales recuperados del historial de la repo (commit b3f107c8). Si un
+ejercicio tiene video propio de Drive, ese manda sobre YouTube. Ejercicio
+sin video en el mapa queda «Sin video», nunca se pone uno ajeno.
