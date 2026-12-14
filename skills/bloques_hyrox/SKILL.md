@@ -35,6 +35,13 @@ Temo mostraba `6 (5X1X) @Sobre Paralelas/KB` en REPS; ahora REPS
 dice solo `6` y el tempo/colocación se leen en su instrucción.
 Excepción: workout/skill por tiempo llevan Formato/Duración
 («1 bloque», «20 min», «CAP 20 min»), no Sets/Reps.
+**El `nxn` va al inicio del nombre del ejercicio (Lenin,
+14 Dic 2026):** `4x12 Chest Fly`, nunca `Chest Fly 4x12`, en
+Sheets, listados/calendarios y texto del ejercicio en web/app;
+los stats SETS/REPS de la tarjeta siguen solo con el número.
+Esto supersede la parte del 9 Dic que decía que el `3x` nunca
+iba en el título. Peso `@` después del nombre
+(`3x6 Bench Press @185 lb`); tempo/colocación en la instrucción.
 
 ## Estructura oficial de sesión — Bloque 1 (aprobada por Lenin, 14 Dic 2026)
 
@@ -68,8 +75,10 @@ readiness/HRV/sueño lo aguanta.
 
 ## Cómo se articulan los valores en el sitio web / app
 
-Cada bloque, tarjeta propia en orden de cronograma; sets solo
-número, reps solo número; descanso dentro del bloque (accesorios
+El texto del ejercicio empieza con el `nxn` (`4x12 Chest Fly`,
+Lenin, 14 Dic 2026) y el peso `@` va después del nombre. Cada
+bloque, tarjeta propia en orden de cronograma; sets solo
+número, reps solo número en los stats; descanso dentro del bloque (accesorios
 2 min, movilidad 3 min, principal/potencia 2–3 min; AMRAP,
 prueba, base aeróbica, skill y calentamiento sin stat de
 descanso); peso con `@`; RPE solo en banner, razonado desde el
@@ -90,7 +99,7 @@ columnas N/O) y clasificar cada parte por lo que ES, no por dónde
 aparece en el texto:
 
 - **Principal**: fuerza compuesta, fresco, el ejercicio que manda
-  (Bench Press 3x6, Back Squat 3x6, Barbell Row 3x8). Un solo
+  (3x6 Bench Press, 3x6 Back Squat, 3x8 Barbell Row). Un solo
   ejercicio, el primero del gym.
 - **Accesorios**: volumen complementario después del principal
   (Chest Fly, Strict Press, Pullover, core, tibial). Varios, en
@@ -125,7 +134,7 @@ Aplicar la tabla del glosario. Por bloque:
 - Título, Sets, Reps, Descanso (2–3 min; máxima 3–5 min),
   banner RPE (7–8).
 - Instrucciones solo si el movimiento es poco conocido o tiene
-  ejecución específica. Un Bench Press 3x6 no lleva texto.
+  ejecución específica. Un 3x6 Bench Press no lleva texto.
 - RPE nunca en el título.
 
 **Accesorios**
@@ -137,8 +146,9 @@ Aplicar la tabla del glosario. Por bloque:
   tempo), desde la base del glosario, razonada, no copiada.
 
 **Superset (dentro de Accesorios)**
-- 4.º accesorio de la cuadrícula. Título solo «Superset».
-- El 3x va en Sets, nunca en el título. Las reps van como viñetas
+- 4.º accesorio de la cuadrícula. El texto es «3x Superset»
+  (`nxn` al inicio, Lenin, 14 Dic 2026) y el stat Sets lleva
+  solo `3`. Las reps van como viñetas
   debajo: «8 Bar dips» / «12 Bench dips». El descanso va en su
   stat (2 min en el lunes de Marc).
 - Ejemplo: lunes de Marc Faucon, 14 Dic 2026.
@@ -197,7 +207,7 @@ Aplicar la tabla del glosario. Por bloque:
   al fallo.
 - Ejemplo: handstand hold 10–15 min, Temo, miércoles 9 Dic
   2026.
-- **No confundir con Movilidad:** Knee Push Ups 4x6 (5X1X)
+- **No confundir con Movilidad:** 4x6 Knee Push Ups (5X1X)
   @Sobre Paralelas/KB, Temo, jueves 10 Dic 2026, se guardó primero
   como Skill y Lenin lo corrigió el 9 Dic 2026: **es Movilidad, no
   Skill**, y va al inicio del día. El banner Técnica es solo para
@@ -210,11 +220,11 @@ Aplicar la tabla del glosario. Por bloque:
 - Va al inicio del día, antes de potencia/principal. Banner
   **Movilidad azul**, junto al RPE si trae intensidad. **No lleva
   banner Técnica** (solo Skill real).
-- Ejemplo: Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB, Temo,
+- Ejemplo: 4x6 Knee Push Ups (5X1X) @Sobre Paralelas/KB, Temo,
   jueves 10 Dic 2026 — bajada 5 s, subida explosiva, pausa 1 s
   arriba, manos sobre paralelas o KB, rodillas en el piso, control
   total, sin rebotes, sin ir al fallo. Progresión del handstand
-  hold del miércoles. En Sheets: «Movilidad: Knee Push Ups 4x6
+  hold del miércoles. En Sheets: «Movilidad: 4x6 Knee Push Ups
   (5X1X) @Sobre Paralelas/KB» al inicio del Volumen.
 
 **Calentamiento**

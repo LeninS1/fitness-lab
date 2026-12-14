@@ -124,6 +124,13 @@ Extracciones transversales:
   libras inventando un 1RM: peso «sin dato» y reporte.
 - **Sets/Reps:** solo el número (REPS admite `N/N`, `N/lado`).
   Tempo (`5X1X`) y colocación nunca en Reps: a la instrucción.
+  El esquema `nxn` se reconoce y se escribe **al inicio del
+  texto del ejercicio, antes del nombre** (Lenin, 14 Dic 2026):
+  `4x12 Chest Fly`, nunca `Chest Fly 4x12`, en Sheets, listados
+  y web/app; la tarjeta puebla Sets/Reps solo con el número y
+  el peso `@` queda después del nombre. Fila vieja con el
+  esquema después del nombre se lee igual y al reescribirse
+  pasa al inicio, sin perder la dosis.
 - **Lista por renglón** en workouts (EMOM Min 1 / Min 2, rondas
   de AMRAP/FOR TIME): las reps viven en la lista, no en un stat.
 - **Descanso:** extraer el escrito (del ejercicio, del día en

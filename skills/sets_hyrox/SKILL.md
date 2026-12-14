@@ -12,17 +12,23 @@ el tempo, la colocación y la carga nunca van en SETS.
 ## Regla de Lenin (9 Dic 2026)
 
 En el bloque de **SETS únicamente va el número de sets, nunca
-nada más**. El 3x es la cantidad de sets y va en el bloque de
-Sets, **nunca en el título** (el título es solo el nombre del
-ejercicio o del formato).
+nada más**. Y el esquema `nxn` se escribe **al inicio del texto
+del ejercicio, antes del nombre** (Lenin, 14 Dic 2026):
+`4x12 Chest Fly`, nunca `Chest Fly 4x12`, en Sheets, listados
+y web/app; el stat Sets de la tarjeta sigue solo con el número
+(`4`). Esto supersede la parte del 9 Dic que decía que el `3x`
+nunca iba en el título. Peso `@` después del nombre; tempo y
+colocación en la instrucción.
 
 ## Procedimiento
 
 1. Leer el texto del bloque: título, volumen, objetivo,
-   indicaciones. Buscar el esquema `NxM`: el número antes de
-   la `x` son los sets.
-2. Si el bloque es un superset, el 3x va en Sets y el título
-   queda solo «Superset» (corrección 9 Dic 2026, lunes de Marc).
+   indicaciones. Buscar el esquema `NxM` **al inicio del texto
+   del ejercicio** (`4x12 Chest Fly`): el número antes de la
+   `x` son los sets. Fila vieja con el esquema después del
+   nombre se lee igual y al reescribirse pasa al inicio.
+2. Si el bloque es un superset, el texto es «3x Superset» y el
+   stat Sets lleva solo `3`.
 3. Si el bloque es un workout por tiempo (EMOM, AMRAP, FOR
    TIME), no lleva stat Sets: el formato va en Formato/Duración.
    - **AMRAP: sin sets ni descanso**, salvo que el entrenador
@@ -44,12 +50,12 @@ ejercicio o del formato).
 
 ## Ejemplos
 
-- **Bench Press 3x6** (Lenin, lunes, principal): SETS `3`.
-- **Chest Fly 3x12** (Lenin, lunes, accesorio): SETS `3`.
-- **Knee Push Ups 4x6 (5X1X)** (Temo, jueves, movilidad):
+- **3x6 Bench Press** (Lenin, lunes, principal): SETS `3`.
+- **3x12 Chest Fly** (Lenin, lunes, accesorio): SETS `3`.
+- **4x6 Knee Push Ups (5X1X)** (Temo, jueves, movilidad):
   SETS `4`.
-- **Superset 3x: Bar dips 8, Bench dips 12** (Marc, lunes):
-  SETS `3`, título solo «Superset».
+- **3x Superset: Bar dips 8, Bench dips 12** (Marc, lunes):
+  SETS `3`.
 - **AMRAP 15 min** (Temo, martes): sin SETS y sin Descanso.
 - **FOR TIME 4 SETS / CAP 20** (Temo, miércoles): los 4 sets
   son rondas del circuito, van en el formato.
@@ -60,7 +66,8 @@ ejercicio o del formato).
 
 ## Lo que no se hace
 
-- No poner el 3x en el título.
+- No poner el `nxn` después del nombre: va al inicio
+  (`4x12 Chest Fly`, Lenin, 14 Dic 2026).
 - No poner tempo, colocación, carga, descanso ni RPE en SETS.
 - No inventar sets en un AMRAP de un solo bloque ni en una
   Prueba.

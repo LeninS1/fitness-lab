@@ -81,6 +81,15 @@ Paralelas/KB`) van en la instrucción del movimiento, debajo del
 nombre, y el texto lo razona `instrucciones_hyrox`. Población
 detecta y separa; no redacta la instrucción.
 
+**El `nxn` va al inicio del texto del ejercicio (Lenin,
+14 Dic 2026):** en Sheets, listados y web/app se escribe
+`4x12 Chest Fly`, nunca `Chest Fly 4x12`. Población reconoce el
+esquema al inicio, puebla Sets/Reps solo con el número en la
+tarjeta y deja el peso `@` después del nombre
+(`3x6 Bench Press @185 lb`). Filas viejas con el esquema
+después del nombre se leen igual (alias/dosis rescatada) y al
+reescribirse pasan al inicio; no se pierde la dosis.
+
 ### Llaves y alias
 
 La llave del movimiento es el nombre exacto de Sheets **sin
@@ -244,14 +253,15 @@ falta, nunca se aprieta la estimación.
 
 ### 6. Sets × reps clásico (Principal, Accesorios, Movilidad, Skill por esquema)
 
-- **Se reconoce:** esquema `NxM` junto al movimiento (`Bench Press
-  3x6`, `Chest Fly 3x12`, `Knee Push Ups 4x6 (5X1X) @Sobre
+- **Se reconoce:** esquema `NxM` **al inicio del texto del ejercicio, antes del nombre** (Lenin, 14 Dic 2026; filas viejas con el esquema después del nombre se leen y se reescriben al inicio) (`3x6 Bench Press`, `3x12 Chest Fly`, `4x6 Knee Push Ups (5X1X) @Sobre
   Paralelas/KB`). Qué bloque es lo clasifica `bloques_hyrox` por
   contenido, no este formato.
-- **Puebla:** Título = llave limpia sin dosis, Sets = primer
-  número, Reps = segundo número (solo el número; `10-12/10-12` o
-  `12/lado` si es unilateral), Peso si viene `@` numérico,
-  Instrucción con tempo/colocación si vienen.
+- **Puebla:** texto visible con el `nxn` al inicio
+  (`4x12 Chest Fly`); llave interna limpia sin dosis para
+  resolver el movimiento; Sets = primer número y Reps = segundo
+  número, solo el número en los stats (`10-12/10-12` o `12/lado`
+  si es unilateral); Peso `@` después del nombre si viene
+  numérico; Instrucción con tempo/colocación si vienen.
 - **Vacío por naturaleza:** Formato y Duración como stats (salvo
   Skill/Movilidad por tiempo, formatos 10–11); Lista por renglón
   no aplica a un solo movimiento.
@@ -274,11 +284,11 @@ falta, nunca se aprieta la estimación.
 
 ### 7. Superset (dentro de Accesorios)
 
-- **Se reconoce:** `Superset:` con dos movimientos seguidos sin
+- **Se reconoce:** `3x Superset:` (filas viejas `Superset:`) con dos movimientos seguidos sin
   pausa entre ellos, típicamente tras `|` en el Volumen. **Es un
   accesorio, nunca un workout** (corrección de Lenin, 9 Dic 2026).
-- **Puebla:** Título solo `Superset`, Sets = el `3x` (nunca en el
-  título), Reps = `8 / 12` (una cantidad por movimiento) con
+- **Puebla:** texto `3x Superset` (`nxn` al inicio, Lenin,
+  14 Dic 2026), Sets = solo `3`, Reps = `8 / 12` (una cantidad por movimiento) con
   viñetas debajo (`8 Bar dips` / `12 Bench dips`), Peso en su
   viñeta si viene, Descanso en su stat.
 - **Vacío por naturaleza:** Formato/Duración de workout; no lleva
@@ -361,11 +371,11 @@ falta, nunca se aprieta la estimación.
 
 - **Se reconoce:** `Movilidad: …` al inicio del Volumen o sesión
   propia de movilidad; prepara el rango que el principal exige.
-  Ejemplo: `Movilidad: Knee Push Ups 4x6 (5X1X) @Sobre
+  Ejemplo: `Movilidad: 4x6 Knee Push Ups (5X1X) @Sobre
   Paralelas/KB`. No confundir el bloque con la familia de
   movimientos Movilidad (`GLOSARIO-MOVIMIENTOS-MOVILIDAD.md`): uno
   razona el bloque, el otro guarda entradas.
-- **Puebla:** Título = llave limpia, Sets/Reps si trae esquema
+- **Puebla:** texto con el `nxn` al inicio y llave interna limpia, Sets/Reps solo el número si trae esquema
   (formato 6), Instrucción con tempo y colocación, banner
   Movilidad vía `banners_hyrox`. Si es movilidad por tiempo
   (`Movilidad 10-15 min`), Formato `1 bloque` y Duración, sin

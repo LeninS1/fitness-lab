@@ -9,11 +9,22 @@ En el bloque de **SETS únicamente va el número de sets, nunca
 nada más**. No va el tempo, no va la colocación, no va la carga,
 no va el descanso, no va el RPE, no va texto.
 
-- `3` en Bench Press 3x6: tres sets.
-- `4` en Knee Push Ups 4x6: cuatro sets.
-- `3` en el Superset del lunes de Marc: el 3x es la cantidad de
-  sets y va en el bloque de Sets, **nunca en el título**
-  (corrección 9 Dic 2026: el título es solo «Superset»).
+- `3` en 3x6 Bench Press: tres sets.
+- `4` en 4x6 Knee Push Ups: cuatro sets.
+- `3` en el Superset del lunes de Marc: el texto es
+  «3x Superset» y el stat Sets lleva solo `3`.
+
+## Regla de Lenin (14 Dic 2026) — el `nxn` al inicio del nombre
+
+El esquema sets x reps se escribe **al inicio del texto del
+ejercicio, antes del nombre**: `4x12 Chest Fly`, nunca
+`Chest Fly 4x12`. Aplica en Sheets, en listados/calendarios y
+en el texto del ejercicio en la web/app. Esto supersede la
+parte de la regla del 9 Dic que decía que el `3x` nunca iba en
+el título; el stat SETS de la tarjeta **sigue siendo solo el
+número** (`4`). El peso con `@` va después del nombre
+(`3x6 Bench Press @185 lb`); tempo y colocación van en la
+instrucción, no en SETS ni en REPS.
 
 ## Qué es un set y qué no es
 
@@ -34,10 +45,10 @@ no va el descanso, no va el RPE, no va texto.
 
 | Bloque | ¿Lleva SETS? | Cómo se ve |
 |---|---|---|
-| Principal | **Sí** | El número del esquema (`3` en Bench Press 3x6) |
-| Accesorios | **Sí** | El número del esquema (`3` en Chest Fly 3x12) |
-| Superset (dentro de Accesorios) | **Sí** | El 3x va en Sets, nunca en el título (`3`, título «Superset») |
-| Movilidad | **Sí** | El número del esquema (`4` en Knee Push Ups 4x6) |
+| Principal | **Sí** | El número del esquema (`3` en 3x6 Bench Press) |
+| Accesorios | **Sí** | El número del esquema (`3` en 3x12 Chest Fly) |
+| Superset (dentro de Accesorios) | **Sí** | Solo el número (`3`); el texto es «3x Superset», `nxn` al inicio |
+| Movilidad | **Sí** | El número del esquema (`4` en 4x6 Knee Push Ups) |
 | Skill | **Sí, o «1 bloque»** | El esquema si es por repeticiones (`4x6`); «1 bloque» si es práctica por tiempo (handstand hold 10–15 min) |
 | Calentamiento | **Sí** | El número por movimiento (`2` en `2x10`, `2x30s`) |
 | Workout — EMOM | **No como stat** | El formato es por minuto; el stat es Formato, no Sets |
@@ -77,11 +88,14 @@ lo prescribiría como dos pruebas separadas, no como 2 sets de una.
 
 ## Cómo se escribe en Sheets
 
-- En el Volumen (columna H), el esquema va pegado al ejercicio:
-  `Bench Press 3x6`, `Chest Fly 3x12`, `Knee Push Ups 4x6 (5X1X)
-  @Sobre Paralelas/KB`, `Superset 3x: Bar dips 8, Bench dips 12`.
-  El parser separa el número antes de la `x` (sets) del número
-  después (reps).
+- En el Volumen (columna H), el esquema va **al inicio del
+  texto del ejercicio, antes del nombre** (Lenin, 14 Dic 2026):
+  `3x6 Bench Press`, `3x12 Chest Fly`, `4x6 Knee Push Ups (5X1X)
+  @Sobre Paralelas/KB`, `3x Superset: Bar dips 8, Bench dips 12`.
+  Nunca `Chest Fly 3x12`. El parser separa el número antes de
+  la `x` (sets) del número después (reps) y puebla los stats
+  solo con el número; el peso `@` va después del nombre y el
+  tempo/colocación se extraen a la instrucción.
 - En un workout, los sets no se escriben como `3x` de un
   ejercicio: se escriben en el formato (`EMOM 20 min`,
   `AMRAP 15 min`, `FOR TIME 4 SETS / CAP 20`).
@@ -91,8 +105,9 @@ lo prescribiría como dos pruebas separadas, no como 2 sets de una.
 
 ## Qué nunca hacer con sets
 
-- Nunca poner el 3x en el título: el título es el nombre del
-  ejercicio («Superset», «Bench Press»), los sets van en su stat.
+- Nunca poner el `nxn` después del nombre (`Chest Fly 4x12`):
+  va al inicio (`4x12 Chest Fly`, Lenin, 14 Dic 2026), y el
+  stat Sets lleva solo el número.
 - Nunca poner tempo, colocación, carga, descanso ni RPE en el
   stat SETS.
 - Nunca inventar sets en un AMRAP de un solo bloque ni en una

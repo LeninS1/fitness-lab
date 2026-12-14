@@ -23,7 +23,19 @@ nada más.
   KB, rodillas en el piso. Control total, sin rebotes, sin ir al
   fallo.»
 - La **carga** va con `@` en el título del ejercicio
-  (`Bench Press 3x6 @185 lb`), nunca en REPS.
+  **después del nombre** (`3x6 Bench Press @185 lb`), nunca en REPS.
+
+## Regla de Lenin (14 Dic 2026) — el `nxn` al inicio del nombre
+
+El esquema sets x reps se escribe **al inicio del texto del
+ejercicio, antes del nombre**: `4x12 Chest Fly`, nunca
+`Chest Fly 4x12`. Aplica en Sheets, en listados/calendarios y
+en el texto del ejercicio en la web/app. El stat REPS de la
+tarjeta **sigue siendo solo el número** (`12`, o `12/lado` /
+`10-12/10-12` en unilateral, con la barra dentro del esquema
+inicial: `3x12/lado Pallof Press`). El peso con `@` va después
+del nombre; tempo y colocación van en la instrucción, debajo
+del nombre, nunca en REPS ni pegados al `nxn`.
 
 ## Qué son las reps y qué no son
 
@@ -44,10 +56,10 @@ nada más.
 
 | Bloque | ¿Lleva REPS? | Cómo se ve |
 |---|---|---|
-| Principal | **Sí** | El número del esquema (`6` en Bench Press 3x6) |
-| Accesorios | **Sí** | El número del esquema (`12` en Chest Fly 3x12) |
+| Principal | **Sí** | El número del esquema (`6` en 3x6 Bench Press) |
+| Accesorios | **Sí** | El número del esquema (`12` en 3x12 Chest Fly) |
 | Superset (dentro de Accesorios) | **Sí, dos cantidades** | `8 / 12`: una por movimiento, con viñetas debajo («8 Bar dips» / «12 Bench dips») |
-| Movilidad | **Sí** | El número del esquema (`6` en Knee Push Ups 4x6) |
+| Movilidad | **Sí** | El número del esquema (`6` en 4x6 Knee Push Ups) |
 | Skill | **Sí, o duración** | Reps si es por repeticiones; duración (`10–15 min`) si es práctica por tiempo |
 | Calentamiento | **Sí** | Reps o tiempo por movimiento (`2x10`, `2x30s`) |
 | Workout — EMOM | **No como stat** | Las reps van en la lista, por minuto («Min 1: Power Clean max reps») |
@@ -79,14 +91,16 @@ nada más.
 
 ## Cómo se escribe en Sheets
 
-- En el Volumen (columna H), el esquema va pegado al ejercicio:
-  `Bench Press 3x6`, `Chest Fly 3x12`, `Knee Push Ups 4x6 (5X1X)
-  @Sobre Paralelas/KB`. El parser separa el `3x` (sets) del `6`
-  (reps); el tempo y la colocación no se pegan a REPS, se guardan
-  para la instrucción.
-- Si el ejercicio es unilateral, se escribe con la barra:
-  `Seated Straight Leg Over Kettlebell 3x10-12/10-12`,
-  `Pallof Press 3x12/lado`.
+- En el Volumen (columna H), el esquema va **al inicio del
+  texto del ejercicio, antes del nombre** (Lenin, 14 Dic 2026):
+  `3x6 Bench Press`, `3x12 Chest Fly`, `4x6 Knee Push Ups (5X1X)
+  @Sobre Paralelas/KB`. Nunca `Chest Fly 3x12`. El parser separa
+  el `3x` (sets) del `6` (reps) y puebla los stats solo con el
+  número; el tempo y la colocación no se pegan a REPS, se
+  guardan para la instrucción.
+- Si el ejercicio es unilateral, la barra va dentro del esquema
+  inicial: `3x10-12/10-12 Seated Straight Leg Over Kettlebell`,
+  `3x12/lado Pallof Press`.
 - Si el entrenador solo dio reps sin sets (ej. «12 Remo en polea»),
   se asume el esquema del día (3x12 en el miércoles de Marc) y se
   confirma con él; nunca se inventa el número de sets.

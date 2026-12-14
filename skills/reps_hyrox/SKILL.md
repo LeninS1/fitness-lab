@@ -15,20 +15,27 @@ En el bloque de **REPS únicamente va la cantidad de
 repeticiones, nunca nada más**. Lo máximo que puede haber es una
 barra diagonal con un valor que indica repeticiones **por
 costado**, porque es un ejercicio unilateral (ej. `10-12/10-12`,
-`12/lado`). Fuera de eso, nada más.
+`12/lado`). Fuera de eso, nada más. Y el esquema `nxn` se
+escribe **al inicio del texto del ejercicio, antes del nombre**
+(Lenin, 14 Dic 2026): `4x12 Chest Fly`, nunca `Chest Fly 4x12`,
+en Sheets, listados y web/app; el stat REPS sigue solo con el
+número (`12`). Peso `@` después del nombre; tempo y colocación
+en la instrucción.
 
 ## Procedimiento
 
 1. Leer el texto del bloque: título, volumen, objetivo,
-   indicaciones. Buscar el esquema `NxM`: el número después de
-   la `x` son las reps.
+   indicaciones. Buscar el esquema `NxM` **al inicio del texto
+   del ejercicio** (`4x12 Chest Fly`): el número después de la
+   `x` son las reps. Fila vieja con el esquema después del
+   nombre se lee igual y al reescribirse pasa al inicio.
 2. Si el ejercicio es unilateral (por lado, por costado, con
    `/lado` o con barra), las reps llevan la barra:
    `10-12/10-12`, `12/lado`.
 3. Si el ejercicio trae tempo (`5X1X`) o colocación
    (`@Sobre Paralelas/KB`), **no** van en REPS: van en la
    instrucción del movimiento, debajo del nombre. Ejemplo real:
-   Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB → REPS `6`;
+   4x6 Knee Push Ups (5X1X) @Sobre Paralelas/KB → REPS `6`;
    la instrucción dice la bajada en 5 s, la subida explosiva,
    la pausa de 1 s arriba y las manos sobre paralelas o KB.
 4. Si el bloque es por tiempo (plancha, handstand hold, Bike
@@ -45,14 +52,14 @@ costado**, porque es un ejercicio unilateral (ej. `10-12/10-12`,
 
 ## Ejemplos
 
-- **Bench Press 3x6** (Lenin, lunes, principal): REPS `6`.
-- **Chest Fly 3x12** (Lenin, lunes, accesorio): REPS `12`.
-- **Seated Straight Leg Over Kettlebell 3x10-12/10-12**
+- **3x6 Bench Press** (Lenin, lunes, principal): REPS `6`.
+- **3x12 Chest Fly** (Lenin, lunes, accesorio): REPS `12`.
+- **3x10-12/10-12 Seated Straight Leg Over Kettlebell**
   (Temo, lunes): REPS `10-12/10-12`, por costado.
-- **Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB** (Temo,
+- **4x6 Knee Push Ups (5X1X) @Sobre Paralelas/KB** (Temo,
   jueves, movilidad): REPS `6`. El tempo y la colocación van
   en la instrucción, no en REPS.
-- **Superset 3x: Bar dips 8, Bench dips 12** (Marc, lunes):
+- **3x Superset: Bar dips 8, Bench dips 12** (Marc, lunes):
   REPS `8 / 12`, dos cantidades, una por movimiento, con
   viñetas debajo.
 - **EMOM 20 min, Min 1 Power Clean max reps @185-225 lb**
@@ -63,6 +70,8 @@ costado**, porque es un ejercicio unilateral (ej. `10-12/10-12`,
 
 ## Lo que no se hace
 
+- No poner el `nxn` después del nombre: va al inicio
+  (`4x12 Chest Fly`, Lenin, 14 Dic 2026).
 - No poner tempo, colocación, carga, descanso ni RPE en REPS.
 - No convertir una duración en reps («20 min» no son 20 reps).
 - No inventar reps si Sheets no las trae.

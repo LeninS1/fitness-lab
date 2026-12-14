@@ -13,9 +13,23 @@ posición, por qué va ahí, de qué es progresión — y Lenin lo revisa;
 así se enriquece el glosario de movimientos. La estructura de los
 bloques se razona igual: en función de su contenido.
 
-## Regla SETS/REPS (Lenin, 9 Dic 2026)
+## Regla SETS/REPS (Lenin, 9 Dic 2026) + `nxn` al inicio (14 Dic 2026)
 
 En los stats **SETS y REPS solo va el número, nunca nada más**.
+- **El `nxn` va al inicio del nombre del ejercicio (Lenin,
+  14 Dic 2026):** el esquema sets x reps se escribe **antes**
+  del nombre, nunca después. Correcto: `4x12 Chest Fly`.
+  Incorrecto: `Chest Fly 4x12`. Aplica al texto de prescripción
+  en Sheets, a los listados/calendarios y al texto del ejercicio
+  en la web/app. Esto supersede la parte de la regla del 9 Dic
+  que decía que el `3x` nunca iba en el título; lo que **no**
+  cambia es el stat: en la tarjeta, **SETS y REPS siguen siendo
+  solo el número** (`4` y `12`), sin texto. El peso con `@` va
+  **después del nombre** (`3x6 Bench Press @185 lb`); el tempo y
+  la colocación van en la instrucción, debajo del nombre, nunca
+  en REPS ni pegados al `nxn`. En unilateral, la barra va dentro
+  del esquema inicial (`3x12/lado Pallof Press`); en superset,
+  `3x Superset`, con las reps de cada movimiento en viñetas.
 - **SETS**: solo el número de sets (3, 4).
 - **REPS**: únicamente la cantidad de repeticiones. Lo máximo que
   puede haber es una barra diagonal con un valor que indica
@@ -150,7 +164,7 @@ tan bien está haciendo, no sensaciones:
 |---|---|---|---|---|---|---|---|
 | Principal | Fuerza compuesta, fresco | Nombre del ejercicio | Sí, el esquema (3x6) | Sí | Sí, 2–3 min (máxima 3–5 min) | Solo si el movimiento es poco conocido o tiene ejecución específica | RPE |
 | Accesorios | Volumen complementario | Nombre del ejercicio | Sí | Sí | Sí, en su stat; nunca inventado | Si la ejecución es específica (control, rango, tempo) | RPE |
-| Superset (dentro de Accesorios) | Dos movimientos seguidos, sin pausa entre ellos | Solo «Superset» | Sí, el 3x va en Sets, nunca en el título | «8 / 12», y viñetas «8 Bar dips» / «12 Bench dips» debajo | Sí, en su stat | Las del superset, si las trae | RPE |
+| Superset (dentro de Accesorios) | Dos movimientos seguidos, sin pausa entre ellos | «3x Superset» (`nxn` al inicio, 14 Dic 2026) | Sí, solo el número (`3`) | «8 / 12», y viñetas «8 Bar dips» / «12 Bench dips» debajo | Sí, en su stat | Las del superset, si las trae | RPE |
 | Workout | Prueba máxima | Nombre del formato (EMOM, AMRAP, FOR TIME) | Formato, no sets | Duración o lista por renglón | No en AMRAP ni FOR TIME: trabajo continuo | La lista misma es la instrucción (Min 1 / Min 2) | RPE 10/10 |
 | Prueba (dentro de Workout) | Medición de rendimiento, un solo esfuerzo | Nombre de la prueba («Prueba 1 Km Run @Corredora mecánica») | «1 set» (Formato) | «1 esfuerzo» (Duración) | **No lleva: ni stat de Descanso, ni siquiera un guion** | La distancia va en el nombre, no en Reps | RPE 10/10 |
 | Prueba (dentro de Workout) | Medición de rendimiento, no entrenamiento para cansar | «Prueba 1 Km Run» | **1 (un solo esfuerzo)** | Duración o el tiempo medido | **No: 1 set, sin descanso** | Su score va a la hoja de Scores del atleta | RPE 10/10 |
@@ -167,12 +181,12 @@ tan bien está haciendo, no sensaciones:
 ## Principal
 
 - Fuerza compuesta, fresco, el ejercicio que manda en la sesión
-  (Bench Press 3x6, Back Squat 3x6, Barbell Row 3x8).
+  (3x6 Bench Press, 3x6 Back Squat, 3x8 Barbell Row).
 - Lleva: título, Sets, Reps, Descanso (2–3 min; fuerza máxima
   3–5 min), banner RPE (7–8).
 - No lleva instrucciones salvo que el movimiento sea poco conocido
   o tenga una ejecución específica que los números no digan. Un
-  Bench Press 3x6 no lleva texto: los números ya lo dicen todo.
+  3x6 Bench Press no lleva texto: los números ya lo dicen todo.
 - El RPE nunca va en el título: para eso está el banner.
 
 ## Accesorios
@@ -193,14 +207,14 @@ tan bien está haciendo, no sensaciones:
 
 - Un superset NO es un workout. Es el 4.º accesorio de la
   cuadrícula 2x2.
-- Su título es solo «Superset»: el 3x es la cantidad de sets y va
-  en el bloque de Sets, nunca en el título.
+- Su título es «3x Superset»: el esquema va al inicio del
+  nombre (Lenin, 14 Dic 2026) y el stat Sets lleva solo `3`.
 - Sus reps van como viñetas debajo del nombre: «8 Bar dips» y
   debajo «12 Bench dips» (como el workout de Temo, que tampoco
   forma parte del título).
 - Su descanso va en el bloque de Descanso (2 min en el lunes de
   Marc), nunca 60–90 seg inventado.
-- Ejemplo real: lunes de Marc Faucon, 14 Dic 2026 — Superset 3x:
+- Ejemplo real: lunes de Marc Faucon, 14 Dic 2026 — 3x Superset:
   8 Bar dips, 12 Bench dips, descanso 2 min.
 
 ## Workout
@@ -298,7 +312,7 @@ tan bien está haciendo, no sensaciones:
   Temo, miércoles 9 Dic 2026 — «Inicia en la pared y ve despegando
   poco a poco una pierna y luego las dos. Después practica el hold
   sin pared.»
-- **No confundir con Movilidad:** Knee Push Ups 4x6 (5X1X)
+- **No confundir con Movilidad:** 4x6 Knee Push Ups (5X1X)
   @Sobre Paralelas/KB, Temo, jueves 10 Dic 2026, se guardó primero
   como Skill y Lenin lo corrigió el 9 Dic 2026: **es Movilidad, no
   Skill**, y va al inicio del día. El banner Técnica es solo para
@@ -315,14 +329,14 @@ tan bien está haciendo, no sensaciones:
 - Va al inicio del día (orden 2 del cronograma), antes del
   principal. **No lleva banner Técnica**: ese es solo para Skill
   real.
-- Ejemplo real: Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB,
+- Ejemplo real: 4x6 Knee Push Ups (5X1X) @Sobre Paralelas/KB,
   Temo, jueves 10 Dic 2026, antes del Bench Press. Es Movilidad,
   no Skill (corrección de Lenin, 9 Dic 2026): técnica y control,
   fresco, sin ir al fallo. Tempo 5X1X: bajada en 5 s, subida
   explosiva, pausa de 1 s arriba. Manos sobre paralelas o KB,
   rodillas en el piso. Control total, sin rebotes, sin ir al
   fallo. Progresión del handstand hold del miércoles. En Sheets se
-  escribe «Movilidad: Knee Push Ups 4x6 (5X1X) @Sobre
+  escribe «Movilidad: 4x6 Knee Push Ups (5X1X) @Sobre
   Paralelas/KB» al inicio del Volumen.
 
 ## Calentamiento
@@ -369,8 +383,11 @@ decide en este glosario y en el Protocolo; el parseo vive en
   potencia → principal → accesorios → core/extra → carrera/
   workout → vuelta a la calma → video). Sin bloque en Sheets no
   se pinta tarjeta vacía.
-- **Sets solo número, reps solo número** (máximo `N/N` por
-  costado en unilateral). Tempo y colocación van en la
+- **`nxn` al inicio del nombre** (`4x12 Chest Fly`, nunca
+  `Chest Fly 4x12`; Lenin, 14 Dic 2026), también en Sheets y
+  en listados. **Sets solo número, reps solo número** en los
+  stats de la tarjeta (máximo `N/N` por costado en unilateral).
+  Peso con `@` después del nombre; tempo y colocación en la
   instrucción, debajo del nombre, nunca en los stats.
 - **Descanso dentro del bloque**, en su stat, nunca como bloque
   aparte ni inventado: accesorios **2 min siempre**, movilidad
