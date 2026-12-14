@@ -128,3 +128,42 @@ Semana 1 tras extracción de muelas, 6 días sin entrenar, readiness
 Al cerrar esa semana, el contraste decide si la semana 2 sube a
 volumen completo con el +20%, se mantiene en reactivación o recorta,
 según reps, tiempos y tendencia del reloj, no según el calendario.
+
+## Declaración aprobada: Semana 1 Bloque 1, 14–20 Dic 2026
+
+Aprobada por Lenin el 14 Dic 2026, junto con los días de workout
+del Bloque 1. Declarada antes de entrenar la semana; no se
+reconstruye a posteriori. Fuente: Sheet Programa Base, filas 9–15.
+Reactivación tras muelas, readiness 78 el 14 Dic, RPE 6–7 sin fallo,
+registrar carga real, reps completas y caída de reps con la misma
+carga lun→jue y mar→vie.
+
+- Lunes 14 pectoral/hombros/core + Z2 30 min cinta: reps completas
+  sin fallo, skill corto 2x10 Push Press ligero controlado.
+- Martes 15 espalda/brazos + workout stamina sin carrera:
+  3x50 m Farmer Carry, 3x25 m Sled Pull, 3x30 seg Grip colgado,
+  controlado RPE 6–7, registrar metros y tiempo.
+- Miércoles 16 pierna completa: reps completas sin fallo, sin
+  dolor de boca que obligue a cortar.
+- Jueves 17 pectoral/hombros/core + intervalos pista Z3 HRM 600,
+  sin workout: 5 suave + 15 Z3 alta + 5 suave, registrar ritmo y
+  FC como línea base; reps contra lunes con misma carga.
+- Viernes 18 espalda/brazos, sin workout a fondo: base aeróbica
+  opcional solo readiness >70; Jefferson Curl solo si espalda baja
+  amaneció bien.
+- Sábado 19 workout comprometido con carrera, control RPE 7
+  HRM 600: carrera suave 10 min, 3x20 Wall Ball Shots, 3x50 m
+  Farmer Carry, 2x25 m Walking Lunges sin step, carrera suave
+  10 min; registrar tiempo y FC por estación, reps unbroken y
+  metros, como avance hacia 100 wall balls, 200 m farmer y lunges
+  sin step, sin buscar el máximo.
+- Domingo 20 movilidad principal; Z2 corta opcional solo
+  readiness >70.
+- Reloj a mantener: readiness sin caer bajo 50 dos días seguidos,
+  HRV en baseline, sueño y FC en reposo en tendencia habitual,
+  tendencia 7 días. Baseline numérico: sin dato declarado.
+- Contraste domingo 20 Dic por la tarde decide Semana 2: volumen
+  completo +20%, mantener reactivación o recortar, y si la semana
+  de Navidad se reescribe como descarga ligera del Bloque 1.
+- Tempo de potencia queda por decidir y no se contrasta como
+  definitivo hasta que Lenin lo resuelva.
