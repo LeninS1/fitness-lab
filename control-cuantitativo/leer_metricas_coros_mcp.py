@@ -28,17 +28,13 @@ MCP_URL = "https://mcp.coros.com/mcp"
 
 
 def access_token():
-    cid = os.environ.get("TEMO_COROS_CLIENT_ID", "").strip()
-    refresh = os.environ.get("TEMO_COROS_REFRESH_TOKEN", "").strip()
-    if not cid or not refresh:
-        raise SystemExit("Faltan TEMO_COROS_CLIENT_ID / TEMO_COROS_REFRESH_TOKEN (GitHub Secrets)")
-    data = urllib.parse.urlencode({
-        "grant_type": "refresh_token", "refresh_token": refresh,
-        "client_id": cid}).encode()
-    req = urllib.request.Request(TOKEN_URL, data=data,
-        headers={"Content-Type": "application/x-www-form-urlencoded"})
-    res = json.loads(urllib.request.urlopen(req, timeout=60).read())
-    return res["access_token"]
+    # Coros rota el refresh token en cada uso y el nuevo se perderia
+    # en Actions; el access token dura 30 dias y se guarda como
+    # secreto TEMO_COROS_ACCESS_TOKEN, renovable reautorizando.
+    tok = os.environ.get("TEMO_COROS_ACCESS_TOKEN", "").strip()
+    if not tok:
+        raise SystemExit("Falta TEMO_COROS_ACCESS_TOKEN (GitHub Secrets)")
+    return tok
 
 
 def call(tok, name, args=None):
