@@ -63,3 +63,7 @@ anuncios, nunca video de otro ejercicio.
 ## Actualización 14 Dic 2026 (Lenin)
 YouTube restaurado aunque traiga anuncios. Drive propio manda si existe.
 Sin ID en el mapa = «Sin video», no inventar ni poner video ajeno.
+
+## Sistema automatizado (Lenin, 14 Dic 2026)
+Prohibida la asignación manual. Keywords del nombre → búsqueda
+YouTube → primer resultado. Ver GLOSARIO-VIDEO.md.

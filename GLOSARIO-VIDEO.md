@@ -91,3 +91,11 @@ Se restauran los videos de YouTube aunque traigan anuncios, con los IDs
 reales recuperados del historial de la repo (commit b3f107c8). Si un
 ejercicio tiene video propio de Drive, ese manda sobre YouTube. Ejercicio
 sin video en el mapa queda «Sin video», nunca se pone uno ajeno.
+
+## Sistema automatizado (Lenin, 14 Dic 2026)
+Nada de asignación manual de videos. Del nombre del ejercicio se
+extraen las keywords (sin nxn, sin tempo, sin palabras vacías: «2x8/8
+Rotación torácica en cuadrupedia» → «rotación torácica cuadrupedia»)
+y se busca en YouTube; se muestra el primer resultado que coincide.
+El mapa restaurado es solo atajo inicial. Búsqueda vía Apps Script
+action=ytSearch, cache 6 h servidor y cache en navegador.
