@@ -86,8 +86,9 @@ jobs:
             echo "Sin cambios en las metricas, no hay commit."
           else
             git commit -m "Actualizar metricas Garmin $(date -u +%F)"
+            git pull --rebase origin main
             git push
-          fi
+            fi
 
       # Despues del commit en la repo, para que la lectura quede guardada
       # aunque el deposito en Sheets falle. Si falta METRICS_TOKEN, este
