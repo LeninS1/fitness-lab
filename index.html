@@ -1045,8 +1045,12 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
     <div class="card">
       <h2>Sesiones de Entrenamiento — Diciembre 2026</h2>
       <p class="sub" id="syncStatus" role="status" style="margin-top:12px" hidden></p>
-      <h3>Semana</h3>
+      <h3>Entrenamiento de hoy</h3>
       <div class="week" id="weekList"></div>
+      <details id="mesEntrenamiento" style="margin-top:14px">
+        <summary style="cursor:pointer;font-weight:800;padding:10px 4px">Ver el mes de entrenamiento</summary>
+        <div class="week" id="monthList" style="margin-top:8px"></div>
+      </details>
     </div>
   </section>
 
@@ -3492,16 +3496,41 @@ window.addEventListener("resize", function(){
   if(instrResizeTimer) clearTimeout(instrResizeTimer);
   instrResizeTimer = setTimeout(fitInstrToggles, 180);
 });
+function esHoy(d){
+  var hoy = new Date();
+  var f = String(d.fecha || "");
+  var m = f.match(/(\d{4})-(\d{1,2})-(\d{1,2})/) || f.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if(m){
+    var y,mo,da;
+    if(m[1].length===4){ y=+m[1]; mo=+m[2]; da=+m[3]; }
+    else { da=+m[1]; mo=+m[2]; y=+m[3]; }
+    return y===hoy.getFullYear() && mo===hoy.getMonth()+1 && da===hoy.getDate();
+  }
+  var dowTxt = String(d.dow || "");
+  var num = dowTxt.match(/(\d{1,2})/);
+  if(num) return +num[1] === hoy.getDate();
+  var nombres = ["domingo","lunes","martes","miércoles","miercoles","jueves","viernes","sábado","sabado"];
+  var idx = [0,1,2,3,3,4,5,6,6];
+  var t = dowTxt.toLowerCase();
+  for(var k=0;k<nombres.length;k++) if(t.indexOf(nombres[k])>=0) return idx[k]===hoy.getDay();
+  return false;
+}
 function renderWeek(week){
   currentWeek = week || [];
-  $("weekList").innerHTML = currentWeek.map(function(d, i){
+  var tarjeta = function(d, i){
     /* Color de la píldora por intensidad media de la sesión
        (ver dayIntensityInfo): sin promedio, color por tipo. */
     var ii = dayIntensityInfo(d);
     var dowCls = "dow" + (ii ? " dow--" + ii.level : "");
     var avgTxt = ii ? " · Intensidad media de la sesión: " + ii.avgLabel + " de 10" : "";
     return '<button type="button" class="day '+esc(d.cls)+'" data-day="'+i+'" aria-label="Ver detalle de '+esc(d.dow)+esc(avgTxt)+'"><div class="'+dowCls+'"'+(ii ? ' title="Intensidad media de la sesión: '+esc(ii.avgLabel)+' de 10"' : '')+'>'+esc(d.dow)+'</div><div><strong>'+esc(fmtW(stripRpeText(d.title).text))+'</strong><span class="go">Ver detalle \u2192</span></div></button>';
-  }).join("");
+  };
+  var hoyIdx = currentWeek.map(function(d,i){ return esHoy(d) ? i : -1; }).filter(function(i){ return i>=0; });
+  $("weekList").innerHTML = hoyIdx.length
+    ? hoyIdx.map(function(i){ return tarjeta(currentWeek[i], i); }).join("")
+    : '<p class="sub">Sin entrenamiento programado para hoy.</p>';
+  var ml = $("monthList");
+  if(ml) ml.innerHTML = currentWeek.map(tarjeta).join("");
   document.querySelectorAll("[data-day]").forEach(function(el){
     el.addEventListener("click", function(){ openDay(parseInt(el.getAttribute("data-day"), 10)); });
   });
@@ -5057,6 +5086,7 @@ function mapProgramRow(r){
   if(String(estado).toLowerCase() === "cancelado") return null;
   var tipo = gc([COLUMN_MAP.cls, "tipo", "type"]);
   var dow = gc([COLUMN_MAP.dow, "dia", "día", "dow", "day"]);
+  var fechaFila = gc(["Fecha", "fecha", "Date", "date", "FechaSesion"]) || r.fecha || r.date || "";
   var sesionTxt = gc([COLUMN_MAP.title, "sesion", "sesión", "título", "titulo", "title", "session", "name"]) || tipo || "";
   /* Objetivo por bloque (9 Dic 2026, ver GLOSARIO-OBJETIVO-SESION.md):
      el Apps Script ya sube cada fila con su Bloque del día (r[3]) y
@@ -5081,6 +5111,7 @@ function mapProgramRow(r){
   if(det && (dow || sesionTxt)){
     return {
       dow: dow || "",
+      fecha: fechaFila,
       cls: r.cls || ((tipo in TIPO_CLASS) ? TIPO_CLASS[tipo] : ""),
       title: sesionTxt,
       desc: r.desc || capitalizarObjetivo(det.objetivo || objFila) || "",
@@ -5198,6 +5229,7 @@ function mapProgramRow(r){
   applyListValues(workout, gc(["VideoWorkout", "VideosWorkout"]), "video");
   return {
     dow: dow || "",
+    fecha: fechaFila,
     cls: (tipo in TIPO_CLASS) ? TIPO_CLASS[tipo] : "",
     title: sesionTxt,
     desc: capitalizarObjetivo(obj),
