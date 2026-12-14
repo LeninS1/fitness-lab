@@ -425,6 +425,9 @@ function fmtFechaCorta_(val) {
 // bb_actual_hora). AK = BB actual, AL = hora del BB actual.
 // Al actualizar una fila existente NUNCA toca I:Q (datos del check-in del atleta).
 function postDepositMetrics(body) {
+  try { return postDepositMetrics_(body); } catch (e) { return json({ ok: false, error: 'Excepción en depósito: ' + e.message }); }
+}
+function postDepositMetrics_(body) {
   const expected = PropertiesService.getScriptProperties().getProperty('METRICS_TOKEN');
   if (!expected || String(body.token || '') !== expected) return json({ ok: false, error: 'Token no válido' });
   const athlete = String(body.athlete || 'lenin').trim();
