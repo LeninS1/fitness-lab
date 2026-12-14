@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Fitness Lab · COROS</title></head>
+<body style="font-family:system-ui;background:#0b1020;color:#fff;padding:40px">
+<h1>Autorización COROS recibida</h1>
+<p>Copia este código y pégalo en el chat con Muse:</p>
+<pre id="code" style="background:#1a2340;padding:16px;border-radius:12px;word-break:break-all"></pre>
+<script>
+var p=new URLSearchParams(location.search);
+document.getElementById('code').textContent=p.get('code')||('Error: '+(p.get('error')||'sin código'));
+</script></body></html>
