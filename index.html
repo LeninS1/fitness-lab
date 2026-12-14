@@ -1245,72 +1245,28 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
     </div>
   </section>
 
-  <!-- ALIMENTACIÓN: plan de Luis Angel Villafranco, 11 Dic 2026 -->
+  <!-- ALIMENTACIÓN: cada atleta ve SOLO su propio plan. El HTML
+       inicial va vacío a propósito: ningún plan va hardcodeado en
+       el panel, porque eso se pintaba en la cuenta de cualquier
+       atleta antes de que corriera el aislamiento por atleta.
+       renderNutritionForAthlete() plasma el plan del atleta en
+       sesión (caché por atleta, o el plan inicial de Lenin solo
+       en su cuenta) o este estado vacío. -->
   <section class="panel" id="panel-alimentacion">
     <div class="card">
       <h2>Alimentación</h2>
-      <p class="sub" id="foodSub">Plan de Luis Angel Villafranco · 11 Dic 2026</p>
+      <p class="sub" id="foodSub">Plan de Luis Angel Villafranco</p>
       <div class="food-toolbar">
         <button class="btn btn-ghost profile-metrics-btn" id="btnUpdateNutrition" type="button">Actualizar alimentación</button>
         <a class="food-pdf-link" id="foodPdfLink" href="#" target="_blank" rel="noopener" hidden>Ver PDF del plan</a>
         <span class="profile-metrics-status" id="nutritionStatus" role="status" aria-live="polite"></span>
       </div>
-      <div class="food-macros" id="foodMacros">
-        <div class="food-macro"><span>Energía</span><b>3,300 kcal</b></div>
-        <div class="food-macro"><span>Carbohidratos</span><b>442 g</b></div>
-        <div class="food-macro"><span>Proteína</span><b>180 g</b></div>
-        <div class="food-macro"><span>Grasas</span><b>90 g</b></div>
-      </div>
-      <p class="sub" id="foodNotes">Agua: 2.2 L al día mínimo.<br>
-      Después de entrenar: ½ medida de proteína en polvo y 5 g de creatina monohidratada.<br>
-      Evitar: brócoli, coliflor, coles de Bruselas, col, rábano.</p>
-      <p class="sub" id="foodComp">InBody 10 Dic 2026: 88.3 kg · músculo 46.2 kg · grasa 8.6 kg / 9.7%</p>
+      <div class="food-macros" id="foodMacros"></div>
+      <p class="sub" id="foodNotes">Sin plan cargado todavía. Pulsa «Actualizar alimentación» para leer el PDF más reciente de tu subcarpeta Plan de alimentación.</p>
+      <p class="sub" id="foodComp" hidden></p>
     </div>
-    <div class="card" id="foodMenusCard">
-      <div class="food-menus" id="foodMenus">
-        <div>
-          <h2>Menú 1</h2>
-          <div class="food-meal"><h3>Desayuno</h3><ul>
-            <li>Omelette: 3 huevos, 40 g queso panela o 1½ rebanada de pechuga de pavo, una verdura a elegir</li>
-            <li>1 cucharadita de aceite de oliva, ⅓ de aguacate hass</li>
-            <li>½ taza de frijoles cocidos, 6 tortillas de maíz</li></ul></div>
-          <div class="food-meal"><h3>Colación</h3><ul>
-            <li>1 taza de papaya o melón, o ½ mango ataulfo</li>
-            <li>½ taza de avena, ½ taza de yogurt griego</li>
-            <li>20 almendras o 24 g de nueces de la india, 10 galletas marías</li></ul></div>
-          <div class="food-meal"><h3>Comida</h3><ul>
-            <li>2 tazas de verduras mixtas crudas o 1 taza cocidas, 1 cucharadita de aceite de oliva</li>
-            <li>½ taza de frijoles, 2 tazas de arroz cocido u 8 tortillas</li>
-            <li>120 g de bistec de res o arrachera, ⅓ de aguacate hass</li></ul></div>
-          <div class="food-meal"><h3>Colación</h3><ul>
-            <li>1 manzana o 1½ kiwi</li>
-            <li>4 tostaditas de arroz inflado, 1 cucharada de crema de cacahuate</li></ul></div>
-          <div class="food-meal"><h3>Cena</h3><ul>
-            <li>2 tazas de verduras mixtas crudas o 1 taza cocidas, 1 cucharadita de aceite de oliva</li>
-            <li>Tacos: 4 tortillas de maíz, 120 g de pechuga de pollo, ⅓ de aguacate hass</li></ul></div>
-        </div>
-        <div>
-          <h2>Menú 2</h2>
-          <div class="food-meal"><h3>Desayuno</h3><ul>
-            <li>2 sándwiches: pan integral, pechuga de pavo, queso panela, lechuga, jitomate, mayonesa o aguacate</li>
-            <li>½ taza de frijoles cocidos</li>
-            <li>1 papa cocida o 140 g de camote cocido</li></ul></div>
-          <div class="food-meal"><h3>Colación</h3><ul>
-            <li>1 taza de frutos rojos, ½ pera o ½ mango ataulfo</li>
-            <li>½ taza de avena, yogurt doble cero y yogurt griego</li>
-            <li>20 g de cacahuates, 10 galletas marías</li></ul></div>
-          <div class="food-meal"><h3>Comida</h3><ul>
-            <li>2 tazas de verduras mixtas crudas o 1 taza cocidas, 1 cucharadita de aceite de oliva</li>
-            <li>½ taza de frijoles, 2⅔ tazas de pasta cocida u 8 tortillas</li>
-            <li>120 g de salmón, ⅓ de aguacate hass</li></ul></div>
-          <div class="food-meal"><h3>Colación</h3><ul>
-            <li>1 taza de papaya o 2 naranjas</li>
-            <li>2 rebanadas de pan integral tostado, 1 cucharada de crema de cacahuate</li></ul></div>
-          <div class="food-meal"><h3>Cena</h3><ul>
-            <li>2 tazas de verduras mixtas crudas o 1 taza cocidas, 1 cucharadita de aceite de oliva</li>
-            <li>Tostadas: 4 paquetitos de salmas, 160 g de pescado blanco o 120 g de atún fresco, ⅓ de aguacate hass</li></ul></div>
-        </div>
-      </div>
+    <div class="card" id="foodMenusCard" hidden>
+      <div class="food-menus" id="foodMenus"></div>
     </div>
   </section>
 
@@ -5231,7 +5187,62 @@ function applyWatchMetrics(m){
    caché por atleta. Si el script desplegado aún no trae la acción
    o el parseo sale parcial, se dice tal cual y se deja el enlace
    al PDF: nunca se finge un plan que no se leyó. */
-var foodDefaultHtml_ = null;
+/* Plan inicial de Lenin (PDF 11 Dic 2026): dato, no HTML del
+   panel. SOLO se plasma cuando el atleta en sesión es Lenin;
+   ningún otro atleta lo ve, ni siquiera un instante al cargar. */
+var LENIN_NUTRITION_PLAN_ = {
+  athlete: "lenin",
+  plan: {
+    fechaPlan: "2026-12-11", kcal: "3,300", carbos: "442",
+    proteina: "180", grasas: "90", agua: "2.2",
+    suplementos: "Después de entrenar: ½ medida de proteína en polvo y 5 g de creatina monohidratada.",
+    evitar: "brócoli, coliflor, coles de Bruselas, col, rábano",
+    compLabel: "InBody 10 Dic 2026",
+    peso: "88.3 kg", musculo: "46.2 kg", grasa: "8.6 kg / 9.7%",
+    menus: [
+      { nombre: "Menú 1", comidas: [
+        { nombre: "Desayuno", items: [
+          "Omelette: 3 huevos, 40 g queso panela o 1½ rebanada de pechuga de pavo, una verdura a elegir",
+          "1 cucharadita de aceite de oliva, ⅓ de aguacate hass",
+          "½ taza de frijoles cocidos, 6 tortillas de maíz"] },
+        { nombre: "Colación", items: [
+          "1 taza de papaya o melón, o ½ mango ataulfo",
+          "½ taza de avena, ½ taza de yogurt griego",
+          "20 almendras o 24 g de nueces de la india, 10 galletas marías"] },
+        { nombre: "Comida", items: [
+          "2 tazas de verduras mixtas crudas o 1 taza cocidas, 1 cucharadita de aceite de oliva",
+          "½ taza de frijoles, 2 tazas de arroz cocido u 8 tortillas",
+          "120 g de bistec de res o arrachera, ⅓ de aguacate hass"] },
+        { nombre: "Colación", items: [
+          "1 manzana o 1½ kiwi",
+          "4 tostaditas de arroz inflado, 1 cucharada de crema de cacahuate"] },
+        { nombre: "Cena", items: [
+          "2 tazas de verduras mixtas crudas o 1 taza cocidas, 1 cucharadita de aceite de oliva",
+          "Tacos: 4 tortillas de maíz, 120 g de pechuga de pollo, ⅓ de aguacate hass"] }
+      ] },
+      { nombre: "Menú 2", comidas: [
+        { nombre: "Desayuno", items: [
+          "2 sándwiches: pan integral, pechuga de pavo, queso panela, lechuga, jitomate, mayonesa o aguacate",
+          "½ taza de frijoles cocidos",
+          "1 papa cocida o 140 g de camote cocido"] },
+        { nombre: "Colación", items: [
+          "1 taza de frutos rojos, ½ pera o ½ mango ataulfo",
+          "½ taza de avena, yogurt doble cero y yogurt griego",
+          "20 g de cacahuates, 10 galletas marías"] },
+        { nombre: "Comida", items: [
+          "2 tazas de verduras mixtas crudas o 1 taza cocidas, 1 cucharadita de aceite de oliva",
+          "½ taza de frijoles, 2⅔ tazas de pasta cocida u 8 tortillas",
+          "120 g de salmón, ⅓ de aguacate hass"] },
+        { nombre: "Colación", items: [
+          "1 taza de papaya o 2 naranjas",
+          "2 rebanadas de pan integral tostado, 1 cucharada de crema de cacahuate"] },
+        { nombre: "Cena", items: [
+          "2 tazas de verduras mixtas crudas o 1 taza cocidas, 1 cucharadita de aceite de oliva",
+          "Tostadas: 4 paquetitos de salmas, 160 g de pescado blanco o 120 g de atún fresco, ⅓ de aguacate hass"] }
+      ] }
+    ]
+  }
+};
 function nutritionCacheKey_(athlete){ return "fitnessLab.nutrition." + athlete; }
 function fmtFechaPlan_(iso){
   var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -5239,9 +5250,26 @@ function fmtFechaPlan_(iso){
   var meses = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
   return Number(m[3]) + " " + meses[Number(m[2]) - 1] + " " + m[1];
 }
+function clearNutritionPanel_(){
+  /* Estado vacío honesto: ningún resto del atleta anterior. */
+  var sub = $("foodSub"), macros = $("foodMacros"), notes = $("foodNotes"),
+      comp = $("foodComp"), menus = $("foodMenus"),
+      menusCard = $("foodMenusCard"), link = $("foodPdfLink"),
+      st = $("nutritionStatus");
+  if(sub) sub.textContent = "Plan de Luis Angel Villafranco";
+  if(macros) macros.innerHTML = "";
+  if(notes){ notes.textContent = "Sin plan cargado todavía. Pulsa «Actualizar alimentación» para leer el PDF más reciente de tu subcarpeta Plan de alimentación."; notes.hidden = false; }
+  if(comp){ comp.textContent = ""; comp.hidden = true; }
+  if(menus) menus.innerHTML = "";
+  if(menusCard) menusCard.hidden = true;
+  if(link){ link.removeAttribute("href"); link.hidden = true; }
+  if(st) st.textContent = "";
+}
 function renderNutritionPlan(data){
   var plan = data && data.plan;
   if(!plan) return false;
+  /* Aislamiento duro: un plan de otro atleta jamás se plasma. */
+  if(data.athlete && data.athlete !== current) return false;
   var sub = $("foodSub"), macros = $("foodMacros"), notes = $("foodNotes"),
       comp = $("foodComp"), menus = $("foodMenus"), link = $("foodPdfLink");
   if(!macros || !menus) return false;
@@ -5270,7 +5298,8 @@ function renderNutritionPlan(data){
     if(plan.peso) c.push(plan.peso);
     if(plan.musculo) c.push("músculo " + plan.musculo);
     if(plan.grasa) c.push("grasa " + plan.grasa);
-    comp.textContent = c.length ? ("Composición del plan: " + c.join(" · ")) : "";
+    comp.textContent = c.length
+      ? ((plan.compLabel || "Composición del plan") + ": " + c.join(" · ")) : "";
     comp.hidden = !c.length;
   }
   menus.innerHTML = (plan.menus || []).map(function(menu){
@@ -5285,34 +5314,34 @@ function renderNutritionPlan(data){
   if(menusCard) menusCard.hidden = !(plan.menus && plan.menus.length);
   if(link){
     if(data.file && data.file.url){ link.href = data.file.url; link.hidden = false; }
-    else link.hidden = true;
+    else { link.removeAttribute("href"); link.hidden = true; }
   }
   return true;
 }
 function renderNutritionForAthlete(){
   var panel = $("panel-alimentacion");
   if(!panel) return;
-  if(foodDefaultHtml_ === null) foodDefaultHtml_ = panel.innerHTML;
-  var st = $("nutritionStatus");
-  if(st) st.textContent = "";
+  bindNutritionButton();
+  /* Primero se limpia SIEMPRE: al cambiar de atleta no queda ni
+     un resto del plan anterior en pantalla. */
+  clearNutritionPanel_();
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem(nutritionCacheKey_(current)) || "null"); } catch(e){}
-  if(cached && cached.plan){ renderNutritionPlan(cached); return; }
+  if(cached && cached.plan){
+    /* Caché llaveada por atleta y validada: si el dato guardado
+       dice ser de otro atleta, se descarta y se borra. */
+    if(cached.athlete && cached.athlete !== current){
+      try { localStorage.removeItem(nutritionCacheKey_(current)); } catch(e){}
+    } else if(renderNutritionPlan(cached)){
+      return;
+    }
+  }
   if(current === "lenin"){
-    /* Plan ya plasmado en la página: se restaura tal cual. */
-    panel.innerHTML = foodDefaultHtml_;
-    bindNutritionButton();
+    /* Su plan inicial, solo en su cuenta. */
+    renderNutritionPlan(LENIN_NUTRITION_PLAN_);
     return;
   }
-  /* Otro atleta sin plan cargado: no se le muestra el de Lenin. */
-  var sub = $("foodSub"), macros = $("foodMacros"), notes = $("foodNotes"),
-      comp = $("foodComp"), menusCard = $("foodMenusCard"), link = $("foodPdfLink");
-  if(sub) sub.textContent = "Plan de Luis Angel Villafranco";
-  if(macros) macros.innerHTML = "";
-  if(notes){ notes.textContent = "Sin plan cargado todavía. Pulsa «Actualizar alimentación» para leer el PDF más reciente de tu subcarpeta Plan de alimentación."; notes.hidden = false; }
-  if(comp) comp.hidden = true;
-  if(menusCard) menusCard.hidden = true;
-  if(link) link.hidden = true;
+  /* Otro atleta sin plan cargado: estado vacío, nunca el de Lenin. */
 }
 function updateNutrition(){
   var btn = $("btnUpdateNutrition");
@@ -5329,10 +5358,16 @@ function updateNutrition(){
     btn.textContent = original;
     if(st){ st.textContent = msg; st.className = "profile-metrics-status"; }
   }
+  var athleteAtStart = current;
   if(!syncUrl){ finish("No hay conexión con el proceso de alimentación. Inténtalo más tarde."); return; }
   setStatus("Leyendo el PDF más reciente de tu subcarpeta Plan de alimentación…");
   syncFetchJson(syncActionUrl("getNutritionPlan"))
     .then(function(data){
+      if(current !== athleteAtStart) return; /* cambió de atleta: no plasmar ni cachear */
+      if(data && data.athlete && data.athlete !== athleteAtStart){
+        finish("El servidor devolvió el plan de otro atleta y no se mostró. Vuelve a pulsar «Actualizar alimentación».");
+        return;
+      }
       if(!data || data.ok === false){
         finish("No se pudo actualizar: " + ((data && data.error) || "el servidor no devolvió el plan.") +
           " Si acabas de pegar el Apps Script nuevo, revisa que quedó redesplegado.");
@@ -5341,7 +5376,8 @@ function updateNutrition(){
       var link = $("foodPdfLink");
       if(link && data.file && data.file.url){ link.href = data.file.url; link.hidden = false; }
       if(data.plan && renderNutritionPlan(data)){
-        try { localStorage.setItem(nutritionCacheKey_(current), JSON.stringify(data)); } catch(e){}
+        data.athlete = athleteAtStart;
+        try { localStorage.setItem(nutritionCacheKey_(athleteAtStart), JSON.stringify(data)); } catch(e){}
         finish(data.partial
           ? "Plan actualizado desde " + (data.file ? data.file.name : "el PDF") +
             ", con datos faltantes: " + ((data.plan.missing || []).join(", ") || "revisar el PDF") + "."
@@ -6293,6 +6329,7 @@ function unlock(key, openProfile){
 }
 function lock(){
   if(!GATE_ENABLED) return; // puerta desactivada temporalmente: no hay nada que bloquear
+  if(typeof clearNutritionPanel_ === "function") clearNutritionPanel_();
   sessionCode = null;
   lastSyncData = null;
   showGate();
@@ -6774,6 +6811,7 @@ function switchTab(name, skipPush){
   document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab===name); });
   document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-"+name); });
   if(name === "semana") loadWeekContrast();
+  if(name === "alimentacion") renderNutritionForAthlete();
   if(name === "programa"){
     /* Hoy muestra directamente el entrenamiento completo, no la
        miniatura: se abre el detalle del día de hoy. Semana y Mes
