@@ -237,6 +237,12 @@ function doPost(e) {
   if (action === 'triggerWorkflow') return postTriggerWorkflow(body);
   if (action === 'depositNutritionPlan') return postDepositNutritionPlan(body);
   if (action === 'triggerNutritionWorkflow') return postTriggerNutritionWorkflow(body);
+  /* Acción desconocida: error honesto, nunca caer al check-in.
+     Sin esto, una versión vieja desplegada respondía {ok:true} a
+     triggerNutritionWorkflow sin disparar el workflow y la app se
+     quedaba en «Procesándolo…» (14 Dic 2026). El check-in no manda
+     action, así que no se afecta. */
+  if (action) return json({ ok: false, error: 'Acción no conocida en esta versión del Apps Script: ' + action + '. Pega el script nuevo completo y redespliega en Nueva versión.' });
 
   const athlete = athleteFromCode(body.code || '');
   if (!athlete) return json({ ok: false, error: 'Código no válido' });

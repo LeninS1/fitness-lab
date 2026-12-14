@@ -5423,9 +5423,14 @@ function updateNutrition(){
         var payload = { action: "triggerNutritionWorkflow", athlete: athleteAtStart, code: sessionCode || "" };
         syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
           .then(function(trig){
-            if(!trig || trig.ok === false){
-              finish("Se encontró " + data.file.name + ", pero no se pudo procesar: " +
-                ((trig && trig.error) || data.error || "formato no reconocido.") +
+            if(!trig || trig.ok === false || trig.dispatched !== true){
+              /* Sin dispatched:true el workflow NO se disparó. Pasó el
+                 14 Dic 2026: Apps Script desplegado era la versión
+                 anterior, sin triggerNutritionWorkflow, caía al
+                 check-in y devolvía {ok:true} sin disparar nada; la
+                 app se quedaba en «Procesándolo…». */
+              finish("Se encontró " + data.file.name + ", pero el servidor no disparó el procesamiento" +
+                ((trig && trig.error) ? ": " + trig.error : ". Revisa que el Apps Script nuevo esté pegado y redesplegado en Nueva versión.") +
                 " Ábrelo con «Ver PDF del plan».");
               return;
             }
@@ -5444,7 +5449,7 @@ function updateNutrition(){
                     return;
                   }
                   if(tries >= 18){
-                    finish("El procesamiento sigue en curso. Vuelve a pulsar «Actualizar alimentación» en un minuto.");
+                    finish("El procesamiento no devolvió el plan en 3 minutos. Revisa en GitHub Actions si la corrida «Actualizar alimentacion» existe y qué error marca; luego vuelve a pulsar «Actualizar alimentación».");
                     return;
                   }
                   setTimeout(poll, 10000);
