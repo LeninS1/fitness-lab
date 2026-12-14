@@ -485,27 +485,40 @@ function graficasEslabon(){
   if(!frames.length) return;
   const tmax=frames[frames.length-1].t||1;
   for(const m of mini){
-    const c=m.cv.getContext("2d"),W=m.cv.width,H=m.cv.height,P=52;
+    const c=m.cv.getContext("2d"),W=m.cv.width,H=m.cv.height,P=68,T=28,B=52,R=14;
     c.clearRect(0,0,W,H);
     c.fillStyle="#0b111b"; c.beginPath(); c.roundRect(0,0,W,H,16); c.fill();
     c.strokeStyle="#223047"; c.lineWidth=1.5; c.stroke();
     c.fillStyle="#9aa7b4"; c.font="600 19px Inter,system-ui"; c.textAlign="right";
-    for(let a=-180;a<=180;a+=10){const y=H-P-((a+180)/360)*(H-2*P);
-      c.strokeStyle=a%60===0?"#2a3a52":"#1a2436";
-      c.beginPath();c.moveTo(P,y);c.lineTo(W-6,y);c.stroke();
-      if(a%60===0){c.fillStyle="#9aa7b4";c.fillText(a+"°",2,y+3);}}
+    for(let a=-180;a<=180;a+=10){const y=H-B-((a+180)/360)*(H-T-B);
+      c.strokeStyle=a===0?"#3d5878":(a%60===0?"#2a3a52":"#162238");
+      c.lineWidth=a===0?1.6:1;
+      c.beginPath();c.moveTo(P,y);c.lineTo(W-R,y);c.stroke();
+      if(a%60===0){c.fillStyle="#aebccb";c.fillText(a+"°",P-10,y+6);}}
+    // valores en X: tiempo en segundos
+    c.textAlign="center"; c.fillStyle="#93a3b5"; c.font="600 18px Inter,system-ui";
+    const pasoT=tmax>20?5:tmax>10?2:1;
+    for(let tt=0;tt<=tmax;tt+=pasoT){
+      const x=P+(tt/tmax)*(W-P-R);
+      c.strokeStyle="#162238"; c.lineWidth=1;
+      c.beginPath();c.moveTo(x,T);c.lineTo(x,H-B);c.stroke();
+      c.fillText(tt.toFixed(0)+"s",x,H-B+30);
+    }
+    c.textAlign="right";
     let vals=frames.map(f=>inclinacion(f.pts,m.a,m.b));
     if($("filtrar").checked) vals=vals.map((_,i)=>{
       const w=vals.slice(Math.max(0,i-3),i+4).filter(x=>x!==null);
       return w.length?w.reduce((x,y)=>x+y,0)/w.length:null;});
     c.strokeStyle=m.c; c.lineWidth=3.4; c.lineJoin="round"; c.shadowColor=m.c; c.shadowBlur=6; c.beginPath(); let trazo=false;
     vals.forEach((a,i)=>{ if(a===null){trazo=false;return;}
-      const x=P+(frames[i].t/tmax)*(W-P-8), y=H-P-((a+180)/360)*(H-2*P);
+      const x=P+(frames[i].t/tmax)*(W-P-R), y=H-B-((a+180)/360)*(H-T-B);
       trazo?c.lineTo(x,y):c.moveTo(x,y); trazo=true; });
     c.stroke(); c.shadowBlur=0;
     c.strokeStyle="#fff"; c.lineWidth=2;
-    const x=P+(v.currentTime/tmax)*(W-P-8);
-    c.beginPath(); c.moveTo(x,P-10); c.lineTo(x,H-P); c.stroke();
+    const x=P+(v.currentTime/tmax)*(W-P-R);
+    c.beginPath(); c.moveTo(x,T-8); c.lineTo(x,H-B); c.stroke();
+    c.fillStyle="#ffd400"; c.strokeStyle="#111"; c.lineWidth=2;
+    c.beginPath(); c.arc(x,T-12,8,0,7); c.fill(); c.stroke();
   }
 }
 g.addEventListener("click",e=>{
