@@ -183,6 +183,32 @@ carrera/workout → vuelta a la calma. Video al final.
   instrucción va en el movimiento, por nivel del atleta.
 - **Vuelta a la calma:** 5 min diario, bajar FC, movilidad suave
   de la zona trabajada; ayuda al sueño, donde crece el músculo.
+- **Objetivos de estación HYROX León 2027 (Lenin, 14 Dic
+  2026):** 100 Wall Ball Shots **unbroken**; 200 m Farmer's
+  Carry **unbroken**; Walking Lunges **continuos sin step**:
+  al terminar una repetición, el pie de atrás **no** se junta
+  con el de adelante, pasa directo a iniciar la siguiente
+  repetición. Son objetivos de ejecución de estación, además
+  del sub-70; el workout y el skill del bloque se razonan
+  también contra ellos, no solo contra el tiempo total.
+- **Enfoque del workout en Bloque 1 (hipertrofia; Lenin,
+  14 Dic 2026):** no tanto workout con carrera, porque la
+  carrera se está construyendo por aparte en sus sesiones
+  (Z2, Z3 alta, comprometida); el workout atiende los **otros
+  aspectos HYROX**, sobre todo la **stamina de repetir un
+  movimiento muchas veces** bajo fatiga, con **más peso** que
+  la estación cuando el sustituto lo permite. Sustitutos que
+  simulan la estación subiendo la demanda por repetición, para
+  no necesitar tantas reps como la estación misma:
+  DB Hang Clean and Jerk como fatiga extra que simula los
+  Wall Ball Shots; progresión de hombro **Push Press ahora →
+  Thruster en un par de semanas** (el thruster se acerca más
+  al Wall Ball Shot: sentadilla + empuje en un solo gesto);
+  **Burpee Over the Box** en vez de tanto Burpee Broad Jump
+  (al aumentar la demanda del brinco, menos reps simulan el
+  BBJ). Esto no agrega otro workout a fondo entre semana ni
+  borra el sábado comprometido que mide nivel: define **de qué
+  se compone** el workout del bloque, no una frecuencia nueva.
 - **Lo que no se agrega** aunque haya ganas de entrenar más:
   otro workout a fondo entre semana, pierna extra, carrera
   intensa el día antes del sábado comprometido, o cualquier
@@ -213,7 +239,11 @@ tan bien está haciendo, no sensaciones:
    misma FC con banda, 1 km de control cada 2–3 semanas.
 4. **HYROX:** tiempo y FC por estación en el sábado
    comprometido, roxzone incluida; ahí se ve la fuerza bajo
-   fatiga, el limitante de Lenin.
+   fatiga, el limitante de Lenin. Incluye el avance hacia los
+   objetivos de estación León 2027 (Lenin, 14 Dic 2026):
+   reps unbroken de Wall Ball Shots hacia 100, metros
+   unbroken de Farmer's Carry hacia 200 m y Walking Lunges
+   continuos sin step, contados como número, no sensación.
 5. **Recuperación:** readiness, HRV, sueño y FC en reposo,
    tendencia de 7 días. Readiness <50 dos días o HRV
    desbalanceada → recortar volumen esa semana.

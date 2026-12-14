@@ -86,6 +86,20 @@ readiness/HRV/sueño lo aguanta.
   nombre lo deletrea en palabras. Donde no aplica, no se
   inventa. Histórico `(5X1X)` Knee Push Ups (9 Dic, antes del
   estándar) = `(50X1)` hoy, misma ejecución.
+- **Objetivos de estación León 2027 (Lenin, 14 Dic 2026):**
+  100 Wall Ball Shots unbroken, 200 m Farmer's Carry unbroken,
+  Walking Lunges continuos sin step (el pie de atrás no se
+  junta con el de adelante, pasa directo a la siguiente rep).
+- **Workout en Bloque 1 (hipertrofia):** no tanto workout con
+  carrera —la carrera se construye por aparte—; atiende los
+  otros aspectos HYROX y la stamina de repetir un movimiento
+  muchas veces, con más peso, mediante sustitutos de mayor
+  demanda por repetición: DB Hang Clean and Jerk simula Wall
+  Ball Shots; Push Press ahora → Thruster en un par de semanas
+  (más cerca del Wall Ball Shot); Burpee Over the Box en vez
+  de tanto Burpee Broad Jump (más demanda por brinco, menos
+  reps). Define la composición del workout, no una frecuencia
+  nueva ni otro workout a fondo entre semana.
 - Skill/estrategia, base aeróbica, grip (final de espalda),
   microdosis pantorrilla/tibial (aparte de accesorios de pierna,
   Mié/Sáb) y respiración por tarea (correr, fuerza, sled push,

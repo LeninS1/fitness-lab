@@ -53,6 +53,13 @@ Por cada competencia:
   es el patrón recomendado cuando hay 3 carreras.
 - **¿Taper?** Sí completo (A) / parcial (B) / no (C).
 - **¿Objetivo?** Tiempo/resultado concreto (ej. sub-70) o sin dato.
+- **¿Objetivos de ejecución por estación?** Cómo se quiere
+  ejecutar cada estación en la competencia pico (ej. unbroken,
+  técnica continua), no solo el tiempo total. Se registran con
+  su definición exacta y mandan sobre la composición del
+  workout/skill de los bloques previos: un objetivo unbroken
+  se construye con stamina de repetición, no solo con fuerza
+  máxima ni con simuladores completos.
 - **¿Competencias que chocan?** Una competencia a ≤1 semana de un
   pico A se evalúa contra el taper: máximos de fuerza y workouts
   a fondo esa semana restan al pico, no suman. Se desestima o se
@@ -252,6 +259,19 @@ después.
 
 - **Frecuencia** de workouts/semana y de simuladores (medio/
   completo) en el bloque.
+- **¿De qué se compone el workout según el objetivo del
+  bloque?** En bloque de hipertrofia/construcción general, no
+  tanto workout con carrera —la carrera se construye por
+  aparte en sus sesiones—; el workout atiende los otros
+  aspectos HYROX y los objetivos de estación registrados en
+  §1, con sustitutos de mayor demanda por repetición (más
+  peso o gesto más exigente) que simulan la estación sin
+  necesitar tantas reps como la estación misma, y progresión
+  del sustituto hacia el gesto de competencia (ej. Push Press
+  → Thruster hacia Wall Ball Shots). En bloque específico, el
+  workout se acerca a carrera + estaciones y simulador. La
+  composición se decide aquí; la frecuencia no sube por
+  cambiar la composición.
 - **Monitoreo desde el inicio del bloque,** no al final: controles
   cortos repetibles cada 2–3 semanas (1 km fresco, Row/SkiErg
   1,000 m) y medio simulador mensual controlado. Esperar al
@@ -290,7 +310,12 @@ Educar la respiración **por tarea**, no una técnica única:
 
 ## Ejemplo llenado — Bloque 1 de Lenin, 14 Dic 2026 – 31 Ene 2027
 
-- **Macro:** León 22–23 May 2027 pico A sub-70; Acapulco
+- **Macro:** León 22–23 May 2027 pico A sub-70. Objetivos de
+  estación León 2027 (Lenin, 14 Dic 2026): 100 Wall Ball Shots
+  unbroken, 200 m Farmer's Carry unbroken y Walking Lunges
+  continuos sin step (el pie de atrás no se junta con el de
+  adelante, pasa directo a la siguiente repetición).
+  Acapulco
   Sep 2027 aprox. carrera B; CDMX Oct/Nov 2027 aprox. pico A2
   (fechas oficiales sin dato). ATHX CDMX 15 May 2027 desestimado
   por Lenin 14 Dic 2026, protege taper León.
@@ -338,6 +363,16 @@ Educar la respiración **por tarea**, no una técnica única:
 - **Carrera:** 2–3 sesiones + 1–2 workouts/semana desde 14 Dic;
   Lun Z2 30–40 min tras push, Jue Z3 alta/intervalos con HRM
   600, Sáb comprometida; 4ª Z2 domingo solo si readiness alto.
+- **Workout Bloque 1 (enfoque Lenin, 14 Dic 2026):** no tanto
+  workout con carrera, la carrera se construye por aparte; el
+  workout atiende los otros aspectos HYROX y la stamina de
+  repetir un movimiento muchas veces, con más peso, hacia los
+  objetivos de estación de León. Ejemplos: DB Hang Clean and
+  Jerk como fatiga extra que simula Wall Ball Shots; Push
+  Press ahora → Thruster en un par de semanas (más cerca del
+  Wall Ball Shot); Burpee Over the Box en vez de tanto Burpee
+  Broad Jump (más demanda por brinco, menos reps para
+  simularlo).
 - **Monitoreo:** controles cada 2–3 semanas desde diciembre
   (1 km, Row/SkiErg 1,000 m, medio simulador mensual).
 - **Parámetros de medición del bloque** (Lenin, 14 Dic 2026:

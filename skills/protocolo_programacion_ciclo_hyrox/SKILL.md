@@ -78,7 +78,9 @@ con este formato por pregunta:
 Preguntas mínimas por sección (detalle y opciones en el glosario):
 
 1. **Macro:** competencias, fecha, prioridad A/B/C, taper,
-   objetivo tiempo/resultado, choques con picos A.
+   objetivo tiempo/resultado, objetivos de ejecución por
+   estación con su definición exacta (ej. unbroken, técnica
+   continua), choques con picos A.
 2. **Bloque:** nombre, fechas, semanas, objetivo una palabra,
    qué se mantiene, test de cierre, descarga.
 3. **Atleta:** categoría/nivel de instrucción, InBody segmental,
@@ -104,8 +106,13 @@ Preguntas mínimas por sección (detalle y opciones en el glosario):
 7. **Carrera:** sesiones/semana, objetivo por día (Z2, Z3
    alta/intervalos, comprometida), duración Z2 y cómo se juzga si
    alcanza, banda HRM por sesión, superficie por estímulo.
-8. **Workouts/simuladores:** frecuencia, monitoreo de ritmos desde
-   el inicio del bloque, controles cada 2–3 semanas.
+8. **Workouts/simuladores:** frecuencia y composición según el
+   objetivo del bloque (en hipertrofia, no tanto workout con
+   carrera —se construye por aparte—, sino otros aspectos HYROX
+   y stamina de repetición hacia los objetivos de estación, con
+   sustitutos de mayor demanda por repetición y progresión hacia
+   el gesto de competencia), monitoreo de ritmos desde el inicio
+   del bloque, controles cada 2–3 semanas.
 9. **Respiración:** educación por tarea (correr, fuerza, sled
    push/estaciones, recuperación); bloque sí/no y dónde va.
 
@@ -135,6 +142,12 @@ movilidad diario por zona, potencia Lun-Mié-Vie un bloque por
 grupo 12–15 min, tempo donde aplique, volumen +20% condicionado a
 monitoreo, carrera Lun Z2 / Jue Z3 alta con HRM 600 / Sáb
 comprometida, controles cada 2–3 semanas desde diciembre.
+Objetivos de estación León 2027 (Lenin, 14 Dic 2026): 100 Wall
+Ball Shots unbroken, 200 m Farmer's Carry unbroken, Walking
+Lunges continuos sin step. Workout Bloque 1 sin tanto énfasis en
+carrera: DB Hang Clean and Jerk simula Wall Ball Shots, Push
+Press → Thruster en un par de semanas, Burpee Over the Box en
+vez de tanto Burpee Broad Jump.
 
 ## Lo que no se hace
 
