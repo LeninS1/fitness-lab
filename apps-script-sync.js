@@ -198,6 +198,7 @@ function doGet(e) {
   if (action === 'todayTraining') return getTodayTraining_(e);
   if (action === 'ytSearch') return getYtSearch_(e);
   if (action === 'getNutritionPlan') return getNutritionPlan_(e);
+  if (action === 'getStreak') return getStreak_(e);
   if (action === 'nutritionPdf') return getNutritionPdf_(e);
 
   const athlete = athleteFromCode(e.parameter.code || '');
@@ -973,4 +974,114 @@ function getYtSearch_(e) {
     } catch (err) { /* siguiente vía */ }
   }
   return json({ ok: false, error: 'Sin resultados', q: q });
+}
+
+// ---- Racha tipo Duolingo (Lenin, 14 Dic 2026) ----
+// Racha de días CUMPLIENDO el plan, no de entrenar sin criterio:
+// descanso programado y domingo de movilidad cuentan como día
+// cumplido y no rompen la racha. 1 congelamiento por semana
+// calendario (Lun-Dom): un día no cumplido no rompe la racha,
+// consume el congelamiento y se marca distinto; el segundo fallo
+// en la misma semana sí la rompe. Sin dato NO cuenta como hecho:
+// la evidencia real es check-in guardado (columna I Entrenamiento
+// con valor, incluido Descanso/Movilidad) o scores guardados
+// (Observaciones P con «score»). Una fila solo de métricas del
+// reloj (depósito Garmin A:H/R:AL) NO es check-in y no suma.
+// El récord se calcula sobre todo el historial del control, así
+// que queda guardado en los datos mismos, por atleta.
+function streakDayMs_(iso) {
+  var p = String(iso).split('-');
+  return Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+function streakIso_(ms) {
+  var d = new Date(ms);
+  var m = String(d.getUTCMonth() + 1); if (m.length < 2) m = '0' + m;
+  var dd = String(d.getUTCDate()); if (dd.length < 2) dd = '0' + dd;
+  return d.getUTCFullYear() + '-' + m + '-' + dd;
+}
+function streakWeekKey_(ms) {
+  // Lunes de la semana calendario de ese día (UTC, solo fechas).
+  var dow = new Date(ms).getUTCDay(); // 0=Dom .. 6=Sáb
+  var back = (dow + 6) % 7;
+  return streakIso_(ms - back * 86400000);
+}
+// Pura y testeable: evidence = { 'yyyy-MM-dd': 'done'|'rest' },
+// todayIso en America/Mexico_City. Simula hacia adelante desde el
+// primer día con evidencia; hoy sin evidencia queda «pending» y
+// no rompe ni congela (el día aún no termina).
+function streakFromEvidence_(evidence, todayIso) {
+  var dates = Object.keys(evidence || {}).sort();
+  var todayMs = streakDayMs_(todayIso);
+  var status = {}; // iso -> done|rest|frozen|missed|pending|future
+  var streak = 0, record = 0, freezeUsed = {};
+  if (dates.length) {
+    var startMs = streakDayMs_(dates[0]);
+    for (var ms = startMs; ms <= todayMs; ms += 86400000) {
+      var iso = streakIso_(ms);
+      var ev = evidence[iso];
+      if (ev) {
+        streak += 1;
+        if (streak > record) record = streak;
+        status[iso] = ev === 'rest' ? 'rest' : 'done';
+      } else if (ms === todayMs) {
+        status[iso] = 'pending';
+      } else if (streak > 0 && !freezeUsed[streakWeekKey_(ms)]) {
+        freezeUsed[streakWeekKey_(ms)] = iso;
+        status[iso] = 'frozen'; // preserva, no suma
+      } else {
+        streak = 0;
+        status[iso] = 'missed';
+      }
+    }
+  } else {
+    status[todayIso] = 'pending';
+  }
+  // Semana visual Lun-Dom de hoy.
+  var mondayMs = streakDayMs_(streakWeekKey_(todayMs));
+  var week = [];
+  for (var i = 0; i < 7; i++) {
+    var wms = mondayMs + i * 86400000;
+    var wiso = streakIso_(wms);
+    var st = status[wiso] || (wms > todayMs ? 'future' : 'missed');
+    if (wms < todayMs && !dates.length) st = 'missed';
+    if (dates.length && wms < streakDayMs_(dates[0])) st = 'missed';
+    week.push({ fecha: wiso, estado: st, hoy: wms === todayMs });
+  }
+  return {
+    racha: streak, record: record, hoy: status[todayIso] || 'pending',
+    congelamientoSemanaUsado: !!freezeUsed[streakWeekKey_(todayMs)],
+    semana: week
+  };
+}
+function getStreak_(e) {
+  var athlete = String(e.parameter.athlete || '').trim();
+  var code = e.parameter.code || '';
+  if (code) {
+    var checked = checkedAthlete(code);
+    if (!checked || checked !== athlete) return json({ ok: false, error: 'Código no válido para este atleta' });
+  }
+  if (!CONTROL_FILES[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
+  var ss = SpreadsheetApp.openById(CONTROL_FILES[athlete]);
+  var sheet = ss.getSheetByName(ATHLETE_NAMES[athlete]);
+  var rows = sheet.getDataRange().getValues();
+  var evidence = {};
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i];
+    if (!r[0]) continue;
+    var fecha = r[0] instanceof Date
+      ? Utilities.formatDate(r[0], 'UTC', 'yyyy-MM-dd')
+      : String(r[0]).trim().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) continue;
+    var tipo = String(r[8] || '').trim();       // I Entrenamiento (check-in)
+    var obs = String(r[15] || '');              // P Observaciones (scores)
+    var hasScores = /score/i.test(obs);
+    if (!tipo && !hasScores) continue;          // sin dato / solo reloj: no suma
+    var norm = normDia_(tipo);
+    evidence[fecha] = (norm === 'descanso' || norm === 'movilidad') ? 'rest' : 'done';
+  }
+  var todayIso = todayPartsMx_().fecha;
+  var s = streakFromEvidence_(evidence, todayIso);
+  return json({ ok: true, athlete: athlete, fecha: todayIso,
+    racha: s.racha, record: s.record, hoy: s.hoy,
+    congelamientoSemanaUsado: s.congelamientoSemanaUsado, semana: s.semana });
 }

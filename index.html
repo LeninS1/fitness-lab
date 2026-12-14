@@ -800,6 +800,29 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 .sessionbar .session-toggle{display:flex;align-items:center;gap:8px;flex:0 0 auto;color:var(--blue);font-size:13px;font-weight:800;white-space:nowrap}
 .sessionbar .session-chevron{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--surface3);font-size:14px;line-height:1;transition:transform .18s ease}
 .sessionbar[aria-expanded="true"] .session-chevron{transform:rotate(180deg)}
+/* ===== Racha tipo Duolingo (14 Dic 2026) =====
+   Días cumpliendo el plan: descanso/movilidad cuentan, 1
+   congelamiento por semana. Llama junto al nombre + semana
+   visual Lun-Dom. Congelado se marca azul hielo, distinto. */
+.session-name-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.streak-flame{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,#f97316 16%,var(--surface3));border:1px solid color-mix(in srgb,#f97316 45%,var(--line));color:#fdba74;border-radius:999px;padding:3px 10px 3px 7px;font-family:var(--display);font-size:15px;font-weight:800;line-height:1}
+.streak-flame svg{width:16px;height:16px;fill:#f97316;stroke:#fdba74;stroke-width:1}
+.streak-flame.is-zero{opacity:.55;filter:grayscale(.7)}
+.streak-card{margin:10px 0 4px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px 18px;box-shadow:var(--shadow-sm)}
+.streak-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.streak-head strong{font-family:var(--display);font-size:16px;font-weight:800;letter-spacing:-.01em}
+.streak-head span{color:var(--muted);font-size:12.5px;font-weight:700}
+.streak-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.streak-day{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;border-radius:12px;border:1px solid transparent;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.streak-day .streak-dot{display:grid;place-items:center;width:30px;height:30px;border-radius:999px;background:var(--surface3);border:1px solid var(--line);font-size:13px}
+.streak-day.is-done{color:#86efac}.streak-day.is-done .streak-dot{background:var(--green-soft);border-color:color-mix(in srgb,var(--green) 55%,var(--line));color:#86efac}
+.streak-day.is-rest{color:#93c5fd}.streak-day.is-rest .streak-dot{background:color-mix(in srgb,var(--blue) 18%,var(--surface3));border-color:color-mix(in srgb,var(--blue) 50%,var(--line));color:#93c5fd}
+.streak-day.is-frozen{color:#7dd3fc}.streak-day.is-frozen .streak-dot{background:color-mix(in srgb,#38bdf8 20%,var(--surface3));border-color:#38bdf8;color:#7dd3fc}
+.streak-day.is-missed{opacity:.45}
+.streak-day.is-today{border-color:var(--yellow);background:color-mix(in srgb,var(--yellow) 8%,transparent)}
+.streak-note{margin:10px 0 0;color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.45}
+@media(max-width:560px){.streak-card{padding:12px 12px}.streak-day .streak-dot{width:26px;height:26px}}
+
 
 /* Perfil del atleta — datos básicos, visible al abrir su perfil */
 .profile-card{margin:14px 0 4px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm)}
@@ -971,12 +994,20 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
        atleta. Es el botón que despliega el perfil: al tocarlo se abre
        la tarjeta de perfil y al tocarlo de nuevo se cierra. -->
   <button type="button" class="sessionbar" id="sessionBarBtn" aria-expanded="false" aria-controls="profileCard">
-    <div><strong id="sessionName">—</strong></div>
+    <div class="session-name-row"><strong id="sessionName">—</strong><span class="streak-flame is-zero" id="streakFlame" title="Racha de días cumpliendo el plan" aria-label="Racha de días cumpliendo el plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-3 5.5-3 9a3 3 0 0 0 6 0c0-1-.5-1.8-1-2.6C16.2 9.7 18 11.6 18 14.5A6 6 0 0 1 6 14.5C6 9 11 6.5 12 2z"/></svg><span id="streakCount">0</span></span></div>
     <span class="session-toggle"><span id="sessionToggleLabel">Ver perfil</span><span class="session-chevron" aria-hidden="true">▾</span></span>
   </button>
   <!-- Selector de atleta: sin esto no había forma de abrir otro perfil
        que el inicial; cada botón abre el perfil de ese atleta con su
        propia semana (ver renderAthleteBar / selectAthlete). -->
+
+  <!-- Racha: días cumpliendo el plan, descanso cuenta, 1
+       congelamiento por semana (ver loadStreak). -->
+  <div class="streak-card" id="streakCard" aria-label="Racha de días cumpliendo el plan">
+    <div class="streak-head"><strong id="streakTitle">Racha</strong><span id="streakRecord"></span></div>
+    <div class="streak-week" id="streakWeek"></div>
+    <p class="streak-note" id="streakNote">Sin dato todavía.</p>
+  </div>
   <div class="athletes" id="athleteBar" role="group" aria-label="Perfiles de atletas"></div>
 
   <!-- Perfil del atleta: tarjeta DESPLEGABLE, oculta al entrar.
@@ -4547,6 +4578,69 @@ function renderAthleteBar(){
     btn.addEventListener("click", function(){ selectAthlete(btn.getAttribute("data-athlete")); });
   });
 }
+
+/* ===== Racha tipo Duolingo (Lenin, 14 Dic 2026) =====
+   Días cumpliendo el plan, no entrenar sin criterio: descanso
+   programado y domingo de movilidad cuentan; 1 congelamiento
+   por semana calendario (un fallo no rompe, el segundo sí).
+   La calcula el Apps Script (action=getStreak) desde el control
+   del atleta: evidencia real check-in o scores guardados; sin
+   dato no suma y una fila solo de métricas del reloj tampoco.
+   Caché por atleta para pintar al instante; aislamiento total:
+   si cambia el atleta o el servidor devuelve otra racha, no se
+   plasma ni se cachea. Récord: el servidor lo calcula sobre
+   todo el historial del control, queda en los datos mismos. */
+function streakCacheKey_(athlete){ return "fitnessLab.streak." + athlete; }
+var STREAK_DAY_LABELS_ = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+var STREAK_MARKS_ = { done:"✓", rest:"◐", frozen:"❄", missed:"·", pending:"○", future:"·" };
+function renderStreak(data){
+  var flame = $("streakFlame"), count = $("streakCount");
+  var title = $("streakTitle"), record = $("streakRecord");
+  var week = $("streakWeek"), note = $("streakNote");
+  if(!flame || !week) return;
+  if(!data || typeof data.racha !== "number"){
+    count.textContent = "0"; flame.classList.add("is-zero");
+    title.textContent = "Racha";
+    record.textContent = "";
+    week.innerHTML = STREAK_DAY_LABELS_.map(function(d){
+      return '<div class="streak-day"><span>'+d+'</span><span class="streak-dot">·</span></div>';
+    }).join("");
+    note.textContent = "Sin dato todavía. Guarda tu check-in o tus scores y la racha empieza a contar; el descanso programado también cuenta.";
+    return;
+  }
+  count.textContent = String(data.racha);
+  flame.classList.toggle("is-zero", data.racha === 0);
+  flame.setAttribute("aria-label", "Racha: " + data.racha + (data.racha === 1 ? " día" : " días") + " cumpliendo el plan");
+  title.textContent = "Racha · " + data.racha + (data.racha === 1 ? " día" : " días");
+  record.textContent = "Récord: " + (data.record || 0) + ((data.record || 0) === 1 ? " día" : " días");
+  var days = Array.isArray(data.semana) ? data.semana : [];
+  week.innerHTML = days.map(function(d, i){
+    var estado = d.estado || "missed";
+    return '<div class="streak-day is-'+esc(estado)+(d.hoy ? " is-today" : "")+'" title="'+esc(d.fecha || "")+' · '+esc(estado)+'"><span>'+STREAK_DAY_LABELS_[i]+'</span><span class="streak-dot">'+(STREAK_MARKS_[estado] || "·")+'</span></div>';
+  }).join("");
+  var hoyTxt = data.hoy === "done" ? "Hoy ya cuenta."
+    : data.hoy === "rest" ? "Hoy cuenta como descanso/movilidad cumplido."
+    : "Hoy aún no cuenta: guarda tu check-in o tus scores.";
+  var freezeTxt = data.congelamientoSemanaUsado
+    ? " Congelamiento de esta semana ya usado (❄): un fallo más y la racha se rompe."
+    : " Tienes tu congelamiento de esta semana (❄) disponible.";
+  note.textContent = hoyTxt + freezeTxt + " El descanso programado cuenta, sin dato no suma.";
+}
+function loadStreak(){
+  var athleteAtStart = current;
+  try {
+    var cached = JSON.parse(localStorage.getItem(streakCacheKey_(athleteAtStart)) || "null");
+    renderStreak(cached && cached.athlete === athleteAtStart ? cached : null);
+  } catch(e){ renderStreak(null); }
+  syncFetchJson(syncActionUrl("getStreak"))
+    .then(function(data){
+      if(current !== athleteAtStart) return;
+      if(!data || data.ok !== true || data.athlete !== athleteAtStart) return;
+      renderStreak(data);
+      try { localStorage.setItem(streakCacheKey_(athleteAtStart), JSON.stringify(data)); } catch(e){}
+    })
+    .catch(function(){ /* sin servidor nuevo, queda la caché o el estado sin dato honesto */ });
+}
 function selectAthlete(key){
   if(!ATHLETES[key]) return;
   if(key === current){
@@ -4574,6 +4668,7 @@ function selectAthlete(key){
   hideProfile();
   loadWatchMetricsAuto();
   renderNutritionForAthlete();
+  loadStreak();
   syncProgram();
 }
 /* ===== Edición del perfil: nombre y foto =====
@@ -5777,6 +5872,7 @@ function finishWorkout(){
   })
     .then(function(data){
       var ok = data && (data.ok === true || data.saved === true || data.status === "ok");
+      if(ok) loadStreak();
       if(ok) finish("✓ Entrenamiento finalizado: " + withScore.length + (withScore.length === 1 ? " score guardado" : " scores guardados") + " en tu tabla.", true);
       else finish("El servidor no confirmó el guardado de los scores. Pulsa el botón otra vez para reintentar.", false);
     })
@@ -6436,6 +6532,7 @@ function unlock(key, openProfile){
   loadRemoteProfiles();
   loadWatchMetricsAuto();
   renderNutritionForAthlete();
+  loadStreak();
   switchTab("checkin", true);
 }
 function lock(){
