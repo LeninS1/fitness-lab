@@ -17,10 +17,11 @@ inventa fuera de esa estructura.
 
 ## Registro de banners (hoy)
 
-Hay cuatro tipos activos: **RPE**, **Técnica** (azul, solo bloques
+Hay cinco tipos activos: **RPE**, **Técnica** (azul, solo bloques
 Skill, activo 9 Dic 2026), **Movilidad** (azul, solo bloques
-Movilidad, activo 9 Dic 2026) y **Base Aeróbica** (azul más claro,
-solo el bloque Base Aeróbica, activo 9 Dic 2026).
+Movilidad, activo 9 Dic 2026), **Base Aeróbica** (azul más claro,
+solo el bloque Base Aeróbica, activo 9 Dic 2026) y **Opcional**
+(morado, bloques marcados «Opcional» en Sheets, activo 14 Dic 2026).
 
 ## Procedimiento
 
@@ -46,6 +47,17 @@ solo el bloque Base Aeróbica, activo 9 Dic 2026).
      muestra como «Base Aeróbica» en azul, pero más claro que el de
      Movilidad (fondo #bfdbfe, texto #1e3a8a). Ejemplo: 20 min Bike
      Erg @Zona 2, Temo, jueves 10 Dic 2026.
+   - **Opcional**: lo llevan solo los bloques marcados «Opcional»
+     en Sheets, con piso de readiness prescrito en el prefijo del
+     segmento (`Base Aeróbica Opcional (readiness superior a 70): …`,
+     `Skill Opcional (readiness superior a 60): …`). Se muestra
+     como «Opcional» en morado (#9333ea), mismo tamaño que el RPE,
+     junto a los demás banners a la izquierda, uno por tarjeta sin
+     duplicar con nombre ni foco. En la tarjeta va solo la
+     instrucción esencial: «Este bloque únicamente se hará si el
+     readiness del día es superior a N.» Pisos Bloque 1 Lenin:
+     base aeróbica/Z2 superior a 70, skill técnico baja fatiga
+     superior a 60; el piso lo prescribe Sheets, no se inventa.
 3. Si un bloque no tiene dato para un tipo de banner, ese bloque queda
    sin ese banner y se reporta "sin dato". No se inventa el valor, no
    se hereda el banner de otro bloque del día, no se promedia.
@@ -55,7 +67,7 @@ solo el bloque Base Aeróbica, activo 9 Dic 2026).
 5. **Los banners van juntos (corrección Lenin, 9 Dic 2026):** todos
    los banners de una tarjeta van en un solo grupo
    (`.excard-banners`), a la izquierda, en fila, en el orden RPE,
-   Técnica, Movilidad, Base Aeróbica. Ningún banner va alineado a
+   Técnica, Movilidad, Base Aeróbica, Opcional. Ningún banner va alineado a
    la derecha, y la píldora de foco va justo después del grupo,
    también a la izquierda. No usar `margin-left:auto` en ningún
    banner ni en la píldora de foco.
@@ -63,12 +75,12 @@ solo el bloque Base Aeróbica, activo 9 Dic 2026).
    2026):** un banner por tipo por tarjeta, nunca duplicado. La
    píldora de foco no es un banner: si el foco es solo el tipo del
    bloque («Movilidad», «Skill», «Base Aeróbica», «Workout»,
-   «Principal», «Accesorio», «Potencia», «Superset»), no se pinta,
+   «Principal», «Accesorio», «Potencia», «Superset», «Opcional»), no se pinta,
    porque duplicaba el banner de ese tipo (dos banners de
    Movilidad, 14 Dic 2026). Solo foco muscular real. Todos los
    banners mismo tamaño: altura 22 px, padding 2px 7px, etiqueta
    10.5px; el RPE es la referencia, Movilidad azul, Base Aeróbica
-   azul claro, Técnica azul, ninguno de otro tamaño.
+   azul claro, Técnica azul, Opcional morado, ninguno de otro tamaño.
 7. El banner no cambia con el check-in ni con el score del atleta:
    lo prescrito es lo prescrito; lo hecho se registra aparte (ver
    skill `finalizar_entrenamiento_hyrox`).

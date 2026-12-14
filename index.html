@@ -343,6 +343,13 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .base-aerobica-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;min-height:22px;box-sizing:border-box;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid #93c5fd;background:#bfdbfe;color:#1e3a8a;max-width:100%}
 .base-aerobica-banner .ib-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
 .base-aerobica-banner .ib-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+/* Banner Opcional (Lenin, 14 Dic 2026): bloque que solo se hace si
+   el readiness del día supera el piso prescrito en Sheets. Morado,
+   distinto de Movilidad/Técnica azul, Base Aeróbica azul claro y
+   RPE; mismo tamaño estandarizado que los demás banners. */
+.opcional-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;min-height:22px;box-sizing:border-box;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid #a855f7;background:#9333ea;color:#fff;max-width:100%}
+.opcional-banner .ib-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
+.opcional-banner .ib-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 /* Banner de Objetivo por bloque (9 Dic 2026, ver
    GLOSARIO-OBJETIVO-SESION.md): píldora pequeña en el encabezado
    de cada bloque de la sesión, como el banner de RPE pero sin
@@ -2512,6 +2519,12 @@ function movilidadBannerHtml(){
 function baseAerobicaBannerHtml(){
   return '<div class="base-aerobica-banner" role="note" aria-label="Base Aeróbica"><span class="ib-dot" aria-hidden="true"></span><span class="ib-label">Base Aeróbica</span></div>';
 }
+/* Banner Opcional (Lenin, 14 Dic 2026, GLOSARIO-BANNERS.md): solo
+   bloques marcados «Opcional» en Sheets. Misma forma y tamaño que
+   el banner de RPE, en morado. Un banner por tipo por tarjeta. */
+function opcionalBannerHtml(){
+  return '<div class="opcional-banner" role="note" aria-label="Opcional"><span class="ib-dot" aria-hidden="true"></span><span class="ib-label">Opcional</span></div>';
+}
 /* ===== Objetivo por bloque + Objetivo del Entrenamiento (9 Dic 2026,
    ver GLOSARIO-OBJETIVO-SESION.md) =====
    - Lista cerrada de 13 valores, una sola palabra. Solo vale el valor
@@ -2680,17 +2693,52 @@ function parseVolumenBlocks(volumen){
   var supersetText = "";
   var workoutParts = [];
   var gymSegments = [];
+  /* Bloques opcionales (Lenin, 14 Dic 2026): el segmento trae
+     «Opcional» y el piso de readiness, ej. «Base Aeróbica Opcional
+     (readiness superior a 70): 20 min Z2 Bike Erg». Se consume la
+     marca, se pinta banner Opcional y la instrucción esencial va
+     en la nota de la tarjeta. */
+  var optionalByBlock = {};
+  function markOptional(block, seg){
+    var m = String(seg).match(/readiness[^0-9]*(\d+)/i);
+    optionalByBlock[block] = m ? m[1] : "";
+  }
+  function applyOptional(){
+    [["skill", out.skill], ["baseAerobica", out.baseAerobica]].forEach(function(pair){
+      if(!(pair[0] in optionalByBlock)) return;
+      var piso = optionalByBlock[pair[0]];
+      (pair[1] || []).forEach(function(ex){
+        ex.opcional = true;
+        ex.name = String(ex.name || "").replace(/\s*\bopcional\b\s*/i, " ").replace(/\s+/g, " ").trim();
+        if(piso){
+          var instr = "Este bloque únicamente se hará si el readiness del día es superior a " + piso + ".";
+          ex.nota = ex.nota ? (instr + " " + ex.nota) : instr;
+        }
+      });
+    });
+    if("carrera" in optionalByBlock){
+      var pisoC = optionalByBlock.carrera;
+      out.baseAerobica.concat(out.workout).forEach(function(ex){
+        if(ex.opcional) return;
+        ex.opcional = true;
+        if(pisoC){
+          var instrC = "Este bloque únicamente se hará si el readiness del día es superior a " + pisoC + ".";
+          ex.nota = ex.nota ? (instrC + " " + ex.nota) : instrC;
+        }
+      });
+    }
+  }
   text.split(/\s*\|\s*/).forEach(function(seg){
     var s = String(seg || "").trim();
     if(!s) return;
-    if(/^skill\s*:/i.test(s)) skillText = (skillText ? skillText + ", " : "") + s.replace(/^\s*skill\s*:\s*/i, "").trim();
+    if(/^skill\b[^:]*:/i.test(s) && /^skill(\s+opcional)?(\s*\([^)]*\))?\s*:/i.test(s)){ if(/opcional/i.test(s)) markOptional("skill", s); skillText = (skillText ? skillText + ", " : "") + s.replace(/^\s*skill(\s+opcional)?(\s*\([^)]*\))?\s*:\s*/i, "").trim(); }
     else if(/^movilidad\s*:/i.test(s)) movilidadText = (movilidadText ? movilidadText + ", " : "") + s.replace(/^\s*movilidad\s*:\s*/i, "").trim();
     else if(/^potencia\s*:/i.test(s)) potenciaText = (potenciaText ? potenciaText + ", " : "") + s.replace(/^\s*potencia\s*:\s*/i, "").trim();
     else if(/^principal\s*:/i.test(s)) principalText = (principalText ? principalText + ", " : "") + s.replace(/^\s*principal\s*:\s*/i, "").trim();
     else if(/^accesorios\s*:/i.test(s)) accesoriosText = (accesoriosText ? accesoriosText + ", " : "") + s.replace(/^\s*accesorios\s*:\s*/i, "").trim();
     else if(/^(core|grip|microdosis)\s*:/i.test(s)) extraText = (extraText ? extraText + ", " : "") + s.replace(/^\s*(core|grip|microdosis)\s*:\s*/i, "").trim();
-    else if(/^carrera\s*:/i.test(s)) carreraText = (carreraText ? carreraText + ", " : "") + s.replace(/^\s*carrera\s*:\s*/i, "").trim();
-    else if(/^base\s*aer[oó]bica\s*:/i.test(s)) baseAerobicaText = (baseAerobicaText ? baseAerobicaText + ", " : "") + s.replace(/^\s*base\s*aer[oó]bica\s*:\s*/i, "").trim();
+    else if(/^carrera(\s+opcional)?(\s*\([^)]*\))?\s*:/i.test(s)){ if(/opcional/i.test(s)) markOptional("carrera", s); carreraText = (carreraText ? carreraText + ", " : "") + s.replace(/^\s*carrera(\s+opcional)?(\s*\([^)]*\))?\s*:\s*/i, "").trim(); }
+    else if(/^base\s*aer[oó]bica(\s+opcional)?(\s*\([^)]*\))?\s*:/i.test(s)){ if(/opcional/i.test(s)) markOptional("baseAerobica", s); baseAerobicaText = (baseAerobicaText ? baseAerobicaText + ", " : "") + s.replace(/^\s*base\s*aer[oó]bica(\s+opcional)?(\s*\([^)]*\))?\s*:\s*/i, "").trim(); }
     else if(/^superset\b/i.test(s)) supersetText = (supersetText ? supersetText + ", " : "") + s;
     else if(/^workout\s*:/i.test(s)) workoutParts.push(s.replace(/^\s*workout\s*:\s*/i, "").trim());
     else if(/^(EMOM|AMRAP|FOR TIME|WOD)\b/i.test(s) || /\bMin\s*\d+\s*:/i.test(s)) workoutParts.push(s);
@@ -2897,7 +2945,7 @@ function parseVolumenBlocks(volumen){
   if(carreraText){
     if(/z2|zona\s*2/i.test(carreraText) && !/z3|intervalo/i.test(carreraText)){
       var caDur = (carreraText.match(/(\d+)\s*min/i) || [])[1] || "";
-      out.baseAerobica.push({ name: "Carrera Z2 suave", focus: "Base Aeróbica", sets: "1 bloque", reps: caDur ? caDur + " min" : "", rest: "", nota: "Zona 2", list: [], intensidad: "", video: "" });
+      out.baseAerobica.push({ name: /corta/i.test(carreraText) ? "Carrera Z2 corta" : "Carrera Z2 suave", focus: "Base Aeróbica", sets: "1 bloque", reps: caDur ? caDur + " min" : "", rest: "", nota: "Zona 2", list: [], intensidad: "", video: "" });
     } else {
       out.workout.push({ name: "Carrera", focus: "Workout", sets: "1 bloque", reps: "", rest: "", nota: "", list: splitCommaDosed(carreraText), intensidad: "", video: "" });
     }
@@ -2905,7 +2953,7 @@ function parseVolumenBlocks(volumen){
   if(workoutText){
     /* Un superset que llegue aquí por otra vía tampoco es workout. */
     var supW = parseSupersetText(workoutText);
-    if(supW){ out.accesorios.push(supW); return out; }
+    if(supW){ out.accesorios.push(supW); applyOptional(); return out; }
     /* Prueba (corrección de Lenin, 9 Dic 2026): un workout cuyo
        título dice "Prueba" ("Prueba 1 Km Run @Corredora mecánica",
        jueves de Temo) es UN SOLO ESFUERZO, no series: formato
@@ -2916,7 +2964,7 @@ function parseVolumenBlocks(volumen){
        nombre, no en Reps. */
     if(/^prueba\b/i.test(workoutText)){
       out.workout = [{ name: workoutText, focus: "Workout", sets: "1 set", reps: "1 esfuerzo", rest: "", nota: "", list: [], intensidad: "", video: "" }];
-      return out;
+      applyOptional(); return out;
     }
     var wl = extractMinList(workoutText);
     if(wl && wl.items.length){
@@ -2986,6 +3034,7 @@ function parseVolumenBlocks(volumen){
       out.workout = normalizeExercises([workoutText]);
     }
   }
+  applyOptional();
   return out;
 }
 function dedupeExercises(list){
@@ -3973,6 +4022,11 @@ function openDay(idx, skipPush){
     var tecnicaBanner = (tipo === "Skill") ? tecnicaBannerHtml() : "";
     var movilidadBanner = (tipo === "Movilidad") ? movilidadBannerHtml() : "";
     var baseAerobicaBanner = isBaseAerobica ? baseAerobicaBannerHtml() : "";
+    /* Banner Opcional (Lenin, 14 Dic 2026): solo si el bloque viene
+       marcado «Opcional» en Sheets; uno por tarjeta, sin duplicar
+       con el nombre ni con la píldora de foco. */
+    var isOpcional = !!(ex.opcional || /\bopcional\b/i.test(String(ex.name || "") + " " + String(ex.focus || "")));
+    var opcionalBanner = isOpcional ? opcionalBannerHtml() : "";
     /* Un banner por tipo por tarjeta, nunca duplicado (corrección
        Lenin 14 Dic 2026): el parser pone el tipo del bloque como
        foco genérico («Movilidad», «Skill»…) y la píldora de foco lo
@@ -3980,7 +4034,7 @@ function openDay(idx, skipPush){
        banners de Movilidad, de distinto tamaño. El foco genérico
        del bloque no se pinta; solo se pinta foco muscular real. */
     var focusTxt = String(ex.focus || "").trim();
-    if(/^(movilidad|skill|base aeróbica|base aerobica|workout|principal|accesorio|potencia|superset)$/i.test(focusTxt)) focusTxt = "";
+    if(/^(movilidad|skill|base aeróbica|base aerobica|workout|principal|accesorio|potencia|superset|opcional)$/i.test(focusTxt)) focusTxt = "";
     /* Workout SIEMPRE como lista: si el ejercicio trae renglones
        (list/items) o su nota es un EMOM corrido ("Min 1: … · Min 2: …"),
        se pinta un renglón por minuto / movimiento, nunca corrido.
@@ -4068,10 +4122,11 @@ function openDay(idx, skipPush){
       + tecnicaBanner
       + movilidadBanner
       + baseAerobicaBanner
+      + opcionalBanner
       + '</div>'
       + (focusTxt ? '<span class="ex-focus">'+esc(focusTxt)+'</span>' : '')
       + '</div>'
-      + '<div class="excard-top"><div><h4>'+esc(fmtW(stripRpeText(ex.name).text))+'</h4></div>'
+      + '<div class="excard-top"><div><h4>'+esc(fmtW(stripRpeText(String(ex.name || "").replace(/\s*\bopcional\b\s*/i, " ").replace(/\s+/g, " ").trim()).text))+'</h4></div>'
       + '</div>'
       + instrHtml
       + statsHtml + listHtml + toggle + collapsible + '</article>';

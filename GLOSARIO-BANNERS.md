@@ -33,6 +33,7 @@ estructura. Ningún banner nuevo se inventa fuera de ella.
 | Técnica | Activo (9 Dic 2026) | "Técnica" en azul | Bloque Skill, por su naturaleza técnica (ver `GLOSARIO-BLOQUES.md`) |
 | Movilidad | Activo (9 Dic 2026) | "Movilidad" en azul | Bloque Movilidad (ver `GLOSARIO-BLOQUES.md`) |
 | Base Aeróbica | Activo (9 Dic 2026) | "Base Aeróbica" en azul, más claro que Movilidad | Bloque Base Aeróbica (ver `GLOSARIO-BLOQUES.md`) |
+| Opcional | Activo (14 Dic 2026) | "Opcional" en morado | Bloque marcado «Opcional» en Sheets, con piso de readiness prescrito |
 
 ## Banner RPE (el único activo)
 
@@ -85,11 +86,33 @@ estructura. Ningún banner nuevo se inventa fuera de ella.
 - Ejemplo: 20 min Bike Erg @Zona 2, Temo, jueves 10 Dic 2026,
   después de la prueba.
 
+## Banner Opcional (activo, 14 Dic 2026, Lenin)
+
+- Tipo activo para bloques que solo se hacen si el readiness del
+  día supera el piso prescrito: dice «Opcional», en morado
+  (fondo #9333ea, borde #a855f7, texto blanco), distinto de
+  Movilidad/Técnica azul, Base Aeróbica azul claro y RPE. Mismo
+  estilo y mismo tamaño estandarizado que los demás banners
+  (altura 22 px, padding 2px 7px, etiqueta 10.5px), juntos a la
+  izquierda, un banner por tipo por tarjeta, sin duplicados.
+- En Sheets se marca en el prefijo del segmento del Volumen, con
+  el piso: `Base Aeróbica Opcional (readiness superior a 70): …`,
+  `Skill Opcional (readiness superior a 60): …`,
+  `Carrera Opcional (readiness superior a 70): Z2 corta …`. La app
+  consume la marca, pinta el banner y deja en la tarjeta solo la
+  instrucción esencial: «Este bloque únicamente se hará si el
+  readiness del día es superior a N.» Sin lógica interna en la app.
+- Pisos de referencia Bloque 1 Lenin: base aeróbica/Z2 opcional
+  superior a 70; skill técnico de baja fatiga superior a 60. El
+  piso lo prescribe Sheets, nunca lo inventa la app.
+- Ejemplos: viernes base aeróbica opcional, martes skill opcional,
+  domingo Z2 corta opcional (Semana 1 Bloque 1, 14–20 Dic 2026).
+
 ## Los banners van juntos (corrección Lenin, 9 Dic 2026)
 
 - Todos los banners de una tarjeta van juntos, en un solo grupo
   (`.excard-banners`), a la izquierda, en fila: RPE, Técnica,
-  Movilidad, Base Aeróbica, en ese orden. Ningún banner va alineado
+  Movilidad, Base Aeróbica, Opcional, en ese orden. Ningún banner va alineado
   a la derecha, y la píldora de foco va justo después del grupo,
   también a la izquierda.
 - Antes, la píldora de foco (`.ex-focus`) y el banner de objetivo
@@ -101,7 +124,7 @@ estructura. Ningún banner nuevo se inventa fuera de ella.
 - **Un banner por tipo por tarjeta, nunca duplicado.** La píldora de
   foco (`.ex-focus`) no es un banner: si el foco es solo el tipo del
   bloque («Movilidad», «Skill», «Base Aeróbica», «Workout»,
-  «Principal», «Accesorio», «Potencia», «Superset»), no se pinta,
+  «Principal», «Accesorio», «Potencia», «Superset», «Opcional»), no se pinta,
   porque duplicaba el banner de ese tipo (dos banners de Movilidad
   en la misma tarjeta, 14 Dic 2026). Solo se pinta foco muscular
   real (pectoral, core, romboides…).
@@ -109,7 +132,7 @@ estructura. Ningún banner nuevo se inventa fuera de ella.
   (22 px, `min-height` con `box-sizing:border-box`), mismo padding
   (2px 7px) y misma tipografía de etiqueta (10.5px, 800,
   mayúsculas). El banner de RPE es la referencia de tamaño;
-  Movilidad se queda azul, Base Aeróbica azul claro y Técnica azul,
+  Movilidad se queda azul, Base Aeróbica azul claro, Técnica azul y Opcional morado,
   pero ninguno más alto ni más bajo que el RPE. La píldora de foco
   y el banner de Objetivo usan el mismo tamaño.
 
