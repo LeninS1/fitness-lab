@@ -57,6 +57,16 @@ sesión ya estructurada: eso es ajuste diario / Población.
    la regla de recorte/subida, no solo el volumen.
 8. **Nada se escribe en Sheets sin aprobación de Lenin** al cierre
    del cuestionario. Todo glosario y skill va a la repo.
+9. **Principios de programación (Lenin, 14 Dic 2026):** la
+   bibliografía no necesita mencionar HYROX (Wall Ball Shot =
+   thruster, Walking Lunges = desplantes; adaptar movimientos
+   generales a estándares HYROX, sin libro de HYROX). El
+   workout sigue al día y a sus grupos musculares: cambia el
+   movimiento, no el estímulo, de lo menos a lo más articulado.
+   Toda progresión registra origen, posición y destino, con
+   estado actual medido, trayectoria esperada y foco rojo si
+   el avance es mínimo; nunca la misma dosis siempre. Bloque 1
+   escalera ascendente, Bloque 2 bajada a lo específico.
 
 ## Procedimiento
 
@@ -111,8 +121,17 @@ Preguntas mínimas por sección (detalle y opciones en el glosario):
    carrera —se construye por aparte—, sino otros aspectos HYROX
    y stamina de repetición hacia los objetivos de estación, con
    sustitutos de mayor demanda por repetición y progresión hacia
-   el gesto de competencia), monitoreo de ritmos desde el inicio
-   del bloque, controles cada 2–3 semanas.
+   el gesto de competencia: Push Press ~80% brazos → Thruster
+   con piernas en semanas/un mes), workout según grupos del
+   día (cambia el movimiento, no el estímulo; Lun/Jue Strict
+   Press → Push Press → Thruster; pierna lunges/step ups de lo
+   menos a lo más articulado), demanda moderada al inicio y
+   mayor al final en carga/volumen/velocidad, tramo de escalera
+   (Bloque 1 ascendente sencillo→complejo, Bloque 2 bajada
+   complejo→específico), estado actual y trayectoria/foco rojo
+   de cada objetivo de estación, sábado alternando control con
+   carrera y stamina, monitoreo de ritmos desde el inicio del
+   bloque, controles cada 2–3 semanas.
 9. **Respiración:** educación por tarea (correr, fuerza, sled
    push/estaciones, recuperación); bloque sí/no y dónde va.
 
@@ -144,10 +163,15 @@ monitoreo, carrera Lun Z2 / Jue Z3 alta con HRM 600 / Sáb
 comprometida, controles cada 2–3 semanas desde diciembre.
 Objetivos de estación León 2027 (Lenin, 14 Dic 2026): 100 Wall
 Ball Shots unbroken, 200 m Farmer's Carry unbroken, Walking
-Lunges continuos sin step. Workout Bloque 1 sin tanto énfasis en
-carrera: DB Hang Clean and Jerk simula Wall Ball Shots, Push
-Press → Thruster en un par de semanas, Burpee Over the Box en
-vez de tanto Burpee Broad Jump.
+Lunges continuos sin step, no buscados ahora: estado actual por
+simulador/evaluación y avance medido en cada evaluación, con
+trayectoria y foco rojo. Workout Bloque 1 sin tanto énfasis en
+carrera, según grupos del día y de lo menos a lo más articulado:
+DB Hang Clean and Jerk simula Wall Ball Shots, Push Press
+(~80% brazos) → Thruster (piernas) en semanas/un mes, Burpee
+Over the Box en vez de tanto Burpee Broad Jump. Bloque 1
+escalera ascendente; Bloque 2 bajada a lo específico. Sábado
+alterna control con carrera y stamina.
 
 ## Lo que no se hace
 

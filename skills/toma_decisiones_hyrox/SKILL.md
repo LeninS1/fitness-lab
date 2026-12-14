@@ -172,6 +172,17 @@ se desbloqueó.
   a X, poblar tal cual asumiendo Y, dejar el campo `sin dato` hasta
   corregir). Lenin elige; si el patrón puede repetirse, la
   resolución se registra como criterio de cordura.
+- **Foco rojo de trayectoria (Lenin, 14 Dic 2026):** una
+  evaluación/simulador muestra avance mínimo contra la
+  trayectoria registrada desde el estado actual (ej. 50 Push
+  Press unbroken @DB 35 lb → esperado ~80 a mediados de enero,
+  real 62). Contexto — origen, posición, destino y fechas;
+  opciones — subir dosis/volumen, cambiar estímulo/movimiento
+  articulado, revisar recuperación/nutrición, o aceptar
+  trayectoria más lenta; recomendación razonada. No se sigue
+  programando la misma dosis en silencio. Los objetivos de
+  estación de León no se buscan ahora: se mide avance en cada
+  evaluación contra el estado actual (ej. 80/100, 150/200).
 - **Objetivo del miércoles de Marc:** `Espalda, jalones y remos` no
   trae palabra de objetivo. Propuesto `hipertrofia`, sin confirmar.
   Hasta que Lenin confirme, el bloque queda `sin dato`: la propuesta
@@ -190,7 +201,10 @@ se desbloqueó.
   dueña; aquí solo queda la decisión y su alcance.
 - No inventar datos de atletas, categorías, días, cargas ni citas:
   vacío = `sin dato`, y la bibliografía del Drive no se cita para
-  programación.
+  lo que no cubre. Tampoco se descarta por no mencionar HYROX
+  (Lenin, 14 Dic 2026): Wall Ball Shot = thruster, Walking
+  Lunges = desplantes; se adaptan movimientos generales a los
+  estándares HYROX sin exigir libro de HYROX.
 - No crear una estructura que se contraponga a la existente sin
   avisar antes: lógica única, sin antinomias. Antes de crear una
   skill o glosario, buscar el existente que ya cubra el trabajo.

@@ -59,7 +59,18 @@ Por cada competencia:
   su definición exacta y mandan sobre la composición del
   workout/skill de los bloques previos: un objetivo unbroken
   se construye con stamina de repetición, no solo con fuerza
-  máxima ni con simuladores completos.
+  máxima ni con simuladores completos. **No se busca ahora**
+  (Lenin, 14 Dic 2026): primero se conoce el **estado actual**
+  con simulador/evaluación (ej. 80/100 wall balls, 150/200 m
+  farmer, lunges aún no todos sin step) y en cada
+  evaluación/simulador se mide el avance. La programación debe
+  registrar **desde dónde se parte, dónde va y hacia dónde
+  va** cada objetivo para interpretar resultados: trayectoria
+  esperada con fechas y **foco rojo** si el avance es mínimo
+  (ej. 50 Push Press unbroken @DB 35 lb hoy → ~60 fin de mes
+  → ~80 mediados de enero; foco rojo si a mediados de enero
+  solo van 62, +2 reps en un mes). Nunca programar siempre la
+  misma dosis sin progresión.
 - **¿Competencias que chocan?** Una competencia a ≤1 semana de un
   pico A se evalúa contra el taper: máximos de fuerza y workouts
   a fondo esa semana restan al pico, no suman. Se desestima o se
@@ -268,10 +279,39 @@ después.
   peso o gesto más exigente) que simulan la estación sin
   necesitar tantas reps como la estación misma, y progresión
   del sustituto hacia el gesto de competencia (ej. Push Press
-  → Thruster hacia Wall Ball Shots). En bloque específico, el
+  —~80% brazos— → Thruster —incluye piernas— en semanas/un
+  mes, hacia Wall Ball Shots). En bloque específico, el
   workout se acerca a carrera + estaciones y simulador. La
   composición se decide aquí; la frecuencia no sube por
   cambiar la composición.
+- **¿El workout sigue al día y a sus grupos musculares?**
+  (Lenin, 14 Dic 2026) Sí, regla general: según el día y los
+  grupos trabajados van los movimientos del workout; cambia
+  el movimiento, **no el estímulo**, de lo menos a lo más
+  articulado. Lun/Jue empuje: Strict Press → Push Press →
+  Thruster. Pierna/lunges: alternar lunges con peso y step
+  ups sin peso → step ups con DB altura baja / altura alta
+  una DB → step ups buena altura con DBs. Siempre
+  considerando el grupo del día y la progresión origen →
+  posición → destino. Demanda **moderada al inicio** del
+  bloque y **más demandante al final** en carga, volumen y
+  velocidad.
+- **¿En qué tramo de la escalera está el bloque?** Bloque 1
+  es **escalera ascendente**, de lo sencillo a lo complejo
+  (capacidades con sustitutos articulados); la fase/bloque 2
+  es la **bajada**, de lo complejo a lo particular/específico:
+  dejar el sustituto (salto sobre la caja) y hacer cada vez
+  más solo el gesto exacto (Burpee Broad Jump), ya con
+  capacidades, generando expertise en la forma de competencia.
+- **Bibliografía (Lenin, 14 Dic 2026):** no necesita mencionar
+  HYROX ni interesa un libro de HYROX. Wall Ball Shot =
+  thruster, Walking Lunges = desplantes de toda la vida; se
+  adaptan movimientos generales a los estándares HYROX con
+  los principios de la bibliografía del Drive, sin inventar
+  citas de estación.
+- **Sábado:** alternar control con carrera y stamina de
+  estaciones, manteniendo estas consideraciones y midiendo el
+  avance hacia los objetivos contra el estado actual.
 - **Monitoreo desde el inicio del bloque,** no al final: controles
   cortos repetibles cada 2–3 semanas (1 km fresco, Row/SkiErg
   1,000 m) y medio simulador mensual controlado. Esperar al
@@ -369,10 +409,18 @@ Educar la respiración **por tarea**, no una técnica única:
   repetir un movimiento muchas veces, con más peso, hacia los
   objetivos de estación de León. Ejemplos: DB Hang Clean and
   Jerk como fatiga extra que simula Wall Ball Shots; Push
-  Press ahora → Thruster en un par de semanas (más cerca del
-  Wall Ball Shot); Burpee Over the Box en vez de tanto Burpee
-  Broad Jump (más demanda por brinco, menos reps para
-  simularlo).
+  Press ahora (~80% brazos) → Thruster en semanas/un mes
+  (incluye piernas, más cerca del Wall Ball Shot); Burpee
+  Over the Box en vez de tanto Burpee Broad Jump (más
+  demanda por brinco, menos reps para simularlo). Workout
+  según grupos del día, cambia el movimiento no el estímulo,
+  de lo menos a lo más articulado; demanda moderada al
+  inicio, mayor al final en carga/volumen/velocidad. Bloque 1
+  escalera ascendente; Bloque 2 bajada a lo específico.
+  Objetivos de estación no se buscan ahora: estado actual por
+  simulador/evaluación y avance medido en cada evaluación,
+  con trayectoria y foco rojo si el avance es mínimo.
+  Sábado alterna control con carrera y stamina.
 - **Monitoreo:** controles cada 2–3 semanas desde diciembre
   (1 km, Row/SkiErg 1,000 m, medio simulador mensual).
 - **Parámetros de medición del bloque** (Lenin, 14 Dic 2026:

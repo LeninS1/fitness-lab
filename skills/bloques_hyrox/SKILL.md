@@ -95,11 +95,34 @@ readiness/HRV/sueño lo aguanta.
   otros aspectos HYROX y la stamina de repetir un movimiento
   muchas veces, con más peso, mediante sustitutos de mayor
   demanda por repetición: DB Hang Clean and Jerk simula Wall
-  Ball Shots; Push Press ahora → Thruster en un par de semanas
-  (más cerca del Wall Ball Shot); Burpee Over the Box en vez
-  de tanto Burpee Broad Jump (más demanda por brinco, menos
-  reps). Define la composición del workout, no una frecuencia
-  nueva ni otro workout a fondo entre semana.
+  Ball Shots; Push Press ahora (~80% brazos) → Thruster en
+  semanas/un mes (incluye piernas, más cerca del Wall Ball
+  Shot); Burpee Over the Box en vez de tanto Burpee Broad
+  Jump (más demanda por brinco, menos reps). Define la
+  composición del workout, no una frecuencia nueva ni otro
+  workout a fondo entre semana.
+- **Principios del workout (Lenin, 14 Dic 2026):** la
+  bibliografía no necesita mencionar HYROX (Wall Ball Shot =
+  thruster, Walking Lunges = desplantes; se adaptan
+  movimientos generales a estándares HYROX, sin libro de
+  HYROX ni citas inventadas). El workout **sigue al día y a
+  sus grupos musculares**: cambia el movimiento, no el
+  estímulo, de lo menos a lo más articulado (Lun/Jue empuje:
+  Strict Press → Push Press → Thruster; pierna/lunges:
+  lunges con peso alternados con step ups sin peso → step
+  ups DB altura baja / altura alta una DB → buena altura con
+  DBs). Programar con **origen, posición y destino**: estado
+  actual por simulador/evaluación, trayectoria esperada y
+  foco rojo si el avance es mínimo (50 Push Press unbroken
+  @DB 35 lb → ~60 fin de mes → ~80 mediados de enero; foco
+  rojo 62 a mediados de enero); nunca la misma dosis siempre.
+  Objetivos de estación no se buscan ahora, se mide el avance
+  en cada evaluación. Demanda moderada al inicio del bloque,
+  mayor al final en carga, volumen y velocidad. **Bloque 1
+  escalera ascendente** (sencillo→complejo); **Bloque 2
+  bajada** (complejo→particular/específico, ej. dejar salto
+  sobre caja y hacer solo Burpee Broad Jump). Sábado alterna
+  control con carrera y stamina, midiendo avance.
 - Skill/estrategia, base aeróbica, grip (final de espalda),
   microdosis pantorrilla/tibial (aparte de accesorios de pierna,
   Mié/Sáb) y respiración por tarea (correr, fuerza, sled push,

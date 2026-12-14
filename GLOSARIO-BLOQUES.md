@@ -191,6 +191,12 @@ carrera/workout → vuelta a la calma. Video al final.
   repetición. Son objetivos de ejecución de estación, además
   del sub-70; el workout y el skill del bloque se razonan
   también contra ellos, no solo contra el tiempo total.
+  **No se buscan ahora (Lenin, 14 Dic 2026):** primero se conoce
+  el estado actual con simulador/evaluación —ej. 80 de 100 wall
+  balls, 150 de 200 m de farmer, lunges todavía no todos sin
+  step— y en cada evaluación/simulador se mide el avance hacia
+  el objetivo. Sin estado actual registrado, el objetivo es
+  meta, no dosis.
 - **Enfoque del workout en Bloque 1 (hipertrofia; Lenin,
   14 Dic 2026):** no tanto workout con carrera, porque la
   carrera se está construyendo por aparte en sus sesiones
@@ -202,13 +208,62 @@ carrera/workout → vuelta a la calma. Video al final.
   no necesitar tantas reps como la estación misma:
   DB Hang Clean and Jerk como fatiga extra que simula los
   Wall Ball Shots; progresión de hombro **Push Press ahora →
-  Thruster en un par de semanas** (el thruster se acerca más
-  al Wall Ball Shot: sentadilla + empuje en un solo gesto);
+  Thruster en un par de semanas o un mes** (el Push Press es
+  ~80% brazos; el thruster incluye las piernas, sentadilla +
+  empuje en un solo gesto, y se acerca más al Wall Ball Shot);
   **Burpee Over the Box** en vez de tanto Burpee Broad Jump
   (al aumentar la demanda del brinco, menos reps simulan el
   BBJ). Esto no agrega otro workout a fondo entre semana ni
   borra el sábado comprometido que mide nivel: define **de qué
   se compone** el workout del bloque, no una frecuencia nueva.
+- **Principios de programación del workout (Lenin, 14 Dic
+  2026), de lo particular a lo general:**
+  1. **La bibliografía no necesita mencionar HYROX.** El Wall
+     Ball Shot se entiende como un thruster y los Walking
+     Lunges como desplantes de toda la vida: se adaptan los
+     movimientos generales a los estándares HYROX. No interesa
+     un libro de HYROX; los principios generales (Bompa:
+     fases, progresión general→específico, reserva de fuerza,
+     resistencia muscular; Hall/Tözeren: gesto y cargas) se
+     aplican al gesto de competencia, sin inventar citas de
+     estación.
+  2. **El workout sigue al día y a sus grupos musculares.**
+     Según el día de entrenamiento y los grupos que se
+     trabajan van los movimientos del workout: cambia el
+     movimiento, **no el estímulo**. Lun/Jue empuje: Strict
+     Press → Push Press → Thruster. Día de pierna/lunges:
+     alternar lunges con peso y step ups en caja sin peso →
+     step ups con DB a altura baja, o altura más alta con una
+     DB → step ups a buena altura con DBs. De lo menos a lo
+     más articulado, siempre considerando el grupo muscular
+     del día.
+  3. **Progresión con origen, posición y destino.** La
+     programación y la skill deben entender **desde dónde se
+     parte, dónde se va y hacia dónde se va** para interpretar
+     resultados y progresar la dosis. Nunca programar siempre
+     la misma dosis: si hoy son 50 Push Press unbroken con DB
+     de 35 lb, la trayectoria esperada es ~60 a fin de mes y
+     ~80 a mediados de enero; **foco rojo** si a mediados de
+     enero solo son 62, un avance de 2 reps en un mes: no es
+     progreso suficiente, se revisa dosis, recuperación o
+     estímulo y se presenta a Lenin (ver Toma de decisiones).
+  4. **Demanda creciente dentro del bloque.** Al inicio el
+     workout tiene demanda moderada; al final del bloque es
+     más demandante no solo en carga, también en **volumen y
+     velocidad**.
+  5. **Escalera ascendente y bajada.** Bloque 1 es la
+     **escalera ascendente**: de lo sencillo a lo complejo,
+     construir capacidades con sustitutos articulados. La
+     fase/bloque 2 es la **bajada de la escalera**: de lo
+     complejo a lo particular/específico, dejar el sustituto
+     (ej. salto sobre la caja) y hacer cada vez más solo el
+     gesto exacto de competencia (ej. Burpee Broad Jump), ya
+     con la máquina y las capacidades, para generar el
+     expertise en la forma en que debe hacerse ese día.
+  6. **Sábado con estas consideraciones presentes:** alternar
+     control con carrera y stamina de estaciones, midiendo en
+     cada evaluación el avance hacia los objetivos de
+     estación contra el estado actual registrado.
 - **Lo que no se agrega** aunque haya ganas de entrenar más:
   otro workout a fondo entre semana, pierna extra, carrera
   intensa el día antes del sábado comprometido, o cualquier
