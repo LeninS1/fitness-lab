@@ -225,9 +225,25 @@ def main():
     athlete = os.environ.get("ATHLETE", "").strip()
     token = os.environ.get("METRICS_TOKEN", "").strip()
     base_url = os.environ.get("APPS_SCRIPT_URL", "").strip()
-    if not athlete or not token or not base_url:
+    missing = [
+        name
+        for name, value in (
+            ("ATHLETE", athlete),
+            ("METRICS_TOKEN", token),
+            ("APPS_SCRIPT_URL", base_url),
+        )
+        if not value
+    ]
+    if missing:
+        # Nombrar exactamente qué falta (sin mostrar valores): ATHLETE
+        # viene del input del workflow, los otros dos son Secrets.
         raise SystemExit(
-            "Faltan ATHLETE, METRICS_TOKEN o APPS_SCRIPT_URL (Secrets del workflow)."
+            "Falta: "
+            + ", ".join(missing)
+            + ". ATHLETE lo pasa el botón como input; METRICS_TOKEN y "
+            "APPS_SCRIPT_URL deben existir como Secrets del repo "
+            "(Settings > Secrets and variables > Actions > Secrets, "
+            "no como Variables ni en un Environment)."
         )
     run_workflow(athlete, token, base_url)
 
