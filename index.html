@@ -3423,7 +3423,7 @@ function ytVideoId(name){
   if(VIDEO_MAP[n]) return VIDEO_MAP[n];
   if(n.indexOf("bench press") >= 0) return VIDEO_MAP["bench press"];
   if(n.indexOf("chest fly") >= 0 || n.indexOf("dumbbell fly") >= 0) return VIDEO_MAP["chest fly"];
-  if(n.indexOf("strict press") >= 0 || n.indexOf("overhead press") >= 0 || n.indexOf("shoulder press") >= 0) return VIDEO_MAP["strict press"];
+  if(n.indexOf("push press") >= 0 || n.indexOf("strict press") >= 0 || n.indexOf("overhead press") >= 0 || n.indexOf("shoulder press") >= 0) return VIDEO_MAP["strict press"];
   if(n.indexOf("hanging leg") >= 0 || n.indexOf("leg raise") >= 0) return VIDEO_MAP["hanging leg raise"];
   if(n.indexOf("pallof") >= 0) return VIDEO_MAP["pallof press"];
   if(n.indexOf("barbell row") >= 0 || n.indexOf("remo con barra") >= 0) return VIDEO_MAP["barbell row"];
@@ -3442,6 +3442,43 @@ function ytThumbUrl(id){ return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg
 function ytEmbedUrl(id){
   return "https://www.youtube-nocookie.com/embed/" + id + "?rel=0&modestbranding=1&playsinline=1";
 }
+
+/* Búsqueda automática de video (decisión Lenin 14 Dic 2026): nada de
+   asignación manual. Del nombre del ejercicio se extraen las
+   keywords (sin nxn, sin tempo, sin palabras vacías) y se busca en
+   YouTube vía Apps Script (action=ytSearch); se muestra el primer
+   resultado que coincide. El mapa restaurado solo es atajo inicial;
+   lo buscado se cachea en el navegador. */
+var YT_STOP = { en:1, de:1, del:1, la:1, el:1, los:1, las:1, con:1, sin:1, a:1, al:1, y:1, o:1, por:1, para:1, sobre:1, contra:1 };
+function ytKeywords(name){
+  var n = String(name || "").toLowerCase()
+    .replace(/^\s*\d+\s*x\s*[\d\/\-]+\s*/, "")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/@.*$/, " ")
+    .replace(/[^a-záéíóúñ0-9\s-]/g, " ");
+  return n.split(/\s+/).filter(function(w){ return w && !YT_STOP[w]; }).join(" ");
+}
+var ytAutoCache = {};
+try { ytAutoCache = JSON.parse(localStorage.getItem("fl-yt-auto") || "{}"); } catch(e){ ytAutoCache = {}; }
+function ytAutoId(name){
+  var kw = ytKeywords(name);
+  return kw ? (ytAutoCache[kw] || "") : "";
+}
+function ytBuscarAutomatico(name, cb){
+  var kw = ytKeywords(name);
+  if(!kw || !syncUrl){ cb(""); return; }
+  if(ytAutoCache[kw]){ cb(ytAutoCache[kw]); return; }
+  syncFetchJson(syncUrl + "?action=ytSearch&q=" + encodeURIComponent(kw), { method: "GET" })
+    .then(function(data){
+      var id = data && data.ok && data.videoId ? data.videoId : "";
+      if(id){
+        ytAutoCache[kw] = id;
+        try { localStorage.setItem("fl-yt-auto", JSON.stringify(ytAutoCache)); } catch(e){}
+      }
+      cb(id);
+    })
+    .catch(function(){ cb(""); });
+}
 function drivePreviewUrl(id){ return "https://drive.google.com/file/d/" + id + "/preview"; }
 function driveThumbUrl(id){ return "https://drive.google.com/thumbnail?id=" + id + "&sz=w640"; }
 function loadVideo(idx){
@@ -3456,7 +3493,12 @@ function loadVideo(idx){
   var phIcon = $("d-video-ph-icon");
   var badge = $("d-video-badge");
   var id = driveFileIdFor(ex);
-  var ytId = id ? "" : ytVideoId(ex.name);
+  var ytId = id ? "" : (ytVideoId(ex.name) || ytAutoId(ex.name));
+  if(!id && !ytId){
+    ytBuscarAutomatico(ex.name, function(autoId){
+      if(autoId && currentVideoIndex === i) loadVideo(i);
+    });
+  }
   if(id || ytId){
     var src = id ? drivePreviewUrl(id) : ytEmbedUrl(ytId);
     if(iframe.getAttribute("src") !== src) iframe.src = src;
@@ -4106,7 +4148,7 @@ function openDay(idx, skipPush){
   var car = $("d-carousel");
   car.innerHTML = exercises.map(function(ex, i){
     var id = driveFileIdFor(ex);
-    var ytId = id ? "" : ytVideoId(ex.name);
+    var ytId = id ? "" : (ytVideoId(ex.name) || ytAutoId(ex.name));
     var thumbInner = id
       ? '<img src="'+esc(driveThumbUrl(id))+'" alt="" loading="lazy"><div class="play" aria-hidden="true"></div><span class="src-badge">Drive</span>'
       : (ytId
@@ -4134,7 +4176,11 @@ function openDay(idx, skipPush){
   var ph0 = $("d-video-placeholder");
   var badge0 = $("d-video-badge");
   if(exercises.length){
-    loadVideo(0);
+    var firstVid = 0;
+    for(var vi=0; vi<exercises.length; vi++){
+      if(driveFileIdFor(exercises[vi]) || ytVideoId(exercises[vi].name)){ firstVid = vi; break; }
+    }
+    loadVideo(firstVid);
   } else {
     iframe0.removeAttribute("src");
     iframe0.hidden = true;
@@ -5026,8 +5072,37 @@ function finishWorkout(){
   }
   if(!syncUrl){ finish("No hay conexión para guardar los scores en tu tabla. Inténtalo más tarde.", false); return; }
   var fechaEl = $("f-fecha");
-  var payload = { action: "saveScores", athlete: current, code: sessionCode || "", fecha: (fechaEl && fechaEl.value) || localDateISO_(new Date()), dia: currentDayDow || "", scores: scores };
-  syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+  var fechaHoy = (fechaEl && fechaEl.value) || localDateISO_(new Date());
+  /* Adjuntos del día: NO van a Sheets, van a Drive, carpeta
+     «videos atletas» / carpeta del atleta (Apps Script
+     action=uploadAttachment). El link devuelto se anexa al
+     resultado que se deposita en la columna Resultados. */
+  var adjuntos = Object.keys(blockFiles).map(function(k){
+    return { key: k, entry: blockFiles[k] };
+  }).filter(function(a){ return a.entry && a.entry.blob; });
+  function subirAdjunto(a){
+    return new Promise(function(resolve){
+      var reader = new FileReader();
+      reader.onload = function(){
+        var dataUrl = String(reader.result || "");
+        var base64 = dataUrl.indexOf(",") >= 0 ? dataUrl.split(",")[1] : "";
+        var parts = String(a.key).split("|");
+        syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "uploadAttachment", athlete: current, code: sessionCode || "",
+            fecha: fechaHoy, dia: currentDayDow || "", ejercicio: parts.slice(2).join("|") || "",
+            nombre: a.entry.name, tipo: a.entry.type || "application/octet-stream", base64: base64 }) })
+          .then(function(data){ resolve(data && data.url ? { ejercicio: parts.slice(2).join("|") || "", url: data.url } : null); })
+          .catch(function(){ resolve(null); });
+      };
+      reader.onerror = function(){ resolve(null); };
+      reader.readAsDataURL(a.entry.blob);
+    });
+  }
+  Promise.all(adjuntos.map(subirAdjunto)).then(function(subidos){
+    var links = subidos.filter(Boolean);
+    var payload = { action: "saveScores", athlete: current, code: sessionCode || "", fecha: fechaHoy, dia: currentDayDow || "", scores: scores, adjuntos: links };
+    return syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+  })
     .then(function(data){
       var ok = data && (data.ok === true || data.saved === true || data.status === "ok");
       if(ok) finish("✓ Entrenamiento finalizado: " + withScore.length + (withScore.length === 1 ? " score guardado" : " scores guardados") + " en tu tabla.", true);

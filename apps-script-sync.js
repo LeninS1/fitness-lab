@@ -155,6 +155,7 @@ function doGet(e) {
   if (action === 'updateMetrics') return getUpdateMetrics(e);
   if (action === 'workflowStatus') return getWorkflowStatus(e);
   if (action === 'todayTraining') return getTodayTraining_(e);
+  if (action === 'ytSearch') return getYtSearch_(e);
 
   const athlete = athleteFromCode(e.parameter.code || '');
   if (!athlete) return json({ ok: false, error: 'Código no válido' });
@@ -640,4 +641,23 @@ function postUploadAttachment(body) {
   var blob = Utilities.newBlob(bytes, body.tipo || 'application/octet-stream', nombre);
   var file = carpetaAtleta_(athlete).createFile(blob);
   return json({ ok: true, saved: true, athlete: athlete, url: file.getUrl(), name: nombre });
+}
+
+// ---- Búsqueda automática de video en YouTube (14 Dic 2026) ----
+// Nada de asignación manual: la app manda las keywords del nombre del
+// ejercicio y aquí se busca en YouTube; se devuelve el primer video
+// que coincide. Cache de 6 horas por búsqueda.
+function getYtSearch_(e) {
+  var q = String(e.parameter.q || '').trim();
+  if (!q) return json({ ok: false, error: 'Sin búsqueda' });
+  var cache = CacheService.getScriptCache();
+  var key = 'yt:' + q.toLowerCase();
+  var hit = cache.get(key);
+  if (hit) return json({ ok: true, q: q, videoId: hit, cache: true });
+  var url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' ejercicio técnica');
+  var html = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'Accept-Language': 'es-MX,es;q=0.9' } }).getContentText();
+  var m = html.match(/"videoId":"([A-Za-z0-9_-]{11})"/);
+  if (!m) return json({ ok: false, error: 'Sin resultados', q: q });
+  cache.put(key, m[1], 21600);
+  return json({ ok: true, q: q, videoId: m[1] });
 }
