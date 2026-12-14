@@ -145,7 +145,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .field[data-has-value="true"] input,.field[data-has-value="true"] select{background:color-mix(in srgb,var(--m-color) 9%,var(--surface3));border-color:color-mix(in srgb,var(--m-color) 42%,var(--line));font-weight:800}
 .field.readonly[data-has-value="true"] input{background:color-mix(in srgb,var(--m-color) 14%,var(--surface2));color:var(--ink);border-color:color-mix(in srgb,var(--m-color) 45%,var(--line))}
 .field.full{padding-bottom:40px}
-.profile-field{padding:12px 12px 40px;border:1px solid color-mix(in srgb,var(--m-color) 26%,var(--line));background:linear-gradient(155deg,color-mix(in srgb,var(--m-color) 14%,var(--surface3)) 0%,var(--surface3) 60%);transition:border-color .35s ease,background .35s ease,box-shadow .35s ease,transform .18s ease;animation:metricIn .45s ease both;animation-delay:var(--d,0s);min-height:92px}
+.profile-field{padding:12px 12px 40px;border-radius:18px;border:1px solid color-mix(in srgb,var(--m-color) 26%,var(--line));background:linear-gradient(155deg,color-mix(in srgb,var(--m-color) 14%,var(--surface3)) 0%,var(--surface3) 60%);transition:border-color .35s ease,background .35s ease,box-shadow .35s ease,transform .18s ease;animation:metricIn .45s ease both;animation-delay:var(--d,0s);min-height:92px}
 .profile-field:hover{transform:translateY(-1px);box-shadow:0 10px 24px -14px color-mix(in srgb,var(--m-color) 65%,transparent)}
 .profile-field>span:first-child{color:color-mix(in srgb,var(--m-color) 62%,var(--muted))}
 .profile-field.is-watch b{font-family:var(--display);font-size:19px;letter-spacing:-.02em}
@@ -843,7 +843,10 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
    a la derecha. La «i» superíndice, cuando la hay, va en su propio
    hueco dentro de .metric-value-wrap. */
 .profile-field input{padding-right:4px}
-.profile-field.is-watch{background:var(--surface2);border-style:dashed}
+/* Métricas del reloj con el mismo estilo que los campos del check-in
+   (Fecha a Carga), decisión Lenin 14 Dic 2026: solo estilo, mismo
+   contenido y estructura. Nada de borde punteado ni esquinas rectas. */
+.profile-field.is-watch{background:linear-gradient(155deg,color-mix(in srgb,var(--m-color) 15%,var(--surface3)) 0%,var(--surface3) 58%);border-style:solid}
 .profile-field.is-watch b{color:var(--ink)}
 /* Foto de perfil: cuando el atleta sube su foto, sustituye a las
    iniciales en su tarjeta y en la cabecera de su perfil. */
