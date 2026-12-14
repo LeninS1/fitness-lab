@@ -770,6 +770,25 @@ function getNutritionPlan_(e) {
     updated: Utilities.formatDate(file.getLastUpdated(), 'America/Mexico_City', 'yyyy-MM-dd HH:mm'),
     url: file.getUrl()
   };
+  // PRIMERO el depósito del workflow (14 Dic 2026): el workflow ya
+  // corrió en verde y depositó el plan de Temo en la pestaña
+  // «Alimentación» de su control, pero esta función nunca lo leía
+  // (readDepositedNutrition_ existía sin usarse): reintentaba la
+  // conversión PDF->Doc que da 403, devolvía plan:null y la app se
+  // quedaba en «Procesándolo…» aunque el plan ya estaba depositado.
+  // Si el depósito corresponde al PDF más reciente (mismo nombre y
+  // misma fecha de modificación), se sirve directo, sin convertir.
+  var deposited = readDepositedNutrition_(athlete);
+  if (deposited && deposited.plan && deposited.plan.parsed &&
+      deposited.file && deposited.file.name === info.name &&
+      deposited.file.updated === info.updated) {
+    return json({
+      ok: true, athlete: athlete, file: info,
+      parsed: true, partial: !!deposited.plan.partial,
+      plan: deposited.plan, source: 'deposito',
+      depositedAt: deposited.depositedAt || '', error: ''
+    });
+  }
   var cache = CacheService.getScriptCache();
   var cacheKey = 'nutrition2:' + athlete + ':' + file.getId() + ':' + file.getLastUpdated().getTime();
   var hit = cache.get(cacheKey);

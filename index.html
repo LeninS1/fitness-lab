@@ -5347,6 +5347,34 @@ function renderNutritionPlan(data){
   }
   return true;
 }
+var nutritionLoadInFlight_ = {};
+function loadDepositedNutrition_(athlete){
+  /* Al entrar a Alimentación se lee el plan ya depositado por el
+     workflow, sin tener que pulsar «Actualizar alimentación» de
+     nuevo (14 Dic 2026: el plan de Temo ya estaba depositado y la
+     app seguía en «Sin plan cargado» porque al entrar solo miraba
+     la caché local). Solo LEE: si no hay depósito que corresponda
+     al PDF más reciente, no dispara el workflow ni borra lo que ya
+     se ve (caché o plan inicial de Lenin); eso lo hace el botón. */
+  if(!syncUrl || nutritionLoadInFlight_[athlete]) return;
+  nutritionLoadInFlight_[athlete] = true;
+  syncFetchJson(syncActionUrl("getNutritionPlan"))
+    .then(function(data){
+      delete nutritionLoadInFlight_[athlete];
+      if(current !== athlete) return; /* cambió de atleta: no plasmar ni cachear */
+      if(!data || data.ok === false || !data.plan) return;
+      if(data.athlete && data.athlete !== athlete) return;
+      if(renderNutritionPlan(data)){
+        data.athlete = athlete;
+        try { localStorage.setItem(nutritionCacheKey_(athlete), JSON.stringify(data)); } catch(e){}
+        var st = $("nutritionStatus");
+        if(st) st.textContent = "Plan actualizado desde " +
+          (data.file ? data.file.name : "el PDF") +
+          (data.file && data.file.updated ? " (" + data.file.updated + ")" : "") + ".";
+      }
+    })
+    .catch(function(){ delete nutritionLoadInFlight_[athlete]; });
+}
 function renderNutritionForAthlete(){
   var panel = $("panel-alimentacion");
   if(!panel) return;
@@ -5354,6 +5382,7 @@ function renderNutritionForAthlete(){
   /* Primero se limpia SIEMPRE: al cambiar de atleta no queda ni
      un resto del plan anterior en pantalla. */
   clearNutritionPanel_();
+  var shown = false;
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem(nutritionCacheKey_(current)) || "null"); } catch(e){}
   if(cached && cached.plan){
@@ -5361,16 +5390,18 @@ function renderNutritionForAthlete(){
        dice ser de otro atleta, se descarta y se borra. */
     if(cached.athlete && cached.athlete !== current){
       try { localStorage.removeItem(nutritionCacheKey_(current)); } catch(e){}
-    } else if(renderNutritionPlan(cached)){
-      return;
+    } else {
+      shown = renderNutritionPlan(cached);
     }
   }
-  if(current === "lenin"){
+  if(!shown && current === "lenin"){
     /* Su plan inicial, solo en su cuenta. */
-    renderNutritionPlan(LENIN_NUTRITION_PLAN_);
-    return;
+    shown = renderNutritionPlan(LENIN_NUTRITION_PLAN_);
   }
-  /* Otro atleta sin plan cargado: estado vacío, nunca el de Lenin. */
+  /* Otro atleta sin plan cargado: estado vacío, nunca el de Lenin.
+     Y con la pestaña activa se busca el depósito en el servidor:
+     si ya corresponde al PDF más reciente, se plasma solo. */
+  if(panel.classList.contains("active")) loadDepositedNutrition_(current);
 }
 function updateNutrition(){
   var btn = $("btnUpdateNutrition");
