@@ -93,6 +93,8 @@ jobs:
       # aunque el deposito en Sheets falle. Si falta METRICS_TOKEN, este
       # paso falla con mensaje claro y no deposita nada (ni fila vacia).
       - name: Depositar en Sheets (control del atleta)
+              continue-on-error: true
+
         env:
           METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
         run: python3 control-cuantitativo/depositar_en_sheets.py
