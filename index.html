@@ -6039,6 +6039,17 @@ function switchTab(name, skipPush){
   document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab===name); });
   document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-"+name); });
   if(name === "semana") loadWeekContrast();
+  if(name === "programa"){
+    /* Hoy muestra directamente el entrenamiento completo, no la
+       miniatura: se abre el detalle del día de hoy. Semana y Mes
+       sí muestran los renglones de cada día. */
+    var idxHoy = -1;
+    (currentWeek || []).forEach(function(d,i){ if(idxHoy<0 && esHoy(d)) idxHoy = i; });
+    if(idxHoy >= 0){
+      openDay(idxHoy, true);
+      document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab==="programa"); });
+    }
+  }
   if(!skipPush) pushRoute("#/" + name);
 }
 document.querySelectorAll("[data-tab]").forEach(function(el){
