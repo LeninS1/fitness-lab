@@ -4964,7 +4964,29 @@ var WATCH_MODEL_METRICS = {
 function normModelName(v){
   return String(v == null ? "" : v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 }
-function modelSupportsMetric(model, infoKey){
+/* Marca manda cuando el modelo exacto no esta catalogado: cada marca
+   muestra solo sus metricas con sus nombres (investigacion de marcas
+   y modelos, MODELOS-RELOJ*.md). Body Battery y Readiness son de
+   Garmin; en Coros es Recovery. Nunca etiquetas de otra marca. */
+var WATCH_BRAND_METRICS = {
+  coros: ["fc","hrv","readiness","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","altitud","stress","spo2","steps","distance","kcal"],
+  garmin: null, /* Garmin: catalogo por modelo de arriba */
+  apple: ["fc","hrv","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","spo2","respiration","steps","distance","kcal"],
+  amazfit: ["fc","hrv","readiness","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","stress","spo2","steps","distance","kcal"]
+};
+function watchBrand(model, athleteKey){
+  var m = normModelName(model);
+  if(m.indexOf("coros") >= 0 || /pace|apex|vertix|nomad/.test(m)) return "coros";
+  if(m.indexOf("garmin") >= 0 || /fenix|forerunner|epix|venu|instinct/.test(m)) return "garmin";
+  if(m.indexOf("apple") >= 0) return "apple";
+  if(m.indexOf("amazfit") >= 0) return "amazfit";
+  if(athleteKey === "temo") return "coros"; /* reloj Coros, dato de Lenin 14 Dic 2026 */
+  if(athleteKey === "lenin") return "garmin";
+  return "";
+}
+function modelSupportsMetric(model, infoKey, athleteKey){
+  var brand = watchBrand(model, athleteKey);
+  if(brand && WATCH_BRAND_METRICS[brand]) return WATCH_BRAND_METRICS[brand].indexOf(infoKey) >= 0;
   var m = normModelName(model);
   if(!m) return true; /* Sin modelo: no se oculta nada por desconocido. */
   var key = null;
@@ -5046,7 +5068,10 @@ function renderDayMetrics(){
   /* Solo lo que el modelo del atleta arroja: sin modelo conocido,
      se muestra todo (no se oculta nada por desconocido). */
   var modeloReloj = String(prof.modeloReloj || "").trim();
-  cards = cards.filter(function(c){ return modelSupportsMetric(modeloReloj, c.info || c.metric); });
+  cards = cards.filter(function(c){ return modelSupportsMetric(modeloReloj, c.info || c.metric, current); });
+  if(watchBrand(modeloReloj, current) === "coros"){
+    cards.forEach(function(c){ if(c.metric === "readiness") c.label = "Recovery"; });
+  }
   grid.innerHTML = cards.map(function(c, idx){
     var metaHtml = c.meta ? '<span class="pf-when">' + esc(c.meta) + "</span>" : "";
     return '<div class="profile-field is-watch" data-metric="' + esc(c.metric) + '" data-info="' + esc(c.info || c.metric) + '" style="--d:' + (idx * 0.05) + 's"><span>' + esc(c.label) + '</span><div class="pf-row"><b class="' + (c.display === "—" ? "pending" : "") + '">' + esc(c.display) + "</b>" + metaHtml + "</div></div>";
