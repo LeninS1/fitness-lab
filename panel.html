@@ -72,7 +72,7 @@
   h3{margin:10px 0 6px;font-size:13px;font-weight:800;letter-spacing:.1em;
     text-transform:uppercase;color:#c8d4e2}
   h3:first-child{margin-top:2px}
-  .modo{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 7px}
+  .modo{display:flex;gap:8px;margin-bottom:8px}.modo label{flex:1;justify-content:center}
   .modo label{flex:1;min-width:180px}
   /* Escritorio: una sola pantalla, sin scroll de pagina; cada columna
      desplaza por dentro solo si su contenido excede (resumen/tabla) */
@@ -119,13 +119,12 @@
       <div class="nums" id="nums"></div>
     </div>
     <div class="card">
-      <h3>Gráfica general — todos los eslabones</h3>
+      <h3>Gráfica general</h3>
       <div class="modo">
       <label><input type="radio" name="general" value="eslabones" checked> Eslabones (inclinación)</label>
       <label><input type="radio" name="general" value="angulos"> Ángulos articulares</label>
       </div>
       <canvas class="grafica" id="g" width="1600" height="520"></canvas>
-      <div class="sub">Gráfica sincronizada con el video. Arrastra la línea vertical para moverte en el video desde la gráfica.</div>
       <h3>Gráfica por eslabón — inclinación vs horizontal</h3>
       <div id="eslabones" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px"></div>
     </div>
