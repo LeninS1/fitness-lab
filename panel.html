@@ -115,6 +115,19 @@
   </section>
   <section>
     <div class="card">
+      <h3>Cinética — de lo cinemático a lo físico</h3>
+      <div class="sub">Posición, velocidad, aceleración y ángulo, con masa y distancia,
+      dan fuerza, momento, potencia y fricción. Estimado por dinámica inversa,
+      sin plataforma de fuerza. Sin masa o escala, cinética sin dato.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <label>Masa atleta kg <input id="masa" type="number" step="0.1" placeholder="88.3" style="width:100%"></label>
+        <label>Escala m por unidad <input id="escala" type="number" step="0.01" placeholder="2.2" style="width:100%"></label>
+        <label>Carga externa kg <input id="carga" type="number" step="0.5" value="0" style="width:100%"></label>
+        <label>Fricción μ superficie <input id="mu" type="number" step="0.01" placeholder="sin dato" style="width:100%"></label>
+      </div>
+      <div class="nums" id="numsCinetica" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
       <h3>Ángulos en tiempo real</h3>
       <div class="nums" id="nums"></div>
     </div>
@@ -123,6 +136,9 @@
       <div class="modo">
       <label><input type="radio" name="general" value="eslabones" checked> Eslabones (inclinación)</label>
       <label><input type="radio" name="general" value="angulos"> Ángulos articulares</label>
+      <label><input type="radio" name="general" value="momentos"> Cinética: momentos</label>
+      <label><input type="radio" name="general" value="potencia"> Cinética: potencia</label>
+      <label><input type="radio" name="general" value="fuerza"> Cinética: fuerza y fricción</label>
       </div>
       <canvas class="grafica" id="g" width="1600" height="520"></canvas>
       <h3>Gráfica por eslabón — inclinación vs horizontal</h3>
@@ -333,6 +349,31 @@ function dibujar(){
     d.innerHTML=`<b style="color:${ANGULOS[nombre].c}">${a===null?"sin dato":Math.round(a)+"°"}</b>${nombre}`;
     nums.appendChild(d);
   }
+  { const cin=calcularCinetica(), idx=frames.indexOf(f), el=$("numsCinetica");
+    if(el){ if(!cin){el.innerHTML="<div class=\"num\"><b>sin dato</b>declara masa y escala</div>";}
+      else{ const fmt=(x,u)=>x===null||x===undefined?"sin dato":Math.round(x)+" "+u;
+        el.innerHTML=
+        `<div class="num"><b style="color:#00e5ff">${fmt(cin.frsY[idx],"N")}</b>FRS vertical est.</div>
+         <div class="num"><b style="color:#ffd400">${fmt(cin.frsX[idx],"N")}</b>FRS horizontal / fricción req.</div>
+         <div class="num"><b style="color:#ff8c00">${fmt(cin.cadera[idx],"N·m")}</b>Momento cadera</div>
+         <div class="num"><b style="color:#ff3333">${fmt(cin.rodilla[idx],"N·m")}</b>Momento rodilla</div>
+         <div class="num"><b style="color:#ff00ff">${fmt(cin.tobillo[idx],"N·m")}</b>Momento tobillo</div>
+         <div class="num"><b>${fmt(cin.potCadera[idx],"W")}</b>Potencia cadera</div>`;
+        // Vector FRS desde el pie izquierdo: la fuerza nace del contacto
+        const pie=P("LEFT_FOOT_INDEX")||P("LEFT_ANKLE");
+        if(pie&&cin.frsY[idx]!==null){
+          const esc=0.06, vx=cin.frsX[idx]*esc, vy=-cin.frsY[idx]*esc;
+          ctx.strokeStyle="#00e5ff";ctx.lineWidth=4;ctx.lineCap="round";
+          ctx.beginPath();ctx.moveTo(...pie);ctx.lineTo(pie[0]+vx,pie[1]+vy);ctx.stroke();
+          const ang=Math.atan2(vy,vx);
+          ctx.fillStyle="#00e5ff";ctx.beginPath();
+          ctx.moveTo(pie[0]+vx,pie[1]+vy);
+          ctx.lineTo(pie[0]+vx-14*Math.cos(ang-.45),pie[1]+vy-14*Math.sin(ang-.45));
+          ctx.lineTo(pie[0]+vx-14*Math.cos(ang+.45),pie[1]+vy-14*Math.sin(ang+.45));
+          ctx.closePath();ctx.fill();
+          ctx.font="bold 13px system-ui";ctx.fillText("FRS est.",pie[0]+vx+8,pie[1]+vy);
+        }
+      } } }
   const der=["RIGHT_KNEE","RIGHT_WRIST"].filter(n=>!f.pts[n]);
   $("ocluido").textContent=der.length?"Lado derecho parcialmente ocluido en este cuadro: sin dato, no se inventa.":"";
 }
@@ -397,6 +438,73 @@ function serieEslabon(m){
     return w.length?w.reduce((x,y)=>x+y,0)/w.length:null;});
   return vals;
 }
+
+/* ===== Cinética integrada: cinemática + masa -> fuerza =====
+   Dinámica inversa 2D sagital, lado izquierdo, parámetros de
+   Leva 1996. FRS estimada desde aceleración del COM: F=m(a+g).
+   Fricción requerida = |Fx|/Fy; fricción disponible = mu*Fy si
+   el usuario declara mu. Todo estimado, supuestos en glosario. */
+let cineticaCache=null, cineticaKey="";
+function calcularCinetica(){
+  const masa=parseFloat($("masa").value), escala=parseFloat($("escala").value);
+  const carga=parseFloat($("carga").value)||0, mu=parseFloat($("mu").value);
+  const key=[masa,escala,carga,mu,frames.length].join("|");
+  if(cineticaCache&&key===cineticaKey) return cineticaCache;
+  cineticaKey=key;
+  if(!frames.length||!(masa>0)||!(escala>0)){cineticaCache=null;return null;}
+  const dt=frames.length>1?frames[1].t-frames[0].t:0.1, G=9.81;
+  const P=(f,n)=>f.pts[n]?[f.pts[n][0]*escala,-f.pts[n][1]*escala]:null;
+  const suav=a=>a.map((_,i)=>{const w=a.slice(Math.max(0,i-2),i+3).filter(x=>x!==null);
+    return w.length?w.reduce((x,y)=>x+y,0)/w.length:null;});
+  const der=a=>a.map((v,i)=>{const A=a[Math.max(0,i-1)],B=a[Math.min(a.length-1,i+1)];
+    return (A===null||B===null)?null:(B-A)/((i===0||i===a.length-1)?dt:2*dt);});
+  const SEG={pie:[.0137,.4415,.257,"LEFT_ANKLE","LEFT_FOOT_INDEX"],
+    pierna:[.0433,.4459,.302,"LEFT_KNEE","LEFT_ANKLE"],
+    muslo:[.1416,.4095,.323,"LEFT_HIP","LEFT_KNEE"],
+    tronco:[.4346,.4486,.328,"LEFT_SHOULDER","LEFT_HIP"]};
+  const datos={};
+  for(const [seg,[frac,cmf,rg,prox,dist]] of Object.entries(SEG)){
+    const cms=frames.map(f=>{const a=P(f,prox),b=P(f,dist);
+      return a&&b?[a[0]+(b[0]-a[0])*cmf,a[1]+(b[1]-a[1])*cmf]:null;});
+    const angs=frames.map(f=>{const a=P(f,prox),b=P(f,dist);
+      return a&&b?Math.atan2(b[1]-a[1],b[0]-a[0]):null;});
+    const longs=frames.map(f=>{const a=P(f,prox),b=P(f,dist);
+      return a&&b?Math.hypot(b[0]-a[0],b[1]-a[1]):null;}).filter(x=>x!==null).sort((a,b)=>a-b);
+    const L=longs[Math.floor(longs.length/2)]||0.4, m=frac*masa;
+    const xs=suav(cms.map(c=>c?c[0]:null)), ys=suav(cms.map(c=>c?c[1]:null));
+    const vx=der(xs),vy=der(ys);
+    datos[seg]={m,I:m*(rg*L)**2,cms,ax:der(vx),ay:der(vy),
+      omega:der(suav(angs)),prox,dist};
+    datos[seg].alfa=der(datos[seg].omega);
+  }
+  const out={frsX:[],frsY:[],friccionReq:[],friccionDisp:[],tobillo:[],rodilla:[],cadera:[],
+    potTobillo:[],potRodilla:[],potCadera:[],velCom:[],acelCom:[]};
+  frames.forEach((f,i)=>{
+    const axT=datos.tronco.ax[i]||0, ayT=datos.tronco.ay[i]||0;
+    const frsX=(masa+carga)*axT, frsY=(masa+carga)*(ayT+G);
+    out.frsX.push(frsX); out.frsY.push(frsY);
+    out.friccionReq.push(frsY>0?Math.abs(frsX):null);
+    out.friccionDisp.push(mu>0?mu*Math.max(0,frsY):null);
+    out.velCom.push(Math.hypot(datos.tronco.ax[i]||0,datos.tronco.ay[i]||0));
+    out.acelCom.push(Math.hypot(axT,ayT));
+    let fx=frsX/2, fy=frsY/2, mDist=0; const mom={};
+    for(const seg of ["pie","pierna","muslo"]){
+      const d=datos[seg], cm=d.cms[i], dist=P(f,d.dist), prox=P(f,d.prox);
+      if(!cm||!dist||!prox){mom[seg]=null;continue;}
+      const mProx=d.I*(d.alfa[i]||0)-mDist
+        -((dist[0]-cm[0])*fy-(dist[1]-cm[1])*fx)
+        -((prox[0]-cm[0])*(d.m*(d.ay[i]||0)+d.m*G-fy)
+          -(prox[1]-cm[1])*(d.m*(d.ax[i]||0)-fx));
+      mom[seg]=mProx;
+      fx=d.m*(d.ax[i]||0)-fx; fy=d.m*((d.ay[i]||0)+G)-fy; mDist=mProx;
+    }
+    out.tobillo.push(mom.pie); out.rodilla.push(mom.pierna); out.cadera.push(mom.muslo);
+    out.potTobillo.push(mom.pie===null?null:mom.pie*(datos.pie.omega[i]||0));
+    out.potRodilla.push(mom.pierna===null?null:mom.pierna*(datos.pierna.omega[i]||0));
+    out.potCadera.push(mom.muslo===null?null:mom.muslo*(datos.muslo.omega[i]||0));
+  });
+  cineticaCache=out; return out;
+}
 function grafica(){
   const W=g.width,H=g.height,P=74,R=28,T=54,B=58;
   gtx.clearRect(0,0,W,H);
@@ -412,14 +520,25 @@ function grafica(){
   }
   const modo=document.querySelector("input[name=general]:checked").value;
   const tmax=frames[frames.length-1].t||1;
-  const min=modo==="eslabones"?-180:0, max=modo==="eslabones"?180:200;
+  const cin=calcularCinetica();
+  let min=modo==="eslabones"?-180:0, max=modo==="eslabones"?180:200;
+  if(["momentos","potencia","fuerza"].includes(modo)){
+    if(!cin){gtx.fillStyle="#93a3b5";gtx.font="600 24px Inter,system-ui";gtx.textAlign="center";
+      gtx.fillText("Cinética sin dato: declara masa y escala",W/2,H/2);gtx.textAlign="left";return;}
+    const series=modo==="momentos"?[cin.cadera,cin.rodilla,cin.tobillo]
+      :modo==="potencia"?[cin.potCadera,cin.potRodilla,cin.potTobillo]
+      :[cin.frsY,cin.frsX,cin.friccionReq,cin.friccionDisp];
+    const vals=series.flat().filter(x=>x!==null&&isFinite(x));
+    max=Math.max(...vals.map(Math.abs),100)*1.1; min=-max;
+  }
   const X=t=>P+(t/tmax)*(W-P-R), Y=a=>H-B-((a-min)/(max-min))*(H-T-B);
   gtx.font="600 19px Inter,system-ui"; gtx.textAlign="right";
-  for(let a=min;a<=max;a+=10){const y=Y(a);
+  const pasoY=(max-min)>500?100:(max-min)>200?50:10;
+  for(let a=Math.ceil(min/pasoY)*pasoY;a<=max;a+=pasoY){const y=Y(a);
     gtx.strokeStyle=a===0?"#3d5878":(a%30===0?"#263a55":"#162238");
     gtx.lineWidth=a===0?1.6:1;
     gtx.beginPath();gtx.moveTo(P,y);gtx.lineTo(W-R,y);gtx.stroke();
-    if(a%30===0){gtx.fillStyle="#aebccb";gtx.fillText(a+"°",P-12,y+6);}}
+    if(a%(pasoY*3)===0){gtx.fillStyle="#aebccb";gtx.fillText(Math.round(a)+(["momentos","potencia","fuerza"].includes(modo)?"":"°"),P-12,y+6);}}
   // eje tiempo
   gtx.textAlign="center"; gtx.fillStyle="#93a3b5"; gtx.font="600 18px Inter,system-ui";
   const pasoT=tmax>20?5:tmax>10?2:1;
@@ -429,10 +548,19 @@ function grafica(){
     gtx.fillText(tt.toFixed(0)+"s",x,H-B+30);
   }
   gtx.textAlign="left"; gtx.fillStyle="#c8d4e2"; gtx.font="700 19px Inter,system-ui";
-  gtx.fillText(modo==="eslabones"?"Inclinación (grados)":"Ángulo articular (grados)",P,34);
+  gtx.fillText(modo==="eslabones"?"Inclinación (grados)":modo==="angulos"?"Ángulo articular (grados)"
+    :modo==="momentos"?"Momento neto estimado (N·m)":modo==="potencia"?"Potencia articular estimada (W)"
+    :"Fuerza estimada (N): reacción, fricción requerida y disponible",P,34);
   const curvas = modo==="eslabones"
     ? ESLABONES.map(m=>({nombre:m[0],c:m[3],vals:serieEslabon(m)}))
-    : activos("ang",ANGULOS).map(n=>({nombre:n,c:ANGULOS[n].c,vals:serie(n)}));
+    : modo==="angulos" ? activos("ang",ANGULOS).map(n=>({nombre:n,c:ANGULOS[n].c,vals:serie(n)}))
+    : modo==="momentos" ? [{nombre:"Cadera",c:"#ff8c00",vals:cin.cadera},
+        {nombre:"Rodilla",c:"#ff3333",vals:cin.rodilla},{nombre:"Tobillo",c:"#ff00ff",vals:cin.tobillo}]
+    : modo==="potencia" ? [{nombre:"Cadera",c:"#ff8c00",vals:cin.potCadera},
+        {nombre:"Rodilla",c:"#ff3333",vals:cin.potRodilla},{nombre:"Tobillo",c:"#ff00ff",vals:cin.potTobillo}]
+    : [{nombre:"FRS vertical",c:"#00e5ff",vals:cin.frsY},{nombre:"FRS horizontal",c:"#ffd400",vals:cin.frsX},
+        {nombre:"Fricción requerida",c:"#ff3333",vals:cin.friccionReq},
+        {nombre:"Fricción disponible μ·Fy",c:"#00ff80",vals:cin.friccionDisp}];
   // leyenda
   let lx=W-R;
   gtx.font="700 18px Inter,system-ui";
