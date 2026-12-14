@@ -24,10 +24,13 @@ y movimientos sin instrucciones, y eso es normal.
 En la app se muestran recortadas a **dos renglones**, con «Leer más»
 (flecha hacia abajo) si hay más texto, para que no se vean abrumadoras.
 
-El orden del cronograma sigue siendo Instrucciones → Calentamiento →
-Movilidad → Principal → Accesorios → Workout → Video, pero las
-instrucciones ya no ocupan un lugar propio en ese orden: viven dentro
-de cada movimiento (ver `GLOSARIO-CRONOGRAMA.md`).
+El orden de la sesión es Calentamiento general (5 min, separado de
+la movilidad; Lenin, 14 Dic 2026) → Movilidad por zona del día →
+Potencia (si toca) → Principal → Accesorios → Core/extra →
+Carrera/Workout → Vuelta a la calma → Video, y las instrucciones no
+ocupan un lugar propio en ese orden: viven dentro de cada movimiento
+(ver `GLOSARIO-BLOQUES.md`). Domingo la movilidad es la sesión y el
+sábado el calentamiento es más largo.
 
 ## Importancia
 
@@ -68,6 +71,32 @@ esencial para entrenar. Nada de:
 - Referencias a columnas de Sheets o al proceso de sincronización.
 
 Si una frase no le dice al atleta qué hacer, sobra.
+
+### Tempo (Lenin, 14 Dic 2026)
+
+**Tempo obligatorio donde aplique:** cuando la velocidad o la pausa
+son parte del estímulo (potencia, principal/accesorio con
+pausa/control, movilidad de control), se prescribe explícito; donde
+no aplica o no fue prescrito, no se inventa.
+
+- **Formato:** `nxn` al inicio, nombre, tempo entre paréntesis
+  después del nombre, `@` después del tempo:
+  `4x3 Push Press (X3X1)`.
+- **Las 4 posiciones:** 1) excéntrica (bajada), 2) pausa abajo
+  (fondo), 3) concéntrica (subida), 4) pausa arriba. Número =
+  segundos (`0` sin pausa); `X` = lo más rápido posible con
+  control (en posición de pausa: sin pausa deliberada). Así,
+  `(X3X1)` = bajada rápida con control, **3 segundos en el
+  fondo**, subida rápida con control, 1 segundo arriba.
+- **En la tarjeta:** el tempo nunca va en REPS ni pegado al `nxn`;
+  SETS/REPS solo el número. La instrucción debajo del nombre lo
+  deletrea en palabras, una viñeta: «Baja con control, 3 s en el
+  fondo, sube rápido, 1 s arriba.» El código solo no es
+  instrucción suficiente.
+- **Histórico:** el Knee Push Ups `(5X1X)` del 9 Dic 2026 es
+  anterior a este estándar; su ejecución registrada (bajada 5 s,
+  subida explosiva, pausa 1 s arriba) en notación estándar es
+  `(50X1)`. Al reescribir se traduce sin cambiar la ejecución.
 
 ## Forma: viñetas cortas y concretas
 
@@ -209,11 +238,11 @@ Base desde Sheets, columna Indicaciones del miércoles (M3), instrucción de Len
 
 - Movimiento muy lento y controlado, manteniendo cadera fija; en el que usa peso, usar un peso que no provoque hacer fuerza con la espalda alta o brazos.
 
-#### Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB (Movilidad, jueves, Temo — guardado 9 Dic 2026, corregido 9 Dic 2026: NO es Skill, es Movilidad)
+#### Knee Push Ups 4x6 (50X1) @Sobre Paralelas/KB (Movilidad, jueves, Temo — guardado 9 Dic 2026 como (5X1X), notación traducida al estándar 14 Dic 2026 sin cambiar la ejecución; corregido 9 Dic 2026: NO es Skill, es Movilidad)
 
 Movimiento nuevo en el glosario, razonado con Lenin (9 Dic 2026). Movilidad de técnica y control, no fuerza principal: se practica fresco antes del Bench Press, no al fallo.
 
-- **Tempo 5X1X:** bajada en 5 s (excéntrico lento y controlado), subida explosiva (X), pausa de 1 s arriba en extensión, sin pausa extra al final. Si se pone solo «4x6», se pierde lo que busca Lenin: el control excéntrico.
+- **Tempo (50X1):** excéntrica en 5 s (bajada lenta y controlada), pausa abajo 0 (sin pausa en el fondo), concéntrica X (subida explosiva), pausa arriba 1 s en extensión. Se escribió (5X1X) el 9 Dic 2026, antes del estándar de 4 posiciones del 14 Dic; misma ejecución. Si se pone solo «4x6», se pierde lo que busca Lenin: el control excéntrico.
 - **Posición @Sobre Paralelas/KB:** manos sobre paralelas o KB, rodillas en el piso. Las manos elevadas quitan carga, dan más rango para bajar el pecho y dejan practicar el patrón de empuje sin que el peso del cuerpo lo rompa.
 - **Por qué es Movilidad y va antes del principal:** es práctica del patrón, no trabajo al fallo; va fresco, antes del Bench Press, no cansado después. Va al inicio del día, en el bloque de Movilidad (orden 2 del cronograma), no en el bloque Skill (orden 5).
 - **Progresión:** del handstand hold del miércoles (empuje vertical) a este empuje en horizontal con control.

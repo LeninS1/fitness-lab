@@ -139,6 +139,13 @@ el readiness lo aguanta; si una falla, fuera.
 
 Preguntas, cada una sí/no + dónde:
 
+- **¿Calentamiento general separado de la movilidad? (Lenin,
+  14 Dic 2026)** Estándar: **sí, 5 min** (bici/remo/caminadora
+  suave) antes de la movilidad por zona; una no hace de la otra
+  (cuerpo frío con articulación suelta, o cuerpo caliente con
+  zona rígida). Domingo la movilidad es la sesión, sin bloque
+  aparte; sábado calentamiento más largo por el workout
+  comprometido.
 - **¿Incluir movilidad? ¿Diario?** Opciones: diario por zona
   (corta 8–15 min; sesión principal 25–40 min el día de
   movilidad) / solo días de gym / no. Diario corto gana a semanal
@@ -148,10 +155,24 @@ Preguntas, cada una sí/no + dónde:
   torácica antes de empuje; cadera/tobillo antes de pierna);
   estiramiento largo pasivo antes de esfuerzo explosivo baja la
   potencia. Días sin potencia: movilidad más larga y correctiva.
-- **¿Incluir potencia? ¿Qué días?** Opciones: 2–3 días, un bloque
-  por grupo (empuje/pierna/tirón), fresco al inicio, 3–5×3–5,
-  descanso 2–3 min, nunca al fallo. Un bloque por grupo basta si
-  es de calidad: la potencia es neural, más volumen es fatiga.
+- **¿Incluir potencia? ¿Qué días? ¿Cuánto tiempo?** Opciones:
+  2–3 días, un bloque por grupo (empuje/pierna/tirón), fresco
+  tras calentamiento y movilidad, **12–15 min: aproximación 2x3
+  ligero subiendo carga + trabajo 4x3 RPE 7–8, descanso 2–3 min
+  cronometrado, nunca al fallo** (Lenin, 14 Dic 2026). Un bloque
+  por grupo basta si es de calidad: la potencia es neural, la
+  demanda sube con tiempo/aproximación/carga, no con reps; más
+  volumen es fatiga. **La potencia despierta la zona, no la
+  fatiga; el principal carga.**
+- **¿Tempo obligatorio donde aplique? (Lenin, 14 Dic 2026)**
+  Estándar: sí, explícito cuando velocidad/pausa son el
+  estímulo (potencia, pausa/control, movilidad de control);
+  formato `nxn` + nombre + tempo entre paréntesis
+  (`4x3 Push Press (X3X1)`), 4 posiciones excéntrica / pausa
+  abajo / concéntrica / pausa arriba, número = segundos,
+  `X` = lo más rápido posible con control. En tarjeta nunca en
+  REPS; la instrucción lo deletrea en palabras. Donde no
+  aplica, no se inventa.
 - **Principal:** ejercicio pesado del día, después de movilidad
   y potencia.
 - **Accesorios:** volumen de hipertrofia, cuadrícula, descanso
@@ -179,14 +200,16 @@ Preguntas, cada una sí/no + dónde:
   zona trabajada; ayuda al sueño, donde ocurre la adaptación.
 - **Video:** al final, como en el cronograma vigente.
 
-**Orden fijo propuesto de sesión:**
-Calentamiento → Movilidad (zona del día) → Potencia (si toca) →
-Principal → Accesorios → Core/flexores (si toca) → Skill/estrategia
-o Workout (según día) → Base aeróbica / grip / microdosis (donde
-encajan) → Respiración/vuelta a la calma → Video.
-El día comprometido es sesión propia: calentamiento → movilidad
-corta → workout comprometido → base aeróbica si toca; sin
-hipertrofia pesada después.
+**Orden fijo de sesión (Lenin, 14 Dic 2026):**
+Calentamiento general 5 min (separado de la movilidad) →
+Movilidad (zona del día) → Potencia (si toca, 12–15 min) →
+Principal → Accesorios → Core/extra que encaje → Carrera/Workout
+→ Vuelta a la calma → Video. Skill/estrategia, base aeróbica,
+grip y microdosis van donde encajan sin robar al siguiente bloque.
+Domingo la movilidad es la sesión; el día comprometido es sesión
+propia: calentamiento más largo → movilidad corta → workout
+comprometido → base aeróbica si toca; sin hipertrofia pesada
+después.
 
 ## 6. Volumen y monitoreo
 
@@ -289,17 +312,24 @@ Educar la respiración **por tarea**, no una técnica única:
   completa/brazos; Mié pierna completa; Jue igual Lun; Vie
   igual Mar; Sáb workout largo HYROX comprometido/carrera
   comprometida; Dom descanso/movilidad.
-- **Sesión:** movilidad diario por zona antes de potencia/
-  principal (domingo principal 25–40 min); potencia Lun empuje,
-  Mié pierna, Vie tirón, un bloque por grupo, fresco 3–5×3–5;
+- **Sesión:** calentamiento general 5 min separado de la
+  movilidad diario por zona antes de potencia/principal (domingo
+  movilidad es la sesión, 25–40 min; sábado calentamiento más
+  largo); potencia Lun empuje, Mié pierna, Vie tirón, un bloque
+  por grupo, 12–15 min (aproximación 2x3 + trabajo 4x3 RPE 7–8,
+  descanso 2–3 min cronometrado, despierta la zona sin fatigarla);
+  tempo obligatorio donde aplique, `4x3 Push Press (X3X1)`;
   skill/estrategia, base aeróbica, grip al final de espalda,
   microdosis pantorrilla/tibial aparte de accesorios, respiración
   por tarea — **estructura aprobada por Lenin el 14 Dic 2026**
   («Sí, ya si surge algo se ajusta»), ya no pendiente. Orden:
-  calentamiento → movilidad por zona del día → potencia
+  calentamiento general 5 min → movilidad por zona del día →
+  potencia
   Lun/Mié/Vie → principal → accesorios → core/extra que encaje →
   carrera/workout → vuelta a la calma. Regla de la zona del día
-  vigente para todo bloque.
+  vigente para todo bloque. (Calentamiento general 5 min
+  separado, potencia 12–15 min y tempo donde aplique: Lenin,
+  14 Dic 2026, de lo particular del lunes a la regla general.)
 - **Volumen:** series semanales con +20% pedido por Lenin,
   condicionado a monitoreo: pectoral 17–22, espalda 19–24,
   hombro 12–17, brazo 10–14/músculo, pierna 14–19 + sábado,

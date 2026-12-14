@@ -48,7 +48,8 @@ En los stats **SETS y REPS solo va el número, nunca nada más**.
   tempo y la colocación se leen en su instrucción:
   «Bajada en 5 s, subida explosiva, pausa de 1 s arriba. Manos
   sobre paralelas o KB, rodillas en el piso. Control total, sin
-  rebotes, sin ir al fallo.»
+  rebotes, sin ir al fallo.» (Ese `(5X1X)` es anterior al
+  estándar de tempo del 14 Dic 2026; ver «Tempo» abajo.)
 - Excepción: los bloques de workout/skill por tiempo no llevan
   sets/reps sino Formato/Duración («1 bloque», «20 min»,
   «CAP 20 min»); ahí el stat renderizado es Formato o Duración,
@@ -56,12 +57,49 @@ En los stats **SETS y REPS solo va el número, nunca nada más**.
   cantidades de repeticiones, una por movimiento, y sus viñetas
   van debajo.
 
+## Tempo (Lenin, 14 Dic 2026)
+
+**Tempo obligatorio donde aplique:** cuando la velocidad de
+ejecución o la pausa son parte del estímulo — potencia, principal
+o accesorio con pausa/control, movilidad de control — el tempo se
+prescribe explícito, no se deja implícito. Donde no aplica o no
+fue prescrito, no se inventa: sin tempo registrado, «sin dato».
+
+- **Formato en la prescripción:** `nxn` al inicio, nombre, tempo
+  entre paréntesis **después del nombre** y carga/colocación `@`
+  después del tempo: `4x3 Push Press (X3X1)`,
+  `4x6 Knee Push Ups (50X1) @Sobre Paralelas/KB`.
+- **En la tarjeta:** SETS y REPS siguen solo con el número; el
+  tempo **nunca va en REPS** ni pegado al `nxn`. La instrucción
+  debajo del nombre lo deletrea en palabras (qué baja, cuánto se
+  pausa en el fondo, qué sube), para que el atleta no tenga que
+  descifrar el código de pie, antes de cargar.
+- **Las 4 posiciones, en orden:** 1) **excéntrica** (bajada, el
+  músculo se alarga), 2) **pausa abajo** (en el fondo),
+  3) **concéntrica** (subida, el músculo se acorta),
+  4) **pausa arriba**. Un número son **segundos** en esa fase
+  (`0` = sin pausa); **`X`** = lo más rápido posible **con
+  control** en una fase de movimiento, y sin pausa deliberada
+  (transición inmediata) en una posición de pausa.
+- **Ejemplo `(X3X1)`:** bajada lo más rápido posible con control,
+  **3 segundos en el fondo**, subida lo más rápido posible con
+  control, 1 segundo de pausa arriba.
+- **Ejemplo histórico traducido:** el Knee Push Ups de Temo se
+  escribió `(5X1X)` el 9 Dic 2026, antes de este estándar, con
+  la ejecución registrada «bajada en 5 s, subida explosiva,
+  pausa de 1 s arriba». En la notación estándar de 4 posiciones
+  esa misma ejecución se escribe **`(50X1)`** (excéntrica 5,
+  pausa abajo 0, concéntrica X, pausa arriba 1). Al reescribir
+  una fila vieja se traduce la notación **sin cambiar la
+  ejecución registrada**; no se reinterpreta en silencio.
+
 ## Orden de la sesión
 
-Instrucciones → Calentamiento → Movilidad (por zona del día) →
+Calentamiento general (5 min) → Movilidad (por zona del día) →
 Potencia (solo si toca, fresca) → Principal → Accesorios →
 Core/extra que encaje → Carrera/Workout → Vuelta a la calma →
-Video. La Base Aeróbica va después del workout/prueba o tras el
+Video. Las instrucciones no son un bloque en este orden: viven
+dentro de la tarjeta de cada movimiento, debajo del nombre. La Base Aeróbica va después del workout/prueba o tras el
 gym, como cierre aeróbico del día, donde encaje sin robar al
 siguiente bloque. El Skill/estrategia va antes del workout y,
 cuando el entrenador lo prescribe antes del principal (práctica
@@ -84,9 +122,21 @@ readiness/HRV/sueño de anoche lo aguanta. Si una es no, fuera.
 Entrenar lo máximo que el cuerpo sea apto = más estímulos que
 sumen sin interferir, no más horas ni más fatiga.
 
-Orden fijo: calentamiento → movilidad por zona del día →
-potencia Lun/Mié/Vie → principal → accesorios → core/extra que
-encaje → carrera/workout → vuelta a la calma. Video al final.
+Orden fijo: **calentamiento general 5 min, separado de la
+movilidad** → movilidad por zona del día → potencia Lun/Mié/Vie
+→ principal → accesorios → core/extra que encaje →
+carrera/workout → vuelta a la calma. Video al final.
+
+- **Calentamiento general 5 min, separado de la movilidad
+  (Lenin, 14 Dic 2026):** sube temperatura, FC y flujo (bici,
+  remo o caminadora suave, respiración nasal). La movilidad por
+  zona prepara la articulación específica del día; una no hace
+  de la otra: movilidad sin calentamiento = articulación suelta
+  con el cuerpo frío antes de la potencia; calentamiento sin
+  movilidad = cuerpo caliente con la zona rígida. Excepciones:
+  **domingo la movilidad es la sesión** (25–40 min, sin bloque
+  de calentamiento aparte) y **sábado calentamiento más largo**,
+  porque el workout comprometido lo exige.
 
 - **Movilidad diario por zona:** Lun/Jue hombro, torácica,
   escápula (Jue suma tobillo/cadera cortos antes de correr);
@@ -97,10 +147,17 @@ encaje → carrera/workout → vuelta a la calma. Video al final.
   Antes de potencia es activa y específica (8–12 min); el
   estiramiento largo pasivo antes de esfuerzo explosivo baja la
   potencia. Diario corto gana a semanal largo para ROM limitado.
-- **Potencia Lun/Mié/Vie, un bloque por grupo basta:** Lun empuje,
-  Mié pierna, Vie tirón. Fresca al inicio, 3–5×3–5, intención
-  máxima, descanso 2–3 min, nunca al fallo. Es neural: más
-  volumen no es más potencia, es fatiga que roba al principal.
+- **Potencia Lun/Mié/Vie, un bloque por grupo basta, 12–15 min
+  (Lenin, 14 Dic 2026):** Lun empuje, Mié pierna, Vie tirón.
+  Fresca, tras calentamiento y movilidad. **Aproximación 2x3**
+  ligero subiendo carga + **trabajo 4x3, RPE 7–8, nunca al
+  fallo**, descanso **2–3 min cronometrado** entre series. La
+  demanda sube con tiempo, aproximación y carga progresiva, no
+  con más reps: es neural, más volumen es fatiga que roba al
+  principal. **La potencia despierta la zona, no la fatiga; el
+  principal es el que carga** (ej. lunes Push Press despierta el
+  empuje sin fatigar el pectoral del Bench Press). Con tempo
+  obligatorio donde aplique (ej. `4x3 Push Press (X3X1)`).
 - **Skill/estrategia:** bloque corto de técnica a baja fatiga
   (sled técnica, wall balls ritmo, transiciones roxzone,
   estrategia por km), solo donde encaje (ej. Mar tras principal).
@@ -176,8 +233,8 @@ tan bien está haciendo, no sensaciones:
 | Base Aeróbica | Trabajo continuo en Zona 2, cierre aeróbico | Nombre del equipo/movimiento (Bike Erg) | «1 bloque», no sets | Duración («20 min») | No: trabajo continuo | La zona («Zona 2») debajo del nombre | **Base Aeróbica (azul claro)** + RPE 3 (Zona 2) |
 | Skill | Práctica técnica | Nombre del movimiento | Sí, el esquema (4x6) o «1 bloque» | Sí, reps o duración (10–15 min) | No: es práctica, no series con pausa | **Siempre**, debajo del nombre, en viñetas cortas, con tempo, posición y control | **Técnica (azul)** + RPE si trae intensidad prescrita |
 | Movilidad | Preparar rango/articulación, diario por zona del día | Nombre del movimiento | Sí | Sí | Sí, **3 min** | Si el movimiento es poco conocido | **Movilidad (azul)** + RPE si trae intensidad prescrita |
-| Calentamiento | Activación | Nombre del movimiento | Sí | Sí | No lleva stat propio | Poco conocido: superíndice + instrucción 2–3 renglones + ilustración | Sin banner |
-| Potencia | Fuerza rápida, neural, fresca Lun/Mié/Vie | Nombre del movimiento | Sí, 3–5 | Sí, 3–5 | Sí, 2–3 min | Solo si ejecución específica; intención máxima, nunca al fallo | RPE |
+| Calentamiento | General, 5 min, separado de movilidad (sábado más largo; domingo no, movilidad es la sesión) | Nombre del movimiento | Sí | Sí | No lleva stat propio | Poco conocido: superíndice + instrucción 2–3 renglones + ilustración | Sin banner |
+| Potencia | Fuerza rápida, neural, fresca Lun/Mié/Vie, 12–15 min | Nombre del movimiento, tempo entre paréntesis si aplica | Sí, 2x3 aproximación + 4x3 trabajo | Sí, 3 | Sí, 2–3 min cronometrado | Tempo deletreado en palabras; intención máxima, nunca al fallo, RPE 7–8 | RPE |
 | Skill/estrategia | Técnica HYROX a baja fatiga | Nombre de la práctica | «1 bloque» o esquema | Duración o reps | No: es práctica | **Siempre**, viñetas cortas | **Técnica (azul)** + RPE si trae intensidad |
 | Grip | Agarre, al final de espalda | Nombre (colgado, farmer carry) | Sí | Tiempo o distancia | Sí, 2 min | Solo si ejecución específica | RPE |
 | Microdosis pantorrilla/tibial | Frecuencia, aparte de accesorios de pierna | Nombre del movimiento | Sí, 2–3 | Sí | Sí, 2 min | Si poco conocido | RPE |
@@ -317,7 +374,7 @@ tan bien está haciendo, no sensaciones:
   Temo, miércoles 9 Dic 2026 — «Inicia en la pared y ve despegando
   poco a poco una pierna y luego las dos. Después practica el hold
   sin pared.»
-- **No confundir con Movilidad:** 4x6 Knee Push Ups (5X1X)
+- **No confundir con Movilidad:** 4x6 Knee Push Ups (50X1)
   @Sobre Paralelas/KB, Temo, jueves 10 Dic 2026, se guardó primero
   como Skill y Lenin lo corrigió el 9 Dic 2026: **es Movilidad, no
   Skill**, y va al inicio del día. El banner Técnica es solo para
@@ -334,18 +391,26 @@ tan bien está haciendo, no sensaciones:
 - Va al inicio del día (orden 2 del cronograma), antes del
   principal. **No lleva banner Técnica**: ese es solo para Skill
   real.
-- Ejemplo real: 4x6 Knee Push Ups (5X1X) @Sobre Paralelas/KB,
+- Ejemplo real: 4x6 Knee Push Ups (50X1) @Sobre Paralelas/KB,
   Temo, jueves 10 Dic 2026, antes del Bench Press. Es Movilidad,
   no Skill (corrección de Lenin, 9 Dic 2026): técnica y control,
-  fresco, sin ir al fallo. Tempo 5X1X: bajada en 5 s, subida
-  explosiva, pausa de 1 s arriba. Manos sobre paralelas o KB,
-  rodillas en el piso. Control total, sin rebotes, sin ir al
+  fresco, sin ir al fallo. Tempo (50X1) en la notación estándar
+  del 14 Dic 2026 — se escribió (5X1X) el 9 Dic, antes del
+  estándar, misma ejecución —: bajada en 5 s, sin pausa abajo,
+  subida explosiva, pausa de 1 s arriba. Manos sobre paralelas o
+  KB, rodillas en el piso. Control total, sin rebotes, sin ir al
   fallo. Progresión del handstand hold del miércoles. En Sheets se
-  escribe «Movilidad: 4x6 Knee Push Ups (5X1X) @Sobre
+  escribe «Movilidad: 4x6 Knee Push Ups (50X1) @Sobre
   Paralelas/KB» al inicio del Volumen.
 
 ## Calentamiento
 
+- **General, 5 min, bloque separado de la movilidad por zona
+  (Lenin, 14 Dic 2026):** sube temperatura, FC y flujo (bici,
+  remo o caminadora suave). No prepara la articulación
+  específica — eso es la movilidad que sigue — ni la movilidad
+  lo sustituye. Sábado más largo (workout comprometido);
+  domingo no lleva bloque aparte: la movilidad es la sesión.
 - Activación, pasos numerados, movimientos en orden.
 - Los movimientos poco conocidos llevan superíndice formal que
   abre una instrucción de 2–3 renglones y una ilustración vectorial
@@ -384,7 +449,8 @@ decide en este glosario y en el Protocolo; el parseo vive en
 `index.html`, pero estos valores son el contrato entre ambos:
 
 - **Cada bloque se pinta como tarjeta propia**, en orden de
-  cronograma de la sesión (calentamiento → movilidad por zona →
+  cronograma de la sesión (calentamiento general 5 min →
+  movilidad por zona →
   potencia → principal → accesorios → core/extra → carrera/
   workout → vuelta a la calma → video). Sin bloque en Sheets no
   se pinta tarjeta vacía.
@@ -394,8 +460,12 @@ decide en este glosario y en el Protocolo; el parseo vive en
   stats de la tarjeta. Unilateral siempre `n/n` en REPS
   (`12/12` en `4x12/12 Patada de glúteo en polea` = 12 por
   lado), nunca `/lado` (Lenin, 14 Dic 2026).
-  Peso con `@` después del nombre; tempo y colocación en la
-  instrucción, debajo del nombre, nunca en los stats.
+  Peso con `@` después del nombre; tempo entre paréntesis
+  después del nombre en la prescripción (`4x3 Push Press
+  (X3X1)`; Lenin, 14 Dic 2026), deletreado en palabras en la
+  instrucción debajo del nombre, nunca en los stats ni en REPS.
+  Orden de tarjeta: calentamiento general 5 min como bloque
+  propio, separado de la tarjeta de movilidad por zona.
 - **Descanso dentro del bloque**, en su stat, nunca como bloque
   aparte ni inventado: accesorios **2 min siempre**, movilidad
   **3 min**, principal/potencia **2–3 min** (máxima 3–5 min).

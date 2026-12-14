@@ -11,7 +11,7 @@ con un valor que indica repeticiones **por costado**, porque es un
 ejercicio unilateral (ej. `12/12`, `10-12/10-12`). Fuera de eso,
 nada más.
 
-- **Nunca en REPS**: el tempo (ej. `5X1X`), la colocación o el
+- **Nunca en REPS**: el tempo (ej. `(X3X1)`), la colocación o el
   equipo (ej. `@Sobre Paralelas/KB`), la carga `@`, el descanso,
   la intensidad, ni texto de ningún tipo.
 - El **tempo** y la **colocación** van en la **instrucción** del
@@ -21,7 +21,8 @@ nada más.
   tempo y la colocación se leen en su instrucción: «Bajada en 5 s,
   subida explosiva, pausa de 1 s arriba. Manos sobre paralelas o
   KB, rodillas en el piso. Control total, sin rebotes, sin ir al
-  fallo.»
+  fallo.» (Ese `(5X1X)` del 9 Dic es anterior al estándar de
+  tempo del 14 Dic 2026; esa ejecución hoy se escribe `(50X1)`.)
 - La **carga** va con `@` en el título del ejercicio
   **después del nombre** (`3x6 Bench Press @185 lb`), nunca en REPS.
 
@@ -49,6 +50,20 @@ ya no se escribe `/lado`. Población reconoce filas viejas con
 `/lado` y al reescribirlas las pasa a `n/n` sin perder la dosis
 (`3x12/lado Pallof Press` → `3x12/12 Pallof Press`). Un rango
 unilateral conserva la misma lógica: `10-12/10-12`.
+
+## Tempo y reps (Lenin, 14 Dic 2026)
+
+Tempo obligatorio donde aplique (velocidad/pausa = estímulo:
+potencia, pausa/control, movilidad de control), explícito en la
+prescripción tras el nombre: `4x3 Push Press (X3X1)` — `nxn` al
+inicio, nombre, tempo entre paréntesis, `@` después. Las 4
+posiciones: excéntrica / pausa abajo (fondo) / concéntrica /
+pausa arriba; número = segundos, `X` = lo más rápido posible con
+control (`(X3X1)`: bajada rápida con control, 3 s en el fondo,
+subida rápida con control, 1 s arriba). **Nunca en REPS** ni
+pegado al `nxn`: REPS de ese Push Press es solo `3`, y la
+instrucción debajo del nombre deletrea el tempo en palabras.
+Detalle en `GLOSARIO-BLOQUES.md` §Tempo.
 
 ## Qué son las reps y qué no son
 
@@ -94,7 +109,9 @@ unilateral conserva la misma lógica: `10-12/10-12`.
 
 ## Formas que NO son reps
 
-- `6 (5X1X)`: el `(5X1X)` es tempo, va en la instrucción.
+- `6 (X3X1)`: el `(X3X1)` es tempo; en la prescripción va tras
+  el nombre (`4x3 Push Press (X3X1)`), nunca dentro de REPS, y
+  la instrucción lo deletrea en palabras.
 - `6 @Sobre Paralelas/KB`: el `@...` es colocación/equipo, va en
   la instrucción (o en el título, si es carga).
 - `6, descanso 2 min`: el descanso va en su propio stat.
@@ -106,8 +123,9 @@ unilateral conserva la misma lógica: `10-12/10-12`.
 
 - En el Volumen (columna H), el esquema va **al inicio del
   texto del ejercicio, antes del nombre** (Lenin, 14 Dic 2026):
-  `3x6 Bench Press`, `3x12 Chest Fly`, `4x6 Knee Push Ups (5X1X)
-  @Sobre Paralelas/KB`. Nunca `Chest Fly 3x12`. El parser separa
+  `3x6 Bench Press`, `3x12 Chest Fly`, `4x3 Push Press (X3X1)`,
+  `4x6 Knee Push Ups (50X1) @Sobre Paralelas/KB`. Nunca
+  `Chest Fly 3x12`. El parser separa
   el `3x` (sets) del `6` (reps) y puebla los stats solo con el
   número; el tempo y la colocación no se pegan a REPS, se
   guardan para la instrucción.

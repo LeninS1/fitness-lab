@@ -86,9 +86,15 @@ Preguntas mínimas por sección (detalle y opciones en el glosario):
    nutrición kcal/proteína.
 4. **División semanal:** qué grupos/sesión lunes, martes,
    miércoles, jueves, viernes, sábado y domingo; descanso.
-5. **Estructura de sesión:** movilidad sí/no, diario sí/no, antes
-   de potencia o días sin potencia, siempre por zona del día;
-   potencia sí/no, qué días, un bloque por grupo; principal,
+5. **Estructura de sesión:** calentamiento general separado de
+   la movilidad (estándar 5 min; domingo movilidad es la
+   sesión, sábado más largo); movilidad sí/no, diario sí/no,
+   antes de potencia o días sin potencia, siempre por zona del
+   día; potencia sí/no, qué días, un bloque por grupo, 12–15 min
+   (aproximación 2x3 + trabajo 4x3 RPE 7–8, descanso 2–3 min
+   cronometrado, despierta sin fatigar); tempo obligatorio
+   donde aplique (`4x3 Push Press (X3X1)`, 4 posiciones,
+   nunca en REPS); principal,
    accesorios, core/flexores, skill/estrategia, workout, base
    aeróbica, grip, microdosis pantorrilla/tibial, respiración,
    vuelta a la calma, video; orden fijo de sesión.
@@ -124,8 +130,9 @@ alternativa antes de registrarlo.
 Bloque 1 de Lenin, 14 Dic 2026 – 31 Ene 2027, llenado al final de
 `GLOSARIO-PROTOCOLO-PROGRAMACION-CICLO.md`: doble pico A León/CDMX
 con Acapulco B, ATHX desestimado, hipertrofia 7 semanas, división
-Lun–Sáb + Dom movilidad, movilidad diario por zona, potencia
-Lun-Mié-Vie un bloque por grupo, volumen +20% condicionado a
+Lun–Sáb + Dom movilidad, calentamiento general 5 min separado,
+movilidad diario por zona, potencia Lun-Mié-Vie un bloque por
+grupo 12–15 min, tempo donde aplique, volumen +20% condicionado a
 monitoreo, carrera Lun Z2 / Jue Z3 alta con HRM 600 / Sáb
 comprometida, controles cada 2–3 semanas desde diciembre.
 

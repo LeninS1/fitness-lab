@@ -36,12 +36,19 @@ en la instrucción.
    reps van siempre en forma `n/n`: `12/12`, `10-12/10-12`.
    Fila vieja con `/lado` se lee igual y al reescribirse pasa
    a `n/n` sin perder la dosis (`3x12/lado` → `3x12/12`).
-3. Si el ejercicio trae tempo (`5X1X`) o colocación
-   (`@Sobre Paralelas/KB`), **no** van en REPS: van en la
-   instrucción del movimiento, debajo del nombre. Ejemplo real:
-   4x6 Knee Push Ups (5X1X) @Sobre Paralelas/KB → REPS `6`;
-   la instrucción dice la bajada en 5 s, la subida explosiva,
-   la pausa de 1 s arriba y las manos sobre paralelas o KB.
+3. Si el ejercicio trae tempo (`(X3X1)`, obligatorio donde
+   aplique; Lenin, 14 Dic 2026) o colocación
+   (`@Sobre Paralelas/KB`), **no** van en REPS: el tempo va
+   entre paréntesis tras el nombre en la prescripción
+   (`4x3 Push Press (X3X1)` → REPS `3`) y la instrucción debajo
+   del nombre lo deletrea en palabras. 4 posiciones: excéntrica
+   / pausa abajo (fondo) / concéntrica / pausa arriba; número =
+   segundos, `X` = lo más rápido posible con control. Ejemplo
+   real: 4x6 Knee Push Ups (50X1) @Sobre Paralelas/KB → REPS
+   `6`; la instrucción dice la bajada en 5 s, sin pausa abajo,
+   la subida explosiva, la pausa de 1 s arriba y las manos
+   sobre paralelas o KB. (Se escribió `(5X1X)` el 9 Dic, antes
+   del estándar; misma ejecución.)
 4. Si el bloque es por tiempo (plancha, handstand hold, Bike
    Erg), no lleva reps: lleva Duración.
 5. Si el bloque es un workout, las reps no van en un stat: van
@@ -62,7 +69,9 @@ en la instrucción.
   12 por lado. Nunca `4x12/lado`.
 - **3x10-12/10-12 Seated Straight Leg Over Kettlebell**
   (Temo, lunes): REPS `10-12/10-12`, por costado.
-- **4x6 Knee Push Ups (5X1X) @Sobre Paralelas/KB** (Temo,
+- **4x3 Push Press (X3X1)** (potencia): REPS `3`. El tempo va
+  tras el nombre y deletreado en la instrucción, no en REPS.
+- **4x6 Knee Push Ups (50X1) @Sobre Paralelas/KB** (Temo,
   jueves, movilidad): REPS `6`. El tempo y la colocación van
   en la instrucción, no en REPS.
 - **3x Superset: Bar dips 8, Bench dips 12** (Marc, lunes):

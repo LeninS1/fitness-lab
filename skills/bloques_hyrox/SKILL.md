@@ -49,9 +49,13 @@ iba en el título. Peso `@` después del nombre
 
 ## Estructura oficial de sesión — Bloque 1 (aprobada por Lenin, 14 Dic 2026)
 
-Orden fijo: calentamiento → movilidad por zona del día →
-potencia Lun/Mié/Vie → principal → accesorios → core/extra que
-encaje → carrera/workout → vuelta a la calma → video.
+Orden fijo: **calentamiento general 5 min, separado de la
+movilidad** → movilidad por zona del día → potencia Lun/Mié/Vie
+→ principal → accesorios → core/extra que encaje →
+carrera/workout → vuelta a la calma → video. Calentamiento y
+movilidad no se sustituyen (temperatura/FC vs articulación de la
+zona); domingo la movilidad es la sesión, sábado calentamiento
+más largo (Lenin, 14 Dic 2026).
 
 **Regla de la zona del día:** todo bloque obedece a la(s) zona(s)
 que se busca trabajar ese día; nada de movilidad de pierna el
@@ -65,7 +69,23 @@ readiness/HRV/sueño lo aguanta.
   hombro/torácica, Sáb cadera/tobillo/hombro 8 min, Dom
   principal 25–40 min. Antes de potencia, activa 8–12 min.
 - Potencia **Lun empuje, Mié pierna, Vie tirón**, un bloque por
-  grupo basta, fresca 3–5×3–5, descanso 2–3 min, nunca al fallo.
+  grupo basta, **12–15 min: aproximación 2x3 ligero subiendo
+  carga + trabajo 4x3 RPE 7–8, descanso 2–3 min cronometrado,
+  nunca al fallo** (Lenin, 14 Dic 2026). Despierta la zona, no
+  la fatiga; el principal carga. La demanda sube con
+  tiempo/aproximación/carga, no con reps.
+- **Tempo obligatorio donde aplique** (velocidad/pausa =
+  estímulo: potencia, pausa/control, movilidad de control):
+  `nxn` + nombre + tempo entre paréntesis, ej.
+  `4x3 Push Press (X3X1)`. 4 posiciones: excéntrica / pausa
+  abajo (fondo) / concéntrica / pausa arriba; número =
+  segundos, `X` = lo más rápido posible con control (en pausa:
+  sin pausa deliberada). `(X3X1)` = bajada rápida con control,
+  3 s en el fondo, subida rápida con control, 1 s arriba.
+  Nunca en REPS ni pegado al `nxn`; la instrucción debajo del
+  nombre lo deletrea en palabras. Donde no aplica, no se
+  inventa. Histórico `(5X1X)` Knee Push Ups (9 Dic, antes del
+  estándar) = `(50X1)` hoy, misma ejecución.
 - Skill/estrategia, base aeróbica, grip (final de espalda),
   microdosis pantorrilla/tibial (aparte de accesorios de pierna,
   Mié/Sáb) y respiración por tarea (correr, fuerza, sled push,
@@ -80,7 +100,12 @@ readiness/HRV/sueño lo aguanta.
 ## Cómo se articulan los valores en el sitio web / app
 
 El texto del ejercicio empieza con el `nxn` (`4x12 Chest Fly`,
-Lenin, 14 Dic 2026) y el peso `@` va después del nombre. Cada
+Lenin, 14 Dic 2026), el tempo va entre paréntesis después del
+nombre donde aplique (`4x3 Push Press (X3X1)`, nunca en REPS,
+deletreado en la instrucción) y el peso `@` después del tempo.
+Calentamiento general 5 min es tarjeta propia, separada de la
+movilidad por zona (domingo movilidad es la sesión; sábado
+calentamiento más largo). Cada
 bloque, tarjeta propia en orden de cronograma; sets solo
 número, reps solo número en los stats; descanso dentro del bloque (accesorios
 2 min, movilidad 3 min, principal/potencia 2–3 min; AMRAP,
@@ -118,7 +143,8 @@ aparece en el texto:
 - **Movilidad**: prepara rango/articulación para el principal,
   diario por zona del día.
 - **Potencia**: fuerza rápida neural, fresca Lun/Mié/Vie, un
-  bloque por grupo, 3–5×3–5, nunca al fallo.
+  bloque por grupo, 12–15 min (2x3 aproximación + 4x3 trabajo
+  RPE 7–8, descanso 2–3 min cronometrado), nunca al fallo.
 - **Skill/estrategia**: técnica HYROX a baja fatiga.
 - **Grip**: agarre al final del día de espalda.
 - **Microdosis pantorrilla/tibial**: dosis corta frecuente,
@@ -211,7 +237,7 @@ Aplicar la tabla del glosario. Por bloque:
   al fallo.
 - Ejemplo: handstand hold 10–15 min, Temo, miércoles 9 Dic
   2026.
-- **No confundir con Movilidad:** 4x6 Knee Push Ups (5X1X)
+- **No confundir con Movilidad:** 4x6 Knee Push Ups (50X1)
   @Sobre Paralelas/KB, Temo, jueves 10 Dic 2026, se guardó primero
   como Skill y Lenin lo corrigió el 9 Dic 2026: **es Movilidad, no
   Skill**, y va al inicio del día. El banner Técnica es solo para
@@ -224,12 +250,14 @@ Aplicar la tabla del glosario. Por bloque:
 - Va al inicio del día, antes de potencia/principal. Banner
   **Movilidad azul**, junto al RPE si trae intensidad. **No lleva
   banner Técnica** (solo Skill real).
-- Ejemplo: 4x6 Knee Push Ups (5X1X) @Sobre Paralelas/KB, Temo,
-  jueves 10 Dic 2026 — bajada 5 s, subida explosiva, pausa 1 s
+- Ejemplo: 4x6 Knee Push Ups (50X1) @Sobre Paralelas/KB, Temo,
+  jueves 10 Dic 2026 — bajada 5 s, sin pausa abajo, subida
+  explosiva, pausa 1 s
   arriba, manos sobre paralelas o KB, rodillas en el piso, control
   total, sin rebotes, sin ir al fallo. Progresión del handstand
   hold del miércoles. En Sheets: «Movilidad: 4x6 Knee Push Ups
-  (5X1X) @Sobre Paralelas/KB» al inicio del Volumen.
+  (50X1) @Sobre Paralelas/KB» al inicio del Volumen. (Se
+  escribió (5X1X) el 9 Dic, antes del estándar de tempo.)
 
 **Calentamiento**
 - Pasos numerados. Poco conocido: superíndice + instrucción

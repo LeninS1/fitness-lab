@@ -20,6 +20,17 @@ por movimiento. Nunca un párrafo, nunca texto interno.
 - **Sí**: qué hacer (una acción por viñeta), en qué orden, cómo
   (tempo, rango, carga `@`, pausa), cuándo parar o qué cuenta como
   hecho, seguridad solo si hay un riesgo concreto.
+- **Tempo (Lenin, 14 Dic 2026): obligatorio donde aplique**
+  (velocidad/pausa = estímulo: potencia, pausa/control,
+  movilidad de control), explícito tras el nombre:
+  `4x3 Push Press (X3X1)`. 4 posiciones: excéntrica / pausa
+  abajo (fondo) / concéntrica / pausa arriba; número = segundos,
+  `X` = lo más rápido posible con control. Nunca en REPS ni
+  pegado al `nxn`; la instrucción lo deletrea en palabras
+  («Baja con control, 3 s en el fondo, sube rápido, 1 s
+  arriba»). Donde no aplica o no fue prescrito, no se inventa.
+  Histórico `(5X1X)` (9 Dic) = `(50X1)` en el estándar, misma
+  ejecución registrada.
 - **No**: residuos de instrucciones internas, razones por las que va
   cada cosa, etiquetas de lógica interna, textos de ejemplo, mensajes
   de sistema, referencias a columnas de Sheets. Solo lo que el
@@ -42,7 +53,9 @@ bloque):
   "por minuto", "si...", "hasta...", "escala", "max reps") → **sí**,
   una instrucción por renglón, nunca en una sola línea corrida.
 - Ejecución específica ("tempo", "pausa", "rango", "controlado",
-  "sin rebotar") → **sí**, lo específico va escrito.
+  "sin rebotar", un código tipo `(X3X1)`) → **sí**, lo
+  específico va escrito y el tempo se deletrea en palabras,
+  nunca solo el código.
 - Bloque estándar conocido ("Bench Press", "Back Squat", "3x6",
   "3x12") con series, reps y descanso completos → **no lleva**
   instrucciones; no rellenar. Los números ya lo dicen todo.
