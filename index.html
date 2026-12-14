@@ -1094,6 +1094,10 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
         <div class="deck-head"><span class="deck-num" aria-hidden="true">2</span><div><h3>Movilidad</h3></div></div>
         <div class="excards" id="d-movilidad"></div>
       </section>
+      <section class="deck-block deck-block--principal" id="d-potencia-block" data-block-type="potencia" data-crono="2.5">
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">3</span><div><h3>Potencia</h3></div></div>
+        <div class="excards" id="d-potencia"></div>
+      </section>
       <section class="deck-block deck-block--principal" id="d-principal-block" data-block-type="principal" data-crono="3">
         <div class="deck-head"><span class="deck-num" aria-hidden="true">3</span><div><h3>Ejercicio principal</h3></div></div>
         <div class="excards" id="d-principal"></div>
@@ -1514,6 +1518,7 @@ var CRONOGRAMA = [
   { key:"descargas", order:-1, label:"Archivos .FIT", fase:"Para tu reloj" },
   { key:"calentamiento", order:1, label:"Calentamiento", fase:"Activación" },
   { key:"movilidad", order:2, label:"Movilidad", fase:"Preparación articular" },
+  { key:"potencia", order:2.5, label:"Potencia", fase:"Fresco · nunca al fallo" },
   { key:"principal", order:3, label:"Principal", fase:"Fresco · mayor demanda" },
   { key:"accesorios", order:4, label:"Accesorios", fase:"Volumen complementario" },
   { key:"skill", order:5, label:"Skill", fase:"Técnica · antes del workout" },
@@ -2110,6 +2115,20 @@ function parseExerciseString(str){
      El 3x nunca va en el título. */
   var sup = parseSupersetText(t);
   if(sup) return sup;
+  /* Formato Lenin 14 Dic 2026: el nxn va AL INICIO del nombre
+     ("4x12 Chest Fly", unilateral "4x12/12 Patada de glúteo en
+     polea", "2x30/30 seg Estiramiento dorsal"). Tempo entre
+     paréntesis y @ después del nombre quedan como nota. */
+  var lead = t.replace(/^[-•]\s*/, "").match(/^(\d+)\s*[x×]\s*([0-9]+(?:\s*[-–]\s*[0-9]+)?(?:\s*\/\s*[0-9]+(?:\s*[-–]\s*[0-9]+)?)?(?:\s*seg)?)\s+(.+)$/i);
+  if(lead){
+    ex.sets = lead[1];
+    ex.reps = lead[2].replace(/\s+/g, " ").replace(/\s*\/\s*/g, "/");
+    var leadName = lead[3].trim();
+    var leadTempo = leadName.match(/\(([^)]+)\)/);
+    if(leadTempo){ ex.nota = "(" + leadTempo[1].trim() + ")"; leadName = (leadName.slice(0, leadTempo.index) + " " + leadName.slice(leadTempo.index + leadTempo[0].length)).replace(/\s+/g, " ").trim(); }
+    ex.name = leadName;
+    return ex;
+  }
   /* Workout corrido en una sola cadena ("EMOM 20 min, Min 1 …, Min 2 …"):
      el título es el workout y cada Min es un renglón de su lista. */
   var minList = extractMinList(t);
@@ -2572,6 +2591,7 @@ function dayIntensityInfo(d){
     });
   }
   collect(det.movilidad, "Movilidad");
+  collect(det.potencia, "Potencia");
   collect(det.principal, "Principal");
   collect(det.accesorios, "Accesorio");
   collect(det.workout, "Workout");
@@ -2599,7 +2619,7 @@ function dayIntensityInfo(d){
    Excepción: un "Superset" tras "|" NO es workout, es un accesorio
    más (ver parseSupersetText). */
 function parseVolumenBlocks(volumen){
-  var out = { principal: [], accesorios: [], workout: [], skill: [], movilidad: [], baseAerobica: [] };
+  var out = { principal: [], accesorios: [], workout: [], skill: [], movilidad: [], potencia: [], baseAerobica: [] };
   var text = String(volumen || "").trim();
   if(!text) return out;
   var low = text.toLowerCase();
@@ -2617,6 +2637,11 @@ function parseVolumenBlocks(volumen){
      (EMOM / AMRAP / FOR TIME / Min 1). */
   var skillText = "";
   var movilidadText = "";
+  var potenciaText = "";
+  var principalText = "";
+  var accesoriosText = "";
+  var extraText = "";
+  var carreraText = "";
   var baseAerobicaText = "";
   var supersetText = "";
   var workoutParts = [];
@@ -2624,9 +2649,14 @@ function parseVolumenBlocks(volumen){
   text.split(/\s*\|\s*/).forEach(function(seg){
     var s = String(seg || "").trim();
     if(!s) return;
-    if(/^skill\s*:/i.test(s)) skillText = s.replace(/^\s*skill\s*:\s*/i, "").trim();
-    else if(/^movilidad\s*:/i.test(s)) movilidadText = s.replace(/^\s*movilidad\s*:\s*/i, "").trim();
-    else if(/^base\s*aer[oó]bica\s*:/i.test(s)) baseAerobicaText = s.replace(/^\s*base\s*aer[oó]bica\s*:\s*/i, "").trim();
+    if(/^skill\s*:/i.test(s)) skillText = (skillText ? skillText + ", " : "") + s.replace(/^\s*skill\s*:\s*/i, "").trim();
+    else if(/^movilidad\s*:/i.test(s)) movilidadText = (movilidadText ? movilidadText + ", " : "") + s.replace(/^\s*movilidad\s*:\s*/i, "").trim();
+    else if(/^potencia\s*:/i.test(s)) potenciaText = (potenciaText ? potenciaText + ", " : "") + s.replace(/^\s*potencia\s*:\s*/i, "").trim();
+    else if(/^principal\s*:/i.test(s)) principalText = (principalText ? principalText + ", " : "") + s.replace(/^\s*principal\s*:\s*/i, "").trim();
+    else if(/^accesorios\s*:/i.test(s)) accesoriosText = (accesoriosText ? accesoriosText + ", " : "") + s.replace(/^\s*accesorios\s*:\s*/i, "").trim();
+    else if(/^(core|grip|microdosis)\s*:/i.test(s)) extraText = (extraText ? extraText + ", " : "") + s.replace(/^\s*(core|grip|microdosis)\s*:\s*/i, "").trim();
+    else if(/^carrera\s*:/i.test(s)) carreraText = (carreraText ? carreraText + ", " : "") + s.replace(/^\s*carrera\s*:\s*/i, "").trim();
+    else if(/^base\s*aer[oó]bica\s*:/i.test(s)) baseAerobicaText = (baseAerobicaText ? baseAerobicaText + ", " : "") + s.replace(/^\s*base\s*aer[oó]bica\s*:\s*/i, "").trim();
     else if(/^superset\b/i.test(s)) supersetText = (supersetText ? supersetText + ", " : "") + s;
     else if(/^workout\s*:/i.test(s)) workoutParts.push(s.replace(/^\s*workout\s*:\s*/i, "").trim());
     else if(/^(EMOM|AMRAP|FOR TIME|WOD)\b/i.test(s) || /\bMin\s*\d+\s*:/i.test(s)) workoutParts.push(s);
@@ -2703,6 +2733,27 @@ function parseVolumenBlocks(volumen){
       } else { baseAerobicaText = bk.replace(/^\s*base\s*aer[oó]bica\s*:\s*/i, "").trim(); gymText = gymText.slice(0, bi).trim(); }
     }
   }
+  /* Lista de ejercicios con dosis separada por comas: cada viñeta
+     es UNA tarjeta. Antes Movilidad/Potencia se parseaban como UN
+     solo ejercicio y solo entraba la primera viñeta (bug reportado
+     por Lenin 14 Dic 2026). */
+  function parseDosedList(text, focus){
+    var parts = String(text || "").split(/;\s*/).length > 1 ? String(text).split(/;\s*/) : splitCommaDosed(text);
+    var list = parts.map(function(part){ return parseExerciseString(part); }).filter(function(e){ return e.name; });
+    list = foldRestBlocks(list);
+    list.forEach(function(e){
+      e.focus = focus;
+      e.sets = cleanDoseSets(e.sets);
+      e.reps = cleanDoseReps(e.reps);
+      if(e.nota && /^\([^)]+\)$/.test(e.nota) && notaBase(e.name)) e.nota = "";
+    });
+    return list;
+  }
+  if(movilidadText) out.movilidad = parseDosedList(movilidadText, "Movilidad");
+  if(potenciaText) out.potencia = parseDosedList(potenciaText, "Potencia");
+  if(principalText) out.principal = parseDosedList(principalText, "Principal");
+  if(accesoriosText) out.accesorios = parseDosedList(accesoriosText, "Accesorio");
+  if(extraText) out.accesorios = out.accesorios.concat(parseDosedList(extraText, "Accesorio"));
   if(gymText){
     var gymParts = gymText.split(/;\s*/).length > 1 ? gymText.split(/;\s*/) : splitCommaDosed(gymText);
     var gymEx = gymParts.map(function(p){ return parseExerciseString(p); }).filter(function(e){ return e.name; });
@@ -2713,7 +2764,11 @@ function parseVolumenBlocks(volumen){
        el principal caía al 2-3 min razonado (bug 9 Dic 2026, lunes
        de Marc). */
     gymEx = foldRestBlocks(gymEx);
-    if(gymEx.length){ out.principal = [gymEx[0]]; out.accesorios = gymEx.slice(1); }
+    if(gymEx.length){
+      if(!out.principal.length) out.principal = [gymEx[0]];
+      else out.accesorios.push(gymEx[0]);
+      out.accesorios = out.accesorios.concat(gymEx.slice(1));
+    }
   }
   /* Superset tras "|": accesorio, no workout. Su 3x va en Sets,
      sus reps en viñetas y su descanso en su stat. */
@@ -2721,7 +2776,9 @@ function parseVolumenBlocks(volumen){
     var supEx = parseSupersetText(supersetText);
     if(supEx) out.accesorios.push(supEx);
   }
-  if(skillText){
+  if(skillText && splitCommaDosed(skillText).length > 1 && /\d+\s*[x×]\s*\d/.test(skillText)){
+    out.skill = parseDosedList(skillText, "Skill");
+  } else if(skillText){
     /* Skill con dosis ("Knee Push Ups 4x6 (5X1X) @Sobre Paralelas/KB",
        jueves de Temo, 9 Dic 2026): se parsea como ejercicio — sets 4,
        reps 6, SOLO el número (regla SETS/REPS, Lenin, 9 Dic 2026).
@@ -2753,7 +2810,7 @@ function parseVolumenBlocks(volumen){
       out.skill = [{ name: skName, focus: "Skill", sets: "1 bloque", reps: skDur, rest: "", nota: "", list: [], intensidad: "", video: "" }];
     }
   }
-  if(movilidadText){
+  if(movilidadText && !out.movilidad.length){
     /* Movilidad con dosis ("Knee Push Ups 4x6 (5X1X) @Sobre
        Paralelas/KB", jueves de Temo, 9 Dic 2026): se parsea como
        ejercicio — sets 4, reps 6, SOLO el número (regla SETS/REPS,
@@ -2801,6 +2858,14 @@ function parseVolumenBlocks(volumen){
     } else {
       var baParsed = parseExerciseString(baseAerobicaText);
       if(baParsed && baParsed.name) out.baseAerobica = [{ name: baParsed.name, focus: "Base Aeróbica", sets: baParsed.sets || "1 bloque", reps: baParsed.reps || "", rest: "", nota: baParsed.nota || "", list: [], intensidad: baParsed.intensidad || "", video: "" }];
+    }
+  }
+  if(carreraText){
+    if(/z2|zona\s*2/i.test(carreraText) && !/z3|intervalo/i.test(carreraText)){
+      var caDur = (carreraText.match(/(\d+)\s*min/i) || [])[1] || "";
+      out.baseAerobica.push({ name: "Carrera Z2 suave", focus: "Base Aeróbica", sets: "1 bloque", reps: caDur ? caDur + " min" : "", rest: "", nota: "Zona 2", list: [], intensidad: "", video: "" });
+    } else {
+      out.workout.push({ name: "Carrera", focus: "Workout", sets: "1 bloque", reps: "", rest: "", nota: "", list: splitCommaDosed(carreraText), intensidad: "", video: "" });
     }
   }
   if(workoutText){
@@ -2954,6 +3019,7 @@ function dayDetail(d){
   var principal = dropTitle(normalizeExercises(det.principal || d.principal || []));
   var accesorios = dropTitle(normalizeExercises(det.accesorios || d.accesorios || []));
   var movilidad = normalizeExercises(det.movilidad || d.movilidad || det.mobility || []);
+  var potencia = normalizeExercises(det.potencia || d.potencia || []);
   var workout = normalizeExercises(det.workout || d.workout || []);
   var skill = normalizeExercises(det.skill || d.skill || []);
   var baseAerobica = normalizeExercises(det.baseAerobica || d.baseAerobica || []);
@@ -2968,6 +3034,7 @@ function dayDetail(d){
   if(!workout.length && fromVol.workout.length) workout = fromVol.workout;
   if(!skill.length && fromVol.skill.length) skill = fromVol.skill;
   if(!movilidad.length && fromVol.movilidad.length) movilidad = fromVol.movilidad;
+  if(!potencia.length && fromVol.potencia && fromVol.potencia.length) potencia = fromVol.potencia;
   if(!baseAerobica.length && fromVol.baseAerobica.length) baseAerobica = fromVol.baseAerobica;
   /* Workout del lunes de Temo: NO se elimina. Si la semana viene de
      Sheets y esa fila llega sin workout, el detalle lo restaura
@@ -2987,7 +3054,7 @@ function dayDetail(d){
     }
   })();
   var known = {};
-  principal.concat(accesorios).concat(workout).forEach(function(ex){ known[String(ex.name || "").toLowerCase().trim()] = true; });
+  principal.concat(accesorios).concat(workout).concat(potencia).concat(movilidad).forEach(function(ex){ known[String(ex.name || "").toLowerCase().trim()] = true; });
   fromVol.accesorios.forEach(function(ex){
     var k = String(ex.name || "").toLowerCase().trim();
     if(k && !known[k]){ accesorios.push(ex); known[k] = true; }
@@ -3051,13 +3118,13 @@ function dayDetail(d){
   var objPorBloqueRaw = (det.objetivosPorBloque && typeof det.objetivosPorBloque === "object") ? det.objetivosPorBloque : {};
   var objetivoDia = normalizarObjetivo(det.objetivo || d.objetivo || "") || normalizarObjetivo(objPorBloqueRaw.dia || objPorBloqueRaw.gym || "");
   var objetivosPorBloque = {};
-  ["calentamiento", "movilidad", "principal", "accesorios", "skill", "workout"].forEach(function(k){
+  ["calentamiento", "movilidad", "potencia", "principal", "accesorios", "skill", "workout"].forEach(function(k){
     var propio = normalizarObjetivo(objPorBloqueRaw[k] || "");
     if(propio){ objetivosPorBloque[k] = propio; return; }
     if((k === "principal" || k === "accesorios") && objetivoDia){ objetivosPorBloque[k] = objetivoDia; return; }
     objetivosPorBloque[k] = "";
   });
-  var objetivoEntrenamiento = objetivosEntrenamientoTexto(["calentamiento", "movilidad", "principal", "accesorios", "skill", "workout"].map(function(k){ return objetivosPorBloque[k]; }));
+  var objetivoEntrenamiento = objetivosEntrenamientoTexto(["calentamiento", "movilidad", "potencia", "principal", "accesorios", "skill", "workout"].map(function(k){ return objetivosPorBloque[k]; }));
   return {
     objetivo: objetivoEntrenamiento,
     objetivoEntrenamiento: objetivoEntrenamiento,
@@ -3068,6 +3135,7 @@ function dayDetail(d){
     fitFiles: d.fitFiles || det.fitFiles || [],
     calentamiento: parseWarmup(det.calentamiento || d.calentamiento || ""),
     movilidad: finishList(movilidad),
+    potencia: finishList(potencia),
     principal: finishList(principal),
     accesorios: finishList(accesorios),
     skill: finishList(skill),
@@ -3252,6 +3320,7 @@ function estimateDuration(det, d){
   (det.movilidad || []).forEach(function(ex){ mob += ex.placeholder ? 8 : Math.max(5, exerciseMinutes(ex, false)); mobCount++; });
   if(mob) parts.push(["Movilidad", mob]);
   var fuerza = 0, exCount = mobCount;
+  (det.potencia || []).forEach(function(ex){ fuerza += exerciseMinutes(ex, false); exCount++; });
   (det.principal || []).forEach(function(ex){ fuerza += exerciseMinutes(ex, false); exCount++; });
   (det.accesorios || []).forEach(function(ex){ fuerza += exerciseMinutes(ex, false); exCount++; });
   var isOnlySession = !(det.accesorios || []).length && (det.principal || []).length === 1 && /movilidad|descanso/i.test(String((det.principal[0] || {}).name || ""));
@@ -3354,7 +3423,7 @@ function ytVideoId(name){
   if(VIDEO_MAP[n]) return VIDEO_MAP[n];
   if(n.indexOf("bench press") >= 0) return VIDEO_MAP["bench press"];
   if(n.indexOf("chest fly") >= 0 || n.indexOf("dumbbell fly") >= 0) return VIDEO_MAP["chest fly"];
-  if(n.indexOf("push press") >= 0 || n.indexOf("strict press") >= 0 || n.indexOf("overhead press") >= 0 || n.indexOf("shoulder press") >= 0) return VIDEO_MAP["strict press"];
+  if(n.indexOf("strict press") >= 0 || n.indexOf("overhead press") >= 0 || n.indexOf("shoulder press") >= 0) return VIDEO_MAP["strict press"];
   if(n.indexOf("hanging leg") >= 0 || n.indexOf("leg raise") >= 0) return VIDEO_MAP["hanging leg raise"];
   if(n.indexOf("pallof") >= 0) return VIDEO_MAP["pallof press"];
   if(n.indexOf("barbell row") >= 0 || n.indexOf("remo con barra") >= 0) return VIDEO_MAP["barbell row"];
@@ -3675,7 +3744,7 @@ function openDay(idx, skipPush){
      declarado, «sin dato». Se pinta en cada apertura del día (el
      banner viejo se quita primero, para no duplicarlo). */
   (function pintarObjetivosBloque(){
-    var mapa = { calentamiento:"d-calentamiento-block", movilidad:"d-movilidad-block", principal:"d-principal-block", accesorios:"d-accesorios-block", skill:"d-skill-block", workout:"d-workout-block", baseAerobica:"d-base-aerobica-block" };
+    var mapa = { calentamiento:"d-calentamiento-block", movilidad:"d-movilidad-block", potencia:"d-potencia-block", principal:"d-principal-block", accesorios:"d-accesorios-block", skill:"d-skill-block", workout:"d-workout-block", baseAerobica:"d-base-aerobica-block" };
     Object.keys(mapa).forEach(function(k){
       var block = $(mapa[k]); if(!block) return;
       var head = block.querySelector(".deck-head"); if(!head) return;
@@ -3701,6 +3770,7 @@ function openDay(idx, skipPush){
     descargas: !!(det.fitFiles && det.fitFiles.length),
     calentamiento: !!(det.calentamiento && det.calentamiento.length),
     movilidad: !!(det.movilidad && det.movilidad.length),
+    potencia: !!(det.potencia && det.potencia.length),
     principal: !!(det.principal && det.principal.length),
     accesorios: !!(det.accesorios && det.accesorios.length),
     skill: !!(det.skill && det.skill.length),
@@ -3743,7 +3813,7 @@ function openDay(idx, skipPush){
     var deck = $("d-deck");
     if(!deck) return;
     /* Visibilidad por presencia real en esta sesión (sin bloques vacíos) */
-    var byKey = { descargas:"d-descargas-block", calentamiento:"d-calentamiento-block", movilidad:"d-movilidad-block", principal:"d-principal-block", accesorios:"d-accesorios-block", skill:"d-skill-block", workout:"d-workout-block", baseAerobica:"d-base-aerobica-block", finalizar:"d-finalizar-block", video:"d-video-block" };
+    var byKey = { descargas:"d-descargas-block", calentamiento:"d-calentamiento-block", movilidad:"d-movilidad-block", potencia:"d-potencia-block", principal:"d-principal-block", accesorios:"d-accesorios-block", skill:"d-skill-block", workout:"d-workout-block", baseAerobica:"d-base-aerobica-block", finalizar:"d-finalizar-block", video:"d-video-block" };
     Object.keys(byKey).forEach(function(k){ var el = $(byKey[k]); if(el) el.style.display = deckPresence[k] ? "" : "none"; });
     var blocks = Array.prototype.slice.call(deck.querySelectorAll(".deck-block"));
     blocks.sort(function(a,b){ return (parseInt(a.getAttribute("data-crono"),10)||99) - (parseInt(b.getAttribute("data-crono"),10)||99); });
@@ -3931,6 +4001,10 @@ function openDay(idx, skipPush){
   }
   var mobBlock = $("d-movilidad-block");
   if(mobBlock) mobBlock.style.display = (det.movilidad && det.movilidad.length) ? "" : "none";
+  var potEl = $("d-potencia");
+  if(potEl) potEl.innerHTML = (det.potencia || []).map(function(ex){ return exCard(ex, "Potencia"); }).join("");
+  var potBlock = $("d-potencia-block");
+  if(potBlock) potBlock.style.display = (det.potencia && det.potencia.length) ? "" : "none";
   $("d-principal").innerHTML = det.principal.map(function(ex){ return exCard(ex, "Principal"); }).join("");
   $("d-principal-block").style.display = det.principal.length ? "" : "none";
   $("d-accesorios").innerHTML = det.accesorios.map(function(ex){ return exCard(ex, "Accesorio"); }).join("");
@@ -4014,6 +4088,7 @@ function openDay(idx, skipPush){
   });
   renderAllBlockFiles();
   var exercises = (det.movilidad || []).filter(function(ex){ return !ex.placeholder; }).map(function(ex){ return {name:ex.name, tipo:"Movilidad", video:ex.video || ""}; })
+    .concat((det.potencia || []).map(function(ex){ return {name:ex.name, tipo:"Potencia", video:ex.video || ""}; }))
     .concat(det.principal.map(function(ex){ return {name:ex.name, tipo:"Principal", video:ex.video || ""}; }))
     .concat(det.accesorios.map(function(ex){ return {name:ex.name, tipo:"Accesorio", video:ex.video || ""}; }))
     .concat(det.workout.map(function(ex){ return {name:ex.name, tipo:"Workout", video:ex.video || ""}; }))
@@ -4051,11 +4126,7 @@ function openDay(idx, skipPush){
   var ph0 = $("d-video-placeholder");
   var badge0 = $("d-video-badge");
   if(exercises.length){
-    var firstVid = 0;
-    for(var vi=0; vi<exercises.length; vi++){
-      if(driveFileIdFor(exercises[vi]) || ytVideoId(exercises[vi].name)){ firstVid = vi; break; }
-    }
-    loadVideo(firstVid);
+    loadVideo(0);
   } else {
     iframe0.removeAttribute("src");
     iframe0.hidden = true;
@@ -4947,37 +5018,8 @@ function finishWorkout(){
   }
   if(!syncUrl){ finish("No hay conexión para guardar los scores en tu tabla. Inténtalo más tarde.", false); return; }
   var fechaEl = $("f-fecha");
-  var fechaHoy = (fechaEl && fechaEl.value) || localDateISO_(new Date());
-  /* Adjuntos del día: NO van a Sheets, van a Drive, carpeta
-     «videos atletas» / carpeta del atleta (Apps Script
-     action=uploadAttachment). El link devuelto se anexa al
-     resultado que se deposita en la columna Resultados. */
-  var adjuntos = Object.keys(blockFiles).map(function(k){
-    return { key: k, entry: blockFiles[k] };
-  }).filter(function(a){ return a.entry && a.entry.blob; });
-  function subirAdjunto(a){
-    return new Promise(function(resolve){
-      var reader = new FileReader();
-      reader.onload = function(){
-        var dataUrl = String(reader.result || "");
-        var base64 = dataUrl.indexOf(",") >= 0 ? dataUrl.split(",")[1] : "";
-        var parts = String(a.key).split("|");
-        syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "uploadAttachment", athlete: current, code: sessionCode || "",
-            fecha: fechaHoy, dia: currentDayDow || "", ejercicio: parts.slice(2).join("|") || "",
-            nombre: a.entry.name, tipo: a.entry.type || "application/octet-stream", base64: base64 }) })
-          .then(function(data){ resolve(data && data.url ? { ejercicio: parts.slice(2).join("|") || "", url: data.url } : null); })
-          .catch(function(){ resolve(null); });
-      };
-      reader.onerror = function(){ resolve(null); };
-      reader.readAsDataURL(a.entry.blob);
-    });
-  }
-  Promise.all(adjuntos.map(subirAdjunto)).then(function(subidos){
-    var links = subidos.filter(Boolean);
-    var payload = { action: "saveScores", athlete: current, code: sessionCode || "", fecha: fechaHoy, dia: currentDayDow || "", scores: scores, adjuntos: links };
-    return syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-  })
+  var payload = { action: "saveScores", athlete: current, code: sessionCode || "", fecha: (fechaEl && fechaEl.value) || localDateISO_(new Date()), dia: currentDayDow || "", scores: scores };
+  syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
     .then(function(data){
       var ok = data && (data.ok === true || data.saved === true || data.status === "ok");
       if(ok) finish("✓ Entrenamiento finalizado: " + withScore.length + (withScore.length === 1 ? " score guardado" : " scores guardados") + " en tu tabla.", true);
