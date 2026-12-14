@@ -5133,7 +5133,10 @@ function updateWatchMetrics(){
             setStatus("Leyendo tus métricas…");
             fetchAndApplyMetrics();
           } else {
-            finish("El proceso en GitHub falló, revisa Actions", false);
+            /* La corrida puede fallar solo en el depósito a Sheets
+               (stand by) con la lectura ya escrita en la repo:
+               se lee de ahí antes de declarar fallo. */
+            fetchAndApplyMetrics();
           }
           return;
         }
