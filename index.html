@@ -88,6 +88,19 @@ a{min-height:36px;display:inline-flex;align-items:center}
 .tab-short{display:none}
 @media(max-width:700px){.tabs{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;position:sticky;top:8px;z-index:60}.tab{text-align:center;padding:11px 6px;font-size:13px}.tab-long{display:none}.tab-short{display:inline}}
 
+
+/* Alimentación (14 Dic 2026): plan del nutriólogo, tras Contraste. */
+.food-macros{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+@media(max-width:700px){.food-macros{grid-template-columns:1fr 1fr}}
+.food-macro{background:var(--surface2,var(--surface));border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px;text-align:center}
+.food-macro span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.food-macro b{display:block;font-family:var(--display);font-size:22px;margin-top:4px}
+.food-meal{border-top:1px solid var(--line);padding:14px 0}
+.food-meal h3{margin:0 0 8px}
+.food-meal ul{margin:0;padding-left:18px;line-height:1.65;font-size:14.5px}
+.food-menus{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:700px){.food-menus{grid-template-columns:1fr}}
+
 section.panel{display:none}
 section.panel.active{display:block;animation:fadeIn .25s ease both}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -1002,6 +1015,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
     <button class="tab" data-tab="semana-entreno">Semana</button>
     <button class="tab" data-tab="mes">Mes</button>
     <button class="tab" data-tab="semana">Contraste</button>
+    <button class="tab" data-tab="alimentacion">Alimentación</button>
   </nav>
 
   <!-- CHECK-IN -->
@@ -1225,6 +1239,70 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <h2>Tendencia · últimos 7 días</h2>
       <div class="trend-wrap"><div id="weekTrend"></div></div>
       <p class="sub" id="weekTrendNote"></p>
+    </div>
+  </section>
+
+  <!-- ALIMENTACIÓN: plan de Luis Angel Villafranco, 11 Dic 2026 -->
+  <section class="panel" id="panel-alimentacion">
+    <div class="card">
+      <h2>Alimentación</h2>
+      <p class="sub">Plan de Luis Angel Villafranco · 11 Dic 2026</p>
+      <div class="food-macros">
+        <div class="food-macro"><span>Energía</span><b>3,300 kcal</b></div>
+        <div class="food-macro"><span>Carbohidratos</span><b>442 g</b></div>
+        <div class="food-macro"><span>Proteína</span><b>180 g</b></div>
+        <div class="food-macro"><span>Grasas</span><b>90 g</b></div>
+      </div>
+      <p class="sub">Agua: 2.2 L al día mínimo.<br>
+      Después de entrenar: ½ medida de proteína en polvo y 5 g de creatina monohidratada.<br>
+      Evitar: brócoli, coliflor, coles de Bruselas, col, rábano.</p>
+      <p class="sub">InBody 10 Dic 2026: 88.3 kg · músculo 46.2 kg · grasa 8.6 kg / 9.7%</p>
+    </div>
+    <div class="card">
+      <div class="food-menus">
+        <div>
+          <h2>Menú 1</h2>
+          <div class="food-meal"><h3>Desayuno</h3><ul>
+            <li>Omelette: 3 huevos, 40 g queso panela o 1½ rebanada de pechuga de pavo, una verdura a elegir</li>
+            <li>1 cucharadita de aceite de oliva, ⅓ de aguacate hass</li>
+            <li>½ taza de frijoles cocidos, 6 tortillas de maíz</li></ul></div>
+          <div class="food-meal"><h3>Colación</h3><ul>
+            <li>1 taza de papaya o melón, o ½ mango ataulfo</li>
+            <li>½ taza de avena, ½ taza de yogurt griego</li>
+            <li>20 almendras o 24 g de nueces de la india, 10 galletas marías</li></ul></div>
+          <div class="food-meal"><h3>Comida</h3><ul>
+            <li>2 tazas de verduras mixtas crudas o 1 taza cocidas, 1 cucharadita de aceite de oliva</li>
+            <li>½ taza de frijoles, 2 tazas de arroz cocido u 8 tortillas</li>
+            <li>120 g de bistec de res o arrachera, ⅓ de aguacate hass</li></ul></div>
+          <div class="food-meal"><h3>Colación</h3><ul>
+            <li>1 manzana o 1½ kiwi</li>
+            <li>4 tostaditas de arroz inflado, 1 cucharada de crema de cacahuate</li></ul></div>
+          <div class="food-meal"><h3>Cena</h3><ul>
+            <li>2 tazas de verduras mixtas crudas o 1 taza cocidas, 1 cucharadita de aceite de oliva</li>
+            <li>Tacos: 4 tortillas de maíz, 120 g de pechuga de pollo, ⅓ de aguacate hass</li></ul></div>
+        </div>
+        <div>
+          <h2>Menú 2</h2>
+          <div class="food-meal"><h3>Desayuno</h3><ul>
+            <li>2 sándwiches: pan integral, pechuga de pavo, queso panela, lechuga, jitomate, mayonesa o aguacate</li>
+            <li>½ taza de frijoles cocidos</li>
+            <li>1 papa cocida o 140 g de camote cocido</li></ul></div>
+          <div class="food-meal"><h3>Colación</h3><ul>
+            <li>1 taza de frutos rojos, ½ pera o ½ mango ataulfo</li>
+            <li>½ taza de avena, yogurt doble cero y yogurt griego</li>
+            <li>20 g de cacahuates, 10 galletas marías</li></ul></div>
+          <div class="food-meal"><h3>Comida</h3><ul>
+            <li>2 tazas de verduras mixtas crudas o 1 taza cocidas, 1 cucharadita de aceite de oliva</li>
+            <li>½ taza de frijoles, 2⅔ tazas de pasta cocida u 8 tortillas</li>
+            <li>120 g de salmón, ⅓ de aguacate hass</li></ul></div>
+          <div class="food-meal"><h3>Colación</h3><ul>
+            <li>1 taza de papaya o 2 naranjas</li>
+            <li>2 rebanadas de pan integral tostado, 1 cucharada de crema de cacahuate</li></ul></div>
+          <div class="food-meal"><h3>Cena</h3><ul>
+            <li>2 tazas de verduras mixtas crudas o 1 taza cocidas, 1 cucharadita de aceite de oliva</li>
+            <li>Tostadas: 4 paquetitos de salmas, 160 g de pescado blanco o 120 g de atún fresco, ⅓ de aguacate hass</li></ul></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -6524,7 +6602,7 @@ function routeFromHash(){
     var n = parseInt(h.slice(4), 10);
     return isNaN(n) ? null : { view: "dia", idx: n };
   }
-  if(h === "checkin" || h === "programa" || h === "semana") return { view: h };
+  if(h === "checkin" || h === "programa" || h === "semana" || h === "semana-entreno" || h === "mes" || h === "alimentacion") return { view: h };
   return null;
 }
 function applyRoute(){
