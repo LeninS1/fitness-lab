@@ -315,7 +315,8 @@ tan bien está haciendo, no sensaciones:
 | Workout | Prueba máxima | Nombre del formato (EMOM, AMRAP, FOR TIME) | Formato, no sets | Duración o lista por renglón | No en AMRAP ni FOR TIME: trabajo continuo | La lista misma es la instrucción (Min 1 / Min 2) | RPE 10/10 |
 | Prueba (dentro de Workout) | Medición de rendimiento, un solo esfuerzo | Nombre de la prueba («Prueba 1 Km Run @Corredora mecánica») | «1 set» (Formato) | «1 esfuerzo» (Duración) | **No lleva: ni stat de Descanso, ni siquiera un guion** | La distancia va en el nombre, no en Reps | RPE 10/10 |
 | Prueba (dentro de Workout) | Medición de rendimiento, no entrenamiento para cansar | «Prueba 1 Km Run» | **1 (un solo esfuerzo)** | Duración o el tiempo medido | **No: 1 set, sin descanso** | Su score va a la hoja de Scores del atleta | RPE 10/10 |
-| Base Aeróbica | Trabajo continuo en Zona 2, cierre aeróbico | Nombre del equipo/movimiento (Bike Erg) | «1 bloque», no sets | Duración («20 min») | No: trabajo continuo | La zona («Zona 2») debajo del nombre | **Base Aeróbica (azul claro)** + RPE 3 (Zona 2) |
+| Carrera | Correr con intención y zona FC prescritas | Nombre con dosis al inicio si aplica («1x30 min Carrera suave») | Sí, sets («1», «3») | Duración total o distancia, y tiempo/distancia por set en la nota | Solo si se prescribe entre sets | Superficie, intención y banda debajo del nombre | **Carrera (verde)** + RPE razonado del propio bloque |
+| Base Aeróbica | Trabajo continuo en Zona 2, cierre aeróbico | Nombre del equipo/movimiento (Bike Erg) | «1» | Duración («20 min») | No: trabajo continuo | Superficie/equipo, intención y banda debajo del nombre | **Base Aeróbica (azul claro)** + RPE 3 (Zona 2) |
 | Skill | Práctica técnica | Nombre del movimiento | Sí, el esquema (4x6) o «1 bloque» | Sí, reps o duración (10–15 min) | No: es práctica, no series con pausa | **Siempre**, debajo del nombre, en viñetas cortas, con tempo, posición y control | **Técnica (azul)** + RPE si trae intensidad prescrita |
 | Movilidad | Preparar rango/articulación, diario por zona del día | Nombre del movimiento | Sí | Sí | Sí, **3 min** | Si el movimiento es poco conocido | **Movilidad (azul)** + RPE si trae intensidad prescrita |
 | Calentamiento | General, 5 min, separado de movilidad (sábado más largo; domingo no, movilidad es la sesión) | Nombre del movimiento | Sí | Sí | No lleva stat propio | Poco conocido: superíndice + instrucción 2–3 renglones + ilustración | Sin banner |
@@ -428,18 +429,65 @@ tan bien está haciendo, no sensaciones:
   talón): ese es una medición de control, de intensidad baja (2),
   no una prueba de rendimiento.
 
+## Carrera
+
+Bloque propio (Lenin, 14 Dic 2026), con variables que lo definen
+como a accesorios o workout los suyos:
+
+- **Duración total** («30 min», «25 min») o **distancia total**.
+- **Sets** («1», «3») y **tiempo o distancia por set**
+  («5 min suave Z2 · 15 min Z3 alta · 5 min suave Z2»).
+- **Zona de trabajo** Z2, Z3 o Z4. Con varias zonas en la sesión,
+  la del stat es la mayor, la que manda el estímulo.
+- **Superficie**: pista, corredora mecánica o cinta eléctrica.
+  No son intercambiables: pista ritmo real/GPS, corredora
+  mecánica empuje, cinta ritmo controlado.
+- **Intención**: zona 2, intervalos alta intensidad o
+  comprometida.
+- **Descanso entre sets**, solo si se prescribe; continuo no
+  lleva stat de descanso inventado.
+- **Banda HRM sí/no** (HRM 600 en Z3 alta, intervalos, tests,
+  simuladores y comprometida; sin banda en Z2 suave).
+
+En Sheets, segmento propio tras `|` con prefijo `Carrera:` y las
+variables en el texto, dosis al inicio si aplica:
+`| Carrera: 1x30 min Carrera suave @Cinta eléctrica Z2 intención
+zona 2 sin banda`;
+`| Carrera: 3 sets Carrera intervalos @Pista Z3 intención
+intervalos alta intensidad HRM 600 descanso continuo: 5 min suave
+Z2, 15 min Z3 alta, 5 min suave Z2`.
+
+En la tarjeta web: stats **Sets**, **Duración** (o **Distancia**)
+y **Z FC**. El stat Z FC lleva etiqueta «Z FC», debajo el valor
+(«Z2») y debajo, en letras más pequeñas, el intervalo de FC al
+que debe ir. Superficie, intención y banda van en la instrucción
+debajo del nombre. Banner **Carrera verde**, mismo tamaño que los
+demás, un banner por tipo sin duplicados; opcional suma su banner
+morado si trae piso de readiness.
+
+**Intervalo FC:** sin FC máxima verificada del atleta no se
+inventan bpm como suyos. Se muestra el intervalo como **% de FC
+máxima, referencia general a confirmar con test**: Z2 60-70%
+FCmáx, Z3 70-80% FCmáx, Z4 80-90% FCmáx. Bpm = **sin dato** hasta
+fijar zonas con HRM 600/test. Al fijarlas, el intervalo en bpm
+reemplaza al % en el mismo stat.
+
 ## Base Aeróbica
 
 - Trabajo **continuo en Zona 2**, como cierre aeróbico del día,
   **después del workout/prueba**. No compite con la fuerza ni con
   la prueba: es recuperación activa y volumen aeróbico.
-- Lleva: título del equipo/movimiento (Bike Erg), stat Formato
-  («1 bloque») y stat Duración («20 min»). **Sin sets, sin reps y
-  sin descanso**: es trabajo continuo, no series.
-- La zona va en la nota, debajo del nombre («Zona 2»), nunca en
-  un stat. Banner RPE 3 (Zona 2, intensidad baja).
+- Comparte las variables del bloque de Carrera (duración, sets,
+  zona, superficie/equipo, intención, banda) y su stat **Z FC**
+  con valor e intervalo en letra pequeña debajo (Lenin, 14 Dic
+  2026: la carrera Z2 suave del bloque de base aeróbica se ve con
+  su Z FC, no con la zona escondida en la nota).
+- Lleva: título del equipo/movimiento (Bike Erg), stat Sets
+  («1»), stat Duración («20 min») y stat Z FC («Z2» +
+  «60-70% FCmáx»). Sin descanso: es trabajo continuo.
 - En Sheets se escribe al final del Volumen, con el prefijo
-  `Base Aeróbica:`: `| Base Aeróbica: 20 min Bike Erg @Zona 2`.
+  `Base Aeróbica:`: `| Base Aeróbica: 1x20 min Bike Erg Z2
+  intención zona 2 sin banda`.
 - Ejemplo real: jueves 10 Dic 2026, Temo — 20 min Bike Erg @Zona 2,
   después de la Prueba 1 Km Run.
 
@@ -513,8 +561,14 @@ tan bien está haciendo, no sensaciones:
   `Superset:` tras `|` NO es workout, es un accesorio más.
 - `Prueba` en el título de un workout lo marca como bloque de
   Prueba: contorno rojo, su score va a la hoja de Scores.
+- `Carrera:` abre el bloque Carrera con sus variables (duración,
+  sets, distancia/tiempo por set, zona Z2/Z3/Z4, superficie,
+  intención, descanso entre sets, banda HRM):
+  `| Carrera: 1x30 min Carrera suave @Cinta eléctrica Z2 intención
+  zona 2 sin banda`.
 - `Base Aeróbica:` abre el bloque Base Aeróbica, siempre al final
-  del Volumen: `| Base Aeróbica: 20 min Bike Erg @Zona 2`.
+  del Volumen: `| Base Aeróbica: 1x20 min Bike Erg Z2 intención
+  zona 2 sin banda`.
 - **Columna L (Descanso entre sets)**: el descanso del día; si
   trae una sola duración («2 min»), rellena los ejercicios sin
   descanso propio.
@@ -598,8 +652,12 @@ decide en este glosario y en el Protocolo; el parseo vive en
 - **Prueba contorno rojo, sin descanso**, formato «1 set /
   1 esfuerzo», distancia en el nombre, score a la hoja de
   Scores del atleta.
-- **Base aeróbica banner azul claro**, formato «1 bloque»,
-  duración en stat, zona debajo del nombre, sin sets/reps.
+- **Carrera banner verde y base aeróbica banner azul claro**,
+  mismo tamaño que RPE, sin duplicados. Stats Sets, Duración o
+  Distancia y **Z FC**: etiqueta «Z FC», debajo el valor (Z2) y
+  debajo en letras más pequeñas el intervalo (60-70% FCmáx; bpm
+  sin dato hasta fijar zonas con HRM 600/test). Superficie,
+  intención y banda en la instrucción debajo del nombre.
 - **En la app solo va lo esencial para el atleta**, lo que Lenin
   dice explícitamente para entrenar: sin lógica interna, razones,
   etiquetas internas, ejemplos ni mensajes de sistema. Lo que

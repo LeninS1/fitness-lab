@@ -257,16 +257,40 @@ Aplicar la tabla del glosario. Por bloque:
 - Ejemplo: jueves 10 Dic 2026, Temo, Prueba 1 Km Run en corredora
   mecánica, después de los accesorios.
 
+**Carrera** (Lenin, 14 Dic 2026)
+- Bloque propio con variables: **duración total, sets,
+  distancia/tiempo por set, zona Z2/Z3/Z4, superficie** (pista,
+  corredora mecánica, cinta eléctrica), **intención** (zona 2,
+  intervalos alta intensidad, comprometida), **descanso entre
+  sets** solo si se prescribe y **banda HRM sí/no** (HRM 600 en
+  Z3 alta/intervalos/comprometida, sin banda en Z2 suave).
+- En Sheets: `| Carrera: 1x30 min Carrera suave @Cinta eléctrica
+  Z2 intención zona 2 sin banda`; intervalos con segmentos tras
+  «:» («3 sets Carrera intervalos @Pista Z3 intención intervalos
+  alta intensidad HRM 600 descanso continuo: 5 min suave Z2, 15
+  min Z3 alta, 5 min suave Z2»). Con varias zonas, la del stat es
+  la mayor.
+- Tarjeta: stats **Sets, Duración/Distancia y Z FC** — etiqueta
+  «Z FC», debajo el valor (Z2) y debajo en letras más pequeñas el
+  intervalo. Superficie, intención y banda en la instrucción
+  debajo del nombre. Banner **Carrera verde**, mismo tamaño,
+  sin duplicados.
+- **Intervalo FC sin inventar bpm:** sin FC máxima verificada se
+  muestra % de FC máxima como referencia general a confirmar con
+  test (Z2 60-70%, Z3 70-80%, Z4 80-90% FCmáx); bpm sin dato
+  hasta fijar zonas con HRM 600/test.
+
 **Base Aeróbica**
 - Trabajo continuo en **Zona 2**, **después del workout/prueba**,
   como cierre aeróbico del día. No compite con la fuerza ni con
-  la prueba.
-- Lleva: título (Bike Erg), Formato «1 bloque», Duración
-  («20 min»). **Sin sets, sin reps y sin descanso.**
-- La zona va debajo del nombre («Zona 2»), nunca en un stat.
-  Banner RPE 3 (Zona 2).
-- En Sheets: `| Base Aeróbica: 20 min Bike Erg @Zona 2` al final
-  del Volumen. Ejemplo: jueves 10 Dic 2026, Temo.
+  la prueba. Comparte variables y stat **Z FC** del bloque de
+  Carrera (Lenin, 14 Dic 2026).
+- Lleva: título (Bike Erg), Sets «1», Duración («20 min») y
+  Z FC («Z2» + «60-70% FCmáx» en letra pequeña). Sin descanso.
+  Banner azul claro + RPE 3 (Zona 2).
+- En Sheets: `| Base Aeróbica: 1x20 min Bike Erg Z2 intención
+  zona 2 sin banda` al final del Volumen. Ejemplo: jueves 10 Dic
+  2026, Temo.
 
 **Skill**
 - Se privilegia la **técnica**: banner **Técnica color azul**,
