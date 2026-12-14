@@ -102,7 +102,7 @@
       <h3>Gráfica general — todos los eslabones</h3>
       <label><input type="radio" name="general" value="eslabones" checked> Eslabones (inclinación)</label>
       <label><input type="radio" name="general" value="angulos"> Ángulos articulares</label>
-      <canvas class="grafica" id="g" width="1000" height="340"></canvas>
+      <canvas class="grafica" id="g" width="1600" height="520"></canvas>
       <div class="sub">Gráfica sincronizada con el video. Arrastra la línea vertical para moverte en el video desde la gráfica.</div>
       <h3>Gráfica por eslabón — inclinación vs horizontal</h3>
       <div id="eslabones" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px"></div>
@@ -376,40 +376,87 @@ function serieEslabon(m){
   return vals;
 }
 function grafica(){
-  const W=g.width,H=g.height,P=46; gtx.clearRect(0,0,W,H);
-  if(!frames.length) return;
+  const W=g.width,H=g.height,P=74,R=28,T=54,B=58;
+  gtx.clearRect(0,0,W,H);
+  // fondo panel
+  const grad=gtx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,"#0d1522"); grad.addColorStop(1,"#090f18");
+  gtx.fillStyle=grad; gtx.beginPath(); gtx.roundRect(0,0,W,H,18); gtx.fill();
+  gtx.strokeStyle="#223047"; gtx.lineWidth=1.5; gtx.stroke();
+  if(!frames.length){
+    gtx.fillStyle="#93a3b5"; gtx.font="600 24px Inter,system-ui";
+    gtx.textAlign="center"; gtx.fillText("Analiza un video para ver las gráficas",W/2,H/2);
+    gtx.textAlign="left"; return;
+  }
   const modo=document.querySelector("input[name=general]:checked").value;
   const tmax=frames[frames.length-1].t||1;
   const min=modo==="eslabones"?-180:0, max=modo==="eslabones"?180:200;
-  const X=t=>P+(t/tmax)*(W-P-16), Y=a=>H-P-((a-min)/(max-min))*(H-2*P);
-  gtx.font="12px system-ui";
-  // Rejilla cada 10 grados; etiqueta cada 30 para que se lea (regla Lenin 13 Dic)
+  const X=t=>P+(t/tmax)*(W-P-R), Y=a=>H-B-((a-min)/(max-min))*(H-T-B);
+  gtx.font="600 19px Inter,system-ui"; gtx.textAlign="right";
   for(let a=min;a<=max;a+=10){const y=Y(a);
-    gtx.strokeStyle=a%30===0?"#2a3a52":"#1a2436"; gtx.lineWidth=1;
-    gtx.beginPath();gtx.moveTo(P,y);gtx.lineTo(W-12,y);gtx.stroke();
-    if(a%30===0){gtx.fillStyle="#9aa7b4";gtx.fillText(a+"°",4,y+4);}}
+    gtx.strokeStyle=a===0?"#3d5878":(a%30===0?"#263a55":"#162238");
+    gtx.lineWidth=a===0?1.6:1;
+    gtx.beginPath();gtx.moveTo(P,y);gtx.lineTo(W-R,y);gtx.stroke();
+    if(a%30===0){gtx.fillStyle="#aebccb";gtx.fillText(a+"°",P-12,y+6);}}
+  // eje tiempo
+  gtx.textAlign="center"; gtx.fillStyle="#93a3b5"; gtx.font="600 18px Inter,system-ui";
+  const pasoT=tmax>20?5:tmax>10?2:1;
+  for(let tt=0;tt<=tmax;tt+=pasoT){
+    const x=X(tt);
+    gtx.strokeStyle="#162238"; gtx.beginPath();gtx.moveTo(x,T);gtx.lineTo(x,H-B);gtx.stroke();
+    gtx.fillText(tt.toFixed(0)+"s",x,H-B+30);
+  }
+  gtx.textAlign="left"; gtx.fillStyle="#c8d4e2"; gtx.font="700 19px Inter,system-ui";
+  gtx.fillText(modo==="eslabones"?"Inclinación (grados)":"Ángulo articular (grados)",P,34);
   const curvas = modo==="eslabones"
-    ? ESLABONES.map(m=>({c:m[3],vals:serieEslabon(m)}))
-    : activos("ang",ANGULOS).map(n=>({c:ANGULOS[n].c,vals:serie(n)}));
+    ? ESLABONES.map(m=>({nombre:m[0],c:m[3],vals:serieEslabon(m)}))
+    : activos("ang",ANGULOS).map(n=>({nombre:n,c:ANGULOS[n].c,vals:serie(n)}));
+  // leyenda
+  let lx=W-R;
+  gtx.font="700 18px Inter,system-ui";
+  for(const curva of [...curvas].reverse()){
+    const ancho=gtx.measureText(curva.nombre).width+42;
+    lx-=ancho;
+    gtx.strokeStyle=curva.c; gtx.lineWidth=4; gtx.lineCap="round";
+    gtx.beginPath();gtx.moveTo(lx,28);gtx.lineTo(lx+24,28);gtx.stroke();
+    gtx.fillStyle="#d5dde7"; gtx.fillText(curva.nombre,lx+30,34);
+  }
   for(const curva of curvas){
-    gtx.strokeStyle=curva.c; gtx.lineWidth=2.2; gtx.beginPath();
-    let trazo=false;
+    gtx.strokeStyle=curva.c; gtx.lineWidth=3.4; gtx.lineJoin="round"; gtx.lineCap="round";
+    gtx.shadowColor=curva.c; gtx.shadowBlur=7;
+    gtx.beginPath(); let trazo=false;
     curva.vals.forEach((a,i)=>{ if(a===null){trazo=false;return;}
       const x=X(frames[i].t),y=Y(a); trazo?gtx.lineTo(x,y):gtx.moveTo(x,y); trazo=true; });
-    gtx.stroke();
+    gtx.stroke(); gtx.shadowBlur=0;
+    // punto actual
+    const f=buscar(v.currentTime);
+    if(f){ const idx=frames.indexOf(f), a=curva.vals[idx];
+      if(a!==null){ gtx.fillStyle=curva.c; gtx.strokeStyle="#fff"; gtx.lineWidth=2;
+        gtx.beginPath(); gtx.arc(X(f.t),Y(a),6,0,7); gtx.fill(); gtx.stroke(); } }
   }
-  gtx.strokeStyle="#fff"; gtx.lineWidth=1.3;
-  gtx.beginPath(); gtx.moveTo(X(v.currentTime),P-16); gtx.lineTo(X(v.currentTime),H-P); gtx.stroke();
+  // cursor con manija y tiempo
+  const cx=X(v.currentTime);
+  gtx.strokeStyle="#fff"; gtx.lineWidth=2;
+  gtx.beginPath(); gtx.moveTo(cx,T-8); gtx.lineTo(cx,H-B); gtx.stroke();
+  gtx.fillStyle="#ffd400"; gtx.strokeStyle="#111"; gtx.lineWidth=2;
+  gtx.beginPath(); gtx.arc(cx,T-14,11,0,7); gtx.fill(); gtx.stroke();
+  const etiqueta=v.currentTime.toFixed(2)+"s";
+  gtx.font="800 19px Inter,system-ui";
+  const ew=gtx.measureText(etiqueta).width+22;
+  const ex=Math.max(P,Math.min(W-R-ew,cx-ew/2));
+  gtx.fillStyle="#ffd400"; gtx.beginPath(); gtx.roundRect(ex,H-B+8,ew,34,9); gtx.fill();
+  gtx.fillStyle="#111"; gtx.textAlign="center"; gtx.fillText(etiqueta,ex+ew/2,H-B+32);
+  gtx.textAlign="left";
 }
 // Linea del cursor arrastrable: mover el video desde la grafica
 {
   let arrastrando=false;
   const buscarDesdeEvento=e=>{
     if(!frames.length) return;
-    const r=g.getBoundingClientRect(), P=46;
+    const r=g.getBoundingClientRect(), P=74;
     const x=(e.clientX-r.left)*(g.width/r.width);
     const tmax=frames[frames.length-1].t||1;
-    const t=Math.max(0,Math.min(tmax,(x-P)/(g.width-P-16)*tmax));
+    const t=Math.max(0,Math.min(tmax,(x-P)/(g.width-P-28)*tmax));
     v.currentTime=t; dibujar(); grafica(); graficasEslabon();
   };
   g.addEventListener("pointerdown",e=>{
@@ -425,7 +472,7 @@ const ESLABONES=[["Tronco","LEFT_HIP","LEFT_SHOULDER","#ffd400"],["Brazo","LEFT_
 const mini=ESLABONES.map(([nombre,a,b,c])=>{
   const d=document.createElement("div");
   d.innerHTML=`<div style="color:${c};font-weight:700;font-size:13px">${nombre}</div>`;
-  const cv=document.createElement("canvas"); cv.width=300; cv.height=170; cv.style.width="100%";
+  const cv=document.createElement("canvas"); cv.width=600; cv.height=340; cv.style.width="100%";
   d.appendChild(cv); $("eslabones").appendChild(d);
   return {nombre,a,b,c,cv};
 });
@@ -438,8 +485,11 @@ function graficasEslabon(){
   if(!frames.length) return;
   const tmax=frames[frames.length-1].t||1;
   for(const m of mini){
-    const c=m.cv.getContext("2d"),W=m.cv.width,H=m.cv.height,P=26;
-    c.clearRect(0,0,W,H); c.strokeStyle="#2a3a52"; c.fillStyle="#9aa7b4"; c.font="10px system-ui";
+    const c=m.cv.getContext("2d"),W=m.cv.width,H=m.cv.height,P=52;
+    c.clearRect(0,0,W,H);
+    c.fillStyle="#0b111b"; c.beginPath(); c.roundRect(0,0,W,H,16); c.fill();
+    c.strokeStyle="#223047"; c.lineWidth=1.5; c.stroke();
+    c.fillStyle="#9aa7b4"; c.font="600 19px Inter,system-ui"; c.textAlign="right";
     for(let a=-180;a<=180;a+=10){const y=H-P-((a+180)/360)*(H-2*P);
       c.strokeStyle=a%60===0?"#2a3a52":"#1a2436";
       c.beginPath();c.moveTo(P,y);c.lineTo(W-6,y);c.stroke();
@@ -448,12 +498,12 @@ function graficasEslabon(){
     if($("filtrar").checked) vals=vals.map((_,i)=>{
       const w=vals.slice(Math.max(0,i-3),i+4).filter(x=>x!==null);
       return w.length?w.reduce((x,y)=>x+y,0)/w.length:null;});
-    c.strokeStyle=m.c; c.lineWidth=2; c.beginPath(); let trazo=false;
+    c.strokeStyle=m.c; c.lineWidth=3.4; c.lineJoin="round"; c.shadowColor=m.c; c.shadowBlur=6; c.beginPath(); let trazo=false;
     vals.forEach((a,i)=>{ if(a===null){trazo=false;return;}
       const x=P+(frames[i].t/tmax)*(W-P-8), y=H-P-((a+180)/360)*(H-2*P);
       trazo?c.lineTo(x,y):c.moveTo(x,y); trazo=true; });
-    c.stroke();
-    c.strokeStyle="#fff"; c.lineWidth=1.2;
+    c.stroke(); c.shadowBlur=0;
+    c.strokeStyle="#fff"; c.lineWidth=2;
     const x=P+(v.currentTime/tmax)*(W-P-8);
     c.beginPath(); c.moveTo(x,P-10); c.lineTo(x,H-P); c.stroke();
   }
