@@ -3327,6 +3327,52 @@ function driveFileIdFor(ex){
   return "";
 }
 function hasDriveVideo(ex){ return !!driveFileIdFor(ex); }
+/* Videos de YouTube restaurados por decisión de Lenin (14 Dic 2026,
+   aunque traigan anuncios): IDs reales recuperados del historial de
+   la repo (commit b3f107c8, antes de quitarlos el 6 Dic). Si un
+   ejercicio tiene video propio de Drive, ese manda; si no está en
+   este mapa, queda «Sin video», nunca se pone uno ajeno. */
+var VIDEO_MAP = {
+  "bench press": "rT7DgCr-3pg",
+  "chest fly": "eozdVDA78K0",
+  "strict press": "qEwKCR5JCog",
+  "hanging leg raise": "hdng3Nm1x_E",
+  "pallof press": "Ah4h4hCUEuM",
+  "barbell row": "G8l_8chR5BE",
+  "remo sentado en polea, agarre cerrado": "GZbfZ033f74",
+  "encogimientos con mancuernas": "g6qbq4Lf1FI",
+  "hiperextensiones en banco": "ph3pddpKzzw",
+  "back squat": "YaXPRqUwItQ",
+  "peso muerto rumano": "JCXUYuzwNrM",
+  "tibial raises contra pared": "8xq6y0j1r5Q",
+  "hip thrust": "SEdqd1n0cvg",
+  "workout hyrox del ciclo": "t_3g6v0jJkQ",
+  "movilidad / descanso": "L_xrDAtykMI"
+};
+function ytVideoId(name){
+  var n = String(name || "").toLowerCase().trim();
+  if(VIDEO_MAP[n]) return VIDEO_MAP[n];
+  if(n.indexOf("bench press") >= 0) return VIDEO_MAP["bench press"];
+  if(n.indexOf("chest fly") >= 0 || n.indexOf("dumbbell fly") >= 0) return VIDEO_MAP["chest fly"];
+  if(n.indexOf("strict press") >= 0 || n.indexOf("overhead press") >= 0 || n.indexOf("shoulder press") >= 0) return VIDEO_MAP["strict press"];
+  if(n.indexOf("hanging leg") >= 0 || n.indexOf("leg raise") >= 0) return VIDEO_MAP["hanging leg raise"];
+  if(n.indexOf("pallof") >= 0) return VIDEO_MAP["pallof press"];
+  if(n.indexOf("barbell row") >= 0 || n.indexOf("remo con barra") >= 0) return VIDEO_MAP["barbell row"];
+  if(n.indexOf("remo sentado") >= 0 || n.indexOf("seated cable row") >= 0 || n.indexOf("cable row") >= 0) return VIDEO_MAP["remo sentado en polea, agarre cerrado"];
+  if(n.indexOf("encogimiento") >= 0 || n.indexOf("shrug") >= 0 || n.indexOf("trapecio") >= 0) return VIDEO_MAP["encogimientos con mancuernas"];
+  if(n.indexOf("hiperextens") >= 0 || n.indexOf("back extension") >= 0) return VIDEO_MAP["hiperextensiones en banco"];
+  if(n.indexOf("squat") >= 0 || n.indexOf("sentadilla") >= 0) return VIDEO_MAP["back squat"];
+  if(n.indexOf("peso muerto rumano") >= 0 || n.indexOf("romanian") >= 0 || n.indexOf("rumano") >= 0) return VIDEO_MAP["peso muerto rumano"];
+  if(n.indexOf("tibial") >= 0) return VIDEO_MAP["tibial raises contra pared"];
+  if(n.indexOf("hip thrust") >= 0) return VIDEO_MAP["hip thrust"];
+  if(n.indexOf("hyrox") >= 0 || n.indexOf("workout") >= 0) return VIDEO_MAP["workout hyrox del ciclo"];
+  if(n.indexOf("movilidad") >= 0 || n.indexOf("descanso") >= 0) return VIDEO_MAP["movilidad / descanso"];
+  return "";
+}
+function ytThumbUrl(id){ return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; }
+function ytEmbedUrl(id){
+  return "https://www.youtube-nocookie.com/embed/" + id + "?rel=0&modestbranding=1&playsinline=1";
+}
 function drivePreviewUrl(id){ return "https://drive.google.com/file/d/" + id + "/preview"; }
 function driveThumbUrl(id){ return "https://drive.google.com/thumbnail?id=" + id + "&sz=w640"; }
 function loadVideo(idx){
@@ -3341,8 +3387,9 @@ function loadVideo(idx){
   var phIcon = $("d-video-ph-icon");
   var badge = $("d-video-badge");
   var id = driveFileIdFor(ex);
-  if(id){
-    var src = drivePreviewUrl(id);
+  var ytId = id ? "" : ytVideoId(ex.name);
+  if(id || ytId){
+    var src = id ? drivePreviewUrl(id) : ytEmbedUrl(ytId);
     if(iframe.getAttribute("src") !== src) iframe.src = src;
     iframe.hidden = false;
     if(ph) ph.style.display = "none";
@@ -3976,12 +4023,15 @@ function openDay(idx, skipPush){
   var car = $("d-carousel");
   car.innerHTML = exercises.map(function(ex, i){
     var id = driveFileIdFor(ex);
+    var ytId = id ? "" : ytVideoId(ex.name);
     var thumbInner = id
       ? '<img src="'+esc(driveThumbUrl(id))+'" alt="" loading="lazy"><div class="play" aria-hidden="true"></div><span class="src-badge">Drive</span>'
-      : '<div class="play off" aria-hidden="true"></div><span class="src-badge off">Sin video</span>';
+      : (ytId
+        ? '<img src="'+esc(ytThumbUrl(ytId))+'" alt="" loading="lazy"><div class="play" aria-hidden="true"></div><span class="src-badge">YouTube</span>'
+        : '<div class="play off" aria-hidden="true"></div><span class="src-badge off">Sin video</span>');
     var hintTxt = ex.tipo;
     var ariaName = stripRpeText(ex.name).text;
-    var aria = id ? 'Reproducir aquí el video de ' + ariaName : 'Ver ' + ariaName + ': video aún no disponible';
+    var aria = (id || ytId) ? 'Reproducir aquí el video de ' + ariaName : 'Ver ' + ariaName + ': video aún no disponible';
     return '<div class="slide"><button type="button" class="slide-btn" data-video="'+i+'" aria-pressed="false" aria-label="'+esc(aria)+'"><div class="thumb">'+thumbInner+'</div><div class="slide-body"><strong>'+esc(fmtW(stripRpeText(ex.name).text))+'</strong><span data-hint>'+esc(hintTxt)+'</span></div></button></div>';
   }).join("");
   car.querySelectorAll("[data-video]").forEach(function(btn){
