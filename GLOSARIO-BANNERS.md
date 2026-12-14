@@ -96,10 +96,27 @@ estructura. Ningún banner nuevo se inventa fuera de ella.
   (`.objetivo-banner`) usaban `margin-left:auto` y se iban a la
   derecha, separando el grupo. Eso quedó quitado.
 
+## Sin duplicados y mismo tamaño (corrección Lenin, 14 Dic 2026)
+
+- **Un banner por tipo por tarjeta, nunca duplicado.** La píldora de
+  foco (`.ex-focus`) no es un banner: si el foco es solo el tipo del
+  bloque («Movilidad», «Skill», «Base Aeróbica», «Workout»,
+  «Principal», «Accesorio», «Potencia», «Superset»), no se pinta,
+  porque duplicaba el banner de ese tipo (dos banners de Movilidad
+  en la misma tarjeta, 14 Dic 2026). Solo se pinta foco muscular
+  real (pectoral, core, romboides…).
+- **Todos los banners comparten el mismo tamaño:** misma altura
+  (22 px, `min-height` con `box-sizing:border-box`), mismo padding
+  (2px 7px) y misma tipografía de etiqueta (10.5px, 800,
+  mayúsculas). El banner de RPE es la referencia de tamaño;
+  Movilidad se queda azul, Base Aeróbica azul claro y Técnica azul,
+  pero ninguno más alto ni más bajo que el RPE. La píldora de foco
+  y el banner de Objetivo usan el mismo tamaño.
+
 ## Reglas generales
 
 - Un bloque lleva, como mucho, un banner de cada tipo, y solo los
-  tipos activos. Hoy, como mucho un banner: el RPE.
+  tipos activos.
 - Un banner nunca mezcla dos tipos ("RPE y técnica" en una sola
   etiqueta no existe).
 - Un banner nunca inventa su valor: si no hay dato, el bloque queda

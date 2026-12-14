@@ -59,7 +59,17 @@ solo el bloque Base Aeróbica, activo 9 Dic 2026).
    la derecha, y la píldora de foco va justo después del grupo,
    también a la izquierda. No usar `margin-left:auto` en ningún
    banner ni en la píldora de foco.
-5. El banner no cambia con el check-in ni con el score del atleta:
+6. **Sin duplicados y mismo tamaño (corrección Lenin, 14 Dic
+   2026):** un banner por tipo por tarjeta, nunca duplicado. La
+   píldora de foco no es un banner: si el foco es solo el tipo del
+   bloque («Movilidad», «Skill», «Base Aeróbica», «Workout»,
+   «Principal», «Accesorio», «Potencia», «Superset»), no se pinta,
+   porque duplicaba el banner de ese tipo (dos banners de
+   Movilidad, 14 Dic 2026). Solo foco muscular real. Todos los
+   banners mismo tamaño: altura 22 px, padding 2px 7px, etiqueta
+   10.5px; el RPE es la referencia, Movilidad azul, Base Aeróbica
+   azul claro, Técnica azul, ninguno de otro tamaño.
+7. El banner no cambia con el check-in ni con el score del atleta:
    lo prescrito es lo prescrito; lo hecho se registra aparte (ver
    skill `finalizar_entrenamiento_hyrox`).
 
@@ -102,4 +112,6 @@ en este orden, sin saltarse pasos:
 - No inventar un banner si el bloque no trae dato para ese tipo.
 - No heredar el banner de un bloque a otro del mismo día.
 - No mezclar dos tipos de banner en una sola etiqueta.
+- No duplicar un banner con la píldora de foco genérica del bloque.
+- No dar a un banner otro tamaño que el del RPE.
 - No cambiar el banner por el check-in ni por el score del atleta.

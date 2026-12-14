@@ -311,7 +311,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 /* Banner de RPE: franja MUY baja (poco alta), a la izquierda de la
    fila superior de la tarjeta. Dice «RPE 6 de 10»: la palabra RPE
    vuelve a verse junto al número, como pidió Lenin. */
-.intensity-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid transparent;max-width:100%}
+.intensity-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;min-height:22px;box-sizing:border-box;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid transparent;max-width:100%}
 .intensity-banner .ib-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
 .intensity-banner .ib-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .intensity-banner .ib-score{font-family:var(--display);font-size:11.5px;font-weight:800;line-height:1;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 6px;white-space:nowrap}
@@ -325,7 +325,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 /* Banner de Técnica (9 Dic 2026, ver GLOSARIO-BLOQUES.md): solo
    para bloques Skill, que privilegian la técnica. Misma forma que
    el banner de RPE, en azul sólido. Dice «Técnica». */
-.tecnica-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid var(--blue-solid);background:var(--blue-solid);color:#fff;max-width:100%}
+.tecnica-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;min-height:22px;box-sizing:border-box;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid var(--blue-solid);background:var(--blue-solid);color:#fff;max-width:100%}
 .tecnica-banner .ib-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
 .tecnica-banner .ib-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 /* Grupo de banners (9 Dic 2026, corrección Lenin): todos los banners
@@ -334,13 +334,13 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .excard-banners{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
 /* Banner de Movilidad (9 Dic 2026): solo bloques Movilidad.
    Misma forma que RPE/Técnica, en azul. Dice «Movilidad». */
-.movilidad-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid var(--blue);background:var(--blue);color:#fff;max-width:100%}
+.movilidad-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;min-height:22px;box-sizing:border-box;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid var(--blue);background:var(--blue);color:#fff;max-width:100%}
 .movilidad-banner .ib-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
 .movilidad-banner .ib-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 /* Banner de Base Aeróbica (9 Dic 2026): solo el bloque Base
    Aeróbica. Misma forma, en azul pero más claro que Movilidad:
    fondo azul claro con texto azul oscuro. Dice «Base Aeróbica». */
-.base-aerobica-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid #93c5fd;background:#bfdbfe;color:#1e3a8a;max-width:100%}
+.base-aerobica-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;min-height:22px;box-sizing:border-box;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid #93c5fd;background:#bfdbfe;color:#1e3a8a;max-width:100%}
 .base-aerobica-banner .ib-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
 .base-aerobica-banner .ib-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 /* Banner de Objetivo por bloque (9 Dic 2026, ver
@@ -349,9 +349,9 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
    semáforo: una sola palabra de la lista cerrada. Sin objetivo
    declarado en Sheets para ese bloque, dice «sin dato», en gris,
    nunca inventado. */
-.objetivo-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid color-mix(in srgb,var(--blue) 45%,transparent);background:color-mix(in srgb,var(--blue-soft) 55%,transparent);color:var(--blue);white-space:nowrap;flex:0 0 auto}
-.objetivo-banner .ob-label{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
-.objetivo-banner .ob-value{font-family:var(--display);font-size:11.5px;font-weight:800}
+.objetivo-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;min-height:22px;box-sizing:border-box;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid color-mix(in srgb,var(--blue) 45%,transparent);background:color-mix(in srgb,var(--blue-soft) 55%,transparent);color:var(--blue);white-space:nowrap;flex:0 0 auto}
+.objetivo-banner .ob-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.objetivo-banner .ob-value{font-family:var(--display);font-size:11.5px;font-weight:800;line-height:1}
 .objetivo-banner.is-sin-dato{background:var(--surface2);border-color:var(--line);color:var(--muted)}
 .block{margin-top:22px}
 .block h3{margin-top:0}
@@ -562,7 +562,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .excard-kicker{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--blue)}
 .excard.is-accessory .excard-kicker{color:var(--muted)}
 .excard h4{font-family:var(--display);font-size:19px;line-height:1.2;letter-spacing:-.02em;margin:4px 0 0;font-weight:800}
-.ex-focus{font-size:11.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--yellow);color:var(--yellow-ink);white-space:nowrap}
+.ex-focus{display:inline-flex;align-items:center;min-height:22px;box-sizing:border-box;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--yellow);color:var(--yellow-ink);white-space:nowrap}
 .excard.is-accessory .ex-focus{background:var(--surface2);color:var(--muted)}
 .ex-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
 .ex-stat{background:var(--surface3);border:1px solid var(--line);border-radius:14px;padding:11px 10px;text-align:center}
@@ -3897,6 +3897,14 @@ function openDay(idx, skipPush){
     var tecnicaBanner = (tipo === "Skill") ? tecnicaBannerHtml() : "";
     var movilidadBanner = (tipo === "Movilidad") ? movilidadBannerHtml() : "";
     var baseAerobicaBanner = isBaseAerobica ? baseAerobicaBannerHtml() : "";
+    /* Un banner por tipo por tarjeta, nunca duplicado (corrección
+       Lenin 14 Dic 2026): el parser pone el tipo del bloque como
+       foco genérico («Movilidad», «Skill»…) y la píldora de foco lo
+       pintaba otra vez junto al banner azul del mismo tipo: dos
+       banners de Movilidad, de distinto tamaño. El foco genérico
+       del bloque no se pinta; solo se pinta foco muscular real. */
+    var focusTxt = String(ex.focus || "").trim();
+    if(/^(movilidad|skill|base aeróbica|base aerobica|workout|principal|accesorio|potencia|superset)$/i.test(focusTxt)) focusTxt = "";
     /* Workout SIEMPRE como lista: si el ejercicio trae renglones
        (list/items) o su nota es un EMOM corrido ("Min 1: … · Min 2: …"),
        se pinta un renglón por minuto / movimiento, nunca corrido.
@@ -3985,7 +3993,7 @@ function openDay(idx, skipPush){
       + movilidadBanner
       + baseAerobicaBanner
       + '</div>'
-      + (ex.focus ? '<span class="ex-focus">'+esc(ex.focus)+'</span>' : '')
+      + (focusTxt ? '<span class="ex-focus">'+esc(focusTxt)+'</span>' : '')
       + '</div>'
       + '<div class="excard-top"><div><h4>'+esc(fmtW(stripRpeText(ex.name).text))+'</h4></div>'
       + '</div>'
