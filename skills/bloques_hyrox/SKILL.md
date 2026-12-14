@@ -49,10 +49,14 @@ iba en el título. Peso `@` después del nombre
 
 ## Estructura oficial de sesión — Bloque 1 (aprobada por Lenin, 14 Dic 2026)
 
-Orden fijo: **calentamiento general 5 min, separado de la
-movilidad** → movilidad por zona del día → potencia Lun/Mié/Vie
-→ principal → accesorios → core/extra que encaje →
-carrera/workout → vuelta a la calma → video. Calentamiento y
+Orden fijo: **instrucciones → calentamiento general →
+movilidad por zona → potencia → skill/estrategia → principal
+→ accesorios → core/extra → carrera/workout → vuelta a la
+calma → video** (Lenin, 14 Dic 2026). **Una skill nunca va
+después de los accesorios**: técnica con sistema nervioso
+fresco, antes de principal/accesorios; con potencia ese día,
+después de la potencia y antes del principal; sin potencia,
+antes del principal. Calentamiento y
 movilidad no se sustituyen (temperatura/FC vs articulación de la
 zona); domingo la movilidad es la sesión, sábado calentamiento
 más largo (Lenin, 14 Dic 2026).
@@ -123,7 +127,8 @@ readiness/HRV/sueño lo aguanta.
   bajada** (complejo→particular/específico, ej. dejar salto
   sobre caja y hacer solo Burpee Broad Jump). Sábado alterna
   control con carrera y stamina, midiendo avance.
-- Skill/estrategia, base aeróbica, grip (final de espalda),
+- Skill/estrategia **antes de principal/accesorios, nunca
+  después de accesorios**; base aeróbica, grip (final de espalda),
   microdosis pantorrilla/tibial (aparte de accesorios de pierna,
   Mié/Sáb) y respiración por tarea (correr, fuerza, sled push,
   recuperación) solo donde encajan sin robar al siguiente bloque.
@@ -174,8 +179,8 @@ aparece en el texto:
 - **Workout**: prueba máxima, con formato propio (EMOM, AMRAP,
   FOR TIME, test, simulador). Va tras `Workout:`.
 - **Skill**: práctica técnica, fresco, sin ir al fallo. Va tras
-  `Skill:`, antes del principal si así se prescribe, o antes del
-  workout.
+  `Skill:`, **antes del principal y de los accesorios, nunca
+  después de los accesorios** (tras la potencia si la hay).
 - **Movilidad**: prepara rango/articulación para el principal,
   diario por zona del día.
 - **Potencia**: fuerza rápida neural, fresca Lun/Mié/Vie, un
@@ -337,8 +342,8 @@ Aplicar la tabla del glosario. Por bloque:
 ### Paso 3 — Escribirlo en Sheets así
 
 - Volumen (columna H): gym corrido por comas; segmentos tras el
-  gym con `|`: `Principal, Accesorios | Skill: ... |
-  Workout: ...`. `Skill:` abre Skill; `Workout:` abre workout;
+  gym con `|`: `Skill: ... | Principal, Accesorios |
+  Workout: ...` (skill antes de principal/accesorios). `Skill:` abre Skill; `Workout:` abre workout;
   `Superset:` tras `|` es un accesorio más.
 - Columna L: descanso del día; una sola duración («2 min»)
   rellena los ejercicios sin descanso propio.

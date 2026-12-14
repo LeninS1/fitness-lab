@@ -16,12 +16,21 @@ Nunca se ejecuta en el orden escrito solo porque así quedó en Sheets.
 
 ## Orden dentro de la sesión
 
-1. Calentamiento
-2. Movilidad de preparación (solo si prepara el principal del día)
-3. Principal (fuerza compuesta)
-4. Accesorios
-5. Workout (EMOM, WOD, simulador)
-6. Estiramiento / vuelta a la calma
+1. Instrucciones
+2. Calentamiento general
+3. Movilidad por zona
+4. Potencia (si toca, fresca)
+5. Skill/estrategia — **nunca después de los accesorios**
+   (Lenin, 14 Dic 2026): técnica con sistema nervioso fresco,
+   antes de principal/accesorios; con potencia ese día, después
+   de la potencia y antes del principal; sin potencia, antes
+   del principal
+6. Principal (fuerza compuesta)
+7. Accesorios
+8. Core/extra
+9. Carrera/Workout
+10. Vuelta a la calma
+11. Video
 
 ## Procedimiento
 
@@ -32,15 +41,18 @@ Nunca se ejecuta en el orden escrito solo porque así quedó en Sheets.
    más específica del bloque):
    - Test fresco / test prefatigado → el fresco va primero en su
      sesión y en su día; el prefatigado va al final.
-   - Principal / compuesto / "3x6" → posición 3, después de
-     calentamiento y movilidad de preparación, antes que accesorios
-     y workout.
-   - Workout / EMOM / WOD / simulador / comprometida → posición 5,
-     después del gym, nunca antes del principal.
-   - Accesorio / "3x12" / "3x15" → posición 4, después del principal,
+   - Skill/estrategia / técnica → tras calentamiento, movilidad
+     y potencia si la hay, **antes del principal y de los
+     accesorios, nunca después de los accesorios**.
+   - Principal / compuesto / "3x6" → tras potencia y skill,
+     antes que accesorios y workout.
+   - Workout / EMOM / WOD / simulador / comprometida → después
+     del gym, nunca antes del principal.
+   - Accesorio / "3x12" / "3x15" → después del principal,
      antes del workout.
-   - Calentamiento / movilidad de preparación → posiciones 1–2.
-   - Estiramiento / movilidad de recuperación → posición 6 o día aparte.
+   - Calentamiento / movilidad de preparación → al inicio.
+   - Estiramiento / movilidad de recuperación → vuelta a la
+     calma o día aparte.
    - Carrera Z2 / suave → después de fuerza pesada o en día aparte
      de baja intensidad, nunca antes del principal.
 3. Ordenar los bloques por su posición de función. Si dos bloques
@@ -105,6 +117,7 @@ Nunca se ejecuta en el orden escrito solo porque así quedó en Sheets.
 - No ejecutar en el orden escrito si contradice el cronograma.
 - No poner un workout antes del principal de fuerza.
 - No poner un accesorio fatigante antes del principal del mismo grupo.
+- No poner una skill después de los accesorios ni del principal.
 - No poner el test prefatigado antes del fresco.
 - No poner estiramiento en medio de la sesión.
 - No inventar la posición de un bloque sin keywords ni dato.

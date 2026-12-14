@@ -1150,6 +1150,10 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
         <div class="deck-head"><span class="deck-num" aria-hidden="true">3</span><div><h3>Potencia</h3></div></div>
         <div class="excards" id="d-potencia"></div>
       </section>
+      <section class="deck-block deck-block--skill" id="d-skill-block" data-block-type="skill" data-crono="2.75">
+        <div class="deck-head"><span class="deck-num" aria-hidden="true">4</span><div><h3>Skill</h3></div></div>
+        <div class="excards" id="d-skill"></div>
+      </section>
       <section class="deck-block deck-block--principal" id="d-principal-block" data-block-type="principal" data-crono="3">
         <div class="deck-head"><span class="deck-num" aria-hidden="true">3</span><div><h3>Ejercicio principal</h3></div></div>
         <div class="excards" id="d-principal"></div>
@@ -1157,10 +1161,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <section class="deck-block deck-block--accesorios" id="d-accesorios-block" data-block-type="accesorios" data-crono="4">
         <div class="deck-head"><span class="deck-num" aria-hidden="true">4</span><div><h3>Accesorios</h3></div></div>
         <div class="excards cols" id="d-accesorios"></div>
-      </section>
-      <section class="deck-block deck-block--skill" id="d-skill-block" data-block-type="skill" data-crono="5">
-        <div class="deck-head"><span class="deck-num" aria-hidden="true">5</span><div><h3>Skill</h3></div></div>
-        <div class="excards" id="d-skill"></div>
       </section>
       <section class="deck-block deck-block--workout" id="d-workout-block" data-block-type="workout" data-crono="6">
         <div class="deck-head"><span class="deck-num" aria-hidden="true">5</span><div><h3>Workout</h3></div></div>
@@ -1549,10 +1549,11 @@ var COLUMN_MAP = { dow: "Dia", cls: "Tipo", title: "Sesion", objetivo: "Objetivo
      justo después de preparar, antes de acumular fatiga.
    4 Accesorios — volumen complementario: tolera fatiga previa,
      su demanda es menor y localizada.
-   5 Skill — práctica técnica: va antes del workout, con la fuerza
-     ya hecha pero sin la fatiga metabólica del workout; es
-     aprendizaje de un patrón, no series con pausa ni esfuerzo
-     máximo.
+   2.75 Skill/estrategia — práctica técnica: NUNCA después de
+     los accesorios (Lenin, 14 Dic 2026); necesita el sistema
+     nervioso fresco, va antes del principal y de los
+     accesorios, tras la potencia si la hay y antes del
+     principal; sin potencia, antes del principal.
    6 Workout — demanda metabólica / HYROX: va al final, CON la
      fatiga acumulada de la fuerza, que es parte de su estímulo.
    7 Base Aeróbica — trabajo continuo en Zona 2 (20 min Bike Erg):
@@ -1575,9 +1576,9 @@ var CRONOGRAMA = [
   { key:"calentamiento", order:1, label:"Calentamiento", fase:"Activación" },
   { key:"movilidad", order:2, label:"Movilidad", fase:"Preparación articular" },
   { key:"potencia", order:2.5, label:"Potencia", fase:"Fresco · nunca al fallo" },
+  { key:"skill", order:2.75, label:"Skill", fase:"Técnica · sistema nervioso fresco" },
   { key:"principal", order:3, label:"Principal", fase:"Fresco · mayor demanda" },
   { key:"accesorios", order:4, label:"Accesorios", fase:"Volumen complementario" },
-  { key:"skill", order:5, label:"Skill", fase:"Técnica · antes del workout" },
   { key:"workout", order:6, label:"Workout", fase:"Con fatiga acumulada" },
   { key:"carrera", order:5.5, label:"Carrera", fase:"Zona FC · superficie · intención" },
   { key:"baseAerobica", order:7, label:"Base Aeróbica", fase:"Zona 2 · después del workout" },
@@ -3278,8 +3279,9 @@ function dayDetail(d){
        bloques sin fila propia quedan «sin dato», no se les inventa
        uno ni heredan el del día.
      - El Objetivo del Entrenamiento es la lista deduplicada, en
-       orden del cronograma (calentamiento → movilidad → principal →
-       accesorios → skill → workout), de los objetivos de los bloques:
+       orden del cronograma (calentamiento → movilidad → potencia
+       → skill → principal → accesorios → workout), de los
+       objetivos de los bloques:
        si Principal y Accesorios comparten «hipertrofia», se imprime
        una sola vez, no dos. Sin ningún objetivo válido: «sin dato».
      - El título de la sesión ya NO es objetivo: si el día no trae
@@ -3287,13 +3289,13 @@ function dayDetail(d){
   var objPorBloqueRaw = (det.objetivosPorBloque && typeof det.objetivosPorBloque === "object") ? det.objetivosPorBloque : {};
   var objetivoDia = normalizarObjetivo(det.objetivo || d.objetivo || "") || normalizarObjetivo(objPorBloqueRaw.dia || objPorBloqueRaw.gym || "");
   var objetivosPorBloque = {};
-  ["calentamiento", "movilidad", "potencia", "principal", "accesorios", "skill", "workout", "carrera", "baseAerobica"].forEach(function(k){
+  ["calentamiento", "movilidad", "potencia", "skill", "principal", "accesorios", "workout", "carrera", "baseAerobica"].forEach(function(k){
     var propio = normalizarObjetivo(objPorBloqueRaw[k] || "");
     if(propio){ objetivosPorBloque[k] = propio; return; }
     if((k === "principal" || k === "accesorios") && objetivoDia){ objetivosPorBloque[k] = objetivoDia; return; }
     objetivosPorBloque[k] = "";
   });
-  var objetivoEntrenamiento = objetivosEntrenamientoTexto(["calentamiento", "movilidad", "potencia", "principal", "accesorios", "skill", "workout", "carrera", "baseAerobica"].map(function(k){ return objetivosPorBloque[k]; }));
+  var objetivoEntrenamiento = objetivosEntrenamientoTexto(["calentamiento", "movilidad", "potencia", "skill", "principal", "accesorios", "workout", "carrera", "baseAerobica"].map(function(k){ return objetivosPorBloque[k]; }));
   return {
     objetivo: objetivoEntrenamiento,
     objetivoEntrenamiento: objetivoEntrenamiento,
@@ -4300,7 +4302,8 @@ function openDay(idx, skipPush){
   $("d-principal-block").style.display = det.principal.length ? "" : "none";
   renderExCards($("d-accesorios"), det.accesorios, "Accesorio");
   $("d-accesorios-block").style.display = det.accesorios.length ? "" : "none";
-  /* Bloque de Skill ANTES del workout: solo aparece cuando el día
+  /* Bloque de Skill ANTES del principal/accesorios (nunca después
+     de accesorios): solo aparece cuando el día
      trae práctica técnica, como el handstand hold del miércoles de
      Temo. Sin skill en Sheets, no se muestra ningún bloque vacío. */
   var sEl = $("d-skill");
@@ -5722,7 +5725,7 @@ function mapProgramRow(r){
   if(notaRow && target && !target.nota) target.nota = notaRow;
   applyListValues(accesorios, gc(["IndicacionesAccesorios", "NotasAccesorios"]), "nota");
   applyListValues(workout, gc(["IndicacionesWorkout", "NotasWorkout"]), "nota");
-  /* Bloque de Skill (práctica técnica, antes del workout): sale del
+  /* Bloque de Skill (práctica técnica, antes del principal): sale del
      Volumen ("Skill: ...") y sus indicaciones de IndicacionesSkill. */
   var skillFromVol = vol ? (parseVolumenBlocks(vol).skill || []) : [];
   applyListValues(skillFromVol, gc(["IndicacionesSkill", "NotasSkill"]), "nota");

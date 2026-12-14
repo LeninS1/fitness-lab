@@ -219,10 +219,13 @@ Preguntas, cada una sí/no + dónde:
 - **Video:** al final, como en el cronograma vigente.
 
 **Orden fijo de sesión (Lenin, 14 Dic 2026):**
-Calentamiento general 5 min (separado de la movilidad) →
-Movilidad (zona del día) → Potencia (si toca, 12–15 min) →
-Principal → Accesorios → Core/extra que encaje → Carrera/Workout
-→ Vuelta a la calma → Video. Skill/estrategia, base aeróbica,
+Instrucciones → Calentamiento general → Movilidad por zona →
+Potencia → Skill/estrategia → Principal → Accesorios →
+Core/extra → Carrera/Workout → Vuelta a la calma → Video.
+**Una skill nunca va después de los accesorios**: técnica con
+sistema nervioso fresco, antes de principal/accesorios; con
+potencia ese día, después de la potencia y antes del
+principal; sin potencia, antes del principal. Base aeróbica,
 grip y microdosis van donde encajan sin robar al siguiente bloque.
 Domingo la movilidad es la sesión; el día comprometido es sesión
 propia: calentamiento más largo → movilidad corta → workout
@@ -388,10 +391,10 @@ Educar la respiración **por tarea**, no una técnica única:
   microdosis pantorrilla/tibial aparte de accesorios, respiración
   por tarea — **estructura aprobada por Lenin el 14 Dic 2026**
   («Sí, ya si surge algo se ajusta»), ya no pendiente. Orden:
-  calentamiento general 5 min → movilidad por zona del día →
-  potencia
-  Lun/Mié/Vie → principal → accesorios → core/extra que encaje →
-  carrera/workout → vuelta a la calma. Regla de la zona del día
+  instrucciones → calentamiento general → movilidad por zona
+  → potencia → skill/estrategia → principal → accesorios →
+  core/extra → carrera/workout → vuelta a la calma → video.
+  Skill nunca después de accesorios. Regla de la zona del día
   vigente para todo bloque. (Calentamiento general 5 min
   separado, potencia 12–15 min y tempo donde aplique: Lenin,
   14 Dic 2026, de lo particular del lunes a la regla general.)

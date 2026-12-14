@@ -95,16 +95,18 @@ fue prescrito, no se inventa: sin tempo registrado, «sin dato».
 
 ## Orden de la sesión
 
-Calentamiento general (5 min) → Movilidad (por zona del día) →
-Potencia (solo si toca, fresca) → Principal → Accesorios →
-Core/extra que encaje → Carrera/Workout → Vuelta a la calma →
-Video. Las instrucciones no son un bloque en este orden: viven
-dentro de la tarjeta de cada movimiento, debajo del nombre. La Base Aeróbica va después del workout/prueba o tras el
-gym, como cierre aeróbico del día, donde encaje sin robar al
-siguiente bloque. El Skill/estrategia va antes del workout y,
-cuando el entrenador lo prescribe antes del principal (práctica
-fresca), su posición en la sesión es antes del principal, aunque
-la tarjeta viva en su propio bloque después de los accesorios.
+**Instrucciones → Calentamiento general → Movilidad por zona →
+Potencia → Skill/estrategia → Principal → Accesorios →
+Core/extra → Carrera/Workout → Vuelta a la calma → Video**
+(Lenin, 14 Dic 2026). Las instrucciones de cada movimiento
+viven dentro de su tarjeta, debajo del nombre. La Base
+Aeróbica va después del workout/prueba o tras el gym, como
+cierre aeróbico del día, donde encaje sin robar al siguiente
+bloque. **Una skill nunca va después de los accesorios**: es
+práctica técnica y necesita el sistema nervioso fresco, así
+que va antes del principal y de los accesorios; si el mismo
+día hay potencia, va después de la potencia y antes del
+principal, y en días sin potencia, antes del principal.
 
 ## Estructura oficial de sesión — Bloque 1 de Lenin (aprobada 14 Dic 2026)
 
@@ -122,10 +124,11 @@ readiness/HRV/sueño de anoche lo aguanta. Si una es no, fuera.
 Entrenar lo máximo que el cuerpo sea apto = más estímulos que
 sumen sin interferir, no más horas ni más fatiga.
 
-Orden fijo: **calentamiento general 5 min, separado de la
-movilidad** → movilidad por zona del día → potencia Lun/Mié/Vie
-→ principal → accesorios → core/extra que encaje →
-carrera/workout → vuelta a la calma. Video al final.
+Orden fijo: **instrucciones → calentamiento general 5 min,
+separado de la movilidad → movilidad por zona del día →
+potencia Lun/Mié/Vie → skill/estrategia → principal →
+accesorios → core/extra que encaje → carrera/workout →
+vuelta a la calma → video** (Lenin, 14 Dic 2026).
 
 - **Calentamiento general 5 min, separado de la movilidad
   (Lenin, 14 Dic 2026):** sube temperatura, FC y flujo (bici,
@@ -160,9 +163,12 @@ carrera/workout → vuelta a la calma. Video al final.
   obligatorio donde aplique (ej. `4x3 Push Press (X3X1)`).
 - **Skill/estrategia:** bloque corto de técnica a baja fatiga
   (sled técnica, wall balls ritmo, transiciones roxzone,
-  estrategia por km), solo donde encaje (ej. Mar tras principal).
-  La técnica fresca se aprende; cansado se refuerza el error.
-  Banner Técnica.
+  estrategia por km). **Nunca después de los accesorios**
+  (Lenin, 14 Dic 2026): va antes del principal y de los
+  accesorios, con el sistema nervioso fresco; si hay potencia
+  ese día, después de la potencia y antes del principal, y
+  sin potencia, antes del principal. La técnica fresca se
+  aprende; cansado se refuerza el error. Banner Técnica.
 - **Base aeróbica:** Z2 20–30 min tras el gym (ej. Vie) o tras
   workout/prueba; suma motor sin daño muscular. En bloque de
   hipertrofia es apoyo; su suficiencia se juzga por volumen
@@ -494,7 +500,11 @@ reemplaza al % en el mismo stat.
 ## Skill
 
 - **Se privilegia la técnica.** Es práctica, no fuerza: se hace
-  fresco, antes del principal o antes del workout, sin ir al fallo.
+  fresco, **antes del principal y de los accesorios, nunca
+  después de los accesorios** (Lenin, 14 Dic 2026), porque
+  necesita el sistema nervioso fresco. Si el mismo día hay
+  potencia, va después de la potencia y antes del principal;
+  en días sin potencia, antes del principal. Sin ir al fallo.
 - Lleva: título, Sets (el esquema, 4x6, o «1 bloque» si es
   práctica por tiempo), Reps o duración (10–15 min), banner
   **Técnica color azul**, y **siempre instrucciones** debajo del
@@ -556,7 +566,8 @@ reemplaza al % en el mismo stat.
 
 - **Volumen (columna H)**: el gym va corrido, separado por comas;
   los segmentos tras el gym se separan con `|`:
-  `Principal, Accesorios | Skill: ... | Workout: ...`.
+  `Skill: ... | Principal, Accesorios | Workout: ...`
+  (skill antes de principal/accesorios, nunca después).
 - `Skill:` abre el bloque Skill; `Workout:` abre el workout;
   `Superset:` tras `|` NO es workout, es un accesorio más.
 - `Prueba` en el título de un workout lo marca como bloque de
@@ -590,10 +601,10 @@ decide en este glosario y en el Protocolo; el parseo vive en
 `index.html`, pero estos valores son el contrato entre ambos:
 
 - **Cada bloque se pinta como tarjeta propia**, en orden de
-  cronograma de la sesión (calentamiento general 5 min →
-  movilidad por zona →
-  potencia → principal → accesorios → core/extra → carrera/
-  workout → vuelta a la calma → video). Sin bloque en Sheets no
+  cronograma de la sesión (instrucciones → calentamiento
+  general → movilidad por zona → potencia → skill/estrategia
+  → principal → accesorios → core/extra → carrera/workout →
+  vuelta a la calma → video). Sin bloque en Sheets no
   se pinta tarjeta vacía.
 - **Presentación de subbloques según cantidad** (Lenin, 14 Dic
   2026), regla final: bloque con **>2 ejercicios** (ej.

@@ -107,9 +107,15 @@ Preguntas mínimas por sección (detalle y opciones en el glosario):
    cronometrado, despierta sin fatigar); tempo obligatorio
    donde aplique (`4x3 Push Press (X3X1)`, 4 posiciones,
    nunca en REPS); principal,
-   accesorios, core/flexores, skill/estrategia, workout, base
-   aeróbica, grip, microdosis pantorrilla/tibial, respiración,
-   vuelta a la calma, video; orden fijo de sesión.
+   skill/estrategia (**antes de principal/accesorios, nunca
+   después de accesorios**: técnica con sistema nervioso
+   fresco; con potencia, tras la potencia y antes del
+   principal), principal, accesorios, core/flexores, workout,
+   base aeróbica, grip, microdosis pantorrilla/tibial,
+   respiración, vuelta a la calma, video; orden fijo:
+   instrucciones → calentamiento general → movilidad por zona
+   → potencia → skill/estrategia → principal → accesorios →
+   core/extra → carrera/workout → vuelta a la calma → video.
 6. **Volumen:** series semanales por grupo, ajuste % (ej. +20%),
    monitoreo readiness/HRV/sueño/FC reposo/rendimiento, regla de
    recorte y de subida.
