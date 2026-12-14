@@ -943,8 +943,10 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 
   <nav class="tabs" aria-label="Secciones">
     <button class="tab active" data-tab="checkin">Check-in</button>
-    <button class="tab" data-tab="programa"><span class="tab-long">Sesiones de Entrenamiento</span><span class="tab-short">Sesiones</span></button>
-    <button class="tab" data-tab="semana">Semana</button>
+    <button class="tab" data-tab="programa">Hoy</button>
+    <button class="tab" data-tab="semana-entreno">Semana</button>
+    <button class="tab" data-tab="mes">Mes</button>
+    <button class="tab" data-tab="semana">Contraste</button>
   </nav>
 
   <!-- CHECK-IN -->
@@ -1043,20 +1045,31 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <!-- PROGRAMA -->
   <section class="panel" id="panel-programa">
     <div class="card">
-      <h2>Sesiones de Entrenamiento — Diciembre 2026</h2>
+      <h2>Hoy</h2>
       <p class="sub" id="syncStatus" role="status" style="margin-top:12px" hidden></p>
-      <h3>Entrenamiento de hoy</h3>
       <div class="week" id="weekList"></div>
-      <details id="mesEntrenamiento" style="margin-top:14px">
-        <summary style="cursor:pointer;font-weight:800;padding:10px 4px">Ver el mes de entrenamiento</summary>
-        <div class="week" id="monthList" style="margin-top:8px"></div>
-      </details>
+    </div>
+  </section>
+
+  <!-- SEMANA DE ENTRENAMIENTO: lunes a domingo de la semana actual -->
+  <section class="panel" id="panel-semana-entreno">
+    <div class="card">
+      <h2>Semana</h2>
+      <div class="week" id="weekTrainList"></div>
+    </div>
+  </section>
+
+  <!-- MES DE ENTRENAMIENTO: todas las sesiones del mes -->
+  <section class="panel" id="panel-mes">
+    <div class="card">
+      <h2>Mes</h2>
+      <div class="week" id="monthList"></div>
     </div>
   </section>
 
   <!-- DETALLE DEL DÍA -->
   <section class="panel" id="panel-dia">
-    <button class="btn btn-ghost backbtn" id="btnBackProgram" type="button">← Volver a Sesiones de Entrenamiento</button>
+    <button class="btn btn-ghost backbtn" id="btnBackProgram" type="button">← Volver</button>
     <div class="card detail-head">
       <div class="dow-big" id="d-dow">Día</div>
       <h2 id="d-title" style="margin-top:4px">Sesión</h2>
@@ -3531,6 +3544,26 @@ function renderWeek(week){
     : '<p class="sub">Sin entrenamiento programado para hoy.</p>';
   var ml = $("monthList");
   if(ml) ml.innerHTML = currentWeek.map(tarjeta).join("");
+  var wl = $("weekTrainList");
+  if(wl){
+    var hoyD = new Date();
+    var lunes = new Date(hoyD.getFullYear(), hoyD.getMonth(), hoyD.getDate() - ((hoyD.getDay()+6)%7));
+    var domingo = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate()+6);
+    var enSemana = currentWeek.map(function(d,i){
+      var f = String(d.fecha || "");
+      var m = f.match(/(\d{4})-(\d{1,2})-(\d{1,2})/) || f.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      var fecha = null;
+      if(m) fecha = m[1].length===4 ? new Date(+m[1],+m[2]-1,+m[3]) : new Date(+m[3],+m[2]-1,+m[1]);
+      else {
+        var num = String(d.dow || "").match(/(\d{1,2})/);
+        if(num) fecha = new Date(hoyD.getFullYear(), hoyD.getMonth(), +num[1]);
+      }
+      return (fecha && fecha>=lunes && fecha<=domingo) ? i : -1;
+    }).filter(function(i){ return i>=0; });
+    wl.innerHTML = enSemana.length
+      ? enSemana.map(function(i){ return tarjeta(currentWeek[i], i); }).join("")
+      : '<p class="sub">Sin entrenamientos programados esta semana.</p>';
+  }
   document.querySelectorAll("[data-day]").forEach(function(el){
     el.addEventListener("click", function(){ openDay(parseInt(el.getAttribute("data-day"), 10)); });
   });
