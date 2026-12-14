@@ -27,6 +27,16 @@
 //   rechaza a cualquier atleta que no sea lenin; para los demás atletas la
 //   vía sigue siendo el archivo .FIT o su propio workflow con sus Secrets.
 
+// Alimentación (14 Dic 2026): GET ?action=getNutritionPlan&athlete=<atleta>[&code=...]
+//   Busca el PDF más reciente en la subcarpeta Drive «Plan de
+//   alimentación» de ESE atleta (NUTRITION_FOLDERS), lo convierte a
+//   Google Doc temporal vía Drive API para extraer texto, lo parsea
+//   con el formato fijo de Luis Angel Villafranco y manda el Doc
+//   temporal a la papelera. Si extracción/parseo fallan, devuelve
+//   parsed:false o partial:true con nombre, fecha y enlace del PDF:
+//   nunca finge un plan que no leyó. Lenin debe pegar este script
+//   completo, redesplegar y autorizar Drive cuando Google lo pida.
+
 // Columnas Programa Base Dic 2026 (A:M): ... K Calentamiento, L Descanso, M Indicaciones
 // Columnas Control diario (A:AL; A:Q originales intactas, R:AL métricas del reloj ampliadas 7 Dic 2026):
 // Fecha, Sueño score, Sueño horas, FC reposo, HRV, Body Battery, Readiness, Carga aguda, Entrenamiento, Duración, RPE, Carga sesión, Energía, Dolor, Motivación, Observaciones, Ajuste
@@ -156,6 +166,7 @@ function doGet(e) {
   if (action === 'workflowStatus') return getWorkflowStatus(e);
   if (action === 'todayTraining') return getTodayTraining_(e);
   if (action === 'ytSearch') return getYtSearch_(e);
+  if (action === 'getNutritionPlan') return getNutritionPlan_(e);
 
   const athlete = athleteFromCode(e.parameter.code || '');
   if (!athlete) return json({ ok: false, error: 'Código no válido' });
@@ -558,6 +569,192 @@ function postTriggerWorkflow(body) {
   // 204 No Content: disparado, sin run id. La app lo sigue con workflowStatus.
   return json({ ok: true, dispatched: true });
 }
+
+// ---- Alimentación: plan del nutriólogo desde Drive (14 Dic 2026) ----
+// Botón «Actualizar alimentación», parecido a «Actualizar métricas»:
+// la app estática no puede leer Drive, este script es el backend.
+// Cada atleta tiene SU subcarpeta «Plan de alimentación»; el código
+// del atleta manda: Temo solo lee la de Temo, Lenin solo la de Lenin.
+const NUTRITION_FOLDERS = {
+  lenin: '1h0q8MCAuRh2WVjOSBLFl-K998_qsJDoD',
+  sebastian: '124ePusS--YBQQLEuzepkf_drXO9ASqy2',
+  temo: '1GpbSJ7dAx1Y4txcEQTiyiK91y4n9L6Xw',
+  ricardo: '1P7XnBm3bOTVoc0cDsyKEQPJW2Po0ZvwO',
+  marc: '1A1Ie0prn8eUZy_hzPiMWf_KlLNPk_Nv1'
+};
+function latestNutritionPdf_(athlete) {
+  var folder = DriveApp.getFolderById(NUTRITION_FOLDERS[athlete]);
+  var it = folder.getFilesByType(MimeType.PDF);
+  var latest = null;
+  while (it.hasNext()) {
+    var f = it.next();
+    if (!latest || f.getLastUpdated() > latest.getLastUpdated()) latest = f;
+  }
+  return latest;
+}
+// Extracción de texto: DriveApp no convierte PDF. Se sube una copia
+// convertida a Google Doc vía Drive API (multipart) con el token del
+// propio script, se lee el texto y el Doc temporal va a papelera.
+// Si el script no tiene permiso Drive suficiente, esto truena y el
+// llamador lo reporta tal cual, con enlace al PDF.
+function extractPdfText_(file) {
+  var boundary = 'fitnesslab' + new Date().getTime();
+  var meta = { name: 'tmp-plan-' + file.getId(), mimeType: 'application/vnd.google-apps.document' };
+  var head = Utilities.newBlob('--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
+    JSON.stringify(meta) + '\r\n--' + boundary + '\r\nContent-Type: application/pdf\r\n\r\n').getBytes();
+  var tail = Utilities.newBlob('\r\n--' + boundary + '--').getBytes();
+  var payload = head.concat(file.getBlob().getBytes()).concat(tail);
+  var res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+    method: 'post', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+    contentType: 'multipart/related; boundary=' + boundary,
+    payload: payload
+  });
+  var code = res.getResponseCode();
+  var data = null;
+  try { data = JSON.parse(res.getContentText() || '{}'); } catch (e) { data = {}; }
+  if (code < 200 || code >= 300 || !data.id) {
+    throw new Error('Drive no convirtió el PDF (código ' + code + ')' +
+      (data.error && data.error.message ? ': ' + data.error.message : ''));
+  }
+  try {
+    return DocumentApp.openById(data.id).getBody().getText();
+  } finally {
+    try { DriveApp.getFileById(data.id).setTrashed(true); } catch (e2) {}
+  }
+}
+// Parser del formato fijo de Luis Angel Villafranco, verificado
+// contra los PDF de Lenin (11/12/26) y Temo (05/12/26): encabezado
+// con fecha, peso, músculo/grasa, "NNNNkcal recomendado",
+// "CH:NNNgr(...) P:NNNgr(...) L:NNgr(...)", Menú 1 y Menú 2 en dos
+// columnas con Desayuno/Colación/Comida/Colación/Cena, y al final
+// suplementos, "Evitar ..." y "N.NL de agua al día mínimo".
+// Las columnas se separan por tabulador o 2+ espacios (así sale el
+// texto convertido); una línea de una sola columna va al menú que
+// esté abierto. Lo que no se encuentre queda vacío y se reporta en
+// missing: vacío = sin dato, nunca se inventa.
+function parseNutritionText_(text) {
+  var raw = String(text || '').replace(/\r/g, '');
+  var lines = raw.split('\n');
+  var flat = raw.replace(/\s+/g, ' ');
+  function grab(re) { var m = flat.match(re); return m ? m[1].trim() : ''; }
+  var fechaM = flat.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  var fechaPlan = '';
+  if (fechaM) {
+    var yy = fechaM[3].length === 2 ? '20' + fechaM[3] : fechaM[3];
+    fechaPlan = yy + '-' + ('0' + fechaM[2]).slice(-2) + '-' + ('0' + fechaM[1]).slice(-2);
+  }
+  var plan = {
+    fechaPlan: fechaPlan,
+    peso: grab(/Peso\s*([\d.,]+\s*kg)/i),
+    musculo: grab(/Musculo\s*([\d.,]+%\s*\/\s*[\d.,]+\s*kg)/i),
+    grasa: grab(/Grasa\s*([\d.,]+%\s*\/\s*[\d.,]+\s*kg)/i),
+    kcal: grab(/([\d.,]+)\s*kcal\s*recomendado/i),
+    carbos: grab(/CH:\s*([\d.,]+)\s*gr/i),
+    proteina: grab(/\bP:\s*([\d.,]+)\s*gr/i),
+    grasas: grab(/\bL:\s*([\d.,]+)\s*gr/i),
+    agua: grab(/([\d.,]+)\s*L de agua[^.]*\.?/i),
+    suplementos: (lines.filter(function(l) { return /creatina|proteína en polvo/i.test(l); })[0] || '').trim(),
+    evitar: grab(/Evitar\s+([^.]+)\./i),
+    menus: [{ nombre: 'Menú 1', comidas: [] }, { nombre: 'Menú 2', comidas: [] }]
+  };
+  var MEALS = ['Desayuno', 'Colación', 'Comida', 'Cena'];
+  var current = [null, null];
+  var inMenus = false;
+  function mealFor(menuIdx, name) {
+    var meal = { nombre: name, items: [] };
+    plan.menus[menuIdx].comidas.push(meal);
+    current[menuIdx] = meal;
+    return meal;
+  }
+  function addSegment(menuIdx, seg) {
+    seg = String(seg || '').trim();
+    if (!seg || /^Menú\s*[12]$/i.test(seg)) return;
+    if (MEALS.indexOf(seg) >= 0) { mealFor(menuIdx, seg); return; }
+    if (!current[menuIdx]) mealFor(menuIdx, 'Comida');
+    current[menuIdx].items.push(seg);
+  }
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    if (/Menú\s*1/.test(line) && /Menú\s*2/.test(line)) { inMenus = true; continue; }
+    if (!inMenus && /^\s*Menú\s*1\s*$/.test(line)) { inMenus = true; continue; }
+    if (!inMenus) continue;
+    if (/MODELO DE 4 COMPONENTES|Somatocarta/i.test(line)) break;
+    if (/creatina|proteína en polvo|Evitar\s|agua al día/i.test(line) && current[0] && current[1]) break;
+    if (!line.trim()) continue;
+    var indent = (line.match(/^\s*/) || [''])[0].length;
+    var segs = line.split(/\t+|\s{2,}/).map(function(s) { return s.trim(); }).filter(String);
+    if (segs.length >= 2) {
+      addSegment(0, segs[0]);
+      addSegment(1, segs.slice(1).join(' '));
+    } else if (segs.length === 1) {
+      // Una sola columna en la línea: si venía muy indentada en el
+      // texto convertido, es la columna derecha (Menú 2).
+      addSegment(indent >= 24 ? 1 : 0, segs[0]);
+    }
+  }
+  plan.menus = plan.menus.filter(function(m) { return m.comidas.length; });
+  var missing = [];
+  ['kcal', 'carbos', 'proteina', 'grasas', 'agua', 'evitar'].forEach(function(k) {
+    if (!plan[k]) missing.push(k);
+  });
+  if (!plan.menus.length) missing.push('menus');
+  else if (plan.menus.length < 2) missing.push('menu2');
+  plan.missing = missing;
+  plan.parsed = !!(plan.kcal && plan.menus.length);
+  plan.partial = plan.parsed && missing.length > 0;
+  return plan;
+}
+function getNutritionPlan_(e) {
+  var athlete = String(e.parameter.athlete || '').trim();
+  var code = e.parameter.code || '';
+  if (code) {
+    var checked = checkedAthlete(code);
+    if (!checked || checked !== athlete) return json({ ok: false, error: 'Código no válido para este atleta' });
+  }
+  if (!NUTRITION_FOLDERS[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
+  var file;
+  try { file = latestNutritionPdf_(athlete); }
+  catch (err) {
+    return json({ ok: false, athlete: athlete,
+      error: 'No se pudo abrir la subcarpeta Plan de alimentación de este atleta: ' + err.message });
+  }
+  if (!file) {
+    return json({ ok: true, athlete: athlete, parsed: false, plan: null, file: null,
+      error: 'Sin PDF todavía en la subcarpeta Plan de alimentación de este atleta.' });
+  }
+  var info = {
+    name: file.getName(),
+    updated: Utilities.formatDate(file.getLastUpdated(), 'America/Mexico_City', 'yyyy-MM-dd HH:mm'),
+    url: file.getUrl()
+  };
+  var cache = CacheService.getScriptCache();
+  var cacheKey = 'nutrition:' + athlete + ':' + file.getId() + ':' + file.getLastUpdated().getTime();
+  var hit = cache.get(cacheKey);
+  if (hit) {
+    try { var cached = JSON.parse(hit); cached.cache = true; return json(cached); } catch (e3) {}
+  }
+  var plan = null, extractError = '';
+  try {
+    plan = parseNutritionText_(extractPdfText_(file));
+  } catch (err2) {
+    extractError = err2.message;
+  }
+  var out = {
+    ok: true, athlete: athlete, file: info,
+    parsed: !!(plan && plan.parsed),
+    partial: !!(plan && plan.partial),
+    plan: (plan && plan.parsed) ? plan : null,
+    error: extractError ||
+      (plan && !plan.parsed ? 'Se leyó el PDF pero no se reconoció el formato del plan.' : '')
+  };
+  try {
+    var serialized = JSON.stringify(out);
+    if (serialized.length < 90000) cache.put(cacheKey, serialized, 21600);
+  } catch (e4) {}
+  return json(out);
+}
+
 
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);

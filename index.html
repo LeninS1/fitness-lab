@@ -99,6 +99,9 @@ a{min-height:36px;display:inline-flex;align-items:center}
 .food-meal h3{margin:0 0 8px}
 .food-meal ul{margin:0;padding-left:18px;line-height:1.65;font-size:14.5px}
 .food-menus{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.food-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 6px}
+.food-toolbar .profile-metrics-status{flex:1 1 220px}
+.food-pdf-link{font-size:13px;font-weight:800}
 @media(max-width:700px){.food-menus{grid-template-columns:1fr}}
 
 section.panel{display:none}
@@ -1246,20 +1249,25 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <section class="panel" id="panel-alimentacion">
     <div class="card">
       <h2>Alimentación</h2>
-      <p class="sub">Plan de Luis Angel Villafranco · 11 Dic 2026</p>
-      <div class="food-macros">
+      <p class="sub" id="foodSub">Plan de Luis Angel Villafranco · 11 Dic 2026</p>
+      <div class="food-toolbar">
+        <button class="btn btn-ghost profile-metrics-btn" id="btnUpdateNutrition" type="button">Actualizar alimentación</button>
+        <a class="food-pdf-link" id="foodPdfLink" href="#" target="_blank" rel="noopener" hidden>Ver PDF del plan</a>
+        <span class="profile-metrics-status" id="nutritionStatus" role="status" aria-live="polite"></span>
+      </div>
+      <div class="food-macros" id="foodMacros">
         <div class="food-macro"><span>Energía</span><b>3,300 kcal</b></div>
         <div class="food-macro"><span>Carbohidratos</span><b>442 g</b></div>
         <div class="food-macro"><span>Proteína</span><b>180 g</b></div>
         <div class="food-macro"><span>Grasas</span><b>90 g</b></div>
       </div>
-      <p class="sub">Agua: 2.2 L al día mínimo.<br>
+      <p class="sub" id="foodNotes">Agua: 2.2 L al día mínimo.<br>
       Después de entrenar: ½ medida de proteína en polvo y 5 g de creatina monohidratada.<br>
       Evitar: brócoli, coliflor, coles de Bruselas, col, rábano.</p>
-      <p class="sub">InBody 10 Dic 2026: 88.3 kg · músculo 46.2 kg · grasa 8.6 kg / 9.7%</p>
+      <p class="sub" id="foodComp">InBody 10 Dic 2026: 88.3 kg · músculo 46.2 kg · grasa 8.6 kg / 9.7%</p>
     </div>
-    <div class="card">
-      <div class="food-menus">
+    <div class="card" id="foodMenusCard">
+      <div class="food-menus" id="foodMenus">
         <div>
           <h2>Menú 1</h2>
           <div class="food-meal"><h3>Desayuno</h3><ul>
@@ -4609,6 +4617,7 @@ function selectAthlete(key){
      tocar el bloque del nombre (sessionbar) o la tarjeta del atleta. */
   hideProfile();
   loadWatchMetricsAuto();
+  renderNutritionForAthlete();
   syncProgram();
 }
 /* ===== Edición del perfil: nombre y foto =====
@@ -5210,6 +5219,152 @@ function applyWatchMetrics(m){
   if(typeof updateRow === "function") updateRow();
   return applied;
 }
+
+/* ===== Alimentación: botón «Actualizar alimentación» =====
+   Parecido a «Actualizar métricas»: la app estática no lee Drive,
+   llama al Apps Script (action=getNutritionPlan, con el código del
+   atleta) y el script busca el PDF más reciente en la subcarpeta
+   «Plan de alimentación» DE ESE atleta, lo convierte a texto y lo
+   parsea con el formato fijo de Luis Angel Villafranco. Aquí solo
+   se plasma lo que devuelva, en el mismo formato de siempre
+   (macros, notas, composición, Menú 1 y Menú 2), y se guarda en
+   caché por atleta. Si el script desplegado aún no trae la acción
+   o el parseo sale parcial, se dice tal cual y se deja el enlace
+   al PDF: nunca se finge un plan que no se leyó. */
+var foodDefaultHtml_ = null;
+function nutritionCacheKey_(athlete){ return "fitnessLab.nutrition." + athlete; }
+function fmtFechaPlan_(iso){
+  var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m) return "";
+  var meses = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+  return Number(m[3]) + " " + meses[Number(m[2]) - 1] + " " + m[1];
+}
+function renderNutritionPlan(data){
+  var plan = data && data.plan;
+  if(!plan) return false;
+  var sub = $("foodSub"), macros = $("foodMacros"), notes = $("foodNotes"),
+      comp = $("foodComp"), menus = $("foodMenus"), link = $("foodPdfLink");
+  if(!macros || !menus) return false;
+  if(sub) sub.textContent = "Plan de Luis Angel Villafranco" +
+    (plan.fechaPlan ? " · " + fmtFechaPlan_(plan.fechaPlan) : "") +
+    (data.file && data.file.name ? " · " + data.file.name : "");
+  function macro(label, value, unit){
+    return '<div class="food-macro"><span>' + esc(label) + '</span><b>' +
+      esc(value ? (value + " " + unit) : "sin dato") + '</b></div>';
+  }
+  macros.innerHTML =
+    macro("Energía", plan.kcal, "kcal") +
+    macro("Carbohidratos", plan.carbos, "g") +
+    macro("Proteína", plan.proteina, "g") +
+    macro("Grasas", plan.grasas, "g");
+  if(notes){
+    var n = [];
+    if(plan.agua) n.push("Agua: " + plan.agua + " L al día mínimo.");
+    if(plan.suplementos) n.push(plan.suplementos);
+    if(plan.evitar) n.push("Evitar: " + plan.evitar + ".");
+    notes.innerHTML = n.map(esc).join("<br>");
+    notes.hidden = !n.length;
+  }
+  if(comp){
+    var c = [];
+    if(plan.peso) c.push(plan.peso);
+    if(plan.musculo) c.push("músculo " + plan.musculo);
+    if(plan.grasa) c.push("grasa " + plan.grasa);
+    comp.textContent = c.length ? ("Composición del plan: " + c.join(" · ")) : "";
+    comp.hidden = !c.length;
+  }
+  menus.innerHTML = (plan.menus || []).map(function(menu){
+    return "<div><h2>" + esc(menu.nombre || "Menú") + "</h2>" +
+      (menu.comidas || []).map(function(comida){
+        return '<div class="food-meal"><h3>' + esc(comida.nombre || "") + "</h3><ul>" +
+          (comida.items || []).map(function(it){ return "<li>" + esc(it) + "</li>"; }).join("") +
+          "</ul></div>";
+      }).join("") + "</div>";
+  }).join("");
+  var menusCard = $("foodMenusCard");
+  if(menusCard) menusCard.hidden = !(plan.menus && plan.menus.length);
+  if(link){
+    if(data.file && data.file.url){ link.href = data.file.url; link.hidden = false; }
+    else link.hidden = true;
+  }
+  return true;
+}
+function renderNutritionForAthlete(){
+  var panel = $("panel-alimentacion");
+  if(!panel) return;
+  if(foodDefaultHtml_ === null) foodDefaultHtml_ = panel.innerHTML;
+  var st = $("nutritionStatus");
+  if(st) st.textContent = "";
+  var cached = null;
+  try { cached = JSON.parse(localStorage.getItem(nutritionCacheKey_(current)) || "null"); } catch(e){}
+  if(cached && cached.plan){ renderNutritionPlan(cached); return; }
+  if(current === "lenin"){
+    /* Plan ya plasmado en la página: se restaura tal cual. */
+    panel.innerHTML = foodDefaultHtml_;
+    bindNutritionButton();
+    return;
+  }
+  /* Otro atleta sin plan cargado: no se le muestra el de Lenin. */
+  var sub = $("foodSub"), macros = $("foodMacros"), notes = $("foodNotes"),
+      comp = $("foodComp"), menusCard = $("foodMenusCard"), link = $("foodPdfLink");
+  if(sub) sub.textContent = "Plan de Luis Angel Villafranco";
+  if(macros) macros.innerHTML = "";
+  if(notes){ notes.textContent = "Sin plan cargado todavía. Pulsa «Actualizar alimentación» para leer el PDF más reciente de tu subcarpeta Plan de alimentación."; notes.hidden = false; }
+  if(comp) comp.hidden = true;
+  if(menusCard) menusCard.hidden = true;
+  if(link) link.hidden = true;
+}
+function updateNutrition(){
+  var btn = $("btnUpdateNutrition");
+  var st = $("nutritionStatus");
+  if(!btn || btn.disabled) return;
+  var original = "Actualizar alimentación";
+  btn.disabled = true;
+  btn.classList.add("is-updating");
+  btn.textContent = "Actualizando alimentación…";
+  function setStatus(msg){ if(st){ st.textContent = msg; st.className = "profile-metrics-status updating"; } }
+  function finish(msg){
+    btn.disabled = false;
+    btn.classList.remove("is-updating");
+    btn.textContent = original;
+    if(st){ st.textContent = msg; st.className = "profile-metrics-status"; }
+  }
+  if(!syncUrl){ finish("No hay conexión con el proceso de alimentación. Inténtalo más tarde."); return; }
+  setStatus("Leyendo el PDF más reciente de tu subcarpeta Plan de alimentación…");
+  syncFetchJson(syncActionUrl("getNutritionPlan"))
+    .then(function(data){
+      if(!data || data.ok === false){
+        finish("No se pudo actualizar: " + ((data && data.error) || "el servidor no devolvió el plan.") +
+          " Si acabas de pegar el Apps Script nuevo, revisa que quedó redesplegado.");
+        return;
+      }
+      var link = $("foodPdfLink");
+      if(link && data.file && data.file.url){ link.href = data.file.url; link.hidden = false; }
+      if(data.plan && renderNutritionPlan(data)){
+        try { localStorage.setItem(nutritionCacheKey_(current), JSON.stringify(data)); } catch(e){}
+        finish(data.partial
+          ? "Plan actualizado desde " + (data.file ? data.file.name : "el PDF") +
+            ", con datos faltantes: " + ((data.plan.missing || []).join(", ") || "revisar el PDF") + "."
+          : "Plan actualizado desde " + (data.file ? data.file.name : "el PDF") + ".");
+        return;
+      }
+      finish(data.file
+        ? "Se encontró " + data.file.name + " en tu subcarpeta, pero no se pudo plasmar: " +
+          (data.error || "formato no reconocido.") + " Ábrelo con «Ver PDF del plan»."
+        : (data.error || "Sin PDF todavía en tu subcarpeta Plan de alimentación."));
+    })
+    .catch(function(){
+      finish("No se pudo leer tu plan. Revisa tu conexión; si el Apps Script aún no se redespliega con la acción de alimentación, el botón no puede leer Drive todavía.");
+    });
+}
+function bindNutritionButton(){
+  var btn = $("btnUpdateNutrition");
+  if(btn && !btn.dataset.nutritionBound){
+    btn.dataset.nutritionBound = "1";
+    btn.addEventListener("click", updateNutrition);
+  }
+}
+
 /* «Actualizar métricas»: dispara el Run workflow de GitHub vía el
    Apps Script — sin abrir GitHub y sin token en esta página.
    Flujo: 1) POST {action:"triggerWorkflow", athlete, code} al
@@ -6133,6 +6288,7 @@ function unlock(key, openProfile){
      guardó en cualquier otro. */
   loadRemoteProfiles();
   loadWatchMetricsAuto();
+  renderNutritionForAthlete();
   switchTab("checkin", true);
 }
 function lock(){
@@ -6696,6 +6852,7 @@ var btnSaveProfileEl = $("btnSaveProfile");
 if(btnSaveProfileEl) btnSaveProfileEl.addEventListener("click", saveProfile);
 var btnUpdateMetricsEl = $("btnUpdateMetrics");
 if(btnUpdateMetricsEl) btnUpdateMetricsEl.addEventListener("click", updateWatchMetrics);
+bindNutritionButton();
 var btnFinishWorkoutEl = $("btnFinishWorkout");
 if(btnFinishWorkoutEl) btnFinishWorkoutEl.addEventListener("click", finishWorkout);
 var photoInputEl = $("p-photo-input");
