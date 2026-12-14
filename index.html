@@ -5380,12 +5380,16 @@ function updateNutrition(){
         try { localStorage.setItem(nutritionCacheKey_(athleteAtStart), JSON.stringify(data)); } catch(e){}
         finish(data.partial
           ? "Plan actualizado desde " + (data.file ? data.file.name : "el PDF") +
+            (data.file && data.file.updated ? " (" + data.file.updated + ")" : "") +
             ", con datos faltantes: " + ((data.plan.missing || []).join(", ") || "revisar el PDF") + "."
-          : "Plan actualizado desde " + (data.file ? data.file.name : "el PDF") + ".");
+          : "Plan actualizado desde " + (data.file ? data.file.name : "el PDF") +
+            (data.file && data.file.updated ? " (" + data.file.updated + ")" : "") + ".");
         return;
       }
       finish(data.file
-        ? "Se encontró " + data.file.name + " en tu subcarpeta, pero no se pudo plasmar: " +
+        ? "Se encontró " + data.file.name +
+          (data.file.updated ? " (" + data.file.updated + ")" : "") +
+          " en tu subcarpeta, pero no se pudo plasmar: " +
           (data.error || "formato no reconocido.") + " Ábrelo con «Ver PDF del plan»."
         : (data.error || "Sin PDF todavía en tu subcarpeta Plan de alimentación."));
     })

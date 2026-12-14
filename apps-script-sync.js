@@ -36,6 +36,19 @@
 //   parsed:false o partial:true con nombre, fecha y enlace del PDF:
 //   nunca finge un plan que no leyó. Lenin debe pegar este script
 //   completo, redesplegar y autorizar Drive cuando Google lo pida.
+//   SCOPES OBLIGATORIOS en appsscript.json (Configuración del proyecto
+//   > Mostrar "appsscript.json"), sin quitar los de Sheets:
+//     "https://www.googleapis.com/auth/spreadsheets",
+//     "https://www.googleapis.com/auth/script.external_request",
+//     "https://www.googleapis.com/auth/drive",
+//     "https://www.googleapis.com/auth/documents"
+//   Con solo drive.readonly la conversión PDF->Doc truena con 403
+//   "Request had insufficient authentication scopes" (visto 14 Dic
+//   2026 en la cuenta de Temo): subir el Doc temporal, mandarlo a
+//   papelera y crear carpetas exigen drive completo, y leer el Doc
+//   convertido con DocumentApp exige documents. Tras pegar script y
+//   manifiesto, redesplegar NUEVA VERSIÓN conservando la URL y
+//   autorizar los permisos nuevos; hasta autorizar, no funciona.
 
 // Columnas Programa Base Dic 2026 (A:M): ... K Calentamiento, L Descanso, M Indicaciones
 // Columnas Control diario (A:AL; A:Q originales intactas, R:AL métricas del reloj ampliadas 7 Dic 2026):
@@ -582,15 +595,17 @@ const NUTRITION_FOLDERS = {
   ricardo: '1P7XnBm3bOTVoc0cDsyKEQPJW2Po0ZvwO',
   marc: '1A1Ie0prn8eUZy_hzPiMWf_KlLNPk_Nv1'
 };
+// Siempre el PDF MÁS RECIENTE de la subcarpeta: se pueden ir
+// acumulando varios PDF, se ordenan por fecha de modificación
+// descendente, se toma el primero y los viejos se ignoran. La
+// respuesta lleva nombre y fecha del PDF plasmado para mostrarlos.
 function latestNutritionPdf_(athlete) {
   var folder = DriveApp.getFolderById(NUTRITION_FOLDERS[athlete]);
   var it = folder.getFilesByType(MimeType.PDF);
-  var latest = null;
-  while (it.hasNext()) {
-    var f = it.next();
-    if (!latest || f.getLastUpdated() > latest.getLastUpdated()) latest = f;
-  }
-  return latest;
+  var files = [];
+  while (it.hasNext()) files.push(it.next());
+  files.sort(function(a, b) { return b.getLastUpdated() - a.getLastUpdated(); });
+  return files.length ? files[0] : null;
 }
 // Extracción de texto: DriveApp no convierte PDF. Se sube una copia
 // convertida a Google Doc vía Drive API (multipart) con el token del
