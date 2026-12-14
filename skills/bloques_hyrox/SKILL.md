@@ -204,12 +204,16 @@ Aplicar la tabla del glosario. Por bloque:
 - RPE nunca en el título.
 
 **Accesorios**
-- Presentación (Lenin, 14 Dic 2026): bloque con >2 ejercicios =
-  carrusel horizontal deslizable, una sola tarjeta visible a
-  la vez, centrada, al 100% del ancho útil, sin asomar la
-  siguiente; indicador 1 / 4 y puntos centrados en amarillo;
-  ≤2 = apilado/cuadrícula actual, sin carrusel (ej. potencia
-  con 2). Aplica a movilidad, accesorios, workout y todo bloque.
+- Presentación (Lenin, 14 Dic 2026), regla final: bloque con
+  >2 ejercicios = carrusel horizontal deslizable, una sola
+  tarjeta visible a la vez, centrada, al 100% del ancho útil,
+  sin asomar la siguiente; indicador 1 / 4 y puntos centrados
+  en amarillo. Exactamente 2 = mismo renglón, mitad y mitad,
+  nunca apilado ni carrusel (ej. potencia: Push Press
+  aproximación y al lado Push Press trabajo); en móvil cada
+  mitad ajusta banners, sets/reps/descanso e instrucciones
+  adentro sin encimarse. 1 = ancho completo. Aplica a
+  movilidad, accesorios, workout y todo bloque.
 - Cada tarjeta: título, Sets, Reps, Descanso en
   su stat, banner RPE (5–7, típico 6).
 - Descanso el de Sheets, **nunca inventado**. Si Sheets dice

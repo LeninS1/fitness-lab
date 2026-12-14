@@ -499,15 +499,30 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 /* Tarjetas de ejercicio — principal y accesorios */
 .excards{display:grid;gap:14px}
 @media(min-width:700px){.excards.cols{grid-template-columns:1fr 1fr}}
-/* Carrusel de subbloques (Lenin 14 Dic 2026): bloque con >2
-   ejercicios = carrusel horizontal deslizable con UNA sola
+/* Presentación de subbloques (Lenin 14 Dic 2026), regla final:
+   >2 ejercicios = carrusel horizontal deslizable con UNA sola
    tarjeta visible a la vez, centrada, al 100% del ancho útil,
    sin asomar la siguiente ni ver la mitad de otra; al deslizar
-   se ve la siguiente, una por una. Bloque con ≤2 (ej. Potencia
-   con 2) se queda apilado/cuadrícula actual, sin carrusel.
-   Indicador 1 / 4 y puntos centrados, en amarillo Fitness Lab.
+   se ve la siguiente, una por una. Indicador 1 / 4 y puntos
+   centrados, en amarillo Fitness Lab.
+   Exactamente 2 (ej. Potencia: Push Press aproximación y al
+   lado Push Press trabajo) = mismo renglón, mitad y mitad,
+   nunca apilados uno sobre otro. 1 = ancho completo.
    touch-action pan-x pan-y: el dedo desliza el carrusel en
    horizontal sin atrapar el scroll vertical de la página. */
+.excards.is-pair{grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.excards.is-pair>.excard{min-width:0;padding:12px;border-radius:16px}
+.excards.is-pair .excard-meta{flex-wrap:wrap;gap:6px;padding-right:32px}
+.excards.is-pair .ex-focus{white-space:normal}
+.excards.is-pair .excard h4{font-size:15.5px;overflow-wrap:anywhere}
+.excards.is-pair .ex-instr-text{font-size:12.5px}
+.excards.is-pair .ex-instr-text li{padding-left:12px}
+.excards.is-pair .ex-stats{grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.excards.is-pair .ex-stat{padding:8px 4px;min-width:0}
+.excards.is-pair .ex-stat span{font-size:9px;overflow-wrap:anywhere}
+.excards.is-pair .ex-stat b{font-size:15px;overflow-wrap:anywhere}
+.excards.is-pair .ex-stats>.ex-stat:nth-child(3){grid-column:1/-1}
+.excards.is-pair .workout-list li{font-size:13px;padding:8px 9px;overflow-wrap:anywhere}
 .excards.is-carousel{display:block}
 .ex-carousel{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior-x:contain;align-items:stretch}
 .ex-carousel::-webkit-scrollbar{display:none}
@@ -4061,16 +4076,18 @@ function openDay(idx, skipPush){
       + instrHtml
       + statsHtml + listHtml + toggle + collapsible + '</article>';
   }
-  /* Presentación de subbloques (Lenin 14 Dic 2026): bloque con
-     más de 2 ejercicios = carrusel horizontal de tarjetas;
-     con 2 o menos = apilado/cuadrícula actual, sin carrusel.
-     La tarjeta no cambia por dentro: banners, sets/reps/
-     descanso, instrucciones, score y adjuntar quedan igual. */
+  /* Presentación de subbloques (Lenin 14 Dic 2026), regla final:
+     más de 2 ejercicios = carrusel horizontal, una tarjeta
+     centrada a la vez; exactamente 2 = mismo renglón, mitad y
+     mitad (ej. Potencia Push Press y Push Press); 1 = ancho
+     completo. La tarjeta no cambia por dentro: banners,
+     sets/reps/descanso, instrucciones, score y adjuntar igual. */
   function renderExCards(el, list, tipo){
     if(!el) return;
     var cards = (list || []).map(function(ex){ return exCard(ex, tipo); });
+    el.classList.remove("is-carousel");
+    el.classList.toggle("is-pair", cards.length === 2);
     if(cards.length <= 2){
-      el.classList.remove("is-carousel");
       el.innerHTML = cards.join("");
       return;
     }

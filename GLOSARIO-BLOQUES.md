@@ -541,19 +541,24 @@ decide en este glosario y en el Protocolo; el parseo vive en
   potencia → principal → accesorios → core/extra → carrera/
   workout → vuelta a la calma → video). Sin bloque en Sheets no
   se pinta tarjeta vacía.
-- **Subbloques en carrusel si son más de 2** (Lenin, 14 Dic
-  2026): bloque con **>2 ejercicios** (ej. movilidad del lunes
-  con 4, accesorios, workout) se presenta como **carrusel
-  horizontal deslizable**, **una sola tarjeta visible a la
-  vez, centrada, al 100% del ancho útil, sin asomar la
-  siguiente ni ver la mitad de otra**; al deslizar se ve la
-  siguiente, una por una. Indicador y puntos **centrados, en
-  amarillo** Fitness Lab (1 / 4, 2 / 4). Bloque con
-  **≤2 ejercicios** (ej. potencia con 2) **no** entra como
-  carrusel: se queda apilado/cuadrícula actual. En móvil se
-  desliza con el dedo sin atrapar el scroll vertical. La tarjeta
-  no cambia por dentro: banners, sets/reps/descanso,
-  instrucciones, score y video quedan igual.
+- **Presentación de subbloques según cantidad** (Lenin, 14 Dic
+  2026), regla final: bloque con **>2 ejercicios** (ej.
+  movilidad del lunes con 4, accesorios, workout) se presenta
+  como **carrusel horizontal deslizable**, **una sola tarjeta
+  visible a la vez, centrada, al 100% del ancho útil, sin
+  asomar la siguiente ni ver la mitad de otra**; al deslizar se
+  ve la siguiente, una por una. Indicador y puntos **centrados,
+  en amarillo** Fitness Lab (1 / 4, 2 / 4). Bloque con
+  **exactamente 2 ejercicios** (ej. potencia: Push Press
+  aproximación y al lado Push Press trabajo) va en el **mismo
+  renglón, mitad y mitad**, nunca apilado uno sobre otro ni
+  como carrusel; en móvil cada mitad ajusta su texto adentro
+  (banners, sets/reps/descanso e instrucciones sin encimarse).
+  Bloque con **1 ejercicio** va a **ancho completo**. En móvil
+  el carrusel se desliza con el dedo sin atrapar el scroll
+  vertical. La tarjeta no cambia por dentro: banners,
+  sets/reps/descanso, instrucciones, score y video quedan
+  igual.
 - **`nxn` al inicio del nombre** (`4x12 Chest Fly`, nunca
   `Chest Fly 4x12`; Lenin, 14 Dic 2026), también en Sheets y
   en listados. **Sets solo número, reps solo número** en los
