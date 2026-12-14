@@ -4535,6 +4535,37 @@ function fetchReadingLabel(athlete, fechaFallback){
     .then(function(j){ return (j && j.fecha_lectura) ? String(j.fecha_lectura) : fallback; })
     .catch(function(){ return fallback; });
 }
+
+/* Lectura directa de la repo (14 Dic 2026): el workflow de Garmin
+   escribe control-cuantitativo/ultimas-metricas.json y la app lo
+   lee de GitHub Pages. Así «Actualizar métricas» muestra la última
+   lectura real aunque el Apps Script no pueda disparar el workflow
+   (falta GITHUB_TOKEN en sus propiedades) y aunque el depósito a
+   Sheets esté en stand by. Solo Lenin: el archivo es suyo. */
+function fetchRepoMetrics(){
+  if(current !== "lenin" || !window.fetch) return Promise.resolve(null);
+  return fetch("control-cuantitativo/ultimas-metricas.json", {cache:"no-store"})
+    .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+    .then(function(j){
+      if(!j || !j.fecha) return null;
+      function v(x){ return (x === null || x === undefined) ? "" : String(x); }
+      return { ok:true, fecha: j.fecha_lectura || j.fecha, metrics:{
+        fcReposo: v(j.fc_reposo), fcReposoAt: v(j.fc_reposo_fecha_hora || j.fecha_lectura),
+        hrv: v(j.hrv_ms), bodyBattery: v(j.body_battery_actual != null ? j.body_battery_actual : j.body_battery_manana),
+        readiness: v(j.readiness), sleepScore: v(j.sueno_score), sleepHours: v(j.sueno_h),
+        vo2: v(j.vo2max), vo2At: v(j.vo2max_fecha),
+        hrvSemanal: v(j.hrv_semanal), hrvBaselineBajo: v(j.hrv_baseline_bajo), hrvBaselineAlto: v(j.hrv_baseline_alto),
+        bbCargado: v(j.bb_cargado), bbDrenado: v(j.bb_drenado), bbMax: v(j.bb_max), bbMin: v(j.bb_min),
+        bbActual: v(j.body_battery_actual), bbActualHora: v(j.body_battery_actual_hora),
+        estresPromedio: v(j.estres_promedio), estresMax: v(j.estres_max),
+        spo2Promedio: v(j.spo2_promedio), respiracionPromedio: v(j.respiracion_promedio),
+        pasos: v(j.pasos), distanciaKm: v(j.distancia_km), kcalTotales: v(j.kcal_totales),
+        minutosIntensidad: v(j.minutos_intensidad),
+        suenoProfundoH: v(j.sueno_profundo_h), suenoRemH: v(j.sueno_rem_h), suenoLigeroH: v(j.sueno_ligero_h)
+      }};
+    })
+    .catch(function(){ return null; });
+}
 function applyWatchMetricsFromCache(athlete){
   var c = loadWatchMetricsCache(athlete);
   if(!c) return false;
@@ -4555,7 +4586,10 @@ function loadWatchMetricsAuto(){
      "Actualizar métricas" sigue siendo el que lanza el workflow. */
   if(watchAutoLoaded_[current]) return;
   watchAutoLoaded_[current] = true;
-  syncFetchJson(syncActionUrl("updateMetrics"))
+  fetchRepoMetrics().then(function(repoData){
+    if(repoData) return repoData;
+    return syncFetchJson(syncActionUrl("updateMetrics"));
+  })
     .then(function(data){
       var m = extractWatchMetrics(data);
       if(!m) return;
@@ -5029,7 +5063,10 @@ function updateWatchMetrics(){
   function fetchAndApplyMetrics(opts){
     opts = opts || {};
     var isFallback = !!opts.fallbackSetup;
-    syncFetchJson(syncActionUrl("updateMetrics"))
+    fetchRepoMetrics().then(function(repoData){
+      if(repoData) return repoData;
+      return syncFetchJson(syncActionUrl("updateMetrics"));
+    })
       .then(function(data){
         var m = extractWatchMetrics(data);
         if(!m){
