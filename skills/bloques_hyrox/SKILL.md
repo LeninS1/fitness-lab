@@ -28,7 +28,11 @@ En los stats **SETS y REPS solo va el número, nunca nada más**.
 SETS: solo el número de sets. REPS: únicamente la cantidad de
 repeticiones; lo máximo que puede haber es una barra diagonal con
 un valor de repeticiones por costado en un ejercicio unilateral
-(ej. `10-12/10-12`, `12/lado`). El tempo (`5X1X`) y la colocación
+(ej. `12/12`, `10-12/10-12`). Unilateral siempre **`n/n`**
+con el esquema al inicio: `4x12/12 Patada de glúteo en polea`
+= 4 sets de 12 por lado, REPS en tarjeta `12/12` (Lenin,
+14 Dic 2026); supersede `3x12/lado`, ya no se escribe
+`/lado` y población reescribe filas viejas a `n/n`. El tempo (`5X1X`) y la colocación
 (`@Sobre Paralelas/KB`) nunca van en REPS: van en la instrucción
 del movimiento, debajo del nombre. Ejemplo real: Knee Push Ups de
 Temo mostraba `6 (5X1X) @Sobre Paralelas/KB` en REPS; ahora REPS
@@ -263,7 +267,8 @@ próxima vez la skill razone desde esa base.
 - No poner el RPE en el título de ningún bloque.
 - No poner tempo, colocación (`@...`) ni nada que no sea el número
   en los stats SETS y REPS: REPS es solo la cantidad de
-  repeticiones (máximo `N/N` por costado en un unilateral); el
+  repeticiones (unilateral siempre `n/n`, ej. `12/12`, nunca
+  `/lado`); el
   tempo y la colocación van en la instrucción del movimiento.
 - No mostrar bloques vacíos: sin skill en Sheets, no hay bloque
   Skill; sin workout, no hay workout.

@@ -26,7 +26,8 @@ silencio. Orquesta e invoca a la skill dueña de cada campo.
   formato contradice la clasificación (un superset tratado como
   workout), se reporta, no se reclasifica en silencio.
 - **`sets_hyrox` / `reps_hyrox`** son dueños de las reglas de esos
-  stats (solo el número; `N/N` en unilateral; tempo y colocación
+  stats (solo el número; unilateral siempre `n/n`, nunca
+  `/lado`; tempo y colocación
   nunca en Reps). Población extrae siguiendo esas reglas.
 - **`descanso_hyrox`** decide el descanso de campo cuando Sheets
   no lo trae (accesorios 2 min siempre, movilidad con tempo
@@ -122,7 +123,12 @@ Extracciones transversales:
   **no es peso**: va a instrucción, zona, intensidad o nombre de
   la prueba. `@80%` sin referencia declarada no se convierte a
   libras inventando un 1RM: peso «sin dato» y reporte.
-- **Sets/Reps:** solo el número (REPS admite `N/N`, `N/lado`).
+- **Sets/Reps:** solo el número; en unilateral REPS siempre
+  `n/n` (`4x12/12 Patada de glúteo en polea` = 4 sets de 12
+  por lado, REPS en tarjeta `12/12`; Lenin, 14 Dic 2026).
+  Supersede `N/lado`: se reconocen filas viejas con `/lado`
+  (`3x12/lado Pallof Press`) y al reescribirlas pasan a `n/n`
+  (`3x12/12 Pallof Press`) sin perder la dosis.
   Tempo (`5X1X`) y colocación nunca en Reps: a la instrucción.
   El esquema `nxn` se reconoce y se escribe **al inicio del
   texto del ejercicio, antes del nombre** (Lenin, 14 Dic 2026):

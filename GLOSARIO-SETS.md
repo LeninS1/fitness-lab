@@ -26,6 +26,13 @@ número** (`4`). El peso con `@` va después del nombre
 (`3x6 Bench Press @185 lb`); tempo y colocación van en la
 instrucción, no en SETS ni en REPS.
 
+En un ejercicio **unilateral**, las reps del esquema se
+escriben siempre **`n/n`** (Lenin, 14 Dic 2026):
+`4x12/12 Patada de glúteo en polea` = 4 sets de 12 reps por
+lado; el stat SETS sigue solo con `4` y REPS muestra `12/12`.
+Esto supersede `3x12/lado`: ya no se escribe `/lado` (fila
+vieja con `/lado` se lee igual y se reescribe a `n/n`).
+
 ## Qué es un set y qué no es
 
 - Un set es **un grupo de repeticiones seguidas** del mismo
@@ -33,7 +40,9 @@ instrucción, no en SETS ni en REPS.
   Termina el set, descansas lo que marca el bloque, empieza el
   siguiente set.
 - `3x12` son 3 sets de 12 repeticiones cada uno. El primer número
-  es sets, el segundo es reps. No se leen al revés.
+  es sets, el segundo es reps. No se leen al revés. En
+  unilateral el segundo valor es `n/n`: `4x12/12` son 4 sets de
+  12 por lado, no 24 reps seguidas ni 12 en total.
 - Un set no es un minuto, no es una ronda, no es un bloque: en un
   EMOM, cada minuto es un minuto, no un set; en un FOR TIME con
   «4 SETS», cada set es una ronda completa del circuito, y eso se

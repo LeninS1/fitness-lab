@@ -18,7 +18,12 @@ del ejercicio, antes del nombre** (Lenin, 14 Dic 2026):
 y web/app; el stat Sets de la tarjeta sigue solo con el número
 (`4`). Esto supersede la parte del 9 Dic que decía que el `3x`
 nunca iba en el título. Peso `@` después del nombre; tempo y
-colocación en la instrucción.
+colocación en la instrucción. En unilateral, las reps del
+esquema van siempre **`n/n`** (Lenin, 14 Dic 2026):
+`4x12/12 Patada de glúteo en polea` = 4 sets de 12 por lado;
+SETS solo `4`, REPS `12/12`. Supersede `3x12/lado`: ya no se
+escribe `/lado`; fila vieja con `/lado` se lee y se reescribe
+a `n/n` sin perder dosis.
 
 ## Procedimiento
 
@@ -52,6 +57,8 @@ colocación en la instrucción.
 
 - **3x6 Bench Press** (Lenin, lunes, principal): SETS `3`.
 - **3x12 Chest Fly** (Lenin, lunes, accesorio): SETS `3`.
+- **4x12/12 Patada de glúteo en polea** (unilateral):
+  SETS `4`, REPS `12/12` (12 por lado).
 - **4x6 Knee Push Ups (5X1X)** (Temo, jueves, movilidad):
   SETS `4`.
 - **3x Superset: Bar dips 8, Bench dips 12** (Marc, lunes):
@@ -67,7 +74,8 @@ colocación en la instrucción.
 ## Lo que no se hace
 
 - No poner el `nxn` después del nombre: va al inicio
-  (`4x12 Chest Fly`, Lenin, 14 Dic 2026).
+  (`4x12 Chest Fly`, Lenin, 14 Dic 2026), y en unilateral
+  nunca `/lado`: siempre `n/n` (`4x12/12 ...`).
 - No poner tempo, colocación, carga, descanso ni RPE en SETS.
 - No inventar sets en un AMRAP de un solo bloque ni en una
   Prueba.

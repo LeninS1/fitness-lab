@@ -27,14 +27,19 @@ En los stats **SETS y REPS solo va el número, nunca nada más**.
   solo el número** (`4` y `12`), sin texto. El peso con `@` va
   **después del nombre** (`3x6 Bench Press @185 lb`); el tempo y
   la colocación van en la instrucción, debajo del nombre, nunca
-  en REPS ni pegados al `nxn`. En unilateral, la barra va dentro
-  del esquema inicial (`3x12/lado Pallof Press`); en superset,
+  en REPS ni pegados al `nxn`. En unilateral, las reps se
+  escriben siempre **`n/n`** dentro del esquema inicial
+  (`4x12/12 Patada de glúteo en polea` = 4 sets de 12 por lado;
+  REPS en tarjeta: `12/12`; Lenin, 14 Dic 2026). Esto supersede
+  `3x12/lado`: ya no se escribe `/lado`, y población lee filas
+  viejas con `/lado` y las reescribe a `n/n` sin perder dosis.
+  En superset,
   `3x Superset`, con las reps de cada movimiento en viñetas.
 - **SETS**: solo el número de sets (3, 4).
 - **REPS**: únicamente la cantidad de repeticiones. Lo máximo que
   puede haber es una barra diagonal con un valor que indica
   repeticiones por costado, porque es un ejercicio unilateral
-  (ej. `10-12/10-12`, `12/lado`). Fuera de eso, nada más.
+  (ej. `12/12`, `10-12/10-12`). Fuera de eso, nada más.
 - El **tempo** (ej. `5X1X`) y la **colocación** (ej. `@Sobre
   Paralelas/KB`) **nunca van en REPS**: van en la instrucción del
   movimiento, debajo del nombre. Ejemplo real: el bloque de
@@ -386,7 +391,9 @@ decide en este glosario y en el Protocolo; el parseo vive en
 - **`nxn` al inicio del nombre** (`4x12 Chest Fly`, nunca
   `Chest Fly 4x12`; Lenin, 14 Dic 2026), también en Sheets y
   en listados. **Sets solo número, reps solo número** en los
-  stats de la tarjeta (máximo `N/N` por costado en unilateral).
+  stats de la tarjeta. Unilateral siempre `n/n` en REPS
+  (`12/12` en `4x12/12 Patada de glúteo en polea` = 12 por
+  lado), nunca `/lado` (Lenin, 14 Dic 2026).
   Peso con `@` después del nombre; tempo y colocación en la
   instrucción, debajo del nombre, nunca en los stats.
 - **Descanso dentro del bloque**, en su stat, nunca como bloque

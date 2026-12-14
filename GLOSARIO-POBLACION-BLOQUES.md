@@ -75,8 +75,12 @@ El `@` en Sheets es ambiguo y se razona por lo que sigue:
 ### Tempo y colocación
 
 Nunca en Reps (regla SETS/REPS, `GLOSARIO-BLOQUES.md`): SETS y
-REPS solo llevan el número (REPS admite `N/N` o `N/lado` en
-unilateral). El tempo (`5X1X`) y la colocación (`@Sobre
+REPS solo llevan el número (en unilateral, siempre `n/n`:
+`4x12/12 Patada de glúteo en polea` = 4 sets de 12 por lado,
+REPS en tarjeta `12/12`; Lenin, 14 Dic 2026). Esto supersede
+`N/lado`: población reconoce filas viejas con `/lado`
+(`3x12/lado Pallof Press`) y al reescribirlas las pasa a `n/n`
+(`3x12/12 Pallof Press`) sin perder la dosis. El tempo (`5X1X`) y la colocación (`@Sobre
 Paralelas/KB`) van en la instrucción del movimiento, debajo del
 nombre, y el texto lo razona `instrucciones_hyrox`. Población
 detecta y separa; no redacta la instrucción.
@@ -259,8 +263,9 @@ falta, nunca se aprieta la estimación.
 - **Puebla:** texto visible con el `nxn` al inicio
   (`4x12 Chest Fly`); llave interna limpia sin dosis para
   resolver el movimiento; Sets = primer número y Reps = segundo
-  número, solo el número en los stats (`10-12/10-12` o `12/lado`
-  si es unilateral); Peso `@` después del nombre si viene
+  número, solo el número en los stats (unilateral siempre
+  `n/n`: `12/12` o rango `10-12/10-12`; fila vieja con `/lado`
+  se reconoce y se reescribe a `n/n` sin perder dosis); Peso `@` después del nombre si viene
   numérico; Instrucción con tempo/colocación si vienen.
 - **Vacío por naturaleza:** Formato y Duración como stats (salvo
   Skill/Movilidad por tiempo, formatos 10–11); Lista por renglón

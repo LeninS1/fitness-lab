@@ -8,7 +8,7 @@ de un ejercicio. Es un número, nada más.
 En el bloque de **REPS únicamente va la cantidad de repeticiones,
 nunca nada más**. Lo máximo que puede haber es una barra diagonal
 con un valor que indica repeticiones **por costado**, porque es un
-ejercicio unilateral (ej. `10-12/10-12`, `12/lado`). Fuera de eso,
+ejercicio unilateral (ej. `12/12`, `10-12/10-12`). Fuera de eso,
 nada más.
 
 - **Nunca en REPS**: el tempo (ej. `5X1X`), la colocación o el
@@ -31,11 +31,24 @@ El esquema sets x reps se escribe **al inicio del texto del
 ejercicio, antes del nombre**: `4x12 Chest Fly`, nunca
 `Chest Fly 4x12`. Aplica en Sheets, en listados/calendarios y
 en el texto del ejercicio en la web/app. El stat REPS de la
-tarjeta **sigue siendo solo el número** (`12`, o `12/lado` /
+tarjeta **sigue siendo solo el número** (`12`, o `12/12` /
 `10-12/10-12` en unilateral, con la barra dentro del esquema
-inicial: `3x12/lado Pallof Press`). El peso con `@` va después
+inicial: `3x12/12 Pallof Press`). El peso con `@` va después
 del nombre; tempo y colocación van en la instrucción, debajo
 del nombre, nunca en REPS ni pegados al `nxn`.
+
+## Regla de Lenin (14 Dic 2026) — unilateral siempre `n/n`
+
+Siempre, cuando un ejercicio es unilateral, se escribe **`n/n`**
+(ej. `8/8`, `12/12`): el primer número es un lado y el segundo
+el otro. Con el esquema completo al inicio del nombre:
+`4x12/12 Patada de glúteo en polea` significa **4 sets de 12
+reps por lado**. En la tarjeta, el stat REPS muestra `12/12`.
+Esto **supersede la forma `3x12/lado`** (y `12/lado` en REPS):
+ya no se escribe `/lado`. Población reconoce filas viejas con
+`/lado` y al reescribirlas las pasa a `n/n` sin perder la dosis
+(`3x12/lado Pallof Press` → `3x12/12 Pallof Press`). Un rango
+unilateral conserva la misma lógica: `10-12/10-12`.
 
 ## Qué son las reps y qué no son
 
@@ -74,7 +87,7 @@ del nombre, nunca en REPS ni pegados al `nxn`.
 - `10-12`: rango, entre 10 y 12.
 - `10-12/10-12`: rango por costado, ejercicio unilateral
   (izquierda/derecha, o lado/lado).
-- `12/lado`: 12 por cada lado.
+- `12/12`: 12 por cada lado (unilateral, Lenin, 14 Dic 2026). Nunca `12/lado`.
 - `8 / 12`: solo en superset, dos cantidades, una por movimiento.
 - `max reps`: tantas como se puedan con técnica (solo en workouts
   y en ejercicios donde el entrenador lo prescribió así).
@@ -100,7 +113,9 @@ del nombre, nunca en REPS ni pegados al `nxn`.
   guardan para la instrucción.
 - Si el ejercicio es unilateral, la barra va dentro del esquema
   inicial: `3x10-12/10-12 Seated Straight Leg Over Kettlebell`,
-  `3x12/lado Pallof Press`.
+  `3x12/12 Pallof Press`, `4x12/12 Patada de glúteo en polea`
+  (4 sets de 12 por lado; REPS en tarjeta: `12/12`). Nunca
+  `/lado`: fila vieja con `/lado` se lee y se reescribe a `n/n`.
 - Si el entrenador solo dio reps sin sets (ej. «12 Remo en polea»),
   se asume el esquema del día (3x12 en el miércoles de Marc) y se
   confirma con él; nunca se inventa el número de sets.
