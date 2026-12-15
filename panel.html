@@ -147,7 +147,7 @@
     </div>
     <div class="card">
       <h3>Gráficas por variable — cinemática a cinética</h3>
-      <div id="generales" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px"></div>
+      <div id="generales" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(560px,1fr));gap:12px"></div>
     </div>
     <div class="card controles">
       <div class="col"><h3>Segmentos</h3><div id="seg"></div></div>
@@ -548,14 +548,14 @@ function graficaIndividual(cv,sd){
   c.fillStyle=sd.c; c.font="800 19px Inter,system-ui";
   c.fillText(sd.nombre+" ("+sd.unidad+")",P+118,28);
   if(!frames.length) return;
-  const vals=sd.vals();
-  if(!vals){c.fillStyle="#8b98a9";c.font="600 18px Inter,system-ui";c.textAlign="center";
+  const series=sd.series();
+  if(!series){c.fillStyle="#8b98a9";c.font="600 18px Inter,system-ui";c.textAlign="center";
     c.fillText("sin dato: declara masa y escala",W/2,H/2);c.textAlign="left";return;}
-  const limpios=vals.filter(x=>x!==null&&isFinite(x));
+  const limpios=series.flatMap(x=>x.vals).filter(x=>x!==null&&isFinite(x));
   if(!limpios.length) return;
   let min=Math.min(...limpios),max=Math.max(...limpios);
-  if(sd.unidad==="°"&&sd.grupo==="Eslabón"){min=-180;max=180;}
-  if(sd.unidad==="°"&&sd.grupo==="Ángulo"){min=0;max=200;}
+  if(sd.grupo==="Eslabones"){min=-180;max=180;}
+  if(sd.grupo==="Ángulos"){min=0;max=200;}
   const pad=(max-min)*0.12||10; min-=pad; max+=pad;
   const tmax=frames[frames.length-1].t||1;
   const X=t=>P+(t/tmax)*(W-P-R), Y=a=>H-B-((a-min)/(max-min))*(H-T-B);
@@ -568,17 +568,24 @@ function graficaIndividual(cv,sd){
   const pasoT=tmax>20?5:tmax>10?2:1;
   for(let tt=0;tt<=tmax;tt+=pasoT)c.fillText(tt+"s",X(tt),H-B+28);
   c.textAlign="left";
-  c.strokeStyle=sd.c;c.lineWidth=3;c.lineJoin="round";c.lineCap="round";
-  c.shadowColor=sd.c;c.shadowBlur=6;c.beginPath();let trazo=false;
-  vals.forEach((a,i)=>{if(a===null||!isFinite(a)){trazo=false;return;}
-    const x=X(frames[i].t),y=Y(a);trazo?c.lineTo(x,y):c.moveTo(x,y);trazo=true;});
-  c.stroke();c.shadowBlur=0;
-  const f=buscar(v.currentTime);
-  if(f){const idx=frames.indexOf(f),a=vals[idx];
-    if(a!==null&&isFinite(a)){c.fillStyle=sd.c;c.strokeStyle="#fff";c.lineWidth=2;
-      c.beginPath();c.arc(X(f.t),Y(a),6,0,7);c.fill();c.stroke();
-      c.fillStyle="#fff";c.font="800 18px Inter,system-ui";
-      c.fillText(Math.round(a)+" "+sd.unidad,Math.min(W-110,X(f.t)+10),Math.max(24,Y(a)-10));}}
+  let lx=W-R; c.font="700 15px Inter,system-ui";
+  for(const serieDef of [...series].reverse()){
+    const ancho=c.measureText(serieDef.nombre).width+34; lx-=ancho;
+    c.strokeStyle=serieDef.c;c.lineWidth=3.4;c.lineCap="round";
+    c.beginPath();c.moveTo(lx,22);c.lineTo(lx+20,22);c.stroke();
+    c.fillStyle="#d5dde7";c.fillText(serieDef.nombre,lx+25,27);
+  }
+  for(const serieDef of series){
+    c.strokeStyle=serieDef.c;c.lineWidth=3;c.lineJoin="round";c.lineCap="round";
+    c.shadowColor=serieDef.c;c.shadowBlur=6;c.beginPath();let trazo=false;
+    serieDef.vals.forEach((a,i)=>{if(a===null||!isFinite(a)){trazo=false;return;}
+      const x=X(frames[i].t),y=Y(a);trazo?c.lineTo(x,y):c.moveTo(x,y);trazo=true;});
+    c.stroke();c.shadowBlur=0;
+    const f=buscar(v.currentTime);
+    if(f){const idx=frames.indexOf(f),a=serieDef.vals[idx];
+      if(a!==null&&isFinite(a)){c.fillStyle=serieDef.c;c.strokeStyle="#fff";c.lineWidth=2;
+        c.beginPath();c.arc(X(f.t),Y(a),5.5,0,7);c.fill();c.stroke();}}
+  }
   const cx=X(v.currentTime);
   c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=1.6;
   c.beginPath();c.moveTo(cx,T-6);c.lineTo(cx,H-B);c.stroke();
@@ -708,31 +715,37 @@ function derivarSerie(vals){
       :(B-A)/((i===0||i===vals.length-1)?dt:2*dt);});
 }
 const SERIES_INDIVIDUALES=[
-  ...[["Tronco","#ffd400"],["Brazo","#00e5ff"],["Antebrazo","#5b8cff"],["Fémur","#ff8c00"],["Tibia","#ff3333"]]
-    .map(([n,c])=>({grupo:"Eslabón",nombre:n,c,unidad:"°",vals:()=>serieEslabon(ESLABONES.find(e=>e[0]===n))})),
-  ...Object.keys(ANGULOS).filter(n=>n.endsWith("izq"))
-    .map(n=>({grupo:"Ángulo",nombre:n,c:ANGULOS[n].c,unidad:"°",vals:()=>serie(n)})),
-  {grupo:"Momento",nombre:"Cadera",c:"#ff8c00",unidad:"N·m",vals:()=>calcularCinetica()?.cadera},
-  {grupo:"Momento",nombre:"Rodilla",c:"#ff3333",unidad:"N·m",vals:()=>calcularCinetica()?.rodilla},
-  {grupo:"Momento",nombre:"Tobillo",c:"#ff00ff",unidad:"N·m",vals:()=>calcularCinetica()?.tobillo},
-  {grupo:"Potencia",nombre:"Cadera",c:"#ff8c00",unidad:"W",vals:()=>calcularCinetica()?.potCadera},
-  {grupo:"Potencia",nombre:"Rodilla",c:"#ff3333",unidad:"W",vals:()=>calcularCinetica()?.potRodilla},
-  {grupo:"Potencia",nombre:"Tobillo",c:"#ff00ff",unidad:"W",vals:()=>calcularCinetica()?.potTobillo},
-  {grupo:"Fuerza",nombre:"FRS vertical",c:"#00e5ff",unidad:"N",vals:()=>calcularCinetica()?.frsY},
-  {grupo:"Fuerza",nombre:"FRS horizontal",c:"#ffd400",unidad:"N",vals:()=>calcularCinetica()?.frsX},
-  {grupo:"Fricción",nombre:"Requerida",c:"#ff3333",unidad:"N",vals:()=>calcularCinetica()?.friccionReq},
-  {grupo:"Fricción",nombre:"Disponible μ·Fy",c:"#00ff80",unidad:"N",vals:()=>calcularCinetica()?.friccionDisp},
-  ...Object.keys(ANGULOS).filter(n=>n.endsWith("izq"))
-    .map(n=>({grupo:"Velocidad angular",nombre:n,c:ANGULOS[n].c,unidad:"°/s",vals:()=>derivarSerie(serie(n))})),
-  ...Object.keys(ANGULOS).filter(n=>n.endsWith("izq"))
-    .map(n=>({grupo:"Aceleración angular",nombre:n,c:ANGULOS[n].c,unidad:"°/s²",vals:()=>derivarSerie(derivarSerie(serie(n)))})),
-  {grupo:"Velocidad COM",nombre:"Horizontal",c:"#00e5ff",unidad:"m/s",vals:()=>calcularCinetica()?.velComX},
-  {grupo:"Velocidad COM",nombre:"Vertical",c:"#5b8cff",unidad:"m/s",vals:()=>calcularCinetica()?.velComY},
-  {grupo:"Aceleración COM",nombre:"Magnitud",c:"#ffd400",unidad:"m/s²",vals:()=>calcularCinetica()?.acelCom},
+  {grupo:"Eslabones",nombre:"Inclinación",c:"#ffd400",unidad:"°",
+    series:()=>[["Tronco","#ffd400"],["Brazo","#00e5ff"],["Antebrazo","#5b8cff"],["Fémur","#ff8c00"],["Tibia","#ff3333"]]
+      .map(([n,c])=>({nombre:n,c,vals:serieEslabon(ESLABONES.find(e=>e[0]===n))}))},
+  {grupo:"Ángulos",nombre:"Articulares",c:"#ff3333",unidad:"°",
+    series:()=>Object.keys(ANGULOS).filter(n=>n.endsWith("izq"))
+      .map(n=>({nombre:n,c:ANGULOS[n].c,vals:serie(n)}))},
+  {grupo:"Velocidad",nombre:"Angular",c:"#00e5ff",unidad:"°/s",
+    series:()=>Object.keys(ANGULOS).filter(n=>n.endsWith("izq"))
+      .map(n=>({nombre:n,c:ANGULOS[n].c,vals:derivarSerie(serie(n))}))},
+  {grupo:"Aceleración",nombre:"Angular",c:"#5b8cff",unidad:"°/s²",
+    series:()=>Object.keys(ANGULOS).filter(n=>n.endsWith("izq"))
+      .map(n=>({nombre:n,c:ANGULOS[n].c,vals:derivarSerie(derivarSerie(serie(n)))}))},
+  {grupo:"Momento",nombre:"Articular neto",c:"#ff8c00",unidad:"N·m",
+    series:()=>{const c=calcularCinetica();return c?[
+      {nombre:"Cadera",c:"#ff8c00",vals:c.cadera},{nombre:"Rodilla",c:"#ff3333",vals:c.rodilla},
+      {nombre:"Tobillo",c:"#ff00ff",vals:c.tobillo}]:null;}},
+  {grupo:"Potencia",nombre:"Articular",c:"#ffe600",unidad:"W",
+    series:()=>{const c=calcularCinetica();return c?[
+      {nombre:"Cadera",c:"#ff8c00",vals:c.potCadera},{nombre:"Rodilla",c:"#ff3333",vals:c.potRodilla},
+      {nombre:"Tobillo",c:"#ff00ff",vals:c.potTobillo}]:null;}},
+  {grupo:"Fuerza",nombre:"Reacción del suelo",c:"#00e5ff",unidad:"N",
+    series:()=>{const c=calcularCinetica();return c?[
+      {nombre:"Vertical",c:"#00e5ff",vals:c.frsY},{nombre:"Horizontal",c:"#ffd400",vals:c.frsX}]:null;}},
+  {grupo:"Fricción",nombre:"Requerida vs disponible",c:"#00ff80",unidad:"N",
+    series:()=>{const c=calcularCinetica();return c?[
+      {nombre:"Requerida",c:"#ff3333",vals:c.friccionReq},
+      {nombre:"Disponible μ·Fy",c:"#00ff80",vals:c.friccionDisp}]:null;}},
 ];
 SERIES_INDIVIDUALES.forEach((serieDef,i)=>{
   const cv=document.createElement("canvas");
-  cv.className="grafica"; cv.width=900; cv.height=420;
+  cv.className="grafica"; cv.width=1200; cv.height=460;
   $("generales").appendChild(cv); lienzos[i]=cv;
 });
 const g = lienzos[0];
