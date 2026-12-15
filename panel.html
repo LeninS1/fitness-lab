@@ -101,6 +101,9 @@
       <div style="display:flex;gap:8px;margin-bottom:10px">
         <button class="sec" id="seleccionarArchivo">Seleccionar archivo</button>
         <button class="sec" id="cargarDrive">Cargar desde Drive</button>
+        <span class="sub" style="align-self:center">Datos del atleta · Masa 88.3 kg · Escala 1 · Carga 0 kg · Fricción μ 0</span>
+        <input id="masa" type="hidden" value="88.3"><input id="escala" type="hidden" value="1">
+        <input id="carga" type="hidden" value="0"><input id="mu" type="hidden" value="0">
       </div>
       <div class="escena" id="escena">
         <video id="v" controls playsinline loop muted></video>
@@ -132,13 +135,6 @@
       <h3>Cinemática</h3>
       <div class="nums" id="numsCinematica" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#8b98a9">—</b><span>Posición COM x</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Posición COM y</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Velocidad COM x</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Velocidad COM y</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Aceleración COM</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Vel. angular cadera</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Vel. angular rodilla</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Vel. angular tobillo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Acel. angular rodilla</span></div></div>
       <h3 style="margin-top:14px">Cinética</h3>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px">
-        <label class="campo">Masa kg <input id="masa" type="number" step="0.1" value="88.3"></label>
-        <label class="campo">Escala m/u <input id="escala" type="number" step="0.01" value="1"></label>
-        <label class="campo">Carga kg <input id="carga" type="number" step="0.5" value="0"></label>
-        <label class="campo">Fricción μ <input id="mu" type="number" step="0.01" value="0"></label>
-      </div>
-      <h3 style="margin-top:14px">Magnitudes cinéticas y ángulos en tiempo real</h3>
       <div class="nums" id="numsCinetica" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"><div class="num"><b style="color:#8b98a9">—</b><span>FRS vertical est.</span></div><div class="num"><b style="color:#8b98a9">—</b><span>FRS horizontal</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Fricción requerida</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Fricción disponible</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Momento cadera</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Momento rodilla</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Momento tobillo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Potencia cadera</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Potencia rodilla</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Potencia tobillo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Impulso vertical</span></div></div>
       <div class="nums" id="nums" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#8b98a9">—</b><span>Rodilla izq</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Cadera izq</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Tobillo izq</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Hombro izq</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Codo izq</span></div></div>
 <div class="sub" id="medidas" style="margin-top:10px;font-variant-numeric:tabular-nums;min-height:18px">Altura estimada sin dato · medidas de eslabones sin dato</div>
