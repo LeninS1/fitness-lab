@@ -286,10 +286,13 @@ $("procesar").addEventListener("click", async ()=>{
 });
 function dibujar(){
   const W=v.clientWidth,H=v.clientHeight; if(!W) return;
-  ov.width=W; ov.height=H; ctx.clearRect(0,0,W,H);
+  const caja=$("escena").getBoundingClientRect();
+  ov.width=caja.width; ov.height=caja.height; ctx.clearRect(0,0,ov.width,ov.height);
+  const esc=Math.min(caja.width/W,caja.height/H), dw=W*esc, dh=H*esc;
+  const ox=(caja.width-dw)/2, oy=(caja.height-dh)/2;
   v.style.opacity=$("soloMecanismo").checked?0:1;
   const f=buscar(v.currentTime); if(!f) return;
-  const P=n=>f.pts[n]?[f.pts[n][0]*W,f.pts[n][1]*H]:null;
+  const P=n=>f.pts[n]?[ox+f.pts[n][0]*dw,oy+f.pts[n][1]*dh]:null;
   if($("verLineas").checked) for(const nombre of activos("seg",SEGMENTOS)){
     ctx.strokeStyle=SEGMENTOS[nombre].c; ctx.lineWidth=3; ctx.lineCap="round";
     for(const [a,b] of SEGMENTOS[nombre].pares){ const pa=P(a),pb=P(b);
