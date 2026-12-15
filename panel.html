@@ -110,11 +110,7 @@
       <button class="sec" id="vel">Velocidad 1×</button>
       <button class="sec" id="cuadro">Cuadro siguiente</button>
       <progress id="prog" value="0" max="1" hidden></progress>
-      <details style="margin:8px 0"><summary style="cursor:pointer;font-weight:700">Protocolo de grabación HML</summary>
-      <div class="sub">Cámara fija, plano lateral, cuerpo completo con margen, buena luz,
-      mínimo 1080p/30fps, H.264 preferido. Referencia conocida en cuadro si quieres metros.
-      Texto completo en la repo: hybrid-mechanics-lab/PROTOCOLO-GRABACION-HML.md</div></details>
-      <div class="sub" id="estado">Elige un video para empezar. Cámara fija, cuerpo completo, buena luz, plano lateral.</div>
+      <div class="sub" id="estado"></div>
       <div class="aviso" id="ocluido"></div>
     <div class="controles" style="margin-top:12px">
       <div class="col"><h3>Ángulos</h3><div id="ang"></div></div>
@@ -148,7 +144,14 @@
 <div class="sub" id="medidas" style="margin-top:10px;font-variant-numeric:tabular-nums;min-height:18px">Altura estimada sin dato · medidas de eslabones sin dato</div>
     </div>
     <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:start;position:relative">
       <h3>Resumen HML</h3>
+      <button class="sec" id="protocoloBtn">Protocolo de grabación HML ▾</button>
+      <div id="protocoloPop" hidden style="position:absolute;right:0;top:44px;z-index:50;width:340px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,.55)">
+      <div class="sub">Cámara fija, plano lateral, cuerpo completo con margen, buena luz,
+      mínimo 1080p/30fps, H.264 preferido. Referencia conocida en cuadro si quieres metros.
+      Texto completo en la repo: hybrid-mechanics-lab/PROTOCOLO-GRABACION-HML.md</div></div>
+      </div>
       <div id="resumen"></div>
     </div>
     </div>
@@ -199,6 +202,7 @@ checks($("ang"), ANGULOS, ["Rodilla izq","Cadera izq","Tobillo izq","Hombro izq"
 const activos = (id,obj)=>[...document.querySelectorAll(`#${id} input:checked`)].map(i=>i.dataset.n);
 document.querySelectorAll("input[type=checkbox]").forEach(i=>i.addEventListener("change",()=>{dibujar();grafica();}));
 
+$("protocoloBtn").addEventListener("click",()=>{$("protocoloPop").hidden=!$("protocoloPop").hidden;});
 $("seleccionarArchivo").addEventListener("click",()=>$("archivo").click());
 $("cargarDrive").addEventListener("click", async ()=>{
   const link=(prompt("Pega el link del video en Drive (compartido con link)")||"").trim();
