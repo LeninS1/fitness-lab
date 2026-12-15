@@ -437,11 +437,17 @@ function resumen(){
   const vel=a=>a.map((v,i)=>i&&v!==null&&a[i-1]!==null?(v-a[i-1])/dt:null);
   const pico=a=>Math.max(...a.filter(v=>v!==null).map(Math.abs),0);
   // reps: valles de cadera
-  let reps=[]; 
-  for(let i=2;i<cad.length-2;i++){
-    if(cad[i]!==null&&cad[i]<cad[i-1]&&cad[i]<=cad[i+1]&&cad[i]<90&&
-       (!reps.length||frames[i].t-reps[reps.length-1].t>0.8))
-      reps.push({t:frames[i].t,cad:cad[i]});
+  const suav=cad.map((v,i)=>{const w=cad.slice(Math.max(0,i-4),i+5).filter(x=>x!==null);
+    return w.length?w.reduce((a,b)=>a+b,0)/w.length:null;});
+  let reps=[];
+  for(let i=2;i<suav.length-2;i++){
+    if(suav[i]===null||suav[i]>=90) continue;
+    const ventana=suav.slice(Math.max(0,i-15),i+16).filter(x=>x!==null);
+    if(suav[i]!==Math.min(...ventana)) continue;
+    const prom=Math.max(...ventana)-suav[i];
+    if(prom<40) continue;
+    if(reps.length&&frames[i].t-reps[reps.length-1].t<=1.2) continue;
+    reps.push({t:frames[i].t,cad:suav[i]});
   }
   // simetria
   let dif=[],difC=[];
