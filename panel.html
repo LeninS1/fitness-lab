@@ -138,6 +138,7 @@
         <label class="campo">Fricción μ superficie <input id="mu" type="number" step="0.01" placeholder="sin dato" style="width:100%"></label>
       </div>
       <div class="nums" id="numsCinetica" style="margin-top:10px"></div>
+      <div class="sub" id="medidas" style="margin-top:8px;font-variant-numeric:tabular-nums"></div>
     </div>
     <div class="card">
       <h3>Ángulos en tiempo real</h3>
@@ -393,6 +394,16 @@ function dibujar(){
           ctx.font="bold 13px system-ui";ctx.fillText("FRS est.",pie[0]+vx+8,pie[1]+vy);
         }
       } } }
+  { const el=$("medidas"), escala=parseFloat($("escala").value);
+    if(el){
+      const dist=(a,b)=>f.pts[a]&&f.pts[b]?Math.hypot(f.pts[b][0]-f.pts[a][0],f.pts[b][1]-f.pts[a][1]):null;
+      const fmt=x=>x===null?"sin dato":(escala>0?(x*escala).toFixed(2)+" m":x.toFixed(3));
+      const altura=f.pts.LEFT_ANKLE&&f.pts.NOSE?Math.abs(f.pts.LEFT_ANKLE[1]-f.pts.NOSE[1]):null;
+      el.textContent="Altura estimada "+fmt(altura)+" · Tronco "+fmt(dist("LEFT_SHOULDER","LEFT_HIP"))+
+        " · Brazo "+fmt(dist("LEFT_SHOULDER","LEFT_ELBOW"))+" · Antebrazo "+fmt(dist("LEFT_ELBOW","LEFT_WRIST"))+
+        " · Fémur "+fmt(dist("LEFT_HIP","LEFT_KNEE"))+" · Tibia "+fmt(dist("LEFT_KNEE","LEFT_ANKLE"))+
+        " · Pie "+fmt(dist("LEFT_ANKLE","LEFT_FOOT_INDEX"));
+    } }
   const der=["RIGHT_KNEE","RIGHT_WRIST"].filter(n=>!f.pts[n]);
   $("ocluido").textContent=der.length?"Lado derecho parcialmente ocluido en este cuadro: sin dato, no se inventa.":"";
 }
