@@ -447,6 +447,12 @@ function resumen(){
     const prom=Math.max(...ventana)-suav[i];
     if(prom<40) continue;
     if(reps.length&&frames[i].t-reps[reps.length-1].t<=1.2) continue;
+    const acostado=frames.slice(Math.max(0,i-10),i+11).some(fr=>{
+      const ys=["LEFT_SHOULDER","LEFT_HIP","LEFT_KNEE","LEFT_ANKLE"]
+        .map(n=>fr.pts[n]?.[1]).filter(y=>y!==undefined);
+      return ys.length===4&&(Math.max(...ys)-Math.min(...ys))<0.18;
+    });
+    if(!acostado) continue;
     reps.push({t:frames[i].t,cad:suav[i]});
   }
   // simetria
