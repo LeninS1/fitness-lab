@@ -760,3 +760,15 @@ texto de los archivos proporcionados; el detalle está en
 - Fuente: Hall, 2012, cap. 2, «Anatomical Reference Planes» y
   «Anatomical Reference Axes», pp. 34–35, y «Joint Movement
   Terminology», pp. 37–40.
+
+## Lectura del panel: ritmo, fatiga, cadena y rango
+
+- **Ritmo y técnica:** tiempo por repetición y su variación; técnica se
+  respeta si ángulos e inclinaciones se mantienen repetición a repetición.
+- **Fatiga por segmento:** caída de velocidad angular, ROM o potencia de
+  una articulación entre primeras y últimas repeticiones.
+- **Efecto en cadena:** cuando una articulación pierde rango o velocidad,
+  otra compensa; se lee en el orden temporal de las gráficas.
+- **Rango de movimiento:** ROM articular por repetición y su tendencia.
+- **Mejora:** máximo tres recomendaciones, causa antes que efecto,
+  sin intervalos inventados; sin dato, «sin dato».

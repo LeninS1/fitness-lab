@@ -136,3 +136,12 @@ Repetición):
   recomendación «porque en la primera estaba mal». Es incorrecto: no
   cumple el criterio de repetición (una de tres, en un solo sentido
   aislado); es una observación, no un foco rojo confirmado.
+
+## Lectura del panel (resumen y gráficas por variable)
+
+1. Ritmo: tiempo por rep y variación; ¿se respeta la técnica?
+2. Fatiga: qué articulación pierde velocidad, ROM o potencia primero.
+3. Cadena: qué compensa después y en qué orden temporal.
+4. ROM: rango por rep y tendencia entre primeras y últimas.
+5. Cierre: máximo tres mejoras, causa antes que efecto, sin inventar
+   intervalos; escala sin calibrar = cinética métrica «sin dato».
