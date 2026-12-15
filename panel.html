@@ -115,6 +115,8 @@
       <progress id="prog" value="0" max="1" hidden></progress>
       <div class="sub" id="estado"></div>
       <div class="aviso" id="ocluido"></div>
+      <h3 style="margin-top:10px">Mecanismo</h3>
+      <canvas id="mecanismo" width="460" height="300" style="width:100%;background:#0b111b;border:1px solid var(--line);border-radius:10px"></canvas>
     <div class="controles" style="margin-top:12px">
       <div class="col"><h3>Ángulos</h3><div id="ang"></div></div>
       <div class="col"><h3>Segmentos</h3><div id="seg"></div></div>
@@ -434,6 +436,21 @@ function dibujar(){
     } }
   const der=["RIGHT_KNEE","RIGHT_WRIST"].filter(n=>!f.pts[n]);
   $("ocluido").textContent=der.length?"Lado derecho parcialmente ocluido en este cuadro: sin dato, no se inventa.":"";
+  { const mc=$("mecanismo"); if(mc){ const g=mc.getContext("2d");
+    g.clearRect(0,0,mc.width,mc.height);
+    g.strokeStyle="#3d5878";g.lineWidth=2;g.beginPath();g.moveTo(0,mc.height-24);g.lineTo(mc.width,mc.height-24);g.stroke();
+    const Q=n=>f.pts[n]?[f.pts[n][0]*mc.width,f.pts[n][1]*(mc.height-30)]:null;
+    for(const nombre of Object.keys(SEGMENTOS)){
+      g.strokeStyle=SEGMENTOS[nombre].c;g.lineWidth=3;g.lineCap="round";
+      for(const [a,b] of SEGMENTOS[nombre].pares){const pa=Q(a),pb=Q(b);
+        if(pa&&pb){g.beginPath();g.moveTo(...pa);g.lineTo(...pb);g.stroke();}}
+    }
+    const nariz=Q("NOSE");
+    if(nariz){g.fillStyle="#fff";g.strokeStyle="#000";g.lineWidth=1.5;
+      g.beginPath();g.arc(nariz[0],nariz[1]-8,13,0,7);g.fill();g.stroke();
+      g.fillStyle="#000";g.beginPath();g.arc(nariz[0]-4,nariz[1]-11,1.8,0,7);g.arc(nariz[0]+4,nariz[1]-11,1.8,0,7);g.fill();
+      g.strokeStyle="#000";g.beginPath();g.arc(nariz[0],nariz[1]-7,6,0.15*Math.PI,0.85*Math.PI);g.stroke();}
+  } }
 }
 function resumen(){
   const el=$("resumen"); if(!el||!frames.length) return;
