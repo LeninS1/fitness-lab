@@ -395,6 +395,16 @@ function dibujar(){
           ctx.font="bold 13px system-ui";ctx.fillText("FRS est.",pie[0]+vx+8,pie[1]+vy);
         }
       } } }
+  { const cin=calcularCinetica(), idx=frames.indexOf(f), el=$("numsCinematica");
+    if(el&&cin){ const fmt=(x,u)=>x===null||x===undefined?"—":x.toFixed(2)+" "+u;
+      el.innerHTML=`
+        <div class="num"><b>${fmt(cin.comX?.[idx],"m")}</b>Posición COM x</div>
+        <div class="num"><b>${fmt(cin.comY?.[idx],"m")}</b>Posición COM y</div>
+        <div class="num"><b>${fmt(cin.velComX?.[idx],"m/s")}</b>Velocidad COM x</div>
+        <div class="num"><b>${fmt(cin.velComY?.[idx],"m/s")}</b>Velocidad COM y</div>
+        <div class="num"><b>${fmt(cin.acelCom?.[idx],"m/s²")}</b>Aceleración COM</div>
+        <div class="num"><b>${fmt(derivarSerie(serie("Rodilla izq"))[idx],"°/s")}</b>Velocidad angular rodilla</div>`;
+    } }
   { const el=$("medidas"), escala=parseFloat($("escala").value);
     if(el){
       const dist=(a,b)=>f.pts[a]&&f.pts[b]?Math.hypot(f.pts[b][0]-f.pts[a][0],f.pts[b][1]-f.pts[a][1]):null;
