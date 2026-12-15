@@ -150,8 +150,9 @@
       <label><input type="radio" name="general" value="momentos"> Cinética: momentos</label>
       <label><input type="radio" name="general" value="potencia"> Cinética: potencia</label>
       <label><input type="radio" name="general" value="fuerza"> Cinética: fuerza y fricción</label>
+      <label><input type="radio" name="general" value="todas"> Todas</label>
       </div>
-      <canvas class="grafica" id="g" width="1600" height="520"></canvas>
+      <div id="generales"></div>
       <h3>Gráfica por eslabón — inclinación vs horizontal</h3>
       <div id="eslabones" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px"></div>
     </div>
@@ -172,7 +173,14 @@
 import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const $ = id => document.getElementById(id);
 const v = $("v"), ov = $("ov"), ctx = ov.getContext("2d");
-const g = $("g"), gtx = g.getContext("2d");
+const MODOS_GENERAL=["eslabones","angulos","momentos","potencia","fuerza"];
+const lienzos={};
+for(const m of MODOS_GENERAL){
+  const cv=document.createElement("canvas");
+  cv.className="grafica"; cv.width=1600; cv.height=520; cv.dataset.modo=m;
+  $("generales").appendChild(cv); lienzos[m]=cv;
+}
+const g = lienzos.eslabones;
 let frames = []; // {t, pts:{nombre:[x,y,vis]}}
 const NOMBRES = ["NOSE","LEFT_EYE_INNER","LEFT_EYE","LEFT_EYE_OUTER","RIGHT_EYE_INNER","RIGHT_EYE","RIGHT_EYE_OUTER","LEFT_EAR","RIGHT_EAR","MOUTH_LEFT","MOUTH_RIGHT","LEFT_SHOULDER","RIGHT_SHOULDER","LEFT_ELBOW","RIGHT_ELBOW","LEFT_WRIST","RIGHT_WRIST","LEFT_PINKY","RIGHT_PINKY","LEFT_INDEX","RIGHT_INDEX","LEFT_THUMB","RIGHT_THUMB","LEFT_HIP","RIGHT_HIP","LEFT_KNEE","RIGHT_KNEE","LEFT_ANKLE","RIGHT_ANKLE","LEFT_HEEL","RIGHT_HEEL","LEFT_FOOT_INDEX","RIGHT_FOOT_INDEX"];
 const SEGMENTOS = {
@@ -517,6 +525,15 @@ function calcularCinetica(){
   cineticaCache=out; return out;
 }
 function grafica(){
+  const elegido=document.querySelector("input[name=general]:checked").value;
+  for(const m of MODOS_GENERAL){
+    const cv=lienzos[m];
+    cv.style.display=(elegido==="todas"||elegido===m)?"block":"none";
+    if(cv.style.display==="block") graficaModo(cv,m);
+  }
+}
+function graficaModo(g,modoForzado){
+  const gtx=g.getContext("2d");
   const W=g.width,H=g.height,P=74,R=28,T=54,B=58;
   gtx.clearRect(0,0,W,H);
   // fondo panel
@@ -529,7 +546,7 @@ function grafica(){
     gtx.textAlign="center"; gtx.fillText("Analiza un video para ver las gráficas",W/2,H/2);
     gtx.textAlign="left"; return;
   }
-  const modo=document.querySelector("input[name=general]:checked").value;
+  const modo=modoForzado;
   const tmax=frames[frames.length-1].t||1;
   const cin=calcularCinetica();
   let min=modo==="eslabones"?-180:0, max=modo==="eslabones"?180:200;
@@ -612,7 +629,7 @@ function grafica(){
 // Linea del cursor arrastrable: mover el video desde la grafica
 {
   let arrastrando=false;
-  const buscarDesdeEvento=e=>{
+  const buscarDesdeEvento=(e,g)=>{
     if(!frames.length) return;
     const r=g.getBoundingClientRect(), P=74;
     const x=(e.clientX-r.left)*(g.width/r.width);
@@ -620,13 +637,15 @@ function grafica(){
     const t=Math.max(0,Math.min(tmax,(x-P)/(g.width-P-28)*tmax));
     v.currentTime=t; dibujar(); grafica(); graficasEslabon();
   };
-  g.addEventListener("pointerdown",e=>{
-    arrastrando=true; v.pause(); g.setPointerCapture(e.pointerId);
-    buscarDesdeEvento(e);
-  });
-  g.addEventListener("pointermove",e=>{ if(arrastrando) buscarDesdeEvento(e); });
-  g.addEventListener("pointerup",()=>{ arrastrando=false; });
-  g.addEventListener("pointercancel",()=>{ arrastrando=false; });
+  for(const cv of Object.values(lienzos)){
+    cv.addEventListener("pointerdown",e=>{
+      arrastrando=true; v.pause(); cv.setPointerCapture(e.pointerId);
+      buscarDesdeEvento(e,cv);
+    });
+    cv.addEventListener("pointermove",e=>{ if(arrastrando) buscarDesdeEvento(e,cv); });
+    cv.addEventListener("pointerup",()=>{ arrastrando=false; });
+    cv.addEventListener("pointercancel",()=>{ arrastrando=false; });
+  }
 }
 const ESLABONES=[["Tronco","LEFT_HIP","LEFT_SHOULDER","#ffd400"],["Brazo","LEFT_SHOULDER","LEFT_ELBOW","#00e5ff"],
 ["Antebrazo","LEFT_ELBOW","LEFT_WRIST","#5b8cff"],["Fémur","LEFT_HIP","LEFT_KNEE","#ff8c00"],["Tibia","LEFT_KNEE","LEFT_ANKLE","#ff3333"]];
@@ -682,11 +701,7 @@ function graficasEslabon(){
     c.beginPath(); c.arc(x,T-12,8,0,7); c.fill(); c.stroke();
   }
 }
-g.addEventListener("click",e=>{
-  if(!frames.length) return;
-  const r=g.getBoundingClientRect();
-  v.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*frames[frames.length-1].t;
-});
+
 const velocidades=[1,0.5,0.25]; let vi=0;
 $("vel").addEventListener("click",()=>{vi=(vi+1)%3;v.playbackRate=velocidades[vi];$("vel").textContent="Velocidad "+velocidades[vi]+"×";});
 $("cuadro").addEventListener("click",()=>{v.pause();v.currentTime+=1/15;});
