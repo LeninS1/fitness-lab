@@ -584,9 +584,9 @@ function grafica(){
 function graficaIndividual(cv,sd){
   const c=cv.getContext("2d"),W=cv.width,H=cv.height,P=64,R=16,T=44,B=46;
   c.clearRect(0,0,W,H);
-  c.fillStyle="#0d1522"; c.beginPath(); c.roundRect(0,0,W,H,14); c.fill();
+  c.fillStyle="#131e2e"; c.beginPath(); c.roundRect(0,0,W,H,14); c.fill();
   c.strokeStyle="#223047"; c.lineWidth=1.5; c.stroke();
-  c.fillStyle="#8b98a9"; c.font="800 17px Inter,system-ui";
+  c.fillStyle="#ffffff"; c.font="800 17px Inter,system-ui";
   c.fillText(sd.grupo.toUpperCase(),P,28);
   c.fillStyle=sd.c; c.font="800 19px Inter,system-ui";
   c.fillText(sd.nombre+" ("+sd.unidad+")",P+118,28);
@@ -606,8 +606,8 @@ function graficaIndividual(cv,sd){
   for(let k=0;k<=4;k++){const a=min+(max-min)*k/4,y=Y(a);
     c.strokeStyle=Math.abs(a)<(max-min)/20?"#3d5878":"#1a2940";c.lineWidth=1;
     c.beginPath();c.moveTo(P,y);c.lineTo(W-R,y);c.stroke();
-    c.fillStyle="#aebccb";c.fillText(Math.round(a),P-8,y+5);}
-  c.textAlign="center";c.fillStyle="#8b98a9";
+    c.fillStyle="#e8eef5";c.fillText(Math.round(a),P-8,y+5);}
+  c.textAlign="center";c.fillStyle="#e8eef5";
   const pasoT=tmax>20?5:tmax>10?2:1;
   for(let tt=0;tt<=tmax;tt+=pasoT)c.fillText(tt+"s",X(tt),H-B+28);
   c.textAlign="left";
