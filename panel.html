@@ -21,7 +21,7 @@
     background:var(--accent);border-radius:5px;padding:3px 8px}
   .sub{color:var(--muted);font-size:12.5px;line-height:1.55}
   main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:16px;
-    padding:16px 20px;align-items:start}
+    padding:10px 16px;align-items:start}
   @media(max-width:900px){main{grid-template-columns:1fr;padding:12px}}
   .card{background:var(--surface);border:1px solid var(--line);
     border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow)}
@@ -96,7 +96,7 @@
 </header>
 <main>
   <section>
-    <div class="card" style="height:calc(100vh - 92px);overflow-y:auto;box-sizing:border-box">
+    <div class="card" style="height:calc(100vh - 108px);overflow-y:auto;box-sizing:border-box">
       <input type="file" id="archivo" accept="video/mp4,video/quicktime,video/*" hidden>
       <div style="display:flex;gap:8px;margin-bottom:10px">
         <button class="sec" id="seleccionarArchivo">Seleccionar archivo</button>
@@ -130,7 +130,7 @@
     </div>
   </section>
   <section>
-    <div style="display:grid;grid-template-columns:300px 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;height:calc(100vh - 92px)">
+    <div style="display:grid;grid-template-columns:300px 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;height:calc(100vh - 108px)">
     <div class="card" style="margin:0;overflow-y:auto;min-height:0">
       <h3>Cinemática</h3>
       <div class="nums" id="numsCinematica" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#8b98a9">—</b><span>Posición COM x</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Posición COM y</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Velocidad COM x</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Velocidad COM y</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Aceleración COM</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Vel. angular cadera</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Vel. angular rodilla</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Vel. angular tobillo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Acel. angular rodilla</span></div></div>
