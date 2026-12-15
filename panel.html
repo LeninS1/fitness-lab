@@ -384,13 +384,20 @@ function dibujar(){
   { const cin=calcularCinetica(), idx=frames.indexOf(f), el=$("numsCinetica");
     if(el){ if(!cin){el.innerHTML="<div class=\"num\"><b>sin dato</b>declara masa y escala</div>";}
       else{ const fmt=(x,u)=>x===null||x===undefined?"sin dato":Math.round(x)+" "+u;
+        const impulso=cin.frsY.slice(0,idx+1).filter(x=>x!==null)
+          .reduce((a,b)=>a+b,0)*(frames.length>1?frames[1].t-frames[0].t:0);
         el.innerHTML=
         `<div class="num"><b style="color:#00e5ff">${fmt(cin.frsY[idx],"N")}</b>FRS vertical est.</div>
-         <div class="num"><b style="color:#ffd400">${fmt(cin.frsX[idx],"N")}</b>FRS horizontal / fricción req.</div>
+         <div class="num"><b style="color:#ffd400">${fmt(cin.frsX[idx],"N")}</b>FRS horizontal</div>
+         <div class="num"><b style="color:#ff3333">${fmt(cin.friccionReq[idx],"N")}</b>Fricción requerida</div>
+         <div class="num"><b style="color:#00ff80">${fmt(cin.friccionDisp[idx],"N")}</b>Fricción disponible</div>
          <div class="num"><b style="color:#ff8c00">${fmt(cin.cadera[idx],"N·m")}</b>Momento cadera</div>
          <div class="num"><b style="color:#ff3333">${fmt(cin.rodilla[idx],"N·m")}</b>Momento rodilla</div>
          <div class="num"><b style="color:#ff00ff">${fmt(cin.tobillo[idx],"N·m")}</b>Momento tobillo</div>
-         <div class="num"><b>${fmt(cin.potCadera[idx],"W")}</b>Potencia cadera</div>`;
+         <div class="num"><b>${fmt(cin.potCadera[idx],"W")}</b>Potencia cadera</div>
+         <div class="num"><b>${fmt(cin.potRodilla[idx],"W")}</b>Potencia rodilla</div>
+         <div class="num"><b>${fmt(cin.potTobillo[idx],"W")}</b>Potencia tobillo</div>
+         <div class="num"><b>${fmt(impulso,"N·s")}</b>Impulso vertical</div>`;
         // Vector FRS desde el pie izquierdo: la fuerza nace del contacto
         const pie=P("LEFT_FOOT_INDEX")||P("LEFT_ANKLE");
         if(pie&&cin.frsY[idx]!==null){
