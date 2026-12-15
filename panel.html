@@ -586,8 +586,8 @@ function graficaIndividual(cv,sd){
   c.clearRect(0,0,W,H);
   c.fillStyle="#131e2e"; c.beginPath(); c.roundRect(0,0,W,H,14); c.fill();
   c.strokeStyle="#223047"; c.lineWidth=1.5; c.stroke();
-  c.fillStyle="#ffffff"; c.font="800 17px Inter,system-ui";
-  c.fillText(sd.grupo.toUpperCase(),P,28);
+  c.fillStyle="#ffffff"; c.font="800 20px Inter,system-ui";
+  c.fillText(sd.grupo.toUpperCase(),P+14,30);
   c.fillStyle=sd.c; c.font="800 19px Inter,system-ui";
   c.fillText(sd.nombre+" ("+sd.unidad+")",P+118,28);
   if(!frames.length) return;
