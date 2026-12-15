@@ -29,7 +29,7 @@
     text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
   h3::after{content:"";flex:1;height:1px;background:var(--line)}
   .escena{position:relative;background:#000;border-radius:10px;overflow:hidden;
-    border:1px solid var(--line);height:46vh;min-height:340px}
+    border:1px solid var(--line);height:46vh;min-height:340px;margin:0 auto;max-width:100%}
   video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
   canvas.overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   canvas.grafica{width:100%;box-sizing:border-box;height:calc((100vh - 210px)/4);cursor:ew-resize;touch-action:none;display:block;margin-bottom:10px}
@@ -228,6 +228,8 @@ $("archivo").addEventListener("change", e=>{
   const mb=(f.size/1048576).toFixed(1);
   $("estado").textContent=`Cargando ${f.name} (${mb} MB, ${f.type||"tipo sin dato"})…`;
   v.onloadedmetadata=()=>{
+    { const esc=$("escena"); esc.style.aspectRatio=v.videoWidth+"/"+v.videoHeight;
+      esc.style.width="min(100%, calc(46vh * "+(v.videoWidth/v.videoHeight)+"))"; }
     $("estado").textContent=`Video listo: ${f.name}, ${v.videoWidth}×${v.videoHeight}, `+
       `${v.duration.toFixed(1)} s. Dale «Analizar video».`;
   };
