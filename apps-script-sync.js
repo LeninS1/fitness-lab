@@ -233,6 +233,7 @@ function doPost(e) {
   const action = (body.action || '').trim();
   if (action === 'saveProfile') return postSaveProfile(body);
   if (action === 'saveScores') return postSaveScores(body);
+  if (action === 'depositVerdict') return postDepositVerdict(body);
   if (action === 'uploadAttachment') return postUploadAttachment(body);
   if (action === 'depositMetrics') return postDepositMetrics(body);
   if (action === 'triggerWorkflow') return postTriggerWorkflow(body);
@@ -1084,4 +1085,14 @@ function getStreak_(e) {
   return json({ ok: true, athlete: athlete, fecha: todayIso,
     racha: s.racha, record: s.record, hoy: s.hoy,
     congelamientoSemanaUsado: s.congelamientoSemanaUsado, semana: s.semana });
+}
+
+function postDepositVerdict(body){
+  try{
+    var ss=SpreadsheetApp.openById(CONTROL_FILES[body.athlete||'lenin']);
+    var sh=ss.getSheetByName('Veredictos HML')||ss.insertSheet('Veredictos HML');
+    if(sh.getLastRow()===0) sh.appendRow(['Fecha','Veredicto']);
+    sh.appendRow([new Date(), String(body.veredicto||'')]);
+    return json_({ok:true});
+  }catch(err){ return json_({ok:false,error:String(err)}); }
 }
