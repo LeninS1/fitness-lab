@@ -152,7 +152,7 @@
     </div>
     <div class="card" style="grid-row:1/3;grid-column:2;margin:0;min-height:0">
       <h3>Gráficas por variable — cinemática a cinética</h3>
-      <div id="generales" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:100%;margin:0 auto"></div>
+      <div id="generales" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:100%;margin:0 auto"></div>
     </div>
     </div>
   </section>
@@ -785,6 +785,25 @@ const SERIES_INDIVIDUALES=[
     series:()=>{const c=calcularCinetica();return c?[
       {nombre:"Requerida",c:"#ff3333",vals:c.friccionReq},
       {nombre:"Disponible μ·Fy",c:"#00ff80",vals:c.friccionDisp}]:null;}},
+  {grupo:"Trabajo",nombre:"Acumulado articular",c:"#ffe600",unidad:"J",
+    series:()=>{const c=calcularCinetica();if(!c)return null;
+      const acum=a=>{let t=0;const dt=frames.length>1?frames[1].t-frames[0].t:0;
+        return a.map(x=>x===null?null:(t+=Math.abs(x)*dt));};
+      return [{nombre:"Cadera",c:"#ff8c00",vals:acum(c.potCadera)},
+        {nombre:"Rodilla",c:"#ff3333",vals:acum(c.potRodilla)},
+        {nombre:"Tobillo",c:"#ff00ff",vals:acum(c.potTobillo)}];}},
+  {grupo:"Impulso",nombre:"Vertical acumulado",c:"#00e5ff",unidad:"N·s",
+    series:()=>{const c=calcularCinetica();if(!c)return null;let t=0;
+      const dt=frames.length>1?frames[1].t-frames[0].t:0;
+      return [{nombre:"Impulso",c:"#00e5ff",vals:c.frsY.map(x=>x===null?null:(t+=x*dt))}];}},
+  {grupo:"Simetría",nombre:"Diferencia izq-der",c:"#00ff80",unidad:"°",
+    series:()=>["Rodilla","Cadera"].map(n=>({nombre:n,c:n==="Rodilla"?"#ff3333":"#ff8c00",
+      vals:serie(n+" izq").map((x,i)=>{const d=serie(n+" der")[i];
+        return x===null||d===null?null:Math.abs(x-d);})}))},
+  {grupo:"COM",nombre:"Velocidad y aceleración",c:"#5b8cff",unidad:"m/s",
+    series:()=>{const c=calcularCinetica();return c?[
+      {nombre:"Vel x",c:"#00e5ff",vals:c.velComX},{nombre:"Vel y",c:"#5b8cff",vals:c.velComY},
+      {nombre:"Acel",c:"#ffd400",vals:c.acelCom}]:null;}},
 ];
 SERIES_INDIVIDUALES.forEach((serieDef,i)=>{
   const cv=document.createElement("canvas");
