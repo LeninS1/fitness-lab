@@ -130,7 +130,7 @@
     <div style="display:grid;grid-template-columns:300px 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;height:calc(100vh - 88px)">
     <div class="card" style="margin:0;overflow-y:auto;min-height:0">
       <h3>Cinemática</h3>
-      <div class="nums" id="numsCinematica" style="grid-template-columns:repeat(2,1fr);margin-top:8px"><div class="num"><b style="color:#8b98a9">—</b><span>Posición COM x</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Posición COM y</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Velocidad COM x</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Velocidad COM y</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Aceleración COM</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Velocidad angular rodilla</span></div></div>
+      <div class="nums" id="numsCinematica" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#8b98a9">—</b><span>Posición COM x</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Posición COM y</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Velocidad COM x</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Velocidad COM y</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Aceleración COM</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Vel. angular cadera</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Vel. angular rodilla</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Vel. angular tobillo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Acel. angular rodilla</span></div></div>
       <h3 style="margin-top:14px">Cinética</h3>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px">
         <label class="campo">Masa kg <input id="masa" type="number" step="0.1" value="88.3"></label>
@@ -139,7 +139,7 @@
         <label class="campo">Fricción μ <input id="mu" type="number" step="0.01" value="0"></label>
       </div>
       <h3 style="margin-top:14px">Magnitudes cinéticas y ángulos en tiempo real</h3>
-      <div class="nums" id="numsCinetica" style="margin-top:10px;grid-template-columns:repeat(2,1fr)"><div class="num"><b style="color:#8b98a9">—</b><span>FRS vertical est.</span></div><div class="num"><b style="color:#8b98a9">—</b><span>FRS horizontal / fricción req.</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Momento cadera</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Momento rodilla</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Momento tobillo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Potencia cadera</span></div></div>
+      <div class="nums" id="numsCinetica" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"><div class="num"><b style="color:#8b98a9">—</b><span>FRS vertical est.</span></div><div class="num"><b style="color:#8b98a9">—</b><span>FRS horizontal</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Fricción requerida</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Fricción disponible</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Momento cadera</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Momento rodilla</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Momento tobillo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Potencia cadera</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Potencia rodilla</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Potencia tobillo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Impulso vertical</span></div></div>
       <div class="nums" id="nums" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#8b98a9">—</b><span>Rodilla izq</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Cadera izq</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Tobillo izq</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Hombro izq</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Codo izq</span></div></div>
 <div class="sub" id="medidas" style="margin-top:10px;font-variant-numeric:tabular-nums;min-height:18px">Altura estimada sin dato · medidas de eslabones sin dato</div>
     </div>
@@ -414,7 +414,10 @@ function dibujar(){
         <div class="num"><b>${fmt(cin.velComX?.[idx],"m/s")}</b>Velocidad COM x</div>
         <div class="num"><b>${fmt(cin.velComY?.[idx],"m/s")}</b>Velocidad COM y</div>
         <div class="num"><b>${fmt(cin.acelCom?.[idx],"m/s²")}</b>Aceleración COM</div>
-        <div class="num"><b>${fmt(derivarSerie(serie("Rodilla izq"))[idx],"°/s")}</b>Velocidad angular rodilla</div>`;
+        <div class="num"><b>${fmt(derivarSerie(serie("Cadera izq"))[idx],"°/s")}</b>Vel. angular cadera</div>
+        <div class="num"><b>${fmt(derivarSerie(serie("Rodilla izq"))[idx],"°/s")}</b>Vel. angular rodilla</div>
+        <div class="num"><b>${fmt(derivarSerie(serie("Tobillo izq"))[idx],"°/s")}</b>Vel. angular tobillo</div>
+        <div class="num"><b>${fmt(derivarSerie(derivarSerie(serie("Rodilla izq")))[idx],"°/s²")}</b>Acel. angular rodilla</div>`;
     } }
   { const el=$("medidas"), escala=parseFloat($("escala").value);
     if(el){
