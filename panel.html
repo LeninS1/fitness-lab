@@ -448,9 +448,12 @@ function resumen(){
     if(prom<40) continue;
     if(reps.length&&frames[i].t-reps[reps.length-1].t<=1.2) continue;
     const acostado=frames.slice(Math.max(0,i-10),i+11).some(fr=>{
-      const ys=["LEFT_SHOULDER","LEFT_HIP","LEFT_KNEE","LEFT_ANKLE"]
-        .map(n=>fr.pts[n]?.[1]).filter(y=>y!==undefined);
-      return ys.length===4&&(Math.max(...ys)-Math.min(...ys))<0.18;
+      const inc=(a,b)=>inclinacion(fr.pts,a,b);
+      const eslabones=[inc("LEFT_SHOULDER","LEFT_HIP"),inc("LEFT_HIP","LEFT_KNEE"),
+        inc("LEFT_KNEE","LEFT_ANKLE")].filter(x=>x!==null);
+      return eslabones.length===3&&eslabones.every(x=>{
+        const d=Math.abs(((x%180)+180)%180); return Math.min(d,180-d)<=15;
+      });
     });
     if(!acostado) continue;
     reps.push({t:frames[i].t,cad:suav[i]});
