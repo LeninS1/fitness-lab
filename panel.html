@@ -296,9 +296,15 @@ function dibujar(){
   const f=buscar(v.currentTime); if(!f) return;
   const P=n=>f.pts[n]?[ox+f.pts[n][0]*dw,oy+f.pts[n][1]*dh]:null;
   if($("verLineas").checked) for(const nombre of activos("seg",SEGMENTOS)){
-    ctx.strokeStyle=SEGMENTOS[nombre].c; ctx.lineWidth=3; ctx.lineCap="round";
+    ctx.lineCap="round"; ctx.lineJoin="round";
     for(const [a,b] of SEGMENTOS[nombre].pares){ const pa=P(a),pb=P(b);
-      if(pa&&pb){ctx.beginPath();ctx.moveTo(...pa);ctx.lineTo(...pb);ctx.stroke();} }
+      if(pa&&pb){
+        ctx.strokeStyle="rgba(0,0,0,.55)"; ctx.lineWidth=5;
+        ctx.beginPath();ctx.moveTo(...pa);ctx.lineTo(...pb);ctx.stroke();
+        ctx.strokeStyle=SEGMENTOS[nombre].c; ctx.lineWidth=2.2;
+        ctx.shadowColor=SEGMENTOS[nombre].c; ctx.shadowBlur=5;
+        ctx.beginPath();ctx.moveTo(...pa);ctx.lineTo(...pb);ctx.stroke(); ctx.shadowBlur=0;
+      } }
   }
   // Suelo: contacto mas bajo de los pies en todo el video (referencia visual)
   if(frames.length){
