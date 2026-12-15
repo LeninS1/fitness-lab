@@ -254,8 +254,21 @@ $("cargarDrive").addEventListener("click", async ()=>{
 });
 $("archivo").addEventListener("change", e=>{
   const f=e.target.files[0]; if(!f) return;
-  v.src=URL.createObjectURL(f); frames=[];
-  $("estado").textContent="Video cargado: "+f.name+". Dale «Analizar video».";
+  frames=[]; cineticaCache=null;
+  v.removeAttribute("src"); v.load();
+  v.src=URL.createObjectURL(f);
+  const mb=(f.size/1048576).toFixed(1);
+  $("estado").textContent=`Cargando ${f.name} (${mb} MB, ${f.type||"tipo sin dato"})…`;
+  v.onloadedmetadata=()=>{
+    $("estado").textContent=`Video listo: ${f.name}, ${v.videoWidth}×${v.videoHeight}, `+
+      `${v.duration.toFixed(1)} s. Dale «Analizar video».`;
+  };
+  v.onerror=()=>{
+    const cod=v.error?v.error.code:"sin código";
+    $("estado").textContent=`El navegador no puede leer ese archivo (error ${cod}). `+
+      `Suele ser HEVC/H.265 de teléfono: conviértelo a MP4 H.264 y vuelve a elegirlo. `+
+      `Archivo: ${f.name}, ${mb} MB, ${f.type||"tipo sin dato"}.`;
+  };
 });
 let landmarker=null;
 async function cargarModelo(){
@@ -284,7 +297,8 @@ $("procesar").addEventListener("click", async ()=>{
     frames=[]; const dur=v.duration, paso=1/15; // 15 cuadros/s
     $("prog").hidden=false; v.pause();
     for(let t=0;t<dur;t+=paso){
-      await new Promise(r=>{ v.onseeked=r; v.currentTime=t; });
+      await new Promise(r=>{ const to=setTimeout(r,2500);
+        v.onseeked=()=>{clearTimeout(to);r();}; v.currentTime=t; });
       const res=lm.detectForVideo(v, performance.now());
       const pts={};
       if(res.landmarks && res.landmarks[0]){
