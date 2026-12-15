@@ -288,7 +288,7 @@ function dibujar(){
   const W=v.clientWidth,H=v.clientHeight; if(!W) return;
   const caja=$("escena").getBoundingClientRect();
   ov.width=caja.width; ov.height=caja.height; ctx.clearRect(0,0,ov.width,ov.height);
-  const esc=Math.min(caja.width/W,caja.height/H), dw=W*esc, dh=H*esc;
+  const vw=v.videoWidth||W, vh=v.videoHeight||H, esc=Math.min(caja.width/vw,caja.height/vh), dw=vw*esc, dh=vh*esc;
   const ox=(caja.width-dw)/2, oy=(caja.height-dh)/2;
   v.style.opacity=$("soloMecanismo").checked?0:1;
   const f=buscar(v.currentTime); if(!f) return;
