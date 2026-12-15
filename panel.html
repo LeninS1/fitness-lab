@@ -97,10 +97,9 @@
 <main>
   <section>
     <div class="card" style="height:calc(100vh - 76px);overflow-y:auto;box-sizing:border-box">
-      <input type="file" id="archivo" accept="video/mp4,video/quicktime,video/*">
-      <div style="margin:10px 0">
-        <input type="url" id="driveLink" placeholder="O pega el link del video en Drive (compartido con link)"
-          style="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #223047;background:#0b0e13;color:#e8ecf1">
+      <input type="file" id="archivo" accept="video/mp4,video/quicktime,video/*" hidden>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button class="sec" id="seleccionarArchivo">Seleccionar archivo</button>
         <button class="sec" id="cargarDrive">Cargar desde Drive</button>
       </div>
       <div class="escena" id="escena">
@@ -200,8 +199,9 @@ checks($("ang"), ANGULOS, ["Rodilla izq","Cadera izq","Tobillo izq","Hombro izq"
 const activos = (id,obj)=>[...document.querySelectorAll(`#${id} input:checked`)].map(i=>i.dataset.n);
 document.querySelectorAll("input[type=checkbox]").forEach(i=>i.addEventListener("change",()=>{dibujar();grafica();}));
 
+$("seleccionarArchivo").addEventListener("click",()=>$("archivo").click());
 $("cargarDrive").addEventListener("click", async ()=>{
-  const link=$("driveLink").value.trim();
+  const link=(prompt("Pega el link del video en Drive (compartido con link)")||"").trim();
   const m=link.match(/\/d\/([\w-]+)/)||link.match(/[?&]id=([\w-]+)/);
   if(!m){$("estado").textContent=link.includes("photos.")?
       "Ese es un link de Google Fotos, no de Drive. Descarga el video y subelo con Seleccionar archivo, o subelo a Drive compartido con link y pega ese link.":
