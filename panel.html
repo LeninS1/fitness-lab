@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panel de análisis — Hybrid Mechanics Lab</title>
+<title>Panel de análisis — Mechanized Lab</title>
+<style>#veredicto[hidden]{display:none!important}</style>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
   :root{--bg:#0a0d12;--surface:#11161f;--surface2:#0d1219;--line:#1f2937;
@@ -518,7 +519,39 @@ function resumen(){
       <tr style="color:#93a3b5;text-align:left"><th>Rep</th><th>Fondo</th><th>Duración</th>
       <th>ROM rodilla</th><th>ROM cadera</th><th>Vel. pico rodilla</th></tr>${filas}</table>`;
   }
+  mostrarVeredicto({reps,romRodilla:rom(rod),romCadera:rom(cad),
+    simRodilla:media(dif),simCadera:media(difC),
+    cuadros:frames.length});
 }
+const SYNC_URL_PANEL="https://script.google.com/macros/s/AKfycbxUxo52yWpfhycNwKl5d1ZDqwomUd5RdUFFh-ReHW5h0yNB8rvIeBHcYWPC3bT6UdhuKA/exec";
+async function mostrarVeredicto(d){
+  const ritmo=d.reps.length>1
+    ? d.reps.slice(1).map((r,k)=>(r.t-d.reps[k].t).toFixed(2)+"s").join(", ")
+    : "sin dato (se necesitan al menos 2 reps)";
+  const texto=[
+    "Reps detectadas: "+d.reps.length+" en "+d.cuadros+" cuadros analizados.",
+    "Ritmo entre fondos: "+ritmo+".",
+    "ROM rodilla izq: "+d.romRodilla+"° · ROM cadera izq: "+d.romCadera+"°.",
+    "Simetría (diferencia media izq-der): rodilla "+d.simRodilla+"° · cadera "+d.simCadera+"°.",
+    "Lectura: sin intervalos personalizados cargados no se juzga técnica ni fatiga contra un corte inventado; la tendencia rep a rep de la tabla es la evidencia para decidir. La cinética es estimada (dinámica inversa, sin plataforma de fuerza).",
+  ].join("\n");
+  const caja=$("veredicto"), txt=$("veredictoTexto");
+  if(!caja||!txt) return;
+  txt.textContent=texto+"\n\nDepositando en tu Sheet…";
+  caja.hidden=false;
+  try{
+    const r=await fetch(SYNC_URL_PANEL,{method:"POST",
+      headers:{"Content-Type":"text/plain"},
+      body:JSON.stringify({action:"depositVerdict",athlete:"lenin",veredicto:texto})});
+    const j=await r.json().catch(()=>null);
+    txt.textContent=texto+(j&&j.ok
+      ? "\n\nDepositado en tu Sheet, pestaña «Veredictos HML»."
+      : "\n\nDepósito pendiente: el Apps Script desplegado aún no acepta depositVerdict. Redespliégalo en Nueva versión y vuelve a analizar; no se fingió éxito.");
+  }catch(e){
+    txt.textContent=texto+"\n\nDepósito pendiente: no se pudo contactar el Apps Script ("+e.message+").";
+  }
+}
+$("cerrarVeredicto")?.addEventListener("click",()=>{ $("veredicto").hidden=true; });
 function serie(nombre){
   let vals=frames.map(f=>angulo(f.pts,ANGULOS[nombre].p));
   if($("filtrar").checked) vals=vals.map((_,i)=>{
