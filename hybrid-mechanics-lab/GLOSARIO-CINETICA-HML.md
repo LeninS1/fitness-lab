@@ -63,3 +63,33 @@ el filtro no es cita de Craig, Hall ni Tözeren.
 - No estima fuerza muscular individual: el momento neto es la suma
   de todo lo que cruza la articulación.
 - No sustituye plataforma de fuerza para decisiones clínicas.
+
+## Fundamento verificado (Robertson et al. 2014, caps. 3–7)
+
+- **Parámetros segmentales (cap. 3):** masa, centro de masa y momento
+  de inercia por segmento se estiman por métodos poblacionales o
+  computacionales 2D/3D. Son estimaciones con error propio, mayor en
+  atletas atípicos; por eso HML etiqueta estimado y compara contra el
+  propio atleta. La tabla de de Leva 1996 sigue sin verificarse en
+  Drive (el PDF chico de 16 Dic 2026 no era de Leva); mientras tanto
+  la referencia verificada es Robertson cap. 3.
+- **Dinámica inversa 2D (cap. 5):** desde cinemática, parámetros
+  segmentales y fuerzas externas conocidas se calculan fuerzas y
+  momentos netos articulares de distal a proximal. Sin fuerza externa
+  medida (plataforma), la FRS estimada desde el COM es el eslabón
+  débil y se declara.
+- **Momento neto (caps. 5 y 7):** es el efecto neto de todos los
+  músculos, ligamentos y contactos sobre la articulación; no es la
+  fuerza de un músculo ni prueba qué músculo falló. Interpretarlo
+  exige fase del gesto y contexto (cap. 7, Interpretation of Net
+  Joint Moments; Sources of Error).
+- **Potencia y trabajo (caps. 6 y 7):** potencia articular = momento
+  neto por velocidad angular articular; positiva genera, negativa
+  absorbe; trabajo es su integral en el tiempo. Usar velocidad del
+  segmento en vez de la articular es error de formación, no de redondeo.
+- **Impulso (cap. 4):** integral de la fuerza en el tiempo; el neto
+  por fase/repetición informa cambio de momento lineal. El acumulado
+  bruto creciente no es lectura de rendimiento.
+- **Fuentes de error que se declaran:** escala sin calibrar, parámetros
+  poblacionales, filtrado, plano no sagital puro, reparto en doble
+  apoyo sin dato, carga externa no declarada.

@@ -173,3 +173,12 @@ velocidad angular, tablas de parámetros de segmento (Dempster, de Leva).
 - El filtro de Butterworth no aparece en ninguno de los tres libros
   verificados: si HML quiere prescribirlo, necesita otra fuente o una
   decisión explícita de Lenin.
+
+## Actualización 16 Dic 2026 — nueva bibliografía
+
+- Robertson 2.ª ed. 2014, Hamill 4.ª ed. y Oppenheim & Schafer 3.ª ed.:
+  archivos completos y extraíbles en Drive; detalle de qué se leyó en
+  BIBLIOGRAFIA-HML.md. Robertson está duplicado en Drive, sin borrar.
+- PDF chico 263 KB: verificado, es guía comercial de McGinnis, no de
+  Leva ni el libro. No citable. de Leva 1996 y Winter completo siguen
+  sin verificar; McGinnis real tampoco está.

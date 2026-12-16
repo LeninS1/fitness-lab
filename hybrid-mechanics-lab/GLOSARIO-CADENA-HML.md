@@ -164,3 +164,23 @@ segmentario, pp. 436–437. Aydın Tözeren, *Human Body Dynamics*, Springer,
   cada movimiento (Punto 6). Un grado que no se mide no se reporta
   como cero: se reporta "sin dato". La tabla por articulación se
   define en el Punto 6; aquí queda fijado el principio, no la tabla.
+
+## Cadena, ángulos y ROM (Hamill, Knutzen y Derrick, 4.ª ed.)
+
+- **Ángulo relativo vs absoluto (cap. 1 y cap. 9):** relativo es entre
+  dos segmentos adyacentes (la articulación); absoluto es de un
+  segmento respecto a una referencia fija (inclinación del eslabón).
+  Mezclarlos en una misma gráfica o comparación es error frecuente.
+  HML grafica ambos por separado y los nombra distinto.
+- **Cadena abierta/cerrada (caps. 5–7, anatomía funcional):** con el
+  extremo libre el movimiento de una articulación es más independiente;
+  con el extremo fijo (pie en suelo, mano en trineo) el movimiento de
+  una articulación obliga a las demás: ahí nace el efecto en cadena
+  que lee la skill de lectura.
+- **ROM (caps. 2, 5–7):** rango disponible por articulación según
+  estructura y tejidos; el ROM usado en el gesto puede caer por fatiga
+  antes de que caiga el tiempo total. Se lee por repetición y tendencia,
+  no como un solo máximo.
+- **Planos y grados de libertad (cap. 1):** el análisis 2D sagital solo
+  ve un plano; rotaciones fuera de plano se declaran sin dato, no se
+  infieren desde la vista lateral.

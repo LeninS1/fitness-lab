@@ -145,3 +145,16 @@ Repetición):
 4. ROM: rango por rep y tendencia entre primeras y últimas.
 5. Cierre: máximo tres mejoras, causa antes que efecto, sin inventar
    intervalos; escala sin calibrar = cinética métrica «sin dato».
+
+## Lectura con cadena y error (Hamill; Robertson caps. 7, 12–14)
+
+1. Primero validez: protocolo, calibración, filtrado declarado. Si
+   falla, la lectura baja a descriptiva y se dice por qué.
+2. Ritmo y técnica: tiempo por rep y conservación de ángulos relativos.
+3. Fatiga por segmento: qué articulación pierde ROM, velocidad angular
+   o potencia primero entre primeras y últimas reps (Hamill caps. 5–7).
+4. Efecto en cadena: en cadena cerrada, qué compensa después y en qué
+   orden temporal; causa antes que efecto en la recomendación.
+5. Coordinación (Robertson cap. 13) y forma de onda (cap. 14) quedan
+   como capa futura: no se fingen con promedios simples.
+6. Máximo tres mejoras, sin intervalos inventados, sin dato honesto.

@@ -17,3 +17,17 @@ Lee `../../GLOSARIO-CINETICA-HML.md` antes de razonar.
 5. Compara contra el propio atleta y su contexto, nunca contra
    intervalos inventados.
 6. Todo número cinético lleva la etiqueta estimado y sus supuestos.
+
+## Ponderación con bibliografía verificada (16 Dic 2026)
+
+- Sin escala calibrada en el plano: cinética métrica sin dato
+  (Robertson cap. 1). Ángulos relativos siguen válidos.
+- Momento neto no identifica músculo (Robertson caps. 5, 7): prohibido
+  concluir «falló el glúteo» solo desde el momento de cadera.
+- Potencia con velocidad angular articular, trabajo integral,
+  impulso neto por fase (Robertson caps. 4, 6, 7).
+- Parámetros segmentales poblacionales = error declarado; de Leva
+  1996 sin verificar en Drive, referencia vigente Robertson cap. 3.
+- Caso correcto: FRS estimada con supuestos y etiqueta estimado.
+  Caso incorrecto: presentar momento como medición o repartir doble
+  apoyo sin dato.

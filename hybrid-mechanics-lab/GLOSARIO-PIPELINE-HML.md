@@ -302,3 +302,29 @@ paso son decisiones del proyecto, no citas de libro.
   el éxito depende del objetivo de ese momento (a veces es ir más
   rápido, a veces es salir con menos fatiga). El contraste con las
   métricas del reloj, cuando lo amerite, se hace aquí.
+
+## Señal: muestreo, filtrado y derivación (Robertson cap. 12; Oppenheim caps. 4, 5, 7)
+
+- **Qué significa:** la posición de cada landmark es una señal en el
+  tiempo con ruido de detección. Derivar amplifica el ruido: velocidad
+  más que posición, aceleración mucho más.
+- **Por qué importa:** sin filtrar, la aceleración del COM y todo lo
+  cinético derivado es ruido disfrazado de newtons.
+- **Cómo se conforma:** muestreo suficiente (Nyquist: más del doble de
+  la frecuencia más rápida; por debajo hay aliasing y la frecuencia
+  falsa no se puede deshacer), filtrado pasa-bajas antes de derivar,
+  y derivación con el mismo criterio en todo el análisis.
+- **Butterworth:** filtro pasa-bajas clásico de diseño por
+  transformación bilineal (Oppenheim cap. 7). Su respuesta de fase
+  introduce retardo; filtrar ida y vuelta (fase cero) evita desplazar
+  eventos en el tiempo, a costa de duplicar el orden efectivo.
+  Decisión HML — no es cita de libro: el tipo, orden y corte concretos
+  del panel, que deben declararse en cada análisis y contrastarse con
+  el gesto, no copiarse de otro deporte.
+- **Continuidad circular:** al filtrar/transformar series finitas, los
+  extremos se contaminan si el inicio y el fin no empalman
+  (Robertson cap. 12). Los primeros y últimos cuadros se leen con
+  cautela o se recortan declarando el recorte.
+- **Errores frecuentes:** derivar sin filtrar, corte tan bajo que borra
+  el impacto real, corte tan alto que deja el ruido, cambiar el corte
+  entre sesiones y comparar, reportar aceleración pico de un solo cuadro.

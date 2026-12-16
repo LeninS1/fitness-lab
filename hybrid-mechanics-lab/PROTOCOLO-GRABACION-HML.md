@@ -63,3 +63,32 @@ Lo que no se conoce se deja «sin dato».
 - Gráfica general con todos los eslabones y gráfica particular por
   eslabón. Rejilla cada 10 grados, etiquetas legibles.
 - Velocidades de reproducción: 1×, 0.5× y 0.25× en ambos paneles.
+
+## Fundamento y error de medición (Robertson et al. 2014, cap. 1)
+
+- **Calibración:** para cualquier sistema de recolección cinemática se
+  requiere un medio adecuado de calibración que transforme coordenadas
+  de imagen a unidades reales (cap. 1, Calibration of Imaging Systems).
+  En 2D con una cámara, la distorsión por desalineación del eje óptico
+  respecto al plano de movimiento es error de perspectiva y debe
+  corregirse o declararse. Traducción HML: referencia conocida en el
+  plano del atleta + eje óptico perpendicular; sin eso, metros = sin dato.
+- **Error de perspectiva:** si el atleta se mueve fuera del plano
+  calibrado (hacia/desde la cámara), la escala cambia y las distancias
+  se sesgan aunque los ángulos relativos se conserven mejor. Por eso
+  las condiciones de rep por ángulos relativos (±10–15°) son más
+  robustas que umbrales en píxeles. Decisión HML — no es cita de libro:
+  el rango ±15° vigente.
+- **Muestreo:** la frecuencia debe superar el doble de la componente
+  más rápida del gesto (teorema de muestreo, Robertson cap. 12;
+  Oppenheim cap. 4). 30 fps puede aliasar aterrizajes e impactos;
+  60 fps preferido en fases rápidas. Decisión HML: el mínimo 1080p/30
+  y preferencia 60 ya vigentes.
+- **Errores frecuentes:** cámara en mano o siguiendo al atleta, plano
+  no lateral, referencia fuera del plano, recorte de segmentos,
+  contraluz, ropa sin contraste, cambiar distancia entre sesiones y
+  comparar como si nada. Cada uno se marca no comparable, no se corrige
+  inventando.
+- **Validez antes que precisión:** un número con muchos decimales de un
+  video fuera de protocolo es falso rigor. Se reporta sin dato o no
+  comparable, con el motivo.
