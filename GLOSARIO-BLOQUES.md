@@ -687,3 +687,14 @@ decide en este glosario y en el Protocolo; el parseo vive en
 - Nunca el RPE en el título: para eso está el banner.
 - Nunca un bloque vacío: sin skill en Sheets, no se muestra ningún
   bloque Skill vacío; sin workout, no se muestra workout vacío.
+
+## División brazo/hombro por función (aprobado por Lenin, 16 Dic 2026)
+
+- **Jalón (espalda/brazos):** bíceps directo y deltoide posterior
+  (Rear Delt), que va con remos y espalda alta. Sin tríceps directo.
+- **Empuje (pectoral/hombros):** tríceps directo y deltoide lateral
+  (Lateral Raise), que ya vienen trabajando en press y fondos.
+  Sin deltoide posterior.
+- El brazo se divide siguiendo al músculo grande del día, no un día
+  brazo y otro hombro. Misma división en todas las sesiones de la
+  semana, consistente entre primer y segundo empuje/jalón.
