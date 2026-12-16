@@ -468,7 +468,7 @@ function resumen(){
   // reps: valles de cadera
   const suav=cad.map((v,i)=>{const w=cad.slice(Math.max(0,i-4),i+5).filter(x=>x!==null);
     return w.length?w.reduce((a,b)=>a+b,0)/w.length:null;});
-  let reps=[];
+  let reps=[]; window.__repsHML=reps;
   for(let i=2;i<suav.length-2;i++){
     if(suav[i]===null||suav[i]>=90) continue;
     const ventana=suav.slice(Math.max(0,i-15),i+16).filter(x=>x!==null);
@@ -684,9 +684,19 @@ function graficaIndividual(cv,sd){
       if(a!==null&&isFinite(a)){c.fillStyle=serieDef.c;c.strokeStyle="#fff";c.lineWidth=2;
         c.beginPath();c.arc(X(f.t),Y(a),5.5,0,7);c.fill();c.stroke();}}
   }
+  for(const r of (window.__repsHML||[])){
+    c.strokeStyle="rgba(255,212,0,.45)";c.lineWidth=1.2;c.setLineDash([5,5]);
+    c.beginPath();c.moveTo(X(r.t),T-6);c.lineTo(X(r.t),H-B);c.stroke();c.setLineDash([]);
+  }
   const cx=X(v.currentTime);
   c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=1.6;
   c.beginPath();c.moveTo(cx,T-6);c.lineTo(cx,H-B);c.stroke();
+  const fcur=buscar(v.currentTime);
+  if(fcur){const idx=frames.indexOf(fcur);
+    c.font="700 15px Inter,system-ui";let vy=T+16;
+    for(const serieDef of series){const a=serieDef.vals[idx];
+      if(a!==null&&isFinite(a)){c.fillStyle=serieDef.c;
+        c.fillText(Math.round(a)+" "+sd.unidad,Math.min(cx+8,W-110),vy);vy+=19;}}}
 }
 function graficaModo(g,modoForzado){
   const gtx=g.getContext("2d");
