@@ -519,7 +519,7 @@ function resumen(){
       <tr style="color:#93a3b5;text-align:left"><th>Rep</th><th>Fondo</th><th>Duración</th>
       <th>ROM rodilla</th><th>ROM cadera</th><th>Vel. pico rodilla</th></tr>${filas}</table>`;
   }
-  mostrarVeredicto({reps,romRodilla:rom(rod),romCadera:rom(cad),
+  grafica(); mostrarVeredicto({reps,romRodilla:rom(rod),romCadera:rom(cad),
     simRodilla:media(dif),simCadera:media(difC),
     cuadros:frames.length});
 }
