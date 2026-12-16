@@ -284,7 +284,7 @@ $("procesar").addEventListener("click", async ()=>{
     }
     $("prog").hidden=true; v.currentTime=0;
     const conDet=frames.filter(f=>Object.keys(f.pts).length).length;
-    $("estado").textContent=`Listo: ${frames.length} cuadros analizados, detección en ${conDet}. Reproduce el video.`;
+    window.__estadoHML=`${frames.length} cuadros analizados, detección en ${conDet}.`;
     dibujar(); grafica(); resumen();
   }catch(err){
     $("estado").textContent="Error al analizar: "+err.message+". Si el video es HEVC, conviértelo a H.264 y vuelve a subirlo.";
@@ -441,7 +441,7 @@ function dibujar(){
         " · Pie "+fmt(dist("LEFT_ANKLE","LEFT_FOOT_INDEX"));
     } }
   const der=["RIGHT_KNEE","RIGHT_WRIST"].filter(n=>!f.pts[n]);
-  $("ocluido").textContent=der.length?"Lado derecho parcialmente ocluido en este cuadro: sin dato, no se inventa.":"";
+  window.__ocluidoHML=der.length?"Lado derecho parcialmente ocluido: sin dato, no se inventa.":"";
   { const mc=$("mecanismo"); if(mc){ const g=mc.getContext("2d");
     g.clearRect(0,0,mc.width,mc.height);
     g.strokeStyle="#3d5878";g.lineWidth=2;g.beginPath();g.moveTo(0,mc.height-24);g.lineTo(mc.width,mc.height-24);g.stroke();
