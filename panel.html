@@ -203,7 +203,7 @@ checks($("ang"), ANGULOS, ["Rodilla izq","Cadera izq","Tobillo izq","Hombro izq"
 const activos = (id,obj)=>[...document.querySelectorAll(`#${id} input:checked`)].map(i=>i.dataset.n);
 document.querySelectorAll("input[type=checkbox]").forEach(i=>i.addEventListener("change",()=>{dibujar();grafica();}));
 
-$("protocoloBtn").addEventListener("click",()=>{$("protocoloPop").hidden=!$("protocoloPop").hidden;});
+$("protocoloBtn")?.addEventListener("click",()=>{$("protocoloPop").hidden=!$("protocoloPop").hidden;});
 $("seleccionarArchivo").addEventListener("click",()=>$("archivo").click());
 $("cargarDrive").addEventListener("click", async ()=>{
   const link=(prompt("Pega el link del video en Drive (compartido con link)")||"").trim();
