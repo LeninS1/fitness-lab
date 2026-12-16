@@ -158,3 +158,10 @@ Repetición):
 5. Coordinación (Robertson cap. 13) y forma de onda (cap. 14) quedan
    como capa futura: no se fingen con promedios simples.
 6. Máximo tres mejoras, sin intervalos inventados, sin dato honesto.
+
+## Brecha capacidad-uso
+
+Al leer ROM, contrastar capacidad en reposo/prueba controlada contra uso
+en el movimiento. Brecha grande y repetida = limitante o estrategia a
+programar; brecha chica = articulación trabajando cerca de su capacidad.
+Sin capacidad registrada, ROM en trabajo se describe, no se sentencia.

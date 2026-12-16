@@ -184,3 +184,16 @@ segmentario, pp. 436–437. Aydın Tözeren, *Human Body Dynamics*, Springer,
 - **Planos y grados de libertad (cap. 1):** el análisis 2D sagital solo
   ve un plano; rotaciones fuera de plano se declaran sin dato, no se
   infieren desde la vista lateral.
+
+## Estándar HML de rango: capacidad contra uso
+
+Decisión HML — no es cita de libro: no hay estándar universal por niveles
+en la bibliografía leída (Hamill/Hall dan marco anatómico; Robertson
+empuja intervalo personalizado). La referencia HML es doble y del propio
+atleta: (1) capacidad, rotación que la articulación permite en reposo o
+en prueba controlada; (2) uso, ángulo realmente trabajado en el
+movimiento bajo carga, fatiga y contexto. La lectura es la brecha
+capacidad-uso: ej. tobillo que cierra a 25° en reposo y trabaja a 32-35°
+en sled push habla de limitante de movilidad o de estrategia, no de un
+ideal universal incumplido. El ángulo en video es relativo en imagen, no
+dorsiflexión clínica; no comparar contra estándar clínico sin calibrar.
