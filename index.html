@@ -4420,6 +4420,9 @@ function openDay(idx, skipPush){
     ta.addEventListener("input", function(){
       var k = ta.getAttribute("data-block-score");
       blockScores[k] = ta.value;
+      var _f = dayFechaISO_(currentWeek[currentDayIdx]);
+      if(_f) cacheScoresLocal_(_f, collectTodayScores());
+      scheduleScoresAutosave_();
       /* Con score escrito, la palomita aparece en vivo; si lo borra,
          el bloque vuelve a quedar sin registrar hasta que lo registre. */
       if(String(ta.value).trim()){ delete blockStatus[k]; }
@@ -4446,6 +4449,7 @@ function openDay(idx, skipPush){
       btn.firstChild.textContent = willExpand ? "Leer menos " : "Leer más ";
     });
   });
+  loadSavedScores_();
   if(window.requestAnimationFrame) requestAnimationFrame(function(){ fitInstrToggles(); });
   else fitInstrToggles();
   document.querySelectorAll("[data-block-file-input]").forEach(function(inp){
@@ -5770,6 +5774,58 @@ function updateWatchMetrics(){
       finish("El proceso en GitHub falló, revisa Actions", false);
     });
 }
+
+/* ===== Scores persistentes (16 Dic 2026) =====
+   Antes blockScores vivía solo en memoria: se guardaba en Sheets
+   al finalizar, pero al recargar nadie lo leía de vuelta y los
+   scores desaparecían. Ahora: caché local por atleta+fecha al
+   escribir/guardar, y al abrir el día se leen del servidor
+   (action=getScores) y se plasman en sus bloques. */
+function dayFechaISO_(d){
+  if(!d) return "";
+  var f = String(d.fecha || "");
+  var m = f.match(/(\d{4})-(\d{1,2})-(\d{1,2})/) || f.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if(m){ var y,mo,da; if(m[1].length===4){y=+m[1];mo=+m[2];da=+m[3];}else{da=+m[1];mo=+m[2];y=+m[3];}
+    return y+"-"+String(mo).padStart(2,"0")+"-"+String(da).padStart(2,"0"); }
+  var num = String(d.dow || "").match(/(\d{1,2})/);
+  if(num){ var hoy=new Date(); return hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0")+"-"+String(+num[1]).padStart(2,"0"); }
+  return "";
+}
+function scoresCacheKey_(fecha){ return "fitnesslab-scores-"+current+"-"+fecha; }
+function cacheScoresLocal_(fecha, scores){
+  try { localStorage.setItem(scoresCacheKey_(fecha), JSON.stringify({athlete:current, fecha:fecha, scores:scores})); } catch(e){}
+}
+function applySavedScores_(scores){
+  var byEj = {};
+  (scores || []).forEach(function(s){ if(s && s.ejercicio) byEj[String(s.ejercicio).trim()] = s; });
+  document.querySelectorAll("[data-block-score]").forEach(function(ta){
+    var k = ta.getAttribute("data-block-score");
+    var ej = k.split("|").slice(2).join("|");
+    var s = byEj[ej.trim()];
+    if(!s) return;
+    if(String(ta.value || "").trim() && String(ta.value).trim() !== String(s.score || "").trim()) return; // no pisar lo recién escrito
+    ta.value = s.score || "";
+    blockScores[k] = ta.value;
+    if(String(ta.value).trim()) delete blockStatus[k];
+    else if(s.estado === "sin score") blockStatus[k] = "missed";
+    refreshBlockStatus(k);
+  });
+}
+function loadSavedScores_(){
+  var d = currentWeek[currentDayIdx]; if(!d) return;
+  var fecha = dayFechaISO_(d); if(!fecha) return;
+  var athleteAtStart = current, idxAtStart = currentDayIdx;
+  try { var c = JSON.parse(localStorage.getItem(scoresCacheKey_(fecha)) || "null");
+    if(c && c.athlete === athleteAtStart && c.fecha === fecha) applySavedScores_(c.scores); } catch(e){}
+  if(!syncUrl) return;
+  syncFetchJson(syncActionUrl("getScores") + "&fecha=" + encodeURIComponent(fecha) + "&dia=" + encodeURIComponent(currentDayDow || ""))
+    .then(function(data){
+      if(current !== athleteAtStart || currentDayIdx !== idxAtStart) return;
+      if(!data || data.ok !== true || data.athlete !== athleteAtStart || !data.scores || !data.scores.length) return;
+      applySavedScores_(data.scores);
+      cacheScoresLocal_(fecha, data.scores);
+    }).catch(function(){ /* servidor viejo sin getScores: queda la caché local */ });
+}
 /* ===== «Entrenamiento finalizado»: registro de scores del día =====
    Glosario del botón: es el CIERRE del entrenamiento, no un bloque
    más. Va después del último bloque del entrenamiento (accesorios
@@ -5811,6 +5867,31 @@ function collectTodayScores(){
   });
   return out;
 }
+
+/* Autoguardado de scores (16 Dic 2026): escribir un score lo
+   guarda solo en Sheets, sin depender de marcar «Entrenamiento
+   finalizado». Antes el único envío era ese botón: si Lenin
+   ponía scores y no lo pulsaba, se perdían al recargar. */
+var scoresSaveTimer_ = null;
+function scheduleScoresAutosave_(){
+  if(scoresSaveTimer_) clearTimeout(scoresSaveTimer_);
+  scoresSaveTimer_ = setTimeout(function(){
+    var scores = collectTodayScores();
+    if(!scores.some(function(x){ return !!String(x.score||"").trim(); })) return;
+    var fecha = dayFechaISO_(currentWeek[currentDayIdx]) || localDateISO_(new Date());
+    var athleteAtStart = current;
+    if(!syncUrl) return;
+    syncFetchJson(syncUrl, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify({ action:"saveScores", athlete:athleteAtStart, code:sessionCode||"", fecha:fecha, dia:currentDayDow||"", scores:scores, adjuntos:[] }) })
+      .then(function(data){
+        if(data && data.ok === true){
+          cacheScoresLocal_(fecha, scores);
+          var st = $("finishStatus");
+          if(st && current === athleteAtStart){ st.textContent = "✓ Scores guardados automáticamente."; st.className = "finish-status ok"; }
+        }
+      }).catch(function(){ /* queda la caché local; al finalizar se reintenta */ });
+  }, 1500);
+}
 function finishWorkout(){
   var btn = $("btnFinishWorkout");
   var st = $("finishStatus");
@@ -5838,8 +5919,7 @@ function finishWorkout(){
     if(st){ st.textContent = msg; st.className = "finish-status" + (ok ? " ok" : ""); }
   }
   if(!syncUrl){ finish("No hay conexión para guardar los scores en tu tabla. Inténtalo más tarde.", false); return; }
-  var fechaEl = $("f-fecha");
-  var fechaHoy = (fechaEl && fechaEl.value) || localDateISO_(new Date());
+  var fechaHoy = dayFechaISO_(currentWeek[currentDayIdx]) || localDateISO_(new Date());
   /* Adjuntos del día: NO van a Sheets, van a Drive, carpeta
      «videos atletas» / carpeta del atleta (Apps Script
      action=uploadAttachment). El link devuelto se anexa al
@@ -5872,7 +5952,7 @@ function finishWorkout(){
   })
     .then(function(data){
       var ok = data && (data.ok === true || data.saved === true || data.status === "ok");
-      if(ok) loadStreak();
+      if(ok){ cacheScoresLocal_(fechaHoy, scores); loadStreak(); }
       if(ok) finish("✓ Entrenamiento finalizado: " + withScore.length + (withScore.length === 1 ? " score guardado" : " scores guardados") + " en tu tabla.", true);
       else finish("El servidor no confirmó el guardado de los scores. Pulsa el botón otra vez para reintentar.", false);
     })

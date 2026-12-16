@@ -199,6 +199,7 @@ function doGet(e) {
   if (action === 'ytSearch') return getYtSearch_(e);
   if (action === 'getNutritionPlan') return getNutritionPlan_(e);
   if (action === 'getStreak') return getStreak_(e);
+  if (action === 'getScores') return getScores_(e);
   if (action === 'nutritionPdf') return getNutritionPdf_(e);
 
   const athlete = athleteFromCode(e.parameter.code || '');
@@ -371,11 +372,20 @@ function postSaveScores(body) {
       if (!String(shProg.getRange(1, 14).getValue() || '').trim()) shProg.getRange(1, 14).setValue('Resultados');
       var rowsProg = shProg.getDataRange().getValues();
       var diaBuscado = normDia_(body.dia || '');
+      var filaProg = -1;
       for (var pi = 1; pi < rowsProg.length; pi++) {
         if (normDia_(rowsProg[pi][2]) === diaBuscado && diaBuscado) {
-          shProg.getRange(pi + 1, 14).setValue(detallePrograma);
-          break;
+          if (filaProg < 0) filaProg = pi;
+          if (JSON.stringify(rowsProg[pi]).indexOf(fecha) >= 0) { filaProg = pi; break; }
         }
+      }
+      if (filaProg >= 0) {
+        shProg.getRange(filaProg + 1, 14).setValue(detallePrograma);
+        // Columna O: scores estructurados JSON para que la app los
+        // lea de vuelta tal cual al recargar (16 Dic 2026: antes
+        // solo se guardaban y nunca se leían, desaparecían).
+        if (!String(shProg.getRange(1, 15).getValue() || '').trim()) shProg.getRange(1, 15).setValue('ScoresJSON');
+        shProg.getRange(filaProg + 1, 15).setValue(JSON.stringify({ fecha: fecha, dia: body.dia || '', scores: scores }));
       }
     }
   } catch (eProg) { /* el control sigue siendo el registro principal */ }
@@ -394,6 +404,47 @@ function postSaveScores(body) {
   row[15] = detalle;
   sheet.appendRow(row);
   return json({ ok: true, saved: true, athlete: athlete, row: sheet.getLastRow(), scores: conScore.length });
+}
+
+// ---- Lectura de scores guardados (16 Dic 2026) ----
+// La app guardaba con saveScores pero nunca leía de vuelta:
+// blockScores vivía solo en memoria y al recargar desaparecían.
+// getScores devuelve los scores de una fecha: primero el JSON
+// estructurado de Programa col O, si no, parsea Observaciones P
+// del control ("Ejercicio: score X; Ejercicio 2: sin dato").
+function getScores_(e) {
+  const athlete = String(e.parameter.athlete || '').trim();
+  const code = e.parameter.code || '';
+  if (code) { const c = checkedAthlete(code); if (!c || c !== athlete) return json({ ok: false, error: 'Código no válido para este atleta' }); }
+  if (!CONTROL_FILES[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
+  const fecha = String(e.parameter.fecha || '').trim();
+  const dia = normDia_(e.parameter.dia || '');
+  try {
+    const shP = SpreadsheetApp.openById(PROGRAM_FILES[athlete]).getSheetByName('Programa Base Dic 2026');
+    if (shP) { const rp = shP.getDataRange().getValues();
+      for (let i = 1; i < rp.length; i++) {
+        const raw = String(rp[i][14] || '').trim(); if (!raw) continue;
+        try { const j = JSON.parse(raw);
+          if ((fecha && j.fecha === fecha) || (!fecha && dia && normDia_(j.dia) === dia))
+            return json({ ok: true, athlete: athlete, fecha: j.fecha, dia: j.dia, scores: j.scores || [], source: 'programa-json' });
+        } catch (eJ) {}
+      } }
+  } catch (eP) {}
+  const sheet = SpreadsheetApp.openById(CONTROL_FILES[athlete]).getSheetByName(ATHLETE_NAMES[athlete]);
+  const rows = sheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    const cell = rows[i][0] instanceof Date ? Utilities.formatDate(rows[i][0], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(rows[i][0] || '').trim();
+    if (fecha && cell !== fecha) continue;
+    const obs = String(rows[i][15] || '').trim(); if (!obs) continue;
+    const scores = obs.split(';').map(function(part) {
+      const m = part.trim().match(/^(.*?):\s*score\s+(.+)$/i);
+      if (m) return { ejercicio: m[1].trim(), score: m[2].trim(), estado: 'registrado' };
+      const m2 = part.trim().match(/^(.*?):\s*sin dato$/i);
+      return m2 ? { ejercicio: m2[1].trim(), score: '', estado: 'sin score' } : null;
+    }).filter(Boolean);
+    if (scores.length) return json({ ok: true, athlete: athlete, fecha: cell, scores: scores, source: 'control-observaciones' });
+  }
+  return json({ ok: true, athlete: athlete, fecha: fecha, scores: [], source: 'sin-dato' });
 }
 
 // ---- Métricas del reloj ----
