@@ -167,3 +167,15 @@ carga lun→jue y mar→vie.
   de Navidad se reescribe como descarga ligera del Bloque 1.
 - Tempo de potencia queda por decidir y no se contrasta como
   definitivo hasta que Lenin lo resuelva.
+
+- Ajuste aprobado por Lenin el 16 Dic 2026, sin reconstruir el
+  contraste: la sesión del lunes 14 se ejecutó el martes 15, con
+  SkiErg 1,000 m en vez de carrera Z2. Reacomodo de la semana:
+  miércoles 16 espalda/brazos, jueves 17 pierna, viernes 18
+  empuje sin carrera, sábado 19 comprometido y domingo 20
+  movilidad/contraste. La segunda sesión de espalda/brazos del
+  viernes original se pierde esta semana de reactivación y la Z3
+  alta del jueves original se cae, porque el SkiErg duro del
+  martes ya fue el estímulo alto de la semana. Lo esperado de
+  cada sesión se contrasta contra su sesión reacomodada, no
+  contra el día original.
