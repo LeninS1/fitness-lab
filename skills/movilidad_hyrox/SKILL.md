@@ -16,8 +16,8 @@ día, o que recupera el rango de la semana. Nunca una rutina fija.
 ## Tabla resumida
 
 - Back Squat → tobillo (dorsiflexión), cadera.
-- Bench Press → torácica (extensión / rotación), hombro.
-- Barbell Row / Deadlift → cadera (bisagra), torácica.
+- Bench Press / empuje → apertura pectoral en marco, rotación externa con banda, dislocaciones, scap push ups, extensión torácica. Sin band pull-apart.
+- Barbell Row / jalón → band pull-apart, rotación torácica en cuadrupedia, cat-cow escapular, dead hang corto, movilidad dorsal.
 - Strict Press / por encima de la cabeza → hombro, torácica.
 - Power Clean / potencia → tobillo, cadera, muñeca.
 - Carrera → tobillo, cadera, pantorrilla.
@@ -37,10 +37,13 @@ Intensidad: siempre 1–3, sin carga, sin rebote, calidad priorizada.
      recorrido completo, después del día más duro de la semana.
    - Sentadilla / patrón de rodilla dominante ("Back Squat",
      "sentadilla", "knee-to-wall") → tobillo y cadera.
-   - Bench / empuje horizontal ("Bench Press", "pecho") → torácica
-     y hombro.
-   - Bisagra / tracción ("Barbell Row", "Deadlift", "remo") → cadera
-     y torácica.
+   - Bench / empuje ("Bench Press", "pecho", "pectoral", "hombros")
+     → apertura pectoral en marco, rotación externa con banda,
+     dislocaciones, scap push ups, extensión torácica. Sin band
+     pull-apart, que es jalón y roba a la espalda del día siguiente.
+   - Bisagra / jalón ("Barbell Row", "Deadlift", "remo", "espalda")
+     → band pull-apart, rotación torácica en cuadrupedia, cat-cow
+     escapular, dead hang corto, movilidad dorsal.
    - Por encima de la cabeza / potencia ("Strict Press", "Power Clean")
      → hombro, torácica, muñeca.
    - Carrera ("intervalos", "Long Run", "Z2") → tobillo, cadera,
@@ -60,11 +63,13 @@ Intensidad: siempre 1–3, sin carga, sin rebote, calidad priorizada.
 - **Back Squat 3x6** (Lenin, miércoles, principal): sentadilla →
   **tobillo y cadera** antes de cargar. Ejemplo: knee-to-wall y
   sentadilla profunda asistida, 10–15 min, intensidad 2.
-- **Bench Press 3x6** (Lenin, lunes, principal): empuje horizontal →
-  **torácica y hombro** antes de cargar. Ejemplo: rotación torácica
-  y apertura de pecho, 10–15 min, intensidad 2.
-- **Barbell Row** (Lenin, viernes, principal): tracción → **cadera
-  (bisagra) y torácica** antes de cargar.
+- **Bench Press 3x6** (Lenin, lunes, principal): empuje →
+  **apertura pectoral en marco, rotación externa con banda,
+  dislocaciones, scap push ups y extensión torácica** antes de
+  cargar, 10–15 min, intensidad 2. Sin band pull-apart.
+- **Barbell Row** (Lenin, viernes, principal): jalón →
+  **band pull-apart, rotación torácica en cuadrupedia, cat-cow
+  escapular, dead hang corto y movilidad dorsal** antes de cargar.
 - **Movilidad 10-15 min** (domingo): sesión propia → **recorrido
   completo**, 15–30 min, intensidad 2, sin principal ni workout detrás.
 - **Long Run comprometida** (Lenin, sábado): carrera → **tobillo,
@@ -74,7 +79,10 @@ Intensidad: siempre 1–3, sin carga, sin rebote, calidad priorizada.
 
 - No inventar el ejercicio de movilidad si no hay dato del principal.
 - No repetir la misma rutina fija todos los días: la movilidad se
-  decide por el principal del día.
+  decide por el principal del día. Empuje y jalón no se copian
+  idénticos; la rotación torácica solo va con intención declarada
+  según el día (extensión/apertura en empuje, rotación/alcance en
+  jalón), nunca como copia (Lenin, 16 Dic 2026).
 - No poner movilidad de preparación después del principal, ni movilidad
   de recuperación en medio de la sesión entre principal y accesorios.
 - No subir la intensidad de la movilidad por encima de 3 ni añadirle

@@ -40,8 +40,8 @@ que ese día va a cargar.
 | Principal del día | Articulación / rango que prepara | Ejemplo |
 |---|---|---|
 | Back Squat | Tobillo (dorsiflexión), cadera | Knee-to-wall, sentadilla profunda asistida |
-| Bench Press | Torácica (extensión / rotación), hombro | Rotación torácica, apertura de pecho |
-| Barbell Row / Deadlift | Cadera (bisagra), torácica | Bisagra de cadera, rotación torácica |
+| Bench Press / empuje | Torácica (extensión), hombro, pectoral | Apertura pectoral en marco, rotación externa con banda, dislocaciones, scap push ups, extensión torácica |
+| Barbell Row / jalón | Cadera (bisagra), torácica (rotación), dorsal, escápula | Band pull-apart, rotación torácica en cuadrupedia, cat-cow escapular, dead hang corto, movilidad dorsal |
 | Strict Press / trabajo por encima de la cabeza | Hombro, torácica | Elevación controlada, rotación torácica |
 | Power Clean / trabajo de potencia | Tobillo, cadera, muñeca | Knee-to-wall, bisagra, movilidad de muñeca |
 | Carrera (intervalos, Long Run) | Tobillo, cadera, pantorrilla | Knee-to-wall, zancada con rotación |
@@ -104,18 +104,41 @@ señales en conflicto, manda la más específica del bloque.
      y cadera antes de cargar.
 3. **Bench / empuje horizontal** → torácica y hombro
    - "Bench Press", "pecho", "press"
-   - Ejemplo: lunes con Bench Press → rotación torácica y apertura
-     de hombro antes de cargar.
+   - Ejemplo: lunes con Bench Press → apertura pectoral, rotación
+     externa con banda, dislocaciones, scap push ups y extensión
+     torácica antes de cargar. Sin band pull-apart.
 4. **Bisagra / tracción** → cadera y torácica
    - "Barbell Row", "Deadlift", "bisagra", "remo"
-   - Ejemplo: viernes de espalda con Barbell Row → bisagra de cadera
-     y rotación torácica.
+   - Ejemplo: viernes de espalda con Barbell Row → band pull-apart,
+     rotación torácica en cuadrupedia, cat-cow escapular, dead hang
+     corto y movilidad dorsal.
 5. **Trabajo por encima de la cabeza / potencia** → hombro, torácica, muñeca
    - "Strict Press", "Power Clean", "por encima de la cabeza"
    - Ejemplo: día con Strict Press → hombro y torácica.
 6. **Carrera** → tobillo, cadera, pantorrilla
    - "carrera", "intervalos", "Long Run", "Z2"
    - Ejemplo: sábado de Long Run comprometida → tobillo y cadera.
+
+## Empuje vs jalón (aprobado por Lenin, 16 Dic 2026)
+
+La movilidad de empuje y la de jalón no se copian idénticas. Repetir
+el mismo ejercicio en ambos días sin intención declarada lo vuelve
+relleno y puede robar al día siguiente.
+
+- **Empuje (pectoral / hombros / core):** apertura pectoral en marco,
+  rotación externa con banda, dislocaciones, scap push ups y
+  extensión torácica. Intención: abrir pecho y permitir extensión
+  torácica en press. **Sin band pull-apart:** es jalón y escápula,
+  prepara lo contrario al pectoral y suma fatiga a la espalda alta
+  que toca entrenar al día siguiente.
+- **Jalón (espalda / brazos):** band pull-apart, rotación torácica en
+  cuadrupedia, cat-cow escapular, dead hang corto y movilidad dorsal.
+  Intención de la rotación torácica aquí: rotar y alcanzar en remos.
+- **Rotación torácica** solo va con intención declarada según el día:
+  extensión y apertura en empuje, rotación y alcance en jalón. Nunca
+  copia idéntica entre días.
+- Formato: `nxn` al inicio, unilateral `n/n`, sin cargas inventadas,
+  descanso de movilidad 3 min en la tarjeta de la app.
 
 ## Reglas generales
 
