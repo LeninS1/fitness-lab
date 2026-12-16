@@ -643,8 +643,9 @@ function graficaIndividual(cv,sd){
   c.strokeStyle="#223047"; c.lineWidth=1.5; c.stroke();
   c.fillStyle="#ffffff"; c.font="800 20px Inter,system-ui";
   c.fillText(sd.grupo.toUpperCase(),P+14,30);
+  const anchoGrupo=c.measureText(sd.grupo.toUpperCase()).width;
   c.fillStyle=sd.c; c.font="800 19px Inter,system-ui";
-  c.fillText(sd.nombre+" ("+sd.unidad+")",P+118,28);
+  c.fillText(sd.nombre+" ("+sd.unidad+")",P+14+anchoGrupo+14,30);
   if(!frames.length) return;
   const series=sd.series();
   if(!series){c.fillStyle="#8b98a9";c.font="600 18px Inter,system-ui";c.textAlign="center";
