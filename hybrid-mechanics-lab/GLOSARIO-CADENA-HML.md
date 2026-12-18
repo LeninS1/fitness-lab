@@ -277,3 +277,8 @@ Notación HML: longitud de cada eslabón como L subíndice n, numerado desde
 el suelo: tibia L₁, fémur L₂, tronco L₃, brazo L₄, antebrazo L₅, pie L₀
 (eslabón firme de contacto). Momento en la articulación n:
 Mₙ = F·g·Lₙ·senθₙ. Sin Lₙ medida del atleta, momento numérico sin dato.
+
+Ver también GLOSARIO-MUSCULO-POSICION-HML.md (Kapandji tomo 1, 18 Dic
+2026): recorrido/dirección de cada eslabón, eslabones fijos a propósito
+vs móviles, protagonista por tramo y ley de inversión de acciones
+musculares según posición.

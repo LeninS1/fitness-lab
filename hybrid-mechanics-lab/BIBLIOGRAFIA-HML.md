@@ -66,3 +66,24 @@ Craig (robótica/cadena/Jacobiano), Hall (biomecánica básica, método
 segmentario), Tözeren (dinámica), Bompa & Buzzichelli (programación),
 Winter incompleto (solo índice y cap. 1, no citable en cuerpo),
 Daniels/Pfitzinger resúmenes (no libros).
+
+### Kapandji, *Fisiología articular* tomo 1 Miembro Superior, 6.ª ed. española, Médica Panamericana, 2006
+- Agregado por Lenin 18 Dic 2026 como acceso directo en BIBLIOGRAFÍA;
+  destino PDF 82,075,284 bytes, 367 págs., escaneo con OCR (texto
+  extraíble con artefactos). Original francés *Physiologie
+  articulaire* 1 Membre Supérieur, Maloine. ISBN en portadilla
+  84-9835-002-6 (lectura OCR, verificar si se cita fuera).
+- Leído a fondo para HML: cap. 1 Hombro (rotación y ley de inversión
+  de acciones musculares, muñón en plano horizontal, flexoextensión
+  horizontal, músculos motores de la cintura escapular pág. impresa
+  57, tres fases de abducción pág. 67 y de flexión pág. 69, rotadores
+  pág. 71, aducción/extensión y parejas musculares); cap. 2 Codo
+  (flexores/extensores, eficacia según ángulo pág. impresa 93,
+  biarticulares).
+- No leído a fondo: cap. 3 pronosupinación, cap. 4 muñeca, cap. 5
+  mano. Sin dato en HML hasta leerlos.
+- Sirve a: GLOSARIO-MUSCULO-POSICION-HML y skill musculo_posicion_hml
+  (creados 18 Dic 2026). No trata remo con pecho apoyado ni ángulos
+  de banca: el caso trapecio/romboides sigue hipótesis sin EMG.
+- Pendiente: Neumann y Konrad de EMG siguen faltando; el acceso
+  directo conviene reemplazarlo por el archivo en la carpeta.
