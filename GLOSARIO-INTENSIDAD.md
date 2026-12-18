@@ -25,7 +25,9 @@ Parámetros generales, no de un momento puntual. La fase del ciclo define el val
 
 Ejemplo puntual, no parámetro: en diciembre 2026, fase de hipertrofia, el principal de fuerza se prescribe a RPE 7, dentro del rango general 7–8.
 
-## Reglas de lectura de keywords
+## Señales de keywords (aplicación en este glosario)
+
+El parseo general del texto del bloque lo define `GLOSARIO-POBLACION-BLOQUES.md` §Lectura de keywords (dueño único). Aquí solo viven las señales propias de este tema y su prioridad; no se redefine el parseo.
 
 Leer el texto del bloque (título, volumen, objetivo, indicaciones) y buscar
 estas palabras, en este orden de prioridad. La primera regla que aplique manda;

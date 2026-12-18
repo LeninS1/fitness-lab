@@ -301,7 +301,9 @@ y solo lo específico (tempo, rango, pausa, formato) pidiera texto.
 - En la app solo se ven dos renglones directos; el resto queda tras
   «Leer más».
 
-## Reglas de lectura de keywords
+## Señales de keywords (aplicación en este glosario)
+
+El parseo general del texto del bloque lo define `GLOSARIO-POBLACION-BLOQUES.md` §Lectura de keywords (dueño único). Aquí solo viven las señales propias de este tema y su prioridad; no se redefine el parseo.
 
 Leer el texto de la sesión y del bloque (título, volumen, objetivo,
 indicaciones) y buscar estas señales, en este orden de prioridad.

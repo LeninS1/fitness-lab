@@ -87,7 +87,9 @@ El descanso entre movimientos es de 30–60 seg o continuo
   final, con el estiramiento, nunca en medio de la sesión entre
   principal y accesorios.
 
-## Reglas de lectura de keywords
+## Señales de keywords (aplicación en este glosario)
+
+El parseo general del texto del bloque lo define `GLOSARIO-POBLACION-BLOQUES.md` §Lectura de keywords (dueño único). Aquí solo viven las señales propias de este tema y su prioridad; no se redefine el parseo.
 
 Leer el texto de la sesión y del bloque (título, volumen, objetivo,
 indicaciones, principal del día) y buscar estas señales, en este

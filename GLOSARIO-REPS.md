@@ -53,6 +53,8 @@ unilateral conserva la misma lógica: `10-12/10-12`.
 
 ## Tempo y reps (Lenin, 14 Dic 2026)
 
+Definición y formato del tempo: `GLOSARIO-INSTRUCCIONES.md` §Tempo (dueño único). Aquí solo vive la prohibición en este campo.
+
 Tempo obligatorio donde aplique (velocidad/pausa = estímulo:
 potencia, pausa/control, movilidad de control), explícito en la
 prescripción tras el nombre: `4x3 Push Press (X3X1)` — `nxn` al
