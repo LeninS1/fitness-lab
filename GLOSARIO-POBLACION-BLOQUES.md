@@ -72,7 +72,14 @@ El `@` en Sheets es ambiguo y se razona por lo que sigue:
   pertenece (`- Min 1: Power Clean max reps @185-225 lb`), nunca
   en Sets ni en Reps, y en la app se escribe siempre con `@`.
 
+## Lectura de keywords (dueño único)
+
+Parseo general, definido solo aquí (18 Dic 2026): se lee el texto propio del bloque (título, volumen, objetivo, indicaciones), nunca el de otro bloque ni el del día; la primera señal que aplique manda y, en conflicto, manda la más específica del bloque; el corte del Volumen no parte dentro de paréntesis; un RPE pegado al nombre se guarda en el campo de intensidad y se quita del título mostrado, sin borrarlo de Sheets. Cada glosario de tema (intensidad, descanso, cronograma, movilidad, instrucciones) declara solo sus señales y prioridades como aplicación de este parseo.
+
 ### Tempo y colocación
+
+El tempo lo define `GLOSARIO-INSTRUCCIONES.md` §Tempo; aquí solo se extrae y se coloca según esa definición.
+
 
 Nunca en Reps (regla SETS/REPS, `GLOSARIO-BLOQUES.md`): SETS y
 REPS solo llevan el número (en unilateral, siempre `n/n`:

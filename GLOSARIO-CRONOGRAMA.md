@@ -116,7 +116,9 @@ necesita que ya no haya nada pesado detrás.
   función (por ejemplo, el segundo día de pecho cumple la misma función
   que el primero), no un día nuevo inventado.
 
-## Reglas de lectura de keywords
+## Señales de keywords (aplicación en este glosario)
+
+El parseo general del texto del bloque lo define `GLOSARIO-POBLACION-BLOQUES.md` §Lectura de keywords (dueño único). Aquí solo viven las señales propias de este tema y su prioridad; no se redefine el parseo.
 
 Leer el texto de la sesión y del bloque (título, volumen, objetivo,
 indicaciones, tipo) y buscar estas palabras, en este orden de prioridad.

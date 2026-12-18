@@ -144,7 +144,9 @@ o fatiga metabólica, descansar mucho destruye el estímulo.
 - Último ejercicio del día, sin otro bloque detrás: puede bajar, porque
   ya no hay que preservar rendimiento para lo siguiente.
 
-## Reglas de lectura de keywords
+## Señales de keywords (aplicación en este glosario)
+
+El parseo general del texto del bloque lo define `GLOSARIO-POBLACION-BLOQUES.md` §Lectura de keywords (dueño único). Aquí solo viven las señales propias de este tema y su prioridad; no se redefine el parseo.
 
 Leer el texto del bloque (título, volumen, objetivo, indicaciones) y buscar
 estas palabras, en este orden de prioridad. La primera regla que aplique manda;
