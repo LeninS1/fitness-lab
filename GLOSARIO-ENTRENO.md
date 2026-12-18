@@ -99,7 +99,7 @@ largo plazo: no decide el entrenamiento de hoy.
 
 ## Uso para decidir el día
 
-- **Readiness** sí decide el ajuste del día (ver skill de check-in):
+- **Readiness** es señal para el ajuste del día, cuyo único dueño es el check-in (ver `GLOSARIO-CHECKIN.md`):
   Moderada 50–74 → entrenar según el plan; Baja / Deficiente →
   recortar.
 - **Estado de entrenamiento** es tendencia de semanas: no cambia la

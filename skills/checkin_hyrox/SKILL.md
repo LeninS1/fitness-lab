@@ -1,5 +1,7 @@
 # Skill: checkin_hyrox
 
+> Frontera: esta skill es la única dueña del ajuste final del día; escala_dia aporta la señal objetiva y entreno presenta Garmin sin ponderar.
+
 Razonar el ajuste del día de entrenamiento Fitness Lab HYROX a partir
 del check-in del atleta, contrastando el dato objetivo del reloj con el
 dato subjetivo del atleta, sin inventar datos.

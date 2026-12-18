@@ -1,5 +1,7 @@
 # Skill: escala_dia_hyrox
 
+> Tablas/valores en esta skill: resumen operativo derivado de `GLOSARIO-ESCALA-DIA.md` (dueño único). Si difieren, manda el glosario y se corrige esta skill.
+
 Calcular la escala del día 0–100 de Fitness Lab HYROX desde los datos
 del check-in del atleta, sin inventar datos, y reportar su zona
 (verde / amarillo / rojo) con el ajuste que le corresponde.
@@ -109,5 +111,5 @@ Escala = 0,30 × Readiness + 0,20 × Sueño score + 0,20 × Body Battery
 - No dejar que una escala verde tape una señal dura: la señal dura manda
   a rojo aunque el número sea verde.
 - No cambiar la intensidad prescrita del bloque por la escala: la escala
-  decide el ajuste (completa / recortada / no se hace), no la intensidad
+  aporta la señal objetiva; el ajuste final (completa / recortada / no se hace) lo decide solo el check-in, no la intensidad
   deseada.

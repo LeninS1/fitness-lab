@@ -1,5 +1,7 @@
 # Glosario — Check-in (Fitness Lab HYROX)
 
+> Frontera (18 Dic 2026): el check-in es el único dueño del ajuste final del día. La escala del día aporta la señal objetiva 0-100 (`GLOSARIO-ESCALA-DIA.md`); el panel Entreno presenta las lecturas de Garmin sin ponderar nada nuevo (`GLOSARIO-ENTRENO.md`); el lado subjetivo y las señales duras se contrastan aquí. Ningún otro proceso decide go / ajuste / no-go.
+
 Variable **Check-in**: registro diario del estado del atleta antes de
 entrenar, hecho la mañana del día de la sesión. Un solo check-in por día
 y por atleta. No es un test, no es la sesión, no es una nota libre.

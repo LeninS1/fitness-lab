@@ -135,7 +135,7 @@ cubre el dolor.
   se comparan directamente.
 - La escala se redondea al entero más cercano. Se guarda junto con sus
   seis componentes, para que se pueda revisar qué la bajó o la subió.
-- La escala decide el ajuste, no la intensidad prescrita ni el programa.
+- Frontera (18 Dic 2026): la escala calcula la señal objetiva 0-100 y su zona; NO decide sola el ajuste final. El único dueño del ajuste del día (completa / recortada / no se hace) es el check-in (`GLOSARIO-CHECKIN.md`), que integra esta señal con el lado subjetivo y las señales duras. La intensidad prescrita y el programa no cambian.
 - La discrepancia entre el reloj y la sensación no se borra con la
   escala: si Readiness y energía discrepan mucho, se reporta, aunque la
   escala ya combine los dos lados.
