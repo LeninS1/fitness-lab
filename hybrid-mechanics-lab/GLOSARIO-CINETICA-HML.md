@@ -1,5 +1,7 @@
 # Glosario de cinética HML
 
+> Frontera: CINETICA es dueño de fuerzas, FRS estimada, potencia y fricción requerida vs disponible, con supuestos declarados. La cadena y el ángulo respecto a la gravedad los define CADENA-HML; aquí se referencian, no se redefinen.
+
 La cinemática dice cómo se mueve. La cinética dice qué fuerzas y
 momentos producen ese movimiento. Esta capa se agregó el 14 Dic 2026
 por decisión de Lenin; antes era fase posterior al MVP.

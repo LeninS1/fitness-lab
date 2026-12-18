@@ -1,5 +1,7 @@
 # Glosario — Framework general (Hybrid Mechanics Lab)
 
+> Frontera: FRAMEWORK define el vocabulario común (sin dato, movimiento, rep, segmento, ángulo articular). La cadena/raíz/momentos los define CADENA-HML; fuerzas/potencia CINETICA-HML; músculo según posición MUSCULO-POSICION-HML; el recorrido de análisis PIPELINE-HML. Aquí no se copian esas definiciones.
+
 Para qué sirve este glosario: es el vocabulario común de todo el proyecto.
 Cada movimiento que se analice después (primero HYROX, luego todos) usa
 estas mismas palabras con el mismo significado. Si una palabra cambia de

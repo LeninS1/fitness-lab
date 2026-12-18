@@ -1,5 +1,7 @@
 # Glosario — Cadena cinemática (Hybrid Mechanics Lab)
 
+> Frontera: CADENA es dueño de cadena cinemática, raíz, ROM, ángulo respecto a la gravedad y momento por eslabón. El vocabulario común vive en FRAMEWORK-HML; la cinética (FRS, potencia, fricción) en CINETICA-HML, que referencia esta cadena sin redefinirla.
+
 Para qué sirve este glosario: decidir cómo se modela el cuerpo antes de
 calcular nada. La cadena es la primera decisión de cada análisis, y si se
 elige mal, todos los ángulos salen con otra referencia y no se pueden
