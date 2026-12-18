@@ -1,5 +1,7 @@
 # Glosario — Músculo según posición y recorrido (HML)
 
+> Frontera: este glosario es dueño de qué músculo protagoniza según posición, recorrido y dirección de eslabones. La cadena la define CADENA-HML y los momentos CINETICA-HML; la lectura contextual interpreta, no redefine.
+
 Creado 18 Dic 2026 a partir de Kapandji, *Fisiología articular* tomo 1
 Miembro Superior, 6.ª ed. española, Médica Panamericana, 2006, en Drive
 BIBLIOGRAFÍA. Hueco que llena: la cadena (GLOSARIO-CADENA-HML) da la

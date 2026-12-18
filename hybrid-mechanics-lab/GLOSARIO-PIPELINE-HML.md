@@ -1,5 +1,7 @@
 # Glosario — Pipeline (Hybrid Mechanics Lab)
 
+> Frontera: PIPELINE es dueño del recorrido de un análisis (captura, landmarks, validación, salida). Las definiciones de cadena, cinética y músculo viven en sus glosarios; aquí solo se ordenan los pasos y las puertas de paso.
+
 Para qué sirve este glosario: describir el recorrido completo de un
 análisis, de principio a fin, en un solo lugar. Cada paso tiene una
 entrada, una salida y un software responsable. Si un paso no tiene salida

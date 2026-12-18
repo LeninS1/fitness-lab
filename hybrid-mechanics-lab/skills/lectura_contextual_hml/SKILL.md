@@ -1,5 +1,7 @@
 # Skill: lectura_contextual_hml
 
+> Sin glosario homónimo a propósito: esta skill interpreta salidas de FRAMEWORK/CADENA/CINETICA/MUSCULO-POSICION y no define conceptos nuevos; si un concepto se repite, nace en su glosario dueño.
+
 Interpretar las métricas de un análisis de Hybrid Mechanics Lab según el
 objetivo del momento y el contexto real, y contrastarlas con las métricas
 del reloj solo cuando lo amerite, sin inventar datos.
