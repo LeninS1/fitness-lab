@@ -1,10 +1,9 @@
 # Glosario — Video (Fitness Lab HYROX)
 
 Variable **Video**: bloque de apoyo del ejercicio. Un video por ejercicio,
-no por día.
-No es un tutorial genérico, no es un video de YouTube, no es material
-promocional. Es el video **propio** que muestra cómo se ejecuta ese
-ejercicio concreto, para que el atleta vea la técnica sin salir de la app.
+no por día. Muestra cómo se ejecuta ese ejercicio concreto para que el
+atleta vea la técnica sin salir de la app. Política vigente: decisión de
+Lenin del 14 Dic 2026, que sustituye la del 6 Dic (solo video propio).
 
 ## Por qué existe
 
@@ -14,88 +13,58 @@ lo ve antes de ejecutar y corrige la técnica en el momento. Sin video, el
 ejercicio depende solo de que el atleta ya conozca el movimiento; con
 video, un movimiento poco conocido se entiende sin preguntar.
 
+## Prioridad de fuentes (14 Dic 2026)
+
+La primera capa que dé un video válido manda:
+
+1. **Video propio de Drive.** Grabado o producido para Fitness Lab, sin
+   anuncios. Cuando existe, manda sobre cualquier otra fuente.
+2. **YouTube del mapa restaurado.** IDs reales recuperados del historial
+   de la repo. YouTube con anuncios es válido desde el 14 Dic 2026; el
+   propio sin anuncios sigue mandando cuando existe.
+3. **Búsqueda automática por keywords.** Nada de asignación manual: del
+   nombre del ejercicio se extraen las keywords (sin nxn, sin tempo, sin
+   palabras vacías: «2x8/8 Rotación torácica en cuadrupedia» →
+   «rotación torácica cuadrupedia») y se busca en YouTube vía Apps Script
+   `action=ytSearch`, con cache de 6 h en servidor y cache en navegador;
+   se muestra el primer resultado que coincide. El mapa restaurado es
+   solo atajo inicial frente a esta búsqueda.
+4. **«Sin video».** Si ninguna capa da un video del ejercicio, el bloque
+   queda «Sin video». Nunca se pone el video de otro ejercicio:
+   «ajeno» prohíbe asignar a mano el video de otro movimiento; la
+   búsqueda automática por keywords es la vía autorizada, no una
+   asignación manual.
+
 ## Cómo se conforma
 
-- **Video propio, sin comerciales.** El video es grabado o producido para
-  Fitness Lab. No lleva anuncios, no lleva intro promocional, no
-  interrumpe a mitad. Si un video trae anuncios, no es válido para el
-  bloque, aunque muestre el ejercicio correcto.
 - **Un video por ejercicio.** Cada ejercicio tiene su propio video: el de
   Back Squat muestra Back Squat, no una rutina completa. Un video que
-  muestra varios ejercicios no corresponde a ninguno en concreto.
+  muestra varios ejercicios no corresponde a ninguno en concreto. Si el
+  ejercicio trae variante («RFESS», «Chest Fly inclinado»), el video debe
+  ser de esa variante, no del ejercicio base.
 - **Duración corta.** El video muestra la ejecución, no una clase. Dura lo
   que dura ver el movimiento bien hecho unas pocas veces: en general,
-  menos de un minuto. Si el video es largo, se revisa: probablemente trae
-  contenido que no es la ejecución.
-- **Enlace al video, no el video incrustado en Sheets.** En el control
-  (Sheets) se guarda el enlace al video propio. La app lo reproduce desde
-  ahí. Un enlace roto o vacío es lo mismo que no tener video.
-
-## Cuándo lleva video y cuándo "Video aún no disponible"
-
-| Situación | Qué se muestra |
-|---|---|
-| Hay video propio del ejercicio, enlace válido | El video, en el bloque del ejercicio |
-| No hay video propio grabado todavía | "Video aún no disponible" |
-| El enlace existe pero está roto o vacío | "Video aún no disponible" (y se reporta) |
-| Solo existe un video de YouTube con anuncios | "Video aún no disponible" (no se usa el de YouTube) |
-| El video existe pero es de otro ejercicio | "Video aún no disponible" para este ejercicio |
-
-"Video aún no disponible" no es un error de la app: es el estado normal
-de un ejercicio cuyo video propio todavía no se grabó. No se esconde el
-bloque ni se pone un video sustituto.
+  menos de un minuto.
+- **Enlace, no archivo incrustado en Sheets.** En el control se guarda el
+  enlace; la app reproduce desde ahí. Un enlace roto o vacío es lo mismo
+  que no tener video: se cae a la siguiente capa de prioridad y se
+  reporta.
 
 ## Qué NO debe ser
 
-- **YouTube con anuncios.** Un video de YouTube, aunque muestre el
-  ejercicio, trae anuncios, recomendaciones y distracciones. No se usa.
-  La regla es simple: si tiene anuncios, no va.
-- **Video de otro ejercicio.** El video debe corresponder al ejercicio del
-  bloque. Un video de un movimiento parecido no sirve: la técnica que
-  muestra es otra.
-- **Video promocional o de marca.** Si el video vende algo (una marca, un
-  gimnasio, un suplemento), no es el video del ejercicio.
-- **Captura de pantalla o foto.** El bloque de video es video. Una foto
-  del ejercicio no lo sustituye; para eso está la ilustración, que es
-  otro bloque.
-
-## Cómo se elige el video que corresponde a cada ejercicio
-
-Leer el nombre del ejercicio del bloque y buscar el video propio con ese
-mismo nombre, en este orden de prioridad. La primera regla que aplique
-manda.
-
-1. **Nombre exacto.** El video se llama igual que el ejercicio
-   ("Back Squat", "Power Clean", "Pallof Press"). Si existe, ese es.
-2. **Variante del ejercicio.** Si el ejercicio trae variante ("RFESS",
-   "Chest Fly inclinado", "Strict Press"), el video debe ser de esa
-   variante, no del ejercicio base. Un video de Squat no sirve para RFESS.
-3. **Sin video propio.** Si no hay video con ese nombre ni de esa
-   variante, no se busca un sustituto en internet: se marca
-   "Video aún no disponible" y se reporta al entrenador para grabarlo.
+- **Video de otro ejercicio** asignado a mano, aunque el movimiento se
+  parezca: la técnica que muestra es otra.
+- **Video promocional o de marca** como video propio. En YouTube se
+  acepta el anuncio de la plataforma, no un video que vende algo.
+- **Captura de pantalla o foto.** El bloque de video es video; la foto
+  del ejercicio es la ilustración, otro bloque.
 
 ## Reglas generales
 
-- Si no hay video propio, no se inventa uno: se deja
-  "Video aún no disponible" y se reporta.
+- Sin video en ninguna capa, no se inventa uno: «Sin video» y se
+  reporta. Que un ejercicio sea conocido no quita que lleve su video
+  cuando se grabe; que sea poco conocido no autoriza asignar uno ajeno.
 - El video no cambia el ejercicio: no añade sets, reps ni carga. Solo
   muestra cómo se ejecuta lo que ya está escrito.
 - Un día puede tener ejercicios con video y ejercicios sin video. El
   bloque es por ejercicio, no por día.
-- El video propio es el único válido. Que un ejercicio sea conocido no
-  quita que lleve su video cuando se grabe; que sea poco conocido no
-  autoriza usar un video ajeno.
-
-## Actualización 14 Dic 2026 (Lenin)
-Se restauran los videos de YouTube aunque traigan anuncios, con los IDs
-reales recuperados del historial de la repo (commit b3f107c8). Si un
-ejercicio tiene video propio de Drive, ese manda sobre YouTube. Ejercicio
-sin video en el mapa queda «Sin video», nunca se pone uno ajeno.
-
-## Sistema automatizado (Lenin, 14 Dic 2026)
-Nada de asignación manual de videos. Del nombre del ejercicio se
-extraen las keywords (sin nxn, sin tempo, sin palabras vacías: «2x8/8
-Rotación torácica en cuadrupedia» → «rotación torácica cuadrupedia»)
-y se busca en YouTube; se muestra el primer resultado que coincide.
-El mapa restaurado es solo atajo inicial. Búsqueda vía Apps Script
-action=ytSearch, cache 6 h servidor y cache en navegador.

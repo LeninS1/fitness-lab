@@ -1,6 +1,6 @@
 # Fitness Lab
 
-Entorno de control HYROX para Lenin Santana, Sebastián Santana, Temo Girón y Ricardo Madrid.
+Entorno de control HYROX para Lenin Santana, Sebastián Santana, Temo Girón, Ricardo Madrid y Marc Faucon.
 
 - Fuente de verdad: Google Sheets, un archivo por atleta, siempre.
 - Programa base: en PROGRAMACION, un archivo por atleta, al inicio de cada mes/ciclo.
