@@ -702,10 +702,12 @@ decide en este glosario y en el Protocolo; el parseo vive en
 ## Sábado simulador 50% siempre, sin pruebas separadas (Lenin, 18 Dic 2026)
 
 - Sábado = simulador 50% del formato siempre: 4 de 8 estaciones a mitad de
-  volumen, carrera comprometida antes de cada estación (500 m en enero,
-  600 m desde febrero). Combinaciones rotando: A empuje (Ski, Sled Push,
-  Burpee Broad Jump, Wall Balls) y B jalón/agarre (Row, Sled Pull, Farmer
-  Carry, Walking Lunges).
+  volumen, 500 m de carrera comprometida antes de cada estación.
+  Combinaciones variadas, no solo A/B fijas: mitades cruzadas
+  (Ski-BBJ-Row-Wall Balls), estímulo cruzado (Ski-BBJ-Farmer-Sled Push),
+  trineo/agarre, erg alternados, pierna primero, etc., cubriendo las 8
+  estaciones y transiciones distintas para prepararse para cada estímulo.
+  Cada sábado calendarizado con nombre de combinación e intención única.
 - Sin pruebas separadas: no hay control 3 estaciones recurrente ni
   simuladores 80/100% como prueba aparte. El control del 17 Dic 2026
   (13:54, FC 172/181) queda como referencia histórica.
