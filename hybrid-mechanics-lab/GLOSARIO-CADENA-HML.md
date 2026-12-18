@@ -272,3 +272,8 @@ raíz de esos momentos. Tabla en `scripts/angulo_gravedad_F.csv`:
 momento en articulación = senθ·F (con L declarada, W=F·g) y fuerza axial
 en eslabón = cosθ·F, por grado 0-90 cada 5°. Ejemplo con F=20 kg
 incluido; para un caso particular se cambia F y se recalcula.
+
+Notación HML: longitud de cada eslabón como L subíndice n, numerado desde
+el suelo: tibia L₁, fémur L₂, tronco L₃, brazo L₄, antebrazo L₅, pie L₀
+(eslabón firme de contacto). Momento en la articulación n:
+Mₙ = F·g·Lₙ·senθₙ. Sin Lₙ medida del atleta, momento numérico sin dato.
