@@ -1,0 +1,20 @@
+angulo_vs_vertical_grados,involucramiento_relativo_sen,componente_axial_cos,brazo_momento_m,momento_Nm,lectura
+0,0.0,1.0,0.0,0.0,"alineado con gravedad: compresión, momento ~0"
+5,0.0872,0.9962,0.0349,6.84,mixto: compresión + momento
+10,0.1736,0.9848,0.0695,13.63,mixto: compresión + momento
+15,0.2588,0.9659,0.1035,20.31,mixto: compresión + momento
+20,0.342,0.9397,0.1368,26.84,mixto: compresión + momento
+25,0.4226,0.9063,0.169,33.17,mixto: compresión + momento
+30,0.5,0.866,0.2,39.24,mixto: compresión + momento
+35,0.5736,0.8192,0.2294,45.01,mixto: compresión + momento
+40,0.6428,0.766,0.2571,50.45,mixto: compresión + momento
+45,0.7071,0.7071,0.2828,55.49,domina momento sobre compresión
+50,0.766,0.6428,0.3064,60.12,domina momento sobre compresión
+55,0.8192,0.5736,0.3277,64.29,domina momento sobre compresión
+60,0.866,0.5,0.3464,67.97,domina momento sobre compresión
+65,0.9063,0.4226,0.3625,71.13,domina momento sobre compresión
+70,0.9397,0.342,0.3759,73.75,domina momento sobre compresión
+75,0.9659,0.2588,0.3864,75.81,domina momento sobre compresión
+80,0.9848,0.1736,0.3939,77.29,domina momento sobre compresión
+85,0.9962,0.0872,0.3985,78.18,domina momento sobre compresión
+90,1.0,0.0,0.4,78.48,perpendicular: momento máximo

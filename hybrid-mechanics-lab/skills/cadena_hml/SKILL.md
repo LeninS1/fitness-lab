@@ -113,3 +113,15 @@ vs cerrada; y de las entradas nuevas Ángulo articular y Sin dato):
   sagital reportada como cero «porque en 2D no se mide». Es incorrecto:
   lo no medido es «sin dato», nunca cero; un cero inventado haría creer
   que la cadera no rotó.
+
+## Ángulo respecto a la gravedad: cómo ponderar
+
+1. Declarar θ de tronco y del eslabón que carga contra la vertical,
+   no solo ángulos relativos entre eslabones.
+2. Estimar involucramiento con senθ y momento W·L·senθ
+   (`scripts/angulo_gravedad.py`); declarar carga y longitud usadas.
+3. Pie firme primero: sin base firme no se interpreta el reparto.
+4. Al cambiar ángulo de banca/tronco, declarar qué protagonista se
+   busca; sin EMG, activación por grado es observación, no medición.
+5. Peso libre y polea/liga no se intercambian por ángulo: cambia el
+   vector, cambia la lectura.

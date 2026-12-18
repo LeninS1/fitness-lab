@@ -93,3 +93,26 @@ el filtro no es cita de Craig, Hall ni Tözeren.
 - **Fuentes de error que se declaran:** escala sin calibrar, parámetros
   poblacionales, filtrado, plano no sagital puro, reparto en doble
   apoyo sin dato, carga externa no declarada.
+
+## Vector de fuerza: peso libre vs poleas y ligas
+
+- **Peso libre:** el vector siempre es Y negativa, magnitud = masa × g,
+  constante en todo el recorrido. Lo único que el atleta controla es
+  la geometría: θ de cada eslabón respecto a la gravedad (ver
+  GLOSARIO-CADENA-HML, ángulo respecto a la gravedad). La curva de
+  resistencia resultante es senθ: nula alineado, máxima perpendicular.
+- **Polea:** la dirección del vector la fija el cable hacia la polea;
+  se puede alinear la resistencia con el ángulo donde se quiere el
+  momento máximo, cosa imposible con peso libre. Magnitud casi
+  constante (placa), dirección elegida por el montaje.
+- **Liga:** dirección hacia el anclaje y magnitud creciente con el
+  estiramiento; vector y magnitud cambian a la vez. Sin curva
+  tensión-elongación declarada, la magnitud es sin dato.
+- **Consecuencia para selección de ejercicio:** con peso libre se
+  elige postura para crear el θ buscado; con polea/liga se elige
+  anclaje para crear el vector buscado. Mismo músculo protagonista
+  puede lograrse por geometría del atleta o por geometría del vector,
+  y la prescripción debe declarar cuál de las dos se está usando.
+- **Error frecuente:** copiar el ángulo de banca o de tronco entre
+  peso libre y polea como si fueran equivalentes; el vector cambió,
+  el momento por grado ya no es el mismo.

@@ -197,3 +197,68 @@ capacidad-uso: ej. tobillo que cierra a 25° en reposo y trabaja a 32-35°
 en sled push habla de limitante de movilidad o de estrategia, no de un
 ideal universal incumplido. El ángulo en video es relativo en imagen, no
 dorsiflexión clínica; no comparar contra estándar clínico sin calibrar.
+
+## Ángulo respecto a la gravedad (idea de Lenin, 17 Dic 2026)
+
+El peso libre siempre actúa en Y negativa. El eje inclinado no lo crea
+la carga: lo crea el atleta al posicionar sus eslabones respecto al
+vector de fuerza. Según ese ángulo relativo cambia qué articulación
+paga el momento y qué musculatura protagoniza. Es derivación geométrica
+sobre ángulo absoluto (Hamill: inclinación del eslabón respecto a
+referencia fija), no cita de una tabla de activación: ningún libro en
+Drive da activación muscular por grado; eso sería EMG, sin dato aquí.
+
+- **Inclinación del tronco vs vertical:** ángulo absoluto del tronco
+  contra la línea de gravedad. 0° de pie, 90° tronco horizontal.
+- **Ángulo del eslabón que carga vs línea de gravedad (θ):** el que
+  manda. La carga externa normalmente entra por las manos, pero el
+  mismo razonamiento aplica a cualquier eslabón con masa propia.
+- **Brazo de momento externo:** distancia perpendicular desde la
+  articulación a la línea de acción del peso = L·senθ, con L longitud
+  del eslabón. **Momento externo = peso × brazo = W·L·senθ.**
+- **Componente axial:** W·cosθ, compresión a lo largo del eslabón.
+  A θ=0 todo es compresión y el momento es cero; a θ=90° todo es
+  momento y la compresión es cero. Entre ambos, mezcla continua:
+  el involucramiento no es binario, es senθ.
+- **Involucramiento relativo:** senθ normalizado 0–1. Tabla por grado
+  en `scripts/angulo_gravedad.csv`, generada por
+  `scripts/angulo_gravedad.py` (revisable en Excel/Python). Ejemplo
+  carga 20 kg, eslabón 0.40 m: 20° → 0.34, 26.8 N·m; 30° → 0.50,
+  39.2 N·m; 45° → 0.71, 55.5 N·m; 90° → 1.00, 78.5 N·m.
+- **El suelo como eslabón:** eje horizontal X, perpendicular al vector
+  peso Y negativa. Esa perpendicularidad obliga a las interacciones
+  entre eslabones: la reacción del suelo entra por el pie y cada
+  articulación paga según su θ respecto a esa línea.
+- **Pie como eslabón firme:** contacto bien sentado = base fija de la
+  cadena. Si el pie no es firme, la raíz pie deja de ser raíz y todo
+  el reparto de momentos de arriba se lee mal (causa antes que efecto).
+- **Posición particular y relativa:** el momento en una articulación
+  depende del θ de cada eslabón distal y de su posición relativa a
+  los demás, no de un ángulo aislado. Ejemplo de Lenin: pierna
+  extendida, cadera a 90°, tronco perpendicular al peso: θ tronco
+  ≈90°, brazo máximo, momento grande en cadera aunque la carga no
+  cambie.
+
+### Casos por posición (derivación HML, no EMG)
+
+- **Pecho en banca inclinada, high pull:** a ~20° de banca el vector
+  favorece trapecio; a 30–45° favorece romboides (observación de
+  Lenin, 17 Dic 2026). Mismo peso, distinto θ tronco/brazo, distinto
+  protagonista. Sin EMG propio se declara observación, no medición.
+- **Bisagra de cadera:** al bajar el tronco hacia horizontal, senθ
+  crece y el momento en cadera crece con el mismo peso; por eso la
+  bisagra se programa por ángulo alcanzado, no solo por kilos.
+- **Sentadilla:** tronco más vertical = menor brazo en cadera, mayor
+  reparto a rodilla según posición relativa de fémur y tibia; tronco
+  inclinado invierte el reparto. El suelo y el pie firme fijan la base.
+- **Press:** brazo alineado con la gravedad arriba = compresión,
+  momento bajo en hombro; al bajar a la altura del hombro θ crece y
+  el deltoides paga el momento máximo cerca de 90°.
+- **Remo con barra:** tronco inclinado sostiene momento en cadera y
+  espalda mientras el brazo tira; cambiar inclinación cambia ambos.
+- **Curl:** antebrazo vertical abajo = momento ~0 en codo; a 90° de
+  flexión momento máximo; arriba vuelve a bajar. La curva de
+  resistencia del peso libre es senθ, no constante.
+- **Elevaciones laterales:** brazo pegado al cuerpo momento bajo,
+  a la horizontal momento máximo en hombro; por eso el tramo final
+  es el que limita la carga.
