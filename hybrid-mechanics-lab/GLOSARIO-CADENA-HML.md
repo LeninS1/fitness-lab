@@ -262,3 +262,13 @@ Drive da activación muscular por grado; eso sería EMG, sin dato aquí.
 - **Elevaciones laterales:** brazo pegado al cuerpo momento bajo,
   a la horizontal momento máximo en hombro; por eso el tramo final
   es el que limita la carga.
+
+## Tabla de cálculo en función de F
+
+Los vértices donde se unen eslabones son las **articulaciones** (cadera,
+rodilla, tobillo, hombro, codo, muñeca); en ellas suceden los momentos
+que generan los desplazamientos, y los eslabones transmiten fuerzas a
+raíz de esos momentos. Tabla en `scripts/angulo_gravedad_F.csv`:
+momento en articulación = senθ·F (con L declarada, W=F·g) y fuerza axial
+en eslabón = cosθ·F, por grado 0-90 cada 5°. Ejemplo con F=20 kg
+incluido; para un caso particular se cambia F y se recalcula.
