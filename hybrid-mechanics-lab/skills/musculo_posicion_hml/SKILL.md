@@ -31,10 +31,15 @@ protagonista muscular por tramo. Sin dato, se reporta «sin dato».
 
 ## Dimensiones del atleta
 
-6. Medir Lₙ reales del atleta y la razón entre eslabones vecinos
-   (L₁/L₂, L₄/L₅) antes de juzgar técnica: la ejecución óptima es
-   función de esas dimensiones. Percentiles Ávila Chaurand p5-p95
-   (población mexicana, ver glosario) son frontera de diseño de la
-   calculadora, nunca el valor asignado a un atleta.
+6. Medir Lₙ reales del atleta (mecanismo completo L₀-L₅) y la razón
+   entre eslabones vecinos (L₀/L₁, L₁/L₂, L₂/L₃, L₃/L₄, L₄/L₅)
+   antes de juzgar técnica: la ejecución óptima es función de esas
+   dimensiones. Percentiles Ávila Chaurand p5-p95 (población
+   mexicana, ver glosario) son frontera de diseño de la calculadora,
+   nunca el valor asignado a un atleta. Para escenarios usar las
+   capas del Excel: barrido por eslabón, matrices de pares
+   adyacentes, extremos p5/p50/p95 por cadena y escenario libre con
+   las Lₙ reales; no enumerar la combinatoria completa por cm,
+   es separable y redundante.
 7. Declarar la definición de cada Lₙ (altura Ávila vs centro
    articular de Leva); no mezclar definiciones en una cadena.

@@ -180,6 +180,27 @@ en una misma cadena es error; cada cálculo declara su definición.
 Proporciones de Leva/Winter solo como estimación marcada cuando no
 hay dato mexicano, nunca como percentil mexicano.
 
-La calculadora barre Lₙ de centímetro en centímetro y combina
-L₁×L₂, con F y θ editables y fórmulas vivas: ΔM por +1 cm de eslabón
-= F·g·senθ/100 (con F=20 kg, θ=90°: 1.96 N·m por cm).
+La calculadora considera el mecanismo completo L₀ pie, L₁ tibia,
+L₂ fémur, L₃ tronco, L₄ brazo y L₅ antebrazo (el ejemplo tibia/fémur
+de Lenin era solo ejemplo), en capas, porque la combinatoria completa
+por centímetro dentro de fronteras p5-p95 sería 73,710 escenarios
+L₁-L₅ (368,550 con L₀) y es redundante: Mₙ depende de su propio
+Lₙ y θₙ, el índice ΣM es separable por eslabón y la técnica se lee
+en razones entre vecinos. Capas en el Excel ángulo-gravedad-F, con F
+y θ editables y fórmulas vivas:
+
+1. Barrido por eslabón (55 escenarios): cada Lₙ de cm en cm en la
+   unión de fronteras H/M, demás en p50; ΔM por +1 cm
+   = F·g·senθ/100 (F=20 kg, θ=90°: 1.96 N·m por cm).
+2. Matrices por pares adyacentes (479 combinaciones, razón y M par):
+   L₀×L₁, L₁×L₂, L₂×L₃, L₃×L₄, L₄×L₅, paso 1 cm.
+3. Extremos p5/p50/p95 (108 escenarios): las 27 combinaciones de
+   cadena inferior L₀-L₂ y las 27 de superior L₃-L₅, por sexo.
+   L₅ H p95 sigue sin dato limpio y esos escenarios lo declaran.
+4. Escenario libre: L₀-L₅ reales del atleta y θₙ por eslabón →
+   Mₙ por articulación, fuerzas axial/transversal, razones vecinas
+   y posición contra fronteras H/M. Cualquier combinación exacta
+   no tabulada se resuelve aquí, no enumerándola.
+
+ΣM de cadena/par es índice simplificado con θ común declarado, no
+dinámica inversa completa ni activación muscular.
