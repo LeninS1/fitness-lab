@@ -1,5 +1,7 @@
 # Skill: intensidad_hyrox
 
+> Tablas/valores en esta skill: resumen operativo derivado de `GLOSARIO-INTENSIDAD.md` (dueño único). Si difieren, manda el glosario y se corrige esta skill.
+
 Razonar la intensidad deseada de un bloque de entrenamiento Fitness Lab
 HYROX a partir de su texto, sin inventar datos.
 

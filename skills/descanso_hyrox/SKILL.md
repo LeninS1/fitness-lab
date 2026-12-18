@@ -1,5 +1,7 @@
 # Skill: descanso_hyrox
 
+> Tablas/valores en esta skill: resumen operativo derivado de `GLOSARIO-DESCANSO.md` (dueño único). Si difieren, manda el glosario y se corrige esta skill.
+
 Razonar el descanso deseado de un bloque de entrenamiento Fitness Lab
 HYROX a partir de su texto, sin inventar datos.
 

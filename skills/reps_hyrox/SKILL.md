@@ -1,5 +1,7 @@
 # Skill: reps_hyrox
 
+> Tablas/valores en esta skill: resumen operativo derivado de `GLOSARIO-REPS.md` (dueño único). Si difieren, manda el glosario y se corrige esta skill.
+
 Razonar las repeticiones (REPS) de un bloque de entrenamiento
 Fitness Lab HYROX a partir de su texto, sin inventar datos.
 

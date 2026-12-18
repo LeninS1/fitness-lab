@@ -1,5 +1,7 @@
 # Skill: duracion_hyrox
 
+> Tablas/valores en esta skill: resumen operativo derivado de `GLOSARIO-DURACION.md` (dueño único). Si difieren, manda el glosario y se corrige esta skill.
+
 Razonar la duración estimada de una sesión Fitness Lab HYROX calculándola
 bloque por bloque desde los bloques de la sesión, sin inventar datos.
 

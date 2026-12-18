@@ -1,5 +1,7 @@
 # Skill: sets_hyrox
 
+> Tablas/valores en esta skill: resumen operativo derivado de `GLOSARIO-SETS.md` (dueño único). Si difieren, manda el glosario y se corrige esta skill.
+
 Razonar los sets (series) de un bloque de entrenamiento Fitness
 Lab HYROX a partir de su texto, sin inventar datos.
 

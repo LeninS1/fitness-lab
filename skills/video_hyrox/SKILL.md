@@ -1,5 +1,7 @@
 # Skill: video_hyrox
 
+> La política de video la define `GLOSARIO-VIDEO.md` (dueño único, 14 Dic 2026); esta skill la aplica, no la redefine.
+
 Razonar el bloque de video de un ejercicio Fitness Lab HYROX a partir de
 su nombre y del video propio disponible, sin inventar videos ni usar
 sustitutos ajenos.
@@ -60,10 +62,10 @@ anuncios, nunca video de otro ejercicio.
   es otro bloque.
 - No inventar un enlace ni dar por válido un enlace roto o vacío.
 
-## Actualización 14 Dic 2026 (Lenin)
+## Política vigente (referencia)
 YouTube restaurado aunque traiga anuncios. Drive propio manda si existe.
 Sin ID en el mapa = «Sin video», no inventar ni poner video ajeno.
 
-## Sistema automatizado (Lenin, 14 Dic 2026)
+## Búsqueda automática (referencia)
 Prohibida la asignación manual. Keywords del nombre → búsqueda
 YouTube → primer resultado. Ver GLOSARIO-VIDEO.md.

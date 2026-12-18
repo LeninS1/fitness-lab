@@ -1,5 +1,7 @@
 # Skill: cronograma_hyrox
 
+> Tablas/valores en esta skill: resumen operativo derivado de `GLOSARIO-CRONOGRAMA.md` (dueño único). Si difieren, manda el glosario y se corrige esta skill.
+
 Ordenar los bloques dentro de una sesión y las sesiones dentro de la
 semana y del ciclo en Fitness Lab HYROX, a partir de su texto, sin
 inventar datos.

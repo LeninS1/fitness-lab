@@ -1,5 +1,7 @@
 # Skill: banners_hyrox
 
+> Tablas/valores en esta skill: resumen operativo derivado de `GLOSARIO-BANNERS.md` (dueño único). Si difieren, manda el glosario y se corrige esta skill.
+
 Elegir qué banner lleva cada bloque de entrenamiento Fitness Lab
 HYROX, según la naturaleza del bloque, sin inventar datos.
 
