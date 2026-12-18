@@ -29,8 +29,8 @@ con el perfil en blanco y pedir los datos después, pero se reporta así.
   («Fitness Lab - Accesos (Privado - Solo Lenin)», pestaña «Accesos»)
   y comprobar que **ningún otro atleta tenga ya ese código**.
 - Si está usado, no se asigna: se corrige y se vuelve a verificar.
-- Ejemplo real, 9 Dic 2026 (Marc Faucon): se propuso primero el 1000,
-  pero el 1000 ya era el de Ricardo Madrid. Se corrigió a 0011, que
+- Ejemplo real, 9 Dic 2026 (Marc Faucon): se propuso primero el ••••,
+  pero el •••• ya era el de Ricardo Madrid. Se corrigió a ••••, que
   estaba libre.
 - Los códigos no se reproducen en la repo ni en el chat salvo necesidad
   operativa ya autorizada.

@@ -48,9 +48,9 @@ archivo privado de Accesos que **ningún otro atleta lo tenga ya**. Los
 códigos no se reproducen en la repo ni en el chat salvo necesidad
 operativa ya autorizada.
 
-Ejemplo real, 9 Dic 2026: para Marc Faucon se propuso primero el 1000,
+Ejemplo real, 9 Dic 2026: para Marc Faucon se propuso primero el ••••,
 pero el 1000 ya era el de Ricardo Madrid, así que no se pudo usar. Se
-corrigió a 0011, que estaba libre.
+corrigió a ••••, que estaba libre.
 
 ## Redespliegue obligatorio
 
@@ -62,7 +62,7 @@ la URL `/exec`, hay que actualizar `SYNC_URL` en la app. Sin
 redespliegue, el endpoint devuelve `{"ok":false,"error":"Código no
 válido"}` aunque los Sheets, Accesos y GitHub ya estén bien — eso fue
 exactamente lo que pasó con Marc Faucon el 9 Dic 2026: todo estaba
-creado y el código 0011 seguía sin entrar hasta redesplegar.
+creado y el código •••• seguía sin entrar hasta redesplegar.
 
 ## Verificación final
 
