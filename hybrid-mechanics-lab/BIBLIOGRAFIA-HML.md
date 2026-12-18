@@ -87,3 +87,20 @@ Daniels/Pfitzinger resúmenes (no libros).
   de banca: el caso trapecio/romboides sigue hipótesis sin EMG.
 - Pendiente: Neumann y Konrad de EMG siguen faltando; el acceso
   directo conviene reemplazarlo por el archivo en la carpeta.
+
+### Ávila Chaurand, Prado León & González Muñoz, *Dimensiones antropométricas de la población latinoamericana*, UdeG, 2.ª ed. 2007
+- En Drive de Lenin: libro completo (283 págs., texto extraíble) fuera
+  de BIBLIOGRAFÍA y extractos «Valores antropométricos y de peso»
+  hombre/mujer (págs. impresas 94-101) dentro de BIBLIOGRAFÍA.
+  Verificado 18 Dic 2026.
+- Usado: trabajadores industriales 18-65 años, Zona Metropolitana de
+  Guadalajara (H n=396, M n=204), percentiles 5/50/95 de estatura,
+  alturas hombro/codo/muñeca/trocánter/rodilla, hombro sentado y
+  longitud de pie. Fronteras L₀-L₅ derivadas en
+  GLOSARIO-MUSCULO-POSICION-HML y hoja «Calculadora antropométrica»
+  del Excel ángulo-gravedad-F (binario en workspace, no en repo).
+- Límites: muestra por conveniencia, Guadalajara, alturas ergonómicas
+  no centros articulares; diferencia de percentiles ≠ percentil de la
+  diferencia (L₅ H p95 sin dato limpio); longitud de pie impresa
+  idéntica H/M, verificar. Percentil = frontera de diseño, al atleta
+  se le mide real.

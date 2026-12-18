@@ -1,7 +1,5 @@
 # Glosario — Músculo según posición y recorrido (HML)
 
-> Frontera: este glosario es dueño de qué músculo protagoniza según posición, recorrido y dirección de eslabones. La cadena la define CADENA-HML y los momentos CINETICA-HML; la lectura contextual interpreta, no redefine.
-
 Creado 18 Dic 2026 a partir de Kapandji, *Fisiología articular* tomo 1
 Miembro Superior, 6.ª ed. española, Médica Panamericana, 2006, en Drive
 BIBLIOGRAFÍA. Hueco que llena: la cadena (GLOSARIO-CADENA-HML) da la
@@ -133,3 +131,55 @@ dato aquí hasta leerlos. No se cita de memoria.
 4. Biarticular = dos articulaciones; cambiar una cambia su eficacia
    en la otra.
 5. Sin EMG, activación por grado es hipótesis declarada, no medición.
+
+## Técnica según dimensiones de los eslabones (Lenin, 18 Dic 2026)
+
+Invariablemente hay combinaciones de posiciones que permiten mejor o
+peor ejecución de cada movimiento, y la técnica se modifica en función
+de las dimensiones Lₙ del mecanismo — el cuerpo del atleta. Dos
+atletas con igual L₁+L₂ y distinta razón L₁/L₂ (ej. tibia 48 vs 50 cm
+con fémur 52 cm) no ejecutan igual: cambian ángulos de tobillo/rodilla
+a igual profundidad y qué articulación paga el momento
+Mₙ=F·g·Lₙ·senθₙ. La razón entre eslabones vecinos es variable de
+técnica, no solo la longitud total.
+
+### Fronteras antropométricas mexicanas p5-p95
+
+Fuente primaria en Drive de Lenin: Ávila Chaurand, Prado León &
+González Muñoz, *Dimensiones antropométricas de la población
+latinoamericana*, UdeG, 2ª ed. 2007 — trabajadores industriales
+18-65 años, Zona Metropolitana de Guadalajara (H n=396, M n=204),
+percentiles 5/50/95, más extractos «Valores antropométricos y de
+peso» (hombre/mujer) en BIBLIOGRAFÍA.
+
+Regla HML: el percentil es **frontera de diseño** (mínimo/máximo que
+puede medir cada eslabón en la población), no prescripción. Al atleta
+se le mide su Lₙ real; nunca se le asigna el percentil 50. Lenin
+(1.87 m) queda fuera de la frontera H p95 de estatura de esa muestra
+(1.78 m): la calculadora enmarca población, no sustituye la medición.
+
+Fronteras derivadas (cm, H p5/p50/p95 · M p5/p50/p95), por fórmula en
+la hoja «Calculadora antropométrica» del Excel ángulo-gravedad-F:
+
+- L₀ pie (directo): 21.7/23.2/25.0 · 21.7/23.2/25.0 — idéntico H/M tal
+  como está impreso en Ávila; verificar contra el libro.
+- L₁ tibia proxy (altura rodilla): 43.4/47.6/52.6 · 41.1/44.6/49.1.
+- L₂ fémur proxy (trocánter−rodilla): 37.6/39.6/41.4 · 34.8/38.0/40.5.
+- L₃ tronco proxy (hombro sentado): 53.5/58.2/63.8 · 51.1/55.2/59.1.
+- L₄ brazo (hombro−codo): 29.3/31.2/33.2 · 26.8/28.6/30.0.
+- L₅ antebrazo (codo−muñeca): 23.1/24.3/**sin dato limpio p95** ·
+  21.4/22.8/24.0. El p95 H derivado (22.6) sale menor que el p50
+  porque restar percentiles de distribuciones distintas no da el
+  percentil de la diferencia; esa celda no se usa como frontera.
+
+Advertencias de definición: Ávila mide alturas ergonómicas, no
+centros articulares. Su fémur proxy p50 H (39.6 cm) no es comparable
+con el muslo de Leva 1996 (ilioespinal-tibial, 52.0 cm en hombre de
+1.741 m): misma palabra, distinta definición. Mezclar definiciones
+en una misma cadena es error; cada cálculo declara su definición.
+Proporciones de Leva/Winter solo como estimación marcada cuando no
+hay dato mexicano, nunca como percentil mexicano.
+
+La calculadora barre Lₙ de centímetro en centímetro y combina
+L₁×L₂, con F y θ editables y fórmulas vivas: ΔM por +1 cm de eslabón
+= F·g·senθ/100 (con F=20 kg, θ=90°: 1.96 N·m por cm).

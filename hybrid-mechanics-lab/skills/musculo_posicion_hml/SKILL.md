@@ -28,3 +28,13 @@ protagonista muscular por tramo. Sin dato, se reporta «sin dato».
 - Dar activación por grado como medición sin EMG.
 - Intercambiar peso libre y polea/liga por ángulo: cambia el vector.
 - Citar Kapandji muñeca/mano hasta leer caps. 4-5 a fondo.
+
+## Dimensiones del atleta
+
+6. Medir Lₙ reales del atleta y la razón entre eslabones vecinos
+   (L₁/L₂, L₄/L₅) antes de juzgar técnica: la ejecución óptima es
+   función de esas dimensiones. Percentiles Ávila Chaurand p5-p95
+   (población mexicana, ver glosario) son frontera de diseño de la
+   calculadora, nunca el valor asignado a un atleta.
+7. Declarar la definición de cada Lₙ (altura Ávila vs centro
+   articular de Leva); no mezclar definiciones en una cadena.
