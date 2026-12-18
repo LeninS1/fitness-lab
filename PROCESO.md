@@ -101,3 +101,7 @@ redefinirlos.
   `GLOSARIO-TOMA-DECISIONES.md`.
 - Fase 4 de movimientos: casa definitiva de las entradas (familias) tras
   revisión movimiento a movimiento.
+
+## Jerarquía de decisión
+
+La precedencia entre skills, la cabeza del laboratorio y la orquestación viven en `JERARQUIA.md`. Este índice solo apunta; no re-cuenta sus reglas.
