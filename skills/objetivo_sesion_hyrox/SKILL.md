@@ -1,5 +1,7 @@
 # Skill: objetivo_sesion_hyrox
 
+> Tablas/valores en esta skill: resumen operativo derivado de `GLOSARIO-OBJETIVO-SESION.md` (dueño único). Si difieren, manda el glosario y se corrige esta skill.
+
 Razonar el Objetivo del Entrenamiento y el Objetivo por bloque de
 Fitness Lab HYROX a partir de sus valores en Sheets, sin inventar
 datos.

@@ -1,5 +1,7 @@
 # Skill: bloques_hyrox
 
+> Tablas/valores en esta skill: resumen operativo derivado de `GLOSARIO-BLOQUES.md` (dueño único). Si difieren, manda el glosario y se corrige esta skill.
+
 Determinar la estructura de cada bloque de entrenamiento Fitness Lab
 HYROX en función de su contenido, no la misma estructura para todos.
 Un bloque de skill no se arma como un bloque de workout, ni un
