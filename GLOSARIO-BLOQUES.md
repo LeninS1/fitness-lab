@@ -698,3 +698,19 @@ decide en este glosario y en el Protocolo; el parseo vive en
 - El brazo se divide siguiendo al músculo grande del día, no un día
   brazo y otro hombro. Misma división en todas las sesiones de la
   semana, consistente entre primer y segundo empuje/jalón.
+
+## Sábado simulador 50% siempre, sin pruebas separadas (Lenin, 18 Dic 2026)
+
+- Sábado = simulador 50% del formato siempre: 4 de 8 estaciones a mitad de
+  volumen, carrera comprometida antes de cada estación (500 m en enero,
+  600 m desde febrero). Combinaciones rotando: A empuje (Ski, Sled Push,
+  Burpee Broad Jump, Wall Balls) y B jalón/agarre (Row, Sled Pull, Farmer
+  Carry, Walking Lunges).
+- Sin pruebas separadas: no hay control 3 estaciones recurrente ni
+  simuladores 80/100% como prueba aparte. El control del 17 Dic 2026
+  (13:54, FC 172/181) queda como referencia histórica.
+- Una intención por sábado: ritmo de carrera, roxzone rápido o estación
+  débil. RPE 7-8 normal, técnico 6-7 al inicio y en taper. Readiness/HRV
+  manda: si amanece bajo, baja a técnico o Z2.
+- Registrar splits, roxzone, FC media/máx con HRM 600, RPE, quiebres y
+  readiness/HRV/sueño de la noche anterior.
