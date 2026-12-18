@@ -269,8 +269,8 @@ Los vértices donde se unen eslabones son las **articulaciones** (cadera,
 rodilla, tobillo, hombro, codo, muñeca); en ellas suceden los momentos
 que generan los desplazamientos, y los eslabones transmiten fuerzas a
 raíz de esos momentos. Tabla en `scripts/angulo_gravedad_F.csv`:
-momento en articulación = senθ·F (con L declarada, W=F·g) y fuerza axial
-en eslabón = cosθ·F, por grado 0-90 cada 5°. Ejemplo con F=20 kg
+momento en articulación Mₙ = F·g·Lₙ·senθₙ y fuerza axial
+en eslabón = F·g·cosθₙ, por grado 0-90 cada 5°. Ejemplo con F=20 kg
 incluido; para un caso particular se cambia F y se recalcula.
 
 Notación HML: longitud de cada eslabón como L subíndice n, numerado desde
