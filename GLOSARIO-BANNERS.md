@@ -35,7 +35,9 @@ estructura. Ningún banner nuevo se inventa fuera de ella.
 | Base Aeróbica | Activo (9 Dic 2026) | "Base Aeróbica" en azul, más claro que Movilidad | Bloque Base Aeróbica (ver `GLOSARIO-BLOQUES.md`) |
 | Opcional | Activo (14 Dic 2026) | "Opcional" en morado | Bloque marcado «Opcional» en Sheets, con piso de readiness prescrito |
 
-## Banner RPE (el único activo)
+## Banner RPE (activo)
+
+Frontera: BANNERS es dueño de la presentación del banner; los rangos de RPE por bloque los define `GLOSARIO-INTENSIDAD.md`. Aquí no se copian rangos.
 
 - Es el banner de intensidad: dice a qué intensidad deseada se
   prescribe el bloque, en escala 1–10.
