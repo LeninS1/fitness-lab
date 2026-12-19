@@ -125,3 +125,5 @@ vs cerrada; y de las entradas nuevas Ángulo articular y Sin dato):
    busca; sin EMG, activación por grado es observación, no medición.
 5. Peso libre y polea/liga no se intercambian por ángulo: cambia el
    vector, cambia la lectura.
+
+6. Declarar convención angular completa (Winter cap.3). Rangos: límite duro = capacidad medida; Norkin marco normativo (`scripts/rangos_articulares.py`). Cierre de lazo e inversión según Waldron: declarar eslabón fijo y cierre.

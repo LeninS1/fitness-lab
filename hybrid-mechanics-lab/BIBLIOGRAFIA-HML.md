@@ -1,6 +1,6 @@
 # Bibliografía HML — fuente de verdad y qué se leyó
 
-Actualizado 16 Dic 2026. Regla: solo se cita lo verificado en el archivo
+Actualizado 19 Dic 2026. Regla: solo se cita lo verificado en el archivo
 de Drive. Lo no leído o no extraíble se declara sin dato, nunca se cita
 de memoria.
 
@@ -55,16 +55,13 @@ de memoria.
 - Verificado abriéndolo: 19 págs., guía/resumen comercial sobre
   *Biomechanics of Sport and Exercise* 3.ª ed. de McGinnis
   (ISBN 9780736079662). No es el libro ni el paper de de Leva 1996.
-- **No se usa como fuente.** de Leva 1996 sigue sin verificar en Drive;
-  la tabla de parámetros segmentales se cita vía Robertson cap. 3
-  mientras tanto, declarando que son medias poblacionales.
-- Recomendación: conseguir de Leva 1996 real y McGinnis real si se
-  quiere la capa aplicada a deporte; Winter completo sigue faltando.
+- **No se usa como fuente.** Superado 19 Dic 2026: de Leva real y
+  Winter completo ya están verificados abajo.
 
 ## Ya existentes
 Craig (robótica/cadena/Jacobiano), Hall (biomecánica básica, método
 segmentario), Tözeren (dinámica), Bompa & Buzzichelli (programación),
-Winter incompleto (solo índice y cap. 1, no citable en cuerpo),
+Winter incompleto anterior (solo índice, no citable; sustituido por 4ª ed. completa abajo),
 Daniels/Pfitzinger resúmenes (no libros).
 
 ### Kapandji, *Fisiología articular* tomo 1 Miembro Superior, 6.ª ed. española, Médica Panamericana, 2006
@@ -85,8 +82,8 @@ Daniels/Pfitzinger resúmenes (no libros).
 - Sirve a: GLOSARIO-MUSCULO-POSICION-HML y skill musculo_posicion_hml
   (creados 18 Dic 2026). No trata remo con pecho apoyado ni ángulos
   de banca: el caso trapecio/romboides sigue hipótesis sin EMG.
-- Pendiente: Neumann y Konrad de EMG siguen faltando; el acceso
-  directo conviene reemplazarlo por el archivo en la carpeta.
+- Neumann y Konrad ya entraron 18 Dic (abajo). El acceso directo
+  conviene reemplazarlo por el archivo en la carpeta.
 
 ### Ávila Chaurand, Prado León & González Muñoz, *Dimensiones antropométricas de la población latinoamericana*, UdeG, 2.ª ed. 2007
 - En Drive de Lenin: libro completo (283 págs., texto extraíble) fuera
@@ -104,3 +101,39 @@ Daniels/Pfitzinger resúmenes (no libros).
   diferencia (L₅ H p95 sin dato limpio); longitud de pie impresa
   idéntica H/M, verificar. Percentil = frontera de diseño, al atleta
   se le mide real.
+
+## Bibliografía completa 18-19 Dic 2026
+
+### Winter, *Biomechanics and Motor Control of Human Movement*, 4ª ed., Wiley, 2009
+ISBN 978-0-470-39818-0, 383 pp. PDF completo verificado 19 Dic.
+Leído dirigido: cap.3 cinemática/ángulos/filtrado, cap.4 antropometría
+Tabla 4.1, cap.5 cinética/dinámica inversa, cap.6 trabajo/potencia,
+cap.9 mecánica muscular, cap.10 EMG. No da fc universal para
+MediaPipe/HYROX ni mu disponible de superficies.
+
+### de Leva 1996, *Journal of Biomechanics* 29(9):1223-1230
+Verificado completo 19 Dic, Tabla 4 parámetros ajustados a centros
+articulares H/M. Es la tabla vigente en calcular_cinetica.py.
+
+### Neumann, *Kinesiology of the Musculoskeletal System*, Mosby/Elsevier
+PDF escaneo 607 pp., ISBN 978-0-8151-6349-7; edición/año sin dato en
+el PDF (sin página legal). Leído dirigido: brazo interno/torque-ángulo,
+hombro/escápula, codo, cadera, rodilla, tobillo. No leído: muñeca/mano,
+axial, marcha completa.
+
+### Norkin & White, *Measurement of Joint Motion*, 5ª ed., 2016
+592 pp. Leído cap.1 conceptual y Apéndice A normativo pp.537-541.
+Marco normativo, no límite duro individual.
+
+### Konrad, *The ABC of EMG*, v1.0, Noraxon, 2005
+60 pp. Guía práctica, no evidencia primaria. Romboides fine-wire,
+trapecio superficie; muestreo/normalización MVC.
+
+### Waldron, Kinzel & Agrawal, *Kinematics, Dynamics, and Design of Machinery*, 3ª ed., 2016
+1,137 pp. Leído dirigido: movilidad, inversión, transmisión,
+singularidades, ventaja mecánica, proporciones. Maquinaria: umbrales
+no transferibles al cuerpo.
+
+### Knudson, Bartlett
+En Drive desde 16 Dic; no leídos a fondo en esta pasada, sin dato
+citable aquí hasta leerlos.

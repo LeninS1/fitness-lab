@@ -43,3 +43,5 @@ protagonista muscular por tramo. Sin dato, se reporta «sin dato».
    es separable y redundante.
 7. Declarar la definición de cada Lₙ (altura Ávila vs centro
    articular de Leva); no mezclar definiciones en una cadena.
+
+8. Cuarta variable: longitud/velocidad/activación y brazo interno r(θ) (Neumann/Winter). EMG superficie no mide romboides selectivo: fine-wire o hipótesis (Konrad p.20).

@@ -1,7 +1,5 @@
 # Glosario — Cadena cinemática (Hybrid Mechanics Lab)
 
-> Frontera: CADENA es dueño de cadena cinemática, raíz, ROM, ángulo respecto a la gravedad y momento por eslabón. El vocabulario común vive en FRAMEWORK-HML; la cinética (FRS, potencia, fricción) en CINETICA-HML, que referencia esta cadena sin redefinirla.
-
 Para qué sirve este glosario: decidir cómo se modela el cuerpo antes de
 calcular nada. La cadena es la primera decisión de cada análisis, y si se
 elige mal, todos los ángulos salen con otra referencia y no se pueden
@@ -284,3 +282,45 @@ Ver también GLOSARIO-MUSCULO-POSICION-HML.md (Kapandji tomo 1, 18 Dic
 2026): recorrido/dirección de cada eslabón, eslabones fijos a propósito
 vs móviles, protagonista por tramo y ley de inversión de acciones
 musculares según posición.
+
+## Actualización 19 Dic 2026 — bibliografía completa
+
+### Convención angular declarada (Winter 4ª ed. 2009, cap. 3)
+Ángulo absoluto de segmento contra referencia espacial fija;
+articular relativo = resta de absolutos adyacentes. Las convenciones
+varían entre investigadores y deben declararse (Winter p.76): eje de
+referencia, cero, signo, lado visto. Sin eso un «20°» no es comparable
+entre videos ni atletas. HML declara: θ contra vertical/gravedad para
+momento externo; ángulo articular relativo con 0 en extensión/neutro
+salvo declaración contraria por movimiento.
+
+### Rangos naturales: marco normativo y límite duro (Norkin & White 5ª ed. 2016; Neumann)
+Apéndice A de Norkin (pp.537-541, AAOS 1965, sistema neutral cero):
+hombro complejo flexión/abducción 180°, extensión 60°, rot. int. 70°,
+ext. 90°; codo flexión 150° extensión 0°; antebrazo prono/supina 80°;
+muñeca flexión 80° extensión 70°; cadera flexión 120° extensión 20°
+rotaciones 45°; rodilla flexión 135°; tobillo dorsiflexión 20°
+flexión plantar 50°. La propia fuente advierte (p.13): guía general,
+no límite anatómico universal; complejo de hombro ≠ glenohumeral
+aislada. Neumann da rangos pasivos medios y tejido limitante
+(cadera flexión 80° rodilla extendida / 120° flexionada; rodilla
+130-140°; tobillo dorsiflexión media 26°).
+Regla HML (Lenin): límite duro en código y en sugerencia = capacidad
+medida del atleta en reposo; normativo = marco de plausibilidad.
+Ángulo fuera de límite = probable error de detección o compensación,
+nunca objetivo; ninguna técnica se sugiere para superar el intervalo
+natural. Implementado en `scripts/rangos_articulares.py`.
+
+### Mecanismo: movilidad, inversión, transmisión (Waldron et al. 3ª ed. 2016)
+Movilidad planar M=3(n-j-1)+Σf_i (§1.7-1.8): cerrar el lazo (pie
+apoyado, mano agarrada) quita grados efectivos y las posiciones dejan
+de ser independientes; la técnica la impone la geometría del cierre.
+Inversión (§1.12): cambiar el eslabón fijo cambia trayectorias y
+fuerzas aunque los ángulos relativos sean iguales (dominada vs jalón;
+pie fijo vs pierna libre). Ángulo de transmisión (§3.3): torque útil
+∝ sen del ángulo entre fuerza y eslabón, máximo a 90°, cero alineado;
+el 30-150° de maquinaria NO se importa como norma corporal.
+Alineaciones completas = vecindad de singularidad/límite: se pierde o
+se gana ventaja mecánica de forma no lineal. Las proporciones entre
+eslabones, no solo la longitud absoluta, deciden trayectoria y
+esfuerzo: respaldo formal a la calculadora antropométrica.

@@ -204,3 +204,38 @@ y θ editables y fórmulas vivas:
 
 ΣM de cadena/par es índice simplificado con θ común declarado, no
 dinámica inversa completa ni activación muscular.
+
+## Actualización 19 Dic 2026 — Neumann, EMG Konrad/Winter, cuarta variable
+
+- **Cuarta variable:** además de ángulo vs vector, recorrido/dirección
+  y eslabón fijo/móvil, mandan longitud, velocidad y activación del
+  músculo y su brazo de momento interno r(θ). Torque-ángulo depende
+  de longitud y brazo a la vez (Neumann pp.48-49); momento articular
+  vs ángulo no se atribuye a un solo músculo (Winter p.235).
+- **Brazo interno por ángulo (Neumann):** fuerza muscular normal
+  produce torque, tangencial comprime/distrae (pp.69-73; bíceps a
+  inserción 20° solo 0.34 normal, 90° 1.00, 165° 0.26). Flexores de
+  codo torque máximo ~75-90°, brazo bíceps 3.20 cm y braquiorradial
+  5.19 cm a 100° supinado (Tabla 6-5); supinado +20-25% torque vs
+  pronado. Cuádriceps brazo ~4.9 cm a 45° flexión, torque máximo
+  45-60°. Tríceps sural brazo 4.8 cm, ~80% torque plantar.
+- **Reversiones de acción (Neumann):** aductor largo flexor de cadera
+  bajo ~50-60° de flexión y extensor sobre ese ángulo; piriforme
+  rotador externo en extensión e interno a 90° flexión; trapecio
+  medio retractor óptimo pero puede quedar sin palanca rotadora según
+  eje escapular. Toda acción se registra con posición, plano,
+  segmento fijo y móvil. Ritmo escapulohumeral 2:1 es aproximación,
+  no ley para descomponer video.
+- **Escápula:** retractores trapecio medio óptimo, romboides y
+  trapecio inferior secundarios, con neutralización elevación/
+  depresión; rotación ascendente serrato + trapecio, descendente
+  romboides (Neumann pp.118-128). Coincide con Kapandji en mecanismo.
+- **EMG honesto (Konrad ABC of EMG v1.0 2005; Winter cap.10):**
+  superficie solo músculos superficiales; romboides es sitio
+  fine-wire en el mapa de Konrad (p.20) y trapecio superficie.
+  EMG de superficie escapular NO mide romboides selectivo bajo
+  trapecio. %MVC es % de inervación de referencia, no % de fuerza ni
+  de momento. Muestreo ≥1000 Hz con banda 10-500 Hz, RMS/ventana y
+  normalización declaradas. Caso banca 20° vs 30-45°: sigue hipótesis
+  de campo; confirmarla exige fine-wire romboides + superficie
+  trapecio, carga/tempo/agarre constantes y cinemática sincronizada.

@@ -1,7 +1,5 @@
 # Glosario de cinética HML
 
-> Frontera: CINETICA es dueño de fuerzas, FRS estimada, potencia y fricción requerida vs disponible, con supuestos declarados. La cadena y el ángulo respecto a la gravedad los define CADENA-HML; aquí se referencian, no se redefinen.
-
 La cinemática dice cómo se mueve. La cinética dice qué fuerzas y
 momentos producen ese movimiento. Esta capa se agregó el 14 Dic 2026
 por decisión de Lenin; antes era fase posterior al MVP.
@@ -118,3 +116,30 @@ el filtro no es cita de Craig, Hall ni Tözeren.
 - **Error frecuente:** copiar el ángulo de banca o de tronco entre
   peso libre y polea como si fueran equivalentes; el vector cambió,
   el momento por grado ya no es el mismo.
+
+## Actualización 19 Dic 2026 — de Leva verificado, Winter, vector formal
+
+- **de Leva 1996 ya verificado en Drive** (8 pp., 1223-1230, Tabla 4):
+  parámetros ajustados a centros articulares desde escaneo gamma en
+  vivos jóvenes (100 H / 15 M). Tabla usada en
+  `scripts/calcular_cinetica.py` con extremos de Leva y radio sagital;
+  corrección: pierna rg 0.302→0.255 (hombre). Sistema completo de
+  Leva o sistema Winter/Dempster, nunca híbrido: muslo masa 14.16%
+  de Leva vs 10.0% Winter y tronco 43.46% vs 49.7% son definiciones
+  distintas de segmento, no error de redondeo (Winter Tabla 4.1 p.86).
+- **Dinámica inversa (Winter cap.5):** momento neto = suma de toda la
+  actividad muscular, pasivos y cocontracción no separables; reacción
+  articular ≠ fuerza hueso-hueso. Método flecha FRS × distancia
+  perpendicular subestima sobre todo cadera: prohibido como momento
+  completo. FRS sin sensor = estimación desde Σm_i(a_i+g), etiquetada.
+- **Potencia/trabajo (Winter cap.6):** P=M·ω articular, ω diferencia
+  de segmentos (corregido en código); trabajo positivo y negativo por
+  separado; interno vs externo sobre carga.
+- **Fricción:** μ_req=|F_paralela|/F_normal es derivación de la
+  definición (Winter Ap.B); μ disponible exige medir el par
+  superficie-calzado/trineo. Sin medición, sin dato; Winter no da
+  valores para sled/suelo.
+- **Vector polea/liga formal:** momento = F × brazo perpendicular a
+  la línea de acción elegida; en liga magnitud crece con elongación y
+  sin curva tensión-elongación es sin dato. Cambiar anclaje cambia el
+  ángulo fuerza-eslabón y con él sen de transmisión (Waldron §3.3).

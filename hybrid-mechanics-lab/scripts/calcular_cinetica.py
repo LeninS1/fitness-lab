@@ -22,13 +22,21 @@ import math
 from collections import defaultdict
 
 G = 9.81
-# de Leva 1996, fracción de masa y posición del CM desde proximal,
-# radio de giro fracción de longitud. Hombres.
+# de Leva 1996 Tabla 4 VERIFICADA en PDF 19 Dic 2026 (pp.1223-1230):
+# fraccion masa, CM desde proximal/craneal, radio giro SAGITAL (plano
+# del analisis 2D). Correccion: pierna rg era 0.302 (valor tipo Winter/
+# Dempster), de Leva sagital hombre es 0.255. Extremos de Leva: pie
+# talon-punta, pierna KJC-maléolo lateral, muslo HJC-KJC, tronco
+# suprasternal-midhip. No mezclar con extremos Winter/Dempster.
 SEG = {
-    "pie": (0.0137, 0.4415, 0.257),
-    "pierna": (0.0433, 0.4459, 0.302),
-    "muslo": (0.1416, 0.4095, 0.323),
-    "tronco": (0.4346, 0.4486, 0.328),
+ "hombre": {"pie":(0.0137,0.4415,0.257),"pierna":(0.0433,0.4459,0.255),
+  "muslo":(0.1416,0.4095,0.329),"tronco":(0.4346,0.4486,0.372),
+  "brazo":(0.0271,0.5772,0.285),"antebrazo":(0.0162,0.4574,0.276),
+  "mano":(0.0061,0.3624,0.288),"cabeza":(0.0694,0.5976,0.362)},
+ "mujer": {"pie":(0.0129,0.4014,0.299),"pierna":(0.0481,0.4416,0.271),
+  "muslo":(0.1478,0.3612,0.369),"tronco":(0.4257,0.4151,0.357),
+  "brazo":(0.0255,0.5754,0.278),"antebrazo":(0.0138,0.4559,0.261),
+  "mano":(0.0056,0.3427,0.244),"cabeza":(0.0668,0.5894,0.330)},
 }
 LM = {
     "izquierdo": ("LEFT_SHOULDER", "LEFT_HIP", "LEFT_KNEE", "LEFT_ANKLE", "LEFT_FOOT_INDEX"),
@@ -76,6 +84,7 @@ def main():
                     help="metros por unidad normalizada en el plano")
     ap.add_argument("--lado", choices=list(LM), default="izquierdo")
     ap.add_argument("--carga-kg", type=float, default=0.0)
+    ap.add_argument("--sexo", choices=list(SEG), default="hombre", help="tabla de Leva")
     ap.add_argument("--salida", default="cinetica.csv")
     args = ap.parse_args()
 
@@ -95,7 +104,7 @@ def main():
                ("muslo", nombres[1], nombres[2]), ("tronco", nombres[0], nombres[1])]
     datos = {}
     for seg, prox, dist in cadenas:
-        frac, cm_frac, rg_frac = SEG[seg]
+        frac, cm_frac, rg_frac = SEG[args.sexo][seg]
         masa = frac * args.masa
         cms, angs, longs = [], [], []
         for (xp, yp), (xd, yd) in zip(puntos[prox], puntos[dist]):
@@ -146,9 +155,15 @@ def main():
             fx = d["masa"] * d["ax"][i] - fx
             fy = d["masa"] * (d["ay"][i] + G) - fy
             momento_distal = m_prox
+        # Potencia articular P=M*omega_articular (Winter cap.6, Robertson
+        # cap.6-7): omega articular es diferencia entre segmentos, NO
+        # omega del segmento. Correccion 19 Dic 2026.
+        omega_art = {"pie": datos["pierna"]["omega"][i]-datos["pie"]["omega"][i],
+                     "pierna": datos["muslo"]["omega"][i]-datos["pierna"]["omega"][i],
+                     "muslo": datos["tronco"]["omega"][i]-datos["muslo"]["omega"][i]}
         def pot(seg):
             m = momentos.get(seg, math.nan)
-            return m * datos[seg]["omega"][i] if not math.isnan(m) else math.nan
+            return m * omega_art[seg] if not math.isnan(m) else math.nan
         filas.append({
             "frame": fr, "tiempo_s": round(tiempos[fr], 4),
             "frs_x_n": round(frs_x, 1), "frs_y_n": round(frs_y, 1),

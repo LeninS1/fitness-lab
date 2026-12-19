@@ -31,3 +31,5 @@ Lee `../../GLOSARIO-CINETICA-HML.md` antes de razonar.
 - Caso correcto: FRS estimada con supuestos y etiqueta estimado.
   Caso incorrecto: presentar momento como medición o repartir doble
   apoyo sin dato.
+
+- de Leva 1996 verificado 19 Dic: sistema completo, radio sagital, sin híbrido Winter. Potencia con ω articular diferencia de segmentos.
