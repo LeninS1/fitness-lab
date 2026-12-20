@@ -5,6 +5,14 @@ instrucciones, qué deben contener y de qué forma ponerlas, a partir
 del movimiento, de las instrucciones base del glosario y (cuando
 exista) del perfil del atleta, sin inventar datos.
 
+**Lenguaje de Lenin (20 Dic 2026):** toda instrucción o indicación
+se redacta con su lenguaje y forma de hablar — palabras que usa,
+estilo corto y directo, imperativo sin rodeos — según
+`GLOSARIO-LENGUAJE.md` (repo). Antes de redactar, leer ese
+glosario; al corregirte Lenin una palabra o forma de decir algo,
+enriquecerlo ahí. Su registro coloquial es solo para conversar
+con él, nunca para el texto del atleta.
+
 Fuente de verdad: `GLOSARIO-INSTRUCCIONES.md` (repo) /
 `~/workspace/hyrox-training/GLOSARIO-INSTRUCCIONES.md`.
 Compatible con `cronograma_hyrox`: las instrucciones ya no van en un

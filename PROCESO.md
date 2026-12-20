@@ -1,107 +1,47 @@
-# Proceso Fitness Lab — índice del sistema
+# Proceso Fitness Lab — sistematizado en la repo
 
-Todo el proceso vive en esta repo. Este archivo es **índice, no segunda
-copia**: apunta al dueño de cada tema y no re-cuenta valores, umbrales ni
-fórmulas. Si un valor aparece aquí y en un glosario, manda el glosario y
-este índice se corrige.
+Todo lo que conforma el proceso vive en esta repo, para que cada actualización de programa sea de buena calidad. Cada actualización periódica lee: métricas, resultados, glosarios y skills de esta repo, y aplica esas reglas al programa nuevo. Nada de eso vive solo en local.
 
-## Regla de lógica única (Lenin, 18 Dic 2026)
-
-Cada tema se define una vez, se referencia muchas, se aplica donde haga
-falta y se resume solo como derivado declarado. Prueba: si mañana cambia
-una regla, un solo archivo se toca. Repetición sana: referencia, interfaz
-(qué lee/entrega cada skill), aplicación en contexto, ejemplo, advertencia
-transversal y resumen operativo derivado declarado. Duplicación dañina:
-definir dos veces, copiar valores, decidir la misma pregunta en dos
-procesos, o un índice que re-cuenta contenido.
-
-Reglas transversales, definidas una sola vez aquí y aplicadas en cada
-glosario/skill sin redefinirlas: el glosario explica qué significa cada
-valor, su importancia y cómo se conforma; la skill razona y pondera desde
-el glosario. Sin dato se reporta «sin dato», nunca se inventa. En la app
-solo va lo que Lenin dice explícitamente para el atleta, lo esencial para
-entrenar; la lógica interna se dice en conversación.
+Regla común a todas las skills: el glosario explica qué significa cada valor, su importancia y cómo se conforma; la skill razona y pondera en base al glosario para que cada bloque tenga valores adecuados. Sin dato, se reporta "sin dato", nunca se inventa. Lo prescrito no cambia con el check-in; el check-in solo decide el ajuste del día. En la app solo va lo que Lenin dice explícitamente para el atleta, lo esencial para entrenar.
 
 ## Fuentes de verdad
 
-- Sesiones: Google Sheets, un archivo por atleta; la app lee vía Apps Script.
-- App: `index.html` en GitHub Pages, puerta por código.
-- Control cuantitativo: `control-cuantitativo/` (métricas y reporte).
-- Entorno de control: `skills/hyrox_control_environment/SKILL.md`.
-- Ilustraciones: `ilustraciones-calentamiento.json`.
-- Panel HML: `panel.html` y `hybrid-mechanics-lab/`.
+- **Sesiones de Entrenamiento**: Google Sheets, un archivo por atleta, en Drive ENTORNO DE ENTRENAMIENTO / PROGRAMACION. La app lo lee vía Apps Script (`apps-script-sync.js`, que devuelve también descanso e indicaciones).
+- **Control cuantitativo**: `control-cuantitativo/` — metricas.csv, reporte_semanal.py, SKILL.md, README.md. Lee las métricas del reloj (Garmin/Coros) y los scores del atleta.
+- **Entorno de control**: `skills/hyrox_control_environment/SKILL.md` — cómo construir y poblar los archivos de control por atleta.
+- **Resultados y deducciones**: `docs/` — notas, simulador Garmin, TrueCoach Nov-Dic 2026.
+- **App**: `index.html` (Fitness Lab Compartida, GitHub Pages, puerta por código).
+- **Base de ilustraciones**: `ilustraciones-calentamiento.json` — movimientos que requieren ilustración, creciente con el tiempo.
 
-## Dueños únicos transversales
+## Índice completo: lógica detrás de cada bloque
 
-| Tema | Dueño | Los demás |
-|---|---|---|
-| Parseo de keywords del bloque | `GLOSARIO-POBLACION-BLOQUES.md` | declaran solo sus señales |
-| Tempo (definición y formato) | `GLOSARIO-INSTRUCCIONES.md` | REPS guarda la prohibición en su campo |
-| Sets / Reps / nxn | `GLOSARIO-SETS.md` / `GLOSARIO-REPS.md` | BLOQUES referencia |
-| Descanso por bloque | `GLOSARIO-DESCANSO.md` | BLOQUES/OBJETIVO referencian sin valores |
-| Rangos de RPE | `GLOSARIO-INTENSIDAD.md` | BANNERS es dueño de la presentación |
-| Orden de sesión y semana | `GLOSARIO-CRONOGRAMA.md` | BLOQUES referencia |
-| Duración estimada | `GLOSARIO-DURACION.md` | POBLACION extrae, no recalcula |
-| Ajuste final del día | `GLOSARIO-CHECKIN.md` + `checkin_hyrox` | ESCALA aporta señal objetiva; ENTRENO presenta Garmin |
-| Métricas: qué miden / cómo se leen | `GLOSARIO-METRICAS.md` / `GLOSARIO-METRICAS-RELOJ.md` | PERFIL/CHECKIN consumen |
-| Simulador sábado 50% y pruebas | `GLOSARIO-BLOQUES.md` | INTENSIDAD/OBJETIVO/PRUEBAS referencian |
-| Cadena y ángulo vs gravedad HML | `hybrid-mechanics-lab/GLOSARIO-CADENA-HML.md` | FRAMEWORK vocabulario; CINETICA fuerzas |
+| Bloque | Lógica detrás | Glosario | Skill |
+|---|---|---|---|
+| Instrucciones | Texto explícito para el atleta: qué hacer, en qué orden, cómo; 1–3 renglones; sin residuos internos ni razones | `GLOSARIO-INSTRUCCIONES.md` | `skills/instrucciones_hyrox/SKILL.md` |
+| Lenguaje de Lenin | Palabras que usa, estilo de redacción y cues para que el texto suene a él; se enriquece con cada corrección | `GLOSARIO-LENGUAJE.md` | `skills/instrucciones_hyrox/SKILL.md` |
+| Movimiento nuevo (regla 9 Dic 2026) | Cada vez que se mencione un movimiento nuevo, razonarlo con profundidad (qué es, qué bloque es, tempo, posición, por qué va ahí, de qué es progresión) y Lenin lo revisa; así se enriquece el glosario de movimientos. La estructura de los bloques se razona en función de su contenido: no es la misma para skill, workout y accesorios (skill = técnica/control, fresco, sin ir al fallo; workout = prueba máxima 10/10; accesorios = volumen complementario) | `GLOSARIO-INSTRUCCIONES.md` | `skills/instrucciones_hyrox/SKILL.md` |
+| Bloques de entrenamiento | La estructura se razona en función del contenido del bloque, no es la misma para todos: principal (fuerza, RPE 7–8), accesorios (cuadrícula 2x2, descanso nunca inventado), superset (4.º accesorio, sets en su bloque, reps en viñetas), workout (prueba máxima 10/10, lista por renglón, AMRAP sin descansos), skill (técnica, banner Técnica azul, siempre instrucciones, sin descanso), movilidad y calentamiento (pasos numerados, superíndice + ilustración) | `GLOSARIO-BLOQUES.md` | `skills/bloques_hyrox/SKILL.md` |
+| Reps | En REPS solo va la cantidad de repeticiones, nunca tempo ni `@...`; lo máximo, una barra por costado en unilateral (10-12/10-12). Principal/accesorios/movilidad/skill sí llevan reps; workout por tiempo lleva las reps en la lista; Prueba y Base Aeróbica no llevan reps | `GLOSARIO-REPS.md` | `skills/reps_hyrox/SKILL.md` |
+| Sets | En SETS solo va el número de sets, nunca nada más, y nunca en el título. Principal/accesorios/movilidad/skill sí; AMRAP no lleva sets ni descanso (salvo varios sets de AMRAP); Prueba es 1 set, sin descanso; Base Aeróbica no lleva sets | `GLOSARIO-SETS.md` | `skills/sets_hyrox/SKILL.md` |
+| Descanso | Cuándo lleva descanso un bloque y cuánto: accesorios 2 min SIEMPRE, movilidad con tempo 3 min, principal 2–3 min; AMRAP, Prueba y Base Aeróbica sin descanso; Skill y Calentamiento sin stat de descanso. Justificación: 2 min para mantener volumen/técnica en 8–12 reps, 3 min para recuperación neural en técnica con tempo lento | `GLOSARIO-DESCANSO.md` | `skills/descanso_hyrox/SKILL.md` |
+| Calentamiento | Movimientos de activación; los poco conocidos llevan superíndice formal con instrucción en 2–3 renglones e ilustración vectorial en 3 planos (sagital, frontal, transversal) con flecha curva | `GLOSARIO-ILUSTRACIONES.md` | `skills/ilustraciones_hyrox/SKILL.md` |
+| Movilidad | Prepara la articulación/rango que el principal del día exige; intensidad 1–3; antes de fuerza si prepara el principal, o sesión propia de domingo | `GLOSARIO-MOVILIDAD.md` | `skills/movilidad_hyrox/SKILL.md` |
+| Principal | Fuerza compuesta, fresco; intensidad 7–8; descanso 2–3 min (fuerza máxima 3–5 min) | `GLOSARIO-INTENSIDAD.md`, `GLOSARIO-DESCANSO.md`, `GLOSARIO-CRONOGRAMA.md` | `skills/intensidad_hyrox/SKILL.md`, `skills/descanso_hyrox/SKILL.md`, `skills/cronograma_hyrox/SKILL.md` |
+| Accesorios | Volumen complementario; intensidad 5–7; descanso **2 min SIEMPRE** (regla Lenin 9 Dic 2026), dentro del bloque, nunca como bloque aparte | `GLOSARIO-INTENSIDAD.md`, `GLOSARIO-DESCANSO.md`, `GLOSARIO-CRONOGRAMA.md`, `GLOSARIO-REPS.md`, `GLOSARIO-SETS.md` | `skills/intensidad_hyrox/SKILL.md`, `skills/descanso_hyrox/SKILL.md`, `skills/cronograma_hyrox/SKILL.md`, `skills/reps_hyrox/SKILL.md`, `skills/sets_hyrox/SKILL.md` |
+| Workout | Una prueba es máxima intensidad: 10/10 full; descanso lo marca el formato (EMOM por minuto, sin extra) | `GLOSARIO-INTENSIDAD.md`, `GLOSARIO-DESCANSO.md`, `GLOSARIO-CRONOGRAMA.md` | `skills/intensidad_hyrox/SKILL.md`, `skills/descanso_hyrox/SKILL.md`, `skills/cronograma_hyrox/SKILL.md` |
+| Video | Apoyo visual por ejercicio; video propio sin comerciales; si no hay, "Video aún no disponible" | `GLOSARIO-VIDEO.md` | `skills/video_hyrox/SKILL.md` |
+| Perfil del atleta | Datos personales editables (edad, peso, estatura, disciplina, sexo, fecha de nacimiento, categoría HYROX, años entrenando, objetivo principal, FC máxima solo si se conoce, modelo de reloj, foco); métricas del reloj solo lectura (FC en reposo con fecha y hora, VO2máx solo fecha, altitud con ubicación si el reloj la arroja) | `GLOSARIO-PERFIL.md`, `GLOSARIO-METRICAS-RELOJ.md` | `skills/perfil_hyrox/SKILL.md`, `skills/metricas_reloj_hyrox/SKILL.md` |
+| Check-in | Dos lados sin mezclar: objetivo del reloj (no manipulable) y subjetivo del atleta; contraste go / go con ajuste / no-go, con señales duras primero; campos en tarjetas compactas como «Métricas del día», sin eliminar ninguna métrica | `GLOSARIO-CHECKIN.md`, `GLOSARIO-METRICAS-RELOJ.md` | `skills/checkin_hyrox/SKILL.md`, `skills/metricas_reloj_hyrox/SKILL.md` |
+| Escala del día | Un número 0–100, fórmula ponderada fija (Readiness 30 + sueño 20 + Body Battery 20 + horas de sueño 10 + energía 10 + dolor invertido 10); semáforo verde/amarillo/rojo | `GLOSARIO-ESCALA-DIA.md` | `skills/escala_dia_hyrox/SKILL.md` |
+| Contraste semanal | Al programar la semana se declaran objetivos esperados (tiempos, scores, sets, reps, cargas/RPE y métricas del reloj a mantener); al cerrarla se contrasta esperado vs obtenido bloque por bloque y métrica por métrica, vacío = «sin dato», y de ahí sale el ajuste de la siguiente semana: progresión según trayectoria origen→posición→destino, foco rojo si el avance se frena, recorte si readiness <50 dos días, HRV desbalanceada o reps caen. Nunca la misma dosis sin progresión ni programar ignorando la semana previa | `GLOSARIO-CONTRASTE-SEMANAL.md` | `skills/contraste_semanal_hyrox/SKILL.md` |
+| Actualizaciones | Contraste de la misma prueba hoy frente a hace un mes, mismo formato; solo se afirma mejora con par comparable | `GLOSARIO-ACTUALIZACIONES.md` | `skills/actualizaciones_hyrox/SKILL.md` |
+| Duración estimada | Calculadora: calentamiento + movilidad + fuerza/accesorios con descansos en extremo alto + preparación del workout + workout + transiciones + estiramiento + holgura, redondeo a 5 min hacia arriba | `GLOSARIO-DURACION.md`, `GLOSARIO-DESCANSO.md` | `skills/duracion_hyrox/SKILL.md`, `skills/descanso_hyrox/SKILL.md` |
+| Finalizar entrenamiento | Botón píldora "Entrenamiento finalizado" al final del entrenamiento, después del último bloque, antes de los videos; registra los scores del día en el control del atleta (A:Q), un día = una fila, sin duplicar; score vacío es "sin dato", nunca cero | `GLOSARIO-FINALIZAR-ENTRENAMIENTO.md` | `skills/finalizar_entrenamiento_hyrox/SKILL.md` |
+| Banners | Etiqueta corta por bloque según su naturaleza; banner RPE ("RPE N de 10") y banner Técnica azul, solo para bloques Skill (9 Dic 2026, ver GLOSARIO-BLOQUES.md) | `GLOSARIO-BANNERS.md`, `GLOSARIO-INTENSIDAD.md` | `skills/banners_hyrox/SKILL.md`, `skills/intensidad_hyrox/SKILL.md` |
+| Entreno | Panel del reloj, no una métrica sola: Readiness (zonas de Garmin), Estado de entrenamiento, Rendimiento (−20 a +20, solo durante la actividad), Última actividad y Puntuación de resistencia; Garmin ya pondera el Readiness, no se crea una ponderación nueva; sin dato, no se estima | `GLOSARIO-ENTRENO.md`, `MODELOS-RELOJ.md` | `skills/entreno_hyrox/SKILL.md` |
+| Modelos de reloj | Catálogo por modelo: solo se buscan y muestran las métricas que ese modelo realmente arroja; un reloj sencillo no muestra tarjetas vacías; el modelo vive en el perfil del atleta | `MODELOS-RELOJ.md` | `skills/entreno_hyrox/SKILL.md` |
+| Alta de atleta | Dar de alta a un atleta nuevo: pedir sus datos antes de empezar; verificar que el código de 4 dígitos esté libre en Accesos; crear sus dos Sheets (estructura copiada, datos vacíos); agregar su fila en Accesos; agregarlo en `ATHLETES`, `PROGRAM_FILES`, `CONTROL_FILES`, `ATHLETE_NAMES` y `athleteFromCode`; subir a GitHub y redesplegar el Apps Script, sin lo cual el endpoint devuelve «Código no válido» | `GLOSARIO-ALTA-ATLETA.md` | `skills/alta_atleta_hyrox/SKILL.md` |
+| Orden de la sesión (transversal) | Cronograma razonado: Instrucciones → Calentamiento → Movilidad → Principal → Accesorios → Workout → Video | `GLOSARIO-CRONOGRAMA.md` | `skills/cronograma_hyrox/SKILL.md` |
+| Objetivo del Entrenamiento y Objetivo por bloque | Cada bloque lleva su banner pequeño de Objetivo, una sola palabra de la lista cerrada de 13 valores (hipertrofia, fuerza, potencia, fuerza-resistencia, resistencia, técnica, velocidad, movilidad, recuperación, descarga, test, simulador, acondicionamiento); sin fechas, sin mes, sin grupos musculares, sin frases; el ciclo va en el Foco del perfil. El Objetivo del Entrenamiento es la lista deduplicada, en orden del cronograma, de los objetivos de los bloques: si Principal y Accesorios comparten el mismo, se imprime una sola vez. Sin objetivo declarado, el banner dice «sin dato». En el modelo de una fila por día (Bloque del día = Gym), el objetivo de la fila es el de Principal y Accesorios; los demás bloques quedan sin dato hasta que Sheets traiga una fila por bloque | `GLOSARIO-OBJETIVO-SESION.md` | `skills/objetivo_sesion_hyrox/SKILL.md` |
 
-## Mapa tema → glosario dueño → skill que razona
-
-| Tema | Glosario | Skill |
-|---|---|---|
-| Actualizaciones | `GLOSARIO-ACTUALIZACIONES.md` | `actualizaciones_hyrox` |
-| Alta de atleta | `GLOSARIO-ALTA-ATLETA.md` | `alta_atleta_hyrox` |
-| Asignación de movimientos | `GLOSARIO-MOVIMIENTOS.md` + familias | `asignacion_movimientos_hyrox` |
-| Banners | `GLOSARIO-BANNERS.md` | `banners_hyrox` |
-| Bloques | `GLOSARIO-BLOQUES.md` | `bloques_hyrox` |
-| Check-in y ajuste del día | `GLOSARIO-CHECKIN.md` | `checkin_hyrox` |
-| Contraste semanal | `GLOSARIO-CONTRASTE-SEMANAL.md` | `contraste_semanal_hyrox` |
-| Cronograma | `GLOSARIO-CRONOGRAMA.md` | `cronograma_hyrox` |
-| Descanso | `GLOSARIO-DESCANSO.md` | `descanso_hyrox` |
-| Duración | `GLOSARIO-DURACION.md` | `duracion_hyrox` |
-| Entreno (panel Garmin) | `GLOSARIO-ENTRENO.md` | `entreno_hyrox` |
-| Escala del día | `GLOSARIO-ESCALA-DIA.md` | `escala_dia_hyrox` |
-| Finalizar entrenamiento | `GLOSARIO-FINALIZAR-ENTRENAMIENTO.md` | `finalizar_entrenamiento_hyrox` |
-| Garmin workout | `GLOSARIO-GARMIN-WORKOUT.md` | `garmin_workout_hyrox` |
-| Ilustraciones | `GLOSARIO-ILUSTRACIONES.md` | `ilustraciones_hyrox` |
-| Instrucciones | `GLOSARIO-INSTRUCCIONES.md` | `instrucciones_hyrox` |
-| Intensidad | `GLOSARIO-INTENSIDAD.md` | `intensidad_hyrox` |
-| Métricas (definición) | `GLOSARIO-METRICAS.md` | consume `metricas_reloj_hyrox`/`entreno_hyrox` |
-| Métricas del reloj (lectura) | `GLOSARIO-METRICAS-RELOJ.md` | `metricas_reloj_hyrox` |
-| Movilidad (bloque) | `GLOSARIO-MOVILIDAD.md` | `movilidad_hyrox` |
-| Movimientos y familias | `GLOSARIO-MOVIMIENTOS*.md` (9) | `asignacion_movimientos_hyrox` |
-| Objetivo de sesión | `GLOSARIO-OBJETIVO-SESION.md` | `objetivo_sesion_hyrox` |
-| Perfil | `GLOSARIO-PERFIL.md` | `perfil_hyrox` |
-| Población de bloques | `GLOSARIO-POBLACION-BLOQUES.md` | `poblacion_bloques_hyrox` |
-| Protocolo de ciclo | `GLOSARIO-PROTOCOLO-PROGRAMACION-CICLO.md` | `protocolo_programacion_ciclo_hyrox` |
-| Pruebas | `GLOSARIO-PRUEBAS.md` | sin skill homónima; la aplica `bloques_hyrox` |
-| Reps | `GLOSARIO-REPS.md` | `reps_hyrox` |
-| Sets | `GLOSARIO-SETS.md` | `sets_hyrox` |
-| Toma de decisiones | `GLOSARIO-TOMA-DECISIONES.md` | `toma_decisiones_hyrox` |
-| Video | `GLOSARIO-VIDEO.md` | `video_hyrox` |
-| Entorno de control | sin glosario; esta fila es su índice | `hyrox_control_environment` |
-| HML framework | `hybrid-mechanics-lab/GLOSARIO-FRAMEWORK-HML.md` | `framework_hml` |
-| HML cadena | `hybrid-mechanics-lab/GLOSARIO-CADENA-HML.md` | `cadena_hml` |
-| HML cinética | `hybrid-mechanics-lab/GLOSARIO-CINETICA-HML.md` | `cinetica_hml` |
-| HML músculo y posición | `hybrid-mechanics-lab/GLOSARIO-MUSCULO-POSICION-HML.md` | `musculo_posicion_hml` |
-| HML pipeline | `hybrid-mechanics-lab/GLOSARIO-PIPELINE-HML.md` | `pipeline_hml` |
-| HML lectura contextual | sin glosario homónimo a propósito: interpreta, no define | `lectura_contextual_hml` |
-
-Principal, Accesorios y Workout comparten intensidad, descanso y
-cronograma porque su lógica es la misma y solo cambia el valor razonado:
-una skill puede atender varios glosarios si razona desde ellos sin
-redefinirlos.
-
-## Pendientes de decisión de Lenin (no decididos aquí)
-
-- Renombre de «categoría» (competencia HYROX vs nivel de instrucción) y
-  default Intermedio vs bloqueo sin categoría: ver
-  `GLOSARIO-TOMA-DECISIONES.md`.
-- Fase 4 de movimientos: casa definitiva de las entradas (familias) tras
-  revisión movimiento a movimiento.
-
-## Jerarquía de decisión
-
-La precedencia entre skills, la cabeza del laboratorio y la orquestación viven en `JERARQUIA.md`. Este índice solo apunta; no re-cuenta sus reglas.
+Ningún bloque quedó sin lógica detrás: los 12 bloques de la app tienen su glosario y su skill. Los bloques Principal, Accesorios y Workout comparten intensidad, descanso y cronograma, porque su lógica es la misma y solo cambia el valor que razona cada uno.
