@@ -42,6 +42,10 @@ atleta solo va lo particular de ese atleta (Lenin, 20 Dic 2026).
   el gym:** Skill, workout, principal, accesorios, hang, rack,
   split jerk, farmer carry, sled push. No se traducen a la fuerza
   («sentadilla sobre la cabeza» no; Overhead Squat sí).
+- **Nombres de movimiento completos, sin siglas que el atleta
+  tenga que adivinar** (Lenin, 20 Dic 2026): «Sentadilla búlgara»,
+  no «RFESS». Si el nombre no se entiende a la primera, está mal
+  puesto.
 - **Abreviaturas de trabajo:** mts, kg, min, seg, FC, RPE, Z2/Z3,
   cap («TIME CAP 14»). Peso siempre con `@`.
 - **Errores de dedo no se copian:** escribe rápido y a veces sin
