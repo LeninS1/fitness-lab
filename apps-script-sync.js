@@ -194,6 +194,7 @@ function doGet(e) {
   const action = (e.parameter.action || '').trim();
   if (action === 'profiles') return getProfiles(e);
   if (action === 'updateMetrics') return getUpdateMetrics(e);
+  if (action === 'metricsHistory') return getMetricsHistory(e);
   if (action === 'workflowStatus') return getWorkflowStatus(e);
   if (action === 'todayTraining') return getTodayTraining_(e);
   if (action === 'ytSearch') return getYtSearch_(e);
@@ -504,6 +505,36 @@ function getUpdateMetrics(e) {
     }
   });
 }
+// Historial de métricas del control de UN atleta (aislamiento: cada
+// perfil lee solo su archivo; metricas.csv de la repo es solo Lenin).
+function getMetricsHistory(e) {
+  const athlete = String(e.parameter.athlete || '').trim();
+  const code = e.parameter.code || '';
+  if (code) {
+    const checked = checkedAthlete(code);
+    if (!checked || checked !== athlete) return json({ ok: false, error: 'Código no válido para este atleta' });
+  }
+  if (!CONTROL_FILES[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
+  const ss = SpreadsheetApp.openById(CONTROL_FILES[athlete]);
+  const sheet = ss.getSheetByName(ATHLETE_NAMES[athlete]);
+  const rows = sheet.getDataRange().getValues();
+  const out = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r[0]) continue;
+    const iso = (r[0] instanceof Date)
+      ? Utilities.formatDate(r[0], 'UTC', 'yyyy-MM-dd')
+      : String(r[0]).slice(0, 10);
+    const v = function(j) { return (r[j] === undefined || r[j] === null) ? '' : r[j]; };
+    out.push({
+      fecha: iso, sueno_score: v(1), sueno_h: v(2), fc_reposo: v(3),
+      hrv_ms: v(4), body_battery_manana: v(5), readiness: v(6),
+      hrv_semanal: v(17), estres_promedio: v(24)
+    });
+  }
+  return json({ ok: true, athlete: athlete, rows: out });
+}
+
 var MESES_ES_ = ['ene', 'feb', 'mar', 'abr', 'may', 'jun',
                  'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 function fmtFechaCorta_(val) {

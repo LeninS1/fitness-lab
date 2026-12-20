@@ -7030,7 +7030,7 @@ function renderEntries(){
    código de la página; en la app solo va lo esencial para
    entrenar. La fila de carga solo vuelve cuando haya carga real
    que mostrar. */
-var weekContrastLoaded = false;
+var weekContrastLoaded = ""; /* atleta cuyo contraste ya se cargó */
 function parseCsvText(text){
   var rows = [], row = [], cur = "", inQ = false;
   text = String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
@@ -7060,7 +7060,7 @@ function renderWeekContrast(rows){
   var sem = $("weekSemaphore"), upd = $("weekUpdated"),
       trend = $("weekTrend"), tnote = $("weekTrendNote");
   if(!rows.length){
-    if(upd) upd.textContent = "Todavía no hay días con dato en metricas.csv.";
+    if(upd) upd.textContent = "Todavía no hay días con dato.";
     if(sem) sem.innerHTML = "";
     if(trend) trend.innerHTML = "";
     return;
@@ -7112,28 +7112,44 @@ function renderWeekContrast(rows){
   if(tnote) tnote.textContent = "Promedios de los " + w7.length + " día(s) con dato. Los puntos usan los mismos umbrales de «Métricas del día»; donde no hay dato, «—».";
 }
 function loadWeekContrast(force){
-  if(weekContrastLoaded && !force) return;
-  weekContrastLoaded = true;
+  /* Aislamiento por atleta (Lenin, 20 Dic 2026): metricas.csv es
+     SOLO de Lenin (Garmin). Ningún otro perfil puede leerlo: cada
+     atleta lee el historial de SU control vía Apps Script
+     (action=metricsHistory). Si su control no tiene datos, se
+     muestra «sin dato», nunca las métricas de otro. */
+  var athleteAtStart = current;
+  if(weekContrastLoaded === athleteAtStart && !force) return;
+  weekContrastLoaded = athleteAtStart;
   var upd = $("weekUpdated");
-  if(!window.fetch){ if(upd) upd.textContent = "Este navegador no puede leer el archivo de la semana."; return; }
-  fetch("control-cuantitativo/metricas.csv", {cache:"no-store"}).then(function(res){
-    if(!res.ok) throw new Error("HTTP " + res.status);
-    return res.text();
-  }).then(function(text){
-    var grid = parseCsvText(text);
-    if(grid.length < 2) throw new Error("CSV vacío");
-    var head = grid[0].map(function(h){ return String(h || "").trim(); });
-    var rows = grid.slice(1).map(function(r){
-      var o = {};
-      head.forEach(function(h, i){ o[h] = (r[i] == null ? "" : r[i]).trim(); });
-      return o;
-    }).filter(function(o){ return o.fecha; });
-    renderWeekContrast(rows);
-  }).catch(function(){
-    if(upd) upd.textContent = "No se pudo leer control-cuantitativo/metricas.csv. Revisa la conexión e inténtalo de nuevo.";
-    var sem = $("weekSemaphore"); if(sem) sem.innerHTML = "";
-    var trend = $("weekTrend"); if(trend) trend.innerHTML = "";
-  });
+  function fail(){
+    if(current !== athleteAtStart) return;
+    renderWeekContrast([]);
+  }
+  if(athleteAtStart === "lenin"){
+    if(!window.fetch){ fail(); return; }
+    fetch("control-cuantitativo/metricas.csv", {cache:"no-store"}).then(function(res){
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      return res.text();
+    }).then(function(text){
+      if(current !== athleteAtStart) return;
+      var grid = parseCsvText(text);
+      if(grid.length < 2) throw new Error("CSV vacío");
+      var head = grid[0].map(function(h){ return String(h || "").trim(); });
+      var rows = grid.slice(1).map(function(r){
+        var o = {};
+        head.forEach(function(h, i){ o[h] = (r[i] == null ? "" : r[i]).trim(); });
+        return o;
+      }).filter(function(o){ return o.fecha; });
+      renderWeekContrast(rows);
+    }).catch(fail);
+    return;
+  }
+  if(!syncUrl){ fail(); return; }
+  syncFetchJson(syncActionUrl("metricsHistory"), { method: "GET" }).then(function(data){
+    if(current !== athleteAtStart) return;
+    if(!data || data.ok !== true || data.athlete !== athleteAtStart || !Array.isArray(data.rows)){ fail(); return; }
+    renderWeekContrast(data.rows.filter(function(o){ return o && o.fecha; }));
+  }).catch(fail);
 }
 
 /* Tabs + historial con hash: cada vista deja su ruta en el hash
