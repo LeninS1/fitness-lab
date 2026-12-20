@@ -104,6 +104,10 @@ no aplica o no fue prescrito, no se inventa.
 - Cada viñeta, una acción, en imperativo directo.
 - **Concretas y cortas**: sin párrafos largos, sin rodeos. Por bloque,
   1–3 viñetas; cada viñeta cabe en un renglón o dos.
+- **Bloque de Skill (Lenin, 20 Dic 2026): siempre mínimo 2 viñetas**
+  de indicaciones/tips/correcciones, rango 2–3. Nunca Skill sin
+  instrucciones ni con una sola viñeta, aunque el movimiento parezca
+  conocido o el atleta sea avanzado.
 - En español, con el peso siempre con `@` (por ejemplo
   "Power Clean max reps @185-225 lb").
 - Sin motivación ("¡vamos!", "¡tú puedes!"), sin explicaciones del
@@ -301,9 +305,7 @@ y solo lo específico (tempo, rango, pausa, formato) pidiera texto.
 - En la app solo se ven dos renglones directos; el resto queda tras
   «Leer más».
 
-## Señales de keywords (aplicación en este glosario)
-
-El parseo general del texto del bloque lo define `GLOSARIO-POBLACION-BLOQUES.md` §Lectura de keywords (dueño único). Aquí solo viven las señales propias de este tema y su prioridad; no se redefine el parseo.
+## Reglas de lectura de keywords
 
 Leer el texto de la sesión y del bloque (título, volumen, objetivo,
 indicaciones) y buscar estas señales, en este orden de prioridad.

@@ -14,6 +14,11 @@ dentro de su tarjeta, solo cuando ese movimiento las lleva, en
 con «Leer más» si hay más.
 Variable Instrucciones: texto explícito para el atleta, 1–3 viñetas
 por movimiento. Nunca un párrafo, nunca texto interno.
+**Corrección Lenin, 20 Dic 2026: SIEMPRE que exista un bloque de
+Skill, lleva mínimo 2 viñetas de indicaciones/tips/correcciones.**
+En Skill no aplica la opción de dejarlo sin instrucciones ni con
+una sola viñeta, aunque el movimiento parezca conocido o el atleta
+sea avanzado; el rango en Skill es 2–3 viñetas.
 
 ## Qué debe decir y qué no
 
@@ -56,6 +61,10 @@ bloque):
   "sin rebotar", un código tipo `(X3X1)`) → **sí**, lo
   específico va escrito y el tempo se deletrea en palabras,
   nunca solo el código.
+- Bloque de Skill → **sí, siempre, mínimo 2 viñetas** de
+  indicaciones/tips/correcciones (Lenin, 20 Dic 2026), aunque el
+  movimiento parezca conocido. Esta señal manda sobre la de bloque
+  estándar conocido.
 - Bloque estándar conocido ("Bench Press", "Back Squat", "3x6",
   "3x12") con series, reps y descanso completos → **no lleva**
   instrucciones; no rellenar. Los números ya lo dicen todo.
@@ -126,7 +135,8 @@ razona `asignacion_movimientos_hyrox`, no esta skill.
    una acción por viñeta, en imperativo directo, en español, peso
    siempre con `@`. Workouts siempre como lista por renglón
    (- Min 1 / - Min 2).
-5. Verificar longitud y tono: 1–3 viñetas por movimiento. En la app
+5. Verificar longitud y tono: 1–3 viñetas por movimiento y
+   **2–3 viñetas si es bloque de Skill** (mínimo 2, siempre). En la app
    solo se ven dos renglones directos; el resto queda tras
    «Leer más».
 
@@ -198,6 +208,8 @@ conociera el movimiento estándar y solo lo específico pidiera texto.
 
 ## Lo que no se hace
 
+- No dejar un bloque de Skill sin instrucciones ni con una sola
+  viñeta: mínimo 2 viñetas siempre (Lenin, 20 Dic 2026).
 - No inventar instrucciones si el movimiento no trae señal de necesitarlas
   ni dato en Sheets.
 - No rellenar un movimiento estándar con texto para que "no se vea vacío".

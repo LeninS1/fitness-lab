@@ -1,7 +1,5 @@
 # Skill: bloques_hyrox
 
-> Tablas/valores en esta skill: resumen operativo derivado de `GLOSARIO-BLOQUES.md` (dueño único). Si difieren, manda el glosario y se corrige esta skill.
-
 Determinar la estructura de cada bloque de entrenamiento Fitness Lab
 HYROX en función de su contenido, no la misma estructura para todos.
 Un bloque de skill no se arma como un bloque de workout, ni un
@@ -302,10 +300,12 @@ Aplicar la tabla del glosario. Por bloque:
 **Skill**
 - Se privilegia la **técnica**: banner **Técnica color azul**,
   junto al RPE si trae intensidad prescrita.
-- **Siempre lleva instrucciones** debajo del nombre, en viñetas
-  cortas, con tempo, posición y control. En Skill las
-  instrucciones son obligatorias aunque el movimiento parezca
-  conocido: lo que se practica es la ejecución.
+- **Siempre lleva instrucciones** debajo del nombre, **mínimo 2
+  viñetas** de indicaciones/tips/correcciones (Lenin, 20 Dic 2026;
+  detalle en `instrucciones_hyrox`), en viñetas cortas, con tempo,
+  posición y control. En Skill las instrucciones son obligatorias
+  aunque el movimiento parezca conocido: lo que se practica es la
+  ejecución. Nunca Skill sin instrucciones ni con una sola viñeta.
 - Lleva: título, Sets (el esquema, 4x6, o «1 bloque» si es
   práctica por tiempo), Reps o duración (10–15 min).
 - **No lleva stat de Descanso**: es práctica técnica, no series

@@ -57,9 +57,41 @@ En los stats **SETS y REPS solo va el número, nunca nada más**.
   cantidades de repeticiones, una por movimiento, y sus viñetas
   van debajo.
 
-## Tempo
+## Tempo (Lenin, 14 Dic 2026)
 
-El tempo lo define `GLOSARIO-INSTRUCCIONES.md` §Tempo (formato, posiciones y dónde se escribe); la prohibición de ponerlo en Reps vive en `GLOSARIO-REPS.md`. En BLOQUES solo se aplica: tempo entre paréntesis tras el nombre cuando el estímulo lo exige, nunca inventado.
+**Tempo obligatorio donde aplique:** cuando la velocidad de
+ejecución o la pausa son parte del estímulo — potencia, principal
+o accesorio con pausa/control, movilidad de control — el tempo se
+prescribe explícito, no se deja implícito. Donde no aplica o no
+fue prescrito, no se inventa: sin tempo registrado, «sin dato».
+
+- **Formato en la prescripción:** `nxn` al inicio, nombre, tempo
+  entre paréntesis **después del nombre** y carga/colocación `@`
+  después del tempo: `4x3 Push Press (X3X1)`,
+  `4x6 Knee Push Ups (50X1) @Sobre Paralelas/KB`.
+- **En la tarjeta:** SETS y REPS siguen solo con el número; el
+  tempo **nunca va en REPS** ni pegado al `nxn`. La instrucción
+  debajo del nombre lo deletrea en palabras (qué baja, cuánto se
+  pausa en el fondo, qué sube), para que el atleta no tenga que
+  descifrar el código de pie, antes de cargar.
+- **Las 4 posiciones, en orden:** 1) **excéntrica** (bajada, el
+  músculo se alarga), 2) **pausa abajo** (en el fondo),
+  3) **concéntrica** (subida, el músculo se acorta),
+  4) **pausa arriba**. Un número son **segundos** en esa fase
+  (`0` = sin pausa); **`X`** = lo más rápido posible **con
+  control** en una fase de movimiento, y sin pausa deliberada
+  (transición inmediata) en una posición de pausa.
+- **Ejemplo `(X3X1)`:** bajada lo más rápido posible con control,
+  **3 segundos en el fondo**, subida lo más rápido posible con
+  control, 1 segundo de pausa arriba.
+- **Ejemplo histórico traducido:** el Knee Push Ups de Temo se
+  escribió `(5X1X)` el 9 Dic 2026, antes de este estándar, con
+  la ejecución registrada «bajada en 5 s, subida explosiva,
+  pausa de 1 s arriba». En la notación estándar de 4 posiciones
+  esa misma ejecución se escribe **`(50X1)`** (excéntrica 5,
+  pausa abajo 0, concéntrica X, pausa arriba 1). Al reescribir
+  una fila vieja se traduce la notación **sin cambiar la
+  ejecución registrada**; no se reinterpreta en silencio.
 
 ## Orden de la sesión
 
@@ -287,7 +319,8 @@ tan bien está haciendo, no sensaciones:
 | Accesorios | Volumen complementario | Nombre del ejercicio | Sí | Sí | Sí, en su stat; nunca inventado | Si la ejecución es específica (control, rango, tempo) | RPE |
 | Superset (dentro de Accesorios) | Dos movimientos seguidos, sin pausa entre ellos | «3x Superset» (`nxn` al inicio, 14 Dic 2026) | Sí, solo el número (`3`) | «8 / 12», y viñetas «8 Bar dips» / «12 Bench dips» debajo | Sí, en su stat | Las del superset, si las trae | RPE |
 | Workout | Prueba máxima | Nombre del formato (EMOM, AMRAP, FOR TIME) | Formato, no sets | Duración o lista por renglón | No en AMRAP ni FOR TIME: trabajo continuo | La lista misma es la instrucción (Min 1 / Min 2) | RPE 10/10 |
-| Prueba (dentro de Workout) | Medición de rendimiento, un solo esfuerzo; no entrenamiento para cansar | Nombre de la prueba («Prueba 1 Km Run @Corredora mecánica»); la distancia va en el nombre, no en Reps | **1 (un solo esfuerzo)** | Duración o el tiempo medido | **No lleva: ni stat de Descanso, ni siquiera un guion** | Su score va a la hoja de Scores del atleta | RPE 10/10 |
+| Prueba (dentro de Workout) | Medición de rendimiento, un solo esfuerzo | Nombre de la prueba («Prueba 1 Km Run @Corredora mecánica») | «1 set» (Formato) | «1 esfuerzo» (Duración) | **No lleva: ni stat de Descanso, ni siquiera un guion** | La distancia va en el nombre, no en Reps | RPE 10/10 |
+| Prueba (dentro de Workout) | Medición de rendimiento, no entrenamiento para cansar | «Prueba 1 Km Run» | **1 (un solo esfuerzo)** | Duración o el tiempo medido | **No: 1 set, sin descanso** | Su score va a la hoja de Scores del atleta | RPE 10/10 |
 | Carrera | Correr con intención y zona FC prescritas | Nombre con dosis al inicio si aplica («1x30 min Carrera suave») | Sí, sets («1», «3») | Duración total o distancia, y tiempo/distancia por set en la nota | Solo si se prescribe entre sets | Superficie, intención y banda debajo del nombre | **Carrera (verde)** + RPE razonado del propio bloque |
 | Base Aeróbica | Trabajo continuo en Zona 2, cierre aeróbico | Nombre del equipo/movimiento (Bike Erg) | «1» | Duración («20 min») | No: trabajo continuo | Superficie/equipo, intención y banda debajo del nombre | **Base Aeróbica (azul claro)** + RPE 3 (Zona 2) |
 | Skill | Práctica técnica | Nombre del movimiento | Sí, el esquema (4x6) o «1 bloque» | Sí, reps o duración (10–15 min) | No: es práctica, no series con pausa | **Siempre**, debajo del nombre, en viñetas cortas, con tempo, posición y control | **Técnica (azul)** + RPE si trae intensidad prescrita |
@@ -478,7 +511,9 @@ reemplaza al % en el mismo stat.
   nombre, en viñetas cortas, con tempo, posición y control.
 - **No lleva stat de Descanso**: es práctica técnica, no series
   con pausa.
-- Las instrucciones son obligatorias en Skill, aunque el movimiento
+- Las instrucciones son obligatorias en Skill, **mínimo 2 viñetas**
+  de indicaciones/tips/correcciones siempre (Lenin, 20 Dic 2026;
+  detalle en `GLOSARIO-INSTRUCCIONES.md`), aunque el movimiento
   parezca conocido: lo que se practica es la ejecución, y la
   ejecución hay que escribirla (tempo, posición, control, qué no
   hacer).
@@ -669,12 +704,10 @@ decide en este glosario y en el Protocolo; el parseo vive en
 ## Sábado simulador 50% siempre, sin pruebas separadas (Lenin, 18 Dic 2026)
 
 - Sábado = simulador 50% del formato siempre: 4 de 8 estaciones a mitad de
-  volumen, 500 m de carrera comprometida antes de cada estación.
-  Combinaciones variadas, no solo A/B fijas: mitades cruzadas
-  (Ski-BBJ-Row-Wall Balls), estímulo cruzado (Ski-BBJ-Farmer-Sled Push),
-  trineo/agarre, erg alternados, pierna primero, etc., cubriendo las 8
-  estaciones y transiciones distintas para prepararse para cada estímulo.
-  Cada sábado calendarizado con nombre de combinación e intención única.
+  volumen, carrera comprometida antes de cada estación (500 m en enero,
+  600 m desde febrero). Combinaciones rotando: A empuje (Ski, Sled Push,
+  Burpee Broad Jump, Wall Balls) y B jalón/agarre (Row, Sled Pull, Farmer
+  Carry, Walking Lunges).
 - Sin pruebas separadas: no hay control 3 estaciones recurrente ni
   simuladores 80/100% como prueba aparte. El control del 17 Dic 2026
   (13:54, FC 172/181) queda como referencia histórica.
