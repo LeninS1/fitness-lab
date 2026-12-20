@@ -45,6 +45,28 @@ hardcodeado en la página.
   nueva de métricas o la sesión de otro día es un aviso nuevo,
   no el mismo ya leído.
 
+## Vigencia: 10 días
+
+Orden de Lenin, 20 Dic 2026: cada mensaje/aviso se elimina a los
+10 días.
+
+- Un aviso cuya **fecha real** tenga más de 10 días ya no aparece
+  en la bandeja y no cuenta en el contador, esté leído o no
+  leído. Aplica a todos los avisos.
+- La fecha real de cada aviso sale de su fuente, nunca de la hora
+  de apertura: métricas, la fecha de la última lectura; sesión de
+  hoy, el día de hoy; plan de alimentación, la fecha del archivo
+  o del plan.
+- **Sin fecha real confiable** (p. ej. el plan solo trae nombre de
+  archivo) no se inventa una: el aviso cuenta desde la primera
+  vez que se vio en ese dispositivo, registrada en el estado por
+  atleta (`seen` junto a `read` en `fitnessLab.inbox.<atleta>`), y
+  a los 10 días sale igual que los demás. El registro de primera
+  vez visto se conserva aunque el aviso ya haya salido, para que
+  no resucite mientras la fuente siga generando el mismo aviso;
+  si la fuente trae un aviso nuevo (otro id), entra con su propio
+  conteo.
+
 ## Pendiente (sin fuente legible desde la app)
 
 - **Veredictos HML**: el panel deposita en la hoja «Veredictos HML»,

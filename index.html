@@ -7216,6 +7216,14 @@ function loadWeekContrast(force){
      (fitnessLab.inbox.<atleta>), sin redespliegue de Apps Script.
      El id de cada aviso lleva su fecha/etiqueta real: una lectura
      nueva de métricas o la sesión de otro día es un aviso nuevo.
+   - Vigencia 10 días (orden de Lenin, 20 Dic 2026): un aviso con
+     fecha real de hace más de 10 días se elimina de la bandeja y
+     del contador, leído o no. Sin fecha real confiable no se
+     inventa una: cuenta desde la primera vez que se vio en este
+     dispositivo (seen en el estado por atleta) y sale a los 10
+     días igual; el registro se conserva para que no resucite
+     mientras la fuente siga generando el mismo aviso. Regla
+     completa en GLOSARIO-BANDEJA.md.
    - Veredictos HML y contraste de Actualizaciones aún no tienen
      fuente legible desde esta app: no se avisan hasta que exista
      (pendiente acción del Apps Script + redespliegue de Lenin). */
@@ -7229,12 +7237,38 @@ function inboxStateKey_(athlete){ return "fitnessLab.inbox." + athlete; }
 function loadInboxState_(athlete){
   try{
     var st = JSON.parse(localStorage.getItem(inboxStateKey_(athlete)) || "null");
-    if(st && Array.isArray(st.read)) return st;
+    if(st && Array.isArray(st.read)){
+      if(!st.seen || typeof st.seen !== "object") st.seen = {};
+      return st;
+    }
   }catch(e){}
-  return { read: [] };
+  return { read: [], seen: {} };
 }
 function saveInboxState_(athlete, st){
   try{ localStorage.setItem(inboxStateKey_(athlete), JSON.stringify(st)); }catch(e){}
+}
+var INBOX_MAX_AGE_MS_ = 10 * 24 * 60 * 60 * 1000; /* vigencia: 10 días */
+function inboxTs_(s){
+  /* Fecha real del aviso en ms, o null si la fuente no trae una
+     confiable. Acepta ISO (2026-12-20, con hora opcional) y la
+     etiqueta del servidor («20 dic · 07:44», «9 dic 2026»). Sin
+     año se asume el actual, salvo que quede en el futuro: ahí es
+     del año pasado. Nunca se inventa una fecha. */
+  s = String(s || "").trim();
+  if(!s) return null;
+  var m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+  if(m) return new Date(+m[1], +m[2]-1, +m[3], +(m[4]||0), +(m[5]||0)).getTime();
+  m = s.toLowerCase().match(/(\d{1,2})\s+(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)(?:\s+(\d{4}))?(?:\s*·\s*(\d{1,2}):(\d{2}))?/);
+  if(m){
+    var mon = MESES_CORTOS_ES_.indexOf(m[2]);
+    var now = new Date();
+    var y = m[3] ? +m[3] : now.getFullYear();
+    var t = new Date(y, mon, +m[1], +(m[4]||0), +(m[5]||0)).getTime();
+    if(!m[3] && t > now.getTime() + 864e5)
+      t = new Date(y-1, mon, +m[1], +(m[4]||0), +(m[5]||0)).getTime();
+    return t;
+  }
+  return null;
 }
 function inboxPresent_(v){
   return (typeof isPresentMetricValue === "function") ? isPresentMetricValue(v)
@@ -7255,7 +7289,9 @@ function buildInboxNotices_(athlete){
       if(inboxPresent_(m.bodyBattery)) parts.push("Body Battery " + m.bodyBattery);
       if(inboxPresent_(m.fcReposo)) parts.push("FC en reposo " + m.fcReposo + " ppm");
       if(label && parts.length){
-        notices.push({ id:"metricas|" + label, kind:"metricas",
+        var mts = inboxTs_(c.fechaLectura || m.fechaLectura);
+        if(mts === null) mts = inboxTs_(label);
+        notices.push({ id:"metricas|" + label, kind:"metricas", ts:mts,
           title:"Métricas nuevas", body:parts.join(" · "), date:label });
       }
     }
@@ -7270,6 +7306,7 @@ function buildInboxNotices_(athlete){
         var t = new Date();
         var iso = t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0") + "-" + String(t.getDate()).padStart(2,"0");
         notices.push({ id:"programa|" + iso + "|" + hoy.title, kind:"programa",
+          ts:new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime(),
           title:"Tu sesión de hoy", body:String(hoy.title),
           date:"Hoy · " + t.getDate() + " " + MESES_CORTOS_ES_[t.getMonth()] });
       }
@@ -7286,11 +7323,29 @@ function buildInboxNotices_(athlete){
       if(inboxPresent_(plan.proteina)) nparts.push("Proteína " + plan.proteina + " g");
       if(when && nparts.length){
         notices.push({ id:"alimentacion|" + when, kind:"alimentacion",
+          ts:inboxTs_((nc.file && nc.file.updated) || plan.fechaPlan || ""),
           title:"Plan de alimentación", body:nparts.join(" · "), date:when });
       }
     }
   }catch(e){}
   return notices;
+}
+function visibleInboxNotices_(athlete){
+  /* Vigencia 10 días: fuera de la bandeja y del contador todo
+     aviso cuya fecha real tenga más de 10 días, leído o no. Sin
+     fecha real, cuenta desde la primera vez visto (seen). */
+  var notices = buildInboxNotices_(athlete);
+  var st = loadInboxState_(athlete);
+  var now = Date.now();
+  var changed = false;
+  notices.forEach(function(n){
+    if(n.ts === null || n.ts === undefined){
+      if(!st.seen[n.id]){ st.seen[n.id] = now; changed = true; }
+      n.ts = st.seen[n.id];
+    }
+  });
+  if(changed) saveInboxState_(athlete, st);
+  return notices.filter(function(n){ return now - n.ts <= INBOX_MAX_AGE_MS_; });
 }
 function clearInbox_(){
   var list = $("inboxList"); if(list) list.innerHTML = "";
@@ -7302,7 +7357,7 @@ function refreshInbox(){
   var list = $("inboxList");
   if(!list) return;
   var athlete = current;
-  var notices = buildInboxNotices_(athlete);
+  var notices = visibleInboxNotices_(athlete);
   var st = loadInboxState_(athlete);
   var readSet = {};
   st.read.forEach(function(id){ readSet[id] = true; });
@@ -7351,7 +7406,7 @@ function refreshInbox(){
   btn.addEventListener("click", function(){
     var athlete = current;
     var st = loadInboxState_(athlete);
-    buildInboxNotices_(athlete).forEach(function(n){
+    visibleInboxNotices_(athlete).forEach(function(n){
       if(st.read.indexOf(n.id) < 0) st.read.push(n.id);
     });
     saveInboxState_(athlete, st);
