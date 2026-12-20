@@ -760,7 +760,11 @@ function extractPdfText_(file) {
 // texto convertido); una línea de una sola columna va al menú que
 // esté abierto. Lo que no se encuentre queda vacío y se reporta en
 // missing: vacío = sin dato, nunca se inventa.
-function parseNutritionText_(text) {
+// Corrección de composición (20 Dic 2026, orden de Lenin): el PDF de
+// Villafranco trae su grasa por estimación Drinkwater (12.3% / 10.8 kg);
+// manda su InBody del 10 Dic 2026: 9.7% / 8.6 kg. Solo Lenin.
+var GRASA_CORREGIDA_ = { lenin: '9.7% / 8.6kg' };
+function parseNutritionText_(text, athlete) {
   var raw = String(text || '').replace(/\r/g, '');
   var lines = raw.split('\n');
   var flat = raw.replace(/\s+/g, ' ');
@@ -820,6 +824,7 @@ function parseNutritionText_(text) {
       addSegment(indent >= 24 ? 1 : 0, segs[0]);
     }
   }
+  if (GRASA_CORREGIDA_[athlete]) plan.grasa = GRASA_CORREGIDA_[athlete];
   plan.menus = plan.menus.filter(function(m) { return m.comidas.length; });
   var missing = [];
   ['kcal', 'carbos', 'proteina', 'grasas', 'agua', 'evitar'].forEach(function(k) {
@@ -882,7 +887,7 @@ function getNutritionPlan_(e) {
   }
   var plan = null, extractError = '';
   try {
-    plan = parseNutritionText_(extractPdfText_(file));
+    plan = parseNutritionText_(extractPdfText_(file), athlete);
   } catch (err2) {
     extractError = err2.message;
   }
@@ -997,7 +1002,7 @@ function probarGitHub() {
 function autorizarAlimentacion() {
   var file = latestNutritionPdf_('temo');
   if (!file) { Logger.log('Sin PDF en la subcarpeta de Temo'); return; }
-  var plan = parseNutritionText_(extractPdfText_(file));
+  var plan = parseNutritionText_(extractPdfText_(file), 'temo');
   Logger.log('PDF: ' + file.getName() + ' | actualizado: ' + file.getLastUpdated());
   Logger.log('parsed=' + plan.parsed + ' kcal=' + plan.kcal +
     ' CH=' + plan.carbos + ' P=' + plan.proteina + ' L=' + plan.grasas +

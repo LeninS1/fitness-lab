@@ -36,7 +36,14 @@ import urllib.request
 MEALS = ["Desayuno", "Colación", "Comida", "Cena"]
 
 
-def parse_nutrition_text(text):
+# Corrección de composición (20 Dic 2026, orden de Lenin): el PDF de
+# Villafranco trae la grasa de Lenin por estimación Drinkwater
+# (12.3% / 10.8 kg); manda su InBody del 10 Dic 2026: 9.7% / 8.6 kg.
+# Solo Lenin; los demás atletas leen su grasa del PDF tal cual.
+GRASA_CORREGIDA = {"lenin": "9.7% / 8.6kg"}
+
+
+def parse_nutrition_text(text, athlete=""):
     """Puerto fiel de parseNutritionText_ (apps-script-sync.js)."""
     raw = (text or "").replace("\r", "")
     lines = raw.split("\n")
@@ -123,6 +130,8 @@ def parse_nutrition_text(text):
             # de Drive; 24 sigue separando bien en ambos.
             add_segment(1 if indent >= 24 else 0, segs[0])
 
+    if athlete in GRASA_CORREGIDA:
+        plan["grasa"] = GRASA_CORREGIDA[athlete]
     plan["menus"] = [mnu for mnu in plan["menus"] if mnu["comidas"]]
     missing = [k for k in ("kcal", "carbos", "proteina", "grasas", "agua", "evitar") if not plan[k]]
     if not plan["menus"]:
@@ -163,7 +172,7 @@ def run_workflow(athlete, token, base_url):
     if not got.get("ok") or not got.get("base64"):
         raise SystemExit(f"No se obtuvo el PDF: {got.get('error') or got}")
     pdf_bytes = base64.b64decode(got["base64"])
-    plan = parse_nutrition_text(extract_pdf_text(pdf_bytes))
+    plan = parse_nutrition_text(extract_pdf_text(pdf_bytes), athlete)
     if not plan["parsed"]:
         raise SystemExit(
             f"Se leyó {got['file']['name']} pero no se reconoció el formato "
@@ -201,8 +210,11 @@ def self_test():
         "5gr de creatina monohidratada y proteína en polvo\n"
         "Evitar brócoli, col.\n2.2L de agua al día mínimo.\n"
     )
-    plan = parse_nutrition_text(sample)
+    plan = parse_nutrition_text(sample, "temo")
     assert plan["parsed"] and plan["kcal"] == "2600", plan
+    assert plan["grasa"] == "19.9% / 18.6kg", plan  # Temo: del PDF
+    lenin = parse_nutrition_text(sample.replace("19.9% / 18.6kg", "12.3% / 10.8kg"), "lenin")
+    assert lenin["grasa"] == "9.7% / 8.6kg", lenin  # Lenin: InBody manda
     assert len(plan["menus"]) == 2, plan
     print("self-test ok")
 
