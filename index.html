@@ -963,8 +963,9 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 </section>
 
 <!-- GATE: sin código válido no se muestra ningún perfil.
-     Puerta ACTIVA (GATE_ENABLED = true en el script). No borrar el
-     formulario ni la SYNC_URL. -->
+     TEMPORALMENTE DESACTIVADA (ver GATE_ENABLED en el script): el código de
+     la puerta y la SYNC_URL se quedan guardados en esta página para volver a
+     activarlos al publicar en GitHub Pages. No borrar. -->
 <section id="gate" aria-label="Acceso con código" hidden>
   <div class="gate-card">
     <div class="gate-brand">Fitness <span>Lab</span></div>
@@ -1574,13 +1575,16 @@ var syncUrl = SYNC_URL;
    termina (máx. ~2 min) y solo entonces llama a updateMetrics y
    muestra los valores en el perfil y en el check-in. */
 
-/* ===== Puerta de acceso: ACTIVA =====
-   GATE_ENABLED = true: la app arranca pidiendo código y cada código abre
-   solo su perfil (validación contra el Apps Script, hoja Accesos en vivo).
-   Ponerla en false abre directo el perfil TEMP_ATHLETE sin código: solo
-   para pruebas, nunca en producción. */
+/* ===== Puerta de acceso: DESACTIVADA TEMPORALMENTE =====
+   GATE_ENABLED = true: la app se abre directo en el perfil de Lenin
+   Santana, sin pedir código, para poder verla y probarla dentro de Muse
+   mientras se hospeda en GitHub. El código de la puerta (formulario,
+   validación contra el Apps Script y botón de bloqueo) y la SYNC_URL de
+   arriba quedan guardados intactos en esta página, NO borrarlos.
+   Para reactivar la puerta al publicar en GitHub Pages: cambiar esta
+   bandera a true. Nada más. */
 var GATE_ENABLED = true;
-var TEMP_ATHLETE = "lenin"; // perfil directo solo si GATE_ENABLED = false (pruebas)
+var TEMP_ATHLETE = "lenin"; // perfil que se muestra directo mientras la puerta está desactivada
 
 /* Validación del código de acceso: la lista de códigos vive SOLO en el
    archivo privado de accesos y en el Apps Script, nunca en esta página.
@@ -3889,13 +3893,18 @@ var INSTRUCCIONES_BASE = {
   "remo en polea alta al pecho": "Codos hacia adelante, estirar en la medida en que se sienta la espalda y no los brazos.",
   "leg raises en diagonal acostado": "Levantar las piernas con la fuerza del abdomen, los pies van a la altura de las rodillas y el regreso es lento y consciente.",
   "jefferson curl": "Movimiento muy lento y controlado, manteniendo cadera fija; en el que usa peso, usar un peso que no provoque hacer fuerza con la espalda alta o brazos.",
-  "knee push ups": "Bajada en 5 s, subida explosiva, pausa de 1 s arriba. Manos sobre paralelas o KB, rodillas en el piso. Control total, sin rebotes, sin ir al fallo."
+  "knee push ups": "Bajada en 5 s, subida explosiva, pausa de 1 s arriba. Manos sobre paralelas o KB, rodillas en el piso. Control total, sin rebotes, sin ir al fallo.",
+  "hang muscle snatch": "Barra pegada al cuerpo y codos altos y afuera al tirar; Recibe con brazos bloqueados y pies firmes, sin dar pasos; Si la barra se aleja del cuerpo, baja la carga.",
+  "hang muscle clean": "Tira con codos altos y la barra cerca del cuerpo; Recibe en rack con codos arriba, sin golpear la clavícula; Pies firmes en la recepción, sin caminar para salvar la barra.",
+  "hang power snatch": "Desde el colgado, empuja el piso y extiende la cadera antes de tirar con los brazos; Recibe en sentadilla parcial con brazos bloqueados y pies firmes; Si recibes con brazos flexionados, baja la carga.",
+  "hang power clean": "Desde el colgado, empuja el piso y extiende la cadera antes de tirar con los brazos; Recibe en rack con codos arriba y pies firmes, sin pasos de corrección; Si la barra se aleja o cae sobre la clavícula, baja la carga."
 };
 function notaBase(name){
   var k = String(name || "").toLowerCase()
     .replace(/[áàäâ]/g, "a").replace(/[éèëê]/g, "e").replace(/[íìïî]/g, "i")
     .replace(/[óòöô]/g, "o").replace(/[úùüû]/g, "u").replace(/ñ/g, "n")
-    .replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    .replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "")
+    .replace(/\s+liger[oa]$/, "");
   return INSTRUCCIONES_BASE[k] || "";
 }
 function instrBullets(text){
@@ -6612,7 +6621,7 @@ function unlock(key, openProfile){
   switchTab("checkin", true);
 }
 function lock(){
-  if(!GATE_ENABLED) return; // con la puerta desactivada (solo pruebas): no hay nada que bloquear
+  if(!GATE_ENABLED) return; // puerta desactivada temporalmente: no hay nada que bloquear
   if(typeof clearNutritionPanel_ === "function") clearNutritionPanel_();
   sessionCode = null;
   lastSyncData = null;
@@ -7298,7 +7307,7 @@ $("btnAdd").addEventListener("click", function(){
        la app arranca mostrando la puerta de código. */
     showGate();
   } else {
-    /* Con la puerta desactivada (solo pruebas): sin código, se abre directo el
+    /* Puerta desactivada temporalmente: sin código, se abre directo el
        perfil de Lenin Santana (TEMP_ATHLETE). El botón de bloqueo ya
        no está en la vista del atleta. */
     unlock(TEMP_ATHLETE);

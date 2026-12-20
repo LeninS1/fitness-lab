@@ -19,6 +19,12 @@ Skill, lleva mínimo 2 viñetas de indicaciones/tips/correcciones.**
 En Skill no aplica la opción de dejarlo sin instrucciones ni con
 una sola viñeta, aunque el movimiento parezca conocido o el atleta
 sea avanzado; el rango en Skill es 2–3 viñetas.
+En Sheets (columna IndicacionesSkill) las viñetas de un ejercicio
+van en una sola línea separadas por «•»; el «;» y el salto de
+línea separan ejercicios en la app, no viñetas. Mientras el Apps
+Script desplegado no transmita las columnas N/O, el mismo texto
+debe vivir también en `INSTRUCCIONES_BASE` de `index.html` o no
+se verá en la app aunque esté en la Sheet.
 
 ## Qué debe decir y qué no
 
