@@ -85,6 +85,29 @@ a{min-height:36px;display:inline-flex;align-items:center}
 .tab:hover{color:var(--ink)}
 .tab.active{background:var(--ink);color:var(--bg);box-shadow:0 6px 16px -6px rgba(11,18,32,.45)}
 .tab:focus-visible,.athlete:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+
+/* Bandeja de entrada (20 Dic 2026): avisos del sistema por atleta,
+   con icono de sobre y contador de no leídos en la pestaña. */
+.tab{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.tab-icon{width:17px;height:17px;flex:0 0 auto}
+.tab-badge{position:absolute;top:2px;right:2px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--yellow);color:#0b1220;font-size:11px;font-weight:900;line-height:19px;text-align:center;box-shadow:0 2px 8px rgba(11,18,32,.35)}
+.tab-badge[hidden]{display:none !important}
+.inbox-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 6px}
+.inbox-toolbar .sub{flex:1 1 220px;margin:0}
+.inbox-list{display:flex;flex-direction:column}
+.inbox-item{display:flex;gap:12px;width:100%;text-align:left;background:transparent;border:none;border-top:1px solid var(--line);padding:14px 4px;cursor:pointer;color:inherit;font:inherit}
+.inbox-item:first-child{border-top:none}
+.inbox-item-icon{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--surface2,var(--surface));border:1px solid var(--line);color:var(--muted)}
+.inbox-item-icon svg{width:19px;height:19px}
+.inbox-item.is-unread .inbox-item-icon{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
+.inbox-item-main{flex:1 1 auto;min-width:0}
+.inbox-item-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.inbox-item-title{font-weight:900;font-size:15px}
+.inbox-item.is-read .inbox-item-title{font-weight:700;color:var(--muted)}
+.inbox-item-date{font-size:12px;font-weight:700;color:var(--muted)}
+.inbox-item-body{display:block;margin-top:3px;font-size:14px;line-height:1.55;color:var(--muted)}
+.inbox-item-dot{flex:0 0 auto;width:9px;height:9px;border-radius:999px;background:var(--yellow);margin-top:6px}
+.inbox-empty{padding:18px 4px;color:var(--muted);font-size:14.5px;line-height:1.6}
 .tab-short{display:none}
 @media(max-width:700px){.tabs{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;position:sticky;top:8px;z-index:60}.tab{text-align:center;padding:11px 6px;font-size:13px}.tab-long{display:none}.tab-short{display:inline}}
 
@@ -1060,6 +1083,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
     <button class="tab" data-tab="mes">Mes</button>
     <button class="tab" data-tab="semana">Contraste</button>
     <button class="tab" data-tab="alimentacion">Alimentación</button>
+    <button class="tab" data-tab="bandeja" aria-label="Bandeja de entrada"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg>Bandeja<span class="tab-badge" id="inboxBadge" hidden>0</span></button>
   </nav>
 
   <!-- CHECK-IN -->
@@ -1308,6 +1332,23 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
     </div>
     <div class="card" id="foodMenusCard" hidden>
       <div class="food-menus" id="foodMenus"></div>
+    </div>
+  </section>
+
+  <!-- BANDEJA DE ENTRADA (20 Dic 2026): avisos del sistema del
+       atleta en sesión (métricas nuevas, sesión de hoy, plan de
+       alimentación). El HTML inicial va vacío a propósito: los
+       avisos se arman en refreshInbox() solo desde los datos ya
+       cargados de ESE atleta, nunca hardcodeados, para que ningún
+       perfil vea avisos de otro. -->
+  <section class="panel" id="panel-bandeja">
+    <div class="card">
+      <h2>Bandeja de entrada</h2>
+      <div class="inbox-toolbar">
+        <p class="sub" id="inboxSub" role="status" aria-live="polite"></p>
+        <button class="btn btn-ghost profile-metrics-btn" id="btnInboxReadAll" type="button" hidden>Marcar todo como leído</button>
+      </div>
+      <div class="inbox-list" id="inboxList"></div>
     </div>
   </section>
 
@@ -3993,6 +4034,7 @@ function esHoy(d){
 }
 function renderWeek(week){
   currentWeek = week || [];
+  weekOwner_ = current; /* dueño de la semana cargada: la bandeja solo avisa con la semana del atleta en sesión */
   var tarjeta = function(d, i){
     /* Color de la píldora por intensidad media de la sesión
        (ver dayIntensityInfo): sin promedio, color por tipo. */
@@ -4739,6 +4781,7 @@ function selectAthlete(key){
   renderNutritionForAthlete();
   loadStreak();
   syncProgram();
+  refreshInbox();
 }
 /* ===== Edición del perfil: nombre y foto =====
    El atleta edita su nombre y su foto en su perfil y los guarda con
@@ -4918,6 +4961,7 @@ function loadWatchMetricsAuto(){
         applyWatchMetrics(m);
         saveWatchMetricsCache(m, m.fechaLectura);
         renderProfile();
+        refreshInbox();
       });
     })
     .catch(function(){ /* Sin red: se queda la caché ya pintada. */ });
@@ -6596,6 +6640,7 @@ function renderSyncData(data){
   var week = mergeDays((rows || []).map(mapProgramRow).filter(Boolean));
   if(!week.length) return false;
   renderWeek(week);
+  refreshInbox();
   /* Entrenamiento de hoy: del servidor si lo trae (todayTraining);
      si no (script viejo desplegado), de la semana ya cargada. */
   applyTodayTraining_((data && data.todayTraining) || deriveTodayTrainingFromWeek_(week));
@@ -6678,11 +6723,13 @@ function unlock(key, openProfile){
   loadWatchMetricsAuto();
   renderNutritionForAthlete();
   loadStreak();
+  refreshInbox();
   switchTab("checkin", true);
 }
 function lock(){
   if(!GATE_ENABLED) return; // puerta desactivada temporalmente: no hay nada que bloquear
   if(typeof clearNutritionPanel_ === "function") clearNutritionPanel_();
+  clearInbox_(); /* ningún aviso del atleta que sale queda en pantalla */
   sessionCode = null;
   lastSyncData = null;
   showGate();
@@ -7152,6 +7199,166 @@ function loadWeekContrast(force){
   }).catch(fail);
 }
 
+
+/* ===== Bandeja de entrada (20 Dic 2026) =====
+   Avisos del sistema por atleta: métricas nuevas, sesión de hoy y
+   plan de alimentación. Reglas:
+   - Solo datos reales que la app YA cargó de ESE atleta (caché de
+     métricas llaveada por atleta, semana cargada con dueño
+     weekOwner_, caché de alimentación validada por atleta). Sin
+     dato no hay aviso; nunca se inventan avisos, fechas ni estados.
+   - Aislamiento: cada aviso se arma leyendo únicamente las llaves
+     del atleta en sesión (current). Al cambiar de atleta o cerrar
+     sesión la bandeja se reconstruye/limpia; ningún aviso de otro
+     perfil se pinta (bug de métricas de Lenin en cuenta ajena,
+     14 Dic 2026: no repetirlo).
+   - Leído/no leído persiste en localStorage por atleta
+     (fitnessLab.inbox.<atleta>), sin redespliegue de Apps Script.
+     El id de cada aviso lleva su fecha/etiqueta real: una lectura
+     nueva de métricas o la sesión de otro día es un aviso nuevo.
+   - Veredictos HML y contraste de Actualizaciones aún no tienen
+     fuente legible desde esta app: no se avisan hasta que exista
+     (pendiente acción del Apps Script + redespliegue de Lenin). */
+var weekOwner_ = "";
+var INBOX_ICONS_ = {
+  metricas:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 16l2.5-3 2 2L15 12"/>',
+  programa:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>',
+  alimentacion:'<path d="M12 3s5.5 4.6 5.5 9.7a5.5 5.5 0 0 1-11 0c0-2 1-3.8 2.3-5.2.3 1 .9 1.8 1.7 2.3C10.3 7.6 11 5.2 12 3z"/>'
+};
+function inboxStateKey_(athlete){ return "fitnessLab.inbox." + athlete; }
+function loadInboxState_(athlete){
+  try{
+    var st = JSON.parse(localStorage.getItem(inboxStateKey_(athlete)) || "null");
+    if(st && Array.isArray(st.read)) return st;
+  }catch(e){}
+  return { read: [] };
+}
+function saveInboxState_(athlete, st){
+  try{ localStorage.setItem(inboxStateKey_(athlete), JSON.stringify(st)); }catch(e){}
+}
+function inboxPresent_(v){
+  return (typeof isPresentMetricValue === "function") ? isPresentMetricValue(v)
+    : (v !== null && v !== undefined && String(v).trim() !== "");
+}
+function buildInboxNotices_(athlete){
+  var notices = [];
+  /* 1) Métricas: última lectura real del atleta en sesión. */
+  try{
+    var c = loadWatchMetricsCache(athlete);
+    if(c && c.metrics){
+      var m = c.metrics;
+      var label = String(c.savedLabel || c.fechaLectura || m.fechaLectura || "").trim();
+      var parts = [];
+      if(inboxPresent_(m.readiness)) parts.push("Readiness " + m.readiness);
+      if(inboxPresent_(m.hrv)) parts.push("HRV " + m.hrv + " ms");
+      if(inboxPresent_(m.sleepHours)) parts.push("Sueño " + m.sleepHours + " h");
+      if(inboxPresent_(m.bodyBattery)) parts.push("Body Battery " + m.bodyBattery);
+      if(inboxPresent_(m.fcReposo)) parts.push("FC en reposo " + m.fcReposo + " ppm");
+      if(label && parts.length){
+        notices.push({ id:"metricas|" + label, kind:"metricas",
+          title:"Métricas nuevas", body:parts.join(" · "), date:label });
+      }
+    }
+  }catch(e){}
+  /* 2) Programa: la sesión de hoy de la semana cargada, solo si la
+        semana en memoria es de este atleta. */
+  try{
+    if(weekOwner_ === athlete && Array.isArray(currentWeek)){
+      var hoy = null;
+      currentWeek.forEach(function(d){ if(!hoy && esHoy(d)) hoy = d; });
+      if(hoy && hoy.title){
+        var t = new Date();
+        var iso = t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0") + "-" + String(t.getDate()).padStart(2,"0");
+        notices.push({ id:"programa|" + iso + "|" + hoy.title, kind:"programa",
+          title:"Tu sesión de hoy", body:String(hoy.title),
+          date:"Hoy · " + t.getDate() + " " + MESES_CORTOS_ES_[t.getMonth()] });
+      }
+    }
+  }catch(e){}
+  /* 3) Alimentación: plan cargado de este atleta (caché validada). */
+  try{
+    var nc = JSON.parse(localStorage.getItem(nutritionCacheKey_(athlete)) || "null");
+    if(nc && nc.plan && (!nc.athlete || nc.athlete === athlete)){
+      var plan = nc.plan;
+      var when = String((nc.file && (nc.file.updated || nc.file.name)) || plan.fechaPlan || "").trim();
+      var nparts = [];
+      if(inboxPresent_(plan.kcal)) nparts.push(plan.kcal + " kcal");
+      if(inboxPresent_(plan.proteina)) nparts.push("Proteína " + plan.proteina + " g");
+      if(when && nparts.length){
+        notices.push({ id:"alimentacion|" + when, kind:"alimentacion",
+          title:"Plan de alimentación", body:nparts.join(" · "), date:when });
+      }
+    }
+  }catch(e){}
+  return notices;
+}
+function clearInbox_(){
+  var list = $("inboxList"); if(list) list.innerHTML = "";
+  var sub = $("inboxSub"); if(sub) sub.textContent = "";
+  var badge = $("inboxBadge"); if(badge){ badge.hidden = true; badge.textContent = "0"; }
+  var btn = $("btnInboxReadAll"); if(btn) btn.hidden = true;
+}
+function refreshInbox(){
+  var list = $("inboxList");
+  if(!list) return;
+  var athlete = current;
+  var notices = buildInboxNotices_(athlete);
+  var st = loadInboxState_(athlete);
+  var readSet = {};
+  st.read.forEach(function(id){ readSet[id] = true; });
+  var unread = notices.filter(function(n){ return !readSet[n.id]; }).length;
+  var badge = $("inboxBadge");
+  if(badge){
+    badge.textContent = String(unread);
+    badge.hidden = unread <= 0;
+  }
+  var tab = document.querySelector('[data-tab="bandeja"]');
+  if(tab) tab.setAttribute("aria-label", "Bandeja de entrada" + (unread > 0 ? ", " + unread + " sin leer" : ""));
+  var sub = $("inboxSub");
+  if(sub) sub.textContent = notices.length
+    ? (unread > 0 ? unread + (unread === 1 ? " aviso sin leer" : " avisos sin leer") : "Todo leído")
+    : "";
+  var btn = $("btnInboxReadAll");
+  if(btn) btn.hidden = unread <= 0;
+  if(!notices.length){
+    list.innerHTML = '<p class="inbox-empty">Sin avisos por ahora. Aquí llegan tus métricas nuevas, tu sesión del día y tu plan de alimentación cuando estén cargados.</p>';
+    return;
+  }
+  list.innerHTML = notices.map(function(n){
+    var isRead = !!readSet[n.id];
+    return '<button type="button" class="inbox-item ' + (isRead ? "is-read" : "is-unread") + '" data-inbox-id="' + esc(n.id) + '" aria-label="' + esc(n.title) + (isRead ? "" : ", sin leer") + '">'
+      + '<span class="inbox-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (INBOX_ICONS_[n.kind] || "") + '</svg></span>'
+      + '<span class="inbox-item-main"><span class="inbox-item-head"><span class="inbox-item-title">' + esc(n.title) + '</span>'
+      + (n.date ? '<span class="inbox-item-date">' + esc(n.date) + '</span>' : "")
+      + '</span><span class="inbox-item-body">' + esc(n.body) + '</span></span>'
+      + (isRead ? "" : '<span class="inbox-item-dot" aria-hidden="true"></span>')
+      + '</button>';
+  }).join("");
+  list.querySelectorAll("[data-inbox-id]").forEach(function(el){
+    el.addEventListener("click", function(){
+      var st2 = loadInboxState_(athlete);
+      if(st2.read.indexOf(el.dataset.inboxId) < 0){
+        st2.read.push(el.dataset.inboxId);
+        saveInboxState_(athlete, st2);
+      }
+      if(current === athlete) refreshInbox();
+    });
+  });
+}
+(function bindInboxReadAll_(){
+  var btn = document.getElementById("btnInboxReadAll");
+  if(!btn) return;
+  btn.addEventListener("click", function(){
+    var athlete = current;
+    var st = loadInboxState_(athlete);
+    buildInboxNotices_(athlete).forEach(function(n){
+      if(st.read.indexOf(n.id) < 0) st.read.push(n.id);
+    });
+    saveInboxState_(athlete, st);
+    if(current === athlete) refreshInbox();
+  });
+})();
+
 /* Tabs + historial con hash: cada vista deja su ruta en el hash
    (#/checkin, #/programa, #/semana, #/dia/N) para que el botón
    Atrás de Android vuelva a la lista dentro de la app, no salga. */
@@ -7164,7 +7371,7 @@ function routeFromHash(){
     var n = parseInt(h.slice(4), 10);
     return isNaN(n) ? null : { view: "dia", idx: n };
   }
-  if(h === "checkin" || h === "programa" || h === "semana" || h === "semana-entreno" || h === "mes" || h === "alimentacion") return { view: h };
+  if(h === "checkin" || h === "programa" || h === "semana" || h === "semana-entreno" || h === "mes" || h === "alimentacion" || h === "bandeja") return { view: h };
   return null;
 }
 function applyRoute(){
@@ -7181,6 +7388,7 @@ function switchTab(name, skipPush){
   document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-"+name); });
   if(name === "semana") loadWeekContrast();
   if(name === "alimentacion") renderNutritionForAthlete();
+  if(name === "bandeja") refreshInbox();
   if(name === "programa"){
     /* Hoy muestra directamente el entrenamiento completo, no la
        miniatura: se abre el detalle del día de hoy. Semana y Mes
