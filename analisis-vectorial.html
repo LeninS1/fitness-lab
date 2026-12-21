@@ -41,7 +41,8 @@
   .fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .fila + .fila{margin-top:8px}
   .sub{color:var(--muted);font-size:12px;line-height:1.5}
-  .estado{color:var(--muted);font-size:12px;line-height:1.5;min-height:18px}
+  .estado{color:var(--muted);font-size:12px;line-height:1.5;margin-top:6px}
+  .estado:empty{display:none}
   .estado b{color:var(--text)}
   label.campo{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;
     letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
@@ -113,7 +114,6 @@
       <button class="sec preset" data-preset="depie" type="button">De pie</button>
       <button class="sec preset" data-preset="bisagra" type="button">Bisagra</button>
       <button class="sec preset" data-preset="sentadilla" type="button">Sentadilla</button>
-      <span class="sub">Posiciones de esquema. Arrastra una articulación o mueve θₙ en la tabla; los eslabones de aguas abajo siguen.</span>
     </div>
   </section>
   <div class="col">
@@ -125,9 +125,8 @@
             maxlength="4" placeholder="····" style="width:84px;text-align:center;letter-spacing:.3em">
         </label>
         <button id="cargarPerfil" type="button">Cargar perfil</button>
-        <span class="sub">Sin lista: el código se valida en el servidor y solo trae lo de ese atleta.</span>
       </div>
-      <div class="estado" id="estadoPerfil" style="margin-top:6px">Sin perfil cargado: la tabla trabaja con longitudes de esquema, no medición.</div>
+      <div class="estado" id="estadoPerfil"></div>
     </section>
     <section class="card">
       <h3>Vector de fuerza</h3>
