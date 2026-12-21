@@ -41,8 +41,15 @@
   .fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .fila + .fila{margin-top:8px}
   .sub{color:var(--muted);font-size:12px;line-height:1.5}
-  .estado{color:var(--muted);font-size:12px;line-height:1.5;margin-top:6px}
-  .estado:empty{display:none}
+  .estado{color:var(--muted);font-size:12px;line-height:1.5;margin-top:6px;min-height:18px}
+  .perfilGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+  .num{text-align:center;white-space:nowrap;overflow:hidden;font-weight:600;
+    letter-spacing:.04em;color:var(--muted);text-transform:uppercase;font-size:7.5px}
+  .num b{background:var(--surface2);border:1px solid var(--line);border-radius:8px;
+    padding:3px 4px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;
+    display:block;line-height:1.25;color:var(--text);text-transform:none;
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .num span{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .estado b{color:var(--text)}
   label.campo{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;
     letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
@@ -98,6 +105,7 @@
     td{padding:4px 3px}
     .fijo span{display:none}
     input[type=range]{width:80px}
+    .num b{font-size:11px}
   }
 </style>
 </head>
@@ -125,6 +133,18 @@
             maxlength="4" placeholder="····" style="width:84px;text-align:center;letter-spacing:.3em">
         </label>
         <button id="cargarPerfil" type="button">Cargar perfil</button>
+      </div>
+
+      <div class="perfilGrid" id="perfilGrid">
+        <div class="num"><b id="perfilAtleta">—</b><span>Atleta</span></div>
+        <div class="num"><b id="perfilMasa">—</b><span>Masa</span></div>
+        <div class="num"><b id="perfilAltura">—</b><span>Altura</span></div>
+        <div class="num"><b id="perfilL0">—</b><span>Pie · L₀</span></div>
+        <div class="num"><b id="perfilL1">—</b><span>Tibia · L₁</span></div>
+        <div class="num"><b id="perfilL2">—</b><span>Fémur · L₂</span></div>
+        <div class="num"><b id="perfilL3">—</b><span>Tronco · L₃</span></div>
+        <div class="num"><b id="perfilL4">—</b><span>Brazo · L₄</span></div>
+        <div class="num"><b id="perfilL5">—</b><span>Antebrazo · L₅</span></div>
       </div>
       <div class="estado" id="estadoPerfil"></div>
     </section>
@@ -514,26 +534,34 @@ async function pedirJson(url, opciones){
   const txt = await r.text();
   try { return JSON.parse(txt); } catch (e) { return null; }
 }
+/* Recuadros del perfil: reflejan lo cargado, no la tabla de
+   trabajo. Editar la tabla a mano no reescribe el recuadro, y sin
+   perfil quedan en «—» aunque la tabla traiga esquema. */
+function fmtValor(v, unidad){
+  if (v === null || v === undefined || !(v > 0)) return "—";
+  return (Math.round(v * 10) / 10).toString().replace(/\.0$/, "") + " " + unidad;
+}
+function pintarPerfil(perfil){
+  const nombre = perfil ? (perfil.nombre || perfil.atleta || null) : null;
+  const elNombre = $("perfilAtleta");
+  elNombre.textContent = nombre || "—";
+  elNombre.title = nombre || "";
+  $("perfilMasa").textContent = fmtValor(perfil && perfil.masaKg, "kg");
+  $("perfilAltura").textContent = fmtValor(perfil && perfil.alturaCm, "cm");
+  ESLABONES.forEach(e => {
+    const v = perfil && perfil.eslabonesCm ? perfil.eslabonesCm[e.id] : null;
+    $("perfil" + e.id).textContent = fmtValor(v, "cm");
+  });
+}
 function aplicarPerfil(perfil, notaExtra){
-  const faltan = [];
   if (perfil.eslabonesCm){
     ESLABONES.forEach(e => {
       const v = perfil.eslabonesCm[e.id];
       if (v !== null && v !== undefined && v > 0) e.len = Math.round(v * 10) / 10;
-      else faltan.push(e.id);
     });
-  } else {
-    ESLABONES.forEach(e => faltan.push(e.id));
   }
-  const partes = [];
-  partes.push("<b>" + (perfil.nombre || perfil.atleta || "Perfil") + "</b>");
-  partes.push("masa " + (perfil.masaKg ? perfil.masaKg + " kg" : "sin dato"));
-  partes.push("altura " + (perfil.alturaCm ? perfil.alturaCm + " cm" : "sin dato"));
-  partes.push(faltan.length
-    ? "eslabones sin dato: " + faltan.join(", ") + " (quedan los de esquema, editables)"
-    : "eslabones L₀-L₅ cargados en la tabla");
-  if (notaExtra) partes.push(notaExtra);
-  $("estadoPerfil").innerHTML = partes.join(" · ");
+  pintarPerfil(perfil);
+  $("estadoPerfil").textContent = notaExtra || "";
   actualizar();
 }
 $("cargarPerfil").addEventListener("click", async () => {
@@ -561,6 +589,7 @@ $("cargarPerfil").addEventListener("click", async () => {
       });
       if (r && r.ok && r.perfil) perfilNuevo = r.perfil;
       else {
+        pintarPerfil(null);
         estadoEl.textContent = "No se pudo cargar el perfil. Revisa el código.";
         return;
       }
@@ -572,6 +601,7 @@ $("cargarPerfil").addEventListener("click", async () => {
     // Ruta vigente sin redespliegue: validar código y traer peso.
     const base = await pedirJson(SYNC_URL + "?code=" + encodeURIComponent(codigo));
     if (!base || !base.ok || !base.athlete){
+      pintarPerfil(null);
       estadoEl.textContent = "No se pudo cargar el perfil. Revisa el código.";
       return;
     }
@@ -585,8 +615,9 @@ $("cargarPerfil").addEventListener("click", async () => {
     } catch (e) { /* sin plan: masa sin dato */ }
     aplicarPerfil(
       { atleta: base.athlete, masaKg: masaKg, alturaCm: null, eslabonesCm: null },
-      "altura y eslabones llegarán con el redespliegue del Apps Script (Nueva versión); mientras, la tabla se edita a mano");
+      "altura y eslabones: con el redespliegue del Apps Script");
   } catch (e) {
+    pintarPerfil(null);
     estadoEl.textContent = "No se pudo contactar el servidor del perfil. La tabla sigue editable a mano.";
   } finally {
     $("codigo").value = "";
