@@ -242,6 +242,7 @@ function doPost(e) {
   if (action === 'triggerWorkflow') return postTriggerWorkflow(body);
   if (action === 'depositNutritionPlan') return postDepositNutritionPlan(body);
   if (action === 'triggerNutritionWorkflow') return postTriggerNutritionWorkflow(body);
+  if (action === 'perfilVectorial') return postPerfilVectorial(body);
   /* Acción desconocida: error honesto, nunca caer al check-in.
      Sin esto, una versión vieja desplegada respondía {ok:true} a
      triggerNutritionWorkflow sin disparar el workflow y la app se
@@ -1183,4 +1184,97 @@ function postDepositVerdict(body){
     sh.appendRow([new Date(), String(body.veredicto||'')]);
     return json_({ok:true});
   }catch(err){ return json_({ok:false,error:String(err)}); }
+}
+
+// ---- Perfil para Análisis Vectorial (21 Dic 2026) ----
+// POST {action:"perfilVectorial", code:"####"} -> {ok:true, perfil:
+// {nombre, masaKg, alturaCm, eslabonesCm:{L0..L5}, fuente}}.
+// Sin lista y sin nombres en la página pública: el código se valida
+// contra Accesos (athleteFromCode) y solo se devuelve lo de ESE
+// atleta, leído de su Programa Base, pestañas «Perfil y objetivos»
+// y «Datos del atleta HML» si existen. Lo que no exista va null
+// («sin dato» en la página), nunca inventado. Código inválido o de
+// otro formato: el mismo mensaje neutro, sin revelar si existe.
+// Eslabones: manda lo validado por el entrenador sobre lo declarado
+// (matriz de propiedad, GLOSARIO-ALTA-ATLETA.md). Ojo: en el
+// formulario del atleta L5 se declara codo->punta del dedo medio
+// (antebrazo + mano); el mecanismo lo usa como eslabón distal y la
+// fuente lo declara, no se recorta a muñeca en silencio.
+// Esta acción solo vive tras redesplegar el Apps Script en Nueva
+// versión conservando la URL; el cliente lo detecta y mientras usa
+// la ruta vigente (validar código + peso del plan de alimentación).
+function numeroPerfil_(v) {
+  if (v === null || v === undefined || v === '') return null;
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  var m = String(v).replace(',', '.').match(/-?\d+(\.\d+)?/);
+  return m ? parseFloat(m[0]) : null;
+}
+function cmPerfil_(v) {
+  var n = numeroPerfil_(v);
+  if (n === null || n <= 0) return null;
+  return n < 3 ? Math.round(n * 1000) / 10 : n; // metros -> cm
+}
+function postPerfilVectorial(body) {
+  var neutro = { ok: false, error: 'No se pudo cargar el perfil. Revisa el código.' };
+  var code = String((body && body.code) || '').trim();
+  if (!/^\d{4}$/.test(code)) return json(neutro);
+  var athlete = athleteFromCode(code);
+  if (!athlete || !PROGRAM_FILES[athlete]) return json(neutro);
+  var perfil = {
+    nombre: ATHLETE_NAMES[athlete] || athlete,
+    masaKg: null, alturaCm: null,
+    eslabonesCm: { L0: null, L1: null, L2: null, L3: null, L4: null, L5: null },
+    fuente: ''
+  };
+  var fuentes = [];
+  try {
+    var ss = SpreadsheetApp.openById(PROGRAM_FILES[athlete]);
+    var pestanas = ['Datos del atleta HML', 'Perfil y objetivos'];
+    var candidatos = {}; // campo -> {valor, prioridad, fuente}
+    function ofrece(campo, valor, prioridad, fuente) {
+      if (valor === null || valor === undefined) return;
+      if (!candidatos[campo] || prioridad > candidatos[campo].prioridad)
+        candidatos[campo] = { valor: valor, prioridad: prioridad, fuente: fuente };
+    }
+    pestanas.forEach(function(nombrePestana) {
+      var sh = ss.getSheetByName(nombrePestana);
+      if (!sh) return;
+      var rows = sh.getDataRange().getValues();
+      for (var i = 0; i < rows.length; i++) {
+        for (var j = 0; j < rows[i].length; j++) {
+          var etiqueta = normDia_(rows[i][j]);
+          if (!etiqueta || etiqueta.length > 80) continue;
+          var valorCelda = j + 1 < rows[i].length ? rows[i][j + 1] : null;
+          var prioridad = /valid/.test(etiqueta) ? 3 : (/declar/.test(etiqueta) ? 1 : 2);
+          var fuente = nombrePestana + (prioridad === 3 ? ' (validado)' : prioridad === 1 ? ' (declarado)' : '');
+          if (/^(peso|masa)\b/.test(etiqueta) && !/muscular|grasa|magra/.test(etiqueta))
+            ofrece('masaKg', numeroPerfil_(valorCelda), prioridad, fuente);
+          if (/altura|estatura/.test(etiqueta))
+            ofrece('alturaCm', cmPerfil_(valorCelda), prioridad, fuente);
+          var mL = etiqueta.match(/\bl\s*([0-5])\b/);
+          var porNombre = { pie:'L0', tibia:'L1', femur:'L2', tronco:'L3', brazo:'L4', antebrazo:'L5' };
+          var campo = mL ? 'L' + mL[1] : null;
+          if (!campo) {
+            for (var nombre in porNombre)
+              if (etiqueta.indexOf(nombre) >= 0) { campo = porNombre[nombre]; break; }
+          }
+          if (campo && /cm|longitud|medida|eslabon|l\s*[0-5]|pie|tibia|femur|tronco|brazo|antebrazo/.test(etiqueta))
+            ofrece(campo, cmPerfil_(valorCelda), prioridad, fuente);
+        }
+      }
+    });
+    if (candidatos.masaKg) { perfil.masaKg = candidatos.masaKg.valor; fuentes.push('masa: ' + candidatos.masaKg.fuente); }
+    if (candidatos.alturaCm) { perfil.alturaCm = candidatos.alturaCm.valor; fuentes.push('altura: ' + candidatos.alturaCm.fuente); }
+    ['L0','L1','L2','L3','L4','L5'].forEach(function(id) {
+      if (candidatos[id]) {
+        perfil.eslabonesCm[id] = candidatos[id].valor;
+        fuentes.push(id + ': ' + candidatos[id].fuente);
+      }
+    });
+    perfil.fuente = fuentes.join('; ');
+  } catch (err) {
+    // Sin pestañas legibles el perfil vuelve con sin dato, no se inventa.
+    perfil.fuente = '';
+  }
+  return json({ ok: true, perfil: perfil });
 }

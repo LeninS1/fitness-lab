@@ -13,46 +13,91 @@
   body{margin:0;color:var(--text);background:var(--bg);
     font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
     font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
-  header{display:flex;align-items:center;gap:12px;padding:14px 20px 12px;
+  header{display:flex;align-items:center;gap:12px;padding:12px 20px 10px;
     border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0e131c,#0a0d12)}
-  h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.06em}
+  h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.06em;white-space:nowrap}
   h1 .hml{color:var(--accent)}
   .badge{font-size:10px;font-weight:800;letter-spacing:.16em;color:#111;
     background:var(--accent);border-radius:5px;padding:3px 8px}
   button{background:var(--accent);color:#111;border:0;border-radius:9px;
-    padding:10px 18px;font:700 13.5px Inter,sans-serif;cursor:pointer;
-    margin:8px 8px 0 0;transition:filter .15s,transform .08s}
+    padding:8px 14px;font:700 13px Inter,sans-serif;cursor:pointer;
+    transition:filter .15s,transform .08s;white-space:nowrap}
   button:hover{filter:brightness(1.07)} button:active{transform:translateY(1px)}
   button.sec{background:#182130;color:var(--text);border:1px solid var(--line);font-weight:600}
-  header button{margin:0 0 0 auto;white-space:nowrap;padding:4px 14px}
-  @media(max-width:640px){h1{font-size:13px}.badge{display:none}
-    header{gap:8px;padding:12px 12px 10px}}
-  main{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
-    padding:16px;align-items:start}
-  @media(max-width:900px){main{grid-template-columns:1fr;padding:12px}}
+  button.on{border-color:var(--accent);color:var(--accent)}
+  header button{margin-left:auto;padding:4px 14px}
+  main{display:grid;grid-template-columns:minmax(480px,1.05fr) minmax(520px,1fr);
+    gap:14px;padding:12px 16px;align-items:start;max-width:1560px;margin:0 auto}
+  .col{display:grid;gap:14px;align-content:start;min-width:0}
   .card{background:var(--surface);border:1px solid var(--line);
-    border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
-  h3{margin:0 0 12px;font-size:11px;font-weight:800;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+    border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);min-width:0}
+  h3{margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;white-space:nowrap}
   h3::after{content:"";flex:1;height:1px;background:var(--line)}
-  .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
-  .num{background:transparent;border:0;border-radius:8px;
-    padding:3px 4px;text-align:center;white-space:nowrap;overflow:hidden;font-weight:600;
-    letter-spacing:.04em;color:var(--muted);text-transform:uppercase;font-size:7.5px}
-  .num b{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:3px 4px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;
-    display:block;line-height:1.25;color:var(--text);text-transform:none;
-    font-variant-numeric:tabular-nums}
-  .formula{font-family:"JetBrains Mono",monospace;font-size:16px;font-weight:700;
-    text-align:center;color:var(--accent);background:var(--surface2);
-    border:1px solid var(--line);border-radius:8px;padding:10px 8px;margin-bottom:10px}
-  .sub{color:var(--muted);font-size:12.5px;line-height:1.55}
-  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-  th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
-    text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
-  td{padding:5px 6px;border-bottom:1px solid var(--line);color:var(--text)}
-  td.v{font-family:"JetBrains Mono",monospace;font-weight:700}
+  .escena{position:relative;background:#000;border:1px solid var(--line);
+    border-radius:10px;overflow:hidden;height:calc(100vh - 200px);min-height:480px}
+  canvas#mecanismo{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  canvas#mecanismo:active{cursor:grabbing}
+  .fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .fila + .fila{margin-top:8px}
+  .sub{color:var(--muted);font-size:12px;line-height:1.5}
+  .estado{color:var(--muted);font-size:12px;line-height:1.5;min-height:18px}
+  .estado b{color:var(--text)}
+  label.campo{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  input[type=number],input[type=password],input[type=text]{padding:6px 8px;border-radius:8px;
+    border:1px solid var(--line);background:var(--surface2);color:var(--text);
+    font:600 13px Inter,sans-serif;font-variant-numeric:tabular-nums;width:76px}
+  input:focus{outline:2px solid rgba(34,211,238,.55);outline-offset:1px;border-color:transparent}
+  input::placeholder{color:var(--faint)}
+  input[type=range]{accent-color:var(--accent);width:110px;margin:0}
+  .modo{display:flex;gap:4px;background:var(--surface2);border:1px solid var(--line);
+    border-radius:8px;padding:3px}
+  .modo button{background:transparent;color:var(--muted);padding:5px 10px;font-size:12px;border-radius:6px}
+  .modo button.on{background:#1d2a42;color:#fff;box-shadow:inset 0 0 0 1px #2f4a73}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
+  th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    text-align:right;padding:4px 5px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child{text-align:left}
+  td{padding:4px 5px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+  td:first-child{text-align:left;white-space:nowrap;font-weight:600;font-size:12.5px}
+  td .punto{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+  td input[type=number]{width:62px;padding:4px 6px;font-size:12.5px;text-align:right}
+  td input[type=range]{width:100%;display:block;margin-top:3px}
+  td.v{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:12.5px;white-space:nowrap}
+  .fijo{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;
+    color:var(--muted);cursor:pointer;white-space:nowrap}
+  .fijo input{appearance:none;-webkit-appearance:none;width:28px;height:16px;border-radius:999px;
+    background:#26334a;position:relative;cursor:pointer;margin:0;flex:none}
+  .fijo input::after{content:"";position:absolute;top:2.5px;left:3px;width:12px;height:12px;
+    border-radius:50%;background:#8b98a9;transition:all .15s}
+  .fijo input:checked{background:#2f6fd0}
+  .fijo input:checked::after{left:14px;background:#fff}
+  .fijo input:disabled{opacity:.55;cursor:default}
+  tr.es-fijo td:first-child{color:var(--accent)}
+  .formula{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;
+    color:var(--accent);white-space:nowrap}
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#223047;border-radius:8px}
   ::-webkit-scrollbar-track{background:transparent}
+  @media(max-width:1080px){
+    main{grid-template-columns:1fr;padding:12px}
+    .escena{height:56vh;min-height:420px}
+  }
+  @media(max-width:640px){
+    h1{font-size:13px}.badge{display:none}
+    header{gap:8px;padding:10px 12px}
+    main{padding:10px}
+    .card{padding:10px}
+    .escena{height:52vh;min-height:380px}
+    td input[type=range]{display:none}
+    td input[type=number]{width:52px;padding:3px 4px;font-size:11.5px}
+    td:first-child{font-size:11px}
+    td.v{font-size:11px}
+    th{font-size:9px;padding:4px 3px}
+    td{padding:4px 3px}
+    .fijo span{display:none}
+    input[type=range]{width:80px}
+  }
 </style>
 </head>
 <body>
@@ -62,48 +107,495 @@
 </header>
 <main>
   <section class="card">
-    <h3>Vector de fuerza</h3>
-    <div class="nums">
-      <div class="num"><b>—</b>F (kg)</div>
-      <div class="num"><b>—</b>g (m/s²)</div>
-      <div class="num"><b>—</b>Dirección</div>
-      <div class="num"><b>—</b>Componente axial</div>
-      <div class="num"><b>—</b>Componente transversal</div>
+    <h3>Mecanismo de perfil · 2D</h3>
+    <div class="escena"><canvas id="mecanismo"></canvas></div>
+    <div class="fila" style="margin-top:10px">
+      <button class="sec preset" data-preset="depie" type="button">De pie</button>
+      <button class="sec preset" data-preset="bisagra" type="button">Bisagra</button>
+      <button class="sec preset" data-preset="sentadilla" type="button">Sentadilla</button>
+      <span class="sub">Posiciones de esquema. Arrastra una articulación o mueve θₙ en la tabla; los eslabones de aguas abajo siguen.</span>
     </div>
-    <p class="sub">Sin entrada todavía: sin dato.</p>
   </section>
-  <section class="card">
-    <h3>Eslabones</h3>
-    <table>
-      <tr><th>Eslabón</th><th>Lₙ (m)</th><th>θₙ (°)</th></tr>
-      <tr><td>Pie · L₀ firme</td><td class="v">—</td><td class="v">—</td></tr>
-      <tr><td>Tibia · L₁</td><td class="v">—</td><td class="v">—</td></tr>
-      <tr><td>Fémur · L₂</td><td class="v">—</td><td class="v">—</td></tr>
-      <tr><td>Tronco · L₃</td><td class="v">—</td><td class="v">—</td></tr>
-      <tr><td>Brazo · L₄</td><td class="v">—</td><td class="v">—</td></tr>
-      <tr><td>Antebrazo · L₅</td><td class="v">—</td><td class="v">—</td></tr>
-    </table>
-    <p class="sub">Longitudes y ángulos sin dato.</p>
-  </section>
-  <section class="card">
-    <h3>Momento</h3>
-    <div class="formula">Mₙ = F·g·Lₙ·senθₙ</div>
-    <div class="nums">
-      <div class="num"><b>—</b>M₁ (N·m)</div>
-      <div class="num"><b>—</b>M₂ (N·m)</div>
-      <div class="num"><b>—</b>M₃ (N·m)</div>
-      <div class="num"><b>—</b>M₄ (N·m)</div>
-      <div class="num"><b>—</b>M₅ (N·m)</div>
-    </div>
-    <p class="sub">F carga, g gravedad, Lₙ longitud del eslabón y θₙ su ángulo
-      contra el vector de fuerza. Sin F, Lₙ ni θₙ: momento sin dato.</p>
-  </section>
+  <div class="col">
+    <section class="card">
+      <h3>Perfil del atleta</h3>
+      <div class="fila">
+        <label class="campo">Código de atleta
+          <input id="codigo" type="password" inputmode="numeric" autocomplete="off"
+            maxlength="4" placeholder="····" style="width:84px;text-align:center;letter-spacing:.3em">
+        </label>
+        <button id="cargarPerfil" type="button">Cargar perfil</button>
+        <span class="sub">Sin lista: el código se valida en el servidor y solo trae lo de ese atleta.</span>
+      </div>
+      <div class="estado" id="estadoPerfil" style="margin-top:6px">Sin perfil cargado: la tabla trabaja con longitudes de esquema, no medición.</div>
+    </section>
+    <section class="card">
+      <h3>Vector de fuerza</h3>
+      <div class="fila">
+        <label class="campo">F (kg)
+          <input id="fuerza" type="number" min="0" step="0.5" placeholder="sin dato">
+        </label>
+        <button class="sec" id="ejemploF" type="button">Ejemplo F=20 kg</button>
+        <div class="modo" role="group" aria-label="Modo del vector">
+          <button id="modoPeso" class="on" type="button">Peso libre</button>
+          <button id="modoPolea" type="button">Polea / liga</button>
+        </div>
+      </div>
+      <div class="fila">
+        <label class="campo">Dirección
+          <input id="direccion" type="range" min="-180" max="180" step="1" value="0" disabled>
+          <input id="direccionNum" type="number" min="-180" max="180" step="1" value="0" disabled style="width:64px">°
+        </label>
+        <span class="sub" id="direccionNota">Peso libre: vector fijo en Y negativa. En polea/liga, 0° es hacia abajo y positivo gira hacia el frente (+X).</span>
+      </div>
+    </section>
+    <section class="card">
+      <h3>Tabla de valores · <span class="formula">Mₙ = F·g·Lₙ·senθₙ</span></h3>
+      <table id="tabla">
+        <colgroup>
+          <col style="width:19%"><col style="width:14%"><col style="width:17%">
+          <col style="width:11%"><col style="width:13%"><col style="width:13%"><col style="width:13%">
+        </colgroup>
+        <thead><tr>
+          <th>Eslabón</th><th>Long. (cm)</th><th>θₙ vs vertical (°)</th><th>Fijo</th>
+          <th>Axial (N)</th><th>Transv. (N)</th><th>Momento (N·m)</th>
+        </tr></thead>
+        <tbody id="tablaBody"></tbody>
+      </table>
+      <p class="sub" style="margin:8px 0 0">Longitudes iniciales de <b>esquema, no medición</b> de ningún atleta; edítalas o carga el perfil.
+        θₙ en la tabla es la inclinación firmada contra la vertical (positivo hacia el frente); axial, transversal y momento se calculan contra el vector de fuerza, así que en peso libre θ contra el vector es |θₙ|.
+        El ángulo solo no nombra al músculo protagonista: falta el brazo interno r(θ). Sin F capturada, axial/transversal/momento quedan sin dato.</p>
+    </section>
+  </div>
 </main>
 <script>
-document.getElementById("volverPanel").addEventListener("click",()=>{
-  if(window.opener && !window.opener.closed){window.close();}
-  else{location.href="panel.html";}
+"use strict";
+const G = 9.81;
+const SYNC_URL = "https://script.google.com/macros/s/AKfycbxUxo52yWpfhycNwKl5d1ZDqwomUd5RdUFFh-ReHW5h0yNB8rvIeBHcYWPC3bT6UdhuKA/exec";
+/* Cadena completa L0-L5 (GLOSARIO-CADENA-HML.md): pie firme de
+   contacto y numeración desde el suelo. Sin cabeza: no es eslabón.
+   Longitudes de esquema declaradas, nunca medidas de un atleta. */
+const ESLABONES = [
+  {id:"L0", sub:"₀", nombre:"Pie",       color:"#e6ebf2", len:24, phi:0,  fijo:true,  sentido:0,  distal:"tobillo"},
+  {id:"L1", sub:"₁", nombre:"Tibia",     color:"#f87171", len:45, phi:0,  fijo:false, sentido:1,  distal:"rodilla"},
+  {id:"L2", sub:"₂", nombre:"Fémur",     color:"#fb923c", len:42, phi:0,  fijo:false, sentido:1,  distal:"cadera"},
+  {id:"L3", sub:"₃", nombre:"Tronco",    color:"#f5c518", len:55, phi:0,  fijo:false, sentido:1,  distal:"hombro"},
+  {id:"L4", sub:"₄", nombre:"Brazo",     color:"#22d3ee", len:30, phi:6,  fijo:false, sentido:-1, distal:"codo"},
+  {id:"L5", sub:"₅", nombre:"Antebrazo", color:"#60a5fa", len:26, phi:10, fijo:false, sentido:-1, distal:"muñeca"}
+];
+const PRESETS = {
+  depie:      [0, 0, 0, 0, 6, 10],
+  bisagra:    [0, 12, -38, 58, 2, 2],
+  sentadilla: [0, 28, -58, 32, 55, 55]
+};
+const estado = { F:null, modo:"peso", direccion:0 };
+const $ = id => document.getElementById(id);
+const rad = d => d * Math.PI / 180;
+const clampPhi = d => Math.max(-90, Math.min(90, d));
+
+function direccionVector(){
+  const a = estado.modo === "peso" ? 0 : estado.direccion;
+  return { x: Math.sin(rad(a)), y: -Math.cos(rad(a)) };
+}
+function dirEslabon(e){
+  const p = rad(e.phi);
+  return e.sentido >= 0
+    ? { x: Math.sin(p), y: Math.cos(p) }    // aguas arriba: tobillo->...->hombro
+    : { x: Math.sin(p), y: -Math.cos(p) };  // brazo/antebrazo cuelgan
+}
+function thetaContraVector(e){
+  const d = dirEslabon(e), v = direccionVector();
+  const dot = Math.min(1, Math.abs(d.x * v.x + d.y * v.y));
+  return Math.acos(dot) * 180 / Math.PI;
+}
+function componentes(Fkg, thetaDeg){
+  if (Fkg === null || Fkg === undefined || !(Fkg >= 0)) return null;
+  const w = Fkg * G, t = rad(thetaDeg);
+  return { axial: w * Math.cos(t), transversal: w * Math.sin(t) };
+}
+function momento(Fkg, Lm, thetaDeg){
+  if (Fkg === null || Fkg === undefined || !(Fkg >= 0) || !(Lm > 0)) return null;
+  return Fkg * G * Lm * Math.sin(rad(thetaDeg));
+}
+/* Puntos del mecanismo en metros, origen en el tobillo, Y hacia arriba. */
+function puntos(){
+  const L0 = ESLABONES[0].len / 100;
+  const tobillo = { x:0, y: Math.max(0.05, L0 * 0.33), nombre:"tobillo" };
+  const pts = [tobillo];
+  for (let i = 1; i < ESLABONES.length; i++){
+    const e = ESLABONES[i], d = dirEslabon(e), prev = pts[pts.length - 1];
+    pts.push({ x: prev.x + d.x * e.len / 100, y: prev.y + d.y * e.len / 100, nombre:e.distal });
+  }
+  return { tobillo, pts,
+    talon:{ x:-L0 * 0.30, y:0 }, punta:{ x:L0 * 0.70, y:0 } };
+}
+
+/* ---------- Tabla editable ---------- */
+const tbody = $("tablaBody");
+ESLABONES.forEach((e, i) => {
+  const tr = document.createElement("tr");
+  tr.id = "fila-" + e.id;
+  tr.innerHTML =
+    '<td><span class="punto" style="background:' + e.color + '"></span>' +
+      e.nombre + " · L" + e.sub + (i === 0 ? " firme" : "") + "</td>" +
+    '<td><input type="number" min="1" step="0.5" data-len="' + i + '" value="' + e.len + '" aria-label="Longitud ' + e.id + ' en cm"></td>' +
+    (i === 0
+      ? '<td class="v">—</td>'
+      : '<td><input type="number" min="-90" max="90" step="1" data-phi="' + i + '" value="' + e.phi + '" aria-label="Ángulo ' + e.id + '">' +
+        '<input type="range" min="-90" max="90" step="1" data-slider="' + i + '" value="' + e.phi + '" aria-label="Deslizador ' + e.id + '"></td>') +
+    '<td><label class="fijo"><input type="checkbox" data-fijo="' + i + '"' +
+      (e.fijo ? " checked" : "") + (i === 0 ? " disabled" : "") + "><span>Fijo</span></label></td>" +
+    '<td class="v" data-axial="' + i + '">—</td>' +
+    '<td class="v" data-transv="' + i + '">—</td>' +
+    '<td class="v" data-momento="' + i + '">—</td>';
+  tbody.appendChild(tr);
 });
+function fmt(v){ return v === null ? "—" : v.toFixed(2); }
+function sincronizarTabla(){
+  ESLABONES.forEach((e, i) => {
+    const fila = $("fila-" + e.id);
+    fila.classList.toggle("es-fijo", e.fijo);
+    const lenIn = tbody.querySelector('[data-len="' + i + '"]');
+    if (document.activeElement !== lenIn) lenIn.value = e.len;
+    if (i > 0){
+      const phiIn = tbody.querySelector('[data-phi="' + i + '"]');
+      const slider = tbody.querySelector('[data-slider="' + i + '"]');
+      if (document.activeElement !== phiIn) phiIn.value = Math.round(e.phi);
+      slider.value = e.phi;
+      phiIn.disabled = e.fijo; slider.disabled = e.fijo;
+    }
+    const fijoIn = tbody.querySelector('[data-fijo="' + i + '"]');
+    fijoIn.checked = e.fijo;
+    let axial = "—", transv = "—", mom = "—";
+    if (i > 0 && estado.F !== null){
+      const th = thetaContraVector(e);
+      const c = componentes(estado.F, th);
+      axial = fmt(c.axial); transv = fmt(c.transversal);
+      mom = fmt(momento(estado.F, e.len / 100, th));
+    }
+    tbody.querySelector('[data-axial="' + i + '"]').textContent = axial;
+    tbody.querySelector('[data-transv="' + i + '"]').textContent = transv;
+    tbody.querySelector('[data-momento="' + i + '"]').textContent = mom;
+  });
+}
+tbody.addEventListener("input", ev => {
+  const t = ev.target;
+  if (t.dataset.len !== undefined){
+    const v = parseFloat(t.value);
+    if (v > 0) ESLABONES[+t.dataset.len].len = v;
+  } else if (t.dataset.phi !== undefined || t.dataset.slider !== undefined){
+    const i = +(t.dataset.phi !== undefined ? t.dataset.phi : t.dataset.slider);
+    if (!ESLABONES[i].fijo){
+      const v = parseFloat(t.value);
+      if (!isNaN(v)) ESLABONES[i].phi = clampPhi(v);
+    }
+  } else if (t.dataset.fijo !== undefined){
+    const i = +t.dataset.fijo;
+    if (i > 0) ESLABONES[i].fijo = t.checked;
+  }
+  actualizar();
+});
+tbody.addEventListener("change", () => actualizar());
+
+/* ---------- Vector de fuerza ---------- */
+$("fuerza").addEventListener("input", () => {
+  const v = parseFloat($("fuerza").value);
+  estado.F = isNaN(v) || v < 0 ? null : v;
+  actualizar();
+});
+$("ejemploF").addEventListener("click", () => {
+  estado.F = 20; $("fuerza").value = 20; actualizar();
+});
+function setModo(modo){
+  estado.modo = modo;
+  $("modoPeso").classList.toggle("on", modo === "peso");
+  $("modoPolea").classList.toggle("on", modo === "polea");
+  const dis = modo === "peso";
+  $("direccion").disabled = dis; $("direccionNum").disabled = dis;
+  actualizar();
+}
+$("modoPeso").addEventListener("click", () => setModo("peso"));
+$("modoPolea").addEventListener("click", () => setModo("polea"));
+function setDireccion(v){
+  if (isNaN(v)) return;
+  estado.direccion = Math.max(-180, Math.min(180, v));
+  $("direccion").value = estado.direccion;
+  if (document.activeElement !== $("direccionNum")) $("direccionNum").value = Math.round(estado.direccion);
+  actualizar();
+}
+$("direccion").addEventListener("input", () => setDireccion(parseFloat($("direccion").value)));
+$("direccionNum").addEventListener("input", () => setDireccion(parseFloat($("direccionNum").value)));
+
+/* ---------- Presets de esquema (respetan eslabones fijos) ---------- */
+document.querySelectorAll(".preset").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const p = PRESETS[btn.dataset.preset];
+    ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = p[i]; });
+    actualizar();
+  });
+});
+
+/* ---------- Dibujo 2D de perfil ---------- */
+const canvas = $("mecanismo"), ctx = canvas.getContext("2d");
+let vista = null; // transformación mundo->pantalla vigente
+function dibujar(){
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const W = Math.max(200, rect.width), H = Math.max(200, rect.height);
+  if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)){
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+
+  const suma = (ESLABONES[1].len + ESLABONES[2].len + ESLABONES[3].len) / 100;
+  const k = Math.max(1, suma / 1.42);
+  const xMin = -0.95 * k, xMax = 1.18 * k, yMin = -0.14 * k, yMax = 1.80 * k;
+  const esc = Math.min(W / (xMax - xMin), H / (yMax - yMin));
+  const ox = (W - (xMax - xMin) * esc) / 2 - xMin * esc;
+  const oy = (H - (yMax - yMin) * esc) / 2 + yMax * esc;
+  const X = p => ({ x: ox + p.x * esc, y: oy - p.y * esc });
+  vista = { X, esc, ox, oy };
+
+  const { pts, talon, punta } = puntos();
+  // Rejilla suave cada 0.25 m
+  ctx.strokeStyle = "rgba(139,152,169,.10)"; ctx.lineWidth = 1;
+  for (let gx = Math.ceil(xMin / 0.25) * 0.25; gx <= xMax; gx += 0.25){
+    const a = X({x:gx, y:yMin}), b = X({x:gx, y:yMax});
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  for (let gy = 0; gy <= yMax; gy += 0.25){
+    const a = X({x:xMin, y:gy}), b = X({x:xMax, y:gy});
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  // Línea de gravedad Y negativa por el tobillo
+  const tob = X(pts[0]);
+  ctx.strokeStyle = "rgba(245,197,24,.45)"; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(tob.x, X({x:0, y:yMax}).y); ctx.lineTo(tob.x, X({x:0, y:0}).y); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "rgba(245,197,24,.85)";
+  ctx.font = "700 11px Inter,sans-serif"; ctx.textAlign = "left";
+  ctx.fillText("Y−", tob.x + 6, X({x:0, y:yMax}).y + 14);
+  // Suelo X con achurado
+  const sueloY = X({x:0, y:0}).y;
+  ctx.strokeStyle = "#8b98a9"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(6, sueloY); ctx.lineTo(W - 6, sueloY); ctx.stroke();
+  ctx.lineWidth = 1; ctx.strokeStyle = "rgba(139,152,169,.55)";
+  for (let x = 14; x < W - 8; x += 18){
+    ctx.beginPath(); ctx.moveTo(x, sueloY); ctx.lineTo(x - 7, sueloY + 8); ctx.stroke();
+  }
+  ctx.fillStyle = "#8b98a9"; ctx.textAlign = "right";
+  ctx.fillText("X · suelo", W - 10, sueloY - 7);
+
+  // Pie L0 firme
+  const tS = X(talon), pS = X(punta);
+  ctx.strokeStyle = ESLABONES[0].color; ctx.lineWidth = 8; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(tS.x, tS.y - 3); ctx.lineTo(pS.x, pS.y - 3); ctx.stroke();
+  ctx.fillStyle = ESLABONES[0].color; ctx.textAlign = "center";
+  ctx.font = "700 11px Inter,sans-serif";
+  ctx.fillText("L₀ pie firme", (tS.x + pS.x) / 2, sueloY + 24);
+
+  // Eslabones L1-L5
+  for (let i = 1; i < ESLABONES.length; i++){
+    const e = ESLABONES[i], a = X(pts[i - 1]), b = X(pts[i]);
+    if (e.fijo){
+      ctx.strokeStyle = "rgba(230,235,242,.4)"; ctx.lineWidth = 15;
+      ctx.setLineDash([3, 6]);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.strokeStyle = e.color; ctx.lineWidth = 9; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    // Rótulo del eslabón, desplazado perpendicular
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    let px = -(b.y - a.y), py = (b.x - a.x);
+    const n = Math.hypot(px, py) || 1; px /= n; py /= n;
+    if (px < 0){ px = -px; py = -py; }
+    ctx.fillStyle = e.color; ctx.textAlign = "left";
+    ctx.font = "800 12px Inter,sans-serif";
+    ctx.fillText("L" + e.sub + (e.fijo ? " fijo" : ""), mx + px * 14 - 4, my + py * 14 + 4);
+  }
+  // Articulaciones rotuladas
+  pts.forEach((p, i) => {
+    const s = X(p);
+    ctx.beginPath(); ctx.arc(s.x, s.y, 6, 0, Math.PI * 2);
+    ctx.fillStyle = "#e6ebf2"; ctx.fill();
+    ctx.strokeStyle = "#0a0d12"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#c7d2e0"; ctx.font = "600 11.5px Inter,sans-serif";
+    if (p.nombre === "muñeca"){ ctx.textAlign = "left"; ctx.fillText(p.nombre, s.x + 11, s.y + 4); }
+    else { ctx.textAlign = "right"; ctx.fillText(p.nombre, s.x - 11, s.y + 4); }
+  });
+  // Vector de fuerza en la muñeca
+  const muneca = pts[pts.length - 1], v = direccionVector();
+  const largo = 0.44 * k;
+  const fin = { x: muneca.x + v.x * largo, y: muneca.y + v.y * largo };
+  const aS = X(muneca), bS = X(fin);
+  ctx.strokeStyle = estado.F === null ? "rgba(139,152,169,.8)" : "#f5c518";
+  ctx.fillStyle = ctx.strokeStyle;
+  ctx.lineWidth = 3.5;
+  if (estado.F === null) ctx.setLineDash([6, 5]);
+  ctx.beginPath(); ctx.moveTo(aS.x, aS.y); ctx.lineTo(bS.x, bS.y); ctx.stroke();
+  ctx.setLineDash([]);
+  const ang = Math.atan2(bS.y - aS.y, bS.x - aS.x);
+  ctx.beginPath();
+  ctx.moveTo(bS.x, bS.y);
+  ctx.lineTo(bS.x - 13 * Math.cos(ang - 0.42), bS.y - 13 * Math.sin(ang - 0.42));
+  ctx.lineTo(bS.x - 13 * Math.cos(ang + 0.42), bS.y - 13 * Math.sin(ang + 0.42));
+  ctx.closePath(); ctx.fill();
+  ctx.font = "800 14px Inter,sans-serif"; ctx.textAlign = "left";
+  ctx.fillText(estado.F === null ? "F sin dato" : "F = " + estado.F + " kg", bS.x + 9, bS.y + 5);
+  vista.puntosPantalla = pts.map(p => { const s = X(p); return { nombre:p.nombre, x:s.x, y:s.y }; });
+}
+
+/* ---------- Arrastre de articulaciones ---------- */
+let arrastrando = -1;
+function posCanvas(ev){
+  const r = canvas.getBoundingClientRect();
+  return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+}
+canvas.addEventListener("pointerdown", ev => {
+  if (!vista || !vista.puntosPantalla) return;
+  const p = posCanvas(ev);
+  let mejor = -1, dist = 30;
+  vista.puntosPantalla.forEach((s, i) => {
+    if (i === 0) return;
+    const d = Math.hypot(s.x - p.x, s.y - p.y);
+    if (d < dist){ dist = d; mejor = i; }
+  });
+  if (mejor > 0 && !ESLABONES[mejor].fijo){
+    arrastrando = mejor;
+    canvas.setPointerCapture(ev.pointerId);
+    moverArrastre(ev);
+  }
+});
+canvas.addEventListener("pointermove", ev => { if (arrastrando > 0) moverArrastre(ev); });
+canvas.addEventListener("pointerup", () => { arrastrando = -1; });
+canvas.addEventListener("pointercancel", () => { arrastrando = -1; });
+function moverArrastre(ev){
+  const i = arrastrando, e = ESLABONES[i];
+  if (e.fijo) return;
+  const p = posCanvas(ev);
+  const mundo = { x:(p.x - vista.ox) / vista.esc, y:(vista.oy - p.y) / vista.esc };
+  const prox = puntos().pts[i - 1];
+  const dx = mundo.x - prox.x, dy = mundo.y - prox.y;
+  const phi = e.sentido >= 0
+    ? Math.atan2(dx, dy) * 180 / Math.PI
+    : Math.atan2(dx, -dy) * 180 / Math.PI;
+  e.phi = clampPhi(phi);
+  actualizar();
+}
+
+function actualizar(){ sincronizarTabla(); dibujar(); }
+window.addEventListener("resize", dibujar);
+
+/* ---------- Carga de perfil por código (sin lista) ----------
+   Ruta que ya funciona hoy: GET ?code= valida contra Accesos y
+   devuelve el atleta; getNutritionPlan trae su peso si hay plan.
+   La acción perfilVectorial (nombre, masa, altura y eslabones
+   desde «Perfil y objetivos» / «Datos del atleta HML») vive en
+   apps-script-sync.js y se activa tras el redespliegue del Apps
+   Script en Nueva versión: se detecta con una sonda de formato
+   imposible (5 dígitos, nunca un código real) para no mandar el
+   código bueno a una versión vieja que no conoce la acción. */
+async function pedirJson(url, opciones){
+  const r = await fetch(url, opciones);
+  const txt = await r.text();
+  try { return JSON.parse(txt); } catch (e) { return null; }
+}
+function aplicarPerfil(perfil, notaExtra){
+  const faltan = [];
+  if (perfil.eslabonesCm){
+    ESLABONES.forEach(e => {
+      const v = perfil.eslabonesCm[e.id];
+      if (v !== null && v !== undefined && v > 0) e.len = Math.round(v * 10) / 10;
+      else faltan.push(e.id);
+    });
+  } else {
+    ESLABONES.forEach(e => faltan.push(e.id));
+  }
+  const partes = [];
+  partes.push("<b>" + (perfil.nombre || perfil.atleta || "Perfil") + "</b>");
+  partes.push("masa " + (perfil.masaKg ? perfil.masaKg + " kg" : "sin dato"));
+  partes.push("altura " + (perfil.alturaCm ? perfil.alturaCm + " cm" : "sin dato"));
+  partes.push(faltan.length
+    ? "eslabones sin dato: " + faltan.join(", ") + " (quedan los de esquema, editables)"
+    : "eslabones L₀-L₅ cargados en la tabla");
+  if (notaExtra) partes.push(notaExtra);
+  $("estadoPerfil").innerHTML = partes.join(" · ");
+  actualizar();
+}
+$("cargarPerfil").addEventListener("click", async () => {
+  const codigo = $("codigo").value.trim();
+  const estadoEl = $("estadoPerfil");
+  if (!/^\d{4}$/.test(codigo)){
+    estadoEl.textContent = "Escribe el código de atleta de 4 dígitos.";
+    return;
+  }
+  $("cargarPerfil").disabled = true;
+  estadoEl.textContent = "Cargando perfil…";
+  try {
+    // Sonda: ¿la versión desplegada ya conoce perfilVectorial?
+    let perfilNuevo = null;
+    const sonda = await pedirJson(SYNC_URL, {
+      method:"POST", headers:{"Content-Type":"text/plain"},
+      body: JSON.stringify({ action:"perfilVectorial", code:"00000" })
+    }).catch(() => null);
+    const accionViva = !!(sonda && sonda.ok === false &&
+      /no se pudo cargar/i.test(String(sonda.error || "")));
+    if (accionViva){
+      const r = await pedirJson(SYNC_URL, {
+        method:"POST", headers:{"Content-Type":"text/plain"},
+        body: JSON.stringify({ action:"perfilVectorial", code:codigo })
+      });
+      if (r && r.ok && r.perfil) perfilNuevo = r.perfil;
+      else {
+        estadoEl.textContent = "No se pudo cargar el perfil. Revisa el código.";
+        return;
+      }
+    }
+    if (perfilNuevo){
+      aplicarPerfil(perfilNuevo, perfilNuevo.fuente ? "fuente: " + perfilNuevo.fuente : "");
+      return;
+    }
+    // Ruta vigente sin redespliegue: validar código y traer peso.
+    const base = await pedirJson(SYNC_URL + "?code=" + encodeURIComponent(codigo));
+    if (!base || !base.ok || !base.athlete){
+      estadoEl.textContent = "No se pudo cargar el perfil. Revisa el código.";
+      return;
+    }
+    let masaKg = null;
+    try {
+      const nutri = await pedirJson(SYNC_URL + "?action=getNutritionPlan&athlete=" +
+        encodeURIComponent(base.athlete) + "&code=" + encodeURIComponent(codigo));
+      const pesoTxt = nutri && nutri.plan && nutri.plan.peso ? String(nutri.plan.peso) : "";
+      const m = pesoTxt.replace(",", ".").match(/[\d.]+/);
+      if (m) masaKg = parseFloat(m[0]);
+    } catch (e) { /* sin plan: masa sin dato */ }
+    aplicarPerfil(
+      { atleta: base.athlete, masaKg: masaKg, alturaCm: null, eslabonesCm: null },
+      "altura y eslabones llegarán con el redespliegue del Apps Script (Nueva versión); mientras, la tabla se edita a mano");
+  } catch (e) {
+    estadoEl.textContent = "No se pudo contactar el servidor del perfil. La tabla sigue editable a mano.";
+  } finally {
+    $("codigo").value = "";
+    $("cargarPerfil").disabled = false;
+  }
+});
+
+$("volverPanel").addEventListener("click", () => {
+  if (window.opener && !window.opener.closed) window.close();
+  else location.href = "panel.html";
+});
+
+/* Superficie de verificación (cálculo y estado, sin datos de atletas) */
+window.HMLVectorial = {
+  momento, componentes, thetaContraVector,
+  estado: () => ({ F: estado.F, modo: estado.modo, direccion: estado.direccion,
+    eslabones: ESLABONES.map(e => ({ id:e.id, len:e.len, phi:e.phi, fijo:e.fijo })) }),
+  puntosPantalla: () => vista ? vista.puntosPantalla : []
+};
+actualizar();
 </script>
 </body>
 </html>
