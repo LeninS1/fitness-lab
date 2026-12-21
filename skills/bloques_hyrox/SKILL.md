@@ -72,8 +72,10 @@ readiness/HRV/sueño lo aguanta.
   dorsal/hombro 15 min, Mié cadera/tobillo/torácica, Vie dorsal/
   hombro/torácica, Sáb cadera/tobillo/hombro 8 min, Dom
   principal 25–40 min. Antes de potencia, activa 8–12 min.
-- Potencia **Lun empuje, Mié pierna, Vie tirón**, un bloque por
-  grupo basta, **12–15 min: aproximación 2x3 ligero subiendo
+- Potencia **Lun/Jue empuje ambos planos con prioridad
+  alternada** (Lun vertical principal + horizontal microdosis
+  2x3; Jue horizontal principal + vertical microdosis 2x3),
+  **Mié pierna, Vie tirón**, **12–15 min: aproximación 2x3 ligero subiendo
   carga + trabajo 4x3 RPE 7–8, descanso 2–3 min cronometrado,
   nunca al fallo** (Lenin, 14 Dic 2026). Despierta la zona, no
   la fatiga; el principal carga. La demanda sube con
@@ -184,9 +186,12 @@ aparece en el texto:
 - **Movilidad**: prepara rango/articulación para el principal,
   diario por zona del día.
 - **Potencia**: fuerza rápida neural, fresca Lun/Mié/Jue/Vie,
-  12–15 min (2x3 aproximación + 4x3 trabajo; empuje Lun
-  vertical y Jue horizontal, regla en GLOSARIO-BLOQUES.md,
-  RPE 7–8, descanso 2–3 min cronometrado), nunca al fallo.
+  12–15 min (2x3 aproximación + 4x3 trabajo del plano
+  principal; empuje Lun/Jue ambos planos con prioridad
+  alternada y microdosis 2x3 del plano contrario, regla en
+  GLOSARIO-BLOQUES.md, RPE 7–8, descanso 2–3 min
+  cronometrado), nunca al fallo; la microdosis se corta si
+  cae la velocidad.
 - **Skill/estrategia**: técnica HYROX a baja fatiga.
 - **Grip**: agarre al final del día de espalda.
 - **Microdosis pantorrilla/tibial**: dosis corta frecuente,

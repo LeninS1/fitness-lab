@@ -151,16 +151,20 @@ vuelta a la calma → video** (Lenin, 14 Dic 2026).
   estiramiento largo pasivo antes de esfuerzo explosivo baja la
   potencia. Diario corto gana a semanal largo para ROM limitado.
 - **Potencia Lun/Mié/Jue/Vie, 12–15 min (Lenin, 14 Dic 2026;
-  ajuste 21 Dic 2026):** Mié pierna, Vie tirón, y **los dos
-  días de empuje llevan bloque de potencia, un día vertical y
-  otro horizontal, porque a la semana son dos días de empuje
-  (Lenin, 21 Dic 2026): Lun empuje vertical (ej. Push Press),
-  Jue empuje horizontal (ej. Medicine Ball Chest Pass contra
-  pared)**. Cada plano se entrena una vez por semana; no se
-  repite el mismo plano en ambos días.
-  Fresca, tras calentamiento y movilidad. **Aproximación 2x3**
-  ligero subiendo carga + **trabajo 4x3, RPE 7–8, nunca al
-  fallo**, descanso **2–3 min cronometrado** entre series. La
+  ajuste 21 Dic 2026):** Mié pierna, Vie tirón, y **ambos días
+  de empuje llevan los dos planos con prioridad alternada
+  (Lenin, 21 Dic 2026): Lun vertical principal (Push Press
+  4x3) + horizontal microdosis (Medicine Ball Chest Pass 2x3
+  balón ligero); Jue horizontal principal (Medicine Ball Chest
+  Pass 4x3) + vertical microdosis (Push Press 2x3 ligero)**.
+  Volumen bajo total, no dos bloques completos: la microdosis
+  va tras el plano principal, sin aproximación extra, con
+  descanso completo, y **se corta si cae la velocidad de
+  ejecución**.
+  Fresca, tras calentamiento y movilidad. Plano principal:
+  **aproximación 2x3** ligero subiendo carga + **trabajo 4x3,
+  RPE 7–8, nunca al fallo**, descanso **2–3 min cronometrado**
+  entre series. La
   demanda sube con tiempo, aproximación y carga progresiva, no
   con más reps: es neural, más volumen es fatiga que roba al
   principal. **La potencia despierta la zona, no la fatiga; el
@@ -283,9 +287,11 @@ vuelta a la calma → video** (Lenin, 14 Dic 2026).
   el nivel.
 
 Calendario semanal Bloque 1 (14 Dic 2026–31 Ene 2027): Lun
-pectoral/hombros/core-flexores + Z2 30–40 min; Mar espalda
+pectoral/hombros/core-flexores + potencia empuje vertical
+principal/horizontal microdosis + Z2 30–40 min; Mar espalda
 completa/brazos + grip + skill; Mié pierna completa +
-microdosis; Jue igual Lun + potencia de empuje horizontal (Lun vertical) + Z3 alta/intervalos con HRM 600; Vie
+microdosis; Jue igual Lun con prioridad invertida (horizontal
+principal/vertical microdosis) + Z3 alta/intervalos con HRM 600; Vie
 igual Mar + potencia tirón + base aeróbica opcional; Sáb workout
 largo HYROX comprometido (segunda pierna, sin gym extra); Dom
 descanso/movilidad principal, Z2 corta solo si readiness alto.
@@ -332,7 +338,7 @@ tan bien está haciendo, no sensaciones:
 | Skill | Práctica técnica | Nombre del movimiento | Sí, el esquema (4x6) o «1 bloque» | Sí, reps o duración (10–15 min) | No: es práctica, no series con pausa | **Siempre**, debajo del nombre, en viñetas cortas, con tempo, posición y control | **Técnica (azul)** + RPE si trae intensidad prescrita |
 | Movilidad | Preparar rango/articulación, diario por zona del día | Nombre del movimiento | Sí | Sí | Sí, **3 min** | Si el movimiento es poco conocido | **Movilidad (azul)** + RPE si trae intensidad prescrita |
 | Calentamiento | General, 5 min, separado de movilidad (sábado más largo; domingo no, movilidad es la sesión) | Nombre del movimiento | Sí | Sí | No lleva stat propio | Poco conocido: superíndice + instrucción 2–3 renglones + ilustración | Sin banner |
-| Potencia | Fuerza rápida, neural, fresca Lun/Mié/Jue/Vie, 12–15 min; empuje Lun vertical y Jue horizontal | Nombre del movimiento, tempo entre paréntesis si aplica | Sí, 2x3 aproximación + 4x3 trabajo | Sí, 3 | Sí, 2–3 min cronometrado | Tempo deletreado en palabras; intención máxima, nunca al fallo, RPE 7–8 | RPE |
+| Potencia | Fuerza rápida, neural, fresca Lun/Mié/Jue/Vie, 12–15 min; empuje Lun/Jue ambos planos, prioridad alternada | Nombre del movimiento, tempo entre paréntesis si aplica | Sí, 2x3 aproximación + 4x3 trabajo plano principal; microdosis 2x3 plano contrario en empuje | Sí, 3 | Sí, 2–3 min cronometrado | Tempo deletreado en palabras; intención máxima, nunca al fallo, RPE 7–8 | RPE |
 | Skill/estrategia | Técnica HYROX a baja fatiga | Nombre de la práctica | «1 bloque» o esquema | Duración o reps | No: es práctica | **Siempre**, viñetas cortas | **Técnica (azul)** + RPE si trae intensidad |
 | Grip | Agarre, al final de espalda | Nombre (colgado, farmer carry) | Sí | Tiempo o distancia | Sí, 2 min | Solo si ejecución específica | RPE |
 | Microdosis pantorrilla/tibial | Frecuencia, aparte de accesorios de pierna | Nombre del movimiento | Sí, 2–3 | Sí | Sí, 2 min | Si poco conocido | RPE |
