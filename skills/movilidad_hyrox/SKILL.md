@@ -26,6 +26,12 @@ día, o que recupera el rango de la semana. Nunca una rutina fija.
 - Domingo / recuperación → sesión propia, recorrido completo.
 
 Duración: preparación 10–15 min; sesión propia de domingo 15–30 min.
+Cantidad (Lenin, 21 Dic 2026): en su programación, bloque de
+movilidad de preparación de **2-3 movimientos máximo, nunca 4+**;
+las listas de arriba son menú de candidatos: elegir los de mayor
+valor para la zona y rotar entre días de la misma zona. Si la
+movilidad es la sesión (descanso/movilidad principal), no se
+recorta a 3. Alcance: solo Lenin salvo orden contraria.
 Intensidad: siempre 1–3, sin carga, sin rebote, calidad priorizada.
 
 ## Procedimiento

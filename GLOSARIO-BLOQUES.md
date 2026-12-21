@@ -147,6 +147,10 @@ vuelta a la calma → video** (Lenin, 14 Dic 2026).
   tobillo (izquierdo énfasis) y torácica; Vie dorsal, hombro,
   torácica; Sáb cadera, tobillo, hombro, 8 min; Dom movilidad
   principal 25–40 min cuerpo completo correctivo, es la sesión.
+  **Bloque de preparación: 2-3 movimientos máximo, nunca 4+
+  (Lenin, 21 Dic 2026)**, rotando entre días de la misma zona;
+  si la movilidad es la sesión, no se recorta a 3. Regla y
+  alcance en `GLOSARIO-MOVILIDAD.md`.
   Antes de potencia es activa y específica (8–12 min); el
   estiramiento largo pasivo antes de esfuerzo explosivo baja la
   potencia. Diario corto gana a semanal largo para ROM limitado.

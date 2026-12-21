@@ -47,6 +47,19 @@ que ese día va a cargar.
 | Carrera (intervalos, Long Run) | Tobillo, cadera, pantorrilla | Knee-to-wall, zancada con rotación |
 
 Lectura de la tabla: la articulación manda el ejercicio, no al revés.
+Los ejemplos de la tabla son el menú de candidatos por zona, no la
+dosis del día.
+
+**Cantidad por bloque (Lenin, 21 Dic 2026):** en la programación de
+Lenin el bloque de movilidad de preparación lleva **2-3 movimientos
+máximo, nunca 4 o más**. Se eligen los de mayor valor para la zona
+del día y se **rota entre días** de la misma zona para no perder
+cobertura en la semana (ej. empuje lunes apertura pectoral/rotación
+externa/extensión torácica; jueves dislocaciones/scap push ups +
+tobillo si corre). Excepción: cuando la movilidad **es la sesión**
+(descanso/movilidad principal), el bloque es la sesión completa y no
+se recorta a 3. Alcance: regla de Lenin; no se extiende a otros
+atletas sin que él lo diga.
 Si el principal es sentadilla y la movilidad trabaja el hombro, la
 movilidad no está preparando nada: está ocupando el lugar de la que
 toca.
@@ -106,14 +119,14 @@ señales en conflicto, manda la más específica del bloque.
      y cadera antes de cargar.
 3. **Bench / empuje horizontal** → torácica y hombro
    - "Bench Press", "pecho", "press"
-   - Ejemplo: lunes con Bench Press → apertura pectoral, rotación
-     externa con banda, dislocaciones, scap push ups y extensión
-     torácica antes de cargar. Sin band pull-apart.
+   - Ejemplo: lunes con Bench Press → elegir 2-3 de apertura pectoral,
+     rotación externa con banda, dislocaciones, scap push ups y
+     extensión torácica, rotando con el jueves. Sin band pull-apart.
 4. **Bisagra / tracción** → cadera y torácica
    - "Barbell Row", "Deadlift", "bisagra", "remo"
-   - Ejemplo: viernes de espalda con Barbell Row → band pull-apart,
-     rotación torácica en cuadrupedia, cat-cow escapular, dead hang
-     corto y movilidad dorsal.
+   - Ejemplo: viernes de espalda con Barbell Row → elegir 2-3 de band
+     pull-apart, rotación torácica en cuadrupedia, cat-cow escapular,
+     dead hang corto y movilidad dorsal, rotando con el martes.
 5. **Trabajo por encima de la cabeza / potencia** → hombro, torácica, muñeca
    - "Strict Press", "Power Clean", "por encima de la cabeza"
    - Ejemplo: día con Strict Press → hombro y torácica.
