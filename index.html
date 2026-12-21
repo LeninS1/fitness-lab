@@ -4773,7 +4773,9 @@ function selectAthlete(key){
     switchTab("programa", true);
     replaceRoute("#/programa");
   }
+  applyCachedProfile_(key);
   applyAthlete();
+  loadRemoteProfiles();
   /* Al cambiar de atleta el perfil queda CERRADO: se abre solo al
      tocar el bloque del nombre (sessionbar) o la tarjeta del atleta. */
   hideProfile();
@@ -4784,14 +4786,15 @@ function selectAthlete(key){
   refreshInbox();
 }
 /* ===== Edición del perfil: nombre y foto =====
-   El atleta edita su nombre y su foto en su perfil y los guarda con
-   «Guardar perfil»: se refleja al momento en su tarjeta, en la
-   barra de sesión y en el check-in, y se guarda de forma
-   PERSISTENTE en la hoja de perfiles vía el Apps Script
-   (persistProfileRemote), para que se vea igual en cualquier
-   dispositivo. La foto elegida se convierte a data URL reducido
-   antes de guardar (nunca blob:, que no sale del dispositivo);
-   «Quitar foto» vuelve a las iniciales al guardar. */
+   El atleta edita su nombre con «Guardar perfil»; la foto se
+   AUTOGUARDA al elegirla y al quitarla, sin depender del botón
+   (21 Dic 2026: antes quedaba en espera en memoria y se perdía al
+   recargar). Se refleja al momento en su tarjeta y en la barra de
+   sesión, queda en caché local de ESE atleta y viaja a la hoja de
+   perfiles vía el Apps Script (persistProfileRemote) para verse
+   igual en cualquier dispositivo. La foto se convierte a data URL
+   reducido con tope garantizado de tamaño (nunca blob:, que no
+   sale del dispositivo). Regla completa en GLOSARIO-PERFIL.md. */
 var pendingProfilePhoto = null; /* null = sin cambio · "" = quitar · data:image… = foto nueva */
 var pendingProfilePhotoFor = null;
 function initialsFor(name){
@@ -6070,124 +6073,276 @@ function finishWorkout(){
     });
 }
 /* ===== Persistencia del perfil entre dispositivos =====
-   El nombre y la foto NO se quedan en la memoria de la app: al
-   guardar, viajan al Apps Script (SYNC_URL, action=saveProfile),
-   que los guarda en la hoja de perfiles; al abrir la app en
-   cualquier dispositivo, action=profiles los trae de vuelta y se
-   aplican (ver loadRemoteProfiles, llamado al entrar). La foto
-   viaja como data URL reducido, nunca como blob: local, que no
-   sale del dispositivo donde se eligió.
-   Contrato del lado del Apps Script:
-   - doPost con {action:"saveProfile", athlete, name, photo}:
+   Persistencia de foto de perfil (21 Dic 2026). El nombre y la foto
+   NO se quedan en la memoria de la app:
+   - Al elegir o quitar la foto se autoguarda de inmediato; el
+     botón «Guardar perfil» queda para el nombre y como reintento.
+   - La foto se comprime hasta que el data URL mide como máximo
+     PROFILE_PHOTO_MAX_CHARS caracteres, para que siempre quepa en
+     una celda de la hoja de perfiles y nunca entre a la rama de
+     Drive del servidor (que compartía el archivo con link y
+     devolvía una URL de vista no renderizable como imagen).
+   - Queda caché local por atleta (localStorage, validada contra su
+     dueño): sobrevive recargar/cerrar en ese dispositivo, incluido
+     quitar la foto. Al entrar se pinta la caché del atleta en
+     sesión y luego el servidor manda: si trae fila de ese atleta es
+     autoritativa (foto vacía = quitada) y actualiza la caché; si no
+     trae fila y la caché quedó pendiente, se reintenta el guardado.
+   - El ✓ solo se muestra tras releer action=profiles y confirmar
+     que la fila del atleta trae lo enviado. Si el servidor responde
+     error, se muestra su texto; nada de ✓ sin confirmación.
+   - Aislamiento: atleta, código, nombre y foto se capturan al
+     iniciar el guardado; cambiar de atleta durante el async no
+     pinta estado ni caché sobre el otro.
+   Contrato del lado del Apps Script (sin cambios, ya desplegado):
+   - doPost con {action:"saveProfile", athlete, code, name, photo}:
      guarda/actualiza la fila de ese atleta y responde {ok:true}.
    - doGet con ?action=profiles: responde
      {profiles:{lenin:{name, photo}, temo:{name, photo}, …}}. */
-function profilePhotoFromFile(file, cb){
-  var reader = new FileReader();
-  reader.onload = function(){
-    var dataUrl = String(reader.result || "");
-    var img = new Image();
-    img.onload = function(){
-      try{
-        var max = 320, w = img.width || max, h = img.height || max;
-        var scale = Math.min(1, max / Math.max(w, h));
-        var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
-        var canvas = document.createElement("canvas");
-        canvas.width = cw; canvas.height = ch;
-        var ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, cw, ch);
-        cb(canvas.toDataURL("image/jpeg", 0.82));
-      }catch(e){ cb(dataUrl); }
-    };
-    img.onerror = function(){ cb(dataUrl); };
-    img.src = dataUrl;
-  };
-  reader.onerror = function(){ cb(""); };
-  reader.readAsDataURL(file);
+var PROFILE_PHOTO_MAX_CHARS = 35000;
+function profileCacheKey_(athlete){ return "fitnessLab.profile." + athlete; }
+function readProfileCache_(athlete){
+  try{
+    var raw = localStorage.getItem(profileCacheKey_(athlete));
+    if(!raw) return null;
+    var c = JSON.parse(raw);
+    /* Caché sin dueño o de otro atleta: se purga, nunca se pinta. */
+    if(!c || c.athlete !== athlete){
+      try{ localStorage.removeItem(profileCacheKey_(athlete)); }catch(e){}
+      return null;
+    }
+    var photo = String(c.photo || "");
+    if(photo && photo.indexOf("data:image") !== 0 && photo.indexOf("https://") !== 0) photo = "";
+    return { athlete: athlete, name: String(c.name || ""), photo: photo, pendingSync: c.pendingSync === true };
+  }catch(e){ return null; }
 }
-function persistProfileRemote(a){
+function writeProfileCache_(athlete, name, photo, pendingSync){
+  try{
+    localStorage.setItem(profileCacheKey_(athlete), JSON.stringify({
+      athlete: athlete, name: name || "", photo: photo || "",
+      pendingSync: pendingSync === true, savedAt: new Date().toISOString()
+    }));
+  }catch(e){ /* sin localStorage, el servidor sigue siendo la vía */ }
+}
+function applyCachedProfile_(athlete){
+  var a = ATHLETES[athlete];
+  if(!a) return null;
+  var c = readProfileCache_(athlete);
+  if(!c) return null;
+  if(c.name){ a.name = c.name; a.short = c.name.split(" ")[0]; a.ini = initialsFor(c.name); }
+  if(c.photo) a.photo = c.photo; else delete a.photo;
+  return c;
+}
+function setProfileSaveStatus_(athlete, text, ok){
+  if(current !== athlete) return; /* nunca pintar sobre otro atleta */
   var st = $("profileSaveStatus");
-  if(!syncUrl){
-    if(st){ st.textContent = "Perfil actualizado aquí. Sin conexión para sincronizarlo a tus otros dispositivos."; st.className = "status profile-save-status"; }
-    return;
+  if(st){ st.textContent = text; st.className = "status profile-save-status" + (ok ? " ok" : ""); }
+}
+function encodeProfilePhoto_(source, w, h){
+  var sizes = [320, 288, 256, 224, 192, 160, 128, 96];
+  var qualities = [0.82, 0.72, 0.62, 0.52, 0.42];
+  for(var i = 0; i < sizes.length; i++){
+    var scale = Math.min(1, sizes[i] / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    var canvas = document.createElement("canvas");
+    canvas.width = cw; canvas.height = ch;
+    var ctx = canvas.getContext("2d");
+    if(!ctx) return "";
+    ctx.drawImage(source, 0, 0, cw, ch);
+    for(var j = 0; j < qualities.length; j++){
+      var url = canvas.toDataURL("image/jpeg", qualities[j]);
+      if(url && url.indexOf("data:image/jpeg") === 0 && url.length <= PROFILE_PHOTO_MAX_CHARS) return url;
+    }
   }
-  if(st){ st.textContent = "Guardando y sincronizando tu perfil…"; st.className = "status profile-save-status"; }
-  var payload = { action: "saveProfile", athlete: current, code: sessionCode || "", name: a.name || "", photo: a.photo || "" };
-  syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+  return "";
+}
+function profilePhotoFromFile(file, cb){
+  var done = false;
+  function finish(v){ if(!done){ done = true; cb(v || ""); } }
+  function fromSource(source, w, h){
+    try{ finish(encodeProfilePhoto_(source, w || 320, h || 320)); }
+    catch(e){ finish(""); }
+  }
+  function fallback(){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){ fromSource(img, img.naturalWidth || img.width, img.naturalHeight || img.height); };
+      img.onerror = function(){ finish(""); }; /* no decodificable: error honesto, nunca el crudo */
+      img.src = String(reader.result || "");
+    };
+    reader.onerror = function(){ finish(""); };
+    reader.readAsDataURL(file);
+  }
+  /* createImageBitmap con orientación EXIF cuando el navegador lo
+     permite; si no, la ruta FileReader + Image de siempre. */
+  try{
+    if(window.createImageBitmap){
+      window.createImageBitmap(file, { imageOrientation: "from-image" }).then(function(bmp){
+        fromSource(bmp, bmp.width, bmp.height);
+        if(bmp.close) bmp.close();
+      }).catch(fallback);
+      return;
+    }
+  }catch(e){ /* sigue a fallback */ }
+  fallback();
+}
+function profileProfilesUrl_(athlete, code){
+  var sep = syncUrl.indexOf("?") >= 0 ? "&" : "?";
+  var url = syncUrl + sep + "action=profiles&athlete=" + encodeURIComponent(athlete);
+  if(code) url += "&code=" + encodeURIComponent(code);
+  return url;
+}
+function profileRowFromBag_(bag, athlete){
+  if(!bag) return null;
+  if(Array.isArray(bag)){
+    for(var i = 0; i < bag.length; i++){
+      var item = bag[i];
+      var key = item && (item.athlete || item.atleta || item.id || item.key);
+      if(key === athlete) return item;
+    }
+    return null;
+  }
+  if(typeof bag === "object" && Object.prototype.hasOwnProperty.call(bag, athlete)) return bag[athlete];
+  return null;
+}
+/* snapshot = {athlete, code, name, photo} capturado al iniciar: el
+   guardado y su estado pertenecen a ese atleta aunque la sesión
+   cambie mientras el servidor responde. */
+function persistProfileRemote(snapshot){
+  writeProfileCache_(snapshot.athlete, snapshot.name, snapshot.photo, true);
+  if(!syncUrl){
+    setProfileSaveStatus_(snapshot.athlete, "Perfil guardado en este dispositivo, pero no se sincronizó: no hay conexión configurada. Pulsa «Guardar perfil» para reintentar.", false);
+    return Promise.resolve(false);
+  }
+  setProfileSaveStatus_(snapshot.athlete, "Guardando y sincronizando tu perfil…", false);
+  var payload = { action: "saveProfile", athlete: snapshot.athlete, code: snapshot.code || "", name: snapshot.name || "", photo: snapshot.photo || "" };
+  return syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
     .then(function(data){
       var ok = data && (data.ok === true || data.saved === true || data.status === "ok");
-      var st2 = $("profileSaveStatus");
-      if(!st2) return;
-      if(ok){ st2.textContent = "✓ Perfil guardado y sincronizado: se verá igual en tus otros dispositivos."; st2.className = "status ok profile-save-status"; }
-      else { st2.textContent = "El servidor no confirmó el guardado. Pulsa «Guardar perfil» otra vez para reintentar la sincronización."; st2.className = "status profile-save-status"; }
+      if(!ok){
+        var err = data && data.error ? String(data.error) : "el servidor no confirmó el guardado";
+        setProfileSaveStatus_(snapshot.athlete, "Perfil guardado en este dispositivo, pero no se sincronizó: " + err + ". Pulsa «Guardar perfil» para reintentar.", false);
+        return false;
+      }
+      /* Verificación por relectura: el ✓ exige que la fila releída
+         del atleta traiga exactamente lo enviado. */
+      return syncFetchJson(profileProfilesUrl_(snapshot.athlete, snapshot.code))
+        .then(function(data2){
+          var bag = data2 && (data2.profiles || data2.perfiles || data2.profile || null);
+          var row = profileRowFromBag_(bag, snapshot.athlete);
+          if(row && String(row.photo || "") === snapshot.photo && (!snapshot.name || String(row.name || "") === snapshot.name)){
+            writeProfileCache_(snapshot.athlete, snapshot.name, snapshot.photo, false);
+            setProfileSaveStatus_(snapshot.athlete, "✓ Perfil guardado y sincronizado: se verá igual en tus otros dispositivos.", true);
+            return true;
+          }
+          setProfileSaveStatus_(snapshot.athlete, "Perfil guardado en este dispositivo, pero al releer el servidor no apareció confirmado. Pulsa «Guardar perfil» para reintentar.", false);
+          return false;
+        })
+        .catch(function(){
+          setProfileSaveStatus_(snapshot.athlete, "Perfil guardado en este dispositivo, pero no se pudo verificar en el servidor. Pulsa «Guardar perfil» para reintentar.", false);
+          return false;
+        });
     })
     .catch(function(){
-      var st2 = $("profileSaveStatus");
-      if(st2){ st2.textContent = "No se pudo sincronizar el perfil. Revisa tu conexión y pulsa «Guardar perfil» otra vez."; st2.className = "status profile-save-status"; }
+      setProfileSaveStatus_(snapshot.athlete, "Perfil guardado en este dispositivo, pero no se sincronizó: sin respuesta del servidor. Revisa tu conexión y pulsa «Guardar perfil» para reintentar.", false);
+      return false;
     });
 }
+/* Fila del servidor = autoritativa para ese atleta, incluida foto
+   vacía (quitada en otro dispositivo): no resucita la de la caché. */
 function applyRemoteProfile(key, p){
   var a = ATHLETES[key];
   if(!a || !p || typeof p !== "object") return false;
   var name = String(p.name || p.nombre || "").trim();
   var photo = String(p.photo || p.foto || "").trim();
+  if(photo && photo.indexOf("data:image") !== 0 && photo.indexOf("https://") !== 0) photo = "";
   var changed = false;
   if(name && name !== a.name){ a.name = name; a.short = name.split(" ")[0]; a.ini = initialsFor(name); changed = true; }
-  if(photo && (photo.indexOf("data:image") === 0 || photo.indexOf("https://") === 0) && photo !== a.photo){ a.photo = photo; changed = true; }
-  if(!photo && p.photoCleared === true && a.photo){ delete a.photo; changed = true; }
+  if(photo !== (a.photo || "")){ if(photo) a.photo = photo; else delete a.photo; changed = true; }
   return changed;
 }
 function loadRemoteProfiles(){
-  if(!syncUrl) return;
-  syncFetchJson(syncActionUrl("profiles"))
+  var athleteAtStart = current;
+  var codeAtStart = sessionCode || "";
+  var cache = applyCachedProfile_(athleteAtStart);
+  if(cache && current === athleteAtStart){ renderAthleteBar(); applyAthlete(); }
+  if(!syncUrl) return Promise.resolve(false);
+  return syncFetchJson(profileProfilesUrl_(athleteAtStart, codeAtStart))
     .then(function(data){
-      var bag = data && (data.profiles || data.perfiles || data.profile || null);
-      if(!bag) return;
-      var changedCurrent = false;
-      if(Array.isArray(bag)){
-        bag.forEach(function(item){
-          var key = item && (item.athlete || item.atleta || item.id || item.key);
-          if(key && applyRemoteProfile(key, item) && key === current) changedCurrent = true;
-        });
-      } else if(typeof bag === "object"){
-        Object.keys(bag).forEach(function(key){
-          if(applyRemoteProfile(key, bag[key]) && key === current) changedCurrent = true;
-        });
+      if(current !== athleteAtStart) return false;
+      if(!data || data.ok === false){
+        if(cache && cache.pendingSync){
+          var err = data && data.error ? String(data.error) : "el servidor no confirmó el perfil";
+          setProfileSaveStatus_(athleteAtStart, "Perfil guardado en este dispositivo, pero no se sincronizó: " + err + ". Pulsa «Guardar perfil» para reintentar.", false);
+        }
+        return false;
       }
-      renderAthleteBar();
-      if(changedCurrent) applyAthlete();
+      var bag = data.profiles || data.perfiles || data.profile || null;
+      var row = profileRowFromBag_(bag, athleteAtStart);
+      if(row){
+        var changed = applyRemoteProfile(athleteAtStart, row);
+        var a = ATHLETES[athleteAtStart];
+        writeProfileCache_(athleteAtStart, a.name || "", a.photo || "", false);
+        renderAthleteBar();
+        if(changed) applyAthlete();
+        return true;
+      }
+      /* Sin fila en el servidor y caché pendiente: reintentar. */
+      if(cache && cache.pendingSync){
+        var a2 = ATHLETES[athleteAtStart];
+        return persistProfileRemote({ athlete: athleteAtStart, code: codeAtStart, name: cache.name || (a2 && a2.name) || "", photo: cache.photo || "" });
+      }
+      return false;
     })
-    .catch(function(){ /* Sin respuesta de perfiles: se queda lo de la app. */ });
+    .catch(function(){
+      if(cache && cache.pendingSync){
+        setProfileSaveStatus_(athleteAtStart, "Perfil guardado en este dispositivo; se sincronizará cuando haya conexión. Pulsa «Guardar perfil» para reintentar.", false);
+      }
+      return false;
+    });
+}
+/* Autoguardado de foto al elegirla o quitarla, sin depender del
+   botón. Nombre = el actual del atleta, aunque el campo esté vacío. */
+function saveProfilePhoto_(athlete, code, photo){
+  var a = ATHLETES[athlete];
+  if(!a) return Promise.resolve(false);
+  if(photo) a.photo = photo; else delete a.photo;
+  if(pendingProfilePhotoFor === athlete){ pendingProfilePhoto = null; pendingProfilePhotoFor = null; }
+  if(current === athlete) applyAthlete();
+  return persistProfileRemote({ athlete: athlete, code: code || "", name: a.name || "", photo: photo || "" });
 }
 function saveProfile(){
-  var a = ATHLETES[current];
+  var athlete = current;
+  var code = sessionCode || "";
+  var a = ATHLETES[athlete];
   if(!a) return;
   var nameInp = $("p-name-input");
   var status = $("profileSaveStatus");
   var newName = nameInp ? nameInp.value.trim().replace(/\s+/g, " ") : "";
-  if(!newName){
+  var cache = readProfileCache_(athlete);
+  var staged = pendingProfilePhotoFor === athlete && pendingProfilePhoto !== null;
+  var hasPending = staged || !!(cache && cache.pendingSync);
+  if(!newName && !hasPending){
     if(status){ status.textContent = "Escribe un nombre para guardar."; status.className = "status profile-save-status"; }
     if(nameInp) nameInp.focus();
     return;
   }
-  a.name = newName;
-  a.short = newName.split(" ")[0];
-  a.ini = initialsFor(newName);
-  if(pendingProfilePhotoFor === current && pendingProfilePhoto !== null){
-    if(a.photo && a.photo.indexOf("blob:") === 0 && a.photo !== pendingProfilePhoto){
-      try{ URL.revokeObjectURL(a.photo); }catch(e){}
-    }
+  /* Nombre vacío con foto pendiente: la foto se guarda igual con el
+     nombre actual del atleta, no se bloquea. */
+  if(newName){ a.name = newName; a.short = newName.split(" ")[0]; a.ini = initialsFor(newName); }
+  if(staged){
     if(pendingProfilePhoto) a.photo = pendingProfilePhoto;
     else delete a.photo;
+  } else if(a.photo === undefined && cache && cache.pendingSync && cache.photo){
+    a.photo = cache.photo;
   }
   pendingProfilePhoto = null;
   pendingProfilePhotoFor = null;
   var photoInput = $("p-photo-input");
   if(photoInput) photoInput.value = "";
-  applyAthlete();
-  /* Guardado persistente y sincronizado: el cambio sale de la
-     memoria de la app hacia el Apps Script (hoja de perfiles). */
-  persistProfileRemote(a);
+  if(current === athlete) applyAthlete();
+  return persistProfileRemote({ athlete: athlete, code: code, name: a.name || "", photo: a.photo || "" });
 }
 function renderProfile(){
   var a = ATHLETES[current];
@@ -6714,6 +6869,7 @@ function unlock(key, openProfile){
      queda visible para poder abrir cualquier perfil. */
   var bar = $("athleteBar");
   if(bar) bar.style.display = GATE_ENABLED ? "none" : "";
+  applyCachedProfile_(key); /* foto/nombre de este dispositivo, al instante */
   applyAthlete();
   syncProgram();
   /* Nombre y foto guardados en la hoja de perfiles: al entrar, se
@@ -7528,43 +7684,35 @@ if(btnFinishWorkoutEl) btnFinishWorkoutEl.addEventListener("click", finishWorkou
 var photoInputEl = $("p-photo-input");
 if(photoInputEl) photoInputEl.addEventListener("change", function(){
   var f = photoInputEl.files && photoInputEl.files[0];
-  var status = $("profileSaveStatus");
   if(!f) return;
+  /* Atleta y código capturados al elegir: la compresión es async y
+     la sesión puede cambiar antes de que termine. */
+  var athleteAtStart = current;
+  var codeAtStart = sessionCode || "";
   if(String(f.type || "").indexOf("image/") !== 0){
-    if(status){ status.textContent = "Elige un archivo de imagen para tu foto."; status.className = "status profile-save-status"; }
+    setProfileSaveStatus_(athleteAtStart, "Elige un archivo de imagen para tu foto.", false);
     photoInputEl.value = "";
     return;
   }
-  if(pendingProfilePhoto && pendingProfilePhoto.indexOf("blob:") === 0){
-    try{ URL.revokeObjectURL(pendingProfilePhoto); }catch(e){}
-  }
-  /* La foto se convierte a data URL reducida (máx. 320 px, JPEG):
-     un blob: solo vive en este dispositivo y en esta sesión, por
-     eso la foto del celular no se veía en la computadora. El data
-     URL sí viaja al Apps Script al guardar y vuelve a cualquier
-     dispositivo al abrir la app. */
+  setProfileSaveStatus_(athleteAtStart, "Guardando tu foto…", false);
+  /* La foto se convierte a data URL con tope garantizado de tamaño
+     y se AUTOGUARDA al elegirla: caché local de ese atleta +
+     servidor con verificación por relectura. Sin botón de por medio. */
   profilePhotoFromFile(f, function(dataUrl){
+    photoInputEl.value = "";
     if(!dataUrl){
-      if(status){ status.textContent = "No se pudo leer esa imagen. Prueba con otra foto."; status.className = "status profile-save-status"; }
+      setProfileSaveStatus_(athleteAtStart, "No se pudo leer esa imagen. Prueba con otra foto.", false);
       return;
     }
-    pendingProfilePhoto = dataUrl;
-    pendingProfilePhotoFor = current;
-    renderProfilePhotoPreview();
-    if(status){ status.textContent = "Foto lista. Pulsa «Guardar perfil» para guardarla."; status.className = "status profile-save-status"; }
+    saveProfilePhoto_(athleteAtStart, codeAtStart, dataUrl);
   });
 });
 var btnRemovePhotoEl = $("btnRemovePhoto");
 if(btnRemovePhotoEl) btnRemovePhotoEl.addEventListener("click", function(){
-  if(pendingProfilePhoto && pendingProfilePhoto.indexOf("blob:") === 0){
-    try{ URL.revokeObjectURL(pendingProfilePhoto); }catch(e){}
-  }
-  pendingProfilePhoto = "";
-  pendingProfilePhotoFor = current;
   if(photoInputEl) photoInputEl.value = "";
-  renderProfilePhotoPreview();
-  var status = $("profileSaveStatus");
-  if(status){ status.textContent = "Foto marcada para quitar. Pulsa «Guardar perfil» para guardar."; status.className = "status profile-save-status"; }
+  /* Quitar también se autoguarda: iniciales persistentes, la foto
+     no resucita al recargar ni desde la caché. */
+  saveProfilePhoto_(current, sessionCode || "", "");
 });
 var nameInputEl = $("p-name-input");
 if(nameInputEl) nameInputEl.addEventListener("keydown", function(ev){

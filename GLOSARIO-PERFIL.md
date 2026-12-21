@@ -23,6 +23,8 @@ El perfil tiene dos partes, con reglas distintas. No se mezclan.
 
 | Campo | Qué es |
 |---|---|
+| Nombre | Nombre visible del atleta; lo edita él con «Guardar perfil» |
+| Foto de perfil | Foto del atleta; se autoguarda al elegirla o quitarla (ver persistencia abajo) |
 | Edad | Edad del atleta, en años |
 | Peso | Peso corporal, en kg |
 | Estatura | Estatura, en cm |
@@ -43,6 +45,38 @@ sabe cuándo cambiaron. Nadie más los edita por él. Los campos nuevos
 principal, FC máxima, modelo de reloj) quedan vacíos — "sin dato" —
 hasta que el atleta los llene; ningún valor se inventa, se deduce ni se
 copia de otro atleta.
+
+### Nombre y foto: persistencia (21 Dic 2026)
+
+El nombre y la foto no viven solo en la memoria de la app. Regla
+única, dueña este glosario:
+
+- **Autoguardado de foto.** Elegir foto o quitarla guarda de
+  inmediato, sin depender del botón «Guardar perfil»; el botón queda
+  para el nombre y como reintento de sincronización. Si el campo
+  nombre está vacío, la foto se guarda igual con el nombre actual
+  del atleta.
+- **Tope de tamaño garantizado.** La foto se comprime en la app
+  (tamaño/calidad iterativos) hasta que el data URL mide máximo
+  35,000 caracteres, para que siempre quepa en una celda de la hoja
+  «Perfiles» y nunca entre a una ruta de archivo compartido con
+  link. Si la imagen no se puede decodificar, error honesto; nunca
+  se guarda el archivo crudo.
+- **Caché local por atleta.** Nombre/foto quedan en localStorage
+  bajo clave de ese atleta, validada contra su dueño antes de
+  pintar: sobreviven recargar/cerrar en ese dispositivo, incluido
+  quitar la foto (iniciales, sin resucitar). La caché de un atleta
+  nunca se aplica a otro.
+- **El servidor manda al entrar.** Se pinta primero la caché del
+  atleta en sesión; después, si el servidor trae fila de ese
+  atleta, es autoritativa (foto vacía = quitada) y actualiza la
+  caché. Si no trae fila y la caché quedó pendiente de sincronizar,
+  se reintenta el guardado al entrar.
+- **✓ solo verificado.** El aviso de guardado y sincronizado solo
+  aparece tras releer los perfiles del servidor y confirmar que la
+  fila del atleta trae lo enviado. Si el servidor responde error,
+  se muestra su texto; si no hay respuesta, se dice que quedó en
+  este dispositivo y pendiente de sincronizar.
 
 ### Métricas del reloj: solo lectura
 
