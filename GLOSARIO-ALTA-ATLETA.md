@@ -144,9 +144,9 @@ atleta, su código y ese mismo enlace, solo con autorización de Lenin.
 
 ## Estado al 21 Dic 2026
 
-El formulario está especificado en `FORMULARIO-ALTA-ATLETA.md` pero
-**sin publicar**: Google Forms no está conectado todavía, así que el
-enlace aún no existe. Primer caso en espera: Leonardo Valdéz,
-pendiente de llenar el formulario y del código que elija Lenin; no se
-le ha creado carpeta, Sheet, usuario ni código, y su disciplina y
-datos quedan «sin dato» hasta su respuesta.
+El formulario está creado y publicado (21 Dic 2026), especificado en
+`FORMULARIO-ALTA-ATLETA.md`. Enlace de respuesta para el atleta:
+https://docs.google.com/forms/d/e/1FAIpQLSeu2cTigJWHpGq20ECH79J0O4cMumAbf5nHJ6eK0wF220mRGA/viewform
+Primer caso: Leonardo Valdéz, pendiente de llenarlo y del código que
+elija Lenin; no se le ha creado carpeta, Sheet, usuario ni código, y
+su disciplina y datos quedan «sin dato» hasta su respuesta.

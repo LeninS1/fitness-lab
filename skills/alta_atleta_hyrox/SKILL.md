@@ -18,11 +18,13 @@ el alta está incompleta.
 
 ## Estado al 21 Dic 2026
 
-- El formulario está especificado pero **sin publicar**: Google Forms
-  no está conectado. En cuanto Lenin lo conecte, crear el formulario
-  tal cual `FORMULARIO-ALTA-ATLETA.md`, verificar el enlace abriéndolo
-  sin sesión, y anotar el enlace vigente en ese archivo.
-- Primer caso en espera: **Leonardo Valdéz**. Pendiente de que llene el
+- El formulario está creado y publicado (21 Dic 2026), aceptando
+  respuestas, verificado abriendo el enlace sin sesión. Enlace de
+  respuesta: https://docs.google.com/forms/d/e/1FAIpQLSeu2cTigJWHpGq20ECH79J0O4cMumAbf5nHJ6eK0wF220mRGA/viewform
+  Especificación y enlace vigente viven en `FORMULARIO-ALTA-ATLETA.md`;
+  si el formulario cambia, se actualiza ese archivo en el mismo
+  movimiento.
+- Primer caso: **Leonardo Valdéz**. Pendiente de que llene el
   formulario y del código que elija Lenin. No crearle carpeta, Sheet,
   usuario ni código antes de su respuesta aprobada; su disciplina y
   datos son «sin dato» hasta que responda. (No confundir con la
@@ -33,16 +35,15 @@ el alta está incompleta.
 
 ### 1. Enviar el enlace del formulario
 
-- Mandarle al atleta el enlace vigente de `FORMULARIO-ALTA-ATLETA.md`
-  (cuando exista). Él lo llena una vez; no necesita cuenta de Google
-  ni se le pide ninguna contraseña.
-- Si el enlace aún no existe porque Forms no está conectado, decirlo
-  así y dejar el alta en espera de ese paso. No improvisar preguntas
-  sueltas por chat como sustituto silencioso del formulario.
+- Mandarle al atleta el enlace vigente de `FORMULARIO-ALTA-ATLETA.md`.
+  Él lo llena una vez; no necesita cuenta de Google ni se le pide
+  ninguna contraseña. Nunca el enlace de edición.
+- No improvisar preguntas sueltas por chat como sustituto silencioso
+  del formulario.
 
 ### 2. Leer la respuesta y presentarla a Lenin para aprobación
 
-- Leer la respuesta en la hoja privada de respuestas y presentársela
+- Leer la respuesta con el conector de Google Forms y presentársela
   a Lenin tal cual: datos que trae y «sin dato» en lo que venga en
   blanco. Sin rellenar huecos, sin estimar marcas, sin calcular FC
   máxima (solo vale si él ya la conoce).

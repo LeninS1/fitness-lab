@@ -8,13 +8,15 @@ formulario-primero, se le manda un enlace y él lo llena). El glosario
 solo especifica el formulario: qué se pregunta y a dónde va cada
 respuesta. Si cambia una pregunta, se toca este archivo nada más.
 
-**Estado al 21 Dic 2026: sin publicar.** Google Forms no está conectado
-todavía, así que el enlace aún no existe. En cuanto Lenin conecte
-Google Forms, se crea el formulario tal cual está especificado aquí, se
-verifica abriendo el enlace, y el enlace queda anotado en este archivo
-(sección «Enlace vigente»). Primer caso en espera: Leonardo Valdéz,
-pendiente de este formulario y del código que elija Lenin. No se le
-crea carpeta, Sheet, usuario ni código antes de su respuesta aprobada.
+**Estado al 21 Dic 2026: creado y publicado.** Lenin conectó Google
+Forms ese día; el formulario se creó tal cual esta especificación, se
+publicó aceptando respuestas y se verificó abriendo el enlace de
+respuesta sin sesión iniciada. Enlace vigente abajo. Primer caso:
+Leonardo Valdéz, pendiente de llenarlo y del código que elija Lenin.
+No se le crea carpeta, Sheet, usuario ni código antes de su respuesta
+aprobada. Este archivo y el formulario real se mantienen alineados
+pregunta por pregunta: si cambia uno, cambia el otro en el mismo
+movimiento.
 
 ## Reglas del formulario
 
@@ -44,24 +46,37 @@ crea carpeta, Sheet, usuario ni código antes de su respuesta aprobada.
   > ninguna contraseña. Tus respuestas solo las ve tu entrenador para
   > programarte.
 
-- **Mensaje de confirmación al enviar** (texto literal):
+- **Mensaje de confirmación al enviar** (texto deseado):
 
   > Listo, ya tenemos tus datos. Lenin revisa tu alta y te entrega tu
   > código de acceso a Fitness Lab. No necesitas hacer nada más por
   > ahora.
 
-- Ajustes: sin inicio de sesión obligatorio; no limitar a una respuesta
-  (sin inicio de sesión no se puede); permitir enviar sin responder las
-  opcionales; respuestas vinculadas a una hoja de cálculo privada de
-  Lenin (nunca compartida con atletas); notificación por correo a Lenin
-  al recibir respuesta, si Forms lo permite en su cuenta.
-- Al publicar: verificar el enlace abriéndolo como lo vería el atleta
-  (sin sesión iniciada), mandar una respuesta de prueba marcada como
-  prueba y borrarla de la hoja de respuestas, y anotar el enlace abajo.
+  La API de Forms no permite fijar este mensaje: el formulario real
+  muestra por ahora el mensaje predeterminado de Google. Para poner el
+  texto de arriba hay que pegarlo en la interfaz de Forms
+  (Configuración > Presentación > Mensaje de confirmación); queda como
+  paso opcional de Lenin, no bloquea el alta.
+- Ajustes reales del formulario publicado: sin inicio de sesión
+  obligatorio y sin recopilación automática de correo (el correo se
+  pregunta como campo, pregunta 2); no se limita a una respuesta;
+  las opcionales pueden ir en blanco. Las respuestas se leen con el
+  conector de Google Forms; no hay hoja de cálculo vinculada (la API
+  no la vincula; vincularla es opcional desde la interfaz de Forms y
+  nunca se comparte con atletas). La notificación por correo al
+  recibir respuesta tampoco se configura por API: queda sin dato si
+  está activa en la cuenta.
+- Sin validación de formato por API: correo, estatura, peso, años y FC
+  máxima son respuesta corta con la ayuda indicando el formato; al
+  leer la respuesta se revisa que el dato tenga sentido antes de
+  volcarlo.
 
 ## Enlace vigente
 
-- Sin dato (pendiente de conectar Google Forms y publicar, 21 Dic 2026).
+- Enlace de respuesta (el que se le manda al atleta, publicado y
+  aceptando respuestas desde el 21 Dic 2026):
+  https://docs.google.com/forms/d/e/1FAIpQLSeu2cTigJWHpGq20ECH79J0O4cMumAbf5nHJ6eK0wF220mRGA/viewform
+- Nunca se comparte el enlace de edición del formulario.
 
 ## Secciones y preguntas
 
@@ -78,7 +93,7 @@ para programar, no se imprime en la app).
 | # | Pregunta | Tipo | Obligatoria | Opciones / ayuda | Destino |
 |---|---|---|---|---|---|
 | 1 | Nombre completo | Respuesta corta | Sí | Como quieres que aparezca en tu perfil | Accesos (Atleta), ATHLETES, carpeta y Sheets |
-| 2 | Correo electrónico | Respuesta corta (validación de correo) | Sí | El que revisas; ahí te llega lo de tu cuenta | Accesos (Correo) |
+| 2 | Correo electrónico | Respuesta corta | Sí | El que revisas; ahí te llega lo de tu cuenta | Accesos (Correo) |
 | 3 | WhatsApp (con lada) | Respuesta corta | No | Solo para coordinar tu entrenamiento | Perfil y objetivos (contacto) |
 | 4 | Ciudad donde entrenas | Respuesta corta | No | Ciudad y, si quieres, tu gimnasio | Perfil y objetivos |
 
@@ -86,7 +101,7 @@ para programar, no se imprime en la app).
 
 | # | Pregunta | Tipo | Obligatoria | Opciones / ayuda | Destino |
 |---|---|---|---|---|---|
-| 5 | Disciplina principal | Opción múltiple | Sí | HYROX / Gym (fuerza e hipertrofia) / Halterofilia / Carrera / Otra (especificar) | Perfil y objetivos, programación |
+| 5 | Disciplina principal | Opción múltiple | Sí | HYROX / Gym (fuerza e hipertrofia) / Halterofilia / Carrera / Otra | Perfil y objetivos, programación |
 | 6 | Si compites en HYROX, ¿en qué categoría? | Respuesta corta | No | Ej. Open Men Solo, Pro Women Doubles. Si no compites, déjalo en blanco | Perfil y objetivos (categoría HYROX) |
 | 7 | Objetivo principal | Párrafo | Sí | Qué quieres lograr, en tus palabras. Ej. bajar de 70 min en HYROX, ganar músculo, tu primer evento | Perfil y objetivos (objetivo principal) |
 | 8 | ¿Tienes evento o fecha objetivo? | Respuesta corta | No | Nombre del evento y fecha, si ya la tienes. Si no, en blanco | Perfil y objetivos, programación (ciclo) |
@@ -98,9 +113,9 @@ para programar, no se imprime en la app).
 |---|---|---|---|---|---|
 | 10 | Fecha de nacimiento | Fecha | Sí | La edad se calcula sola desde esta fecha | Perfil y objetivos (edad por fórmula) |
 | 11 | Sexo | Opción múltiple | Sí | Femenino / Masculino | Perfil y objetivos |
-| 12 | Estatura (cm) | Respuesta corta (número) | Sí | En centímetros. Ej. 187 | Perfil y objetivos |
-| 13 | Peso actual (kg) | Respuesta corta (número) | Sí | El de hoy, aproximado está bien | Perfil y objetivos |
-| 14 | Años entrenando | Respuesta corta (número) | Sí | Años en total, aunque no sean seguidos | Perfil y objetivos |
+| 12 | Estatura (cm) | Respuesta corta | Sí | En centímetros. Ej. 187 | Perfil y objetivos |
+| 13 | Peso actual (kg) | Respuesta corta | Sí | El de hoy, aproximado está bien | Perfil y objetivos |
+| 14 | Años entrenando | Respuesta corta | Sí | Años en total, aunque no sean seguidos | Perfil y objetivos |
 | 15 | Nivel actual | Opción múltiple | Sí | Principiante / Intermedio / Avanzado / Competidor. Sé honesto: de aquí sale tu carga inicial | Perfil y objetivos, programación |
 
 ### Sección 4 — Disponibilidad y equipo
@@ -128,7 +143,7 @@ para programar, no se imprime en la app).
 | 24 | ¿Usas reloj o banda para entrenar? | Opción múltiple | Sí | Sí / No | Perfil y objetivos |
 | 25 | Marca y modelo del reloj | Respuesta corta | No | Ej. Garmin Fénix 8, COROS Vertix 2, Apple Watch. Solo si usas | Perfil y objetivos (modelo de reloj) |
 | 26 | ¿Duermes con el reloj puesto? | Opción múltiple | No | Sí / A veces / No. De ahí salen sueño, HRV y readiness | Perfil y objetivos, programación (métricas) |
-| 27 | FC máxima, solo si ya la conoces | Respuesta corta (número) | No | En ppm, solo si la mediste en un test o tu reloj la estima. Si no la sabes, déjalo en blanco: no se calcula | Perfil y objetivos (FC máxima) |
+| 27 | FC máxima, solo si ya la conoces | Respuesta corta | No | En ppm, solo si la mediste en un test o tu reloj la estima. Si no la sabes, déjalo en blanco: no se calcula | Perfil y objetivos (FC máxima) |
 
 ### Sección 7 — Marcas actuales (opcional)
 
@@ -163,8 +178,9 @@ Total: 9 secciones, 37 preguntas (18 obligatorias, 19 opcionales).
 
 ## Qué pasa con la respuesta
 
-1. La respuesta llega a la hoja privada de respuestas. Nada se crea
-   solo: ni usuario, ni código, ni carpeta.
+1. La respuesta llega al formulario y se lee con el conector de
+   Google Forms. Nada se crea solo: ni usuario, ni código, ni
+   carpeta.
 2. Muse lee la respuesta y se la presenta a Lenin tal cual, marcando
    «sin dato» lo que venga en blanco. Lenin aprueba el alta y elige el
    código de 4 dígitos.
