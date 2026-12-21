@@ -36,16 +36,20 @@
     white-space:nowrap;transition:background .15s,color .15s}
   .dimensiones a:hover{color:var(--text)}
   .dimensiones a.activa{background:var(--accent);color:#111}
-  main{display:grid;grid-template-columns:minmax(480px,1.05fr) minmax(520px,1fr);
-    gap:14px;padding:12px 16px;align-items:start;max-width:1560px;margin:0 auto}
-  .col{display:grid;gap:14px;align-content:start;min-width:0}
+  /* Tres columnas (21 Dic 2026): mecanismo+vector izquierda,
+     perfil+tabla centro, semáforo Norkin derecha; todo visible
+     sin scroll en escritorio. */
+  main{display:grid;
+    grid-template-columns:minmax(330px,.92fr) minmax(470px,1.24fr) minmax(320px,1fr);
+    gap:12px;padding:10px 14px;align-items:start;max-width:1680px;margin:0 auto}
+  .col{display:grid;gap:12px;align-content:start;min-width:0}
   .card{background:var(--surface);border:1px solid var(--line);
-    border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);min-width:0}
-  h3{margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.14em;
+    border-radius:var(--radius);padding:11px 12px;box-shadow:var(--shadow);min-width:0}
+  h3{margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:.14em;
     text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;white-space:nowrap}
   h3::after{content:"";flex:1;height:1px;background:var(--line)}
   .escena{position:relative;background:#000;border:1px solid var(--line);
-    border-radius:10px;overflow:hidden;height:calc(100vh - 200px);min-height:480px}
+    border-radius:10px;overflow:hidden;height:calc(100vh - 450px);min-height:360px}
   canvas#mecanismo{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
   canvas#mecanismo:active{cursor:grabbing}
   .fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -78,10 +82,12 @@
   .vectorGrid .num input{width:100%;padding:3px 4px;font-family:"JetBrains Mono",monospace;
     font-size:13px;font-weight:700;text-align:center;border-radius:8px}
   .vectorGrid .num input:disabled{opacity:.75}
+  .vectorGrid .num span{font-size:7px;letter-spacing:.02em}
   @media(max-width:640px){.vectorGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
   table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
-  th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
-    text-align:right;padding:4px 5px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);
+    text-align:right;padding:4px 4px;border-bottom:1px solid var(--line);
+    white-space:normal;line-height:1.2;vertical-align:bottom}
   th:first-child{text-align:left}
   td{padding:4px 5px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
   td:first-child{text-align:left;white-space:nowrap;font-weight:600;font-size:12.5px}
@@ -105,26 +111,27 @@
     margin-right:6px;vertical-align:-1px;background:#8b98a9}
   td .art .puntoSem{width:8px;height:8px;margin-right:4px}
   .emgGrid{display:grid;gap:6px}
-  .emgFila{display:grid;grid-template-columns:170px 1fr;gap:3px 10px;
+  .emgFila{display:grid;grid-template-columns:1fr;gap:2px;
     background:var(--surface2);border:1px solid var(--line);border-radius:8px;
-    padding:7px 9px;font-size:11.5px;min-width:0}
-  .emgFila .art{font-weight:800;text-transform:capitalize}
-  .emgFila .motivo{display:block;color:var(--muted);font-size:10.5px;
+    padding:6px 8px;font-size:11px;min-width:0}
+  .emgFila .art{font-weight:800;text-transform:capitalize;line-height:1.35}
+  .emgFila .motivo{display:inline;margin-left:6px;color:var(--muted);font-size:10.5px;
     font-weight:600;text-transform:none;line-height:1.35}
-  .emgFila .cand{color:var(--text);line-height:1.4}
-  .emgFila .medir{display:block;color:var(--muted);font-size:10.5px;line-height:1.35}
-  .emgRegistro{display:flex;gap:6px;flex-wrap:wrap;align-items:center;grid-column:1/-1}
-  .emgRegistro input[type=number]{width:72px}
-  .emgRegistro input[type=date],.emgRegistro select{padding:5px 7px;border-radius:8px;
+  .emgFila .cand{color:var(--text);line-height:1.35}
+  .emgFila .medir{display:inline;margin-left:6px;color:var(--muted);font-size:10.5px;line-height:1.35}
+  .emgRegistro{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:2px}
+  .emgRegistro input[type=number]{width:58px;padding:4px 6px;font-size:12px}
+  .emgRegistro input[type=date],.emgRegistro select{padding:4px 5px;border-radius:8px;
     border:1px solid var(--line);background:var(--surface);color:var(--text);
-    font:600 12px Inter,sans-serif}
+    font:600 11.5px Inter,sans-serif}
+  .emgRegistro .estadoEmg{flex:1 1 100%}
   .estadoEmg{color:var(--muted);font-size:10.5px;font-weight:600}
   @media(max-width:640px){.emgFila{grid-template-columns:1fr}}
   .formula{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;
     color:var(--accent);white-space:nowrap}
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#223047;border-radius:8px}
   ::-webkit-scrollbar-track{background:transparent}
-  @media(max-width:1080px){
+  @media(max-width:1220px){
     main{grid-template-columns:1fr;padding:12px}
     .escena{height:56vh;min-height:420px}
   }
@@ -157,6 +164,7 @@
   </nav>
 </header>
 <main>
+  <div class="col">
   <section class="card">
     <h3>Mecanismo de perfil · 2D</h3>
     <div class="escena"><canvas id="mecanismo"></canvas></div>
@@ -166,30 +174,6 @@
       <button class="sec preset" data-preset="sentadilla" type="button">Sentadilla</button>
     </div>
   </section>
-  <div class="col">
-    <section class="card">
-      <h3>Perfil del atleta</h3>
-      <div class="fila">
-        <label class="campo">Código de atleta
-          <input id="codigo" type="password" inputmode="numeric" autocomplete="off"
-            maxlength="4" placeholder="····" style="width:84px;text-align:center;letter-spacing:.3em">
-        </label>
-        <button id="cargarPerfil" type="button">Cargar perfil</button>
-      </div>
-
-      <div class="perfilGrid" id="perfilGrid">
-        <div class="num"><b id="perfilAtleta">—</b><span>Atleta</span></div>
-        <div class="num"><b id="perfilMasa">—</b><span>Masa</span></div>
-        <div class="num"><b id="perfilAltura">—</b><span>Altura</span></div>
-        <div class="num"><b id="perfilL0">—</b><span>Pie · L₀</span></div>
-        <div class="num"><b id="perfilL1">—</b><span>Tibia · L₁</span></div>
-        <div class="num"><b id="perfilL2">—</b><span>Fémur · L₂</span></div>
-        <div class="num"><b id="perfilL3">—</b><span>Tronco · L₃</span></div>
-        <div class="num"><b id="perfilL4">—</b><span>Brazo · L₄</span></div>
-        <div class="num"><b id="perfilL5">—</b><span>Antebrazo · L₅</span></div>
-      </div>
-      <div class="estado" id="estadoPerfil"></div>
-    </section>
     <section class="card">
       <h3>Vector de fuerza</h3>
       <div class="fila">
@@ -220,6 +204,31 @@
         </div>
       </div>
     </section>
+  </div>
+  <div class="col">
+    <section class="card">
+      <h3>Perfil del atleta</h3>
+      <div class="fila">
+        <label class="campo">Código de atleta
+          <input id="codigo" type="password" inputmode="numeric" autocomplete="off"
+            maxlength="4" placeholder="····" style="width:84px;text-align:center;letter-spacing:.3em">
+        </label>
+        <button id="cargarPerfil" type="button">Cargar perfil</button>
+      </div>
+
+      <div class="perfilGrid" id="perfilGrid">
+        <div class="num"><b id="perfilAtleta">—</b><span>Atleta</span></div>
+        <div class="num"><b id="perfilMasa">—</b><span>Masa</span></div>
+        <div class="num"><b id="perfilAltura">—</b><span>Altura</span></div>
+        <div class="num"><b id="perfilL0">—</b><span>Pie · L₀</span></div>
+        <div class="num"><b id="perfilL1">—</b><span>Tibia · L₁</span></div>
+        <div class="num"><b id="perfilL2">—</b><span>Fémur · L₂</span></div>
+        <div class="num"><b id="perfilL3">—</b><span>Tronco · L₃</span></div>
+        <div class="num"><b id="perfilL4">—</b><span>Brazo · L₄</span></div>
+        <div class="num"><b id="perfilL5">—</b><span>Antebrazo · L₅</span></div>
+      </div>
+      <div class="estado" id="estadoPerfil"></div>
+    </section>
     <section class="card">
       <h3>Tabla de valores · <span class="formula">Mⱼ = Σ mₙ</span></h3>
       <table id="tabla">
@@ -239,6 +248,8 @@
         El ángulo solo no nombra al músculo protagonista: falta el brazo interno r(θ). Sin F capturada en Peso, axial/transversal/mₙ/Mⱼ quedan sin dato.
         <b>L₅ termina en la muñeca</b> (codo→muñeca, donde se aplica el vector): una medida codo→punta de dedos no llena L₅, queda sin dato hasta medir codo→muñeca.</p>
     </section>
+    </div>
+  <div class="col">
     <section class="card">
       <h3>Semáforo Norkin · capa EMG</h3>
       <div class="emgGrid" id="emgGrid"></div>
