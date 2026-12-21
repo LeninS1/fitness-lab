@@ -12,7 +12,8 @@
   *{box-sizing:border-box}
   body{margin:0;color:var(--text);background:var(--bg);
     font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
-    font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+    font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
+    display:flex;flex-direction:column;min-height:100vh}
   header{display:flex;align-items:center;gap:12px;padding:12px 20px 10px;flex-wrap:wrap;
     border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0e131c,#0a0d12)}
   h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.06em;white-space:nowrap}
@@ -36,13 +37,20 @@
     white-space:nowrap;transition:background .15s,color .15s}
   .dimensiones a:hover{color:var(--text)}
   .dimensiones a.activa{background:var(--accent);color:#111}
-  /* Tres columnas (21 Dic 2026): mecanismo+vector izquierda,
-     perfil+tabla centro, semáforo Norkin derecha; todo visible
-     sin scroll en escritorio. */
-  main{display:grid;
-    grid-template-columns:minmax(330px,.92fr) minmax(470px,1.24fr) minmax(320px,1fr);
+  /* Tres columnas (21 Dic 2026): mecanismo solo a la izquierda a
+     todo el alto, perfil+tabla+óptima centro, semáforo+movimiento
+     +vector derecha; todo visible sin scroll en escritorio. */
+  main{display:grid;flex:1;min-height:0;
+    grid-template-columns:minmax(380px,1.05fr) minmax(470px,1.15fr) minmax(430px,1.05fr);
     gap:12px;padding:10px 20px;align-items:stretch}
   .col{display:grid;gap:12px;align-content:start;min-width:0}
+  .colIzq{display:flex;flex-direction:column}
+  .colIzq .card{flex:1;display:flex;flex-direction:column}
+  .colDer{gap:10px;align-content:stretch;grid-template-rows:auto 1fr auto}
+  .colDer .cardMov{display:flex;flex-direction:column}
+  .colDer .movGrid{flex:1;grid-template-rows:auto auto minmax(72px,1fr) auto}
+  .colDer .card{padding:10px 11px}
+  .colDer h3{margin-bottom:6px}
   .colCentro{grid-template-rows:auto 1fr auto;align-content:stretch}
   .colCentro .cardTabla{display:flex;flex-direction:column}
   .colCentro .cardTabla table{flex:1}
@@ -53,8 +61,8 @@
     text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;white-space:nowrap}
   h3::after{content:"";flex:1;height:1px;background:var(--line)}
   .escena{position:relative;background:#000;border:1px solid var(--line);
-    border-radius:10px;overflow:hidden;height:calc(100vh - 642px);min-height:258px}
-  canvas#mecanismo{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+    border-radius:10px;overflow:hidden;flex:1;min-height:0}
+  canvas#mecanismo{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
   canvas#mecanismo:active{cursor:grabbing}
   .fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .fila + .fila{margin-top:8px}
@@ -114,20 +122,20 @@
   .puntoSem{display:inline-block;width:9px;height:9px;border-radius:50%;
     margin-right:6px;vertical-align:-1px;background:#8b98a9}
   td .art .puntoSem{width:8px;height:8px;margin-right:4px}
-  .emgGrid{display:grid;gap:6px}
-  .emgFila{display:grid;grid-template-columns:1fr;gap:2px;
+  .emgGrid{display:grid;gap:5px}
+  .emgFila{display:grid;grid-template-columns:1fr;gap:1px;
     background:var(--surface2);border:1px solid var(--line);border-radius:8px;
-    padding:6px 8px;font-size:11px;min-width:0}
-  .emgFila .art{font-weight:800;text-transform:capitalize;line-height:1.35}
+    padding:5px 7px;font-size:11px;min-width:0}
+  .emgFila .art{font-weight:800;text-transform:capitalize;line-height:1.28}
   .emgFila .motivo{display:inline;margin-left:6px;color:var(--muted);font-size:10.5px;
-    font-weight:600;text-transform:none;line-height:1.35}
-  .emgFila .cand{color:var(--text);line-height:1.35}
-  .emgFila .medir{display:inline;margin-left:6px;color:var(--muted);font-size:10.5px;line-height:1.35}
+    font-weight:600;text-transform:none;line-height:1.28}
+  .emgFila .cand{color:var(--text);line-height:1.28}
+  .emgFila .medir{display:inline;margin-left:6px;color:var(--muted);font-size:10.5px;line-height:1.28}
   .emgRegistro{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:2px}
-  .emgRegistro input[type=number]{width:58px;padding:4px 6px;font-size:12px}
-  .emgRegistro input[type=date],.emgRegistro select{padding:4px 5px;border-radius:8px;
+  .emgRegistro input[type=number]{width:54px;padding:3px 5px;font-size:11.5px}
+  .emgRegistro input[type=date],.emgRegistro select{padding:3px 4px;border-radius:8px;
     border:1px solid var(--line);background:var(--surface);color:var(--text);
-    font:600 11.5px Inter,sans-serif}
+    font:600 11px Inter,sans-serif}
   .emgRegistro .estadoEmg{flex:1 1 100%}
   .estadoEmg{color:var(--muted);font-size:10.5px;font-weight:600}
   @media(max-width:640px){.emgFila{grid-template-columns:1fr}}
@@ -136,7 +144,8 @@
   .movFila button{padding:6px 9px;font-size:12px}
   .movFila input[type=range]{flex:1;min-width:90px;width:auto}
   .movPct{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:12px;min-width:38px;text-align:right}
-  #graficaMj{width:100%;height:92px;display:block;background:#000;border:1px solid var(--line);border-radius:8px}
+  .graficaWrap{position:relative;min-height:0}
+  #graficaMj{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;border:1px solid var(--line);border-radius:8px}
   .mjMax{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
   .mjMax .num b{font-size:11px;padding:2px}
   .formula{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;
@@ -160,21 +169,31 @@
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#223047;border-radius:8px}
   ::-webkit-scrollbar-track{background:transparent}
   @media(max-height:950px) and (min-width:1221px){
-    .escena{height:calc(100vh - 668px);min-height:232px}
-    #graficaMj{height:60px}
+    .colDer .movGrid{grid-template-rows:auto auto minmax(32px,1fr) auto}
     .col{gap:9px}.card{padding:9px 11px}h3{margin-bottom:6px}
     .movGrid{gap:5px}.vectorGrid{margin-top:6px}.fila + .fila{margin-top:6px}
     .perfilGrid{gap:4px;margin-top:6px}.perfilGrid .num b{font-size:11.5px;padding:2px}
     .estado{min-height:0;margin-top:3px}
     .optGrid{gap:4px}.optMejoras{font-size:11px;line-height:1.35}
     .colCentro td{padding-top:2px;padding-bottom:2px}
-    header{padding:8px 20px 7px}main{padding:8px 20px}
-    .escena{height:calc(100vh - 726px);min-height:196px}
-    #graficaMj{height:46px}
+    header{padding:6px 20px 5px}main{padding:6px 20px}
     .movFila button{padding:4px 6px;font-size:11px}
-    .emgGrid{gap:4px}.emgFila{padding:4px 6px;font-size:10.5px}
-    .emgRegistro input[type=number]{padding:2px 4px}
+    .modo button{padding:4px 7px}
+    .colDer{gap:8px}.colDer .card{padding:8px 10px}.colDer h3{margin-bottom:5px}
+    .emgGrid{gap:3px}.emgFila{padding:2px 6px;font-size:10px}
+    .movGrid{gap:3px}.vectorGrid{margin-top:4px}
+    .optMejoras{font-size:10.5px;line-height:1.25}
+    .optMejoras li{margin:0}
+    .colCentro td{padding-top:1px;padding-bottom:1px}
+    .emgFila .art,.emgFila .cand{line-height:1.22}
+    .movFila button{padding:3px 6px}
+    .vectorGrid .num b{padding:2px}
+    .emgFila .motivo,.emgFila .medir{font-size:10px}
+    .emgRegistro{gap:4px}
+    .emgRegistro input[type=number]{width:48px;padding:2px 3px;font-size:10.5px}
+    .emgRegistro input[type=date]{width:112px}
     .emgRegistro input[type=date],.emgRegistro select{padding:2px 3px;font-size:10.5px}
+    .estadoEmg{font-size:10px}
     .optFila button{padding:4px 6px;font-size:11px}
     td input[type=number]{padding:2px 4px}
     .optFila .modo button{padding:3px 5px;font-size:10px}
@@ -184,9 +203,13 @@
     .optFila select{padding:3px 4px;font-size:10.5px}
     .optFila input[type=number]{width:54px;padding:3px 4px}
   }
+  @media(max-width:1550px) and (min-width:1221px){.fijo span{display:none}}
   @media(max-width:1220px){
+    body{display:block;min-height:0}
     main{grid-template-columns:1fr;padding:12px}
-    .escena{height:56vh;min-height:420px}
+    .colDer{grid-template-rows:none}
+    .graficaWrap{height:92px}
+    .escena{flex:none;height:56vh;min-height:420px}
   }
   @media(max-width:640px){
     h1{font-size:13px}.badge{display:none}
@@ -218,72 +241,16 @@
   </nav>
 </header>
 <main>
-  <div class="col">
+  <div class="col colIzq">
   <section class="card">
     <h3>Mecanismo de perfil · 2D</h3>
     <div class="escena"><canvas id="mecanismo"></canvas></div>
-    <div class="fila" style="margin-top:10px">
+    <div class="fila" style="margin-top:6px">
       <button class="sec preset" data-preset="depie" type="button">De pie</button>
       <button class="sec preset" data-preset="bisagra" type="button">Bisagra</button>
       <button class="sec preset" data-preset="sentadilla" type="button">Sentadilla</button>
     </div>
   </section>
-    <section class="card">
-      <h3>Movimiento · esquema</h3>
-      <div class="movGrid">
-        <div class="movFila">
-          <div class="modo" role="group" aria-label="Movimiento">
-            <button type="button" data-mov="curl" class="on">Curl</button>
-            <button type="button" data-mov="sentadilla">Sentadilla</button>
-            <button type="button" data-mov="bisagra">Bisagra</button>
-            <button type="button" data-mov="hipthrust">Hip thrust</button>
-          </div>
-          <button class="sec" id="movPlay" type="button" aria-pressed="false">▶ Reproducir</button>
-          <button class="sec on" id="movLoop" type="button" aria-pressed="true">Bucle</button>
-        </div>
-        <div class="movFila">
-          <input id="movTiempo" type="range" min="0" max="1000" step="1" value="0" aria-label="Instante del ciclo">
-          <span class="movPct" id="movPct">0%</span>
-          <div class="modo" role="group" aria-label="Velocidad">
-            <button type="button" data-vel="0.25">0.25×</button>
-            <button type="button" data-vel="0.5">0.5×</button>
-            <button type="button" data-vel="1" class="on">1×</button>
-          </div>
-        </div>
-        <canvas id="graficaMj" aria-label="Gráfica Mj en el ciclo"></canvas>
-        <div class="mjMax" id="mjMax"></div>
-      </div>
-    </section>
-    <section class="card">
-      <h3>Vector de fuerza · <span id="puntoAplicacion">muñeca</span></h3>
-      <div class="fila">
-        <div class="modo" role="group" aria-label="Modo del vector">
-          <button id="modoPeso" class="on" type="button">Peso</button>
-          <button id="modoMaquina" type="button">Máquina</button>
-        </div>
-        <label class="campo">F (kg)
-          <input id="fuerza" type="number" min="0" step="0.5" placeholder="sin dato">
-        </label>
-        <button class="sec" id="ejemploF" type="button">Ejemplo F=20 kg</button>
-      </div>
-      <div class="vectorGrid">
-        <div class="num"><input id="fx" type="number" step="1" placeholder="—" aria-label="Fx en newtons" disabled><span>Fx (N)</span></div>
-        <div class="num"><input id="fy" type="number" step="1" placeholder="—" aria-label="Fy en newtons" disabled><span>Fy (N)</span></div>
-        <div class="num"><b id="fMag">—</b><span>|F| (N)</span></div>
-        <div class="num"><b id="fKg">—</b><span>Equiv. (kg)</span></div>
-        <div class="num"><b id="fDir">—</b><span>Dirección vs X (°)</span></div>
-      </div>
-      <div class="fila" style="margin-top:10px">
-        <button class="sec" id="compToggle" type="button" aria-pressed="false">Componentes por eslabón</button>
-        <div class="modo apagado" id="compSel" role="group" aria-label="Eslabón de la descomposición">
-          <button type="button" data-comp="1">L₁</button>
-          <button type="button" data-comp="2">L₂</button>
-          <button type="button" data-comp="3">L₃</button>
-          <button type="button" data-comp="4">L₄</button>
-          <button type="button" data-comp="5" class="on">L₅</button>
-        </div>
-      </div>
-    </section>
   </div>
   <div class="col colCentro">
     <section class="card">
@@ -367,14 +334,66 @@
       </div>
     </section>
     </div>
-  <div class="col">
+  <div class="col colDer">
     <section class="card">
       <h3>Semáforo Norkin · capa EMG</h3>
       <div class="emgGrid" id="emgGrid"></div>
-      <p class="sub" style="margin:8px 0 0">Marco Norkin/AAOS de la repo (<b>rangos_articulares.py</b>): guía de plausibilidad, no límite del atleta.
-        Amarillo a ≤10° del borde o fuera de la capacidad medida; rojo fuera de Norkin: compensación o error, nunca objetivo.
-        Capacidad medida del perfil: <b id="capacidadEstado">sin dato</b>.
-        Candidato <b>probable por mecanismo, no medido</b>; %MVC no es fuerza ni momento. Registro EMG solo en esta sesión, no se deposita.</p>
+    </section>
+    <section class="card cardMov">
+      <h3>Movimiento · esquema</h3>
+      <div class="movGrid">
+        <div class="movFila">
+          <div class="modo" role="group" aria-label="Movimiento">
+            <button type="button" data-mov="curl" class="on">Curl</button>
+            <button type="button" data-mov="sentadilla">Sentadilla</button>
+            <button type="button" data-mov="bisagra">Bisagra</button>
+            <button type="button" data-mov="hipthrust">Hip thrust</button>
+          </div>
+          <button class="sec" id="movPlay" type="button" aria-pressed="false">▶ Reproducir</button>
+          <button class="sec on" id="movLoop" type="button" aria-pressed="true">Bucle</button>
+        </div>
+        <div class="movFila">
+          <input id="movTiempo" type="range" min="0" max="1000" step="1" value="0" aria-label="Instante del ciclo">
+          <span class="movPct" id="movPct">0%</span>
+          <div class="modo" role="group" aria-label="Velocidad">
+            <button type="button" data-vel="0.25">0.25×</button>
+            <button type="button" data-vel="0.5">0.5×</button>
+            <button type="button" data-vel="1" class="on">1×</button>
+          </div>
+        </div>
+        <div class="graficaWrap"><canvas id="graficaMj" aria-label="Gráfica Mj en el ciclo"></canvas></div>
+        <div class="mjMax" id="mjMax"></div>
+      </div>
+    </section>
+    <section class="card">
+      <h3>Vector de fuerza · <span id="puntoAplicacion">muñeca</span></h3>
+      <div class="fila">
+        <div class="modo" role="group" aria-label="Modo del vector">
+          <button id="modoPeso" class="on" type="button">Peso</button>
+          <button id="modoMaquina" type="button">Máquina</button>
+        </div>
+        <label class="campo">F (kg)
+          <input id="fuerza" type="number" min="0" step="0.5" placeholder="sin dato">
+        </label>
+        <button class="sec" id="ejemploF" type="button">Ejemplo F=20 kg</button>
+      </div>
+      <div class="vectorGrid">
+        <div class="num"><input id="fx" type="number" step="1" placeholder="—" aria-label="Fx en newtons" disabled><span>Fx (N)</span></div>
+        <div class="num"><input id="fy" type="number" step="1" placeholder="—" aria-label="Fy en newtons" disabled><span>Fy (N)</span></div>
+        <div class="num"><b id="fMag">—</b><span>|F| (N)</span></div>
+        <div class="num"><b id="fKg">—</b><span>Equiv. (kg)</span></div>
+        <div class="num"><b id="fDir">—</b><span>Dirección vs X (°)</span></div>
+      </div>
+      <div class="fila" style="margin-top:6px">
+        <button class="sec" id="compToggle" type="button" aria-pressed="false">Componentes por eslabón</button>
+        <div class="modo apagado" id="compSel" role="group" aria-label="Eslabón de la descomposición">
+          <button type="button" data-comp="1">L₁</button>
+          <button type="button" data-comp="2">L₂</button>
+          <button type="button" data-comp="3">L₃</button>
+          <button type="button" data-comp="4">L₄</button>
+          <button type="button" data-comp="5" class="on">L₅</button>
+        </div>
+      </div>
     </section>
   </div>
 </main>
@@ -1168,7 +1187,8 @@ function sincronizarCapas(){
       el.textContent = "sin dato · probable por mecanismo, no medido";
   });
   const caps = Object.keys(estado.capacidad).filter(k => estado.capacidad[k] !== null && estado.capacidad[k] !== undefined);
-  $("capacidadEstado").textContent = caps.length
+  const elCap = $("capacidadEstado");
+  if (elCap) elCap.textContent = caps.length
     ? caps.map(k => k.replace("_", " ").replace("flexion", "flexión")
         .replace("extension", "extensión").replace("dorsiflexion", "dorsiflexión")
         + " " + fmt1(estado.capacidad[k]) + "°").join(" · ")
