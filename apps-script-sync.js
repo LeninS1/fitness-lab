@@ -1188,7 +1188,14 @@ function postDepositVerdict(body){
 
 // ---- Perfil para Análisis Vectorial (21 Dic 2026) ----
 // POST {action:"perfilVectorial", code:"####"} -> {ok:true, perfil:
-// {nombre, masaKg, alturaCm, eslabonesCm:{L0..L5}, fuente}}.
+// {nombre, masaKg, alturaCm, eslabonesCm:{L0..L5},
+//  capacidadGrados:{articulacion_movimiento: grados}, fuente}}.
+// Capacidad articular en reposo (límite duro HML): solo etiquetas
+// inequívocas articulación + movimiento (ej. «Tobillo:
+// dorsiflexión en reposo (grados)», FORMULARIO-ENTRENADOR-ATLETA
+// Sección 6). Una etiqueta que junta flexión/extensión o
+// rotaciones en un solo valor es ambigua: no se asigna a ningún
+// movimiento y queda sin dato, no se fuerza el formato.
 // Sin lista y sin nombres en la página pública: el código se valida
 // contra Accesos (athleteFromCode) y solo se devuelve lo de ESE
 // atleta, leído de su Programa Base, pestañas «Perfil y objetivos»
@@ -1228,6 +1235,7 @@ function postPerfilVectorial(body) {
     nombre: ATHLETE_NAMES[athlete] || athlete,
     masaKg: null, alturaCm: null,
     eslabonesCm: { L0: null, L1: null, L2: null, L3: null, L4: null, L5: null },
+    capacidadGrados: {},
     fuente: '', notas: ''
   };
   var fuentes = [];
@@ -1263,6 +1271,27 @@ function postPerfilVectorial(body) {
             for (var nombre in porNombre)
               if (etiqueta.indexOf(nombre) >= 0) { campo = porNombre[nombre]; break; }
           }
+          // Capacidad articular en reposo, solo inequívoca.
+          var artsCap = ['tobillo','rodilla','cadera','hombro','codo'];
+          for (var aCap = 0; aCap < artsCap.length; aCap++) {
+            var artCap = artsCap[aCap];
+            if (etiqueta.indexOf(artCap) < 0) continue;
+            if (!/reposo|capacidad|grados|rango/.test(etiqueta)) break;
+            if (/rotacion|notas/.test(etiqueta)) break;
+            var movCap = null;
+            if (artCap === 'tobillo') {
+              if (/dorsiflexion/.test(etiqueta)) movCap = 'dorsiflexion';
+              else if (/flexion plantar|plantar/.test(etiqueta)) movCap = 'flexion_plantar';
+            } else if (/flexion/.test(etiqueta) !== /extension/.test(etiqueta)) {
+              movCap = /flexion/.test(etiqueta) ? 'flexion' : 'extension';
+            }
+            if (movCap) {
+              var vCap = numeroPerfil_(valorCelda);
+              if (vCap !== null && vCap >= 0 && vCap <= 200)
+                ofrece('cap_' + artCap + '_' + movCap, vCap, prioridad, fuente);
+            }
+            break;
+          }
           if (campo && /cm|longitud|medida|eslabon|l\s*[0-5]|pie|tibia|femur|tronco|brazo|antebrazo/.test(etiqueta)) {
             // L5 = codo->muñeca (Lenin, 21 Dic 2026). Punta de dedos
             // (antebrazo + mano) no llena L5 ni se recorta: se anota.
@@ -1286,6 +1315,12 @@ function postPerfilVectorial(body) {
       if (candidatos[id]) {
         perfil.eslabonesCm[id] = candidatos[id].valor;
         fuentes.push(id + ': ' + candidatos[id].fuente);
+      }
+    });
+    Object.keys(candidatos).forEach(function(clave) {
+      if (clave.indexOf('cap_') === 0) {
+        perfil.capacidadGrados[clave.slice(4)] = candidatos[clave].valor;
+        fuentes.push(clave.slice(4).replace('_', ' ') + ': ' + candidatos[clave].fuente);
       }
     });
     if (!candidatos.L5 && l5PuntaDedos) {

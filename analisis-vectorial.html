@@ -101,6 +101,25 @@
   .fijo input:checked::after{left:14px;background:#fff}
   .fijo input:disabled{opacity:.55;cursor:default}
   tr.es-fijo td:first-child{color:var(--accent)}
+  .puntoSem{display:inline-block;width:9px;height:9px;border-radius:50%;
+    margin-right:6px;vertical-align:-1px;background:#8b98a9}
+  td .art .puntoSem{width:8px;height:8px;margin-right:4px}
+  .emgGrid{display:grid;gap:6px}
+  .emgFila{display:grid;grid-template-columns:170px 1fr;gap:3px 10px;
+    background:var(--surface2);border:1px solid var(--line);border-radius:8px;
+    padding:7px 9px;font-size:11.5px;min-width:0}
+  .emgFila .art{font-weight:800;text-transform:capitalize}
+  .emgFila .motivo{display:block;color:var(--muted);font-size:10.5px;
+    font-weight:600;text-transform:none;line-height:1.35}
+  .emgFila .cand{color:var(--text);line-height:1.4}
+  .emgFila .medir{display:block;color:var(--muted);font-size:10.5px;line-height:1.35}
+  .emgRegistro{display:flex;gap:6px;flex-wrap:wrap;align-items:center;grid-column:1/-1}
+  .emgRegistro input[type=number]{width:72px}
+  .emgRegistro input[type=date],.emgRegistro select{padding:5px 7px;border-radius:8px;
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    font:600 12px Inter,sans-serif}
+  .estadoEmg{color:var(--muted);font-size:10.5px;font-weight:600}
+  @media(max-width:640px){.emgFila{grid-template-columns:1fr}}
   .formula{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;
     color:var(--accent);white-space:nowrap}
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#223047;border-radius:8px}
@@ -220,6 +239,14 @@
         El ángulo solo no nombra al músculo protagonista: falta el brazo interno r(θ). Sin F capturada en Peso, axial/transversal/mₙ/Mⱼ quedan sin dato.
         <b>L₅ termina en la muñeca</b> (codo→muñeca, donde se aplica el vector): una medida codo→punta de dedos no llena L₅, queda sin dato hasta medir codo→muñeca.</p>
     </section>
+    <section class="card">
+      <h3>Semáforo Norkin · capa EMG</h3>
+      <div class="emgGrid" id="emgGrid"></div>
+      <p class="sub" style="margin:8px 0 0">Marco Norkin/AAOS de la repo (<b>rangos_articulares.py</b>): guía de plausibilidad, no límite del atleta.
+        Amarillo a ≤10° del borde o fuera de la capacidad medida; rojo fuera de Norkin: compensación o error, nunca objetivo.
+        Capacidad medida del perfil: <b id="capacidadEstado">sin dato</b>.
+        Candidato <b>probable por mecanismo, no medido</b>; %MVC no es fuerza ni momento. Registro EMG solo en esta sesión, no se deposita.</p>
+    </section>
   </div>
 </main>
 <script>
@@ -244,7 +271,8 @@ const PRESETS = {
   bisagra:    [0, 12, -38, 58, 2, 2],
   sentadilla: [0, 28, -58, 32, 55, 55]
 };
-const estado = { F:null, modo:"peso", Fx:0, Fy:0, compEslabon:false, compSel:5 };
+const estado = { F:null, modo:"peso", Fx:0, Fy:0, compEslabon:false, compSel:5,
+  capacidad:{}, emg:{} };
 const $ = id => document.getElementById(id);
 const rad = d => d * Math.PI / 180;
 const clampPhi = d => Math.max(-90, Math.min(90, d));
@@ -293,6 +321,110 @@ function momentosAcumulados(Fv){
   return ESLABONES.map((e, i) => i === 0 ? null
     : m.slice(i).reduce((s, v) => s + v, 0));
 }
+/* ---------- Semáforo Norkin (marco) y capacidad medida ----------
+   Rangos AAOS vía Norkin & White, Apéndice A, tal como están en
+   hybrid-mechanics-lab/scripts/rangos_articulares.py (excursión en
+   grados desde neutro, sistema neutral cero). La propia fuente
+   advierte: guía general, no límite anatómico universal. Regla
+   HML: límite duro = capacidad medida del atleta en reposo; el
+   marco es plausibilidad. Por eso, si la capacidad medida supera
+   el marco (ej. dorsiflexión 25° > AAOS 20°) y la posición está
+   dentro de la capacidad, manda la capacidad y se declara.
+   Ángulo articular = diferencia entre eslabones adyacentes con
+   cero neutral (extensión/neutro = 0, GLOSARIO-CADENA-HML.md):
+   tobillo + dorsiflexión (tibia al frente), rodilla/cadera/
+   hombro/codo + flexión. Margen de borde: 10° (TOLERANCIA_MARCO
+   de la repo). Sin capacidad en el perfil: «sin dato» y corre
+   solo contra Norkin, etiquetado marco, no límite del atleta. */
+const RANGOS_NORKIN = {
+  tobillo:{ dorsiflexion:20, flexion_plantar:50 },
+  rodilla:{ flexion:135, extension:10 },
+  cadera:{ flexion:120, extension:20 },
+  hombro:{ flexion:180, extension:60 },
+  codo:{ flexion:150, extension:0 }
+};
+const MARGEN_BORDE = 10;
+const ARTICULACIONES = ["tobillo","rodilla","cadera","hombro","codo"];
+const COLOR_SEM = { verde:"#22c55e", amarillo:"#f5c518", rojo:"#ff2222", sindato:"#8b98a9" };
+function angulosArticulares(){
+  const phi = ESLABONES.map(e => e.phi);
+  return {
+    tobillo: phi[1],              // tibia vs pie firme, + dorsiflexión
+    rodilla: phi[1] - phi[2],     // tibia vs fémur, + flexión
+    cadera:  phi[3] - phi[2],     // tronco vs fémur, + flexión
+    hombro:  phi[4] - phi[3],     // brazo vs tronco, + flexión
+    codo:    phi[5] - phi[4]      // antebrazo vs brazo, + flexión
+  };
+}
+function semaforoArticular(art){
+  const a = angulosArticulares()[art];
+  const mov = art === "tobillo"
+    ? (a >= 0 ? "dorsiflexion" : "flexion_plantar")
+    : (a >= 0 ? "flexion" : "extension");
+  const movTxt = mov.replace("_", " ").replace("flexion", "flexión").replace("extension", "extensión");
+  const exc = Math.abs(a);
+  const marco = RANGOS_NORKIN[art] ? RANGOS_NORKIN[art][mov] : null;
+  const cap = estado.capacidad[art + "_" + mov];
+  const capacidad = (cap === null || cap === undefined) ? null : cap;
+  const base = art + " " + movTxt + " " + fmt1(exc) + "°";
+  let color, motivo;
+  if (marco === null || marco === undefined){
+    color = "sindato"; motivo = base + " · marco sin dato";
+  } else if (capacidad !== null && exc <= capacidad){
+    color = "verde";
+    motivo = base + " ≤ capacidad " + fmt1(capacidad) + "°" +
+      (exc > marco ? " (sobre Norkin " + marco + "°: manda capacidad medida)" : "");
+  } else if (exc > marco){
+    color = "rojo";
+    motivo = base + " > Norkin " + marco + "°" +
+      (capacidad !== null ? " y capacidad " + fmt1(capacidad) + "°" : " · capacidad sin dato");
+  } else if (capacidad !== null && exc > capacidad){
+    color = "amarillo";
+    motivo = base + " > capacidad " + fmt1(capacidad) + "°, dentro de Norkin " + marco + "°";
+  } else if (marco > 0 && exc > marco - MARGEN_BORDE){
+    color = "amarillo";
+    motivo = base + " cerca del borde Norkin " + marco + "° (margen " + MARGEN_BORDE + "°)" +
+      (capacidad === null ? " · capacidad sin dato" : "");
+  } else {
+    color = "verde";
+    motivo = base + " · Norkin " + marco + "°" +
+      (capacidad === null ? " · capacidad sin dato" : " · capacidad " + fmt1(capacidad) + "°");
+  }
+  return { art, movimiento:mov, angulo:a, excursion:exc, marco, capacidad, color, motivo };
+}
+/* Capa EMG: no se mide EMG en la página. Candidato solo si ya
+   existe en GLOSARIO-MUSCULO-POSICION-HML.md; si no, «sin dato».
+   Método según Konrad asentado en la repo: superficie para
+   superficiales, fine-wire para profundos (romboides es sitio
+   fine-wire, trapecio superficie). %MVC es % de inervación de
+   referencia, nunca fuerza ni momento. */
+function candidatoEMG(art){
+  const a = angulosArticulares()[art];
+  switch (art){
+    case "tobillo":
+      return { cand:"Plantar: tríceps sural · dorsiflexores: sin dato",
+               medir:"Para afirmarlo medido: EMG superficie (tríceps sural)" };
+    case "rodilla":
+      return { cand:"Extensor: cuádriceps · flexores: sin dato",
+               medir:"Para afirmarlo medido: EMG superficie (cuádriceps)" };
+    case "cadera":
+      return { cand:"sin dato en glosario", medir:"Método: sin dato" };
+    case "hombro": {
+      let cand;
+      if (a < 0) cand = "Extensión: deltoides posterior, redondos, dorsal ancho · escapulotorácica: romboides, trapecio medio";
+      else if (a <= 60) cand = "Flexión 0-60°: deltoides anterior, coracobraquial, pectoral mayor clavicular";
+      else if (a <= 120) cand = "Flexión 60-120°: cintura escapular, trapecio + serrato anterior";
+      else cand = "Flexión 120-180°: deltoides, supraespinoso, trapecio inferior, serrato";
+      return { cand, medir:"Para afirmarlo medido: EMG superficie; romboides y supraespinoso fine-wire" };
+    }
+    case "codo":
+      return { cand:"Flexores: bíceps, braquial, braquiorradial · extensor: tríceps" +
+                 (a >= 80 && a <= 90 ? " · eficacia máx. flexores 80-90°" : ""),
+               medir:"Para afirmarlo medido: EMG superficie" };
+  }
+  return { cand:"sin dato", medir:"Método: sin dato" };
+}
+
 /* Puntos del mecanismo en metros, origen en el tobillo, Y hacia arriba. */
 function puntos(){
   const L0 = ESLABONES[0].len / 100;
@@ -326,7 +458,7 @@ ESLABONES.forEach((e, i) => {
     '<td class="v" data-transv="' + i + '">—</td>' +
     '<td class="v" data-momento="' + i + '">—</td>' +
     '<td class="v"><span data-acum="' + i + '">—</span>' +
-      (ARTICULACION[i] ? '<span class="art">' + ARTICULACION[i] + "</span>" : "") + "</td>";
+      (ARTICULACION[i] ? '<span class="art"><span class="puntoSem" data-sem="' + i + '"></span>' + ARTICULACION[i] + "</span>" : "") + "</td>";
   tbody.appendChild(tr);
 });
 function fmt(v){ return v === null ? "—" : v.toFixed(2); }
@@ -356,6 +488,13 @@ function sincronizarTabla(){
     tbody.querySelector('[data-transv="' + i + '"]').textContent = transv;
     tbody.querySelector('[data-momento="' + i + '"]').textContent = mom;
     tbody.querySelector('[data-acum="' + i + '"]').textContent = acum;
+    if (ARTICULACION[i]){
+      const sem = semaforoArticular(ARTICULACION[i]);
+      const punto = tbody.querySelector('[data-sem="' + i + '"]');
+      punto.style.background = COLOR_SEM[sem.color];
+      punto.title = sem.motivo;
+      fila.title = sem.motivo;
+    }
   });
 }
 tbody.addEventListener("input", ev => {
@@ -610,7 +749,10 @@ function dibujar(){
   pts.forEach((p, i) => {
     const s = X(p);
     ctx.beginPath(); ctx.arc(s.x, s.y, 6, 0, Math.PI * 2);
-    ctx.fillStyle = "#e6ebf2"; ctx.fill();
+    // Color semáforo Norkin en la articulación (muñeca no lleva).
+    ctx.fillStyle = ARTICULACIONES.includes(p.nombre)
+      ? COLOR_SEM[semaforoArticular(p.nombre).color] : "#e6ebf2";
+    ctx.fill();
     ctx.strokeStyle = "#0a0d12"; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = "#c7d2e0"; ctx.font = "600 11.5px Inter,sans-serif";
     if (p.nombre === "muñeca"){ ctx.textAlign = "left"; ctx.fillText(p.nombre, s.x + 11, s.y + 4); }
@@ -796,7 +938,64 @@ function moverArrastre(ev){
   actualizar();
 }
 
-function actualizar(){ sincronizarVector(); sincronizarComp(); sincronizarTabla(); dibujar(); }
+/* Filas de la capa EMG, preimpresas: nada emerge al registrar.
+   El registro vive solo en esta sesión (estado.emg); no se
+   deposita en Sheets sin orden de Lenin. */
+ARTICULACIONES.forEach(art => {
+  const fila = document.createElement("div");
+  fila.className = "emgFila";
+  fila.innerHTML =
+    '<div class="art"><span class="puntoSem" data-emg-punto="' + art + '"></span>' + art +
+      '<span class="motivo" data-emg-motivo="' + art + '"></span></div>' +
+    '<div class="cand"><span data-emg-cand="' + art + '"></span>' +
+      '<span class="medir" data-emg-medir="' + art + '"></span></div>' +
+    '<div class="emgRegistro">' +
+      '<label class="campo">%MVC <input type="number" min="0" step="1" placeholder="sin dato" data-emg-pct="' + art + '" aria-label="%MVC medido ' + art + '"></label>' +
+      '<input type="date" data-emg-fecha="' + art + '" aria-label="Fecha EMG ' + art + '">' +
+      '<select data-emg-metodo="' + art + '" aria-label="Método EMG ' + art + '">' +
+        '<option value="">método</option><option value="superficie">superficie</option>' +
+        '<option value="fine-wire">fine-wire</option></select>' +
+      '<span class="estadoEmg" data-emg-estado="' + art + '">sin dato · probable por mecanismo, no medido</span>' +
+    '</div>';
+  $("emgGrid").appendChild(fila);
+});
+$("emgGrid").addEventListener("input", ev => {
+  const t = ev.target;
+  const art = t.dataset.emgPct || t.dataset.emgFecha || t.dataset.emgMetodo;
+  if (!art) return;
+  const pct = parseFloat(document.querySelector('[data-emg-pct="' + art + '"]').value);
+  estado.emg[art] = {
+    pct: isNaN(pct) || pct < 0 ? null : pct,
+    fecha: document.querySelector('[data-emg-fecha="' + art + '"]').value || null,
+    metodo: document.querySelector('[data-emg-metodo="' + art + '"]').value || null
+  };
+  sincronizarCapas();
+});
+function sincronizarCapas(){
+  ARTICULACIONES.forEach(art => {
+    const sem = semaforoArticular(art);
+    const cand = candidatoEMG(art);
+    document.querySelector('[data-emg-punto="' + art + '"]').style.background = COLOR_SEM[sem.color];
+    document.querySelector('[data-emg-motivo="' + art + '"]').textContent = sem.motivo;
+    document.querySelector('[data-emg-cand="' + art + '"]').textContent = cand.cand;
+    document.querySelector('[data-emg-medir="' + art + '"]').textContent = cand.medir;
+    const reg = estado.emg[art];
+    const el = document.querySelector('[data-emg-estado="' + art + '"]');
+    if (reg && reg.pct !== null && reg.fecha && reg.metodo)
+      el.textContent = fmt1(reg.pct) + "%MVC · " + reg.fecha + " · " + reg.metodo + " · solo sesión";
+    else if (reg && (reg.pct !== null || reg.fecha || reg.metodo))
+      el.textContent = "registro incompleto: %MVC, fecha y método";
+    else
+      el.textContent = "sin dato · probable por mecanismo, no medido";
+  });
+  const caps = Object.keys(estado.capacidad).filter(k => estado.capacidad[k] !== null && estado.capacidad[k] !== undefined);
+  $("capacidadEstado").textContent = caps.length
+    ? caps.map(k => k.replace("_", " ").replace("flexion", "flexión")
+        .replace("extension", "extensión").replace("dorsiflexion", "dorsiflexión")
+        + " " + fmt1(estado.capacidad[k]) + "°").join(" · ")
+    : "sin dato";
+}
+function actualizar(){ sincronizarVector(); sincronizarComp(); sincronizarTabla(); sincronizarCapas(); dibujar(); }
 window.addEventListener("resize", dibujar);
 
 /* ---------- Carga de perfil por código (sin lista) ----------
@@ -821,6 +1020,7 @@ function fmtValor(v, unidad){
   return (Math.round(v * 10) / 10).toString().replace(/\.0$/, "") + " " + unidad;
 }
 function pintarPerfil(perfil){
+  if (!perfil) estado.capacidad = {};
   const nombre = perfil ? (perfil.nombre || perfil.atleta || null) : null;
   const elNombre = $("perfilAtleta");
   elNombre.textContent = nombre || "—";
@@ -833,6 +1033,7 @@ function pintarPerfil(perfil){
   });
 }
 function aplicarPerfil(perfil, notaExtra){
+  estado.capacidad = perfil.capacidadGrados || {};
   if (perfil.eslabonesCm){
     ESLABONES.forEach(e => {
       const v = perfil.eslabonesCm[e.id];
@@ -893,8 +1094,8 @@ $("cargarPerfil").addEventListener("click", async () => {
       if (m) masaKg = parseFloat(m[0]);
     } catch (e) { /* sin plan: masa sin dato */ }
     aplicarPerfil(
-      { atleta: base.athlete, masaKg: masaKg, alturaCm: null, eslabonesCm: null },
-      "altura y eslabones: con el redespliegue del Apps Script");
+      { atleta: base.athlete, masaKg: masaKg, alturaCm: null, eslabonesCm: null, capacidadGrados: null },
+      "altura, eslabones y capacidad: con el redespliegue del Apps Script");
   } catch (e) {
     pintarPerfil(null);
     estadoEl.textContent = "No se pudo contactar el servidor del perfil. La tabla sigue editable a mano.";
@@ -907,6 +1108,8 @@ $("cargarPerfil").addEventListener("click", async () => {
 /* Superficie de verificación (cálculo y estado, sin datos de atletas) */
 window.HMLVectorial = {
   componentesDe, vectorFuerza, momentosAcumulados,
+  angulosArticulares, semaforoArticular, candidatoEMG,
+  semaforo: () => ARTICULACIONES.map(semaforoArticular),
   estado: () => ({ F: estado.F, modo: estado.modo, Fx: estado.Fx, Fy: estado.Fy,
     vector: vectorFuerza(),
     eslabones: ESLABONES.map(e => ({ id:e.id, len:e.len, phi:e.phi, fijo:e.fijo })) }),
