@@ -41,8 +41,12 @@
      sin scroll en escritorio. */
   main{display:grid;
     grid-template-columns:minmax(330px,.92fr) minmax(470px,1.24fr) minmax(320px,1fr);
-    gap:12px;padding:10px 20px;align-items:start}
+    gap:12px;padding:10px 20px;align-items:stretch}
   .col{display:grid;gap:12px;align-content:start;min-width:0}
+  .colCentro{grid-template-rows:auto 1fr;align-content:stretch}
+  .colCentro .cardTabla{display:flex;flex-direction:column}
+  .colCentro .cardTabla table{flex:1}
+  .colCentro td{padding-top:7px;padding-bottom:7px}
   .card{background:var(--surface);border:1px solid var(--line);
     border-radius:var(--radius);padding:11px 12px;box-shadow:var(--shadow);min-width:0}
   h3{margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:.14em;
@@ -206,7 +210,7 @@
       </div>
     </section>
   </div>
-  <div class="col">
+  <div class="col colCentro">
     <section class="card">
       <h3>Perfil del atleta</h3>
       <div class="fila">
@@ -230,7 +234,7 @@
       </div>
       <div class="estado" id="estadoPerfil"></div>
     </section>
-    <section class="card">
+    <section class="card cardTabla">
       <h3>Tabla de valores · <span class="formula">Mⱼ = Σ mₙ</span></h3>
       <table id="tabla">
         <colgroup>
@@ -244,10 +248,6 @@
         </tr></thead>
         <tbody id="tablaBody"></tbody>
       </table>
-      <p class="sub" style="margin:8px 0 0">Longitudes iniciales de <b>esquema, no medición</b> de ningún atleta; edítalas o carga el perfil.
-        θₙ en la tabla es la inclinación firmada contra la vertical (positivo hacia el frente); axial en magnitud, transversal, mₙ y Mⱼ con signo (+ antihorario).
-        El ángulo solo no nombra al músculo protagonista: falta el brazo interno r(θ). Sin F capturada en Peso, axial/transversal/mₙ/Mⱼ quedan sin dato.
-        <b>L₅ termina en la muñeca</b> (codo→muñeca, donde se aplica el vector): una medida codo→punta de dedos no llena L₅, queda sin dato hasta medir codo→muñeca.</p>
     </section>
     </div>
   <div class="col">
