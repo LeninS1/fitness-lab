@@ -63,6 +63,7 @@
     border-radius:8px;padding:3px}
   .modo button{background:transparent;color:var(--muted);padding:5px 10px;font-size:12px;border-radius:6px}
   .modo button.on{background:#1d2a42;color:#fff;box-shadow:inset 0 0 0 1px #2f4a73}
+  .modo.apagado{opacity:.45}
   .vectorGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
   .vectorGrid .num input{width:100%;padding:3px 4px;font-family:"JetBrains Mono",monospace;
     font-size:13px;font-weight:700;text-align:center;border-radius:8px}
@@ -172,6 +173,16 @@
         <div class="num"><b id="fKg">—</b><span>Equiv. (kg)</span></div>
         <div class="num"><b id="fDir">—</b><span>Dirección vs X (°)</span></div>
       </div>
+      <div class="fila" style="margin-top:10px">
+        <button class="sec" id="compToggle" type="button" aria-pressed="false">Componentes por eslabón</button>
+        <div class="modo apagado" id="compSel" role="group" aria-label="Eslabón de la descomposición">
+          <button type="button" data-comp="1">L₁</button>
+          <button type="button" data-comp="2">L₂</button>
+          <button type="button" data-comp="3">L₃</button>
+          <button type="button" data-comp="4">L₄</button>
+          <button type="button" data-comp="5" class="on">L₅</button>
+        </div>
+      </div>
     </section>
     <section class="card">
       <h3>Tabla de valores · <span class="formula">Mₙ = rₙ × F</span></h3>
@@ -215,7 +226,7 @@ const PRESETS = {
   bisagra:    [0, 12, -38, 58, 2, 2],
   sentadilla: [0, 28, -58, 32, 55, 55]
 };
-const estado = { F:null, modo:"peso", Fx:0, Fy:0 };
+const estado = { F:null, modo:"peso", Fx:0, Fy:0, compEslabon:false, compSel:5 };
 const $ = id => document.getElementById(id);
 const rad = d => d * Math.PI / 180;
 const clampPhi = d => Math.max(-90, Math.min(90, d));
@@ -392,6 +403,29 @@ $("fy").addEventListener("input", () => {
   actualizar();
 });
 
+/* ---------- Componentes por eslabón: triángulo rectángulo ----------
+   Descomposición de F contra UN eslabón a la vez (L1-L5; L0 pie
+   firme no aporta momento articular útil aquí). Cateto axial
+   paralelo al eslabón (W·cosθ en Peso, GLOSARIO-CADENA-HML.md),
+   cateto transversal perpendicular (la que genera el momento
+   W·L·senθ), hipotenusa = F. Un solo triángulo: cada eslabón
+   tiene su ángulo contra F y seis se encimarían; la tabla ya
+   trae axial/transversal/momento de todos. Por defecto L5:
+   en curl el momento que importa es el del codo. */
+function sincronizarComp(){
+  $("compToggle").classList.toggle("on", estado.compEslabon);
+  $("compToggle").setAttribute("aria-pressed", estado.compEslabon ? "true" : "false");
+  $("compSel").classList.toggle("apagado", !estado.compEslabon);
+  document.querySelectorAll("[data-comp]").forEach(b =>
+    b.classList.toggle("on", +b.dataset.comp === estado.compSel));
+}
+$("compToggle").addEventListener("click", () => {
+  estado.compEslabon = !estado.compEslabon;
+  actualizar();
+});
+document.querySelectorAll("[data-comp]").forEach(b =>
+  b.addEventListener("click", () => { estado.compSel = +b.dataset.comp; actualizar(); }));
+
 /* ---------- Presets de esquema (respetan eslabones fijos) ---------- */
 document.querySelectorAll(".preset").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -553,6 +587,64 @@ function dibujar(){
       ? "F = " + fmt1(estado.F) + " kg"
       : "F = " + fmt1(mag) + " N";
     ctx.fillText(etiqueta, bS.x + 12, bS.y + 5);
+    // Triángulo rectángulo de componentes contra el eslabón
+    // seleccionado, en la muñeca: cateto axial amarillo punteado
+    // paralelo al eslabón, cateto transversal cian punteado
+    // perpendicular, hipotenusa = F roja. En Peso F no se inclina
+    // (Y negativa) y el triángulo se inclina con el eslabón; en
+    // Máquina se construye contra el eslabón igual. Valores =
+    // axial/transversal de la tabla para ese eslabón.
+    if (estado.compEslabon && mag > 0){
+      const eSel = ESLABONES[estado.compSel];
+      const u = dirEslabon(eSel);
+      const cSel = componentesDe(eSel, Fv);
+      const axialFirmada = Fv.x * u.x + Fv.y * u.y;
+      const esquina = { x: muneca.x + u.x * axialFirmada * escF,
+                        y: muneca.y + u.y * axialFirmada * escF };
+      const cS2 = X(esquina);
+      const cateto = (p, q, color) => {
+        if (Math.hypot(q.x - p.x, q.y - p.y) < 3) return;
+        ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+        ctx.setLineDash([]);
+      };
+      cateto(aS, cS2, "#f5c518");
+      cateto(cS2, bS, "#22d3ee");
+      // Ángulo recto en la esquina, si ambos catetos se ven.
+      const ua = { x:aS.x - cS2.x, y:aS.y - cS2.y }, ub = { x:bS.x - cS2.x, y:bS.y - cS2.y };
+      const la = Math.hypot(ua.x, ua.y), lb = Math.hypot(ub.x, ub.y);
+      if (la > 20 && lb > 20){
+        const s = 11;
+        ctx.strokeStyle = "rgba(230,235,242,.85)"; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cS2.x + ua.x / la * s, cS2.y + ua.y / la * s);
+        ctx.lineTo(cS2.x + (ua.x / la + ub.x / lb) * s, cS2.y + (ua.y / la + ub.y / lb) * s);
+        ctx.lineTo(cS2.x + ub.x / lb * s, cS2.y + ub.y / lb * s);
+        ctx.stroke();
+      }
+      // Etiquetas fuera del triángulo, con halo para no encimarse
+      // con Fx/Fy ni con la etiqueta de F.
+      const etiquetaCateto = (p, q, lejosDe, texto, color, degeneradoArriba) => {
+        const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
+        let dx = q.x - p.x, dy = q.y - p.y;
+        const n = Math.hypot(dx, dy);
+        const degenerado = n < 3;
+        if (degenerado){ dx = bS.x - aS.x; dy = bS.y - aS.y; }
+        const nn = Math.hypot(dx, dy) || 1;
+        let px = -dy / nn, py = dx / nn;
+        if (px * (lejosDe.x - mx) + py * (lejosDe.y - my) > 0){ px = -px; py = -py; }
+        ctx.font = "800 12px Inter,sans-serif"; ctx.textAlign = "center";
+        ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(0,0,0,.85)";
+        // Cateto degenerado en la muñeca (axial 0): etiqueta arriba,
+        // fuera del eslabón y del rótulo «muñeca».
+        const tx = mx + px * 16, ty = my + py * 16 + 4 + (degenerado ? (degeneradoArriba ? -20 : 20) : 0);
+        ctx.strokeText(texto, tx, ty);
+        ctx.fillStyle = color;
+        ctx.fillText(texto, tx, ty);
+      };
+      etiquetaCateto(aS, cS2, bS, "axial " + fmt1(cSel.axial) + " N", "#f5c518", true);
+      etiquetaCateto(cS2, bS, aS, "transversal " + fmt1(cSel.transversal) + " N", "#22d3ee");
+    }
   }
   // Anillo rojo en el punto de aplicación (muñeca), también agarre
   // de la punta cuando el vector es cero en Máquina.
@@ -623,7 +715,7 @@ function moverArrastre(ev){
   actualizar();
 }
 
-function actualizar(){ sincronizarVector(); sincronizarTabla(); dibujar(); }
+function actualizar(){ sincronizarVector(); sincronizarComp(); sincronizarTabla(); dibujar(); }
 window.addEventListener("resize", dibujar);
 
 /* ---------- Carga de perfil por código (sin lista) ----------
