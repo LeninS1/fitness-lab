@@ -96,11 +96,18 @@ del atleta nuevo queda vacío hasta que Lenin le dé el suyo.
 ## Vinculación: Forms → Sheets → Fitness Lab
 
 Orden de la vinculación: el atleta llena su formulario → Muse lee la
-respuesta y se la presenta a Lenin → Lenin llena el formulario del
-entrenador → con ambas respuestas se ejecuta el alta según la skill
-→ cada respuesta se deposita en su destino de Sheets/Drive/Accesos
-→ la app lee de ahí. Las dos respuestas se enlazan por **nombre +
-correo** (el correo se pregunta en ambos, escrito igual).
+respuesta, se la presenta a Lenin y le entrega el formulario del
+entrenador **prellenado** con nombre + correo tomados de esa
+respuesta → Lenin aprueba y llena lo que viene del entrenador →
+con ambas respuestas se ejecuta el alta según la skill → cada
+respuesta se deposita en su destino de Sheets/Drive/Accesos → la
+app lee de ahí. Las dos respuestas se enlazan por **nombre +
+correo**, pero Lenin no los escribe en su formulario (decisión suya,
+21 Dic 2026: «Prellénalo tú, yo no escribo al atleta»): los datos
+del atleta se piden en el formulario del atleta; en el del
+entrenador nombre y correo son solo la llave de enlace y llegan
+prellenados por Muse. La plantilla de prellenado vive en archivo
+privado local, nunca en la repo.
 
 Límites reales, sin maquillar: la API de Google Forms **no vincula
 una hoja de respuestas ni crea el usuario** al enviar. Las respuestas
@@ -128,7 +135,7 @@ del entrenador para programar y analizar.
 
 | Campo | Dueño | Destino | Regla |
 |---|---|---|---|
-| Identidad, contacto, cómo llamarlo | Atleta | Accesos, ATHLETES, Perfil y objetivos | Llave de enlace: nombre + correo |
+| Identidad, contacto, cómo llamarlo | Atleta | Accesos, ATHLETES, Perfil y objetivos | Llave de enlace: nombre + correo; en el formulario del entrenador llegan prellenados por Muse, Lenin no los escribe |
 | Objetivo, foco, categoría | Atleta declara / Entrenador aprueba | Perfil y objetivos (declarado y aprobado) | Manda el aprobado; el declarado no se borra |
 | Altura, peso, envergadura, eslabones L0-L5, composición | Atleta declara / Entrenador valida | Datos del atleta HML, Perfil y objetivos | Manda lo validado para HML; lo declarado queda etiquetado |
 | Capacidad articular en reposo | Entrenador mide | Datos del atleta HML / capacidad articular | Límite duro; sin medir = «sin dato» |

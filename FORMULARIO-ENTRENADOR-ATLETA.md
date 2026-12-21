@@ -21,9 +21,17 @@ de la repo. No compartirlo con atletas.
 
 ## Reglas del formulario
 
-- Todo opcional salvo identificar al atleta (nombre + correo, la
-  llave de enlace con su formulario) y aprobar el alta: mucho se
-  mide después y queda «sin dato», nunca inventado.
+- Todo opcional salvo la llave de enlace (nombre + correo) y aprobar
+  el alta: mucho se mide después y queda «sin dato», nunca inventado.
+- **Lenin no escribe al atleta en este formulario** (decisión suya,
+  21 Dic 2026: «Prellénalo tú, yo no escribo al atleta»). Los datos
+  del atleta se piden en el formulario del atleta; aquí nombre y
+  correo son solo la llave de enlace entre las dos respuestas y
+  **llegan prellenados**: Muse genera el enlace de este formulario
+  con nombre + correo tomados de la respuesta del atleta y se lo
+  entrega a Lenin listo para aprobar y llenar lo del entrenador.
+  Los identificadores de prellenado y la plantilla del enlace viven
+  en archivo privado local, nunca en esta repo.
 - El código de 4 dígitos puede venir aquí; se verifica que esté
   libre en Accesos antes de asignarlo y nunca se reproduce en la
   repo.
@@ -57,12 +65,14 @@ de la repo. No compartirlo con atletas.
 
 ### Sección 1 — Identificación y aprobación
 
-La llave de enlace con el formulario del atleta es nombre + correo: escríbelos igual que en su respuesta.
+La llave de enlace con el formulario del atleta es nombre + correo.
+No los escribe Lenin: llegan prellenados en el enlace que Muse le
+entrega, tomados tal cual de la respuesta del atleta.
 
 | # | Pregunta | Tipo | Obligatoria | Opciones / ayuda | Destino |
 |---|---|---|---|---|---|
-| 1 | Nombre completo del atleta | Respuesta corta | Sí | Igual que en su formulario | Llave de enlace con el formulario del atleta |
-| 2 | Correo del atleta | Respuesta corta | Sí | La llave de enlace entre los dos formularios | Llave de enlace con el formulario del atleta |
+| 1 | Nombre completo del atleta | Respuesta corta | Sí | Igual que en su formulario (llega prellenado por Muse; Lenin no lo escribe) | Llave de enlace con el formulario del atleta |
+| 2 | Correo del atleta | Respuesta corta | Sí | La llave de enlace entre los dos formularios (llega prellenado por Muse; Lenin no lo escribe) | Llave de enlace con el formulario del atleta |
 | 3 | ¿Apruebas el alta? | Opción múltiple | Sí | Sí, dar de alta / No / Pendiente de datos | Registro del alta (sin aprobación no se crea nada) |
 | 4 | Código de acceso elegido (4 dígitos) | Respuesta corta | No | Se verifica que esté libre en Accesos antes de asignarlo. Nunca va en la repo | Accesos (Código), tras verificar que esté libre; nunca a la repo |
 | 5 | Fecha de alta | Fecha | No |  | Perfil y objetivos (fecha de alta) |
@@ -173,11 +183,16 @@ Total: 10 secciones, 53 preguntas
 
 ## Qué pasa con la respuesta
 
-1. Se lee con el conector y se enlaza con la del atleta por
+1. Antes de que Lenin lo abra, Muse le entrega el enlace de este
+   formulario **prellenado** con nombre + correo de la respuesta del
+   atleta. Lenin no escribe al atleta: solo aprueba y llena lo que
+   viene del entrenador.
+2. Se lee con el conector y se enlaza con la del atleta por
    nombre + correo.
-2. Con aprobación y código, se ejecuta el alta según la skill:
+3. Con aprobación y código, se ejecuta el alta según la skill:
    carpeta, Programa Base («Perfil y objetivos»,
    «CONSIDERACIONES»), HYROX Control, Scores, alimentación si
    aplica, Accesos, GitHub, redespliegue y verificación.
-3. Lo que quede «sin dato» (medidas, capacidad articular, marcas)
-   se completa con envíos posteriores de este mismo formulario.
+4. Lo que quede «sin dato» (medidas, capacidad articular, marcas)
+   se completa con envíos posteriores de este mismo formulario,
+   cada vez con el enlace prellenado por Muse.

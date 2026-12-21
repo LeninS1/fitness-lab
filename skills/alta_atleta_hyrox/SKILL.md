@@ -61,13 +61,21 @@ el alta está incompleta.
   a Lenin tal cual: datos que trae y «sin dato» en lo que venga en
   blanco. Sin rellenar huecos, sin estimar marcas ni medidas, sin
   calcular FC máxima (solo vale si él ya la conoce).
+- Junto con la respuesta, entregarle a Lenin el enlace del
+  formulario del entrenador **prellenado** con nombre + correo
+  tomados de la respuesta del atleta (decisión de Lenin, 21 Dic
+  2026: «Prellénalo tú, yo no escribo al atleta»). Los datos del
+  atleta se piden en su formulario; en el del entrenador nombre y
+  correo son solo la llave de enlace. La plantilla de prellenado
+  vive en el archivo privado local de formularios, nunca en la repo.
 - Ningún formulario crea usuario ni código solo. Nada se crea hasta
   que Lenin aprueba el alta en su formulario.
 
 ### 3. Formulario del entrenador: aprobación, código y expediente
 
-- Lenin llena el formulario del entrenador enlazando nombre + correo
-  iguales a los de la respuesta del atleta: aprobación, código,
+- Lenin abre el enlace prellenado que le entregó Muse (nombre +
+  correo ya puestos desde la respuesta del atleta; él no escribe al
+  atleta) y llena lo que viene del entrenador: aprobación, código,
   disciplina/categoría/nivel confirmados, objetivo aprobado,
   estructura semanal, consideraciones particulares, benchmarks,
   antropometría validada, capacidad articular en reposo,
@@ -185,7 +193,9 @@ el alta está incompleta.
   otra (objetivo, marcas y eslabones declarados coexisten con los
   aprobados/validados).
 - No compartir el enlace del formulario del entrenador con atletas
-  ni ponerlo en la repo pública.
+  ni ponerlo en la repo pública, y no pedirle a Lenin que escriba
+  nombre o correo del atleta en ese formulario: llegan prellenados
+  por Muse desde la respuesta del atleta.
 - No dar de alta solo en Sheets ni solo con el formulario: la app no
   sabría que el atleta existe.
 - No asignar un código sin verificar en Accesos que esté libre, ni
