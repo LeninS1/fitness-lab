@@ -39,6 +39,14 @@
     margin:8px 8px 0 0;transition:filter .15s,transform .08s}
   button:hover{filter:brightness(1.07)} button:active{transform:translateY(1px)}
   button.sec{background:#182130;color:var(--text);border:1px solid var(--line);font-weight:600}
+  /* Renglón Seleccionar archivo / Cargar desde Drive / Análisis
+     Vectorial (21 Dic 2026): tres botones secundarios en el mismo
+     renglón, misma altura, sin empujar el layout ni meter scroll. */
+  .fila-carga{display:flex;gap:8px;margin-bottom:10px}
+  .fila-carga button{flex:1 1 0;min-width:0;margin:8px 0 0;padding:10px 8px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media(max-width:1100px){.fila-carga button{font-size:12px;padding:10px 4px}}
+  @media(max-width:480px){.fila-carga button{font-size:10.5px;padding:10px 2px}}
   input[type=file]{font-size:13px;color:var(--muted);max-width:100%}
   input[type=url],input[type=number]{width:100%;padding:9px 11px;border-radius:9px;
     border:1px solid var(--line);background:var(--surface2);color:var(--text);
@@ -99,9 +107,10 @@
   <section>
     <div class="card" style="height:calc(100vh - 76px);overflow-y:auto;box-sizing:border-box">
       <input type="file" id="archivo" accept="video/mp4,video/quicktime,video/*" hidden>
-      <div style="display:flex;gap:8px;margin-bottom:10px">
+      <div class="fila-carga">
         <button class="sec" id="seleccionarArchivo">Seleccionar archivo</button>
         <button class="sec" id="cargarDrive">Cargar desde Drive</button>
+        <button class="sec" id="analisisVectorial" type="button">Análisis Vectorial</button>
         <input id="masa" type="hidden" value="88.3"><input id="escala" type="hidden" value="1">
         <input id="carga" type="hidden" value="0"><input id="mu" type="hidden" value="0">
       </div>
@@ -205,6 +214,7 @@ document.querySelectorAll("input[type=checkbox]").forEach(i=>i.addEventListener(
 
 $("protocoloBtn")?.addEventListener("click",()=>{$("protocoloPop").hidden=!$("protocoloPop").hidden;});
 $("seleccionarArchivo").addEventListener("click",()=>$("archivo").click());
+$("analisisVectorial").addEventListener("click",()=>window.open("analisis-vectorial.html","_blank","noopener"));
 $("cargarDrive").addEventListener("click", async ()=>{
   const link=(prompt("Pega el link del video en Drive (compartido con link)")||"").trim();
   const m=link.match(/\/d\/([\w-]+)/)||link.match(/[?&]id=([\w-]+)/);

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análisis Vectorial — Mechanized Lab</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+  :root{--bg:#0a0d12;--surface:#11161f;--surface2:#0d1219;--line:#1f2937;
+    --text:#e6ebf2;--muted:#8b98a9;--faint:#5b6a7d;--accent:#f5c518;--cyan:#22d3ee;
+    --radius:14px;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -12px rgba(0,0,0,.55)}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--text);background:var(--bg);
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  header{display:flex;align-items:center;gap:12px;padding:14px 20px 12px;
+    border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0e131c,#0a0d12)}
+  h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.06em}
+  h1 .hml{color:var(--accent)}
+  .badge{font-size:10px;font-weight:800;letter-spacing:.16em;color:#111;
+    background:var(--accent);border-radius:5px;padding:3px 8px}
+  button{background:var(--accent);color:#111;border:0;border-radius:9px;
+    padding:10px 18px;font:700 13.5px Inter,sans-serif;cursor:pointer;
+    margin:8px 8px 0 0;transition:filter .15s,transform .08s}
+  button:hover{filter:brightness(1.07)} button:active{transform:translateY(1px)}
+  button.sec{background:#182130;color:var(--text);border:1px solid var(--line);font-weight:600}
+  header button{margin:0 0 0 auto;white-space:nowrap;padding:4px 14px}
+  @media(max-width:640px){h1{font-size:13px}.badge{display:none}
+    header{gap:8px;padding:12px 12px 10px}}
+  main{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+    padding:16px;align-items:start}
+  @media(max-width:900px){main{grid-template-columns:1fr;padding:12px}}
+  .card{background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
+  h3{margin:0 0 12px;font-size:11px;font-weight:800;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+  h3::after{content:"";flex:1;height:1px;background:var(--line)}
+  .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+  .num{background:transparent;border:0;border-radius:8px;
+    padding:3px 4px;text-align:center;white-space:nowrap;overflow:hidden;font-weight:600;
+    letter-spacing:.04em;color:var(--muted);text-transform:uppercase;font-size:7.5px}
+  .num b{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:3px 4px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;
+    display:block;line-height:1.25;color:var(--text);text-transform:none;
+    font-variant-numeric:tabular-nums}
+  .formula{font-family:"JetBrains Mono",monospace;font-size:16px;font-weight:700;
+    text-align:center;color:var(--accent);background:var(--surface2);
+    border:1px solid var(--line);border-radius:8px;padding:10px 8px;margin-bottom:10px}
+  .sub{color:var(--muted);font-size:12.5px;line-height:1.55}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+  td{padding:5px 6px;border-bottom:1px solid var(--line);color:var(--text)}
+  td.v{font-family:"JetBrains Mono",monospace;font-weight:700}
+  ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#223047;border-radius:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="hml">MECHANIZED LAB</span> · Análisis Vectorial</h1><span class="badge">HML</span>
+  <button class="sec" id="volverPanel" type="button">Panel de análisis</button>
+</header>
+<main>
+  <section class="card">
+    <h3>Vector de fuerza</h3>
+    <div class="nums">
+      <div class="num"><b>—</b>F (kg)</div>
+      <div class="num"><b>—</b>g (m/s²)</div>
+      <div class="num"><b>—</b>Dirección</div>
+      <div class="num"><b>—</b>Componente axial</div>
+      <div class="num"><b>—</b>Componente transversal</div>
+    </div>
+    <p class="sub">Sin entrada todavía: sin dato.</p>
+  </section>
+  <section class="card">
+    <h3>Eslabones</h3>
+    <table>
+      <tr><th>Eslabón</th><th>Lₙ (m)</th><th>θₙ (°)</th></tr>
+      <tr><td>Pie · L₀ firme</td><td class="v">—</td><td class="v">—</td></tr>
+      <tr><td>Tibia · L₁</td><td class="v">—</td><td class="v">—</td></tr>
+      <tr><td>Fémur · L₂</td><td class="v">—</td><td class="v">—</td></tr>
+      <tr><td>Tronco · L₃</td><td class="v">—</td><td class="v">—</td></tr>
+      <tr><td>Brazo · L₄</td><td class="v">—</td><td class="v">—</td></tr>
+      <tr><td>Antebrazo · L₅</td><td class="v">—</td><td class="v">—</td></tr>
+    </table>
+    <p class="sub">Longitudes y ángulos sin dato.</p>
+  </section>
+  <section class="card">
+    <h3>Momento</h3>
+    <div class="formula">Mₙ = F·g·Lₙ·senθₙ</div>
+    <div class="nums">
+      <div class="num"><b>—</b>M₁ (N·m)</div>
+      <div class="num"><b>—</b>M₂ (N·m)</div>
+      <div class="num"><b>—</b>M₃ (N·m)</div>
+      <div class="num"><b>—</b>M₄ (N·m)</div>
+      <div class="num"><b>—</b>M₅ (N·m)</div>
+    </div>
+    <p class="sub">F carga, g gravedad, Lₙ longitud del eslabón y θₙ su ángulo
+      contra el vector de fuerza. Sin F, Lₙ ni θₙ: momento sin dato.</p>
+  </section>
+</main>
+<script>
+document.getElementById("volverPanel").addEventListener("click",()=>{
+  if(window.opener && !window.opener.closed){window.close();}
+  else{location.href="panel.html";}
+});
+</script>
+</body>
+</html>
