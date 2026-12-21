@@ -155,11 +155,16 @@ vuelta a la calma → video** (Lenin, 14 Dic 2026).
   de empuje llevan los dos planos con prioridad alternada
   (Lenin, 21 Dic 2026): Lun vertical principal (Push Press
   4x3) + horizontal microdosis (Kneeling-to-Squat Medicine
-  Ball Chest Pass 2x3 balón ligero, skill de
-  movilidad-coordinación con empuje, no potencia principal:
-  definición en `GLOSARIO-MOVIMIENTOS.md`); Jue horizontal
-  principal (Medicine Ball Chest
-  Pass 4x3) + vertical microdosis (Push Press 2x3 ligero)**.
+  Ball Chest Pass 2x3 balón ligero); Jue horizontal principal
+  (Kneeling-to-Squat Medicine Ball Chest Pass 4x3 balón
+  ligero) + vertical microdosis (Push Press 2x3 ligero)**.
+  **El eje horizontal de ambos días es el Kneeling-to-Squat
+  por decisión de Lenin (21 Dic 2026)**, con nota honesta de
+  función: es skill de movilidad-coordinación con empuje; el
+  jueves ocupa el bloque principal con ese componente y
+  potencia horizontal medible menor que el Medicine Ball
+  Chest Pass normal, no equivalente en potencia. Definición
+  única en `GLOSARIO-MOVIMIENTOS.md`.
   Volumen bajo total, no dos bloques completos: la microdosis
   va tras el plano principal, sin aproximación extra, con
   descanso completo, y **se corta si cae la velocidad de

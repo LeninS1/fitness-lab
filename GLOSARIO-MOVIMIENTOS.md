@@ -321,9 +321,9 @@ La skill `instrucciones_hyrox` elige el nivel según la categoría del atleta (P
 - **Familia:** Skill
 - **Patrón:** transición hincado → fondo de sentadilla + empuje horizontal
 - **Equipo:** balón medicinal ligero; pared o espacio libre al frente
-- **Fuente:** propuesto por Lenin, 21 Dic 2026; sustituye la microdosis horizontal del lunes en Bloque 1
-- **Función real:** microdosis/skill de movilidad-coordinación con empuje, **no potencia horizontal principal**: al llegar abajo los brazos ya van extendidos y el recorrido para acelerar la pelota es corto, y la transición técnica hace la salida no medible limpio. La potencia horizontal principal sigue siendo el Medicine Ball Chest Pass normal (jueves).
-- **Jerarquía:** Abajo: transición hincado → sentadilla sin pelota · Arriba: Medicine Ball Chest Pass normal como potencia principal
+- **Fuente:** propuesto por Lenin, 21 Dic 2026; por decisión suya sustituye el eje horizontal en ambos días de empuje del Bloque 1 (lunes microdosis 2x3, jueves bloque principal 2x3 aproximación + 4x3)
+- **Función real:** skill de movilidad-coordinación con empuje. El jueves ocupa el bloque principal del eje horizontal por decisión de Lenin, con componente skill/movilidad y **potencia horizontal medible menor que el Medicine Ball Chest Pass normal, no equivalente en potencia**: al llegar abajo los brazos ya van extendidos, el recorrido para acelerar la pelota es corto y la transición técnica hace la salida no medible limpio.
+- **Jerarquía:** Abajo: transición hincado → sentadilla sin pelota · Arriba: Medicine Ball Chest Pass normal, si se busca potencia horizontal medible
 - **Sube cuando:** la pelota no se mueve de lugar en la transición y el empuje sale máximo sin descomponer el fondo de sentadilla.
 - **Baja cuando:** la pelota se desplaza durante la transición, se pierde el fondo o cae la velocidad del empuje: se corta la serie.
 
