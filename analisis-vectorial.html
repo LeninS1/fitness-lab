@@ -153,7 +153,7 @@
       <h3>Tabla de valores · <span class="formula">Mₙ = F·g·Lₙ·senθₙ</span></h3>
       <table id="tabla">
         <colgroup>
-          <col style="width:19%"><col style="width:14%"><col style="width:17%">
+          <col style="width:23%"><col style="width:13%"><col style="width:15%">
           <col style="width:11%"><col style="width:13%"><col style="width:13%"><col style="width:13%">
         </colgroup>
         <thead><tr>
@@ -164,7 +164,8 @@
       </table>
       <p class="sub" style="margin:8px 0 0">Longitudes iniciales de <b>esquema, no medición</b> de ningún atleta; edítalas o carga el perfil.
         θₙ en la tabla es la inclinación firmada contra la vertical (positivo hacia el frente); axial, transversal y momento se calculan contra el vector de fuerza, así que en peso libre θ contra el vector es |θₙ|.
-        El ángulo solo no nombra al músculo protagonista: falta el brazo interno r(θ). Sin F capturada, axial/transversal/momento quedan sin dato.</p>
+        El ángulo solo no nombra al músculo protagonista: falta el brazo interno r(θ). Sin F capturada, axial/transversal/momento quedan sin dato.
+        <b>L₅ termina en la muñeca</b> (codo→muñeca, donde se aplica el vector): una medida codo→punta de dedos no llena L₅, queda sin dato hasta medir codo→muñeca.</p>
     </section>
   </div>
 </main>
@@ -174,6 +175,8 @@ const G = 9.81;
 const SYNC_URL = "https://script.google.com/macros/s/AKfycbxUxo52yWpfhycNwKl5d1ZDqwomUd5RdUFFh-ReHW5h0yNB8rvIeBHcYWPC3bT6UdhuKA/exec";
 /* Cadena completa L0-L5 (GLOSARIO-CADENA-HML.md): pie firme de
    contacto y numeración desde el suelo. Sin cabeza: no es eslabón.
+   L5 = codo->muñeca (decisión de Lenin, 21 Dic 2026), donde se
+   aplica el vector; codo->punta de dedos no es L5.
    Longitudes de esquema declaradas, nunca medidas de un atleta. */
 const ESLABONES = [
   {id:"L0", sub:"₀", nombre:"Pie",       color:"#e6ebf2", len:24, phi:0,  fijo:true,  sentido:0,  distal:"tobillo"},
@@ -237,8 +240,9 @@ ESLABONES.forEach((e, i) => {
   tr.id = "fila-" + e.id;
   tr.innerHTML =
     '<td><span class="punto" style="background:' + e.color + '"></span>' +
-      e.nombre + " · L" + e.sub + (i === 0 ? " firme" : "") + "</td>" +
-    '<td><input type="number" min="1" step="0.5" data-len="' + i + '" value="' + e.len + '" aria-label="Longitud ' + e.id + ' en cm"></td>' +
+      e.nombre + " · L" + e.sub + (i === 0 ? " firme" : "") +
+      (e.id === "L5" ? '<span style="display:block;margin-left:15px;color:var(--muted);font-size:10.5px;font-weight:600;line-height:1.2">codo→muñeca</span>' : "") + "</td>" +
+    '<td><input type="number" min="1" step="0.5" data-len="' + i + '" value="' + e.len + '" aria-label="Longitud ' + e.id + (e.id === "L5" ? " codo a muñeca" : "") + ' en cm"></td>' +
     (i === 0
       ? '<td class="v">—</td>'
       : '<td><input type="number" min="-90" max="90" step="1" data-phi="' + i + '" value="' + e.phi + '" aria-label="Ángulo ' + e.id + '">' +
@@ -426,25 +430,33 @@ function dibujar(){
     if (p.nombre === "muñeca"){ ctx.textAlign = "left"; ctx.fillText(p.nombre, s.x + 11, s.y + 4); }
     else { ctx.textAlign = "right"; ctx.fillText(p.nombre, s.x - 11, s.y + 4); }
   });
-  // Vector de fuerza en la muñeca
+  // Vector de fuerza en la muñeca: ROJO saturado, grueso, con punta
+  // grande y etiqueta roja (orden de Lenin, 21 Dic 2026). Se distingue
+  // de la tibia L1 (rojo claro, sin punta) por tono, grosor y flecha;
+  // en «F sin dato» va punteado pero igual de rojo y grueso.
   const muneca = pts[pts.length - 1], v = direccionVector();
   const largo = 0.44 * k;
   const fin = { x: muneca.x + v.x * largo, y: muneca.y + v.y * largo };
   const aS = X(muneca), bS = X(fin);
-  ctx.strokeStyle = estado.F === null ? "rgba(139,152,169,.8)" : "#f5c518";
-  ctx.fillStyle = ctx.strokeStyle;
-  ctx.lineWidth = 3.5;
-  if (estado.F === null) ctx.setLineDash([6, 5]);
+  const ROJO_VECTOR = "#ff2222";
+  ctx.strokeStyle = ROJO_VECTOR;
+  ctx.fillStyle = ROJO_VECTOR;
+  ctx.lineWidth = 6.5; ctx.lineCap = "round";
+  if (estado.F === null) ctx.setLineDash([9, 6]);
   ctx.beginPath(); ctx.moveTo(aS.x, aS.y); ctx.lineTo(bS.x, bS.y); ctx.stroke();
   ctx.setLineDash([]);
   const ang = Math.atan2(bS.y - aS.y, bS.x - aS.x);
   ctx.beginPath();
-  ctx.moveTo(bS.x, bS.y);
-  ctx.lineTo(bS.x - 13 * Math.cos(ang - 0.42), bS.y - 13 * Math.sin(ang - 0.42));
-  ctx.lineTo(bS.x - 13 * Math.cos(ang + 0.42), bS.y - 13 * Math.sin(ang + 0.42));
+  ctx.moveTo(bS.x + 4 * Math.cos(ang), bS.y + 4 * Math.sin(ang));
+  ctx.lineTo(bS.x - 19 * Math.cos(ang - 0.46), bS.y - 19 * Math.sin(ang - 0.46));
+  ctx.lineTo(bS.x - 19 * Math.cos(ang + 0.46), bS.y - 19 * Math.sin(ang + 0.46));
   ctx.closePath(); ctx.fill();
-  ctx.font = "800 14px Inter,sans-serif"; ctx.textAlign = "left";
-  ctx.fillText(estado.F === null ? "F sin dato" : "F = " + estado.F + " kg", bS.x + 9, bS.y + 5);
+  // Anillo rojo en el punto de aplicación (muñeca)
+  ctx.beginPath(); ctx.arc(aS.x, aS.y, 9.5, 0, Math.PI * 2);
+  ctx.strokeStyle = ROJO_VECTOR; ctx.lineWidth = 3; ctx.stroke();
+  ctx.font = "800 15px Inter,sans-serif"; ctx.textAlign = "left";
+  ctx.fillStyle = ROJO_VECTOR;
+  ctx.fillText(estado.F === null ? "F sin dato" : "F = " + estado.F + " kg", bS.x + 12, bS.y + 5);
   vista.puntosPantalla = pts.map(p => { const s = X(p); return { nombre:p.nombre, x:s.x, y:s.y }; });
 }
 

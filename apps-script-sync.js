@@ -1196,10 +1196,14 @@ function postDepositVerdict(body){
 // («sin dato» en la página), nunca inventado. Código inválido o de
 // otro formato: el mismo mensaje neutro, sin revelar si existe.
 // Eslabones: manda lo validado por el entrenador sobre lo declarado
-// (matriz de propiedad, GLOSARIO-ALTA-ATLETA.md). Ojo: en el
-// formulario del atleta L5 se declara codo->punta del dedo medio
-// (antebrazo + mano); el mecanismo lo usa como eslabón distal y la
-// fuente lo declara, no se recorta a muñeca en silencio.
+// (matriz de propiedad, GLOSARIO-ALTA-ATLETA.md). Decisión de Lenin
+// (21 Dic 2026): L5 termina en la muñeca (codo->muñeca), coherente
+// con que el vector se aplica en la muñeca. Una medida declarada
+// codo->punta del dedo medio (antebrazo + mano) NO es L5: no lo
+// llena ni se recorta en silencio; L5 queda null («sin dato») con
+// nota que declara la medida disponible y que falta codo->muñeca.
+// Solo una fuente que declara codo->muñeca (o la etiqueta genérica
+// L5/antebrazo del sistema, sin punta de dedos) llena L5.
 // Esta acción solo vive tras redesplegar el Apps Script en Nueva
 // versión conservando la URL; el cliente lo detecta y mientras usa
 // la ruta vigente (validar código + peso del plan de alimentación).
@@ -1224,13 +1228,14 @@ function postPerfilVectorial(body) {
     nombre: ATHLETE_NAMES[athlete] || athlete,
     masaKg: null, alturaCm: null,
     eslabonesCm: { L0: null, L1: null, L2: null, L3: null, L4: null, L5: null },
-    fuente: ''
+    fuente: '', notas: ''
   };
   var fuentes = [];
   try {
     var ss = SpreadsheetApp.openById(PROGRAM_FILES[athlete]);
     var pestanas = ['Datos del atleta HML', 'Perfil y objetivos'];
     var candidatos = {}; // campo -> {valor, prioridad, fuente}
+    var l5PuntaDedos = null; // medida codo->punta de dedos: no es L5
     function ofrece(campo, valor, prioridad, fuente) {
       if (valor === null || valor === undefined) return;
       if (!candidatos[campo] || prioridad > candidatos[campo].prioridad)
@@ -1258,8 +1263,20 @@ function postPerfilVectorial(body) {
             for (var nombre in porNombre)
               if (etiqueta.indexOf(nombre) >= 0) { campo = porNombre[nombre]; break; }
           }
-          if (campo && /cm|longitud|medida|eslabon|l\s*[0-5]|pie|tibia|femur|tronco|brazo|antebrazo/.test(etiqueta))
-            ofrece(campo, cmPerfil_(valorCelda), prioridad, fuente);
+          if (campo && /cm|longitud|medida|eslabon|l\s*[0-5]|pie|tibia|femur|tronco|brazo|antebrazo/.test(etiqueta)) {
+            // L5 = codo->muñeca (Lenin, 21 Dic 2026). Punta de dedos
+            // (antebrazo + mano) no llena L5 ni se recorta: se anota.
+            var esPuntaDedos = campo === 'L5' &&
+              /punta.*dedo|dedo medio|antebrazo\s*\+\s*mano|con mano|incluye.*mano/.test(etiqueta) &&
+              !/muneca/.test(etiqueta);
+            if (esPuntaDedos) {
+              var vPunta = cmPerfil_(valorCelda);
+              if (vPunta !== null && (!l5PuntaDedos || prioridad > l5PuntaDedos.prioridad))
+                l5PuntaDedos = { valor: vPunta, prioridad: prioridad, fuente: fuente };
+            } else {
+              ofrece(campo, cmPerfil_(valorCelda), prioridad, fuente);
+            }
+          }
         }
       }
     });
@@ -1271,6 +1288,11 @@ function postPerfilVectorial(body) {
         fuentes.push(id + ': ' + candidatos[id].fuente);
       }
     });
+    if (!candidatos.L5 && l5PuntaDedos) {
+      perfil.notas = 'L5 sin dato: la medida disponible es codo→punta del dedo medio ' +
+        '(antebrazo + mano) en ' + l5PuntaDedos.fuente + '; falta codo→muñeca';
+      fuentes.push(perfil.notas);
+    }
     perfil.fuente = fuentes.join('; ');
   } catch (err) {
     // Sin pestañas legibles el perfil vuelve con sin dato, no se inventa.
