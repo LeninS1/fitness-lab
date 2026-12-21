@@ -7,27 +7,43 @@ GitHub — y verificar que el servidor desplegado ya lo reconoce y que
 en la app solo ve lo suyo. Si falta un lugar, el alta está incompleta:
 o el atleta no entra, o entra a un perfil vacío, o ve datos de otro.
 
-Desde el 21 Dic 2026 el alta es **formulario-primero** (decisión de
-Lenin): se le manda al atleta el enlace del cuestionario de alta y él
-lo llena; con su respuesta aprobada se crea todo lo demás. La
-especificación exacta del formulario vive en
-`FORMULARIO-ALTA-ATLETA.md` (qué se pregunta y a dónde va cada
-respuesta) y el procedimiento paso a paso en la skill
-`skills/alta_atleta_hyrox/SKILL.md`. Este glosario define qué es un
-alta completa; no repite ni las preguntas ni los pasos.
+Desde el 21 Dic 2026 el alta es **formulario-primero con dos
+formularios y dos dueños** (decisión de Lenin): en el cuestionario
+del atleta se le pregunta toda la información que se necesita en
+Mechanics Lab completo (Fitness Lab + HML + alimentación + métricas)
+y que viene de él —incluidos peso, altura y medidas de eslabones
+L0-L5 declaradas—; la información que viene del entrenador la pone
+Lenin, también mediante un Google Forms propio. Los dos formularios
+no se mezclan ni se pisan. Especificaciones exactas:
+`FORMULARIO-ALTA-ATLETA.md` (atleta) y
+`FORMULARIO-ENTRENADOR-ATLETA.md` (entrenador, sin su enlace: es
+privado y no va en la repo pública). El procedimiento paso a paso
+vive en la skill `skills/alta_atleta_hyrox/SKILL.md`. Este glosario
+define qué es un alta completa y cómo se vinculan las fuentes; no
+repite ni las preguntas ni los pasos.
 
 ## Qué conforma el perfil de un atleta completo
 
-1. **Respuesta del formulario aprobada.** El formulario recoge
-   identidad y contacto, disciplina, categoría y objetivo con fecha,
-   fecha de nacimiento, sexo, estatura, peso, años entrenando y nivel,
-   disponibilidad y equipo, limitaciones y dolor, reloj y si duerme
-   con él, FC máxima solo si la conoce, marcas opcionales si las
-   tiene, alimentación si ya tiene plan, y su consentimiento de uso
-   de datos para su entrenamiento. El formulario **no crea usuario ni
-   código**: la respuesta se le presenta a Lenin, él aprueba el alta y
-   elige el código. Lo que el atleta no sepa queda «sin dato», nunca
-   inventado, y nunca se le piden contraseñas ni credenciales.
+1. **Dos respuestas enlazadas y aprobadas.** El formulario del
+   atleta recoge lo que viene de él: identidad y contacto,
+   disciplina, categoría, objetivo declarado con fecha, nacimiento,
+   sexo, altura y peso con unidades, años entrenando, nivel,
+   envergadura, composición si la tiene, eslabones L0-L5 declarados
+   con instrucción de medición, entrenamiento actual (días, qué
+   entrena hoy, duración, desde cuándo) aparte de su disponibilidad
+   futura, equipo, historial de lesiones, movilidad percibida,
+   reloj, banda de pecho y apps, consentimiento de video HML y
+   movimientos a analizar, marcas declaradas, alimentación y
+   consentimientos. El formulario del entrenador recoge lo que viene
+   de Lenin: aprobación, código, disciplina/categoría/nivel
+   confirmados, objetivo aprobado, estructura semanal,
+   consideraciones particulares, benchmarks, antropometría validada,
+   capacidad articular en reposo, calibración HML, alimentación,
+   ruta de métricas y notas. Ningún formulario **crea usuario ni
+   código solo**: la respuesta del atleta se le presenta a Lenin, él
+   aprueba en su formulario y con ambas se crea todo lo demás. Lo
+   que no se sepa o no se haya medido queda «sin dato», nunca
+   inventado, y nunca se piden contraseñas ni credenciales.
 2. **Carpeta personal en Drive**, dentro de ENTORNO DE ENTRENAMIENTO /
    PROGRAMACION, como la de los demás atletas. Ahí vive lo suyo y solo
    lo suyo.
@@ -77,18 +93,72 @@ En los Sheets se copia la **estructura** (pestañas y encabezados) de
 otro atleta, nunca sus datos, su programa ni sus cargas. El programa
 del atleta nuevo queda vacío hasta que Lenin le dé el suyo.
 
+## Vinculación: Forms → Sheets → Fitness Lab
+
+Orden de la vinculación: el atleta llena su formulario → Muse lee la
+respuesta y se la presenta a Lenin → Lenin llena el formulario del
+entrenador → con ambas respuestas se ejecuta el alta según la skill
+→ cada respuesta se deposita en su destino de Sheets/Drive/Accesos
+→ la app lee de ahí. Las dos respuestas se enlazan por **nombre +
+correo** (el correo se pregunta en ambos, escrito igual).
+
+Límites reales, sin maquillar: la API de Google Forms **no vincula
+una hoja de respuestas ni crea el usuario** al enviar. Las respuestas
+se leen con el conector de Forms y el depósito en Sheets lo hace
+Muse con los conectores tras la aprobación de Lenin; no es
+automático. Vincular una Sheet de respuestas desde la interfaz de
+Forms es opcional y esa hoja nunca se comparte con atletas.
+
+Hueco de vinculación conocido (21 Dic 2026): el perfil que muestra
+la app hoy vive en el objeto `ATHLETES` de `index.html` (código), no
+lee la pestaña «Perfil y objetivos» de Sheets. En el alta, el perfil
+de la app se puebla desde las respuestas igual que la pestaña, y la
+pestaña queda como fuente de verdad del expediente; la ruta
+propuesta para cerrar el hueco es que el Apps Script sirva el perfil
+desde «Perfil y objetivos» (acción nueva + redespliegue Nueva
+versión), para que actualizar la Sheet actualice la app sin tocar
+código. No se hizo en esta tarea: hay un redespliegue pendiente y
+otro trabajo en el panel.
+
+### Matriz de propiedad por campo
+
+Cada campo tiene un dueño. Una fuente nunca sobrescribe a la otra:
+cuando ambas hablan de lo mismo, coexisten etiquetadas y manda la
+del entrenador para programar y analizar.
+
+| Campo | Dueño | Destino | Regla |
+|---|---|---|---|
+| Identidad, contacto, cómo llamarlo | Atleta | Accesos, ATHLETES, Perfil y objetivos | Llave de enlace: nombre + correo |
+| Objetivo, foco, categoría | Atleta declara / Entrenador aprueba | Perfil y objetivos (declarado y aprobado) | Manda el aprobado; el declarado no se borra |
+| Altura, peso, envergadura, eslabones L0-L5, composición | Atleta declara / Entrenador valida | Datos del atleta HML, Perfil y objetivos | Manda lo validado para HML; lo declarado queda etiquetado |
+| Capacidad articular en reposo | Entrenador mide | Datos del atleta HML / capacidad articular | Límite duro; sin medir = «sin dato» |
+| Entrenamiento actual, disponibilidad, equipo, trabajo/horarios | Atleta | Perfil y objetivos, CONSIDERACIONES | Actual y disponible coexisten, son cosas distintas |
+| Lesiones, historial, movilidad percibida, movimientos que cuestan | Atleta declara / Entrenador interpreta | CONSIDERACIONES, Datos del atleta HML | La interpretación del entrenador no borra lo declarado |
+| Estructura semanal, consideraciones, movilidad particular | Entrenador | Programación, CONSIDERACIONES | Solo particularidades de ese atleta |
+| Marcas | Atleta declara / Entrenador valida | Perfil y objetivos (declaradas), Scores (validadas) | Mandan las validadas; las declaradas no se borran |
+| Benchmarks / pruebas control | Entrenador | Scores, programación | Calendarizadas con requisitos |
+| Video HML: consentimiento y movimientos deseados | Atleta | Registro del alta, Datos del atleta HML | Sin su sí no se graba ni se analiza |
+| Video HML: movimientos a analizar, calibración | Entrenador | Datos del atleta HML | Sin calibrar, cinética estimada/«sin dato» |
+| Alimentación: plan y nutriólogo | Atleta declara / Entrenador confirma | Perfil y objetivos, subcarpeta propia | Kcal/macros los pone el entrenador desde el plan |
+| Reloj, banda, apps, FC máxima conocida | Atleta | Perfil y objetivos (métricas) | FC máxima nunca se calcula |
+| Ruta y revisión de métricas | Entrenador | HYROX Control, programación | Las métricas mismas son del reloj, solo lectura |
+| Métricas del reloj (sueño, HRV, readiness, FC reposo) | Reloj | HYROX Control, app | Nadie las edita; sin medición = «sin dato» |
+| Código de acceso, aprobación del alta | Entrenador (Lenin) | Accesos, registro del alta | Verificar libre antes de asignar; nunca en la repo |
+| Programa, scores de sesión, check-in | Sistema / atleta en la app | Programa Base, Scores, HYROX Control | Fuera de los formularios de alta |
+
 ## Datos del atleta: de dónde salen
 
-Salen del formulario, no de preguntarle a Lenin de memoria ni de
-copiar a otro atleta. Cada dato que falta queda en blanco, «sin dato»,
-nunca inventado: ni disciplina, ni nivel, ni marcas, ni objetivo. La
-FC máxima nunca se calcula como 220 − edad ni se pone un valor típico:
-solo entra si el atleta ya la conoce. Las marcas son opcionales: si
-no las tiene, se miden entrenando, no se estiman.
+Salen de los dos formularios, cada dato de su dueño, no de memoria ni
+de copiar a otro atleta. Cada dato que falta queda en blanco, «sin
+dato», nunca inventado: ni disciplina, ni nivel, ni marcas, ni
+objetivo, ni medidas. La FC máxima nunca se calcula como 220 − edad
+ni se pone un valor típico: solo entra si el atleta ya la conoce. Las
+marcas declaradas son opcionales: si no las tiene, se miden
+entrenando, no se estiman.
 
-Si un atleta llega sin poder llenar el formulario (caso excepcional),
-Lenin entrega los datos y se asienta así; el flujo normal es el
-enlace.
+Si un atleta llega sin poder llenar su formulario (caso excepcional),
+Lenin entrega los datos en el formulario del entrenador y se asienta
+así; el flujo normal es el enlace.
 
 ## Código de acceso
 
@@ -144,9 +214,16 @@ atleta, su código y ese mismo enlace, solo con autorización de Lenin.
 
 ## Estado al 21 Dic 2026
 
-El formulario está creado y publicado (21 Dic 2026), especificado en
-`FORMULARIO-ALTA-ATLETA.md`. Enlace de respuesta para el atleta:
-https://docs.google.com/forms/d/e/1FAIpQLSeu2cTigJWHpGq20ECH79J0O4cMumAbf5nHJ6eK0wF220mRGA/viewform
-Primer caso: Leonardo Valdéz, pendiente de llenarlo y del código que
-elija Lenin; no se le ha creado carpeta, Sheet, usuario ni código, y
-su disciplina y datos quedan «sin dato» hasta su respuesta.
+Los dos formularios están creados y publicados (21 Dic 2026). El del
+atleta se amplió ese día a Mechanics Lab completo (64 preguntas:
+peso y altura con unidades, eslabones L0-L5 declarados,
+entrenamiento actual, historial, movilidad percibida, video HML) y
+su enlace vigente, que sustituye al de la primera versión de 37
+preguntas, es:
+https://docs.google.com/forms/d/e/1FAIpQLSdSqzhEmGWq_-fHFOnPIsRkPfY8e6TVp0ZCMoVKnyaFnaZGtg/viewform
+El del entrenador (53 preguntas) está publicado con enlace privado,
+solo para Lenin, fuera de esta repo. Primer caso: Leonardo Valdéz,
+pendiente de llenar el suyo, de la aprobación y código de Lenin en
+el formulario del entrenador; no se le ha creado carpeta, Sheet,
+usuario ni código, y su disciplina y datos quedan «sin dato» hasta
+su respuesta.

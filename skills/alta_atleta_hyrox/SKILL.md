@@ -1,15 +1,23 @@
 # Skill: alta_atleta_hyrox — Dar de alta a un atleta
 
-Dar de alta a un atleta nuevo en Fitness Lab, paso a paso, sin
-inventar datos. Desde el 21 Dic 2026 el flujo es **formulario-primero**
-(decisión de Lenin): se le envía el enlace del cuestionario de alta,
-él lo llena, y con su respuesta aprobada por Lenin se crea todo lo
-demás. Un alta no está terminada hasta que el atleta entra con su
-código en la página renderizada y solo ve lo suyo.
+Dar de alta a un atleta nuevo en Mechanics Lab / Fitness Lab, paso a
+paso, sin inventar datos. Desde el 21 Dic 2026 el flujo es
+**formulario-primero con dos formularios y dos dueños** (decisión de
+Lenin): al atleta se le envía su cuestionario —toda la información
+que se necesita en Mechanics Lab completo y que viene de él,
+incluidos peso, altura y eslabones L0-L5 declarados— y la
+información que viene del entrenador la pone Lenin en su propio
+Google Forms. Con ambas respuestas enlazadas (nombre + correo) y el
+alta aprobada se crea todo lo demás. Un alta no está terminada hasta
+que el atleta entra con su código en la página renderizada y solo ve
+lo suyo.
 
-Fuente de verdad de qué es un alta completa:
-`GLOSARIO-ALTA-ATLETA.md`. Especificación del formulario (preguntas,
-tipos y destino de cada respuesta): `FORMULARIO-ALTA-ATLETA.md`. Esta
+Fuente de verdad de qué es un alta completa y de la vinculación
+Forms → Sheets → Fitness Lab (matriz de propiedad por campo):
+`GLOSARIO-ALTA-ATLETA.md`. Especificaciones de los formularios
+(preguntas, tipos y destino de cada respuesta):
+`FORMULARIO-ALTA-ATLETA.md` y `FORMULARIO-ENTRENADOR-ATLETA.md` (este
+sin enlace: el del entrenador es privado y no va en la repo). Esta
 skill solo procede; no redefine ni repite las preguntas.
 Regla central: los usuarios NO se crean solos, ni desde Google Sheets
 ni desde el formulario. Hay que tocar Drive/Sheets, Accesos y código
@@ -18,41 +26,55 @@ el alta está incompleta.
 
 ## Estado al 21 Dic 2026
 
-- El formulario está creado y publicado (21 Dic 2026), aceptando
-  respuestas, verificado abriendo el enlace sin sesión. Enlace de
-  respuesta: https://docs.google.com/forms/d/e/1FAIpQLSeu2cTigJWHpGq20ECH79J0O4cMumAbf5nHJ6eK0wF220mRGA/viewform
+- Los dos formularios están creados y publicados (21 Dic 2026),
+  aceptando respuestas, verificados abriendo los enlaces. El del
+  atleta se amplió ese día a Mechanics Lab completo (64 preguntas) y
+  su enlace vigente, que sustituye al de la primera versión, es:
+  https://docs.google.com/forms/d/e/1FAIpQLSdSqzhEmGWq_-fHFOnPIsRkPfY8e6TVp0ZCMoVKnyaFnaZGtg/viewform
   Especificación y enlace vigente viven en `FORMULARIO-ALTA-ATLETA.md`;
   si el formulario cambia, se actualiza ese archivo en el mismo
-  movimiento.
-- Primer caso: **Leonardo Valdéz**. Pendiente de que llene el
-  formulario y del código que elija Lenin. No crearle carpeta, Sheet,
-  usuario ni código antes de su respuesta aprobada; su disciplina y
-  datos son «sin dato» hasta que responda. (No confundir con la
-  transferencia de Mercado Pago a su nombre pendiente de confirmar:
-  es otro asunto, no forma parte del alta.)
+  movimiento. El formulario del entrenador (53 preguntas) tiene
+  enlace privado solo para Lenin, fuera de la repo; los ID internos
+  de ambos viven en archivo privado local para editarlos y leer
+  respuestas con el conector.
+- Primer caso: **Leonardo Valdéz**. Pendiente de que llene su
+  formulario y de que Lenin apruebe y elija código en el formulario
+  del entrenador. No crearle carpeta, Sheet, usuario ni código antes
+  de eso; su disciplina y datos son «sin dato» hasta que responda.
+  (No confundir con la transferencia de Mercado Pago a su nombre
+  pendiente de confirmar: es otro asunto, no forma parte del alta.)
 
 ## Procedimiento
 
-### 1. Enviar el enlace del formulario
+### 1. Enviar el enlace del formulario del atleta
 
 - Mandarle al atleta el enlace vigente de `FORMULARIO-ALTA-ATLETA.md`.
   Él lo llena una vez; no necesita cuenta de Google ni se le pide
-  ninguna contraseña. Nunca el enlace de edición.
+  ninguna contraseña. Nunca el enlace de edición, y nunca el enlace
+  del formulario del entrenador.
 - No improvisar preguntas sueltas por chat como sustituto silencioso
   del formulario.
 
-### 2. Leer la respuesta y presentarla a Lenin para aprobación
+### 2. Leer su respuesta y presentarla a Lenin
 
 - Leer la respuesta con el conector de Google Forms y presentársela
   a Lenin tal cual: datos que trae y «sin dato» en lo que venga en
-  blanco. Sin rellenar huecos, sin estimar marcas, sin calcular FC
-  máxima (solo vale si él ya la conoce).
-- El formulario NO crea usuario ni código solo. Nada se crea hasta que
-  Lenin aprueba el alta con esa respuesta.
+  blanco. Sin rellenar huecos, sin estimar marcas ni medidas, sin
+  calcular FC máxima (solo vale si él ya la conoce).
+- Ningún formulario crea usuario ni código solo. Nada se crea hasta
+  que Lenin aprueba el alta en su formulario.
 
-### 3. Código de acceso: lo elige Lenin, verificar que esté libre
+### 3. Formulario del entrenador: aprobación, código y expediente
 
-- Código de 4 dígitos, elegido por Lenin tras aprobar.
+- Lenin llena el formulario del entrenador enlazando nombre + correo
+  iguales a los de la respuesta del atleta: aprobación, código,
+  disciplina/categoría/nivel confirmados, objetivo aprobado,
+  estructura semanal, consideraciones particulares, benchmarks,
+  antropometría validada, capacidad articular en reposo,
+  calibración HML, alimentación, ruta de métricas y notas. Lo que
+  aún no se mide queda «sin dato» y se completa con envíos
+  posteriores del mismo formulario.
+- Código de 4 dígitos, elegido por Lenin al aprobar.
 - Antes de asignarlo, leer el archivo privado de Accesos («Fitness
   Lab - Accesos (Privado - Solo Lenin)», pestaña «Accesos») y
   comprobar que **ningún otro atleta tenga ya ese código**. Si está
@@ -74,16 +96,25 @@ el alta está incompleta.
   vacíos: sin copiar datos, programa ni cargas de otro atleta. El
   programa queda vacío hasta que Lenin le dé el suyo.
 - Crear la hoja «Scores - [Nombre]» en su carpeta.
-- En su Programa Base, dejar listas y pobladas desde el formulario:
-  - «Perfil y objetivos»: disciplina, categoría, objetivo y fecha
-    objetivo, foco, fecha de nacimiento con **edad por fórmula**,
-    sexo, estatura, peso, años entrenando, nivel, reloj y si duerme
-    con él, FC máxima solo si la conoce, marcas solo si las trajo.
+- En su Programa Base, dejar listas y pobladas desde los dos
+  formularios, cada dato de su dueño y etiquetado (declarado por el
+  atleta / aprobado o validado por el entrenador):
+  - «Perfil y objetivos»: disciplina y categoría (declarada y
+    confirmada), objetivo declarado y aprobado con fecha, foco,
+    fecha de nacimiento con **edad por fórmula**, sexo, altura y
+    peso, años entrenando, nivel, entrenamiento actual, reloj,
+    banda y apps, FC máxima solo si la conoce, marcas declaradas.
     Lo que falte, «sin dato».
   - «CONSIDERACIONES»: solo particularidades de este atleta
-    (disponibilidad de días y horas, equipo, limitaciones, dolor,
-    restricciones). Nada general del sistema: eso vive en skills y
+    (disponibilidad, equipo, trabajo/horarios, historial y
+    limitaciones interpretadas, movilidad particular, estructura
+    asignada). Nada general del sistema: eso vive en skills y
     glosarios.
+  - Datos del atleta HML (expediente biomecánico): eslabones L0-L5 y
+    envergadura declarados y validados, composición, lado dominante,
+    movilidad percibida, capacidad articular en reposo medida,
+    consentimiento de video, movimientos a analizar y calibración.
+    Sin capacidad medida o sin calibración, «sin dato».
 - Subcarpeta de alimentación propia solo si aplica (tiene plan o se
   le va a dar uno); visible solo para él.
 - Anotar los IDs nuevos de sus archivos.
@@ -93,10 +124,15 @@ el alta está incompleta.
 - Accesos, pestaña «Accesos»: agregar su fila nombre + código +
   correo del formulario. Verificar por relectura que quedó.
 - `index.html`, objeto `ATHLETES`: entrada nueva con clave en
-  minúsculas sin acentos, `name`, `short`, `ini`, `role: "Atleta"`,
-  `profile` con los datos del formulario (lo que falte, vacío) y
-  `week: null`. El programa real llega desde Sheets, no se escribe a
-  mano en el código.
+  minúsculas sin acentos, `name`, `short` (cómo quiere que lo
+  llamen), `ini`, `role: "Atleta"`, `profile` con los datos de los
+  formularios (lo que falte, vacío) y `week: null`. El programa real
+  llega desde Sheets, no se escribe a mano en el código. Hueco
+  conocido: el perfil de la app hoy vive en `ATHLETES` y no lee
+  «Perfil y objetivos» de Sheets; hasta cerrar esa vinculación
+  (Apps Script sirviendo el perfil desde la pestaña, ver glosario),
+  ambos se pueblan desde las mismas respuestas y la pestaña manda
+  como expediente.
 - `apps-script-sync.js`: agregar la clave a `PROGRAM_FILES`,
   `CONTROL_FILES` y `ATHLETE_NAMES` con los IDs nuevos, y que
   `athleteFromCode` reconozca su nombre.
@@ -143,7 +179,13 @@ el alta está incompleta.
 ## Lo que no se hace
 
 - No crear carpeta, Sheet, usuario ni código antes de la respuesta
-  del formulario aprobada por Lenin.
+  del atleta y la aprobación de Lenin en su formulario.
+- No mezclar dueños: lo del atleta no se inventa en el formulario
+  del entrenador ni al revés, y una fuente nunca sobrescribe a la
+  otra (objetivo, marcas y eslabones declarados coexisten con los
+  aprobados/validados).
+- No compartir el enlace del formulario del entrenador con atletas
+  ni ponerlo en la repo pública.
 - No dar de alta solo en Sheets ni solo con el formulario: la app no
   sabría que el atleta existe.
 - No asignar un código sin verificar en Accesos que esté libre, ni
