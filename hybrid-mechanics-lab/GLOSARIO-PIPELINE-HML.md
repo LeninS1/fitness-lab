@@ -1,7 +1,5 @@
 # Glosario — Pipeline (Hybrid Mechanics Lab)
 
-> Frontera: PIPELINE es dueño del recorrido de un análisis (captura, landmarks, validación, salida). Las definiciones de cadena, cinética y músculo viven en sus glosarios; aquí solo se ordenan los pasos y las puertas de paso.
-
 Para qué sirve este glosario: describir el recorrido completo de un
 análisis, de principio a fin, en un solo lugar. Cada paso tiene una
 entrada, una salida y un software responsable. Si un paso no tiene salida
@@ -102,18 +100,17 @@ paso son decisiones del proyecto, no citas de libro.
   curva y sus parámetros antes de derivar, y se registra por escrito
   qué filtro se usó y con qué parámetros, para que el cálculo sea
   repetible. Un filtro demasiado fuerte borra movimiento real; uno
-  demasiado débil deja pasar el ruido. Qué filtro concreto usar y con
-  qué parámetros queda pendiente de definir en el Punto 3; en los tres
-  libros proporcionados no se verificó ningún filtro concreto (el
-  filtro de Butterworth no aparece en ninguno de ellos).
-- Fuente: Thomas, Zeni y Winter, 2023, cap. 3, secs. 3.5.1–3.5.5
-  («Nature of Unprocessed Image Data», «Signal Versus Noise in
-  Kinematic Data», «Problems of Calculating Velocities and
-  Accelerations», «Smoothing and Curve Fitting of Data», «Comparison
-  of Some Smoothing Techniques»), pp. 52–60, según índice — contenido
-  no verificado en el archivo proporcionado (cuerpo del capítulo no
-  incluido). En Hall y en Tözeren no se encontró tratamiento del
-  filtrado de datos cinemáticos.
+  demasiado débil deja pasar el ruido. Winter 4.ª ed. §3.4 sí trata
+  Butterworth pasa-bajas; la frecuencia de corte concreta para
+  MediaPipe/HYROX no la da ningún libro: es decisión HML declarada
+  por análisis (ver GLOSARIO-CINETICA-HML).
+- Fuente: Winter, 2009, 4.ª ed. completa verificada, cap. 3,
+  §3.4 «Processing of Raw Kinematic Data», pp. 64-74 (ruido, problemas
+  al calcular velocidades/aceleraciones, suavizado y comparación de
+  técnicas; incluye Butterworth en §3.4.4-3.4.5). Las páginas 52-60
+  citadas antes eran del índice de la 5.ª ed. y quedan sustituidas.
+  En Hall y en Tözeren no se encontró tratamiento del filtrado de
+  datos cinemáticos.
 
 ## Derivación numérica
 

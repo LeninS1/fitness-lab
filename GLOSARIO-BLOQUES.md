@@ -250,11 +250,19 @@ vuelta a la calma → video** (Lenin, 14 Dic 2026).
      Ball Shot se entiende como un thruster y los Walking
      Lunges como desplantes de toda la vida: se adaptan los
      movimientos generales a los estándares HYROX. No interesa
-     un libro de HYROX; los principios generales (Bompa:
-     fases, progresión general→específico, reserva de fuerza,
-     resistencia muscular; Hall/Tözeren: gesto y cargas) se
+     un libro de HYROX; los principios generales (Bompa &
+     Buzzichelli, *Periodization Training for Sports*, 3ª ed.,
+     Human Kinetics, 2015 — el archivo en Drive BIBLIOGRAFÍA,
+     verificado 21 Dic 2026; no es *Periodization: Theory and
+     Methodology of Training* 6ª ed. 2019, que no está en Drive y
+     no se cita: fases y plan anual cap. 6, pp. impresas 87-90;
+     progresión general→específico, subfases preparación general/
+     específica p.90 y conversión a fuerza específica cap. 14,
+     p.265; reserva de fuerza p.29; resistencia muscular de
+     duración media/larga p.301; Hall/Tözeren: gesto y cargas) se
      aplican al gesto de competencia, sin inventar citas de
-     estación.
+     estación. Qué fase/dosis toca a cada atleta HYROX sigue siendo
+     decisión de programación HML, no cita de Bompa.
   2. **El workout sigue al día y a sus grupos musculares.**
      Según el día de entrenamiento y los grupos que se
      trabajan van los movimientos del workout: cambia el

@@ -11,9 +11,8 @@ es **estimación por dinámica inversa** con supuestos declarados:
 
 1. Masa y estatura del atleta, medidas, nunca supuestas.
 2. Parámetros inerciales por segmento de tabla antropométrica
-   poblacional (de Leva, 1996, ajuste de Zatsiorsky; tabla por
-   verificar contra el PDF en BIBLIOGRAFÍA antes de citarla como
-   fuente cerrada). Son medias poblacionales: estiman, no miden.
+   poblacional (de Leva, 1996, Tabla 4 verificada 19 Dic 2026 contra
+   el PDF en BIBLIOGRAFÍA). Son medias poblacionales: estiman, no miden.
 3. Escala metros/píxel desde una referencia conocida en el plano del
    movimiento. Sin escala, no hay cinética en newtons: sin dato.
 4. Fuerzas externas conocidas cuando existan: carga del trineo,
@@ -55,6 +54,19 @@ La aceleración amplifica el ruido del landmark. Antes de derivar
 dos veces se filtra la posición con Butterworth pasa-bajas de
 cuarto orden, corte declarado en cada análisis. Decisión HML:
 el filtro no es cita de Craig, Hall ni Tözeren.
+
+Implementación (`scripts/calcular_cinetica.py`, 21 Dic 2026): el
+corte se declara con `--corte-hz` (default 6 Hz; Butterworth 4.º
+orden ida y vuelta, −6 dB en el corte, fase cero) y queda
+reportado en cada fila. El apoyo se declara con
+`--apoyo {sin-dato,simple,doble}` (default sin-dato): solo en
+simple entra toda la FRS estimada por el pie analizado y hay
+momentos; en doble o sin declarar, momentos y potencias son
+sin dato y solo se reporta la FRS global. La carga declarada
+(`--carga-kg`) entra en la masa total de la FRS suponiendo
+que se mueve con el CM del tronco; `frs_y_pesos` sigue contra
+peso corporal. Sin dato (visibilidad baja) se propaga: nunca
+se convierte a cero. Prueba: `scripts/prueba_cinetica.py`.
 
 ## Qué no hace esta capa
 
@@ -140,7 +152,8 @@ el filtro no es cita de Craig, Hall ni Tözeren.
 - **Vector polea/liga formal:** momento = F × brazo perpendicular a
   la línea de acción elegida; en liga magnitud crece con elongación y
   sin curva tensión-elongación es sin dato. Cambiar anclaje cambia el
-  ángulo fuerza-eslabón y con él sen de transmisión (Waldron §3.3).
+  ángulo fuerza-eslabón (adaptación HML, no el η de Waldron: ver
+  GLOSARIO-CADENA-HML, corrección de cita 21 Dic 2026) y con él su sen.
 - **Momento acumulado oficial (Lenin, 21 Dic 2026):** mₙ =
   F·g·Lₙ·senθₙ es contribución del eslabón; el momento articular
   Mⱼ = Σ mₙ de todos los eslabones distales, con signo, dinámica
@@ -151,3 +164,115 @@ el filtro no es cita de Craig, Hall ni Tözeren.
   externo (reacción paga, acumulación se corta/reduce; sin reacción
   medida reparto proximal sin dato) o muscular (atleta paga todo).
   Definición completa en GLOSARIO-CADENA-HML.
+
+## Actualización 21 Dic 2026 — Bloque A: Winter completo, de Leva, mano
+
+### Dinámica inversa completa con fuerza en la muñeca/agarre (Winter 4ª ed. cap. 5)
+
+Winter (2009, §5.1, pp. 112-116) resuelve cada segmento con tres
+ecuaciones planas, de distal a proximal, conociendo cinemática,
+antropometría y la reacción/momento del extremo distal:
+
+1. ΣFx = m·ax,  2. ΣFy = m·ay (con −m·g en y),  3. ΣM_CM = I·α
+   (ecs. 5.1-5.3). Primero se despejan las reacciones proximales
+   Rxp, Ryp y después el momento neto proximal Mp; el momento no se
+   calcula antes que las reacciones.
+
+Aplicación HML al miembro superior con carga: el «extremo distal»
+no es libre: entra la fuerza del implemento en el punto de agarre
+(L₆, ver GLOSARIO-CADENA-HML) o, si se declara así, en la muñeca.
+Orden obligatorio: mano (L₆) → antebrazo (L₅) → brazo (L₄) → tronco.
+En cada segmento entran: fuerza distal conocida (reacción anterior
+con signo contrario, tercera ley), peso propio del segmento en su CM
+(de Leva), m·a del CM e I·α. El momento acumulado estático
+Mⱼ = Σmₙ es el caso particular con a = 0, α = 0 y sin peso propio;
+fuera de ese caso, Σmₙ solo es la parte gravitatoria/externa y no se
+presenta como momento neto completo. Sin aceleraciones filtradas y
+declaradas (Winter cap. 3: derivar amplifica ruido), el término
+inercial es sin dato y el resultado se etiqueta cuasiestático.
+Reacción articular ≠ fuerza hueso-hueso (§5.0.3, pp. 110-112): la
+compresión real incluye músculos y ligamentos; la dinámica inversa
+da el neto, no el reparto muscular (indeterminación §5.3.1).
+
+τ = JᵀF (Craig cap. 5 §5.10; principio de trabajo virtual Waldron
+§14.10) es la forma compacta del caso estático de extremo único y
+coincide con Σmₙ para fuerza vertical; no sustituye a las tres
+ecuaciones cuando hay inercia, peso propio o lazo cerrado.
+
+### Normalización N·m/kg (Winter 4ª ed.)
+
+Winter divide el momento articular entre la masa corporal para
+comparar entre sujetos: unidades N·m/kg, y reporta que eso redujo la
+variabilidad entre sujetos ~50% en sus curvas de marcha
+(cap. 2, Fig. 2.20, p. 42; ver también cap. 7). Regla HML: todo
+momento que se compare entre atletas o contra otra sesión se reporta
+en N·m y en N·m/kg (masa corporal medida de esa fecha; sin masa,
+N·m/kg = sin dato). Normalizar no borra la carga externa: dos atletas
+con igual N·m/kg y distinta carga en la mano no hicieron lo mismo;
+se declara F junto al valor normalizado. La calculadora Excel trae
+columna N·m/kg en «Escenario libre» desde 21 Dic 2026.
+
+### Peso propio acumulado (de Leva 1996, Tabla 4)
+
+El peso propio no es un término único: cada segmento distal aporta
+su peso actuando en su CM, y se acumula igual que la carga externa.
+Para la articulación j, en el caso estático sagital:
+
+Mⱼ(peso propio) = Σ_distales m_seg·g·(desplazamiento horizontal
+del CM del segmento respecto a j), con signo según la convención
+firmada de GLOSARIO-CADENA-HML.
+
+Con la cadena serial y θₙ por eslabón, el desplazamiento del CM de
+un segmento respecto a una articulación proximal suma los Δx de los
+eslabones intermedios completos más la fracción CM del propio
+eslabón (de Leva: CM % desde proximal). Ejemplo de verificación
+(antebrazo+mano horizontales hacia anterior, θ=+90°, hombre de
+88.3 kg, L₅=0.25 m, L₆ agarre a 0.08 m de la muñeca): masa
+antebrazo 1.62% = 1.43 kg con CM a 45.74% de L₅ (0.114 m del codo)
+aporta 1.60 N·m; mano 0.61% = 0.54 kg con CM de Leva a 36.24% de la
+longitud muñeca-dactilion III, aprox. 0.30 m del codo en este
+ejemplo declarado, aporta ~1.59 N·m; peso propio en codo ≈ 3.2 N·m
+antes de contar la carga externa. No es despreciable frente a cargas
+ligeras y crece hacia proximal (brazo, tronco). En la calculadora
+Excel es capa separada y etiquetada («Peso propio de Leva» en
+«Escenario libre»): sin masa corporal o sin sexo declarado para la
+tabla, sin dato; nunca se suma en silencio a la carga externa.
+
+Límites de la tabla (de Leva 1996, pp. 1223-1224): ajuste de
+Zatsiorsky-Seluyanov, escaneo gamma en vivos jóvenes caucásicos
+universitarios/de educación física: 100 hombres (media 24 años,
+73.0 kg, 1.741 m) y solo 15 mujeres (media 19 años, 61.9 kg,
+1.735 m). El n femenino de 15 es el límite más débil: los parámetros
+de mujer son medias de una muestra muy pequeña y su error al
+generalizar a una atleta concreta es mayor que el masculino; se
+declara siempre que se use la columna M. Tampoco es población
+mexicana ni atleta HYROX: estimación poblacional, no medición.
+Extremos de Tabla 4 (centros articulares y referencias declaradas
+por segmento) no se mezclan con extremos Winter/Dempster (Tabla 4.1
+de Winter, p. 86): sistema completo de una fuente o de la otra.
+
+### Mano distal en cinética
+
+La mano entra dos veces y no se duplica: (1) como punto de
+aplicación de la fuerza externa (L₆ muñeca→agarre, geometría medida
+del agarre) y (2) como segmento con masa propia de Leva (H 0.61%,
+M 0.56% de la masa corporal; CM H 36.24% / M 34.27% de
+muñeca-dactilion III; radio sagital H 28.8% / M 24.4%). Si el agarre
+es rígido contra barra/trineo, mano+implemento pueden modelarse como
+un solo extremo con fuerza conocida solo si la fuerza se conoce o se
+declara supuesta; si no, la fuerza de agarre es sin dato y no se
+inventa desde la masa del implemento en movimiento. Fuerza de
+prensión (apretar) no es la fuerza neta del implemento: Ávila mide
+diámetro de empuñadura, no fuerza de agarre (ver
+GLOSARIO-MUSCULO-POSICION-HML).
+
+### Híbrido corregido en panel_mecanismo.m (21 Dic 2026)
+
+`scripts/panel_mecanismo.m` mezclaba masas de Leva hombre con
+posiciones de CM tipo Winter/Dempster (brazo 0.436, antebrazo 0.430,
+muslo/pierna 0.433, pie 0.429; Winter Tabla 4.1) y omitía las manos
+(sumaba 98.78%). Corregido a sistema completo de Leva hombre
+(masas y CM de Tabla 4, manos incluidas, suma 100.00%) con la misma
+advertencia de extremos: los landmarks de video (hombro/cadera) son
+aproximación de los centros articulares de Leva, declarado en el
+código. `calcular_cinetica.py` ya era sistema completo de Leva.

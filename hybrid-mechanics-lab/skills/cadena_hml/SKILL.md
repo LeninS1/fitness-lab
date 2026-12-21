@@ -129,4 +129,11 @@ vs cerrada; y de las entradas nuevas Ángulo articular y Sin dato):
 5. Peso libre y polea/liga no se intercambian por ángulo: cambia el
    vector, cambia la lectura.
 
-6. Declarar convención angular completa (Winter cap.3). Rangos: límite duro = capacidad medida; Norkin marco normativo (`scripts/rangos_articulares.py`). Cierre de lazo e inversión según Waldron: declarar eslabón fijo y cierre.
+6. Declarar convención angular completa (Winter 4ª ed. cap.3; θ firmado
+   HML + distal anterior). Rangos: límite duro = capacidad medida; Norkin
+   marco normativo (`scripts/rangos_articulares.py`). Waldron: movilidad
+   M=3(n−j−1)+Σfᵢ con cierre declarado (lazo cerrado L₀-L₅ M=3, no 1),
+   inversión al cambiar eslabón fijo, ángulo fuerza-eslabón como
+   adaptación HML (no el η acoplador-salida de Waldron) y τ=JᵀF como
+   caso estático equivalente a Σmₙ. Mano distal = L₆ muñeca→agarre.
+   Detalle único en GLOSARIO-CADENA-HML (Bloque A 21 Dic 2026).

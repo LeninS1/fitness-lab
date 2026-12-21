@@ -1,7 +1,5 @@
 # Glosario — Framework general (Hybrid Mechanics Lab)
 
-> Frontera: FRAMEWORK define el vocabulario común (sin dato, movimiento, rep, segmento, ángulo articular). La cadena/raíz/momentos los define CADENA-HML; fuerzas/potencia CINETICA-HML; músculo según posición MUSCULO-POSICION-HML; el recorrido de análisis PIPELINE-HML. Aquí no se copian esas definiciones.
-
 Para qué sirve este glosario: es el vocabulario común de todo el proyecto.
 Cada movimiento que se analice después (primero HYROX, luego todos) usa
 estas mismas palabras con el mismo significado. Si una palabra cambia de
@@ -20,9 +18,12 @@ inventa» es una regla del proyecto, no una cita de libro.
 Fuentes: John J. Craig, *Introduction to Robotics: Mechanics and Control*,
 3.ª ed., Pearson, 2005, caps. 2, 3, 4 y 5 (descripciones espaciales,
 cinemática directa, cinemática inversa y Jacobiano; las aceleraciones se
-tratan en el cap. 6). Stephen J. Thomas, Joseph A. Zeni y David A. Winter,
-*Winter's Biomechanics and Motor Control of Human Movement*, 5.ª ed.,
-Wiley, 2023, cap. 4 «Anthropometry» (masa de segmento y centro de masa).
+tratan en el cap. 6). David A. Winter, *Biomechanics and Motor Control of Human Movement*,
+4.ª ed., Wiley, 2009 (archivo completo verificado 19 Dic 2026),
+cap. 3 (ángulos), cap. 4 «Anthropometry» (masa de segmento y centro
+de masa, Tabla 4.1 p. 86) y cap. 5 (cinética). La 5.ª ed. 2023
+(Thomas, Zeni y Winter) solo consta por índice y cap. 1 en el archivo
+anterior: no se cita su contenido.
 Susan J. Hall, *Basic Biomechanics*, 6.ª ed., McGraw-Hill, 2012: cap. 2
 (formas de movimiento y planos anatómicos), cap. 10 (cinemática lineal),
 cap. 11 (cinemática angular), cap. 13 (centro de gravedad y método
@@ -30,11 +31,11 @@ segmentario) y Apéndice D (parámetros antropométricos). Aydın Tözeren,
 *Human Body Dynamics: Classical Mechanics and Human Movement*, Springer,
 2000: cap. 2 (posición, velocidad y aceleración), cap. 3 (centro de
 masa) y Apéndice 2 (parámetros de segmento). Los archivos están en Drive,
-carpeta BIBLIOGRAFÍA. Nota de auditoría (7 Dic 2026): el archivo de
-Winter proporcionado contiene solo portada, índice y cap. 1; el cuerpo
-del cap. 4 no está incluido en ese archivo, así que las citas a Winter
-cap. 4 se apoyan en el índice y quedan marcadas como no verificadas en
-su contenido. Las citas a Craig, Hall y Tözeren se verificaron contra el
+carpeta BIBLIOGRAFÍA. Nota de auditoría: el archivo anterior de la
+5.ª ed. de Winter contenía solo portada, índice y cap. 1; desde el
+19 Dic 2026 las citas a Winter son a la 4.ª ed. 2009 completa y
+verificada (ver BIBLIOGRAFIA-HML.md). Las citas a Craig, Hall y
+Tözeren se verificaron contra el
 texto de los archivos proporcionados; el detalle está en
 `AUDITORIA-CITAS-HML.md`.
 
@@ -143,9 +144,8 @@ texto de los archivos proporcionados; el detalle está en
   del atleta, no valores genéricos.
 - **Cómo se conforma:** por sus dos articulaciones extremas y por sus
   datos antropométricos medidos o estimados desde tablas publicadas
-  (Thomas, Zeni y Winter, 2023, cap. 4, secs. 4.1.3, p. 69, y 4.1.4,
-  p. 72, según índice — cuerpo del capítulo no incluido en el archivo
-  proporcionado —; Hall, 2012, cap. 13, método segmentario,
+  (Winter, 2009, 4.ª ed., cap. 4, secs. 4.1.3, p. 85, y 4.1.4,
+  p. 88; Hall, 2012, cap. 13, método segmentario,
   pp. 436–437; Tözeren, 2000, cap. 3, sec. 3.3, pp. 58–59). Si no se
   tiene el dato del atleta, se reporta "sin dato", nunca se inventa.
 
@@ -167,9 +167,8 @@ texto de los archivos proporcionados; el detalle está en
   «sin dato». Los datos antropométricos que el modelo necesita de cada
   atleta son: estatura, masa corporal y longitudes de segmento
   (muslo, pierna, pie, tronco, brazo, antebrazo), medidas en ese
-  atleta, no tomadas de otro. **Definición HML, con base en Thomas,
-  Zeni y Winter (2023, cap. 4) para masa de segmento y centro de
-  masa.**
+  atleta, no tomadas de otro. **Definición HML, con base en Winter
+  (2009, 4.ª ed., cap. 4) para masa de segmento y centro de masa.**
 - **Cómo se conforma:** se consulta la tabla por segmento (y por sexo
   cuando la tabla lo distingue) y se anota la fuente exacta de la
   tabla usada, porque distintas fuentes (Dempster, de Leva,
@@ -184,9 +183,9 @@ texto de los archivos proporcionados; el detalle está en
   localizaciones del centro de gravedad segmentario y radios de giro;
   fuente original: Plagenhoef, Evans y Abdelnour, 1983); Tözeren,
   2000, Apéndice 2, Tablas A.2.2 (Dempster 1955) y A.2.3 (de Leva
-  1996), pp. 302–303; Thomas, Zeni y Winter, 2023, cap. 4, secs.
-  4.1.1–4.1.7, según índice — contenido no verificado en el archivo
-  proporcionado (cuerpo del capítulo no incluido).
+  1996), pp. 302–303; Winter, 2009, 4.ª ed., cap. 4, secs.
+  4.1.3–4.1.4, pp. 85–88, Tabla 4.1 p. 86 (sistema Winter/Dempster,
+  no mezclar con de Leva).
 
 ## Centro de masa de un sistema multisegmento
 
@@ -213,9 +212,8 @@ texto de los archivos proporcionados; el detalle está en
   masa total queda «sin dato», no se estima en silencio.
 - Fuente: Tözeren, 2000, cap. 3, sec. 3.3, pp. 58–59 (ecs. 3.7–3.9);
   Hall, 2012, cap. 3, p. 64 (definición) y cap. 13, método
-  segmentario, pp. 436–437; Thomas, Zeni y Winter, 2023, cap. 4,
-  sec. 4.1.4, p. 72, según índice — contenido no verificado en el
-  archivo proporcionado (cuerpo del capítulo no incluido).
+  segmentario, pp. 436–437; Winter, 2009, 4.ª ed., cap. 4,
+  sec. 4.1.4, p. 88.
 
 ## Articulación
 
@@ -437,8 +435,13 @@ texto de los archivos proporcionados; el detalle está en
   movimiento, hay uno por cada instante. Sus filas son los grados de
   libertad del espacio cartesiano considerado y sus columnas el número
   de articulaciones (Craig, 2005, cap. 5, sec. 5.7, pp. 149–150). Su
-  uso para fuerzas y torques pertenece a una fase posterior al MVP
-  cinemático; aquí se define para no confundirlo después.
+  uso para fuerzas y torques es τ = JᵀF (Craig cap. 5 §5.10;
+  principio de trabajo virtual en Waldron §14.10, sin que la forma
+  matricial sea cita literal de Waldron): caso estático de extremo
+  único, equivalente al momento acumulado Σmₙ para fuerza vertical
+  en muñeca/agarre. Detalle y límites en GLOSARIO-CADENA-HML y
+  GLOSARIO-CINETICA-HML; con inercia o lazo cerrado manda la
+  dinámica inversa completa, no JᵀF a secas.
 
 ## Singularidad del Jacobiano
 

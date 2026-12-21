@@ -34,5 +34,9 @@ Lee `../../GLOSARIO-CINETICA-HML.md` antes de razonar.
 - de Leva 1996 verificado 19 Dic: sistema completo, radio sagital, sin híbrido Winter. Potencia con ω articular diferencia de segmentos.
 - Momento acumulado oficial 21 Dic 2026: mₙ=F·g·Lₙ·senθₙ es
   contribución del eslabón; Mⱼ=Σmₙ distales con signo, distal→proximal.
-  Declarar fijación apoyo externo vs muscular; peso propio capa
-  etiquetada o sin dato.
+  Declarar fijación apoyo externo vs muscular; peso propio de Leva
+  acumulado por segmento distal como capa etiquetada o sin dato
+  (columna M: n=15, límite declarado), mano L₆ como punto de
+  aplicación y como segmento, dinámica inversa completa Winter
+  cap.5 cuando hay a/α, y comparación entre atletas en N·m y
+  N·m/kg. Detalle único en GLOSARIO-CINETICA-HML (Bloque A).

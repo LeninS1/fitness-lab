@@ -13,11 +13,13 @@ usualmente una cadena cinemática abierta, en el caso de los robots
 industriales típicos), cap. 3, sec. 3.2, p. 63 (un manipulador puede
 pensarse como un conjunto de cuerpos conectados en cadena por
 articulaciones; algunos robots tienen estructuras cinemáticas cerradas)
-y cap. 2 (marcos de referencia y transformaciones). Stephen J. Thomas,
-Joseph A. Zeni y David A. Winter, *Winter's Biomechanics and Motor Control
-of Human Movement*, 5.ª ed., Wiley, 2023, cap. 4 (masa de segmento y
-centro de masa de un sistema multisegmento; contenido no verificado en el
-archivo proporcionado, que contiene solo índice y cap. 1). Susan J. Hall,
+y cap. 2 (marcos de referencia y transformaciones). David A. Winter, *Biomechanics and Motor Control of Human Movement*,
+4.ª ed., Wiley, 2009, ISBN 978-0-470-39818-0, 383 pp., archivo completo
+verificado 19 Dic 2026 en Drive BIBLIOGRAFÍA: cap. 3 (ángulos, pp. 76-77),
+cap. 4 (antropometría, Tabla 4.1 p. 86), cap. 5 (cinética, pp. 107-116).
+La 5.ª ed. 2023 (Thomas, Zeni y Winter) solo se conoce por índice y
+cap. 1 en el archivo anterior: no se cita su contenido; toda cita a
+Winter en HML es a la 4.ª ed. completa salvo nota histórica expresa. Susan J. Hall,
 *Basic Biomechanics*, 6.ª ed., McGraw-Hill, 2012, cap. 13, método
 segmentario, pp. 436–437. Aydın Tözeren, *Human Body Dynamics*, Springer,
 2000, cap. 3, sec. 3.3, pp. 58–59.
@@ -53,8 +55,8 @@ segmentario, pp. 436–437. Aydın Tözeren, *Human Body Dynamics*, Springer,
 - **Por qué importa:** la pelvis está cerca del centro de masa del
   cuerpo, así que describe la postura completa del cuerpo desde su
   centro. El cálculo del centro de masa de un sistema multisegmento se
-  describe en Thomas, Zeni y Winter (2023, cap. 4, sec. 4.1.4, según
-  índice), en Hall (2012, cap. 13, método segmentario, pp. 436–437)
+  describe en Winter (2009, 4.ª ed., cap. 4, sec. 4.1.4, p. 88), en
+  Hall (2012, cap. 13, método segmentario, pp. 436–437)
   y en Tözeren (2000, cap. 3, sec. 3.3, pp. 58–59). **Decisión HML:**
   que la pelvis sea la raíz por defecto es una decisión del proyecto;
   la justificación por el centro de masa sí viene de los libros. Que
@@ -342,18 +344,142 @@ Regla HML (Lenin): límite duro en código y en sugerencia = capacidad
 medida del atleta en reposo; normativo = marco de plausibilidad.
 Ángulo fuera de límite = probable error de detección o compensación,
 nunca objetivo; ninguna técnica se sugiere para superar el intervalo
-natural. Implementado en `scripts/rangos_articulares.py`.
+natural. Implementado en `scripts/rangos_articulares.py`
+(prueba: `scripts/prueba_rangos_articulares.py`).
+
+Conversión y signo (21 Dic 2026): el ángulo articular con signo es
+la resta de φ absolutos adyacentes (tobillo φL1−φL0, rodilla
+φL1−φL2, cadera φL3−φL2, hombro φL4−φL3, codo φL5−φL4), 0 en
+neutro/extensión, positivo hacia flexión (tobillo: dorsiflexión);
+el rango con signo se deriva del marco (p. ej. tobillo −50..+20°).
+La capacidad medida entra como input por movimiento
+(`--capacidad tobillo_dorsiflexion=25`); sin ella es sin dato y
+manda solo el marco, etiquetado. Muñeca y pronosupinación no salen
+de φ sagital L0-L5 (L5 termina en la muñeca; la pronosupinación es
+axial): sin φ de mano o medición directa con signo (+ pronación,
+− supinación) son sin dato, aunque su marco exista. φ ausente
+nunca se asume 0.
 
 ### Mecanismo: movilidad, inversión, transmisión (Waldron et al. 3ª ed. 2016)
-Movilidad planar M=3(n-j-1)+Σf_i (§1.7-1.8): cerrar el lazo (pie
-apoyado, mano agarrada) quita grados efectivos y las posiciones dejan
-de ser independientes; la técnica la impone la geometría del cierre.
-Inversión (§1.12): cambiar el eslabón fijo cambia trayectorias y
+
+Verificado 21 Dic 2026 contra el PDF completo en Drive (1,137 pp.).
+
+**Movilidad planar (Waldron §1.7-1.8, ec. 1.1, pp. 61-62):**
+M = 3(n−j−1) + Σfᵢ, con n eslabones incluido el fijo (suelo/marco),
+j pares y fᵢ conectividad de cada par. M es el mínimo de coordenadas
+que especifican todas las posiciones respecto al eslabón fijo.
+Aplicación HML a la cadena sagital L₀-L₅ (adaptación: el cuerpo no es
+un mecanismo de pares ideales; articulaciones con más de 1 grado,
+tejidos blandos y contacto pie/mano no son pares revolutos perfectos):
+
+| Caso declarado | n | j (fᵢ=1) | M | Lectura |
+|---|---|---|---|---|
+| Mano libre, pie fijo (L₀ fundido con suelo; móviles L₁-L₅; pares tobillo, rodilla, cadera, hombro, codo) | 6 | 5 | 5 | Cadena abierta: 5 ángulos especifican la postura; muñeca libre no añade par. |
+| Lazo cerrado pie+mano fijos (se suma par muñeca-mano contra implemento/suelo fijo) | 6 | 6 | 3 | Cerrar el lazo quita 2 grados efectivos, no deja M=1 como un cuatro barras: quedan 3 coordenadas independientes y las demás posiciones las impone el cierre. |
+| Solo miembro inferior, pie fijo, tronco libre (móviles L₁-L₃) | 4 | 3 | 3 | Sentadilla/bisagra sagital simplificada. |
+| Solo brazo, hombro fijo, mano libre (móviles L₄-L₅) | 3 | 2 | 2 | Curl/press simplificado; con mano agarrada a barra fija, j=3 y M=0 en ese submodelo: el movimiento exige mover el hombro/tronco, no solo el codo. |
+
+Consecuencia: en lazo cerrado (sled push con manos en el trineo,
+dominada, remo con pecho apoyado y pies fijos) la geometría sola no
+reparte fuerzas entre articulaciones: con M=3 y más actuadores que
+coordenadas, el reparto es redundante/indeterminado sin dinámica,
+reacciones medidas o un criterio de optimización declarado. Sin eso,
+reparto proximal = sin dato (coherente con fijación por apoyo externo).
+Contar M sin declarar qué está fijo es error: el mismo gesto cambia de
+M al soltar la mano o despegar el pie, por tramo.
+
+**Inversión (§1.12):** cambiar el eslabón fijo cambia trayectorias y
 fuerzas aunque los ángulos relativos sean iguales (dominada vs jalón;
-pie fijo vs pierna libre). Ángulo de transmisión (§3.3): torque útil
-∝ sen del ángulo entre fuerza y eslabón, máximo a 90°, cero alineado;
-el 30-150° de maquinaria NO se importa como norma corporal.
-Alineaciones completas = vecindad de singularidad/límite: se pierde o
-se gana ventaja mecánica de forma no lineal. Las proporciones entre
-eslabones, no solo la longitud absoluta, deciden trayectoria y
-esfuerzo: respaldo formal a la calculadora antropométrica.
+pie fijo vs pierna libre).
+
+**Ángulo de transmisión — corrección de cita (21 Dic 2026):** en
+Waldron el ángulo de transmisión η NO es, en general, el ángulo entre
+la fuerza externa y el eslabón. Es el ángulo interno entre el
+acoplador y el eslabón de salida de un cuatro barras (cap. 3,
+«Transmission Angle», pp. 186-187; §14.6, pp. 931-932): η=90° da
+torque de salida máximo para una fuerza del acoplador dada, η=0° o
+180° da torque cero y la fuerza del acoplador crece de forma no lineal
+(ec. 14.10). El rango 30-150° es recomendación de maquinaria
+(rodamientos, desgaste, bloqueo), NO norma corporal: no se importa.
+**Adaptación HML — no cita literal de Waldron:** el ángulo
+fuerza-eslabón de HML (entre el vector de fuerza aplicado y el eje del
+eslabón que lo recibe) hereda solo la geometría sen: componente útil
+transversal ∝ sen del ángulo entre fuerza y eslabón, máxima a 90°,
+cero alineada. Es la misma trigonometría del producto cruz
+M = r × F, no la definición η de Waldron. En los glosarios y la
+calculadora se nombra «ángulo fuerza-eslabón (adaptación HML)» y nunca
+«ángulo de transmisión de Waldron» a secas.
+
+**τ = JᵀF (trabajo virtual):** Waldron §14.10 (pp. 960-962) da el
+principio de trabajo virtual: en equilibrio, el trabajo virtual total
+de las fuerzas externas es cero para desplazamientos compatibles, y
+eso evita calcular fuerzas internas si solo interesa la relación
+entrada-salida. La forma matricial τ = JᵀF (torques articulares =
+transpuesta del Jacobiano por fuerza cartesiana en el extremo) es de
+Craig (2005, cap. 5, sec. 5.10, p. 157; ver GLOSARIO-FRAMEWORK-HML,
+Jacobiano), no una fórmula literal de Waldron: se cita así, sin
+atribuirla a Waldron. Derivación: δx = J·δq y δW = F·δx − τ·δq = 0
+para todo δq ⇒ τ = JᵀF. En el caso sagital con fuerza vertical en la
+muñeca, JᵀF se reduce exactamente al momento acumulado oficial
+Mⱼ = Σ mₙ distales: cada columna de J aporta el brazo horizontal
+desde la articulación hasta el punto de aplicación. No son dos
+modelos: mₙ = F·g·Lₙ·senθₙ es la descomposición por eslabón de JᵀF
+para ese caso. Con fuerza de máquina/polea en dirección libre,
+τ = JᵀF generaliza sin cambiar de lógica (componentes Fx, Fy).
+Límites: τ = JᵀF es estático/cuasistático y de extremo único; con
+aceleraciones, peso propio e inercia manda la dinámica inversa
+completa (Winter cap. 5, GLOSARIO-CINETICA-HML), y en lazo cerrado
+J deja de ser la de una cadena abierta: hay que declarar el cierre.
+
+Las proporciones entre eslabones, no solo la longitud absoluta,
+deciden trayectoria y esfuerzo: respaldo formal a la calculadora
+antropométrica.
+
+### Signo de θ y del momento (Winter 4ª ed. cap. 3 + convención HML)
+
+Winter (2009, pp. 76-77, Fig. 3.23): ángulo absoluto de segmento
+contra la horizontal, positivo antihorario en el plano; ángulo
+articular relativo = resta de absolutos adyacentes, con convención
+propia por articulación que debe declararse. HML no usa ese cero para
+la calculadora: θₙ se mide contra la vertical (línea de gravedad).
+Convención HML firmada (21 Dic 2026, decisión HML declarada):
+
+- Ejes sagitales: x anterior, y vertical hacia arriba; se declara el
+  lado visto (derecho/izquierdo) porque espejar la vista invierte el
+  signo aparente.
+- θₙ firmado: senθₙ = Δxₙ/Lₙ, donde Δxₙ es el desplazamiento
+  horizontal del extremo distal del eslabón respecto a su extremo
+  proximal en la cadena serial declarada. θₙ > 0 si el extremo distal
+  está anterior al proximal; θₙ < 0 si está posterior. |θₙ| es la
+  inclinación contra la vertical; θₙ = 0 alineado con la gravedad.
+- Contribución firmada a la demanda: con fuerza vertical hacia abajo
+  en el extremo, Mⱼ(demanda) = −F·g·(x_extremo − x_articulación)
+  = Σ (−F·g·Lₙ·senθₙ) sobre eslabones distales. El signo negativo con
+  carga anterior al eje indica demanda en sentido horario en la vista
+  x-anterior/y-arriba; el momento muscular neto que equilibra lleva
+  signo contrario. La calculadora reporta magnitud y firmado por
+  separado para no mezclar demanda con momento muscular.
+- Ejemplo: antebrazo horizontal hacia anterior (θ₅=+90°), F=20 kg:
+  demanda en codo = −49.1 N·m firmada, magnitud 49.1 N·m; si el
+  antebrazo apunta posterior (θ₅=−90°), demanda = +49.1 N·m. Mismo
+  |senθ|, protagonista y sentido opuestos: por eso θ sin signo no
+  basta para nombrar músculo.
+- Conversión a Winter: ángulo absoluto φ contra horizontal
+  antihorario se obtiene de la geometría del segmento, no de |θ|:
+  declarar φ o θ firmado, nunca mezclar ambos en una columna.
+
+### Mano distal a la muñeca: L₆ (Ávila + de Leva, 21 Dic 2026)
+
+L₅ termina en la muñeca (codo→muñeca, decisión de Lenin 21 Dic 2026)
+y no se renumera. La mano es un eslabón distal adicional, **L₆ mano**
+(muñeca→punto de agarre), que solo entra cuando el punto de
+aplicación de la fuerza no es la muñeca: barra, mancuerna, trineo,
+remo. Sin L₆, el modelo supone la fuerza aplicada en la muñeca y
+subestima el momento en codo/hombro en F·g·(desplazamiento horizontal
+muñeca→agarre). Con L₆ declarado, la acumulación se extiende:
+M_codo = m₅ + m₆, M_hombro = m₄ + m₅ + m₆, con m₆ = F·g·L₆·senθ₆
+(magnitud; firmado según convención de arriba). El centro de agarre
+se mide en el atleta/implemento; sin esa medida, L₆ = sin dato y el
+momento se etiqueta «con vector en muñeca». Detalle antropométrico de
+mano/agarre en GLOSARIO-MUSCULO-POSICION-HML y peso propio de la mano
+en GLOSARIO-CINETICA-HML.

@@ -30,15 +30,24 @@ protagonista muscular por tramo. Sin dato, se reporta «sin dato».
 - Nombrar protagonista sin posición/recorrido declarados.
 - Dar activación por grado como medición sin EMG.
 - Intercambiar peso libre y polea/liga por ángulo: cambia el vector.
-- Citar Kapandji muñeca/mano hasta leer caps. 4-5 a fondo.
+- Citar Kapandji para cadera/rodilla/tobillo: el tomo 1 en Drive es
+  solo miembro superior; esas articulaciones van a Neumann/Norkin/
+  Winter según glosario.
+- Leer pronación de la mano como pronación del antebrazo sin declarar
+  hombro (Kapandji cap.3 p.144: se prona con el hombro, se supina con
+  el antebrazo), ni muñeca «recta» como sin trabajo: ningún motor de
+  muñeca tiene acción pura, es pareja que anula componente
+  (cap.4 p.194).
 
 ## Dimensiones del atleta
 
-6. Medir Lₙ reales del atleta (mecanismo completo L₀-L₅) y la razón
+6. Medir Lₙ reales del atleta (mecanismo completo L₀-L₅, más L₆
+   muñeca→agarre cuando la fuerza no entra en la muñeca) y la razón
    entre eslabones vecinos (L₀/L₁, L₁/L₂, L₂/L₃, L₃/L₄, L₄/L₅)
    antes de juzgar técnica: la ejecución óptima es función de esas
-   dimensiones. Percentiles Ávila Chaurand p5-p95 (población
-   mexicana, ver glosario) son frontera de diseño de la calculadora,
+   dimensiones. Percentiles Ávila Chaurand p5-p95 (muestra Guadalajara 18-65,
+   H n=396/M n=204, no población mexicana; ver glosario) son frontera
+   de diseño de la calculadora,
    nunca el valor asignado a un atleta. Para escenarios usar las
    capas del Excel: barrido por eslabón, matrices de pares
    adyacentes, extremos p5/p50/p95 por cadena y escenario libre con
@@ -47,4 +56,17 @@ protagonista muscular por tramo. Sin dato, se reporta «sin dato».
 7. Declarar la definición de cada Lₙ (altura Ávila vs centro
    articular de Leva); no mezclar definiciones en una cadena.
 
-8. Cuarta variable: longitud/velocidad/activación y brazo interno r(θ) (Neumann/Winter). EMG superficie no mide romboides selectivo: fine-wire o hipótesis (Konrad p.20).
+8. Cuarta variable: longitud/velocidad/activación y brazo interno
+   r(θ) (Neumann 1ª ed. 2002, curva por articulación en glosario;
+   momento neto no se atribuye a un solo músculo, Winter).
+   Pronosupinación/muñeca/mano según Kapandji caps.3-5 (mecanismo)
+   y Neumann caps.7-8 (torque/agarre) en glosario: agarre palmar de
+   fuerza vs digitopalmar sin bloqueo, gancho con gravedad, muñeca
+   cardán que transmite la pareja, prensión máxima ~30° extensión.
+   Axial según Neumann caps.9-10; Valsalva no se cita como descarga
+   probada y respiración/brace sigue sin dato (cap.11 no leído).
+9. EMG con procedencia separada: mapa/colocación/banda/%MVC = Konrad
+   (pp.13,15-20,29-30); cross-talk y EMG≠tensión = Winter cap.10
+   (pp.265-276). Superficie no mide selectivo lo profundo del mapa
+   (romboides, supra/subescapular, redondos, vasto intermedio, psoas,
+   aductor selectivo, cadera profunda): fine-wire o hipótesis.

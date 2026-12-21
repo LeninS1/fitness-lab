@@ -23,7 +23,7 @@ proyecto, no una cita de libro.
   Sebastián, Temo, Ricardo).
 - **Principio:** no hay técnica ideal única; la técnica se adapta a la
   antropometría y al contexto de cada atleta.
-- **Sujetos piloto:** Lenin (1.87 m, 87 kg) y Temo.
+- **Sujetos piloto:** Lenin (1.87 m, 87 kg) y Temo (1.84 m, 92 Kg).
 - **Reporte en 2 vistas:** el atleta ve solo lo accionable y
   simplificado; el coach ve el análisis completo técnico.
 - **Realidad física:** se analiza en el contexto real (superficie,
@@ -43,19 +43,18 @@ proyecto, no una cita de libro.
   3.ª ed., Pearson, 2005, caps. 2, 3, 4 y 5 (descripciones espaciales,
   cinemática directa, cinemática inversa y Jacobiano; las aceleraciones
   se tratan en el cap. 6).
-- Stephen J. Thomas, Joseph A. Zeni y David A. Winter, *Winter's
-  Biomechanics and Motor Control of Human Movement*, 5.ª ed., Wiley,
-  2023, cap. 4 «Anthropometry» y cap. 3 «Kinematics». Nota: el archivo
-  proporcionado contiene solo portada, índice y cap. 1; el cuerpo de
-  los caps. 3 y 4 no está incluido, así que sus citas se apoyan en el
-  índice y quedan marcadas como no verificadas en contenido.
+- David A. Winter, *Biomechanics and Motor Control of Human
+  Movement*, 4.ª ed., Wiley, 2009, archivo completo verificado
+  19 Dic 2026: cap. 3 «Kinematics», cap. 4 «Anthropometry» y cap. 5
+  «Kinetics». La 5.ª ed. 2023 (Thomas, Zeni y Winter) solo consta por
+  índice y cap. 1 en el archivo anterior: no se cita su contenido.
 - Susan J. Hall, *Basic Biomechanics*, 6.ª ed., McGraw-Hill, 2012:
   cap. 2 (formas de movimiento y planos anatómicos), cap. 10
   (cinemática lineal), cap. 11 (cinemática angular), cap. 13 (centro
   de gravedad y método segmentario) y Apéndice D (parámetros
   antropométricos).
-- Aydın Tözeren, *Human Body Dynamics: Classical Mechanics and Human
-  Movement*, Springer, 2000: cap. 2 (posición, velocidad y
+- Aydın Tözeren, \*Human Body Dynamics: Classical Mechanics and Human
+  Movement\*, Springer, 2000: cap. 2 (posición, velocidad y
   aceleración), cap. 3 (centro de masa), cap. 4 (movimiento plano y
   velocidad angular) y Apéndice 2 (parámetros de segmento).
 - Los archivos están en Drive, carpeta BIBLIOGRAFÍA.
@@ -74,7 +73,7 @@ salida antes de pasar al siguiente. El detalle vive en
 ## Índice completo: lógica detrás de cada bloque
 
 | Bloque | Lógica detrás | Glosario | Skill |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Framework general | Vocabulario común de todo el proyecto: movimiento, repetición, cadena, vector, sistema de referencia, matriz, métrica, intervalo personalizado, foco rojo, observación, recomendación, lectura puntual, realidad física, vista atleta vs coach | `GLOSARIO-FRAMEWORK-HML.md` | `skills/framework_hml/SKILL.md` |
 | Cadena cinemática | Cómo se modela el cuerpo antes de calcular: raíz pelvis (por defecto en HML, cerca del centro de masa) vs raíz pie (desde el suelo, útil en apoyo cerrado). Dos raíces distintas para lo mismo; una raíz por tramo y por cálculo | `GLOSARIO-CADENA-HML.md` | `skills/cadena_hml/SKILL.md` |
 | Pipeline | Recorrido completo de un análisis, con entrada, salida y software por paso (Python para video, MATLAB/Python para cálculo); incluye ruido, filtrado, derivación, visibilidad, oclusión, calibración y fps | `GLOSARIO-PIPELINE-HML.md` | `skills/pipeline_hml/SKILL.md` |
@@ -109,12 +108,12 @@ salida antes de pasar al siguiente. El detalle vive en
 - Correr `calcular_angulos.m` en MATLAB con los puntos medidos (los del
   ejemplo son genéricos, no datos reales).
 - Definir el filtrado de posiciones antes de derivar velocidad y
-  aceleración (registrar qué filtro y con qué parámetros; el filtro de
-  Butterworth no aparece en ninguno de los libros verificados, así que
-  si se prescribe necesita otra fuente o una decisión explícita).
-- Conseguir el archivo completo de Winter (caps. 3 y 4) para verificar
-  en contenido las citas que hoy quedan como "según índice, no
-  verificado".
+  aceleración (registrar qué filtro y con qué parámetros; Butterworth
+  sí está en Winter 4.ª ed. §3.4, la frecuencia de corte concreta es
+  decisión HML declarada).
+- Winter completo conseguido y verificado 19 Dic 2026 (4.ª ed.
+  2009); las citas según índice de la 5.ª ed. quedaron sustituidas
+  21 Dic 2026. Ya no es pendiente.
 - Después, Punto 6: métricas e intervalos personalizados por movimiento,
   empezando por Sled Push y Lunges como ejemplos. Eso no se hace aquí.
 
@@ -124,5 +123,5 @@ salida antes de pasar al siguiente. El detalle vive en
   completo, buena luz, plano lateral).
 - Confirmar que tiene MATLAB disponible para correr
   `calcular_angulos.m`, o decir si el prototipo pasa directo a Python.
-- Conseguir el Winter completo (caps. 3 y 4) si quiere que las citas a
-  Winter queden verificadas en contenido y no solo según índice.
+- Winter completo ya conseguido (4.ª ed. 2009, 19 Dic 2026); sin
+  acción pendiente de Lenin por este punto.
