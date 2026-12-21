@@ -43,10 +43,10 @@
     grid-template-columns:minmax(330px,.92fr) minmax(470px,1.24fr) minmax(320px,1fr);
     gap:12px;padding:10px 20px;align-items:stretch}
   .col{display:grid;gap:12px;align-content:start;min-width:0}
-  .colCentro{grid-template-rows:auto 1fr;align-content:stretch}
+  .colCentro{grid-template-rows:auto 1fr auto;align-content:stretch}
   .colCentro .cardTabla{display:flex;flex-direction:column}
   .colCentro .cardTabla table{flex:1}
-  .colCentro td{padding-top:7px;padding-bottom:7px}
+  .colCentro td{padding-top:3px;padding-bottom:3px}
   .card{background:var(--surface);border:1px solid var(--line);
     border-radius:var(--radius);padding:11px 12px;box-shadow:var(--shadow);min-width:0}
   h3{margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:.14em;
@@ -141,6 +141,22 @@
   .mjMax .num b{font-size:11px;padding:2px}
   .formula{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;
     color:var(--accent);white-space:nowrap}
+  /* Optimizador de técnica (21 Dic 2026): bloque compacto en la
+     columna central, bajo la tabla; recuadros y mejoras cortas. */
+  .optGrid{display:grid;gap:6px}
+  .optFila{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .optFila button{padding:5px 8px;font-size:11.5px}
+  .optFila .modo button{padding:4px 7px;font-size:11px}
+  .optFila input[type=number]{width:62px;padding:4px 6px;font-size:12px}
+  .optFila select{padding:4px 5px;border-radius:8px;border:1px solid var(--line);
+    background:var(--surface2);color:var(--text);font:600 11.5px Inter,sans-serif}
+  .optBoxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .optBoxes .num b{font-size:11.5px;padding:2px}
+  .optMejoras{margin:0;padding-left:18px;font-size:11.5px;line-height:1.45;color:var(--text)}
+  .optMejoras li{margin:1px 0}
+  .optMejoras .efecto{color:var(--muted);font-weight:600}
+  .optEstado{color:var(--muted);font-size:11px;line-height:1.4;min-height:15px}
+  .optEstado b{color:var(--text)}
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#223047;border-radius:8px}
   ::-webkit-scrollbar-track{background:transparent}
   @media(max-height:950px) and (min-width:1221px){
@@ -148,6 +164,25 @@
     #graficaMj{height:60px}
     .col{gap:9px}.card{padding:9px 11px}h3{margin-bottom:6px}
     .movGrid{gap:5px}.vectorGrid{margin-top:6px}.fila + .fila{margin-top:6px}
+    .perfilGrid{gap:4px;margin-top:6px}.perfilGrid .num b{font-size:11.5px;padding:2px}
+    .estado{min-height:0;margin-top:3px}
+    .optGrid{gap:4px}.optMejoras{font-size:11px;line-height:1.35}
+    .colCentro td{padding-top:2px;padding-bottom:2px}
+    header{padding:8px 20px 7px}main{padding:8px 20px}
+    .escena{height:calc(100vh - 726px);min-height:196px}
+    #graficaMj{height:46px}
+    .movFila button{padding:4px 6px;font-size:11px}
+    .emgGrid{gap:4px}.emgFila{padding:4px 6px;font-size:10.5px}
+    .emgRegistro input[type=number]{padding:2px 4px}
+    .emgRegistro input[type=date],.emgRegistro select{padding:2px 3px;font-size:10.5px}
+    .optFila button{padding:4px 6px;font-size:11px}
+    td input[type=number]{padding:2px 4px}
+    .optFila .modo button{padding:3px 5px;font-size:10px}
+    .optBoxes .num b{font-size:10.5px;padding:1px}
+    .optBoxes .num span{font-size:6.5px}
+    .optEstado{font-size:10px;min-height:0}
+    .optFila select{padding:3px 4px;font-size:10.5px}
+    .optFila input[type=number]{width:54px;padding:3px 4px}
   }
   @media(max-width:1220px){
     main{grid-template-columns:1fr;padding:12px}
@@ -201,6 +236,7 @@
             <button type="button" data-mov="curl" class="on">Curl</button>
             <button type="button" data-mov="sentadilla">Sentadilla</button>
             <button type="button" data-mov="bisagra">Bisagra</button>
+            <button type="button" data-mov="hipthrust">Hip thrust</button>
           </div>
           <button class="sec" id="movPlay" type="button" aria-pressed="false">▶ Reproducir</button>
           <button class="sec on" id="movLoop" type="button" aria-pressed="true">Bucle</button>
@@ -219,7 +255,7 @@
       </div>
     </section>
     <section class="card">
-      <h3>Vector de fuerza</h3>
+      <h3>Vector de fuerza · <span id="puntoAplicacion">muñeca</span></h3>
       <div class="fila">
         <div class="modo" role="group" aria-label="Modo del vector">
           <button id="modoPeso" class="on" type="button">Peso</button>
@@ -288,6 +324,48 @@
         <tbody id="tablaBody"></tbody>
       </table>
     </section>
+    <section class="card">
+      <h3>Técnica óptima · esquema</h3>
+      <div class="optGrid">
+        <div class="optFila">
+          <div class="modo" role="group" aria-label="Patrón a optimizar">
+            <button type="button" data-opt="sentadilla" class="on">Sentadilla</button>
+            <button type="button" data-opt="bisagra">Bisagra</button>
+            <button type="button" data-opt="hipthrust">Hip thrust</button>
+          </div>
+          <div class="modo" role="group" aria-label="Objetivo">
+            <button type="button" data-objetivo="equilibrado" class="on" title="Reparto equilibrado">Equilibrado</button>
+            <button type="button" data-objetivo="cadera" title="Proteger cadera">Cadera</button>
+            <button type="button" data-objetivo="rodilla" title="Proteger rodilla">Rodilla</button>
+          </div>
+        </div>
+        <div class="optFila">
+          <label class="campo">Masa kg
+            <input id="optMasa" type="number" min="0" step="0.5" placeholder="sin dato">
+          </label>
+          <label class="campo">De Leva
+            <select id="optSexo" aria-label="Tabla de Leva">
+              <option value="">sexo sin dato</option>
+              <option value="hombre">hombre</option>
+              <option value="mujer">mujer</option>
+            </select>
+          </label>
+          <button id="optCorrer" type="button">Optimizar</button>
+          <button class="sec" id="optPoseActual" type="button" title="Usar pose actual como técnica actual">Pose actual</button>
+          <button class="sec" id="optAplicar" type="button" disabled title="Aplicar pose óptima">Aplicar</button>
+        </div>
+        <div class="optBoxes">
+          <div class="num"><b id="optEnvTronco">—</b><span>Envolvente tronco θ₃</span></div>
+          <div class="num"><b id="optEnvRodilla">—</b><span>Envolvente rodilla θ₁</span></div>
+          <div class="num"><b id="optEnvCadera">—</b><span>Envolvente flex. cadera</span></div>
+          <div class="num"><b id="optDeltaTobillo">—</b><span>ΔM tobillo vs actual</span></div>
+          <div class="num"><b id="optDeltaRodilla">—</b><span>ΔM rodilla vs actual</span></div>
+          <div class="num"><b id="optDeltaCadera">—</b><span>ΔM cadera vs actual</span></div>
+        </div>
+        <ol class="optMejoras" id="optMejoras"><li>—</li><li>—</li><li>—</li><li>—</li><li>—</li></ol>
+        <div class="optEstado" id="optEstado">Demanda externa Mⱼ en el fondo; sin r(θ) ni fuerza muscular.</div>
+      </div>
+    </section>
     </div>
   <div class="col">
     <section class="card">
@@ -323,10 +401,31 @@ const PRESETS = {
   sentadilla: [0, 28, -58, 32, 55, 55]
 };
 const estado = { F:null, modo:"peso", Fx:0, Fy:0, compEslabon:false, compSel:5,
-  capacidad:{}, emg:{} };
+  capacidad:{}, emg:{}, masaKg:null, sexo:null };
 const $ = id => document.getElementById(id);
 const rad = d => d * Math.PI / 180;
 const clampPhi = d => Math.max(-90, Math.min(90, d));
+/* Topes duros de posición imposible (Lenin, 21 Dic 2026): rodilla
+   y codo no pasan de 180° de ángulo interno, es decir flexión
+   articular nunca negativa. Distinto del semáforo, que marca
+   exposición (amarillo/rojo) dentro de lo posible. Ninguna vía
+   —slider, arrastre, preset, animación, optimizador— entra ahí:
+   el mecanismo se detiene en el tope. */
+function limitarPhi(i, valor, phis){
+  let v = clampPhi(valor);
+  const p = phis || ESLABONES.map(e => e.phi);
+  if (i === 1) v = Math.max(v, p[2]);        // rodilla: θ₁ ≥ θ₂
+  if (i === 2) v = Math.min(v, p[1]);        // rodilla: θ₂ ≤ θ₁
+  if (i === 4) v = Math.min(v, p[5]);        // codo: θ₄ ≤ θ₅
+  if (i === 5) v = Math.max(v, p[4]);        // codo: θ₅ ≥ θ₄
+  return v;
+}
+function poseConTopes(pose){ // pose [θ₁..θ₅]
+  const p = pose.map(clampPhi);
+  if (p[1] > p[0]) p[1] = p[0];   // rodilla no hiperextiende
+  if (p[4] < p[3]) p[4] = p[3];   // codo no hiperextiende
+  return p;
+}
 
 /* Una sola fuente de verdad del vector: componentes (Fx, Fy) en N.
    Peso: Fx=0, Fy=-F*g (solo simula peso, Y negativa).
@@ -339,6 +438,16 @@ function vectorFuerza(){
     return { x:0, y:-estado.F * G };
   }
   return { x:estado.Fx, y:estado.Fy };
+}
+/* Punto de aplicación del vector según el patrón (Lenin, 21 Dic
+   2026): muñeca por defecto (curl, sentadilla goblet, bisagra);
+   pelvis en hip thrust. indice = último eslabón que transmite la
+   fuerza: en pelvis solo L₁/L₂ aportan mₙ y Mⱼ de cadera en
+   adelante es cero para la carga externa. */
+function puntoAplicacion(){
+  return (typeof estadoMov !== "undefined" && estadoMov.nombre === "hipthrust")
+    ? { nombre:"pelvis", indice:2, punto:2 }
+    : { nombre:"muñeca", indice:5, punto:5 };
 }
 function dirEslabon(e){
   const p = rad(e.phi);
@@ -368,9 +477,14 @@ function componentesDe(e, F){
 const ARTICULACION = [null, "tobillo", "rodilla", "cadera", "hombro", "codo"];
 function momentosAcumulados(Fv){
   if (!Fv) return null;
-  const m = ESLABONES.map((e, i) => i === 0 ? null : componentesDe(e, Fv).momento);
-  return ESLABONES.map((e, i) => i === 0 ? null
-    : m.slice(i).reduce((s, v) => s + v, 0));
+  const tope = puntoAplicacion().indice;
+  const m = ESLABONES.map((e, i) =>
+    (i === 0 || i > tope) ? null : componentesDe(e, Fv).momento);
+  return ESLABONES.map((e, i) => {
+    if (i === 0) return null;
+    if (i > tope) return 0; // carga aplicada proximal a la articulación
+    return m.slice(i, tope + 1).reduce((s, v) => s + (v || 0), 0);
+  });
 }
 /* ---------- Semáforo Norkin (marco) y capacidad medida ----------
    Rangos AAOS vía Norkin & White, Apéndice A, tal como están en
@@ -531,9 +645,11 @@ function sincronizarTabla(){
     let axial = "—", transv = "—", mom = "—", acum = "—";
     const Fv = vectorFuerza();
     if (i > 0 && Fv){
-      const c = componentesDe(e, Fv);
-      axial = fmt(c.axial); transv = fmt(c.transversal); mom = fmt(c.momento);
       acum = fmt(momentosAcumulados(Fv)[i]);
+      if (i <= puntoAplicacion().indice){
+        const c = componentesDe(e, Fv);
+        axial = fmt(c.axial); transv = fmt(c.transversal); mom = fmt(c.momento);
+      }
     }
     tbody.querySelector('[data-axial="' + i + '"]').textContent = axial;
     tbody.querySelector('[data-transv="' + i + '"]').textContent = transv;
@@ -558,7 +674,7 @@ tbody.addEventListener("input", ev => {
     pausarMovimiento();
     if (!ESLABONES[i].fijo){
       const v = parseFloat(t.value);
-      if (!isNaN(v)) ESLABONES[i].phi = clampPhi(v);
+      if (!isNaN(v)) ESLABONES[i].phi = limitarPhi(i, v);
     }
   } else if (t.dataset.fijo !== undefined){
     const i = +t.dataset.fijo;
@@ -640,6 +756,11 @@ $("fy").addEventListener("input", () => {
    trae axial/transversal/momento de todos. Por defecto L5:
    en curl el momento que importa es el del codo. */
 function sincronizarComp(){
+  const tope = puntoAplicacion().indice;
+  if (estado.compSel > tope) estado.compSel = tope;
+  document.querySelectorAll("[data-comp]").forEach(b =>
+    b.disabled = +b.dataset.comp > tope);
+  $("puntoAplicacion").textContent = puntoAplicacion().nombre;
   $("compToggle").classList.toggle("on", estado.compEslabon);
   $("compToggle").setAttribute("aria-pressed", estado.compEslabon ? "true" : "false");
   $("compSel").classList.toggle("apagado", !estado.compEslabon);
@@ -657,8 +778,8 @@ document.querySelectorAll("[data-comp]").forEach(b =>
 document.querySelectorAll(".preset").forEach(btn => {
   btn.addEventListener("click", () => {
     pausarMovimiento();
-    const p = PRESETS[btn.dataset.preset];
-    ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = p[i]; });
+    const p = poseConTopes(PRESETS[btn.dataset.preset].slice(1));
+    ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = limitarPhi(i, p[i - 1]); });
     actualizar();
   });
 });
@@ -815,7 +936,8 @@ function dibujar(){
   // grande y etiqueta roja (orden de Lenin, 21 Dic 2026). Se define
   // por componentes Fx/Fy; la punta se arrastra para acomodarlo.
   // Escala lineal: 196.2 N (20 kg) = 0.44*k m en el dibujo.
-  const muneca = pts[pts.length - 1];
+  const aplicacion = puntoAplicacion();
+  const muneca = pts[aplicacion.punto];
   const Fv = vectorFuerza();
   const escF = (0.44 * k) / (20 * G); // metros de dibujo por newton
   const ROJO_VECTOR = "#ff2222";
@@ -926,6 +1048,9 @@ function dibujar(){
   // de la punta cuando el vector es cero en Máquina.
   ctx.beginPath(); ctx.arc(aS.x, aS.y, 9.5, 0, Math.PI * 2);
   ctx.strokeStyle = ROJO_VECTOR; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = ROJO_VECTOR; ctx.font = "800 11px Inter,sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(aplicacion.nombre, aS.x + 13, aS.y - 10);
   vista.puntaVector = { x:bS.x, y:bS.y };
   vista.escF = escF; vista.k = k;
   vista.puntosPantalla = pts.map(p => { const s = X(p); return { nombre:p.nombre, x:s.x, y:s.y }; });
@@ -973,7 +1098,7 @@ canvas.addEventListener("pointercancel", () => { arrastrando = -1; });
 function moverPuntaVector(ev){
   const p = posCanvas(ev);
   const mundo = { x:(p.x - vista.ox) / vista.esc, y:(vista.oy - p.y) / vista.esc };
-  const muneca = puntos().pts[ESLABONES.length - 1];
+  const muneca = puntos().pts[puntoAplicacion().punto];
   estado.Fx = Math.round(((mundo.x - muneca.x) / vista.escF) * 10) / 10;
   estado.Fy = Math.round(((mundo.y - muneca.y) / vista.escF) * 10) / 10;
   actualizar();
@@ -988,7 +1113,7 @@ function moverArrastre(ev){
   const phi = e.sentido >= 0
     ? Math.atan2(dx, dy) * 180 / Math.PI
     : Math.atan2(dx, -dy) * 180 / Math.PI;
-  e.phi = clampPhi(phi);
+  e.phi = limitarPhi(i, phi);
   actualizar();
 }
 
@@ -1062,7 +1187,13 @@ const MOVIMIENTOS = {
   sentadilla: { nombre:"Sentadilla", poses:[
     [0,0,0,6,10],[10,-28,20,35,35],[18,-50,38,60,60],[10,-28,20,35,35],[0,0,0,6,10]] },
   bisagra: { nombre:"Bisagra", poses:[
-    [0,0,0,6,10],[4,-16,26,2,2],[8,-30,50,0,0],[4,-16,26,2,2],[0,0,0,6,10]] }
+    [0,0,0,6,10],[4,-16,26,2,2],[8,-30,50,0,0],[4,-16,26,2,2],[0,0,0,6,10]] },
+  /* Hip thrust de esquema: vector en pelvis, espalda apoyada
+     (apoyo externo declarado, no se dibuja banco). Fondo con
+     cadera flexionada, arriba extensión de cadera ~0°. */
+  hipthrust: { nombre:"Hip thrust", poses:[
+    [20,-45,-10,10,14],[12,-62,-42,10,14],[5,-80,-78,10,14],
+    [12,-62,-42,10,14],[20,-45,-10,10,14]] }
 };
 const estadoMov = { nombre:"curl", t:0, reproduciendo:false, velocidad:1,
   bucle:true, raf:0, ultimo:0, duracion:4000 };
@@ -1084,8 +1215,9 @@ function poseMovimiento(nombre, t){
   return poses[i].map((v, j) => v + (poses[i + 1][j] - v) * u);
 }
 function aplicarPoseMovimiento(){
-  const pose = poseMovimiento(estadoMov.nombre, estadoMov.t);
-  ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = clampPhi(pose[i - 1]); });
+  const pose = poseConTopes(poseMovimiento(estadoMov.nombre, estadoMov.t));
+  ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = limitarPhi(i, pose[i - 1],
+    [0].concat(pose)); });
 }
 function sincronizarMovimientoUI(){
   document.querySelectorAll("[data-mov]").forEach(b =>
@@ -1151,8 +1283,9 @@ function serieMj(){
   const guardado = ESLABONES.map(e => e.phi);
   const serie = ARTICULACIONES.map(() => []);
   for (let k = 0; k <= 100; k++){
-    const pose = poseMovimiento(estadoMov.nombre, k / 100);
-    ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = clampPhi(pose[i - 1]); });
+    const pose = poseConTopes(poseMovimiento(estadoMov.nombre, k / 100));
+    ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = limitarPhi(i, pose[i - 1],
+      [0].concat(pose)); });
     const Mj = momentosAcumulados(Fv);
     ARTICULACIONES.forEach((art, j) => serie[j].push(Mj[j + 1]));
   }
@@ -1201,7 +1334,373 @@ function dibujarGraficaMj(){
   g.fillStyle = "#8b98a9"; g.font = "600 9.5px Inter,sans-serif"; g.textAlign = "left";
   g.fillText("Mⱼ(t) N·m · ±" + fmt1(maxAbs), padL + 2, 11);
 }
-function actualizar(){ sincronizarVector(); sincronizarComp(); sincronizarTabla(); sincronizarCapas(); sincronizarMovimientoUI(); dibujar(); dibujarGraficaMj(); }
+
+/* ---------- Optimizador de técnica (21 Dic 2026) ----------
+   La técnica no es una pose escrita: se busca sobre combinaciones
+   de θ₁..θ₃ dentro de las restricciones del patrón (pie firme,
+   COM+carga sobre la base en sentadilla/bisagra, profundidad o
+   rango del fondo, semáforo nunca rojo, nunca sobre capacidad
+   medida, topes imposibles rodilla/codo). Demanda externa Mⱼ en
+   el fondo: carga externa en el punto del patrón (muñeca en
+   sentadilla goblet/bisagra, pelvis en hip thrust) más peso
+   propio de segmentos distales con de Leva 1996 Tabla 4 si hay
+   masa Y sexo declarados (sin sexo, peso propio sin dato, como
+   manda GLOSARIO-CINETICA-HML.md). Sin r(θ): demanda externa,
+   no músculo protagonista. Resultado = envolvente (banda de
+   costo ≤ óptimo + máx(2 N·m, 5%)) y 3-5 mejoras de una variable
+   para adoptar una por una. */
+const DE_LEVA = {
+  hombre:{ tibia:[0.0433,0.4459], femur:[0.1416,0.4095], tronco:[0.4346,0.4486],
+    brazo:[0.0271,0.5772], antebrazo:[0.0162,0.4574], mano:[0.0061,0.3624],
+    cabeza:[0.0694,0.5976] },
+  mujer:{ tibia:[0.0481,0.4416], femur:[0.1478,0.3612], tronco:[0.4257,0.4151],
+    brazo:[0.0255,0.5754], antebrazo:[0.0138,0.4559], mano:[0.0056,0.3427],
+    cabeza:[0.0668,0.5894] }
+};
+const estadoOpt = { patron:"sentadilla", objetivo:"equilibrado",
+  resultado:null, poseActual:null, fuenteActual:"" };
+function dirPhi(i, phi){
+  const p = rad(phi);
+  return ESLABONES[i].sentido >= 0
+    ? { x:Math.sin(p), y:Math.cos(p) } : { x:Math.sin(p), y:-Math.cos(p) };
+}
+function puntosPose(pose){ // pose [θ₁..θ₅], origen tobillo
+  const pts = [{ x:0, y:Math.max(0.05, ESLABONES[0].len / 100 * 0.33) }];
+  for (let i = 1; i <= 5; i++){
+    const d = dirPhi(i, pose[i - 1]), prev = pts[i - 1];
+    pts.push({ x:prev.x + d.x * ESLABONES[i].len / 100,
+               y:prev.y + d.y * ESLABONES[i].len / 100 });
+  }
+  return pts;
+}
+function momentosPose(patron, pose){
+  const pts = puntosPose(pose);
+  const Fv = vectorFuerza();
+  const indiceCarga = patron === "hipthrust" ? 2 : 5;
+  const puntoCarga = pts[indiceCarga];
+  const conPesoPropio = !!(estado.masaKg > 0 && estado.sexo && DE_LEVA[estado.sexo]);
+  if (!Fv && !conPesoPropio) return null;
+  // Segmentos distales a cada articulación en la cadena serial.
+  const segs = [];
+  if (conPesoPropio){
+    const T = DE_LEVA[estado.sexo], M = estado.masaKg;
+    const cm = (i, fracDesdeProximalCadena) => {
+      const d = dirPhi(i, pose[i - 1]);
+      return { x:pts[i - 1].x + d.x * ESLABONES[i].len / 100 * fracDesdeProximalCadena,
+               y:pts[i - 1].y + d.y * ESLABONES[i].len / 100 * fracDesdeProximalCadena };
+    };
+    // CM de Leva viene desde el extremo proximal anatómico; se
+    // convierte a fracción desde el proximal de la cadena.
+    segs.push({ i:1, m:2 * T.tibia[0] * M, p:cm(1, 1 - T.tibia[1]) });
+    segs.push({ i:2, m:2 * T.femur[0] * M, p:cm(2, 1 - T.femur[1]) });
+    segs.push({ i:3, m:T.tronco[0] * M, p:cm(3, 1 - T.tronco[1]) });
+    segs.push({ i:4, m:2 * T.brazo[0] * M, p:cm(4, T.brazo[1]) });
+    segs.push({ i:5, m:2 * T.antebrazo[0] * M, p:cm(5, T.antebrazo[1]) });
+    const d5 = dirPhi(5, pose[4]);
+    segs.push({ i:5, m:2 * T.mano[0] * M,
+      p:{ x:pts[5].x + d5.x * 0.08, y:pts[5].y + d5.y * 0.08 } });
+    const d3 = dirPhi(3, pose[2]);
+    segs.push({ i:3, m:T.cabeza[0] * M,
+      p:{ x:pts[3].x + d3.x * 0.12, y:pts[3].y + d3.y * 0.12 } });
+  }
+  const Mj = {};
+  [["tobillo",0],["rodilla",1],["cadera",2]].forEach(([art, j]) => {
+    let M = 0;
+    if (Fv && indiceCarga > j){
+      const rx = puntoCarga.x - pts[j].x, ry = puntoCarga.y - pts[j].y;
+      M += rx * Fv.y - ry * Fv.x;
+    }
+    // Hip thrust: tronco/cabeza/brazos los sostiene el banco
+    // (apoyo externo), no cargan tobillo/rodilla; solo pierna.
+    segs.forEach(s => {
+      if (patron === "hipthrust" && s.i > 2) return;
+      if (s.i > j) M += -s.m * G * (s.p.x - pts[j].x);
+    });
+    Mj[art] = M;
+  });
+  // COM corporal + carga (solo modo Peso aporta masa de carga).
+  let comX = null;
+  if (conPesoPropio){
+    let mt = 0, mx = 0;
+    segs.forEach(s => { mt += s.m; mx += s.m * s.p.x; });
+    if (estado.modo === "peso" && estado.F){ mt += estado.F; mx += estado.F * puntoCarga.x; }
+    comX = mx / mt;
+  } else if (estado.modo === "peso" && estado.F){
+    comX = puntoCarga.x;
+  }
+  return { Mj, comX, hipY:pts[2].y, pts, conPesoPropio,
+    conCarga:!!Fv, puntoCarga: patron === "hipthrust" ? "pelvis" : "muñeca" };
+}
+function costoPose(objetivo, Mj){
+  const a = Math.abs(Mj.tobillo), r = Math.abs(Mj.rodilla), c = Math.abs(Mj.cadera);
+  if (objetivo === "cadera") return c + 0.25 * Math.max(a, r);
+  if (objetivo === "rodilla") return r + 0.25 * Math.max(a, c);
+  return Math.max(a, r, c) + 0.1 * (a + r + c); // reparto equilibrado
+}
+function poseValidaOpt(patron, pose, fondo){
+  const [p1, p2, p3] = pose;
+  if (p1 - p2 < 0) return false; // tope imposible rodilla
+  const art = { tobillo:p1, rodilla:p1 - p2, cadera:p3 - p2,
+    hombro:pose[3] - p3, codo:pose[4] - pose[3] };
+  if (art.codo < 0) return false; // tope imposible codo
+  for (const nombre of ARTICULACIONES){
+    const a = art[nombre];
+    const mov = nombre === "tobillo"
+      ? (a >= 0 ? "dorsiflexion" : "flexion_plantar")
+      : (a >= 0 ? "flexion" : "extension");
+    const marco = RANGOS_NORKIN[nombre][mov];
+    const cap = estado.capacidad[nombre + "_" + mov];
+    if (cap !== null && cap !== undefined && Math.abs(a) > cap) return false;
+    if (Math.abs(a) > marco && !(cap !== null && cap !== undefined && Math.abs(a) <= cap))
+      return false; // nunca rojo
+  }
+  const r = momentosPose(patron, pose);
+  if (!r) return false;
+  const L0 = ESLABONES[0].len / 100;
+  if (patron !== "hipthrust" && r.comX !== null &&
+      (r.comX < -0.30 * L0 || r.comX > 0.70 * L0)) return false; // COM sobre la base
+  if (patron === "sentadilla"){
+    if (Math.abs(r.hipY - fondo.hipY) > 0.05) return false; // profundidad del fondo
+    if (art.rodilla < 55 || art.cadera < 45) return false;
+  } else if (patron === "bisagra"){
+    if (art.cadera < 60 || art.cadera > 95) return false; // rango de bisagra
+    if (art.rodilla < 5 || art.rodilla > 60) return false;
+  } else { // hip thrust: arriba, extensión de cadera casi completa
+    if (art.cadera < -2 || art.cadera > 22) return false;
+    if (art.rodilla < 65 || art.rodilla > 105) return false;
+    if (p2 > -60) return false; // fémur casi horizontal arriba
+    if (r.hipY < fondo.hipY - 0.10) return false;
+  }
+  return true;
+}
+const RANGOS_BUSQUEDA = {
+  sentadilla:{ p1:[2,34], p2:[-72,-24], p3:[-4,56], brazos:[60,60] },
+  bisagra:{ p1:[0,20], p2:[-46,-8], p3:[28,66], brazos:[0,0] },
+  hipthrust:{ p1:[0,32], p2:[-86,-42], p3:[-86,-16], brazos:[10,14] }
+};
+function optimizarTecnica(patron, objetivo){
+  patron = patron || estadoOpt.patron;
+  objetivo = objetivo || estadoOpt.objetivo;
+  const fondoPose = MOVIMIENTOS[patron].poses[2].slice();
+  const fondo = momentosPose(patron, fondoPose);
+  if (!fondo) return null;
+  const R = RANGOS_BUSQUEDA[patron];
+  const t0 = performance.now();
+  let mejor = null, combinaciones = 0, validas = 0;
+  const candidatos = [];
+  for (let p1 = R.p1[0]; p1 <= R.p1[1]; p1 += 2)
+  for (let p2 = R.p2[0]; p2 <= R.p2[1]; p2 += 2)
+  for (let p3 = R.p3[0]; p3 <= R.p3[1]; p3 += 2){
+    combinaciones++;
+    const pose = poseConTopes([p1, p2, p3, R.brazos[0], R.brazos[1]]);
+    if (!poseValidaOpt(patron, pose, fondo)) continue;
+    validas++;
+    const r = momentosPose(patron, pose);
+    const costo = costoPose(objetivo, r.Mj);
+    const cand = { pose, Mj:r.Mj, costo, comX:r.comX, hipY:r.hipY };
+    candidatos.push(cand);
+    if (!mejor || costo < mejor.costo) mejor = cand;
+  }
+  if (!mejor) return { patron, objetivo, combinaciones, validas:0,
+    ms:performance.now() - t0, mejor:null };
+  const banda = Math.max(2, Math.abs(mejor.costo) * 0.05);
+  const dentro = candidatos.filter(c => c.costo <= mejor.costo + banda);
+  const rango = f => [Math.min.apply(null, dentro.map(f)),
+                      Math.max.apply(null, dentro.map(f))];
+  const envolvente = {
+    tronco:rango(c => c.pose[2]),
+    rodilla:rango(c => c.pose[0]),
+    caderaFlex:rango(c => c.pose[2] - c.pose[1])
+  };
+  const actualPose = estadoOpt.poseActual || fondoPose;
+  const actual = momentosPose(patron, actualPose);
+  const delta = {};
+  ["tobillo","rodilla","cadera"].forEach(art => {
+    const d = mejor.Mj[art] - actual.Mj[art];
+    delta[art] = { d, pct: Math.abs(actual.Mj[art]) > 10
+      ? d / Math.abs(actual.Mj[art]) * 100 : null };
+  });
+  const mejoras = mejorasTecnica(patron, objetivo, actualPose, mejor, envolvente);
+  return { patron, objetivo, combinaciones, validas,
+    ms:performance.now() - t0, mejor, envolvente, banda,
+    actualPose, actualMj:actual.Mj, delta, mejoras,
+    conPesoPropio:fondo.conPesoPropio, conCarga:fondo.conCarga,
+    puntoCarga:fondo.puntoCarga,
+    fuenteActual: estadoOpt.poseActual ? estadoOpt.fuenteActual
+      : "fondo del movimiento" };
+}
+function mejorasTecnica(patron, objetivo, actualPose, mejor, envolvente){
+  const costoActual = costoPose(objetivo,
+    momentosPose(patron, actualPose).Mj);
+  const banda = Math.max(2, Math.abs(mejor.costo) * 0.05);
+  const enEnvolvente =
+    actualPose[2] >= envolvente.tronco[0] - 1 && actualPose[2] <= envolvente.tronco[1] + 1 &&
+    actualPose[0] >= envolvente.rodilla[0] - 1 && actualPose[0] <= envolvente.rodilla[1] + 1 &&
+    costoActual <= mejor.costo + banda;
+  if (enEnvolvente) return { dentro:true, lista:[] };
+  const opt = mejor.pose;
+  const cambios = [
+    { idx:0, texto:d => d < 0 ? "que la rodilla avance menos" : "deja avanzar más la rodilla" },
+    { idx:2, texto:d => d > 0 ? "inclina el tronco más" : "levanta el tronco, inclínalo menos" },
+    { idx:1, texto:d => d < 0 ? "lleva la cadera más atrás" : "lleva la cadera menos atrás" }
+  ];
+  const lista = [];
+  cambios.forEach(c => {
+    const dTotal = opt[c.idx] - actualPose[c.idx];
+    if (Math.abs(dTotal) < 3) return;
+    const pose1 = actualPose.slice();
+    pose1[c.idx] = actualPose[c.idx] + dTotal / 2; // un paso adoptable
+    const r1 = momentosPose(patron, poseConTopes(pose1));
+    const ganancia = costoActual - costoPose(objetivo, r1.Mj);
+    const artMayor = ["tobillo","rodilla","cadera"]
+      .sort((a, b) => Math.abs(r1.Mj[b] - momentosPose(patron, actualPose).Mj[b]) -
+                      Math.abs(r1.Mj[a] - momentosPose(patron, actualPose).Mj[a]))[0];
+    const dMj = Math.abs(r1.Mj[artMayor]) -
+      Math.abs(momentosPose(patron, actualPose).Mj[artMayor]);
+    lista.push({ texto:c.texto(dTotal) + " (" + fmt1(Math.abs(dTotal / 2)) + "° en este paso)",
+      efecto:"Δ|M| " + artMayor + " " + (dMj >= 0 ? "+" : "") + fmt1(dMj) + " N·m",
+      ganancia });
+    // Cambio grande: segundo paso del mismo variable, para adoptar
+    // por etapas y no todo de golpe (Lenin, 21 Dic 2026).
+    if (Math.abs(dTotal) >= 16){
+      lista.push({ texto:c.texto(dTotal) + " otros " +
+          fmt1(Math.abs(dTotal / 2)) + "° (segundo paso)",
+        efecto:"completa el cambio de " + fmt1(Math.abs(dTotal)) + "°",
+        ganancia:ganancia * 0.5 });
+    }
+  });
+  const rActual = momentosPose(patron, actualPose);
+  const L0 = ESLABONES[0].len / 100;
+  if (patron !== "hipthrust" && rActual.comX !== null &&
+      (rActual.comX < -0.30 * L0 || rActual.comX > 0.70 * L0)){
+    lista.push({ texto: rActual.comX < 0
+        ? "lleva el peso al mediopié, no a los talones"
+        : "lleva el peso al mediopié, no a las puntas",
+      efecto:"COM a " + fmt1(rActual.comX * 100) + " cm del tobillo",
+      ganancia:1 });
+  }
+  // Profundidad/rango como variable propia si el fondo difiere.
+  const fondoPose = MOVIMIENTOS[patron].poses[2];
+  const hipActual = momentosPose(patron, actualPose).hipY;
+  const hipFondo = momentosPose(patron, fondoPose).hipY;
+  if (patron === "sentadilla" && Math.abs(hipActual - hipFondo) > 0.04){
+    lista.push({ texto: hipActual > hipFondo
+        ? "baja hasta la profundidad del fondo antes de cargar más"
+        : "no bajes más allá de la profundidad del fondo",
+      efecto:"profundidad " + fmt1(Math.abs(hipActual - hipFondo) * 100) + " cm de diferencia",
+      ganancia:0 });
+  }
+  if (patron === "hipthrust" && (actualPose[2] - actualPose[1]) > 22){
+    lista.push({ texto:"termina de extender la cadera arriba, sin arquear la lumbar",
+      efecto:"flexión de cadera actual " + fmt1(actualPose[2] - actualPose[1]) + "°",
+      ganancia:0 });
+  }
+  lista.sort((a, b) => b.ganancia - a.ganancia);
+  return { dentro:false, lista:lista.slice(0, 5) };
+}
+function sincronizarOptUI(){
+  document.querySelectorAll("[data-opt]").forEach(b =>
+    b.classList.toggle("on", b.dataset.opt === estadoOpt.patron));
+  document.querySelectorAll("[data-objetivo]").forEach(b =>
+    b.classList.toggle("on", b.dataset.objetivo === estadoOpt.objetivo));
+  if (document.activeElement !== $("optMasa"))
+    $("optMasa").value = estado.masaKg === null ? "" : fmt1(estado.masaKg);
+  if (document.activeElement !== $("optSexo"))
+    $("optSexo").value = estado.sexo || "";
+}
+function pintarOptimizador(res){
+  estadoOpt.resultado = res;
+  const ol = $("optMejoras"); ol.innerHTML = "";
+  if (!res || !res.mejor){
+    ["optEnvTronco","optEnvRodilla","optEnvCadera",
+     "optDeltaTobillo","optDeltaRodilla","optDeltaCadera"]
+      .forEach(id => $(id).textContent = "—");
+    $("optAplicar").disabled = true;
+    $("optEstado").innerHTML = !res
+      ? "<b>Sin dato:</b> captura F o masa + sexo de Leva para optimizar."
+      : "<b>Sin pose válida</b> dentro de las restricciones y la capacidad.";
+    return;
+  }
+  const rg = r => fmt1(r[0]) + "° a " + fmt1(r[1]) + "°";
+  $("optEnvTronco").textContent = rg(res.envolvente.tronco);
+  $("optEnvRodilla").textContent = rg(res.envolvente.rodilla);
+  $("optEnvCadera").textContent = rg(res.envolvente.caderaFlex);
+  [["optDeltaTobillo","tobillo"],["optDeltaRodilla","rodilla"],
+   ["optDeltaCadera","cadera"]].forEach(([id, art]) => {
+    const d = res.delta[art];
+    $(id).textContent = (d.d >= 0 ? "+" : "") + fmt1(d.d) + " N·m" +
+      (d.pct === null ? "" : " (" + (d.pct >= 0 ? "+" : "") + fmt1(d.pct) + "%)");
+  });
+  if (res.mejoras.dentro){
+    const li = document.createElement("li");
+    li.textContent = "La técnica actual ya está dentro de la envolvente.";
+    ol.appendChild(li);
+  } else {
+    res.mejoras.lista.forEach(m => {
+      const li = document.createElement("li");
+      li.innerHTML = m.texto + ' <span class="efecto">· ' + m.efecto + "</span>";
+      ol.appendChild(li);
+    });
+    if (!res.mejoras.lista.length){
+      const li = document.createElement("li");
+      li.textContent = "Fuera de envolvente sin una variable dominante: revisa la pose.";
+      ol.appendChild(li);
+    }
+  }
+  $("optAplicar").disabled = false;
+  const modelo = (res.conPesoPropio
+      ? "peso propio de Leva (" + estado.sexo + ") + " : "solo ") +
+    (res.conCarga ? "carga en " + res.puntoCarga : "sin carga externa (F sin dato)") +
+    (res.conPesoPropio ? "" : " · masa/sexo sin dato");
+  $("optEstado").innerHTML = "<b>" + MOVIMIENTOS[res.patron].nombre + "</b> · " +
+    modelo + " · actual: " + res.fuenteActual + " · " +
+    res.validas + " poses válidas de " + res.combinaciones +
+    " en " + Math.round(res.ms) + " ms · banda +" + fmt1(res.banda) + " N·m";
+}
+document.querySelectorAll("[data-opt]").forEach(b =>
+  b.addEventListener("click", () => {
+    estadoOpt.patron = b.dataset.opt;
+    estadoMov.nombre = b.dataset.opt; // vector en el punto del patrón
+    sincronizarOptUI(); actualizar();
+  }));
+document.querySelectorAll("[data-objetivo]").forEach(b =>
+  b.addEventListener("click", () => {
+    estadoOpt.objetivo = b.dataset.objetivo; sincronizarOptUI();
+  }));
+$("optMasa").addEventListener("input", () => {
+  const v = parseFloat($("optMasa").value);
+  estado.masaKg = isNaN(v) || v <= 0 ? null : v;
+});
+$("optSexo").addEventListener("change", () => {
+  estado.sexo = $("optSexo").value || null;
+});
+$("optCorrer").addEventListener("click", () => {
+  estadoMov.nombre = estadoOpt.patron;
+  pintarOptimizador(optimizarTecnica());
+  actualizar();
+});
+$("optPoseActual").addEventListener("click", () => {
+  estadoOpt.poseActual = ESLABONES.slice(1).map(e => e.phi);
+  estadoOpt.fuenteActual = "pose actual capturada";
+  if (["sentadilla","bisagra","hipthrust"].includes(estadoMov.nombre))
+    estadoOpt.patron = estadoMov.nombre;
+  sincronizarOptUI();
+  pintarOptimizador(optimizarTecnica());
+  actualizar();
+});
+$("optAplicar").addEventListener("click", () => {
+  const res = estadoOpt.resultado;
+  if (!res || !res.mejor) return;
+  pausarMovimiento();
+  estadoMov.nombre = res.patron;
+  const pose = poseConTopes(res.mejor.pose);
+  ESLABONES.forEach((e, i) => {
+    if (i > 0 && !e.fijo) e.phi = limitarPhi(i, pose[i - 1], [0].concat(pose));
+  });
+  actualizar();
+});
+
+function actualizar(){ sincronizarVector(); sincronizarComp(); sincronizarTabla(); sincronizarCapas(); sincronizarMovimientoUI(); sincronizarOptUI(); dibujar(); dibujarGraficaMj(); }
 window.addEventListener("resize", () => { dibujar(); dibujarGraficaMj(); });
 
 /* ---------- Carga de perfil por código (sin lista) ----------
@@ -1240,6 +1739,8 @@ function pintarPerfil(perfil){
 }
 function aplicarPerfil(perfil, notaExtra){
   estado.capacidad = perfil.capacidadGrados || {};
+  estado.masaKg = (perfil.masaKg > 0) ? perfil.masaKg : null;
+  estado.sexo = perfil.sexo || null;
   if (perfil.eslabonesCm){
     ESLABONES.forEach(e => {
       const v = perfil.eslabonesCm[e.id];
@@ -1324,7 +1825,20 @@ window.HMLVectorial = {
   aplicarMovimiento: (nombre, t) => { pausarMovimiento(); estadoMov.nombre = nombre;
     estadoMov.t = Math.max(0, Math.min(1, t)); aplicarPoseMovimiento(); actualizar();
     return poseMovimiento(nombre, estadoMov.t); },
-  serieMj, poseMovimiento,
+  serieMj, poseMovimiento, limitarPhi, poseConTopes, puntoAplicacion,
+  optimizarTecnica, momentosPose,
+  fijarOpt: (patron, objetivo, masaKg, sexo, poseActual) => {
+    if (patron) { estadoOpt.patron = patron; estadoMov.nombre = patron; }
+    if (objetivo) estadoOpt.objetivo = objetivo;
+    if (masaKg !== undefined) estado.masaKg = masaKg;
+    if (sexo !== undefined) estado.sexo = sexo;
+    if (poseActual !== undefined) {
+      estadoOpt.poseActual = poseActual;
+      estadoOpt.fuenteActual = poseActual ? "pose actual capturada" : "";
+    }
+    sincronizarOptUI(); actualizar();
+  },
+  pintarOptimizador,
   puntosPantalla: () => vista ? vista.puntosPantalla : [],
   puntaVector: () => vista ? vista.puntaVector : null
 };
