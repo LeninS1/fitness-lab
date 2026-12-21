@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panel de análisis — Mechanized Lab</title>
+<title>Panel de análisis · MECHANIZED LAB</title>
 <style>#veredicto[hidden]{display:none!important}</style>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
@@ -14,16 +14,31 @@
   body{margin:0;color:var(--text);background:var(--bg);
     font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
     font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
-  header{display:flex;align-items:center;gap:12px;padding:14px 20px 12px;
+  header{display:flex;align-items:center;gap:12px;padding:12px 20px 10px;flex-wrap:wrap;
     border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0e131c,#0a0d12)}
   h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.06em}
   h1 .hml{color:var(--accent)}
   .badge{font-size:10px;font-weight:800;letter-spacing:.16em;color:#111;
     background:var(--accent);border-radius:5px;padding:3px 8px}
+  /* Navegación de dimensiones (21 Dic 2026): header idéntico en
+     todas las ventanas del sitio; cada dimensión es un enlace más
+     en .dimensiones, ninguna es inicio ni casa. */
+  .dimensiones{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;
+    justify-content:flex-end;background:var(--surface2);
+    border:1px solid var(--line);border-radius:10px;padding:3px}
+  .dimensiones a{color:var(--muted);text-decoration:none;
+    font:700 12.5px Inter,sans-serif;padding:6px 12px;border-radius:7px;
+    white-space:nowrap;transition:background .15s,color .15s}
+  .dimensiones a:hover{color:var(--text)}
+  .dimensiones a.activa{background:var(--accent);color:#111}
   .sub{color:var(--muted);font-size:12.5px;line-height:1.55}
   main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:16px;
     padding:10px 16px;align-items:start}
   @media(max-width:900px){main{grid-template-columns:1fr;padding:12px}}
+  @media(max-width:640px){header{gap:8px;padding:10px 12px}h1{font-size:13px}.badge{display:none}
+    .dimensiones{order:3;flex:1 1 100%;margin-left:0}
+    .dimensiones a{flex:1 1 auto;text-align:center;padding:6px 8px;font-size:12px}
+  }
   .card{background:var(--surface);border:1px solid var(--line);
     border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow)}
   h3{margin:0 0 12px;font-size:11px;font-weight:800;letter-spacing:.14em;
@@ -39,9 +54,9 @@
     margin:8px 8px 0 0;transition:filter .15s,transform .08s}
   button:hover{filter:brightness(1.07)} button:active{transform:translateY(1px)}
   button.sec{background:#182130;color:var(--text);border:1px solid var(--line);font-weight:600}
-  /* Renglón Seleccionar archivo / Cargar desde Drive / Análisis
-     Vectorial (21 Dic 2026): tres botones secundarios en el mismo
-     renglón, misma altura, sin empujar el layout ni meter scroll. */
+  /* Renglón Seleccionar archivo / Cargar desde Drive: dos botones
+     secundarios en el mismo renglón, misma altura. Análisis
+     Vectorial vive en la navegación del header (21 Dic 2026). */
   .fila-carga{display:flex;gap:8px;margin-bottom:10px}
   .fila-carga button{flex:1 1 0;min-width:0;margin:8px 0 0;padding:10px 8px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -101,7 +116,11 @@
 </head>
 <body>
 <header>
-  <h1><span class="hml">MECHANIZED LAB</span> · Panel de análisis</h1><span class="badge">HML</span>
+  <h1><span class="hml">MECHANIZED LAB</span></h1><span class="badge">HML</span>
+  <nav class="dimensiones" aria-label="Dimensiones">
+    <a href="panel.html" class="activa" aria-current="page">Panel de análisis</a>
+    <a href="analisis-vectorial.html">Análisis Vectorial</a>
+  </nav>
 </header>
 <main>
   <section>
@@ -110,7 +129,6 @@
       <div class="fila-carga">
         <button class="sec" id="seleccionarArchivo">Seleccionar archivo</button>
         <button class="sec" id="cargarDrive">Cargar desde Drive</button>
-        <button class="sec" id="analisisVectorial" type="button">Análisis Vectorial</button>
         <input id="masa" type="hidden" value="88.3"><input id="escala" type="hidden" value="1">
         <input id="carga" type="hidden" value="0"><input id="mu" type="hidden" value="0">
       </div>
@@ -214,7 +232,6 @@ document.querySelectorAll("input[type=checkbox]").forEach(i=>i.addEventListener(
 
 $("protocoloBtn")?.addEventListener("click",()=>{$("protocoloPop").hidden=!$("protocoloPop").hidden;});
 $("seleccionarArchivo").addEventListener("click",()=>$("archivo").click());
-$("analisisVectorial").addEventListener("click",()=>window.open("analisis-vectorial.html","_blank","noopener"));
 $("cargarDrive").addEventListener("click", async ()=>{
   const link=(prompt("Pega el link del video en Drive (compartido con link)")||"").trim();
   const m=link.match(/\/d\/([\w-]+)/)||link.match(/[?&]id=([\w-]+)/);
