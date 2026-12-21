@@ -53,7 +53,7 @@
     text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;white-space:nowrap}
   h3::after{content:"";flex:1;height:1px;background:var(--line)}
   .escena{position:relative;background:#000;border:1px solid var(--line);
-    border-radius:10px;overflow:hidden;height:calc(100vh - 450px);min-height:360px}
+    border-radius:10px;overflow:hidden;height:calc(100vh - 642px);min-height:258px}
   canvas#mecanismo{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
   canvas#mecanismo:active{cursor:grabbing}
   .fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -131,10 +131,24 @@
   .emgRegistro .estadoEmg{flex:1 1 100%}
   .estadoEmg{color:var(--muted);font-size:10.5px;font-weight:600}
   @media(max-width:640px){.emgFila{grid-template-columns:1fr}}
+  .movGrid{display:grid;gap:7px}
+  .movFila{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .movFila button{padding:6px 9px;font-size:12px}
+  .movFila input[type=range]{flex:1;min-width:90px;width:auto}
+  .movPct{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:12px;min-width:38px;text-align:right}
+  #graficaMj{width:100%;height:92px;display:block;background:#000;border:1px solid var(--line);border-radius:8px}
+  .mjMax{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .mjMax .num b{font-size:11px;padding:2px}
   .formula{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;
     color:var(--accent);white-space:nowrap}
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#223047;border-radius:8px}
   ::-webkit-scrollbar-track{background:transparent}
+  @media(max-height:950px) and (min-width:1221px){
+    .escena{height:calc(100vh - 668px);min-height:232px}
+    #graficaMj{height:60px}
+    .col{gap:9px}.card{padding:9px 11px}h3{margin-bottom:6px}
+    .movGrid{gap:5px}.vectorGrid{margin-top:6px}.fila + .fila{margin-top:6px}
+  }
   @media(max-width:1220px){
     main{grid-template-columns:1fr;padding:12px}
     .escena{height:56vh;min-height:420px}
@@ -179,6 +193,31 @@
       <button class="sec preset" data-preset="sentadilla" type="button">Sentadilla</button>
     </div>
   </section>
+    <section class="card">
+      <h3>Movimiento · esquema</h3>
+      <div class="movGrid">
+        <div class="movFila">
+          <div class="modo" role="group" aria-label="Movimiento">
+            <button type="button" data-mov="curl" class="on">Curl</button>
+            <button type="button" data-mov="sentadilla">Sentadilla</button>
+            <button type="button" data-mov="bisagra">Bisagra</button>
+          </div>
+          <button class="sec" id="movPlay" type="button" aria-pressed="false">▶ Reproducir</button>
+          <button class="sec on" id="movLoop" type="button" aria-pressed="true">Bucle</button>
+        </div>
+        <div class="movFila">
+          <input id="movTiempo" type="range" min="0" max="1000" step="1" value="0" aria-label="Instante del ciclo">
+          <span class="movPct" id="movPct">0%</span>
+          <div class="modo" role="group" aria-label="Velocidad">
+            <button type="button" data-vel="0.25">0.25×</button>
+            <button type="button" data-vel="0.5">0.5×</button>
+            <button type="button" data-vel="1" class="on">1×</button>
+          </div>
+        </div>
+        <canvas id="graficaMj" aria-label="Gráfica Mj en el ciclo"></canvas>
+        <div class="mjMax" id="mjMax"></div>
+      </div>
+    </section>
     <section class="card">
       <h3>Vector de fuerza</h3>
       <div class="fila">
@@ -516,6 +555,7 @@ tbody.addEventListener("input", ev => {
     if (v > 0) ESLABONES[+t.dataset.len].len = v;
   } else if (t.dataset.phi !== undefined || t.dataset.slider !== undefined){
     const i = +(t.dataset.phi !== undefined ? t.dataset.phi : t.dataset.slider);
+    pausarMovimiento();
     if (!ESLABONES[i].fijo){
       const v = parseFloat(t.value);
       if (!isNaN(v)) ESLABONES[i].phi = clampPhi(v);
@@ -616,6 +656,7 @@ document.querySelectorAll("[data-comp]").forEach(b =>
 /* ---------- Presets de esquema (respetan eslabones fijos) ---------- */
 document.querySelectorAll(".preset").forEach(btn => {
   btn.addEventListener("click", () => {
+    pausarMovimiento();
     const p = PRESETS[btn.dataset.preset];
     ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = p[i]; });
     actualizar();
@@ -917,6 +958,7 @@ canvas.addEventListener("pointerdown", ev => {
     if (d < dist){ dist = d; mejor = i; }
   });
   if (mejor > 0 && !ESLABONES[mejor].fijo){
+    pausarMovimiento();
     arrastrando = mejor;
     try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
     moverArrastre(ev);
@@ -1007,8 +1049,160 @@ function sincronizarCapas(){
         + " " + fmt1(estado.capacidad[k]) + "°").join(" · ")
     : "sin dato";
 }
-function actualizar(){ sincronizarVector(); sincronizarComp(); sincronizarTabla(); sincronizarCapas(); dibujar(); }
-window.addEventListener("resize", dibujar);
+
+/* ---------- Movimiento: poses clave interpoladas θₙ(t) ----------
+   Esquema declarado, no medición ni técnica prescrita. Poses
+   [L1..L5] en grados vs vertical: inicio -> medio -> fondo ->
+   medio -> inicio. Dentro del marco Norkin, ninguna en rojo.
+   Editar θₙ a mano o arrastrar una articulación pausa; un
+   eslabón fijo no se mueve por la animación. */
+const MOVIMIENTOS = {
+  curl: { nombre:"Curl", poses:[
+    [0,0,0,-10,-10],[0,0,0,-10,45],[0,0,0,-10,90],[0,0,0,-10,45],[0,0,0,-10,-10]] },
+  sentadilla: { nombre:"Sentadilla", poses:[
+    [0,0,0,6,10],[10,-28,20,35,35],[18,-50,38,60,60],[10,-28,20,35,35],[0,0,0,6,10]] },
+  bisagra: { nombre:"Bisagra", poses:[
+    [0,0,0,6,10],[4,-16,26,2,2],[8,-30,50,0,0],[4,-16,26,2,2],[0,0,0,6,10]] }
+};
+const estadoMov = { nombre:"curl", t:0, reproduciendo:false, velocidad:1,
+  bucle:true, raf:0, ultimo:0, duracion:4000 };
+const COLOR_MJ = { tobillo:"#f87171", rodilla:"#fb923c", cadera:"#f5c518",
+  hombro:"#22d3ee", codo:"#60a5fa" };
+ARTICULACIONES.forEach(art => {
+  const d = document.createElement("div");
+  d.className = "num";
+  d.innerHTML = '<b data-mjmax="' + art + '">—</b><span style="color:' +
+    COLOR_MJ[art] + '">' + art + " máx</span>";
+  $("mjMax").appendChild(d);
+});
+function poseMovimiento(nombre, t){
+  const poses = MOVIMIENTOS[nombre].poses;
+  const x = Math.max(0, Math.min(1, t)) * (poses.length - 1);
+  const i = Math.min(poses.length - 2, Math.floor(x));
+  let u = x - i;
+  u = u * u * (3 - 2 * u); // easing suave entre poses
+  return poses[i].map((v, j) => v + (poses[i + 1][j] - v) * u);
+}
+function aplicarPoseMovimiento(){
+  const pose = poseMovimiento(estadoMov.nombre, estadoMov.t);
+  ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = clampPhi(pose[i - 1]); });
+}
+function sincronizarMovimientoUI(){
+  document.querySelectorAll("[data-mov]").forEach(b =>
+    b.classList.toggle("on", b.dataset.mov === estadoMov.nombre));
+  document.querySelectorAll("[data-vel]").forEach(b =>
+    b.classList.toggle("on", +b.dataset.vel === estadoMov.velocidad));
+  $("movPlay").textContent = estadoMov.reproduciendo ? "❚❚ Pausar" : "▶ Reproducir";
+  $("movPlay").setAttribute("aria-pressed", estadoMov.reproduciendo ? "true" : "false");
+  $("movLoop").classList.toggle("on", estadoMov.bucle);
+  $("movLoop").setAttribute("aria-pressed", estadoMov.bucle ? "true" : "false");
+  if (document.activeElement !== $("movTiempo"))
+    $("movTiempo").value = Math.round(estadoMov.t * 1000);
+  $("movPct").textContent = Math.round(estadoMov.t * 100) + "%";
+}
+function pausarMovimiento(){
+  if (!estadoMov.reproduciendo) return;
+  estadoMov.reproduciendo = false;
+  cancelAnimationFrame(estadoMov.raf);
+  sincronizarMovimientoUI();
+}
+function pasoMovimiento(ts){
+  if (!estadoMov.reproduciendo) return;
+  const dt = estadoMov.ultimo ? ts - estadoMov.ultimo : 0;
+  estadoMov.ultimo = ts;
+  estadoMov.t += dt * estadoMov.velocidad / estadoMov.duracion;
+  if (estadoMov.t >= 1){
+    if (estadoMov.bucle) estadoMov.t = estadoMov.t % 1;
+    else { estadoMov.t = 1; estadoMov.reproduciendo = false; }
+  }
+  aplicarPoseMovimiento();
+  actualizar();
+  if (estadoMov.reproduciendo) estadoMov.raf = requestAnimationFrame(pasoMovimiento);
+}
+document.querySelectorAll("[data-mov]").forEach(b =>
+  b.addEventListener("click", () => {
+    pausarMovimiento();
+    estadoMov.nombre = b.dataset.mov; estadoMov.t = 0;
+    aplicarPoseMovimiento(); actualizar();
+  }));
+$("movPlay").addEventListener("click", () => {
+  if (estadoMov.reproduciendo){ pausarMovimiento(); return; }
+  if (estadoMov.t >= 1) estadoMov.t = 0;
+  estadoMov.reproduciendo = true; estadoMov.ultimo = 0;
+  sincronizarMovimientoUI();
+  estadoMov.raf = requestAnimationFrame(pasoMovimiento);
+});
+$("movLoop").addEventListener("click", () => {
+  estadoMov.bucle = !estadoMov.bucle; sincronizarMovimientoUI();
+});
+document.querySelectorAll("[data-vel]").forEach(b =>
+  b.addEventListener("click", () => {
+    estadoMov.velocidad = +b.dataset.vel; sincronizarMovimientoUI();
+  }));
+$("movTiempo").addEventListener("input", () => {
+  estadoMov.t = +$("movTiempo").value / 1000;
+  aplicarPoseMovimiento(); actualizar();
+});
+/* Mⱼ(t) del ciclo: muestreo de la misma pose interpolada con las
+   longitudes y el vector vigentes; eslabón fijo conserva su θ. */
+function serieMj(){
+  const Fv = vectorFuerza();
+  if (!Fv) return null;
+  const guardado = ESLABONES.map(e => e.phi);
+  const serie = ARTICULACIONES.map(() => []);
+  for (let k = 0; k <= 100; k++){
+    const pose = poseMovimiento(estadoMov.nombre, k / 100);
+    ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = clampPhi(pose[i - 1]); });
+    const Mj = momentosAcumulados(Fv);
+    ARTICULACIONES.forEach((art, j) => serie[j].push(Mj[j + 1]));
+  }
+  ESLABONES.forEach((e, i) => { e.phi = guardado[i]; });
+  return serie;
+}
+function dibujarGraficaMj(){
+  const cv = $("graficaMj"), g = cv.getContext("2d");
+  const rect = cv.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const W = Math.max(200, rect.width), H = Math.max(60, rect.height);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  const serie = serieMj();
+  if (!serie){
+    g.fillStyle = "#8b98a9"; g.font = "600 11px Inter,sans-serif";
+    g.textAlign = "center";
+    g.fillText("Mⱼ(t) · sin dato (sin F)", W / 2, H / 2 + 4);
+    ARTICULACIONES.forEach(art =>
+      document.querySelector('[data-mjmax="' + art + '"]').textContent = "—");
+    return;
+  }
+  let maxAbs = 1;
+  serie.forEach(linea => linea.forEach(v => { maxAbs = Math.max(maxAbs, Math.abs(v)); }));
+  const padL = 6, padR = 6, padT = 8, padB = 8;
+  const X = t => padL + t * (W - padL - padR);
+  const Y = v => H / 2 - v / maxAbs * (H / 2 - Math.max(padT, padB));
+  g.strokeStyle = "#26334a"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(padL, Y(0)); g.lineTo(W - padR, Y(0)); g.stroke();
+  ARTICULACIONES.forEach((art, j) => {
+    g.strokeStyle = COLOR_MJ[art]; g.lineWidth = 1.8; g.beginPath();
+    serie[j].forEach((v, k) => {
+      const x = X(k / 100), y = Y(v);
+      if (k === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    });
+    g.stroke();
+    const maximo = Math.max.apply(null, serie[j].map(Math.abs));
+    document.querySelector('[data-mjmax="' + art + '"]').textContent = fmt1(maximo);
+  });
+  g.strokeStyle = "#ffffff"; g.lineWidth = 1.4;
+  g.beginPath(); g.moveTo(X(estadoMov.t), 3); g.lineTo(X(estadoMov.t), H - 3); g.stroke();
+  g.fillStyle = "#8b98a9"; g.font = "600 9.5px Inter,sans-serif"; g.textAlign = "left";
+  g.fillText("Mⱼ(t) N·m · ±" + fmt1(maxAbs), padL + 2, 11);
+}
+function actualizar(){ sincronizarVector(); sincronizarComp(); sincronizarTabla(); sincronizarCapas(); sincronizarMovimientoUI(); dibujar(); dibujarGraficaMj(); }
+window.addEventListener("resize", () => { dibujar(); dibujarGraficaMj(); });
 
 /* ---------- Carga de perfil por código (sin lista) ----------
    Ruta que ya funciona hoy: GET ?code= valida contra Accesos y
@@ -1125,6 +1319,12 @@ window.HMLVectorial = {
   estado: () => ({ F: estado.F, modo: estado.modo, Fx: estado.Fx, Fy: estado.Fy,
     vector: vectorFuerza(),
     eslabones: ESLABONES.map(e => ({ id:e.id, len:e.len, phi:e.phi, fijo:e.fijo })) }),
+  movimiento: () => ({ nombre:estadoMov.nombre, t:estadoMov.t,
+    reproduciendo:estadoMov.reproduciendo, velocidad:estadoMov.velocidad, bucle:estadoMov.bucle }),
+  aplicarMovimiento: (nombre, t) => { pausarMovimiento(); estadoMov.nombre = nombre;
+    estadoMov.t = Math.max(0, Math.min(1, t)); aplicarPoseMovimiento(); actualizar();
+    return poseMovimiento(nombre, estadoMov.t); },
+  serieMj, poseMovimiento,
   puntosPantalla: () => vista ? vista.puntosPantalla : [],
   puntaVector: () => vista ? vista.puntaVector : null
 };
