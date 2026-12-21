@@ -183,8 +183,9 @@ aparece en el texto:
   después de los accesorios** (tras la potencia si la hay).
 - **Movilidad**: prepara rango/articulación para el principal,
   diario por zona del día.
-- **Potencia**: fuerza rápida neural, fresca Lun/Mié/Vie, un
-  bloque por grupo, 12–15 min (2x3 aproximación + 4x3 trabajo
+- **Potencia**: fuerza rápida neural, fresca Lun/Mié/Jue/Vie,
+  12–15 min (2x3 aproximación + 4x3 trabajo; empuje Lun
+  vertical y Jue horizontal, regla en GLOSARIO-BLOQUES.md,
   RPE 7–8, descanso 2–3 min cronometrado), nunca al fallo.
 - **Skill/estrategia**: técnica HYROX a baja fatiga.
 - **Grip**: agarre al final del día de espalda.
