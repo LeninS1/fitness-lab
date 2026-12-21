@@ -79,6 +79,8 @@
   td input[type=number]{width:62px;padding:4px 6px;font-size:12.5px;text-align:right}
   td input[type=range]{width:100%;display:block;margin-top:3px}
   td.v{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:12.5px;white-space:nowrap}
+  td.v .art{display:block;font-family:Inter,sans-serif;font-size:10px;font-weight:600;
+    color:var(--muted);line-height:1.2}
   .fijo{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;
     color:var(--muted);cursor:pointer;white-space:nowrap}
   .fijo input{appearance:none;-webkit-appearance:none;width:28px;height:16px;border-radius:999px;
@@ -107,7 +109,7 @@
     td input[type=number]{width:52px;padding:3px 4px;font-size:11.5px}
     td:first-child{font-size:11px}
     td.v{font-size:11px}
-    th{font-size:9px;padding:4px 3px}
+    th{font-size:9px;padding:4px 3px;white-space:normal;line-height:1.2;letter-spacing:.04em}
     td{padding:4px 3px}
     .fijo span{display:none}
     input[type=range]{width:80px}
@@ -185,21 +187,22 @@
       </div>
     </section>
     <section class="card">
-      <h3>Tabla de valores · <span class="formula">Mₙ = rₙ × F</span></h3>
+      <h3>Tabla de valores · <span class="formula">Mⱼ = Σ mₙ</span></h3>
       <table id="tabla">
         <colgroup>
-          <col style="width:23%"><col style="width:13%"><col style="width:15%">
-          <col style="width:11%"><col style="width:13%"><col style="width:13%"><col style="width:13%">
+          <col style="width:20%"><col style="width:11%"><col style="width:13%">
+          <col style="width:10%"><col style="width:11%"><col style="width:11%">
+          <col style="width:11%"><col style="width:13%">
         </colgroup>
         <thead><tr>
           <th>Eslabón</th><th>Long. (cm)</th><th>θₙ vs vertical (°)</th><th>Fijo</th>
-          <th>Axial (N)</th><th>Transv. (N)</th><th>Momento (N·m)</th>
+          <th>Axial (N)</th><th>Transv. (N)</th><th>mₙ (N·m)</th><th>Mⱼ acum. (N·m)</th>
         </tr></thead>
         <tbody id="tablaBody"></tbody>
       </table>
       <p class="sub" style="margin:8px 0 0">Longitudes iniciales de <b>esquema, no medición</b> de ningún atleta; edítalas o carga el perfil.
-        θₙ en la tabla es la inclinación firmada contra la vertical (positivo hacia el frente); axial en magnitud, transversal y momento con signo (+ antihorario).
-        El ángulo solo no nombra al músculo protagonista: falta el brazo interno r(θ). Sin F capturada en Peso, axial/transversal/momento quedan sin dato.
+        θₙ en la tabla es la inclinación firmada contra la vertical (positivo hacia el frente); axial en magnitud, transversal, mₙ y Mⱼ con signo (+ antihorario).
+        El ángulo solo no nombra al músculo protagonista: falta el brazo interno r(θ). Sin F capturada en Peso, axial/transversal/mₙ/Mⱼ quedan sin dato.
         <b>L₅ termina en la muñeca</b> (codo→muñeca, donde se aplica el vector): una medida codo→punta de dedos no llena L₅, queda sin dato hasta medir codo→muñeca.</p>
     </section>
   </div>
@@ -249,17 +252,31 @@ function dirEslabon(e){
     ? { x: Math.sin(p), y: Math.cos(p) }    // aguas arriba: tobillo->...->hombro
     : { x: Math.sin(p), y: -Math.cos(p) };  // brazo/antebrazo cuelgan
 }
-/* Contribución por eslabón (no momento acumulado): con u unitaria
+/* Contribución por eslabón mₙ (GLOSARIO-CADENA-HML.md, momento
+   articular acumulado oficial, Lenin 21 Dic 2026): con u unitaria
    proximal->distal, axial = |F·u| en magnitud, transversal firmada
-   = (u x F)z (+ antihorario) y momento = L * transversal = r x F.
+   = (u x F)z (+ antihorario) y mₙ = L * transversal = rₙ x F.
    En Peso reproduce F*g*L*sen(theta): F=20 kg, L=0.40 m, theta=20°
-   -> axial 184.37 N, transversal 67.10 N, M=26.84 N·m. */
+   -> axial 184.37 N, transversal 67.10 N, mₙ=26.84 N·m.
+   Mⱼ de una articulación = Σ mₙ de todos los eslabones distales
+   a ella (vector en muñeca): tobillo m₁..m₅, rodilla m₂..m₅,
+   cadera m₃..m₅, hombro m₄+m₅, codo m₅. La fuerza se transmite
+   por eslabón; el momento se acumula. */
 function componentesDe(e, F){
   if (!F) return null;
   const u = dirEslabon(e);
   const axial = Math.abs(F.x * u.x + F.y * u.y);
   const transversal = u.x * F.y - u.y * F.x;
   return { axial, transversal, momento: (e.len / 100) * transversal };
+}
+/* Articulación proximal de cada eslabón: su Mⱼ suma mₙ de ese
+   eslabón hacia distal. L0 pie firme no lleva Mⱼ propio. */
+const ARTICULACION = [null, "tobillo", "rodilla", "cadera", "hombro", "codo"];
+function momentosAcumulados(Fv){
+  if (!Fv) return null;
+  const m = ESLABONES.map((e, i) => i === 0 ? null : componentesDe(e, Fv).momento);
+  return ESLABONES.map((e, i) => i === 0 ? null
+    : m.slice(i).reduce((s, v) => s + v, 0));
 }
 /* Puntos del mecanismo en metros, origen en el tobillo, Y hacia arriba. */
 function puntos(){
@@ -292,7 +309,9 @@ ESLABONES.forEach((e, i) => {
       (e.fijo ? " checked" : "") + (i === 0 ? " disabled" : "") + "><span>Fijo</span></label></td>" +
     '<td class="v" data-axial="' + i + '">—</td>' +
     '<td class="v" data-transv="' + i + '">—</td>' +
-    '<td class="v" data-momento="' + i + '">—</td>';
+    '<td class="v" data-momento="' + i + '">—</td>' +
+    '<td class="v"><span data-acum="' + i + '">—</span>' +
+      (ARTICULACION[i] ? '<span class="art">' + ARTICULACION[i] + "</span>" : "") + "</td>";
   tbody.appendChild(tr);
 });
 function fmt(v){ return v === null ? "—" : v.toFixed(2); }
@@ -311,15 +330,17 @@ function sincronizarTabla(){
     }
     const fijoIn = tbody.querySelector('[data-fijo="' + i + '"]');
     fijoIn.checked = e.fijo;
-    let axial = "—", transv = "—", mom = "—";
+    let axial = "—", transv = "—", mom = "—", acum = "—";
     const Fv = vectorFuerza();
     if (i > 0 && Fv){
       const c = componentesDe(e, Fv);
       axial = fmt(c.axial); transv = fmt(c.transversal); mom = fmt(c.momento);
+      acum = fmt(momentosAcumulados(Fv)[i]);
     }
     tbody.querySelector('[data-axial="' + i + '"]').textContent = axial;
     tbody.querySelector('[data-transv="' + i + '"]').textContent = transv;
     tbody.querySelector('[data-momento="' + i + '"]').textContent = mom;
+    tbody.querySelector('[data-acum="' + i + '"]').textContent = acum;
   });
 }
 tbody.addEventListener("input", ev => {
@@ -830,7 +851,7 @@ $("volverPanel").addEventListener("click", () => {
 
 /* Superficie de verificación (cálculo y estado, sin datos de atletas) */
 window.HMLVectorial = {
-  componentesDe, vectorFuerza,
+  componentesDe, vectorFuerza, momentosAcumulados,
   estado: () => ({ F: estado.F, modo: estado.modo, Fx: estado.Fx, Fy: estado.Fy,
     vector: vectorFuerza(),
     eslabones: ESLABONES.map(e => ({ id:e.id, len:e.len, phi:e.phi, fijo:e.fijo })) }),
