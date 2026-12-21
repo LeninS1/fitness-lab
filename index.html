@@ -1048,6 +1048,147 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   #panel-checkin .card{padding:16px 14px}
   .registros-card{padding:4px 14px !important}
 }
+
+/* ===== Lotes 3-5 diseño (21 Dic 2026) ===== */
+/* Lote 5 · radios 12/16, píldora solo chips/CTA; sombra ligera única */
+:root{--radius:16px;--radius-sm:12px;--shadow:0 1px 4px rgba(0,0,0,.28),0 10px 28px -18px rgba(0,0,0,.45);--shadow-sm:0 1px 3px rgba(0,0,0,.26),0 6px 18px -12px rgba(0,0,0,.38)}
+.card,.profile-card,.deck-block,.excard,.athlete,.day,.gate-card,.video-stage,.tempnotice{border-radius:16px}
+@media(max-width:560px){.card{border-radius:16px}.deck-block{border-radius:16px}}
+.profile-field,.field,.food-macro,.updates-col,.ex-video-btn,.ex-video iframe,.profile-ini,.inbox-item-icon{border-radius:12px}
+.ex-more-toggle,.attach-btn,.attach-actions button,.profile-photo-remove,.grid-divider{border-radius:12px}
+.fit-dl{border-radius:12px}
+/* Lote 5 · color con disciplina: superficies neutras, color solo en estado */
+.profile-field,.field,.profile-field.is-watch{background:var(--surface3);border-color:var(--line)}
+.profile-field:hover{box-shadow:var(--shadow-sm)}
+.profile-field>span:first-child,.field>label{color:var(--muted)}
+.profile-field[data-has-value="true"] b,.profile-field.is-watch b{color:var(--ink)}
+.excard.is-principal,.excard.is-workout,.excard.is-movilidad,.excard.is-base-aerobica{background:var(--surface);border-color:var(--line)}
+.excard.is-prueba{background:var(--surface)}
+.deck-block--principal,.deck-block--movilidad,.deck-block--finalizar{background:var(--surface);border-color:var(--line)}
+.deck-block--movilidad .deck-num,.deck-block--calentamiento .deck-num,.deck-block--principal .deck-num{background:var(--ink);color:var(--bg);border:none}
+.field>.metric-corner,.profile-field>.metric-corner{background:var(--surface2);border-color:var(--line)}
+.ex-focus,.excard.is-workout .ex-focus,.excard.is-movilidad .ex-focus,.excard.is-base-aerobica .ex-focus,.excard.is-prueba .ex-focus{background:var(--surface2);color:var(--muted)}
+.day .dow,.day.gym .dow,.day.run .dow,.detail-head .dow-big{background:var(--surface2);color:var(--ink)}
+.day .dow.dow--muy-alta,.detail-head .dow-big.dow--muy-alta{background:var(--red);color:#fff}
+.day .dow.dow--alta,.detail-head .dow-big.dow--alta{background:var(--amber);color:#231300}
+.day .dow.dow--media,.detail-head .dow-big.dow--media{background:var(--yellow);color:var(--yellow-ink)}
+.day .dow.dow--baja,.detail-head .dow-big.dow--baja{background:var(--green);color:#fff}
+/* Lote 5 · tipografía: escala cerrada, nada bajo 11 px */
+.card h2{font-size:20px}
+.card h3,.deck-head h3{font-size:16px}
+.sub,.food-meal ul,ol.steps{font-size:14px}
+.excard h4,.deck-block--principal .excard h4{font-size:16px}
+.day strong{font-size:14px}
+.food-macro b{font-size:20px}
+.profile-field b{font-size:14px}
+.datebox span,.field label,#checkinForm .field label,.profile-field span,.food-macro span,
+.ex-stat span,.excards.is-pair .ex-stat span,.ex-focus,.deck-fase,.deck-kind,
+.intensity-banner .ib-label,.tecnica-banner .ib-label,.movilidad-banner .ib-label,
+.carrera-banner .ib-label,.base-aerobica-banner .ib-label,.opcional-banner .ib-label,
+.objetivo-banner .ob-label,.updates-col span,.day-metrics-grid .profile-field.is-empty>span:first-child,
+.streak-day,.warmup-plane>span,.profile-field .pf-meta,.streak-head span{font-size:11px}
+@media(max-width:380px){.warmup-plane>span{font-size:11px}}
+.metric-info-btn{font-size:11px}
+.ex-stat b small{font-size:11px}
+.warmup-pending{font-size:11px}
+.profile-field .pf-row .pf-when,.profile-field .pf-row .pf-loc{font-size:11px;color:#93a5c4;opacity:1}
+/* Lote 3 · Hoy: banners en encabezado, video con tope, reloj outline, finalizado sticky */
+.deck-head{align-items:center;flex-wrap:wrap}
+.deck-banners{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+.ex-video{max-width:560px;margin-left:auto;margin-right:auto}
+.video-stage{max-width:560px;margin-left:auto;margin-right:auto}
+.fit-dl{flex:0 1 auto;background:transparent;color:var(--ink);border:1px solid var(--blue);box-shadow:none;min-height:44px;padding:9px 16px;font-size:14px}
+.fit-dl:hover{background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.deck-block--descargas{padding:8px 10px;border-color:var(--line)}
+.deck-block--finalizar{position:sticky;bottom:10px;z-index:40;padding:8px 10px;box-shadow:var(--shadow);background:var(--surface)}
+.finish-btn{min-height:48px;padding:10px 24px}
+.deck{padding-bottom:6px}
+.finish-status{margin-top:8px}
+.finish-status:empty{display:none}
+@media(min-width:1024px){
+  .wrap{max-width:1180px}
+  .topbar-in{max-width:1180px}
+  .excards{grid-template-columns:1fr 1fr;align-items:start}
+  .excards.is-carousel{display:block}
+  .ex-carousel{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;overflow:visible;padding:0;align-items:start}
+  .ex-carousel>.excard{flex:none;width:auto;max-width:none;margin:0;padding:14px}
+  .ex-carousel-nav{display:none}
+  .deck-block--principal .excards{grid-template-columns:1fr}
+  .ex-video{max-width:400px}
+  .deck-block--principal .ex-video{max-width:420px}
+  .video-stage{max-width:460px}
+  .slide{flex-basis:260px;max-width:260px;border-radius:16px}
+  .warmup-list{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+  .deck-block{padding:16px}
+  .excard{padding:14px}
+}
+/* Lote 4 · perfil agrupado, sin encabezado duplicado */
+.profile-card{padding:16px}
+.profile-head{justify-content:flex-end;margin-bottom:2px}
+.profile-close{min-height:44px;padding:8px 14px}
+.profile-edit{margin-top:6px;border-top:none;padding-top:6px}
+#p-grid{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.profile-group-title{grid-column:1/-1;margin:12px 0 0;font-family:var(--display);font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--blue)}
+.profile-group-title:first-child{margin-top:2px}
+#p-grid .profile-field{min-height:0;padding:8px 12px 10px}
+#p-grid .profile-field input,#p-grid .profile-field select{min-height:48px}
+@media(min-width:701px){
+  #p-grid .profile-field{display:flex;align-items:center;gap:12px;padding:6px 12px}
+  #p-grid .profile-field>span:first-child{flex:0 0 38%;margin:0;padding-right:0}
+  #p-grid .profile-field input,#p-grid .profile-field select{flex:1 1 auto;min-width:0}
+}
+/* Lote 4 · alimentación: macros fijos, segmentado, acordeón */
+.food-macros{grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.food-macro{padding:10px 6px}
+@media(max-width:700px){.food-macros{grid-template-columns:repeat(4,1fr)}.food-macro b{font-size:16px}}
+.food-menus{display:block}
+.food-menu[hidden]{display:none !important}
+.food-seg{display:flex;gap:4px;background:var(--surface3);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:6px}
+.food-seg-btn{flex:1 1 0;min-height:44px;border:none;border-radius:12px;background:transparent;color:var(--muted);font-weight:800;font-size:14px;cursor:pointer}
+.food-seg-btn.is-on{background:var(--yellow);color:var(--yellow-ink)}
+.food-meal{padding:0}
+.food-meal-toggle{width:100%;min-height:52px;display:flex;align-items:center;gap:10px;background:none;border:none;color:var(--ink);font-family:var(--display);font-size:16px;font-weight:800;cursor:pointer;padding:6px 2px;text-align:left}
+.food-meal-toggle>span:first-child{flex:1 1 auto}
+.food-meal-total{font-size:12.5px;color:var(--muted);font-weight:700}
+.food-meal-chevron{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--surface3);font-size:14px;transition:transform .18s ease;flex:0 0 auto}
+.food-meal-toggle[aria-expanded="true"] .food-meal-chevron{transform:rotate(180deg)}
+.food-meal ul{margin:0 0 14px}
+@media(min-width:1024px){
+  .food-menu{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}
+  .food-menu>h2{grid-column:1/-1}
+}
+/* Lote 4 · contraste cargado: jerarquía compacta, significado intacto */
+#panel-semana .card{padding:18px;margin-bottom:12px}
+#panel-semana .kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+#panel-semana .kv:first-child{border-top:none}
+.trend-table{font-size:12.5px}
+/* Lote 5 · puerta con subtítulo y 4 casillas */
+.gate-card{border-radius:16px;padding:28px 24px}
+.gate-sub{color:var(--muted);font-size:14px;font-weight:700;letter-spacing:.04em;margin:8px 0 20px}
+.gate-digits{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gate-digit{width:100%;min-height:64px;text-align:center;font-family:var(--display);font-size:26px;font-weight:800;color:var(--ink);background:var(--surface3);border:1px solid var(--line);border-radius:12px;padding:10px 0}
+.gate-digit::selection{background:transparent;color:inherit}
+.gate-digit:focus{border-color:var(--yellow);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--yellow) 22%,transparent);background:var(--surface)}
+.gate-code-source{position:absolute;width:1px;height:1px;min-height:0;opacity:0;pointer-events:none}
+/* Lote 5 · Mes/Semana como renglones 64-72 px */
+.week{gap:8px}
+.day{grid-template-columns:88px 1fr;gap:12px;padding:10px 14px;min-height:68px;align-items:center}
+.day .dow{padding:6px 8px;font-size:12.5px}
+.day strong{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+.day .go{margin-top:2px;font-size:12.5px}
+@media(max-width:560px){.day{grid-template-columns:76px 1fr;padding:9px 12px;min-height:64px}}
+/* Correcciones auditoría lotes 3-5: puerta sin desborde, perfil compacto, escala tipográfica */
+.gate-code-source{width:1px !important;max-width:1px;left:0;top:0}
+.gate-digit{min-width:0;box-sizing:border-box}
+.profile-edit .field{min-height:0;padding:12px}
+.profile-edit .field input{min-height:48px}
+.duration-note,.intensity-banner .ib-score,.objetivo-banner .ob-value,.deck-crono-head span,.crono-step b,.ex-score label,.ex-attach label.attach-title,#gateForm label,.streak-head span,.profile-photo-label,#panel-checkin pre.rowbox,.athlete .athlete-cta,.inbox-item-date,.grid-divider span,.scorebar-scale,.warmup-help-btn,.ex-note strong,.workout-list-wrap>strong,.ex-score label span,.ex-score-hint,.ex-attach label.attach-title span,.trend-table,.streak-day .streak-dot,.streak-card.is-empty .streak-note,.updates-vs,#widget .w-names span{font-size:12.5px}
+.brand p,.tab,.food-pdf-link,.scorebar-head .scorebar-sub,.day .dow,.deck-crono-head strong,.deck-num,.warmup-num,.warmup-help-text,.excards.is-pair .workout-list li,.ex-carousel-count,.attach-name,.attach-actions button,.video-placeholder span,.slide-body span,footer.note,.footer.note,.gate-note,.sessionbar small,.sessionbar .session-toggle,.profile-metrics-btn,.profile-metrics-status,.updates-col p,html[data-hatch-size="medium"] #widget p,.athletes-hint,.week-hint,.detail-stat b,.duration-popover-head strong,.warmup-empty,.ex-instr-text,.attach-btn,.carousel-count,.trend-table,.profile-head p,.profile-photo-remove,.updates-result,.week-empty-action,.inbox-empty,.food-meal ul,.sub,.rule,.scorebar p,.btn,.mobility-placeholder strong,.workout-list li,.sem-verdict,ol.steps,.entry,.empty,.tempnotice,.profile-field b,.datebox strong,.athlete strong,.inbox-item-title,.scorebar-value small,.detail-head .dow-big,.duration-popover-close,.deck-block--accesorios .ex-stat b,.deck-block--workout .workout-list li,.exlist li,.excards.is-pair .ex-stat b,.video-meta strong,.kv,.entry strong,.gate-sub,.streak-flame,.streak-head strong,.profile-photo-thumb,.updates-col strong,.excards.is-pair .excard h4{font-size:14px}
+.deck-block--accesorios .excard h4,.card h3,.deck-head h3,.ex-stat b,.sessionbar strong,.extra-metrics-title,.registros-toggle,.card.is-empty-compact h2,#panel-checkin .scorebar-head strong,.profile-field.is-watch b,.deck-block--principal .ex-stat b,.excard h4,.day-metrics-grid .profile-field.is-key b,.deck-block--principal .excard h4,#panel-checkin .card h2,.detail-stat.duration-stat>b,.carousel-nav button,.profile-head h2{font-size:20px}
+#gateCode,#panel-checkin .scorebar-value,#widget .w-title{font-size:26px}
+.scorebar-value{font-size:26px}
+.brand h1{font-size:20px}
+@media(max-width:560px){.brand h1{font-size:20px}}
 </style>
 </head>
 <body>
@@ -1066,9 +1207,16 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 <section id="gate" aria-label="Acceso con código" hidden>
   <div class="gate-card">
     <div class="gate-brand">Fitness <span>Lab</span></div>
+    <p class="gate-sub">Control de entrenamiento</p>
     <form id="gateForm">
-      <label for="gateCode">Tu código</label>
-      <input id="gateCode" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" aria-describedby="gateError">
+      <label id="gateCodeLabel">Tu código</label>
+      <div class="gate-digits" role="group" aria-labelledby="gateCodeLabel">
+        <input class="gate-digit" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Dígito 1 de tu código">
+        <input class="gate-digit" type="password" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Dígito 2 de tu código">
+        <input class="gate-digit" type="password" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Dígito 3 de tu código">
+        <input class="gate-digit" type="password" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Dígito 4 de tu código">
+      </div>
+      <input id="gateCode" class="gate-code-source" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="4" aria-hidden="true" tabindex="-1">
       <div class="gate-error" id="gateError" role="alert"></div>
       <button class="btn btn-yellow gate-btn" type="submit">Entrar a mi perfil →</button>
     </form>
@@ -1082,7 +1230,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
     <div class="brand">
       <h1>Fitness <span>Lab</span></h1>
     </div>
-    <div class="datebox"><strong id="todayLabel">Hoy</strong><span>Check-in diario</span></div>
+    <div class="datebox"><strong id="todayLabel">Hoy</strong></div>
   </div>
 </header>
 
@@ -1106,9 +1254,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
        bloque del nombre van directo las pestañas. -->
   <div class="profile-card" id="profileCard" aria-label="Perfil del atleta" hidden>
     <div class="profile-head">
-      <div class="profile-ini" id="p-ini" aria-hidden="true">LS</div>
-      <div class="profile-name-box"><h2 id="p-name">Lenin Santana</h2></div>
-      <button class="btn btn-ghost profile-close" id="btnCloseProfile" type="button">← Volver al panel</button>
+      <button class="btn btn-ghost profile-close" id="btnCloseProfile" type="button" aria-label="Cerrar perfil">‹ Volver</button>
     </div>
     <!-- Edición del perfil: el atleta cambia su nombre y su foto y
          los guarda con Guardar perfil (ver saveProfile). -->
@@ -1251,7 +1397,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <!-- PROGRAMA -->
   <section class="panel" id="panel-programa">
     <div class="card">
-      <h2>Hoy</h2>
       <p class="sub" id="syncStatus" role="status" style="margin-top:12px" hidden></p>
       <div class="week" id="weekList"></div>
     </div>
@@ -1260,7 +1405,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <!-- SEMANA DE ENTRENAMIENTO: lunes a domingo de la semana actual -->
   <section class="panel" id="panel-semana-entreno">
     <div class="card">
-      <h2>Semana</h2>
       <div class="week" id="weekTrainList"></div>
     </div>
   </section>
@@ -1268,7 +1412,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <!-- MES DE ENTRENAMIENTO: todas las sesiones del mes -->
   <section class="panel" id="panel-mes">
     <div class="card">
-      <h2>Mes</h2>
       <div class="week" id="monthList"></div>
     </div>
   </section>
@@ -1388,7 +1531,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
        en su cuenta) o este estado vacío. -->
   <section class="panel" id="panel-alimentacion">
     <div class="card">
-      <h2>Alimentación</h2>
       <p class="sub" id="foodSub">Plan de Luis Angel Villafranco</p>
       <div class="food-toolbar">
         <button class="btn btn-ghost profile-metrics-btn" id="btnUpdateNutrition" type="button">Actualizar alimentación</button>
@@ -1412,7 +1554,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
        perfil vea avisos de otro. -->
   <section class="panel" id="panel-bandeja">
     <div class="card">
-      <h2>Bandeja de entrada</h2>
       <div class="inbox-toolbar">
         <p class="sub" id="inboxSub" role="status" aria-live="polite"></p>
         <button class="btn btn-ghost profile-metrics-btn" id="btnInboxReadAll" type="button" hidden>Marcar todo como leído</button>
@@ -4335,7 +4476,8 @@ function openDay(idx, skipPush){
      (INSTRUCCIONES_BASE). Sin indicación en ningún lado, no se
      muestra ningún bloque de indicaciones. */
   var cardSeq = 0;
-  function exCard(ex, tipo){
+  function exCard(ex, tipo, opts){
+    opts = opts || {};
     var isP = tipo === "Principal";
     var isW = tipo === "Workout";
     /* Prueba (9 Dic 2026, jueves de Temo): un workout cuyo título
@@ -4351,13 +4493,13 @@ function openDay(idx, skipPush){
        razona por bloque desde sus keywords (nombre, tipo, sets×reps,
        indicaciones, lista e intensidad propia de Sheets); la keyword
        más específica manda. Sin keywords, sin banner (sin dato). */
-    var blockBanner = intensityBannerHtml(inferIntensity(ex, tipo));
+    var blockBanner = opts.suppressRpe ? "" : intensityBannerHtml(inferIntensity(ex, tipo));
     /* Banner de Técnica: solo los bloques Skill lo llevan, junto
        al RPE si el Skill trae intensidad prescrita. */
-    var tecnicaBanner = (tipo === "Skill") ? tecnicaBannerHtml() : "";
-    var movilidadBanner = (tipo === "Movilidad") ? movilidadBannerHtml() : "";
-    var baseAerobicaBanner = isBaseAerobica ? baseAerobicaBannerHtml() : "";
-    var carreraBanner = isCarrera ? carreraBannerHtml() : "";
+    var tecnicaBanner = opts.suppressTipo ? "" : ((tipo === "Skill") ? tecnicaBannerHtml() : "");
+    var movilidadBanner = opts.suppressTipo ? "" : ((tipo === "Movilidad") ? movilidadBannerHtml() : "");
+    var baseAerobicaBanner = opts.suppressTipo ? "" : (isBaseAerobica ? baseAerobicaBannerHtml() : "");
+    var carreraBanner = opts.suppressTipo ? "" : (isCarrera ? carreraBannerHtml() : "");
     /* Banner Opcional (Lenin, 14 Dic 2026): solo si el bloque viene
        marcado «Opcional» en Sheets; uno por tarjeta, sin duplicar
        con el nombre ni con la píldora de foco. */
@@ -4486,7 +4628,29 @@ function openDay(idx, skipPush){
      sets/reps/descanso, instrucciones, score y adjuntar igual. */
   function renderExCards(el, list, tipo){
     if(!el) return;
-    var cards = (list || []).map(function(ex){ return exCard(ex, tipo); });
+    /* Lote 3 diseño: Objetivo/RPE y banner de tipo una sola vez en el
+       encabezado del bloque, no repetidos en cada tarjeta. Si la
+       intensidad difiere entre ejercicios, el RPE se queda por
+       tarjeta (ahí sí dice algo distinto en cada una). */
+    var items = list || [];
+    var intens = items.map(function(ex){ return inferIntensity(ex, tipo); });
+    var intKeys = intens.map(function(i){ return i ? (i.score + "|" + (i.note || "")) : ""; });
+    var sameInt = items.length > 0 && intKeys.every(function(k){ return k === intKeys[0]; });
+    var tipoBanner = tipo === "Skill" ? tecnicaBannerHtml()
+      : tipo === "Movilidad" ? movilidadBannerHtml()
+      : tipo === "Carrera" ? carreraBannerHtml()
+      : tipo === "Base Aeróbica" ? baseAerobicaBannerHtml() : "";
+    var blockEl = el.closest ? el.closest(".deck-block") : null;
+    var headEl = blockEl ? blockEl.querySelector(".deck-head") : null;
+    if(headEl){
+      var oldB = headEl.querySelector(".deck-banners"); if(oldB) oldB.remove();
+      var headBanners = (sameInt && intens[0] ? intensityBannerHtml(intens[0]) : "") + tipoBanner;
+      if(headBanners) headEl.insertAdjacentHTML("beforeend",
+        '<span class="deck-banners">' + headBanners + '</span>');
+    }
+    var cards = items.map(function(ex){
+      return exCard(ex, tipo, { suppressRpe: sameInt, suppressTipo: !!headEl });
+    });
     el.classList.remove("is-carousel");
     el.classList.toggle("is-pair", cards.length === 2);
     if(cards.length <= 2){
@@ -5623,14 +5787,54 @@ function renderNutritionPlan(data){
       ? ((plan.compLabel || "Composición del plan") + ": " + c.join(" · ")) : "";
     comp.hidden = !c.length;
   }
-  menus.innerHTML = (plan.menus || []).map(function(menu){
-    return "<div><h2>" + esc(menu.nombre || "Menú") + "</h2>" +
-      (menu.comidas || []).map(function(comida){
-        return '<div class="food-meal"><h3>' + esc(comida.nombre || "") + "</h3><ul>" +
-          (comida.items || []).map(function(it){ return "<li>" + esc(it) + "</li>"; }).join("") +
-          "</ul></div>";
-      }).join("") + "</div>";
-  }).join("");
+  /* Lote 4 diseño: selector segmentado de menú (solo el elegido se
+     ve) y cada comida en acordeón cerrado; macros arriba, fijos. */
+  var menuList = plan.menus || [];
+  menus.innerHTML =
+    (menuList.length > 1
+      ? '<div class="food-seg" role="tablist" aria-label="Menú del plan">' + menuList.map(function(menu, mi){
+          return '<button type="button" class="food-seg-btn' + (mi === 0 ? " is-on" : "") +
+            '" data-food-menu="' + mi + '" role="tab" aria-selected="' + (mi === 0 ? "true" : "false") + '">' +
+            esc(menu.nombre || ("Menú " + (mi + 1))) + "</button>";
+        }).join("") + "</div>"
+      : "") +
+    menuList.map(function(menu, mi){
+      return '<div class="food-menu"' + (mi === 0 ? "" : " hidden") + ' data-food-menu-panel="' + mi + '">' +
+        (menuList.length > 1 ? "" : "<h2>" + esc(menu.nombre || "Menú") + "</h2>") +
+        (menu.comidas || []).map(function(comida, ci){
+          var total = comida.kcal || comida.total || comida.calorias || "";
+          return '<div class="food-meal">' +
+            '<button type="button" class="food-meal-toggle" aria-expanded="false">' +
+            "<span>" + esc(comida.nombre || "") + "</span>" +
+            (total ? '<span class="food-meal-total">' + esc(total) + "</span>" : "") +
+            '<span class="food-meal-chevron" aria-hidden="true">▾</span></button>' +
+            '<ul hidden>' +
+            (comida.items || []).map(function(it){ return "<li>" + esc(it) + "</li>"; }).join("") +
+            "</ul></div>";
+        }).join("") + "</div>";
+    }).join("");
+  menus.querySelectorAll("[data-food-menu]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var mi = btn.getAttribute("data-food-menu");
+      menus.querySelectorAll("[data-food-menu]").forEach(function(b){
+        var on = b === btn;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      menus.querySelectorAll("[data-food-menu-panel]").forEach(function(p){
+        p.hidden = p.getAttribute("data-food-menu-panel") !== mi;
+      });
+    });
+  });
+  menus.querySelectorAll(".food-meal-toggle").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var ul = btn.parentNode.querySelector("ul");
+      if(!ul) return;
+      var willShow = ul.hidden;
+      ul.hidden = !willShow;
+      btn.setAttribute("aria-expanded", willShow ? "true" : "false");
+    });
+  });
   var menusCard = $("foodMenusCard");
   if(menusCard) menusCard.hidden = !(plan.menus && plan.menus.length);
   if(link){
@@ -6427,8 +6631,8 @@ function saveProfile(){
 }
 function renderProfile(){
   var a = ATHLETES[current];
-  if(!$("p-name")) return;
-  $("p-name").textContent = a.name || "";
+  if(!$("p-grid")) return;
+  if($("p-name")) $("p-name").textContent = a.name || "";
   /* Al (re)pintar el perfil se descarta cualquier foto en espera de
      otro atleta y el formulario de edición refleja lo guardado. */
   if(pendingProfilePhotoFor !== current){ pendingProfilePhoto = null; pendingProfilePhotoFor = null; }
@@ -6446,21 +6650,26 @@ function renderProfile(){
      día» (ver renderDayMetrics). Los campos nuevos quedan vacíos
      («Sin dato») hasta que el atleta los llene: ningún valor se
      inventa ni se deduce. */
+  /* Agrupados (lote 4 diseño): Identidad / Cuerpo / Objetivo / Reloj. */
   var fields = [
-    {label:"Disciplina", key:"disciplina", editable:true},
-    {label:"Peso", key:"peso", editable:true},
-    {label:"Estatura", key:"estatura", editable:true},
-    {label:"Edad", key:"edad", editable:true},
-    {label:"Sexo", key:"sexo", editable:true, type:"select", options:["","Femenino","Masculino"]},
-    {label:"Fecha de nacimiento", key:"fechaNacimiento", editable:true, type:"date"},
-    {label:"Categoría HYROX", key:"categoriaHyrox", editable:true, placeholder:"Sin dato"},
-    {label:"Años entrenando", key:"anosEntrenando", editable:true, type:"number", placeholder:"Sin dato"},
-    {label:"Objetivo principal", key:"objetivo", editable:true, placeholder:"Sin dato"},
-    {label:"FC máxima (si se conoce)", key:"fcMax", editable:true, type:"number", placeholder:"Sin dato · ppm"},
-    {label:"Modelo de reloj", key:"modeloReloj", editable:true, placeholder:"Sin dato"},
-    {label:"Foco del ciclo", key:"foco", editable:true}
+    {label:"Disciplina", key:"disciplina", editable:true, group:"Identidad"},
+    {label:"Sexo", key:"sexo", editable:true, type:"select", options:["","Femenino","Masculino"], group:"Identidad"},
+    {label:"Fecha de nacimiento", key:"fechaNacimiento", editable:true, type:"date", group:"Identidad"},
+    {label:"Peso", key:"peso", editable:true, group:"Cuerpo"},
+    {label:"Estatura", key:"estatura", editable:true, group:"Cuerpo"},
+    {label:"Edad", key:"edad", editable:true, group:"Cuerpo"},
+    {label:"Categoría HYROX", key:"categoriaHyrox", editable:true, placeholder:"Sin dato", group:"Objetivo"},
+    {label:"Años entrenando", key:"anosEntrenando", editable:true, type:"number", placeholder:"Sin dato", group:"Objetivo"},
+    {label:"Objetivo principal", key:"objetivo", editable:true, placeholder:"Sin dato", group:"Objetivo"},
+    {label:"Foco del ciclo", key:"foco", editable:true, group:"Objetivo"},
+    {label:"FC máxima (si se conoce)", key:"fcMax", editable:true, type:"number", placeholder:"Sin dato · ppm", group:"Reloj"},
+    {label:"Modelo de reloj", key:"modeloReloj", editable:true, placeholder:"Sin dato", group:"Reloj"}
   ];
+  var lastGroup = "";
   $("p-grid").innerHTML = fields.map(function(f, idx){
+    var groupHtml = "";
+    if(f.group && f.group !== lastGroup){ lastGroup = f.group;
+      groupHtml = '<h3 class="profile-group-title">' + esc(f.group) + '</h3>'; }
     var v = String(p[f.key] == null ? "" : p[f.key]).trim();
     var ctrl;
     if(f.type === "select"){
@@ -6468,7 +6677,7 @@ function renderProfile(){
     } else {
       ctrl = '<input type="' + (f.type || "text") + '" data-profile-key="' + esc(f.key) + '" value="' + esc(v) + '" aria-label="' + esc(f.label) + '"' + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : "") + (f.type === "number" ? ' min="0" inputmode="numeric"' : "") + '>';
     }
-    return '<div class="profile-field" data-metric="' + esc(f.key) + '" data-profile-metric="' + esc(f.key) + '" style="--d:' + (idx * 0.05) + 's"><span>' + esc(f.label) + '</span>' + ctrl + '</div>';
+    return groupHtml + '<div class="profile-field" data-metric="' + esc(f.key) + '" data-profile-metric="' + esc(f.key) + '" style="--d:' + (idx * 0.05) + 's"><span>' + esc(f.label) + '</span>' + ctrl + '</div>';
   }).join("");
   if(typeof decorateProfileMetrics === "function") decorateProfileMetrics();
   if(typeof renderDayMetrics === "function") renderDayMetrics();
@@ -6932,10 +7141,12 @@ function showGate(){
   $("app").hidden = true;
   $("gate").hidden = false;
   $("gateCode").value = "";
+  if(window.__gateDigitsClear) window.__gateDigitsClear();
   $("gateError").textContent = "";
   /* Sin scrollTo(top): ningún cambio de vista mueve la página arriba. */
-  var codeInput = $("gateCode");
-  if(codeInput){ try{ codeInput.focus({ preventScroll: true }); }catch(e){} }
+  if(window.__gateDigitsFocus) window.__gateDigitsFocus();
+  else { var codeInput = $("gateCode");
+    if(codeInput){ try{ codeInput.focus({ preventScroll: true }); }catch(e){} } }
 }
 function unlock(key, openProfile){
   current = key;
@@ -7713,6 +7924,51 @@ function switchTab(name, skipPush){
 document.querySelectorAll("[data-tab]").forEach(function(el){
   el.addEventListener("click", function(){ switchTab(el.dataset.tab); });
 });
+
+/* Puerta en 4 casillas (lote 5 diseño): #gateCode sigue siendo la
+   fuente que valida el submit; las casillas solo lo alimentan.
+   Teclear avanza, retroceso vuelve, pegar/autocompletar reparte. */
+(function gateDigits(){
+  var boxes = Array.prototype.slice.call(document.querySelectorAll(".gate-digit"));
+  var src = $("gateCode");
+  if(boxes.length !== 4 || !src) return;
+  function syncFromBoxes(){ src.value = boxes.map(function(b){ return b.value; }).join(""); }
+  function syncFromSrc(){
+    var v = String(src.value || "").replace(/\D/g, "").slice(0, 4);
+    boxes.forEach(function(b, i){ b.value = v.charAt(i) || ""; });
+  }
+  boxes.forEach(function(box, i){
+    box.addEventListener("input", function(){
+      var v = String(box.value || "").replace(/\D/g, "");
+      if(v.length > 1){ /* autocompletado/pegado en una casilla */
+        src.value = v.slice(0, 4); syncFromSrc();
+        var next = boxes[Math.min(3, v.length)]; if(next) next.focus();
+        return;
+      }
+      box.value = v;
+      syncFromBoxes();
+      if(v && i < 3) boxes[i + 1].focus();
+    });
+    box.addEventListener("keydown", function(ev){
+      if(ev.key === "Backspace" && !box.value && i > 0){
+        ev.preventDefault(); boxes[i - 1].focus(); boxes[i - 1].select();
+      } else if(ev.key === "ArrowLeft" && i > 0){ ev.preventDefault(); boxes[i - 1].focus(); }
+      else if(ev.key === "ArrowRight" && i < 3){ ev.preventDefault(); boxes[i + 1].focus(); }
+    });
+    box.addEventListener("paste", function(ev){
+      ev.preventDefault();
+      var text = (ev.clipboardData && ev.clipboardData.getData("text")) || "";
+      src.value = String(text).replace(/\D/g, "").slice(0, 4);
+      syncFromSrc();
+      var filled = src.value.length;
+      boxes[Math.min(3, filled)].focus();
+    });
+    box.addEventListener("focus", function(){ box.select(); });
+  });
+  src.addEventListener("input", syncFromSrc);
+  window.__gateDigitsClear = function(){ boxes.forEach(function(b){ b.value = ""; }); };
+  window.__gateDigitsFocus = function(){ if(boxes[0]) boxes[0].focus({ preventScroll: true }); };
+})();
 
 /* Events */
 $("gateForm").addEventListener("submit", function(ev){
