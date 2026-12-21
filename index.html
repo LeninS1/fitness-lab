@@ -46,23 +46,23 @@ html,body{margin:0;padding:0}
 body{font-family:var(--body);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-size:16px;line-height:1.5}
 button,[role="button"],select,input,textarea{font:inherit}
 button,select,input:not([type="checkbox"]){min-height:48px}
-a{min-height:36px;display:inline-flex;align-items:center}
+a{min-height:44px;display:inline-flex;align-items:center}
 ::selection{background:var(--yellow);color:#111}
 .wrap{max-width:1020px;margin:0 auto;padding:0 20px 96px}
 @media(max-width:560px){.wrap{padding:0 16px 80px}}
 
 /* Header — dark hero, rounded, modern */
-.topbar{background:#050a18;color:#fff;margin:0 0 8px;position:relative;overflow:hidden}
+.topbar{background:#050a18;color:#fff;margin:0;position:relative;overflow:hidden}
 .topbar::after{content:"";position:absolute;right:-70px;top:-90px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(11,95,255,.55) 0%,rgba(11,95,255,0) 68%);pointer-events:none}
 .topbar::before{content:"";position:absolute;left:38%;bottom:-120px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,0,.16) 0%,rgba(255,200,0,0) 70%);pointer-events:none}
-.topbar-in{max-width:1020px;margin:0 auto;padding:30px 20px 28px;display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap;position:relative;z-index:1}
-.brand h1{font-family:var(--display);font-size:clamp(32px,5vw,44px);line-height:1;letter-spacing:-.03em;margin:0;font-weight:800}
+.topbar-in{max-width:1020px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:nowrap;position:relative;z-index:1}
+.brand h1{font-family:var(--display);font-size:clamp(22px,3vw,26px);line-height:1;letter-spacing:-.03em;margin:0;font-weight:800;white-space:nowrap}
 .brand h1 span{color:var(--yellow)}
 .brand p{margin:8px 0 0;color:#aebdd6;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
-.datebox{text-align:right;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;backdrop-filter:blur(6px)}
-.datebox strong{display:block;font-family:var(--display);font-size:19px;line-height:1.1;letter-spacing:-.01em;font-weight:700}
-.datebox span{color:#9fb0cc;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
-@media(max-width:560px){.datebox{text-align:left}}
+.datebox{text-align:right;background:transparent;border:none;padding:0;flex:0 0 auto}
+.datebox strong{display:block;font-family:var(--display);font-size:15px;line-height:1.15;letter-spacing:-.01em;font-weight:700;white-space:nowrap}
+.datebox span{color:#9fb0cc;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;white-space:nowrap}
+@media(max-width:560px){.topbar-in{padding:10px 16px}.datebox{text-align:right}}
 
 /* Athlete selector */
 .athletes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 8px}
@@ -80,17 +80,19 @@ a{min-height:36px;display:inline-flex;align-items:center}
 @media(max-width:560px){.athletes{grid-template-columns:1fr 1fr;gap:10px}.athlete{padding:14px}.athlete strong{font-size:14px}}
 
 /* Tabs — segmented control */
-.tabs{display:flex;gap:6px;margin:18px 0 22px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);padding:6px;border-radius:999px;box-shadow:var(--shadow-sm);width:fit-content;max-width:100%}
-.tab{border:none;background:transparent;color:var(--muted);padding:10px 18px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13.5px;letter-spacing:-.01em;min-height:44px;transition:background .18s ease,color .18s ease}
+.tabs{display:flex;gap:4px;margin:6px 0 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:var(--surface);border:1px solid var(--line);padding:3px;border-radius:16px;box-shadow:var(--shadow-sm);width:100%;max-width:100%}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:none;background:transparent;color:var(--muted);padding:10px 14px;border-radius:12px;font-weight:800;cursor:pointer;font-size:13.5px;letter-spacing:-.01em;min-height:44px;flex:1 0 auto;white-space:nowrap;scroll-snap-align:start;transition:background .18s ease,color .18s ease}
 .tab:hover{color:var(--ink)}
-.tab.active{background:var(--ink);color:var(--bg);box-shadow:0 6px 16px -6px rgba(11,18,32,.45)}
+.tab.active{background:var(--yellow);color:var(--yellow-ink);box-shadow:0 6px 16px -6px rgba(255,200,0,.45)}
 .tab:focus-visible,.athlete:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 
 /* Bandeja de entrada (20 Dic 2026): avisos del sistema por atleta,
    con icono de sobre y contador de no leídos en la pestaña. */
 .tab{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .tab-icon{width:17px;height:17px;flex:0 0 auto}
-.tab-badge{position:absolute;top:2px;right:2px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--yellow);color:#0b1220;font-size:11px;font-weight:900;line-height:19px;text-align:center;box-shadow:0 2px 8px rgba(11,18,32,.35)}
+.tab-badge{position:static;flex:0 0 auto;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--yellow);color:#0b1220;font-size:11px;font-weight:900;line-height:19px;text-align:center}
+.tab.active .tab-badge{background:#0b1220;color:var(--yellow)}
 .tab-badge[hidden]{display:none !important}
 .inbox-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 6px}
 .inbox-toolbar .sub{flex:1 1 220px;margin:0}
@@ -109,7 +111,7 @@ a{min-height:36px;display:inline-flex;align-items:center}
 .inbox-item-dot{flex:0 0 auto;width:9px;height:9px;border-radius:999px;background:var(--yellow);margin-top:6px}
 .inbox-empty{padding:18px 4px;color:var(--muted);font-size:14.5px;line-height:1.6}
 .tab-short{display:none}
-@media(max-width:700px){.tabs{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;position:sticky;top:8px;z-index:60}.tab{text-align:center;padding:11px 6px;font-size:13px}.tab-long{display:none}.tab-short{display:inline}}
+@media(max-width:700px){.tabs{position:sticky;top:8px;z-index:60;scroll-snap-type:x proximity}.tab{flex:0 0 auto;text-align:center;padding:10px 13px;font-size:13px}.tab-long{display:none}.tab-short{display:inline}}
 
 
 /* Alimentación (14 Dic 2026): plan del nutriólogo, tras Contraste. */
@@ -151,7 +153,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 /* Inputs compactos estilo tarjeta de métrica (igual que
    .profile-field): sin rectángulo interior; solo una línea inferior
    al enfocar. El valor es lo que se lee, no el cuadro. */
-.field input,.field select,.field textarea{border:0;border-bottom:2px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:var(--ink);width:100%;font-weight:700;font-size:14.5px;min-height:36px;line-height:1.3;transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
+.field input,.field select,.field textarea{border:0;border-bottom:2px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:var(--ink);width:100%;font-weight:700;font-size:16px;min-height:48px;line-height:1.3;transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
 .field input::placeholder,.field textarea::placeholder{color:var(--muted2);font-weight:600}
 .field textarea{min-height:56px;resize:vertical;line-height:1.5}
 .field input:focus,.field select:focus,.field textarea:focus{border-bottom-color:var(--blue);background:transparent;outline:none;box-shadow:none}
@@ -276,7 +278,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 
 /* Buttons */
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.btn{border:none;border-radius:999px;padding:13px 22px;font-weight:800;cursor:pointer;text-decoration:none;font-size:14.5px;justify-content:center;letter-spacing:-.01em;transition:transform .15s ease,box-shadow .15s ease,background .15s ease,opacity .15s ease}
+.btn{border:none;border-radius:999px;min-height:48px;padding:13px 22px;font-weight:800;cursor:pointer;text-decoration:none;font-size:14.5px;justify-content:center;letter-spacing:-.01em;transition:transform .15s ease,box-shadow .15s ease,background .15s ease,opacity .15s ease}
 .btn:hover{transform:translateY(-1px)}
 .btn-blue{background:var(--blue-solid);color:#fff;box-shadow:0 10px 22px -10px color-mix(in srgb,var(--blue) 70%,transparent)}
 .btn-blue:hover{background:var(--blue-solid-hover)}
@@ -526,7 +528,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
    recortaría): se muestra en un desplegable único fijado al
    viewport, junto al botón. */
 .metric-info-btn{position:relative;display:inline-grid;vertical-align:super;flex:0 0 auto;width:13px;height:13px;min-height:13px;margin:0;padding:0;border-radius:3px;border:1px solid #5b6b84;background:#232d3f;color:#d6deeb;font-family:Georgia,"Times New Roman",serif;font-size:8px;font-weight:700;font-style:italic;line-height:1;place-items:center;cursor:pointer;box-shadow:none;z-index:3}
-.metric-info-btn::after{content:"";position:absolute;inset:-10px}
+.metric-info-btn::after{content:"";position:absolute;inset:-16px}
 .metric-info-btn:hover{background:#2c384e;border-color:#7688a3}
 .metric-info-btn:focus-visible{outline:2px solid #94a3b8;outline-offset:2px}
 .metric-info-btn[aria-expanded="true"]{background:#2c384e;border-color:#94a3b8}
@@ -586,7 +588,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .ex-carousel>.excard{flex:0 0 100%;width:100%;max-width:100%;margin:0 auto;scroll-snap-align:center;scroll-snap-stop:always}
 .ex-carousel-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px;text-align:center}
 .ex-carousel-dots{display:flex;gap:2px;align-items:center;justify-content:center}
-.ex-carousel-dot{width:28px;height:28px;min-height:28px;padding:0;border:none;background:none;cursor:pointer;display:grid;place-items:center}
+.ex-carousel-dot{width:44px;height:44px;min-height:44px;padding:0;border:none;background:none;cursor:pointer;display:grid;place-items:center}
 .ex-carousel-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line)}
 .ex-carousel-dot.is-on::before{background:var(--yellow);width:22px;border-radius:999px;box-shadow:0 0 0 3px color-mix(in srgb,var(--yellow) 25%,transparent)}
 .ex-carousel-count{font-weight:800;font-size:13px;color:var(--yellow);min-width:44px;text-align:center}
@@ -641,7 +643,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 @media(prefers-reduced-motion:reduce){.finish-btn:hover,.finish-btn:active{transform:none}.finish-btn.is-saving::before{animation:none}}
 .finish-status{font-size:14px;font-weight:700;margin-top:12px;min-height:20px;line-height:1.5;color:var(--muted)}
 .finish-status.ok{color:var(--green)}
-.ex-instr-toggle{margin-top:5px;min-height:36px;padding:4px 10px 4px 2px;display:inline-flex;align-items:center;gap:5px;border:none;background:none;color:var(--blue);font-size:12.5px;font-weight:800;cursor:pointer}
+.ex-instr-toggle{margin-top:2px;min-height:44px;padding:4px 10px 4px 2px;display:inline-flex;align-items:center;gap:5px;border:none;background:none;color:var(--blue);font-size:12.5px;font-weight:800;cursor:pointer}
 .ex-instr-toggle[hidden]{display:none !important}
 .ex-instr-toggle svg{width:15px;height:15px;display:block;transition:transform .2s ease}
 .ex-instr-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
@@ -687,7 +689,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .ex-score{margin-top:14px}
 .ex-score label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin-bottom:7px}
 .ex-score label span{color:var(--muted);letter-spacing:0;text-transform:none;font-size:12px;font-weight:600}
-.ex-score textarea{width:100%;min-height:62px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:var(--surface);color:var(--ink);font-weight:600;line-height:1.5}
+.ex-score textarea{width:100%;min-height:62px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:var(--surface);color:var(--ink);font-weight:600;font-size:16px;line-height:1.5}
 .ex-score textarea::placeholder{color:var(--muted);font-weight:500}
 .ex-score textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 16%,transparent)}
 .ex-score-hint{color:var(--muted);font-size:12px;font-weight:600;margin-top:6px}
@@ -825,10 +827,10 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
    atleta. Es un BOTÓN desplegable: al tocarlo se abre/cierra la
    tarjeta de perfil (profileCard) que está justo debajo; al entrar,
    el perfil empieza CERRADO y debajo van directo las pestañas. */
-.sessionbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:22px 0 6px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow-sm);width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.sessionbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 6px;flex-wrap:nowrap;min-height:52px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 14px;box-shadow:var(--shadow-sm);width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .sessionbar:hover{border-color:var(--blue)}
 .sessionbar:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.sessionbar strong{display:block;font-family:var(--display);font-size:19px;line-height:1.15;letter-spacing:-.02em;font-weight:800}
+.sessionbar strong{display:block;font-family:var(--display);font-size:17px;line-height:1.15;letter-spacing:-.02em;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sessionbar small{color:var(--muted);font-size:13px;font-weight:700}
 .sessionbar .session-toggle{display:flex;align-items:center;gap:8px;flex:0 0 auto;color:var(--blue);font-size:13px;font-weight:800;white-space:nowrap}
 .sessionbar .session-chevron{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--surface3);font-size:14px;line-height:1;transition:transform .18s ease}
@@ -837,24 +839,29 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
    Días cumpliendo el plan: descanso/movilidad cuentan, 1
    congelamiento por semana. Llama junto al nombre + semana
    visual Lun-Dom. Congelado se marca azul hielo, distinto. */
-.session-name-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.session-name-row{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;min-width:0}
 .streak-flame{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,#f97316 16%,var(--surface3));border:1px solid color-mix(in srgb,#f97316 45%,var(--line));color:#fdba74;border-radius:999px;padding:3px 10px 3px 7px;font-family:var(--display);font-size:15px;font-weight:800;line-height:1}
 .streak-flame svg{width:16px;height:16px;fill:#f97316;stroke:#fdba74;stroke-width:1}
 .streak-flame.is-zero{opacity:.55;filter:grayscale(.7)}
-.streak-card{margin:10px 0 4px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px 18px;box-shadow:var(--shadow-sm)}
-.streak-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.streak-head strong{font-family:var(--display);font-size:16px;font-weight:800;letter-spacing:-.01em}
-.streak-head span{color:var(--muted);font-size:12.5px;font-weight:700}
-.streak-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
-.streak-day{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;border-radius:12px;border:1px solid transparent;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-.streak-day .streak-dot{display:grid;place-items:center;width:30px;height:30px;border-radius:999px;background:var(--surface3);border:1px solid var(--line);font-size:13px}
+.streak-card{margin:10px 0 2px;background:var(--surface3);border:1px solid var(--line);border-radius:16px;padding:8px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:52px;cursor:pointer}
+.streak-card:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.streak-head{display:flex;flex-direction:column;gap:0;flex:0 0 auto}
+.streak-head strong{font-family:var(--display);font-size:15px;font-weight:800;letter-spacing:-.01em;line-height:1.2;white-space:nowrap}
+.streak-head span{color:var(--muted);font-size:11.5px;font-weight:700;line-height:1.25;white-space:nowrap}
+.streak-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;flex:1 1 auto;min-width:0}
+.streak-day{display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px;border-radius:10px;border:1px solid transparent;color:var(--muted);font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;line-height:1.2}
+.streak-day .streak-dot{display:grid;place-items:center;width:24px;height:24px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12px}
 .streak-day.is-done{color:#86efac}.streak-day.is-done .streak-dot{background:var(--green-soft);border-color:color-mix(in srgb,var(--green) 55%,var(--line));color:#86efac}
 .streak-day.is-rest{color:#93c5fd}.streak-day.is-rest .streak-dot{background:color-mix(in srgb,var(--blue) 18%,var(--surface3));border-color:color-mix(in srgb,var(--blue) 50%,var(--line));color:#93c5fd}
 .streak-day.is-frozen{color:#7dd3fc}.streak-day.is-frozen .streak-dot{background:color-mix(in srgb,#38bdf8 20%,var(--surface3));border-color:#38bdf8;color:#7dd3fc}
 .streak-day.is-missed{opacity:.45}
 .streak-day.is-today{border-color:var(--yellow);background:color-mix(in srgb,var(--yellow) 8%,transparent)}
-.streak-note{margin:10px 0 0;color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.45}
-@media(max-width:560px){.streak-card{padding:12px 12px}.streak-day .streak-dot{width:26px;height:26px}}
+.streak-note{display:none;flex:1 1 100%;margin:2px 0 4px;color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.45}
+.streak-card.is-open .streak-note{display:block}
+.streak-card.is-empty{cursor:default}
+.streak-card.is-empty .streak-week{display:none}
+.streak-card.is-empty .streak-note{display:block;flex:1 1 auto;margin:0}
+@media(max-width:560px){.streak-card{padding:6px 10px;gap:8px;flex-wrap:nowrap}.streak-card.is-open{flex-wrap:wrap}.streak-head strong{font-size:14px}.streak-head span{font-size:10.5px}.streak-week{gap:2px}.streak-day{padding:1px}.streak-day .streak-dot{width:22px;height:22px;font-size:11px}.streak-card.is-empty .streak-note{font-size:12px}}
 
 
 /* Perfil del atleta — datos básicos, visible al abrir su perfil */
@@ -904,11 +911,11 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 /* Valor editable sin segundo rectángulo interior: el input no lleva
    borde ni fondo propio, así su borde ya no choca con el símbolo de
    la esquina superior derecha. Al enfocar, solo un subrayado. */
-.profile-field input{width:100%;border:0;border-bottom:2px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:var(--ink);font-weight:700;font-size:14.5px;min-height:36px;line-height:1.3}
+.profile-field input{width:100%;border:0;border-bottom:2px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:var(--ink);font-weight:700;font-size:16px;min-height:48px;line-height:1.3}
 .profile-field input::placeholder{color:var(--muted2);font-weight:600}
 .profile-field input:focus{border-bottom-color:var(--blue);outline:none;box-shadow:none}
 /* Select del perfil (Sexo): mismo estilo compacto sin rectángulo. */
-.profile-field select{width:100%;border:0;border-bottom:2px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:var(--ink);font-weight:700;font-size:14.5px;min-height:36px;line-height:1.3}
+.profile-field select{width:100%;border:0;border-bottom:2px solid transparent;border-radius:0;padding:2px 0;background:transparent;color:var(--ink);font-weight:700;font-size:16px;min-height:48px;line-height:1.3}
 .profile-field select:focus{border-bottom-color:var(--blue);outline:none;box-shadow:none}
 /* El icono ya no va centrado a la altura del input (9 dic: fijo en
    la esquina superior derecha): el input no necesita reservar 48 px
@@ -942,7 +949,7 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 /* «Actualizar métricas» junto al nombre: dispara solo el proceso de
    métricas del reloj de la repo y muestra que está actualizando. */
 .profile-name-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
-.profile-metrics-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:9px 16px;font-size:13px}
+.profile-metrics-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 16px;font-size:13px}
 .profile-metrics-btn[disabled]{opacity:.75;cursor:wait;transform:none}
 .profile-metrics-btn.is-updating::before{content:"";width:14px;height:14px;flex:0 0 14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--blue) 30%,transparent);border-top-color:var(--blue);animation:metricsSpin .7s linear infinite}
 @keyframes metricsSpin{to{transform:rotate(360deg)}}
@@ -984,6 +991,63 @@ html[data-hatch-size="medium"] #widget{padding:14px;gap:4px}
 html[data-hatch-size="medium"] #widget p{font-size:13px;line-height:1.35}
 html[data-hatch-size="watch"] #widget, html[data-hatch-size="watch_round"] #widget{align-items:center;text-align:center}
 html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round"] #widget::before{margin-inline:auto}
+
+/* ===== Lotes 1-2 diseño (21 Dic 2026): check-in con jerarquía ===== */
+.checkin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.checkin-head h2{margin:0}
+#panel-checkin .card{padding:18px;margin-bottom:12px}
+#panel-checkin .sub{margin:4px 0 8px}
+#panel-checkin .sub:empty{display:none}
+#panel-checkin .profile-metrics-status{display:block}
+.checkin-head .profile-metrics-btn{padding:8px 12px;font-size:12.5px;white-space:nowrap}
+#panel-checkin .card h2{font-size:21px}
+#panel-checkin pre.rowbox{padding:10px 12px;font-size:11.5px;line-height:1.5}
+#panel-checkin .profile-metrics-status:empty{display:none}
+#panel-checkin .status:empty{display:none}
+.day-metrics-grid{gap:8px;margin-top:8px}
+.day-metrics-grid .profile-field.is-key{min-height:78px;padding:8px 12px 12px}
+.day-metrics-grid .profile-field.is-key b{font-size:19px}
+.day-metrics-grid .profile-field.is-row{grid-column:1/-1;min-height:44px;padding:8px 12px;display:flex;align-items:center;gap:10px}
+.day-metrics-grid .profile-field.is-row>span:first-child{flex:1 1 auto;margin:0;padding-right:0;min-width:0;line-height:1.2}
+.day-metrics-grid .profile-field.is-row .pf-row{flex:0 0 auto;align-items:baseline;gap:8px;flex-wrap:nowrap}
+.day-metrics-grid .profile-field.is-row .pf-row b{font-size:16px;max-width:none}
+.day-metrics-grid .profile-field.is-row .pf-row .pf-when{flex:0 0 auto;margin-top:0}
+.day-metrics-grid .profile-field.is-empty>span:first-child{font-size:9.5px;letter-spacing:0}
+.day-metrics-grid .profile-field.is-empty .pf-row b{font-size:14px}
+.day-metrics-grid .profile-field.is-row>.metric-corner{display:none}
+.day-metrics-grid .profile-field.is-row .metric-bar{height:3px}
+.day-metrics-grid .profile-field.is-empty{grid-column:auto;padding:8px 10px}
+@media(min-width:701px){.day-metrics-grid .profile-field.is-row{grid-column:span 2}.day-metrics-grid .profile-field.is-empty{grid-column:span 1}}
+#checkinForm{margin-top:10px}
+#checkinForm .grid{gap:8px}
+#checkinForm .field{min-height:0;padding:6px 10px 8px;gap:2px}
+#checkinForm .field label{font-size:10px;letter-spacing:.04em;line-height:1.25}
+#checkinForm .field.full{padding-bottom:10px}
+#checkinForm .field label{margin-bottom:0}
+#checkinForm .metric-value-wrap{margin-top:0}
+#checkinForm textarea{min-height:48px}
+#panel-checkin .scorebar{padding:14px}
+#panel-checkin .scorebar-track-zone{padding-top:26px}
+#panel-checkin .scorebar-scale{height:16px;margin-top:4px}
+#panel-checkin .scorebar-head strong{font-size:18px}
+#panel-checkin .scorebar-value{font-size:28px}
+#panel-checkin .actions{margin-top:12px}
+.registros-card{padding:6px 18px !important}
+.registros-toggle{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:none;color:var(--ink);font-family:var(--display);font-size:17px;font-weight:800;letter-spacing:-.01em;cursor:pointer;padding:0;text-align:left}
+.registros-chevron{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--surface3);font-size:14px;transition:transform .18s ease;flex:0 0 auto}
+.registros-toggle[aria-expanded="true"] .registros-chevron{transform:rotate(180deg)}
+#registrosBody{padding-bottom:14px}
+#registrosBody[hidden]{display:none !important}
+.card.is-empty-hidden{display:none !important}
+.card.is-empty-compact{padding:12px 16px}
+.card.is-empty-compact h2{font-size:17px;margin-bottom:2px}
+.card.is-empty-compact .sub{margin:0 0 6px}
+.week-empty-action{margin:0;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.4}
+@media(max-width:560px){
+  .wrap{padding:0 16px 24px}
+  #panel-checkin .card{padding:16px 14px}
+  .registros-card{padding:4px 14px !important}
+}
 </style>
 </head>
 <body>
@@ -1034,13 +1098,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
        que el inicial; cada botón abre el perfil de ese atleta con su
        propia semana (ver renderAthleteBar / selectAthlete). -->
 
-  <!-- Racha: días cumpliendo el plan, descanso cuenta, 1
-       congelamiento por semana (ver loadStreak). -->
-  <div class="streak-card" id="streakCard" aria-label="Racha de días cumpliendo el plan">
-    <div class="streak-head"><strong id="streakTitle">Racha</strong><span id="streakRecord"></span></div>
-    <div class="streak-week" id="streakWeek"></div>
-    <p class="streak-note" id="streakNote">Sin dato todavía.</p>
-  </div>
   <div class="athletes" id="athleteBar" role="group" aria-label="Perfiles de atletas"></div>
 
   <!-- Perfil del atleta: tarjeta DESPLEGABLE, oculta al entrar.
@@ -1089,12 +1146,12 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <!-- CHECK-IN -->
   <section class="panel active" id="panel-checkin">
     <div class="card">
-      <h2>Métricas del día</h2>
-      <p class="sub" id="watchMetricsUpdated" role="status" aria-live="polite"></p>
-      <div class="day-metrics-head">
+      <div class="checkin-head">
+        <h2>Métricas del día</h2>
         <button class="btn btn-ghost profile-metrics-btn" id="btnUpdateMetrics" type="button">Actualizar métricas</button>
-        <span class="profile-metrics-status" id="metricsStatus" role="status" aria-live="polite"></span>
       </div>
+      <p class="sub" id="watchMetricsUpdated" role="status" aria-live="polite"></p>
+      <span class="profile-metrics-status" id="metricsStatus" role="status" aria-live="polite"></span>
       <!-- «Métricas del día»: bloque único con TODAS las métricas,
            en tarjetas compactas (estilo del perfil). Las que vivían
            en el perfil (FC en reposo, VO2 máx, Altitud y las
@@ -1103,6 +1160,14 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
            como inputs ocultos: la lógica (semáforo, guardado, CSV)
            sigue leyéndolos por id. -->
       <div class="profile-grid day-metrics-grid" id="dayMetricsGrid"></div>
+      <!-- Racha (lotes 1-2, 21 Dic 2026): fila compacta dentro de
+           Check-in, ya no tarjeta del cromo global. Tocar despliega
+           la nota; cálculo, caché y aislamiento intactos. -->
+      <div class="streak-card is-empty" id="streakCard" role="button" tabindex="0" aria-expanded="false" aria-label="Racha de días cumpliendo el plan">
+        <div class="streak-head"><strong id="streakTitle">Racha</strong><span id="streakRecord"></span></div>
+        <div class="streak-week" id="streakWeek"></div>
+        <p class="streak-note" id="streakNote">Sin dato todavía.</p>
+      </div>
       <form id="checkinForm">
         <div class="grid">
           <div class="field"><label for="f-fecha">Fecha</label><input type="date" id="f-fecha" required></div>
@@ -1171,11 +1236,15 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <div class="status" id="copyStatus" role="status" aria-live="polite"></div>
     </div>
 
-    <div class="card">
-      <h2>Registros de esta sesión</h2>
-      <div id="entriesList"></div>
-      <div class="actions"><button class="btn btn-ghost" id="btnCsvAll" type="button">Descargar CSV</button></div>
-      <div class="status" id="csvStatus" role="status" aria-live="polite"></div>
+    <div class="card registros-card">
+      <button type="button" class="registros-toggle" id="btnRegistrosToggle" aria-expanded="false" aria-controls="registrosBody">
+        <span>Registros de esta sesión</span><span class="registros-chevron" aria-hidden="true">▾</span>
+      </button>
+      <div id="registrosBody" hidden>
+        <div id="entriesList"></div>
+        <div class="actions"><button class="btn btn-ghost" id="btnCsvAll" type="button">Descargar CSV</button></div>
+        <div class="status" id="csvStatus" role="status" aria-live="polite"></div>
+      </div>
     </div>
   </section>
 
@@ -1298,12 +1367,12 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 
   <!-- SEMANA -->
   <section class="panel" id="panel-semana">
-    <div class="card">
+    <div class="card" id="weekSemaphoreCard">
       <h2>Semáforo semanal</h2>
       <p class="sub" id="weekUpdated">Cargando datos de la semana…</p>
       <div id="weekSemaphore"></div>
     </div>
-    <div class="card">
+    <div class="card is-empty-hidden" id="weekTrendCard">
       <h2>Tendencia · últimos 7 días</h2>
       <div class="trend-wrap"><div id="weekTrend"></div></div>
       <p class="sub" id="weekTrendNote"></p>
@@ -4709,16 +4778,17 @@ function renderStreak(data){
   var title = $("streakTitle"), record = $("streakRecord");
   var week = $("streakWeek"), note = $("streakNote");
   if(!flame || !week) return;
+  var card = $("streakCard");
   if(!data || typeof data.racha !== "number"){
     count.textContent = "0"; flame.classList.add("is-zero");
     title.textContent = "Racha";
     record.textContent = "";
-    week.innerHTML = STREAK_DAY_LABELS_.map(function(d){
-      return '<div class="streak-day"><span>'+d+'</span><span class="streak-dot">·</span></div>';
-    }).join("");
-    note.textContent = "Sin dato todavía. Guarda tu check-in o tus scores y la racha empieza a contar; el descanso programado también cuenta.";
+    week.innerHTML = "";
+    note.textContent = "Guarda tu check-in y la racha empieza.";
+    if(card){ card.classList.add("is-empty"); card.classList.remove("is-open"); card.setAttribute("aria-expanded","false"); }
     return;
   }
+  if(card) card.classList.remove("is-empty");
   count.textContent = String(data.racha);
   flame.classList.toggle("is-zero", data.racha === 0);
   flame.setAttribute("aria-label", "Racha: " + data.racha + (data.racha === 1 ? " día" : " días") + " cumpliendo el plan");
@@ -5287,9 +5357,20 @@ function renderDayMetrics(){
   if(watchBrand(modeloReloj, current) === "coros"){
     cards.forEach(function(c){ if(c.metric === "readiness") c.label = "Recovery"; });
   }
+  /* Jerarquía (lote 2, 21 Dic 2026): Readiness, HRV, Sueño y FC en
+     tarjetas clave 2×2; el resto como renglones compactos y toda
+     métrica sin dato colapsa a renglón, nunca tarjeta vacía. */
+  var KEY_METRICS = { readiness:1, hrv:1, sleepHours:1, fc:1 };
+  cards.forEach(function(c){
+    c.hasValue = c.display !== "—" && !/^sin/i.test(String(c.display || ""));
+    c.isKey = !!KEY_METRICS[c.metric] && c.hasValue;
+  });
+  cards.sort(function(x, y){ return (y.isKey ? 1 : 0) - (x.isKey ? 1 : 0); });
   grid.innerHTML = cards.map(function(c, idx){
-    var metaHtml = c.meta ? '<span class="pf-when">' + esc(c.meta) + "</span>" : "";
-    return '<div class="profile-field is-watch" data-metric="' + esc(c.metric) + '" data-info="' + esc(c.info || c.metric) + '" style="--d:' + (idx * 0.05) + 's"><span>' + esc(c.label) + '</span><div class="pf-row"><b class="' + (c.display === "—" ? "pending" : "") + '">' + esc(c.display) + "</b>" + metaHtml + "</div></div>";
+    var metaHtml = (c.hasValue && c.meta) ? '<span class="pf-when">' + esc(c.meta) + "</span>" : "";
+    var cls = "profile-field is-watch " + (c.isKey ? "is-key" : "is-row") + (c.hasValue ? "" : " is-empty");
+    var display = c.hasValue ? c.display : "sin dato";
+    return '<div class="' + cls + '" data-metric="' + esc(c.metric) + '" data-info="' + esc(c.info || c.metric) + '" style="--d:' + (idx * 0.05) + 's"><span>' + esc(c.label) + '</span><div class="pf-row"><b class="' + (c.hasValue ? "" : "pending") + '">' + esc(display) + "</b>" + metaHtml + "</div></div>";
   }).join("");
   decorateDayMetrics();
 }
@@ -7209,6 +7290,11 @@ function downloadCsv(rows, filename){
 }
 function renderEntries(){
   var list = $("entriesList");
+  if(entries.length){
+    var rBody = $("registrosBody"), rBtn = $("btnRegistrosToggle");
+    if(rBody) rBody.hidden = false;
+    if(rBtn) rBtn.setAttribute("aria-expanded", "true");
+  }
   if(!entries.length){ list.innerHTML = ''; }
   else {
     list.innerHTML = entries.map(function(e){
@@ -7262,12 +7348,18 @@ function toneDot(tone){ var cls = tone === "bad" ? "red" : tone === "warn" ? "am
 function renderWeekContrast(rows){
   var sem = $("weekSemaphore"), upd = $("weekUpdated"),
       trend = $("weekTrend"), tnote = $("weekTrendNote");
+  var semCard = $("weekSemaphoreCard"), trendCard = $("weekTrendCard");
   if(!rows.length){
     if(upd) upd.textContent = "Todavía no hay días con dato.";
-    if(sem) sem.innerHTML = "";
+    if(sem) sem.innerHTML = '<p class="week-empty-action">Guarda tu check-in y aquí verás tu semana.</p>';
     if(trend) trend.innerHTML = "";
+    if(tnote) tnote.textContent = "";
+    if(semCard) semCard.classList.add("is-empty-compact");
+    if(trendCard) trendCard.classList.add("is-empty-hidden");
     return;
   }
+  if(semCard) semCard.classList.remove("is-empty-compact");
+  if(trendCard) trendCard.classList.remove("is-empty-hidden");
   rows.sort(function(a,b){ return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; });
   var w7 = rows.slice(-7), last = rows[rows.length - 1];
   if(upd) upd.textContent = "Hasta " + fmtFechaCorta(last.fecha) + " · " + rows.length + " día(s) con dato en total.";
@@ -7596,6 +7688,11 @@ window.addEventListener("popstate", applyRoute);
 window.addEventListener("hashchange", applyRoute);
 function switchTab(name, skipPush){
   document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab===name); });
+  /* Fila de pestañas deslizable: la activa siempre queda a la vista. */
+  var tabsBar = document.querySelector(".tabs"), activeTab = document.querySelector('.tab[data-tab="' + name + '"]');
+  if(tabsBar && activeTab && tabsBar.scrollWidth > tabsBar.clientWidth){
+    tabsBar.scrollTo({ left: Math.max(0, activeTab.offsetLeft - 8), behavior: "smooth" });
+  }
   document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-"+name); });
   if(name === "semana") loadWeekContrast();
   if(name === "alimentacion") renderNutritionForAthlete();
@@ -7754,6 +7851,29 @@ function fallbackCopy(text){
   try{ document.execCommand("copy"); }catch(err){}
   ta.remove();
 }
+/* Racha compacta: tocar la fila despliega su nota (solo con dato). */
+(function(){
+  var card = $("streakCard");
+  if(!card) return;
+  function toggleStreak(){
+    if(card.classList.contains("is-empty")) return;
+    var open = card.classList.toggle("is-open");
+    card.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  card.addEventListener("click", toggleStreak);
+  card.addEventListener("keydown", function(ev){
+    if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); toggleStreak(); }
+  });
+})();
+/* Registros de esta sesión: colapsados tras su encabezado. */
+(function(){
+  var btn = $("btnRegistrosToggle"), body = $("registrosBody");
+  if(!btn || !body) return;
+  btn.addEventListener("click", function(){
+    body.hidden = !body.hidden;
+    btn.setAttribute("aria-expanded", body.hidden ? "false" : "true");
+  });
+})();
 $("btnCsvAll").addEventListener("click", function(){
   var st = $("csvStatus");
   if(!entries.length){
