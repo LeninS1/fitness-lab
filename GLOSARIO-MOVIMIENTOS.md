@@ -316,6 +316,48 @@ La skill `instrucciones_hyrox` elige el nivel según la categoría del atleta (P
 - Combina la pausa extendida con la respiración diafragmática bajo carga anti-rotación.
 - Usa el ejercicio como activación previa o como trabajo de estabilidad con control total del tiempo bajo tensión.
 
+## Kneeling-to-Squat Medicine Ball Chest Pass (transición de hincado a sentadilla profunda con pase de pecho)
+
+- **Familia:** Skill
+- **Patrón:** transición hincado → fondo de sentadilla + empuje horizontal
+- **Equipo:** balón medicinal ligero; pared o espacio libre al frente
+- **Fuente:** propuesto por Lenin, 21 Dic 2026; sustituye la microdosis horizontal del lunes en Bloque 1
+- **Función real:** microdosis/skill de movilidad-coordinación con empuje, **no potencia horizontal principal**: al llegar abajo los brazos ya van extendidos y el recorrido para acelerar la pelota es corto, y la transición técnica hace la salida no medible limpio. La potencia horizontal principal sigue siendo el Medicine Ball Chest Pass normal (jueves).
+- **Jerarquía:** Abajo: transición hincado → sentadilla sin pelota · Arriba: Medicine Ball Chest Pass normal como potencia principal
+- **Sube cuando:** la pelota no se mueve de lugar en la transición y el empuje sale máximo sin descomponer el fondo de sentadilla.
+- **Baja cuando:** la pelota se desplaza durante la transición, se pierde el fondo o cae la velocidad del empuje: se corta la serie.
+
+**Errores comunes (de más a menos frecuente):**
+1. Mover la pelota para acomodarse en la transición → la pelota manda: fija en el espacio, el cuerpo se mueve alrededor de ella.
+2. Llegar a media sentadilla y empujar desde ahí → fondo completo antes de empujar.
+3. Empujar suave por cuidar la transición → transición controlada, empuje máximo.
+4. Encadenar reps sin reiniciar → cada rep empieza desde hincado.
+
+**Primerizo:**
+- Empieza hincado con la medball en las manos, a la altura del pecho.
+- Pasa al fondo de la sentadilla sin que la pelota se mueva de lugar.
+- Al llegar abajo, empuja la pelota hacia adelante con todas tus fuerzas.
+
+**Principiante:**
+- Mantén la pelota fija en el espacio: los brazos se extienden solos al bajar el cuerpo.
+- Llega al fondo completo con talones apoyados antes de empujar.
+- Reinicia cada repetición desde hincado, sin encadenar.
+
+**Intermedio:**
+- Haz la transición fluida, sin pausas ni acomodos de la pelota.
+- Empuja máximo en cuanto llegas abajo, sin cargar peso atrás.
+- Corta la serie si la transición se descompone o cae la velocidad.
+
+**Avanzado:**
+- Transición y empuje en un solo gesto continuo, sin perder el fondo.
+- Balón ligero siempre: manda la velocidad, no la carga.
+- Misma calidad en las 3 reps de cada serie.
+
+**Elite:**
+- La pelota parece clavada en el aire durante toda la transición.
+- Empuje máximo desde el fondo sin que el tronco se desplome.
+- Control total de cadera, tobillo y hombro en cada repetición.
+
 ## Barbell Row
 
 **Primerizo:**
@@ -1472,6 +1514,7 @@ La skill `instrucciones_hyrox` elige el nivel según la categoría del atleta (P
 - Strict Press
 - Hanging Leg Raise
 - Pallof Press
+- Kneeling-to-Squat Medicine Ball Chest Pass
 - Barbell Row
 - Back Squat
 - RFESS (Rear Foot Elevated Split Squat)
@@ -1514,4 +1557,4 @@ La skill `instrucciones_hyrox` elige el nivel según la categoría del atleta (P
 - DB Remo al pecho con agarre prono
 - Jefferson curl
 
-Total: 46 movimientos.
+Total: 47 movimientos.
