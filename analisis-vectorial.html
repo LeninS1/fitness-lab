@@ -22,7 +22,7 @@
   button{background:var(--accent);color:#111;border:0;border-radius:9px;
     padding:8px 14px;font:700 13px Inter,sans-serif;cursor:pointer;
     transition:filter .15s,transform .08s;white-space:nowrap}
-  button:hover{filter:brightness(1.07)} button:active{transform:translateY(1px)}
+  button:hover{filter:brightness(1.07)} button:disabled{opacity:.45;cursor:default} button:active{transform:translateY(1px)}
   button.sec{background:#182130;color:var(--text);border:1px solid var(--line);font-weight:600}
   button.on{border-color:var(--accent);color:var(--accent)}
   header button{margin-left:auto;padding:4px 14px}
@@ -63,6 +63,11 @@
     border-radius:8px;padding:3px}
   .modo button{background:transparent;color:var(--muted);padding:5px 10px;font-size:12px;border-radius:6px}
   .modo button.on{background:#1d2a42;color:#fff;box-shadow:inset 0 0 0 1px #2f4a73}
+  .vectorGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+  .vectorGrid .num input{width:100%;padding:3px 4px;font-family:"JetBrains Mono",monospace;
+    font-size:13px;font-weight:700;text-align:center;border-radius:8px}
+  .vectorGrid .num input:disabled{opacity:.75}
+  @media(max-width:640px){.vectorGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
   table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
   th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
     text-align:right;padding:4px 5px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -151,25 +156,25 @@
     <section class="card">
       <h3>Vector de fuerza</h3>
       <div class="fila">
+        <div class="modo" role="group" aria-label="Modo del vector">
+          <button id="modoPeso" class="on" type="button">Peso</button>
+          <button id="modoMaquina" type="button">Máquina</button>
+        </div>
         <label class="campo">F (kg)
           <input id="fuerza" type="number" min="0" step="0.5" placeholder="sin dato">
         </label>
         <button class="sec" id="ejemploF" type="button">Ejemplo F=20 kg</button>
-        <div class="modo" role="group" aria-label="Modo del vector">
-          <button id="modoPeso" class="on" type="button">Peso libre</button>
-          <button id="modoPolea" type="button">Polea / liga</button>
-        </div>
       </div>
-      <div class="fila">
-        <label class="campo">Dirección
-          <input id="direccion" type="range" min="-180" max="180" step="1" value="0" disabled>
-          <input id="direccionNum" type="number" min="-180" max="180" step="1" value="0" disabled style="width:64px">°
-        </label>
-        <span class="sub" id="direccionNota">Peso libre: vector fijo en Y negativa. En polea/liga, 0° es hacia abajo y positivo gira hacia el frente (+X).</span>
+      <div class="vectorGrid">
+        <div class="num"><input id="fx" type="number" step="1" placeholder="—" aria-label="Fx en newtons" disabled><span>Fx (N)</span></div>
+        <div class="num"><input id="fy" type="number" step="1" placeholder="—" aria-label="Fy en newtons" disabled><span>Fy (N)</span></div>
+        <div class="num"><b id="fMag">—</b><span>|F| (N)</span></div>
+        <div class="num"><b id="fKg">—</b><span>Equiv. (kg)</span></div>
+        <div class="num"><b id="fDir">—</b><span>Dirección vs X (°)</span></div>
       </div>
     </section>
     <section class="card">
-      <h3>Tabla de valores · <span class="formula">Mₙ = F·g·Lₙ·senθₙ</span></h3>
+      <h3>Tabla de valores · <span class="formula">Mₙ = rₙ × F</span></h3>
       <table id="tabla">
         <colgroup>
           <col style="width:23%"><col style="width:13%"><col style="width:15%">
@@ -182,8 +187,8 @@
         <tbody id="tablaBody"></tbody>
       </table>
       <p class="sub" style="margin:8px 0 0">Longitudes iniciales de <b>esquema, no medición</b> de ningún atleta; edítalas o carga el perfil.
-        θₙ en la tabla es la inclinación firmada contra la vertical (positivo hacia el frente); axial, transversal y momento se calculan contra el vector de fuerza, así que en peso libre θ contra el vector es |θₙ|.
-        El ángulo solo no nombra al músculo protagonista: falta el brazo interno r(θ). Sin F capturada, axial/transversal/momento quedan sin dato.
+        θₙ en la tabla es la inclinación firmada contra la vertical (positivo hacia el frente); axial en magnitud, transversal y momento con signo (+ antihorario).
+        El ángulo solo no nombra al músculo protagonista: falta el brazo interno r(θ). Sin F capturada en Peso, axial/transversal/momento quedan sin dato.
         <b>L₅ termina en la muñeca</b> (codo→muñeca, donde se aplica el vector): una medida codo→punta de dedos no llena L₅, queda sin dato hasta medir codo→muñeca.</p>
     </section>
   </div>
@@ -210,14 +215,22 @@ const PRESETS = {
   bisagra:    [0, 12, -38, 58, 2, 2],
   sentadilla: [0, 28, -58, 32, 55, 55]
 };
-const estado = { F:null, modo:"peso", direccion:0 };
+const estado = { F:null, modo:"peso", Fx:0, Fy:0 };
 const $ = id => document.getElementById(id);
 const rad = d => d * Math.PI / 180;
 const clampPhi = d => Math.max(-90, Math.min(90, d));
 
-function direccionVector(){
-  const a = estado.modo === "peso" ? 0 : estado.direccion;
-  return { x: Math.sin(rad(a)), y: -Math.cos(rad(a)) };
+/* Una sola fuente de verdad del vector: componentes (Fx, Fy) en N.
+   Peso: Fx=0, Fy=-F*g (solo simula peso, Y negativa).
+   Máquina: Fx/Fy libres en el plano (fuerza de máquina/polea).
+   Sin F en Peso no hay vector (sin dato); en Máquina Fx=Fy=0 es
+   vector cero declarado. */
+function vectorFuerza(){
+  if (estado.modo === "peso"){
+    if (estado.F === null) return null;
+    return { x:0, y:-estado.F * G };
+  }
+  return { x:estado.Fx, y:estado.Fy };
 }
 function dirEslabon(e){
   const p = rad(e.phi);
@@ -225,19 +238,17 @@ function dirEslabon(e){
     ? { x: Math.sin(p), y: Math.cos(p) }    // aguas arriba: tobillo->...->hombro
     : { x: Math.sin(p), y: -Math.cos(p) };  // brazo/antebrazo cuelgan
 }
-function thetaContraVector(e){
-  const d = dirEslabon(e), v = direccionVector();
-  const dot = Math.min(1, Math.abs(d.x * v.x + d.y * v.y));
-  return Math.acos(dot) * 180 / Math.PI;
-}
-function componentes(Fkg, thetaDeg){
-  if (Fkg === null || Fkg === undefined || !(Fkg >= 0)) return null;
-  const w = Fkg * G, t = rad(thetaDeg);
-  return { axial: w * Math.cos(t), transversal: w * Math.sin(t) };
-}
-function momento(Fkg, Lm, thetaDeg){
-  if (Fkg === null || Fkg === undefined || !(Fkg >= 0) || !(Lm > 0)) return null;
-  return Fkg * G * Lm * Math.sin(rad(thetaDeg));
+/* Contribución por eslabón (no momento acumulado): con u unitaria
+   proximal->distal, axial = |F·u| en magnitud, transversal firmada
+   = (u x F)z (+ antihorario) y momento = L * transversal = r x F.
+   En Peso reproduce F*g*L*sen(theta): F=20 kg, L=0.40 m, theta=20°
+   -> axial 184.37 N, transversal 67.10 N, M=26.84 N·m. */
+function componentesDe(e, F){
+  if (!F) return null;
+  const u = dirEslabon(e);
+  const axial = Math.abs(F.x * u.x + F.y * u.y);
+  const transversal = u.x * F.y - u.y * F.x;
+  return { axial, transversal, momento: (e.len / 100) * transversal };
 }
 /* Puntos del mecanismo en metros, origen en el tobillo, Y hacia arriba. */
 function puntos(){
@@ -290,11 +301,10 @@ function sincronizarTabla(){
     const fijoIn = tbody.querySelector('[data-fijo="' + i + '"]');
     fijoIn.checked = e.fijo;
     let axial = "—", transv = "—", mom = "—";
-    if (i > 0 && estado.F !== null){
-      const th = thetaContraVector(e);
-      const c = componentes(estado.F, th);
-      axial = fmt(c.axial); transv = fmt(c.transversal);
-      mom = fmt(momento(estado.F, e.len / 100, th));
+    const Fv = vectorFuerza();
+    if (i > 0 && Fv){
+      const c = componentesDe(e, Fv);
+      axial = fmt(c.axial); transv = fmt(c.transversal); mom = fmt(c.momento);
     }
     tbody.querySelector('[data-axial="' + i + '"]').textContent = axial;
     tbody.querySelector('[data-transv="' + i + '"]').textContent = transv;
@@ -320,7 +330,34 @@ tbody.addEventListener("input", ev => {
 });
 tbody.addEventListener("change", () => actualizar());
 
-/* ---------- Vector de fuerza ---------- */
+/* ---------- Vector de fuerza: Fx/Fy, modos Peso y Máquina ---------- */
+function fmt1(v){ return (Math.round(v * 10) / 10).toString().replace(/\.0$/, ""); }
+function sincronizarVector(){
+  const Fv = vectorFuerza();
+  const enPeso = estado.modo === "peso";
+  $("modoPeso").classList.toggle("on", enPeso);
+  $("modoMaquina").classList.toggle("on", !enPeso);
+  $("fuerza").disabled = !enPeso;
+  $("ejemploF").disabled = !enPeso;
+  $("fx").disabled = enPeso;
+  $("fy").disabled = enPeso;
+  if (document.activeElement !== $("fuerza"))
+    $("fuerza").value = enPeso
+      ? (estado.F === null ? "" : fmt1(estado.F))
+      : fmt1(Math.hypot(estado.Fx, estado.Fy) / G);
+  if (document.activeElement !== $("fx"))
+    $("fx").value = Fv ? fmt1(Fv.x) : "";
+  if (document.activeElement !== $("fy"))
+    $("fy").value = Fv ? fmt1(Fv.y) : "";
+  if (!Fv){
+    $("fMag").textContent = "—"; $("fKg").textContent = "—"; $("fDir").textContent = "—";
+    return;
+  }
+  const mag = Math.hypot(Fv.x, Fv.y);
+  $("fMag").textContent = fmt1(mag);
+  $("fKg").textContent = fmt1(mag / G);
+  $("fDir").textContent = mag > 0 ? fmt1(Math.atan2(Fv.y, Fv.x) * 180 / Math.PI) : "—";
+}
 $("fuerza").addEventListener("input", () => {
   const v = parseFloat($("fuerza").value);
   estado.F = isNaN(v) || v < 0 ? null : v;
@@ -330,24 +367,30 @@ $("ejemploF").addEventListener("click", () => {
   estado.F = 20; $("fuerza").value = 20; actualizar();
 });
 function setModo(modo){
+  if (modo === estado.modo) return;
+  if (modo === "maquina"){
+    const Fv = vectorFuerza();
+    estado.Fx = Fv ? Fv.x : 0;
+    estado.Fy = Fv ? Fv.y : 0;
+  } else {
+    if (estado.Fy < 0) estado.F = -estado.Fy / G;
+    estado.Fx = 0;
+  }
   estado.modo = modo;
-  $("modoPeso").classList.toggle("on", modo === "peso");
-  $("modoPolea").classList.toggle("on", modo === "polea");
-  const dis = modo === "peso";
-  $("direccion").disabled = dis; $("direccionNum").disabled = dis;
   actualizar();
 }
 $("modoPeso").addEventListener("click", () => setModo("peso"));
-$("modoPolea").addEventListener("click", () => setModo("polea"));
-function setDireccion(v){
-  if (isNaN(v)) return;
-  estado.direccion = Math.max(-180, Math.min(180, v));
-  $("direccion").value = estado.direccion;
-  if (document.activeElement !== $("direccionNum")) $("direccionNum").value = Math.round(estado.direccion);
+$("modoMaquina").addEventListener("click", () => setModo("maquina"));
+$("fx").addEventListener("input", () => {
+  const v = parseFloat($("fx").value);
+  estado.Fx = isNaN(v) ? 0 : v;
   actualizar();
-}
-$("direccion").addEventListener("input", () => setDireccion(parseFloat($("direccion").value)));
-$("direccionNum").addEventListener("input", () => setDireccion(parseFloat($("direccionNum").value)));
+});
+$("fy").addEventListener("input", () => {
+  const v = parseFloat($("fy").value);
+  estado.Fy = isNaN(v) ? 0 : v;
+  actualizar();
+});
 
 /* ---------- Presets de esquema (respetan eslabones fijos) ---------- */
 document.querySelectorAll(".preset").forEach(btn => {
@@ -361,6 +404,15 @@ document.querySelectorAll(".preset").forEach(btn => {
 /* ---------- Dibujo 2D de perfil ---------- */
 const canvas = $("mecanismo"), ctx = canvas.getContext("2d");
 let vista = null; // transformación mundo->pantalla vigente
+function dibujarPunta(aS, bS, color){
+  const ang = Math.atan2(bS.y - aS.y, bS.x - aS.x);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(bS.x + 4 * Math.cos(ang), bS.y + 4 * Math.sin(ang));
+  ctx.lineTo(bS.x - 19 * Math.cos(ang - 0.46), bS.y - 19 * Math.sin(ang - 0.46));
+  ctx.lineTo(bS.x - 19 * Math.cos(ang + 0.46), bS.y - 19 * Math.sin(ang + 0.46));
+  ctx.closePath(); ctx.fill();
+}
 function dibujar(){
   const rect = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
@@ -450,37 +502,69 @@ function dibujar(){
     else { ctx.textAlign = "right"; ctx.fillText(p.nombre, s.x - 11, s.y + 4); }
   });
   // Vector de fuerza en la muñeca: ROJO saturado, grueso, con punta
-  // grande y etiqueta roja (orden de Lenin, 21 Dic 2026). Se distingue
-  // de la tibia L1 (rojo claro, sin punta) por tono, grosor y flecha;
-  // en «F sin dato» va punteado pero igual de rojo y grueso.
-  const muneca = pts[pts.length - 1], v = direccionVector();
-  const largo = 0.44 * k;
-  const fin = { x: muneca.x + v.x * largo, y: muneca.y + v.y * largo };
-  const aS = X(muneca), bS = X(fin);
+  // grande y etiqueta roja (orden de Lenin, 21 Dic 2026). Se define
+  // por componentes Fx/Fy; la punta se arrastra para acomodarlo.
+  // Escala lineal: 196.2 N (20 kg) = 0.44*k m en el dibujo.
+  const muneca = pts[pts.length - 1];
+  const Fv = vectorFuerza();
+  const escF = (0.44 * k) / (20 * G); // metros de dibujo por newton
   const ROJO_VECTOR = "#ff2222";
-  ctx.strokeStyle = ROJO_VECTOR;
-  ctx.fillStyle = ROJO_VECTOR;
-  ctx.lineWidth = 6.5; ctx.lineCap = "round";
-  if (estado.F === null) ctx.setLineDash([9, 6]);
-  ctx.beginPath(); ctx.moveTo(aS.x, aS.y); ctx.lineTo(bS.x, bS.y); ctx.stroke();
-  ctx.setLineDash([]);
-  const ang = Math.atan2(bS.y - aS.y, bS.x - aS.x);
-  ctx.beginPath();
-  ctx.moveTo(bS.x + 4 * Math.cos(ang), bS.y + 4 * Math.sin(ang));
-  ctx.lineTo(bS.x - 19 * Math.cos(ang - 0.46), bS.y - 19 * Math.sin(ang - 0.46));
-  ctx.lineTo(bS.x - 19 * Math.cos(ang + 0.46), bS.y - 19 * Math.sin(ang + 0.46));
-  ctx.closePath(); ctx.fill();
-  // Anillo rojo en el punto de aplicación (muñeca)
+  const aS = X(muneca);
+  let fin, bS;
+  if (!Fv){
+    // Peso sin F: flecha punteada hacia abajo, sin magnitud.
+    fin = { x: muneca.x, y: muneca.y - 0.44 * k };
+    bS = X(fin);
+    ctx.strokeStyle = ROJO_VECTOR; ctx.fillStyle = ROJO_VECTOR;
+    ctx.lineWidth = 6.5; ctx.lineCap = "round"; ctx.setLineDash([9, 6]);
+    ctx.beginPath(); ctx.moveTo(aS.x, aS.y); ctx.lineTo(bS.x, bS.y); ctx.stroke();
+    ctx.setLineDash([]);
+    dibujarPunta(aS, bS, ROJO_VECTOR);
+    ctx.font = "800 15px Inter,sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("F sin dato", bS.x + 12, bS.y + 5);
+  } else {
+    fin = { x: muneca.x + Fv.x * escF, y: muneca.y + Fv.y * escF };
+    bS = X(fin);
+    const mag = Math.hypot(Fv.x, Fv.y);
+    // Componentes punteadas en rojo tenue cuando hay Fx y Fy.
+    if (Fv.x !== 0 && Fv.y !== 0){
+      const cS = X({ x: muneca.x + Fv.x * escF, y: muneca.y });
+      ctx.strokeStyle = "rgba(255,34,34,.55)"; ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(aS.x, aS.y); ctx.lineTo(cS.x, cS.y); ctx.lineTo(bS.x, bS.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(255,90,90,.95)";
+      ctx.font = "800 12px Inter,sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("Fx", (aS.x + cS.x) / 2, aS.y + (Fv.y < 0 ? -8 : 16));
+      ctx.textAlign = Fv.x > 0 ? "left" : "right";
+      ctx.fillText("Fy", cS.x + (Fv.x > 0 ? 7 : -7), (cS.y + bS.y) / 2 + 4);
+    }
+    if (mag > 0){
+      ctx.strokeStyle = ROJO_VECTOR; ctx.fillStyle = ROJO_VECTOR;
+      ctx.lineWidth = 6.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(aS.x, aS.y); ctx.lineTo(bS.x, bS.y); ctx.stroke();
+      dibujarPunta(aS, bS, ROJO_VECTOR);
+    }
+    ctx.font = "800 15px Inter,sans-serif"; ctx.textAlign = "left";
+    ctx.fillStyle = ROJO_VECTOR;
+    const etiqueta = estado.modo === "peso"
+      ? "F = " + fmt1(estado.F) + " kg"
+      : "F = " + fmt1(mag) + " N";
+    ctx.fillText(etiqueta, bS.x + 12, bS.y + 5);
+  }
+  // Anillo rojo en el punto de aplicación (muñeca), también agarre
+  // de la punta cuando el vector es cero en Máquina.
   ctx.beginPath(); ctx.arc(aS.x, aS.y, 9.5, 0, Math.PI * 2);
   ctx.strokeStyle = ROJO_VECTOR; ctx.lineWidth = 3; ctx.stroke();
-  ctx.font = "800 15px Inter,sans-serif"; ctx.textAlign = "left";
-  ctx.fillStyle = ROJO_VECTOR;
-  ctx.fillText(estado.F === null ? "F sin dato" : "F = " + estado.F + " kg", bS.x + 12, bS.y + 5);
+  vista.puntaVector = { x:bS.x, y:bS.y };
+  vista.escF = escF; vista.k = k;
   vista.puntosPantalla = pts.map(p => { const s = X(p); return { nombre:p.nombre, x:s.x, y:s.y }; });
 }
 
-/* ---------- Arrastre de articulaciones ---------- */
-let arrastrando = -1;
+/* ---------- Arrastre de articulaciones y punta del vector ---------- */
+let arrastrando = -1;      // índice de eslabón, o -2 = punta del vector
 function posCanvas(ev){
   const r = canvas.getBoundingClientRect();
   return { x: ev.clientX - r.left, y: ev.clientY - r.top };
@@ -488,6 +572,17 @@ function posCanvas(ev){
 canvas.addEventListener("pointerdown", ev => {
   if (!vista || !vista.puntosPantalla) return;
   const p = posCanvas(ev);
+  // La punta roja manda: arrastrarla acomoda Fx/Fy. En Peso con F,
+  // agarrarla pasa a Máquina desde el vector actual; sin F no hay
+  // magnitud que arrastrar.
+  if (vista.puntaVector && vectorFuerza() &&
+      Math.hypot(vista.puntaVector.x - p.x, vista.puntaVector.y - p.y) < 34){
+    if (estado.modo === "peso") setModo("maquina");
+    arrastrando = -2;
+    try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+    moverPuntaVector(ev);
+    return;
+  }
   let mejor = -1, dist = 30;
   vista.puntosPantalla.forEach((s, i) => {
     if (i === 0) return;
@@ -496,13 +591,24 @@ canvas.addEventListener("pointerdown", ev => {
   });
   if (mejor > 0 && !ESLABONES[mejor].fijo){
     arrastrando = mejor;
-    canvas.setPointerCapture(ev.pointerId);
+    try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
     moverArrastre(ev);
   }
 });
-canvas.addEventListener("pointermove", ev => { if (arrastrando > 0) moverArrastre(ev); });
+canvas.addEventListener("pointermove", ev => {
+  if (arrastrando === -2) moverPuntaVector(ev);
+  else if (arrastrando > 0) moverArrastre(ev);
+});
 canvas.addEventListener("pointerup", () => { arrastrando = -1; });
 canvas.addEventListener("pointercancel", () => { arrastrando = -1; });
+function moverPuntaVector(ev){
+  const p = posCanvas(ev);
+  const mundo = { x:(p.x - vista.ox) / vista.esc, y:(vista.oy - p.y) / vista.esc };
+  const muneca = puntos().pts[ESLABONES.length - 1];
+  estado.Fx = Math.round(((mundo.x - muneca.x) / vista.escF) * 10) / 10;
+  estado.Fy = Math.round(((mundo.y - muneca.y) / vista.escF) * 10) / 10;
+  actualizar();
+}
 function moverArrastre(ev){
   const i = arrastrando, e = ESLABONES[i];
   if (e.fijo) return;
@@ -517,7 +623,7 @@ function moverArrastre(ev){
   actualizar();
 }
 
-function actualizar(){ sincronizarTabla(); dibujar(); }
+function actualizar(){ sincronizarVector(); sincronizarTabla(); dibujar(); }
 window.addEventListener("resize", dibujar);
 
 /* ---------- Carga de perfil por código (sin lista) ----------
@@ -632,10 +738,12 @@ $("volverPanel").addEventListener("click", () => {
 
 /* Superficie de verificación (cálculo y estado, sin datos de atletas) */
 window.HMLVectorial = {
-  momento, componentes, thetaContraVector,
-  estado: () => ({ F: estado.F, modo: estado.modo, direccion: estado.direccion,
+  componentesDe, vectorFuerza,
+  estado: () => ({ F: estado.F, modo: estado.modo, Fx: estado.Fx, Fy: estado.Fy,
+    vector: vectorFuerza(),
     eslabones: ESLABONES.map(e => ({ id:e.id, len:e.len, phi:e.phi, fijo:e.fijo })) }),
-  puntosPantalla: () => vista ? vista.puntosPantalla : []
+  puntosPantalla: () => vista ? vista.puntosPantalla : [],
+  puntaVector: () => vista ? vista.puntaVector : null
 };
 actualizar();
 </script>
