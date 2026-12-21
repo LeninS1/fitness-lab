@@ -182,3 +182,7 @@ velocidad angular, tablas de parámetros de segmento (Dempster, de Leva).
 - PDF chico 263 KB: verificado, es guía comercial de McGinnis, no de
   Leva ni el libro. No citable. de Leva 1996 y Winter completo siguen
   sin verificar; McGinnis real tampoco está.
+
+## Actualización 21 Dic 2026 — superado
+
+- Winter 4ª ed. 2009 completo y de Leva 1996 verificados 19 Dic 2026 en BIBLIOGRAFÍA; las notas anteriores de «sin verificar» son histórico, no estado vigente. Citas a Winter 5ª ed. 2023 según índice quedan sustituidas por la 4ª completa donde aplique.

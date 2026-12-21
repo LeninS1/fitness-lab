@@ -26,8 +26,7 @@ Lee `../../GLOSARIO-CINETICA-HML.md` antes de razonar.
   concluir «falló el glúteo» solo desde el momento de cadera.
 - Potencia con velocidad angular articular, trabajo integral,
   impulso neto por fase (Robertson caps. 4, 6, 7).
-- Parámetros segmentales poblacionales = error declarado; de Leva
-  1996 sin verificar en Drive, referencia vigente Robertson cap. 3.
+- Parámetros segmentales poblacionales = error declarado; de Leva 1996 verificado 19 Dic 2026, sistema completo; Robertson cap. 3 fundamento del método.
 - Caso correcto: FRS estimada con supuestos y etiqueta estimado.
   Caso incorrecto: presentar momento como medición o repartir doble
   apoyo sin dato.

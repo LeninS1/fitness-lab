@@ -70,9 +70,7 @@ el filtro no es cita de Craig, Hall ni Tözeren.
   de inercia por segmento se estiman por métodos poblacionales o
   computacionales 2D/3D. Son estimaciones con error propio, mayor en
   atletas atípicos; por eso HML etiqueta estimado y compara contra el
-  propio atleta. La tabla de de Leva 1996 sigue sin verificarse en
-  Drive (el PDF chico de 16 Dic 2026 no era de Leva); mientras tanto
-  la referencia verificada es Robertson cap. 3.
+  propio atleta. La tabla vigente es de Leva 1996 verificada 19 Dic 2026 (ver actualización abajo); Robertson cap. 3 es el fundamento del método.
 - **Dinámica inversa 2D (cap. 5):** desde cinemática, parámetros
   segmentales y fuerzas externas conocidas se calculan fuerzas y
   momentos netos articulares de distal a proximal. Sin fuerza externa
