@@ -33,3 +33,7 @@ Lee `../../GLOSARIO-CINETICA-HML.md` antes de razonar.
   apoyo sin dato.
 
 - de Leva 1996 verificado 19 Dic: sistema completo, radio sagital, sin híbrido Winter. Potencia con ω articular diferencia de segmentos.
+- Momento acumulado oficial 21 Dic 2026: mₙ=F·g·Lₙ·senθₙ es
+  contribución del eslabón; Mⱼ=Σmₙ distales con signo, distal→proximal.
+  Declarar fijación apoyo externo vs muscular; peso propio capa
+  etiquetada o sin dato.

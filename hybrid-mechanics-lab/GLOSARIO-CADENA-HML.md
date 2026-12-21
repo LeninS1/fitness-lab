@@ -213,9 +213,10 @@ Drive da activación muscular por grado; eso sería EMG, sin dato aquí.
 - **Ángulo del eslabón que carga vs línea de gravedad (θ):** el que
   manda. La carga externa normalmente entra por las manos, pero el
   mismo razonamiento aplica a cualquier eslabón con masa propia.
-- **Brazo de momento externo:** distancia perpendicular desde la
-  articulación a la línea de acción del peso = L·senθ, con L longitud
-  del eslabón. **Momento externo = peso × brazo = W·L·senθ.**
+- **Brazo de momento externo de un eslabón:** proyección horizontal
+  del eslabón = L·senθ, con L su longitud. Su **contribución** al
+  momento es m = W·L·senθ. Ojo: contribución del eslabón, no momento
+  total de la articulación proximal (ver momento acumulado abajo).
 - **Componente axial:** W·cosθ, compresión a lo largo del eslabón.
   A θ=0 todo es compresión y el momento es cero; a θ=90° todo es
   momento y la compresión es cero. Entre ambos, mezcla continua:
@@ -269,14 +270,46 @@ Los vértices donde se unen eslabones son las **articulaciones** (cadera,
 rodilla, tobillo, hombro, codo, muñeca); en ellas suceden los momentos
 que generan los desplazamientos, y los eslabones transmiten fuerzas a
 raíz de esos momentos. Tabla en `scripts/angulo_gravedad_F.csv`:
-momento en articulación Mₙ = F·g·Lₙ·senθₙ y fuerza axial
+contribución del eslabón mₙ = F·g·Lₙ·senθₙ y fuerza axial
 en eslabón = F·g·cosθₙ, por grado 0-90 cada 5°. Ejemplo con F=20 kg
 incluido; para un caso particular se cambia F y se recalcula.
 
 Notación HML: longitud de cada eslabón como L subíndice n, numerado desde
 el suelo: tibia L₁, fémur L₂, tronco L₃, brazo L₄, antebrazo L₅, pie L₀
-(eslabón firme de contacto). Momento en la articulación n:
-Mₙ = F·g·Lₙ·senθₙ. Sin Lₙ medida del atleta, momento numérico sin dato.
+(eslabón firme de contacto). Sin Lₙ medida del atleta, momento
+numérico sin dato.
+
+### Momento articular acumulado — oficial (Lenin, 21 Dic 2026)
+
+mₙ = F·g·Lₙ·senθₙ es solo la **contribución del eslabón n**. El
+momento de una articulación es la suma, con signo según el lado de la
+vertical, de las contribuciones de **todos los eslabones distales** a
+ella: Mⱼ = Σ mₙ (dinámica inversa de distal a proximal, Winter
+cap. 5). En Análisis Vectorial el vector se aplica solo en la muñeca:
+codo paga m₅; hombro paga m₄+m₅; y así hacia proximal en la cadena
+serial declarada. La fuerza axial/transversal sí va por eslabón
+(F·g·cosθₙ, F·g·senθₙ): la fuerza se transmite, el momento se acumula.
+
+Ejemplo validado por Lenin (21 Dic 2026): F=20 kg, L₄=0.31 m brazo
+vertical (θ₄=0°), L₅=0.25 m antebrazo a 90° (θ₅=90°). Equilibrio de
+momentos: ni codo ni hombro se mueven y ambos pagan 49.1 N·m
+(codo m₅; hombro m₄+m₅ = 0+49.1). La fórmula simple leída como momento
+articular daría hombro 0, falso. Con brazo y antebrazo horizontales:
+hombro 109.9 N·m, no 60.8.
+
+Peso propio de segmentos distales (de Leva) se suma como capa
+etiquetada aparte; sin masa del atleta, ese término es «sin dato» y
+solo se reporta momento por carga externa, etiquetado así.
+
+### Fijación: apoyo externo vs muscular (21 Dic 2026)
+
+Fijo/móvil no basta: se declara por eslabón el tipo de fijación.
+**Apoyo externo** (banca, suelo, máquina): el apoyo aporta reacción y
+paga parte o todo el momento; la acumulación hacia proximal se corta
+o se reduce según esa reacción, y sin reacción medida el reparto
+proximal es sin dato. **Fijación muscular:** el atleta paga el momento
+acumulado completo. Mismo dibujo, distinto reparto: sin declarar
+fijación no se lee quién paga.
 
 Ver también GLOSARIO-MUSCULO-POSICION-HML.md (Kapandji tomo 1, 18 Dic
 2026): recorrido/dirección de cada eslabón, eslabones fijos a propósito

@@ -10,13 +10,16 @@ protagonista muscular por tramo. Sin dato, se reporta «sin dato».
 
 ## Procedimiento
 
-1. Declarar eslabones que se mueven, eslabones fijos a propósito y
-   dirección de desplazamiento de la masa externa.
+1. Declarar eslabones que se mueven, eslabones fijos a propósito con
+   tipo de fijación (apoyo externo o muscular) y dirección de
+   desplazamiento de la masa externa.
 2. Dividir el recorrido en tramos donde cambia el protagonista
    (modelo Kapandji: fases 0-60/60-120/120-180 en hombro; eficacia
    flexores codo máxima 80-90°).
-3. Por tramo: θ contra el vector fuerza, momento externo
-   Mₙ=F·g·Lₙ·senθₙ, articulación que paga, músculo protagonista según
+3. Por tramo: θ contra el vector fuerza, contribución
+   mₙ=F·g·Lₙ·senθₙ por eslabón y momento articular acumulado
+   Mⱼ=Σmₙ distales (oficial 21 Dic 2026; vector en muñeca: codo m₅,
+   hombro m₄+m₅), articulación que paga, músculo protagonista según
    glosario, pareja que anula el componente indeseado.
 4. Biarticulares se leen en sus dos articulaciones.
 5. Declarar procedencia: Kapandji (capítulo/página), derivación

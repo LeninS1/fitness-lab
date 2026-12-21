@@ -118,8 +118,11 @@ vs cerrada; y de las entradas nuevas Ángulo articular y Sin dato):
 
 1. Declarar θ de tronco y del eslabón que carga contra la vertical,
    no solo ángulos relativos entre eslabones.
-2. Estimar involucramiento con senθ y momento W·L·senθ
-   (`scripts/angulo_gravedad.py`); declarar carga y longitud usadas.
+2. Estimar involucramiento con senθ y contribución del eslabón
+   mₙ=F·g·Lₙ·senθₙ (`scripts/angulo_gravedad.py`); el momento
+   articular es el acumulado Mⱼ=Σmₙ de los eslabones distales
+   (oficial 21 Dic 2026), nunca mₙ solo. Declarar carga, longitudes
+   y fijación por eslabón: apoyo externo o muscular.
 3. Pie firme primero: sin base firme no se interpreta el reparto.
 4. Al cambiar ángulo de banca/tronco, declarar qué protagonista se
    busca; sin EMG, activación por grado es observación, no medición.

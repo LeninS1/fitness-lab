@@ -143,3 +143,13 @@ el filtro no es cita de Craig, Hall ni Tözeren.
   la línea de acción elegida; en liga magnitud crece con elongación y
   sin curva tensión-elongación es sin dato. Cambiar anclaje cambia el
   ángulo fuerza-eslabón y con él sen de transmisión (Waldron §3.3).
+- **Momento acumulado oficial (Lenin, 21 Dic 2026):** mₙ =
+  F·g·Lₙ·senθₙ es contribución del eslabón; el momento articular
+  Mⱼ = Σ mₙ de todos los eslabones distales, con signo, dinámica
+  inversa distal→proximal. Vector en muñeca: codo m₅, hombro m₄+m₅.
+  Ejemplo: 20 kg, brazo vertical L₄=0.31, antebrazo horizontal
+  L₅=0.25 → codo y hombro 49.1 N·m en equilibrio. Peso propio de Leva
+  capa etiquetada; sin masa, sin dato. Fijación se declara apoyo
+  externo (reacción paga, acumulación se corta/reduce; sin reacción
+  medida reparto proximal sin dato) o muscular (atleta paga todo).
+  Definición completa en GLOSARIO-CADENA-HML.

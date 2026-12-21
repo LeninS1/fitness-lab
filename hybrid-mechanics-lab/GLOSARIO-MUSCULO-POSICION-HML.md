@@ -20,7 +20,8 @@ incompleto; el protagonista se lee tramo a tramo del recorrido.
 ## Recorrido y dirección de cada eslabón (corrección de Lenin, 18 Dic 2026)
 
 No solo importa la posición de los eslabones frente al vector
-fuerza/peso (θ, momento Mₙ=F·g·Lₙ·senθₙ): importa el recorrido y la
+fuerza/peso (θ, contribución mₙ=F·g·Lₙ·senθₙ y momento articular
+acumulado Mⱼ=Σmₙ distales): importa el recorrido y la
 dirección de cada eslabón al desplazar la masa externa, y no siempre
 deben trabajar todos los eslabones. Kapandji lo sustenta por fases:
 abducción y flexión del hombro se dividen en tres fases (0-60°,
@@ -31,7 +32,10 @@ articulación se mueve o se bloquea (cap. 1, págs. impresas 67 y 69).
   programación. Pecho apoyado en banca fija el tronco para que no
   pague el momento la zona lumbar; en bisagra la rodilla casi no se
   desplaza para que pague la cadera. Si el eslabón que debía estar
-  fijo se mueve, el momento se reparte a otro protagonista.
+  fijo se mueve, el momento se reparte a otro protagonista. Se declara
+  el tipo de fijación (21 Dic 2026): apoyo externo, la reacción paga
+  y la acumulación proximal se corta/reduce; o muscular, el atleta
+  paga el acumulado completo.
 - **Parejas musculares:** un músculo solo a veces no puede ejecutar
   el movimiento; necesita pareja que anule el componente indeseado.
   Kapandji: romboides + redondo mayor para la aducción (sin romboides
@@ -139,8 +143,9 @@ peor ejecución de cada movimiento, y la técnica se modifica en función
 de las dimensiones Lₙ del mecanismo — el cuerpo del atleta. Dos
 atletas con igual L₁+L₂ y distinta razón L₁/L₂ (ej. tibia 48 vs 50 cm
 con fémur 52 cm) no ejecutan igual: cambian ángulos de tobillo/rodilla
-a igual profundidad y qué articulación paga el momento
-Mₙ=F·g·Lₙ·senθₙ. La razón entre eslabones vecinos es variable de
+a igual profundidad y qué articulación paga el momento acumulado
+Mⱼ=Σmₙ distales (mₙ=F·g·Lₙ·senθₙ es solo la contribución del
+eslabón). La razón entre eslabones vecinos es variable de
 técnica, no solo la longitud total.
 
 ### Fronteras antropométricas mexicanas p5-p95
@@ -184,10 +189,11 @@ La calculadora considera el mecanismo completo L₀ pie, L₁ tibia,
 L₂ fémur, L₃ tronco, L₄ brazo y L₅ antebrazo (el ejemplo tibia/fémur
 de Lenin era solo ejemplo), en capas, porque la combinatoria completa
 por centímetro dentro de fronteras p5-p95 sería 73,710 escenarios
-L₁-L₅ (368,550 con L₀) y es redundante: Mₙ depende de su propio
-Lₙ y θₙ, el índice ΣM es separable por eslabón y la técnica se lee
-en razones entre vecinos. Capas en el Excel ángulo-gravedad-F, con F
-y θ editables y fórmulas vivas:
+L₁-L₅ (368,550 con L₀) y es redundante: la contribución mₙ depende de
+su propio Lₙ y θₙ y la técnica se lee en razones entre vecinos; el
+momento articular no es separable, se acumula de distal a proximal
+(Mⱼ=Σmₙ, oficial 21 Dic 2026). Capas en el Excel ángulo-gravedad-F,
+con F y θ editables y fórmulas vivas:
 
 1. Barrido por eslabón (55 escenarios): cada Lₙ de cm en cm en la
    unión de fronteras H/M, demás en p50; ΔM por +1 cm
@@ -198,12 +204,16 @@ y θ editables y fórmulas vivas:
    cadena inferior L₀-L₂ y las 27 de superior L₃-L₅, por sexo.
    L₅ H p95 sigue sin dato limpio y esos escenarios lo declaran.
 4. Escenario libre: L₀-L₅ reales del atleta y θₙ por eslabón →
-   Mₙ por articulación, fuerzas axial/transversal, razones vecinas
-   y posición contra fronteras H/M. Cualquier combinación exacta
-   no tabulada se resuelve aquí, no enumerándola.
+   contribución mₙ por eslabón, momento acumulado Mⱼ por articulación
+   (vector en muñeca, cadena serial declarada), fijación por eslabón
+   (apoyo externo/muscular), fuerzas axial/transversal, razones
+   vecinas y posición contra fronteras H/M. Cualquier combinación
+   exacta no tabulada se resuelve aquí, no enumerándola.
 
-ΣM de cadena/par es índice simplificado con θ común declarado, no
-dinámica inversa completa ni activación muscular.
+Σm de cadena/par con θ común es el acumulado en la base de esa cadena
+solo si es serial sin apoyo externo intermedio; fuera de eso es índice
+simplificado declarado, no dinámica inversa completa ni activación
+muscular.
 
 ## Actualización 19 Dic 2026 — Neumann, EMG Konrad/Winter, cuarta variable
 
