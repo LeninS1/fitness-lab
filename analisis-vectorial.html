@@ -166,6 +166,18 @@
   .optMejoras .efecto{color:var(--muted);font-weight:600}
   .optEstado{color:var(--muted);font-size:11px;line-height:1.4;min-height:15px}
   .optEstado b{color:var(--text)}
+  /* Capas de momento (21 Dic 2026): externa, peso propio de Leva,
+     total y N·m/kg en sublíneas compactas; nada empuja bloques. */
+  .capasLinea{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    margin-top:5px;font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.3}
+  .capasLinea select{padding:3px 4px;border-radius:7px;border:1px solid var(--line);
+    background:var(--surface2);color:var(--text);font:600 10.5px Inter,sans-serif}
+  td.v .capa{display:block;font-family:Inter,sans-serif;font-size:9.5px;
+    font-weight:600;color:var(--muted);line-height:1.25;white-space:nowrap}
+  tr.sin-declarar{opacity:.72}
+  .mjMax .num b small,.optBoxes .num b small{display:block;font-size:8.5px;
+    font-weight:600;color:var(--muted);line-height:1.2}
+  .sinDatoLinea{margin-top:4px;font-size:10.5px;font-weight:600;color:var(--muted)}
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#223047;border-radius:8px}
   ::-webkit-scrollbar-track{background:transparent}
   @media(max-height:950px) and (min-width:1221px){
@@ -203,6 +215,60 @@
     .optFila select{padding:3px 4px;font-size:10.5px}
     .optFila input[type=number]{width:54px;padding:3px 4px}
   }
+  @media(min-width:1221px){
+    main{padding:8px 20px}.col{gap:9px}.card{padding:9px 11px}
+    h3{margin-bottom:6px}
+    .perfilGrid{gap:4px;margin-top:6px}.perfilGrid .num b{font-size:11.5px;padding:2px}
+    .estado{min-height:0;margin-top:3px}
+    .colCentro td{padding-top:2px;padding-bottom:2px}
+    td input[type=number]{padding:2px 4px}
+    .emgGrid{gap:3px}.emgFila{padding:3px 6px}
+    .colDer .movGrid{grid-template-rows:auto auto minmax(52px,1fr) auto}
+    .optGrid{gap:4px}.optMejoras{line-height:1.3}
+    .optBoxes .num b{font-size:10.5px;padding:1px}
+  }
+  @media(max-height:950px) and (min-width:1221px){
+    header{padding:5px 20px 4px}main{padding:6px 20px}
+    .col{gap:7px}.card{padding:7px 10px}h3{margin-bottom:4px}
+    .perfilGrid .num b{font-size:10.5px;padding:1px}
+    .colCentro td{padding-top:1px;padding-bottom:1px}
+    td input[type=range]{margin-top:1px}
+    .emgFila{padding:2px 6px;font-size:9.5px}
+    .emgFila .motivo,.emgFila .medir{font-size:9.5px}
+    .emgRegistro input[type=number]{padding:1px 3px}
+    .emgRegistro input[type=date],.emgRegistro select{padding:1px 3px}
+    .colDer .movGrid{grid-template-rows:auto auto minmax(34px,1fr) auto}
+    .optMejoras{font-size:10px;line-height:1.2}
+    .optEstado{font-size:9.5px}
+    .capasLinea{margin-top:3px;font-size:9.5px}
+    .sinDatoLinea{margin-top:2px;font-size:9.5px}
+    .card{padding:6px 9px}h3{margin-bottom:3px;font-size:10px}
+    .fila button{padding:4px 8px;font-size:11.5px}
+    .perfilGrid{gap:3px}.perfilGrid .num b{font-size:10px;padding:0}
+    .perfilGrid .num span{font-size:6.5px;margin-top:1px}
+    th{padding:2px 3px}td{font-size:11.5px}
+    td input[type=number]{font-size:11px;padding:1px 3px}
+    td input[type=range]{height:14px}
+    td.v{font-size:11.5px}td.v .capa{font-size:8.5px}
+    .optFila button{padding:3px 5px;font-size:10.5px}
+    .optBoxes .num b{font-size:10px;padding:0}
+    .optMejoras{font-size:9.5px;line-height:1.15}
+    .optEstado{font-size:9px}
+    .emgFila{padding:1px 5px}
+    .emgRegistro input[type=number]{font-size:9.5px}
+    .emgRegistro input[type=date],.emgRegistro select{font-size:9.5px}
+    .estadoEmg{font-size:9px}
+    .vectorGrid .num b{padding:1px;font-size:11px}
+    .movFila button{padding:2px 5px;font-size:10.5px}
+    .mjMax .num b{font-size:10px;padding:1px}
+    .optMejoras{line-height:1.1}.optGrid{gap:3px}
+    td:first-child{font-size:10.5px}
+    td.v .capa{font-size:8.5px}
+    .optFila input[type=number]{width:48px}
+    .optFila button{padding:3px 4px;font-size:10px}
+    .colDer .movGrid{grid-template-rows:auto auto minmax(28px,1fr) auto}
+    .emgGrid{gap:2px}
+  }
   @media(max-width:1550px) and (min-width:1221px){.fijo span{display:none}}
   @media(max-width:1220px){
     body{display:block;min-height:0}
@@ -221,13 +287,16 @@
     .escena{height:52vh;min-height:380px}
     td input[type=range]{display:none}
     td input[type=number]{width:52px;padding:3px 4px;font-size:11.5px}
-    td:first-child{font-size:11px}
+    td:first-child{font-size:10.5px}
     td.v{font-size:11px}
     th{font-size:9px;padding:4px 3px;white-space:normal;line-height:1.2;letter-spacing:.04em}
     td{padding:4px 3px}
     .fijo span{display:none}
     input[type=range]{width:80px}
     .num b{font-size:11px}
+    td.v .capa{white-space:normal}
+    .capasLinea select{max-width:100%}
+    .optBoxes .num b,.mjMax .num b{white-space:normal}
   }
 </style>
 </head>
@@ -277,12 +346,12 @@
       <div class="estado" id="estadoPerfil"></div>
     </section>
     <section class="card cardTabla">
-      <h3>Tabla de valores · <span class="formula">Mⱼ = Σ mₙ</span></h3>
+      <h3>Tabla de valores · <span class="formula">Mⱼ = Σ mₙ</span> · cuasiestático</h3>
       <table id="tabla">
         <colgroup>
-          <col style="width:20%"><col style="width:11%"><col style="width:13%">
-          <col style="width:10%"><col style="width:11%"><col style="width:11%">
-          <col style="width:11%"><col style="width:13%">
+          <col style="width:16%"><col style="width:9.5%"><col style="width:11.5%">
+          <col style="width:8.5%"><col style="width:9.5%"><col style="width:9.5%">
+          <col style="width:9.5%"><col style="width:26%">
         </colgroup>
         <thead><tr>
           <th>Eslabón</th><th>Long. (cm)</th><th>θₙ vs vertical (°)</th><th>Fijo</th>
@@ -290,6 +359,15 @@
         </tr></thead>
         <tbody id="tablaBody"></tbody>
       </table>
+      <div class="capasLinea">
+        <span id="capasEstado">Peso propio de Leva: sin dato</span>
+        <label>Fijación
+          <select id="fijacion" aria-label="Fijación declarada">
+            <option value="muscular">muscular · el atleta paga todo</option>
+            <option value="apoyo">apoyo externo · proximal sin dato</option>
+          </select>
+        </label>
+      </div>
     </section>
     <section class="card">
       <h3>Técnica óptima · esquema</h3>
@@ -330,7 +408,7 @@
           <div class="num"><b id="optDeltaCadera">—</b><span>ΔM cadera vs actual</span></div>
         </div>
         <ol class="optMejoras" id="optMejoras"><li>—</li><li>—</li><li>—</li><li>—</li><li>—</li></ol>
-        <div class="optEstado" id="optEstado">Demanda externa Mⱼ en el fondo; sin r(θ) ni fuerza muscular.</div>
+        <div class="optEstado" id="optEstado">Demanda Mⱼ cuasiestática en el fondo; sin r(θ) ni fuerza muscular.</div>
       </div>
     </section>
     </div>
@@ -338,6 +416,7 @@
     <section class="card">
       <h3>Semáforo Norkin · capa EMG</h3>
       <div class="emgGrid" id="emgGrid"></div>
+      <div class="sinDatoLinea">muñeca · pronosupinación: sin dato (sin medición directa con signo)</div>
     </section>
     <section class="card cardMov">
       <h3>Movimiento · esquema</h3>
@@ -392,6 +471,7 @@
           <button type="button" data-comp="3">L₃</button>
           <button type="button" data-comp="4">L₄</button>
           <button type="button" data-comp="5" class="on">L₅</button>
+          <button type="button" data-comp="6" disabled>L₆</button>
         </div>
       </div>
     </section>
@@ -420,7 +500,19 @@ const PRESETS = {
   sentadilla: [0, 28, -58, 32, 55, 55]
 };
 const estado = { F:null, modo:"peso", Fx:0, Fy:0, compEslabon:false, compSel:5,
-  capacidad:{}, emg:{}, masaKg:null, sexo:null };
+  capacidad:{}, emg:{}, masaKg:null, sexo:null, fijacion:"muscular",
+  /* Mano L6 (GLOSARIO-CADENA-HML.md, 21 Dic 2026): muñeca->punto
+     de agarre, opcional y declarada a mano en la página porque
+     depende del implemento, no del formulario del atleta. Sin
+     declarar: lenCm null, vector en muñeca etiquetado; nunca
+     L6 = 0 en silencio ni medida de mano inventada. */
+  mano:{ lenCm:null, phi:10, fijo:false, offset:0 } };
+function manoDeclarada(){ return estado.mano.lenCm > 0; }
+function eslabonMano(){
+  return { id:"L6", sub:"₆", nombre:"Mano", color:"#a78bfa",
+    len:estado.mano.lenCm, phi:estado.mano.phi, fijo:estado.mano.fijo,
+    sentido:-1, distal:"agarre" };
+}
 const $ = id => document.getElementById(id);
 const rad = d => d * Math.PI / 180;
 const clampPhi = d => Math.max(-90, Math.min(90, d));
@@ -464,9 +556,11 @@ function vectorFuerza(){
    fuerza: en pelvis solo L₁/L₂ aportan mₙ y Mⱼ de cadera en
    adelante es cero para la carga externa. */
 function puntoAplicacion(){
-  return (typeof estadoMov !== "undefined" && estadoMov.nombre === "hipthrust")
-    ? { nombre:"pelvis", indice:2, punto:2 }
-    : { nombre:"muñeca", indice:5, punto:5 };
+  if (typeof estadoMov !== "undefined" && estadoMov.nombre === "hipthrust")
+    return { nombre:"pelvis", indice:2, punto:2, etiqueta:"pelvis · L₆ no aplica" };
+  if (manoDeclarada())
+    return { nombre:"agarre", indice:6, punto:6, etiqueta:"agarre · L₆ declarado" };
+  return { nombre:"muñeca", indice:5, punto:5, etiqueta:"con vector en muñeca" };
 }
 function dirEslabon(e){
   const p = rad(e.phi);
@@ -493,17 +587,86 @@ function componentesDe(e, F){
 }
 /* Articulación proximal de cada eslabón: su Mⱼ suma mₙ de ese
    eslabón hacia distal. L0 pie firme no lleva Mⱼ propio. */
-const ARTICULACION = [null, "tobillo", "rodilla", "cadera", "hombro", "codo"];
-function momentosAcumulados(Fv){
+const ARTICULACION = [null, "tobillo", "rodilla", "cadera", "hombro", "codo", "muñeca"];
+function contribuciones(Fv){
   if (!Fv) return null;
   const tope = puntoAplicacion().indice;
   const m = ESLABONES.map((e, i) =>
     (i === 0 || i > tope) ? null : componentesDe(e, Fv).momento);
-  return ESLABONES.map((e, i) => {
+  // m6 firmado por proyección r x F; en Peso = -F*g*L6*sen(theta6)
+  // con el signo de la página (+ antihorario).
+  m.push(tope === 6 ? componentesDe(eslabonMano(), Fv).momento : null);
+  return m;
+}
+function momentosAcumulados(Fv){
+  if (!Fv) return null;
+  const tope = puntoAplicacion().indice;
+  const m = contribuciones(Fv);
+  const salida = ESLABONES.map((e, i) => {
     if (i === 0) return null;
     if (i > tope) return 0; // carga aplicada proximal a la articulación
     return m.slice(i, tope + 1).reduce((s, v) => s + (v || 0), 0);
   });
+  salida.push(tope === 6 ? m[6] : null); // M muñeca = m6 si hay L6
+  return salida;
+}
+/* Peso propio de Leva como capa separada (GLOSARIO-CINETICA-HML.md):
+   cada segmento aporta su peso en su CM y se acumula igual que la
+   carga externa, en la cadena de perfil (un lado). Nunca se suma
+   en silencio: la tabla muestra externa, peso propio y total solo
+   sumando capas declaradas. Sin masa o sin sexo: sin dato.
+   CM de mano: aproximación declarada sobre L6 con la fracción de
+   de Leva aplicada al tramo muñeca->agarre; sin L6 declarado la
+   mano es sin dato y no entra. En hip thrust el banco sostiene
+   tronco/cabeza/brazos: no cargan tobillo/rodilla. */
+function pesoPropioMj(){
+  if (!(estado.masaKg > 0 && estado.sexo && DE_LEVA[estado.sexo])) return null;
+  const T = DE_LEVA[estado.sexo], M = estado.masaKg;
+  const { pts } = puntos();
+  const cmEn = (i, frac) => {
+    const d = dirEslabon(ESLABONES[i]);
+    return { x:pts[i - 1].x + d.x * ESLABONES[i].len / 100 * frac,
+             y:pts[i - 1].y + d.y * ESLABONES[i].len / 100 * frac };
+  };
+  const segs = [
+    { i:1, m:T.tibia[0] * M, p:cmEn(1, 1 - T.tibia[1]) },
+    { i:2, m:T.femur[0] * M, p:cmEn(2, 1 - T.femur[1]) },
+    { i:3, m:T.tronco[0] * M, p:cmEn(3, 1 - T.tronco[1]) },
+    { i:4, m:T.brazo[0] * M, p:cmEn(4, T.brazo[1]) },
+    { i:5, m:T.antebrazo[0] * M, p:cmEn(5, T.antebrazo[1]) }
+  ];
+  const d3 = dirEslabon(ESLABONES[3]);
+  segs.push({ i:3, m:T.cabeza[0] * M,
+    p:{ x:pts[3].x + d3.x * 0.12, y:pts[3].y + d3.y * 0.12 } });
+  if (manoDeclarada()){
+    const d6 = dirEslabon(eslabonMano());
+    const dist = estado.mano.lenCm / 100 * 0.625; // CM aprox. (ejemplo del glosario)
+    segs.push({ i:6, m:T.mano[0] * M,
+      p:{ x:pts[5].x + d6.x * dist, y:pts[5].y + d6.y * dist } });
+  }
+  const hip = typeof estadoMov !== "undefined" && estadoMov.nombre === "hipthrust";
+  const salida = [null];
+  for (let a = 1; a <= 6; a++){
+    if (hip && a >= 3){ salida.push(null); continue; } // banco: sin dato
+    let suma = 0;
+    segs.forEach(sg => {
+      if (hip && sg.i > 2) return;
+      if (sg.i >= a) suma += -sg.m * G * (sg.p.x - pts[a - 1].x);
+    });
+    salida.push(suma);
+  }
+  return salida;
+}
+function cargaDeclarada(){
+  const Fv = vectorFuerza();
+  if (!Fv) return "F sin dato";
+  return estado.modo === "peso"
+    ? "F=" + fmt1(estado.F) + " kg"
+    : "F=" + fmt1(Math.hypot(Fv.x, Fv.y)) + " N";
+}
+function normalizado(M){
+  return (M === null || M === undefined || !(estado.masaKg > 0))
+    ? null : M / estado.masaKg;
 }
 /* ---------- Semáforo Norkin (marco) y capacidad medida ----------
    Rangos AAOS vía Norkin & White, Apéndice A, tal como están en
@@ -550,7 +713,17 @@ function semaforoArticular(art){
   const marco = RANGOS_NORKIN[art] ? RANGOS_NORKIN[art][mov] : null;
   const cap = estado.capacidad[art + "_" + mov];
   const capacidad = (cap === null || cap === undefined) ? null : cap;
-  const base = art + " " + movTxt + " " + fmt1(exc) + "°";
+  /* Ángulo con signo (21 Dic 2026): resta de phi absolutos
+     adyacentes, 0 neutro, + flexión (tobillo dorsiflexión).
+     Mapeo a la convención theta de la página: theta = phi contra
+     vertical, tobillo theta1-theta0(pie firme=0), rodilla
+     theta1-theta2, cadera theta3-theta2, hombro theta4-theta3,
+     codo theta5-theta4. Rango con signo derivado del marco. */
+  const rangoPos = RANGOS_NORKIN[art][art === "tobillo" ? "dorsiflexion" : "flexion"];
+  const rangoNeg = RANGOS_NORKIN[art][art === "tobillo" ? "flexion_plantar" : "extension"];
+  const rangoFirmado = (rangoNeg ? "−" + rangoNeg : "0") + "..+" + rangoPos + "°";
+  const firmado = (a > 0 ? "+" : a < 0 ? "−" : "") + fmt1(Math.abs(a)) + "°";
+  const base = firmado + " " + movTxt + " · rango " + rangoFirmado;
   let color, motivo;
   if (marco === null || marco === undefined){
     color = "sindato"; motivo = base + " · marco sin dato";
@@ -567,14 +740,15 @@ function semaforoArticular(art){
     motivo = base + " > capacidad " + fmt1(capacidad) + "°, dentro de Norkin " + marco + "°";
   } else if (marco > 0 && exc > marco - MARGEN_BORDE){
     color = "amarillo";
-    motivo = base + " cerca del borde Norkin " + marco + "° (margen " + MARGEN_BORDE + "°)" +
+    motivo = base + " · borde Norkin (margen " + MARGEN_BORDE + "°)" +
       (capacidad === null ? " · capacidad sin dato" : "");
   } else {
     color = "verde";
-    motivo = base + " · Norkin " + marco + "°" +
+    motivo = base +
       (capacidad === null ? " · capacidad sin dato" : " · capacidad " + fmt1(capacidad) + "°");
   }
-  return { art, movimiento:mov, angulo:a, excursion:exc, marco, capacidad, color, motivo };
+  return { art, movimiento:mov, angulo:a, excursion:exc, marco, capacidad,
+    rangoFirmado, color, motivo };
 }
 /* Capa EMG: no se mide EMG en la página. Candidato solo si ya
    existe en GLOSARIO-MUSCULO-POSICION-HML.md; si no, «sin dato».
@@ -618,6 +792,11 @@ function puntos(){
     const e = ESLABONES[i], d = dirEslabon(e), prev = pts[pts.length - 1];
     pts.push({ x: prev.x + d.x * e.len / 100, y: prev.y + d.y * e.len / 100, nombre:e.distal });
   }
+  if (manoDeclarada()){
+    const d6 = dirEslabon(eslabonMano()), muneca = pts[5];
+    pts.push({ x:muneca.x + d6.x * estado.mano.lenCm / 100,
+               y:muneca.y + d6.y * estado.mano.lenCm / 100, nombre:"agarre" });
+  }
   return { tobillo, pts,
     talon:{ x:-L0 * 0.30, y:0 }, punta:{ x:L0 * 0.70, y:0 } };
 }
@@ -645,8 +824,62 @@ ESLABONES.forEach((e, i) => {
       (ARTICULACION[i] ? '<span class="art"><span class="puntoSem" data-sem="' + i + '"></span>' + ARTICULACION[i] + "</span>" : "") + "</td>";
   tbody.appendChild(tr);
 });
+/* Fila L6 mano: preimpresa en sin dato; solo entra si Lenin
+   declara muñeca->agarre a mano. Sin declarar no hay eslabón,
+   ni vector en agarre, ni peso propio de mano. */
+const trL6 = document.createElement("tr");
+trL6.id = "fila-L6";
+trL6.innerHTML =
+  '<td><span class="punto" style="background:#a78bfa"></span>Mano · L₆' +
+    '<span style="display:block;margin-left:15px;color:var(--muted);font-size:10.5px;font-weight:600;line-height:1.2">muñeca→agarre · declarar</span></td>' +
+  '<td><input type="number" min="0" step="0.5" data-len6="1" placeholder="sin dato" aria-label="Longitud L6 muñeca a agarre en cm"></td>' +
+  '<td><input type="number" min="-90" max="90" step="1" data-phi6="1" aria-label="Ángulo L6">' +
+    '<input type="range" min="-90" max="90" step="1" data-slider6="1" aria-label="Deslizador L6"></td>' +
+  '<td><label class="fijo"><input type="checkbox" data-fijo6="1"><span>Fijo</span></label></td>' +
+  '<td class="v" data-axial="6">—</td>' +
+  '<td class="v" data-transv="6">—</td>' +
+  '<td class="v" data-momento="6">—</td>' +
+  '<td class="v"><span data-acum="6">—</span>' +
+    '<span class="art"><span class="puntoSem" data-sem="6"></span>muñeca</span></td>';
+tbody.appendChild(trL6);
 function fmt(v){ return v === null ? "—" : v.toFixed(2); }
 function sincronizarTabla(){
+  const FvTabla = vectorFuerza();
+  const MjExt = FvTabla ? momentosAcumulados(FvTabla) : null;
+  const MjPP = pesoPropioMj();
+  const apoyo = estado.fijacion === "apoyo";
+  const hip = estadoMov.nombre === "hipthrust";
+  const capasEl = $("capasEstado");
+  if (capasEl){
+    capasEl.textContent = "cuasiestático · " + cargaDeclarada() + " · " +
+      puntoAplicacion().etiqueta + " · " +
+      (MjPP ? "peso propio de Leva (" + estado.sexo + ", " + fmt1(estado.masaKg) +
+          " kg, cadena de perfil" + (manoDeclarada() ? "" : ", mano sin dato sin L₆") + ")"
+        : "peso propio de Leva: sin dato (masa/sexo)") +
+      (apoyo ? " · apoyo externo: reparto proximal sin dato" : " · fijación muscular");
+  }
+  const pintarCapas = (i) => {
+    const celda = tbody.querySelector('[data-acum="' + i + '"]');
+    const proximalSinDato = apoyo && !hip && i >= 1 && i <= 4;
+    if (proximalSinDato){
+      celda.innerHTML = "sin dato" +
+        '<span class="capa">apoyo externo · proximal</span>';
+      return;
+    }
+    const ext = MjExt ? MjExt[i] : null;
+    const pp = MjPP ? MjPP[i] : null;
+    const total = (ext !== null && ext !== undefined && pp !== null && pp !== undefined)
+      ? ext + pp : null;
+    const comparable = total !== null ? total
+      : (ext !== null && ext !== undefined ? ext : pp);
+    const norm = normalizado(comparable);
+    celda.innerHTML = fmt(ext === undefined ? null : ext) +
+      '<span class="capa" title="peso propio de Leva · total capas declaradas · normalizado con carga declarada">pp ' +
+        (pp === null || pp === undefined ? "sin dato" : fmt1(pp)) +
+        (total !== null ? " Σ " + fmt1(total) : "") +
+        " · " + (norm === null ? "—/kg" : fmt(norm) + "/kg") +
+        " " + cargaDeclarada().replace("F=", "F") + "</span>";
+  };
   ESLABONES.forEach((e, i) => {
     const fila = $("fila-" + e.id);
     fila.classList.toggle("es-fijo", e.fijo);
@@ -661,19 +894,17 @@ function sincronizarTabla(){
     }
     const fijoIn = tbody.querySelector('[data-fijo="' + i + '"]');
     fijoIn.checked = e.fijo;
-    let axial = "—", transv = "—", mom = "—", acum = "—";
+    let axial = "—", transv = "—", mom = "—";
     const Fv = vectorFuerza();
-    if (i > 0 && Fv){
-      acum = fmt(momentosAcumulados(Fv)[i]);
-      if (i <= puntoAplicacion().indice){
-        const c = componentesDe(e, Fv);
-        axial = fmt(c.axial); transv = fmt(c.transversal); mom = fmt(c.momento);
-      }
+    if (i > 0 && Fv && i <= puntoAplicacion().indice){
+      const c = componentesDe(e, Fv);
+      axial = fmt(c.axial); transv = fmt(c.transversal); mom = fmt(c.momento);
     }
     tbody.querySelector('[data-axial="' + i + '"]').textContent = axial;
     tbody.querySelector('[data-transv="' + i + '"]').textContent = transv;
     tbody.querySelector('[data-momento="' + i + '"]').textContent = mom;
-    tbody.querySelector('[data-acum="' + i + '"]').textContent = acum;
+    if (i === 0) tbody.querySelector('[data-acum="0"]').textContent = "—";
+    else pintarCapas(i);
     if (ARTICULACION[i]){
       const sem = semaforoArticular(ARTICULACION[i]);
       const punto = tbody.querySelector('[data-sem="' + i + '"]');
@@ -682,6 +913,38 @@ function sincronizarTabla(){
       fila.title = sem.motivo;
     }
   });
+  // Fila L6
+  const fila6 = $("fila-L6");
+  const declarada = manoDeclarada();
+  fila6.classList.toggle("sin-declarar", !declarada);
+  fila6.classList.toggle("es-fijo", declarada && estado.mano.fijo);
+  const len6 = tbody.querySelector("[data-len6]");
+  if (document.activeElement !== len6)
+    len6.value = declarada ? estado.mano.lenCm : "";
+  const phi6 = tbody.querySelector("[data-phi6]");
+  const slider6 = tbody.querySelector("[data-slider6]");
+  if (document.activeElement !== phi6) phi6.value = Math.round(estado.mano.phi);
+  slider6.value = estado.mano.phi;
+  phi6.disabled = !declarada || estado.mano.fijo;
+  slider6.disabled = !declarada || estado.mano.fijo;
+  tbody.querySelector("[data-fijo6]").checked = estado.mano.fijo;
+  tbody.querySelector("[data-fijo6]").disabled = !declarada;
+  let ax6 = "—", tr6 = "—", mo6 = "—";
+  if (declarada && FvTabla && puntoAplicacion().indice === 6){
+    const c6 = componentesDe(eslabonMano(), FvTabla);
+    ax6 = fmt(c6.axial); tr6 = fmt(c6.transversal); mo6 = fmt(c6.momento);
+  }
+  tbody.querySelector('[data-axial="6"]').textContent = ax6;
+  tbody.querySelector('[data-transv="6"]').textContent = tr6;
+  tbody.querySelector('[data-momento="6"]').textContent = mo6;
+  if (declarada && !hip) pintarCapas(6);
+  else tbody.querySelector('[data-acum="6"]').innerHTML = hip && declarada
+    ? "—" + '<span class="capa">L₆ no aplica en pelvis</span>'
+    : "—" + '<span class="capa">sin declarar</span>';
+  const sem6 = tbody.querySelector('[data-sem="6"]');
+  sem6.style.background = COLOR_SEM.sindato;
+  sem6.title = "muñeca: sin dato sin medición directa con signo";
+  fila6.title = sem6.title;
 }
 tbody.addEventListener("input", ev => {
   const t = ev.target;
@@ -698,10 +961,33 @@ tbody.addEventListener("input", ev => {
   } else if (t.dataset.fijo !== undefined){
     const i = +t.dataset.fijo;
     if (i > 0) ESLABONES[i].fijo = t.checked;
+  } else if (t.dataset.len6 !== undefined){
+    const v = parseFloat(t.value);
+    if (isNaN(v) || v <= 0){ estado.mano.lenCm = null; }
+    else {
+      if (!manoDeclarada()){ // al declarar, mano alineada al antebrazo
+        estado.mano.phi = ESLABONES[5].phi; estado.mano.offset = 0;
+      }
+      estado.mano.lenCm = v;
+    }
+  } else if (t.dataset.phi6 !== undefined || t.dataset.slider6 !== undefined){
+    pausarMovimiento();
+    if (manoDeclarada() && !estado.mano.fijo){
+      const v = parseFloat(t.value);
+      if (!isNaN(v)){
+        estado.mano.phi = clampPhi(v);
+        estado.mano.offset = estado.mano.phi - ESLABONES[5].phi;
+      }
+    }
+  } else if (t.dataset.fijo6 !== undefined){
+    estado.mano.fijo = t.checked;
   }
   actualizar();
 });
 tbody.addEventListener("change", () => actualizar());
+$("fijacion").addEventListener("change", () => {
+  estado.fijacion = $("fijacion").value; actualizar();
+});
 
 /* ---------- Vector de fuerza: Fx/Fy, modos Peso y Máquina ---------- */
 function fmt1(v){ return (Math.round(v * 10) / 10).toString().replace(/\.0$/, ""); }
@@ -779,7 +1065,7 @@ function sincronizarComp(){
   if (estado.compSel > tope) estado.compSel = tope;
   document.querySelectorAll("[data-comp]").forEach(b =>
     b.disabled = +b.dataset.comp > tope);
-  $("puntoAplicacion").textContent = puntoAplicacion().nombre;
+  $("puntoAplicacion").textContent = puntoAplicacion().etiqueta;
   $("compToggle").classList.toggle("on", estado.compEslabon);
   $("compToggle").setAttribute("aria-pressed", estado.compEslabon ? "true" : "false");
   $("compSel").classList.toggle("apagado", !estado.compEslabon);
@@ -799,6 +1085,8 @@ document.querySelectorAll(".preset").forEach(btn => {
     pausarMovimiento();
     const p = poseConTopes(PRESETS[btn.dataset.preset].slice(1));
     ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = limitarPhi(i, p[i - 1]); });
+    if (manoDeclarada() && !estado.mano.fijo)
+      estado.mano.phi = clampPhi(ESLABONES[5].phi + estado.mano.offset);
     actualizar();
   });
 });
@@ -828,7 +1116,7 @@ function dibujar(){
 
   const suma = (ESLABONES[1].len + ESLABONES[2].len + ESLABONES[3].len) / 100;
   const k = Math.max(1, suma / 1.42);
-  const xMin = -0.95 * k, xMax = 1.18 * k, yMin = -0.14 * k, yMax = 1.80 * k;
+  const xMin = -1.12 * k, xMax = 1.20 * k, yMin = -0.14 * k, yMax = 1.80 * k;
   const esc = Math.min(W / (xMax - xMin), H / (yMax - yMin));
   const ox = (W - (xMax - xMin) * esc) / 2 - xMin * esc;
   const oy = (H - (yMax - yMin) * esc) / 2 + yMax * esc;
@@ -893,6 +1181,22 @@ function dibujar(){
     ctx.font = "800 12px Inter,sans-serif";
     ctx.fillText("L" + e.sub + (e.fijo ? " fijo" : ""), mx + px * 14 - 4, my + py * 14 + 4);
   }
+  // Mano L6 declarada: muñeca -> agarre, donde entra el vector.
+  if (manoDeclarada() && pts[6]){
+    const a = X(pts[5]), b = X(pts[6]);
+    if (estado.mano.fijo){
+      ctx.strokeStyle = "rgba(230,235,242,.4)"; ctx.lineWidth = 13;
+      ctx.setLineDash([3, 6]);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.strokeStyle = "#a78bfa"; ctx.lineWidth = 7; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.fillStyle = "#a78bfa"; ctx.textAlign = "left";
+    ctx.font = "800 12px Inter,sans-serif";
+    ctx.fillText("L₆" + (estado.mano.fijo ? " fijo" : ""),
+      (a.x + b.x) / 2 - 4, (a.y + b.y) / 2 - 12);
+  }
   // Flechas curvas de momento articular Mⱼ acumulado (orden de
   // Lenin, 21 Dic 2026): arco blanco pequeño con punta alrededor de cada
   // articulación, sentido según el signo de Mⱼ (+ antihorario,
@@ -906,6 +1210,8 @@ function dibujar(){
     const rArco = W < 560 ? 11 : 13;
     const BLANCO_MOMENTO = "#ffffff";
     for (let i = 1; i < ESLABONES.length; i++){
+      if (estado.fijacion === "apoyo" && estadoMov.nombre !== "hipthrust" && i <= 4)
+        continue; // reparto proximal sin dato, sin flecha inventada
       const M = Mj[i];
       if (M === null || Math.abs(M) < 0.05) continue;
       const c = X(pts[i - 1]); // tobillo, rodilla, cadera, hombro, codo
@@ -948,8 +1254,11 @@ function dibujar(){
     ctx.fill();
     ctx.strokeStyle = "#0a0d12"; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = "#c7d2e0"; ctx.font = "600 11.5px Inter,sans-serif";
-    if (p.nombre === "muñeca"){ ctx.textAlign = "left"; ctx.fillText(p.nombre, s.x + 11, s.y + 4); }
-    else { ctx.textAlign = "right"; ctx.fillText(p.nombre, s.x - 11, s.y + 4); }
+    if (p.nombre === "muñeca" && manoDeclarada()){
+      ctx.textAlign = "center"; ctx.fillText(p.nombre, s.x, s.y + 20);
+    } else if (p.nombre === "muñeca" || p.nombre === "agarre"){
+      ctx.textAlign = "left"; ctx.fillText(p.nombre, s.x + 11, s.y + 4);
+    } else { ctx.textAlign = "right"; ctx.fillText(p.nombre, s.x - 11, s.y + 4); }
   });
   // Vector de fuerza en la muñeca: ROJO saturado, grueso, con punta
   // grande y etiqueta roja (orden de Lenin, 21 Dic 2026). Se define
@@ -1012,7 +1321,7 @@ function dibujar(){
     // Máquina se construye contra el eslabón igual. Valores =
     // axial/transversal de la tabla para ese eslabón.
     if (estado.compEslabon && mag > 0){
-      const eSel = ESLABONES[estado.compSel];
+      const eSel = estado.compSel === 6 ? eslabonMano() : ESLABONES[estado.compSel];
       const u = dirEslabon(eSel);
       const cSel = componentesDe(eSel, Fv);
       const axialFirmada = Fv.x * u.x + Fv.y * u.y;
@@ -1069,7 +1378,8 @@ function dibujar(){
   ctx.strokeStyle = ROJO_VECTOR; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = ROJO_VECTOR; ctx.font = "800 11px Inter,sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText(aplicacion.nombre, aS.x + 13, aS.y - 10);
+  if (aplicacion.nombre !== "agarre")
+    ctx.fillText(aplicacion.nombre, aS.x + 13, aS.y - 10);
   vista.puntaVector = { x:bS.x, y:bS.y };
   vista.escF = escF; vista.k = k;
   vista.puntosPantalla = pts.map(p => { const s = X(p); return { nombre:p.nombre, x:s.x, y:s.y }; });
@@ -1101,7 +1411,12 @@ canvas.addEventListener("pointerdown", ev => {
     const d = Math.hypot(s.x - p.x, s.y - p.y);
     if (d < dist){ dist = d; mejor = i; }
   });
-  if (mejor > 0 && !ESLABONES[mejor].fijo){
+  if (mejor === 6 && manoDeclarada() && !estado.mano.fijo){
+    pausarMovimiento();
+    arrastrando = 6;
+    try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+    moverArrastre(ev);
+  } else if (mejor > 0 && mejor < 6 && !ESLABONES[mejor].fijo){
     pausarMovimiento();
     arrastrando = mejor;
     try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -1123,7 +1438,8 @@ function moverPuntaVector(ev){
   actualizar();
 }
 function moverArrastre(ev){
-  const i = arrastrando, e = ESLABONES[i];
+  const i = arrastrando;
+  const e = i === 6 ? eslabonMano() : ESLABONES[i];
   if (e.fijo) return;
   const p = posCanvas(ev);
   const mundo = { x:(p.x - vista.ox) / vista.esc, y:(vista.oy - p.y) / vista.esc };
@@ -1132,7 +1448,14 @@ function moverArrastre(ev){
   const phi = e.sentido >= 0
     ? Math.atan2(dx, dy) * 180 / Math.PI
     : Math.atan2(dx, -dy) * 180 / Math.PI;
-  e.phi = limitarPhi(i, phi);
+  if (i === 6){
+    estado.mano.phi = clampPhi(phi);
+    estado.mano.offset = estado.mano.phi - ESLABONES[5].phi;
+  } else {
+    e.phi = limitarPhi(i, phi);
+    if (i === 5 && manoDeclarada() && !estado.mano.fijo)
+      estado.mano.phi = clampPhi(e.phi + estado.mano.offset);
+  }
   actualizar();
 }
 
@@ -1238,6 +1561,8 @@ function aplicarPoseMovimiento(){
   const pose = poseConTopes(poseMovimiento(estadoMov.nombre, estadoMov.t));
   ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = limitarPhi(i, pose[i - 1],
     [0].concat(pose)); });
+  if (manoDeclarada() && !estado.mano.fijo)
+    estado.mano.phi = clampPhi(ESLABONES[5].phi + estado.mano.offset);
 }
 function sincronizarMovimientoUI(){
   document.querySelectorAll("[data-mov]").forEach(b =>
@@ -1301,15 +1626,19 @@ function serieMj(){
   const Fv = vectorFuerza();
   if (!Fv) return null;
   const guardado = ESLABONES.map(e => e.phi);
+  const guardado6 = estado.mano.phi;
   const serie = ARTICULACIONES.map(() => []);
   for (let k = 0; k <= 100; k++){
     const pose = poseConTopes(poseMovimiento(estadoMov.nombre, k / 100));
     ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = limitarPhi(i, pose[i - 1],
       [0].concat(pose)); });
+    if (manoDeclarada() && !estado.mano.fijo)
+      estado.mano.phi = clampPhi(ESLABONES[5].phi + estado.mano.offset);
     const Mj = momentosAcumulados(Fv);
     ARTICULACIONES.forEach((art, j) => serie[j].push(Mj[j + 1]));
   }
   ESLABONES.forEach((e, i) => { e.phi = guardado[i]; });
+  estado.mano.phi = guardado6;
   return serie;
 }
 function dibujarGraficaMj(){
@@ -1329,7 +1658,8 @@ function dibujarGraficaMj(){
     g.textAlign = "center";
     g.fillText("Mⱼ(t) · sin dato (sin F)", W / 2, H / 2 + 4);
     ARTICULACIONES.forEach(art =>
-      document.querySelector('[data-mjmax="' + art + '"]').textContent = "—");
+      document.querySelector('[data-mjmax="' + art + '"]').innerHTML =
+        "—<small>— N·m/kg</small>");
     return;
   }
   let maxAbs = 1;
@@ -1339,7 +1669,13 @@ function dibujarGraficaMj(){
   const Y = v => H / 2 - v / maxAbs * (H / 2 - Math.max(padT, padB));
   g.strokeStyle = "#26334a"; g.lineWidth = 1;
   g.beginPath(); g.moveTo(padL, Y(0)); g.lineTo(W - padR, Y(0)); g.stroke();
+  const apoyoGraf = estado.fijacion === "apoyo" && estadoMov.nombre !== "hipthrust";
   ARTICULACIONES.forEach((art, j) => {
+    if (apoyoGraf && art !== "codo"){
+      document.querySelector('[data-mjmax="' + art + '"]').innerHTML =
+        "sin dato<small>apoyo externo</small>";
+      return;
+    }
     g.strokeStyle = COLOR_MJ[art]; g.lineWidth = 1.8; g.beginPath();
     serie[j].forEach((v, k) => {
       const x = X(k / 100), y = Y(v);
@@ -1347,12 +1683,16 @@ function dibujarGraficaMj(){
     });
     g.stroke();
     const maximo = Math.max.apply(null, serie[j].map(Math.abs));
-    document.querySelector('[data-mjmax="' + art + '"]').textContent = fmt1(maximo);
+    const normMax = normalizado(maximo);
+    document.querySelector('[data-mjmax="' + art + '"]').innerHTML =
+      fmt1(maximo) + "<small>" +
+      (normMax === null ? "— N·m/kg" : fmt(normMax) + " N·m/kg") + "</small>";
   });
   g.strokeStyle = "#ffffff"; g.lineWidth = 1.4;
   g.beginPath(); g.moveTo(X(estadoMov.t), 3); g.lineTo(X(estadoMov.t), H - 3); g.stroke();
   g.fillStyle = "#8b98a9"; g.font = "600 9.5px Inter,sans-serif"; g.textAlign = "left";
-  g.fillText("Mⱼ(t) N·m · ±" + fmt1(maxAbs), padL + 2, 11);
+  g.fillText("Mⱼ(t) cuasiestático N·m · ±" + fmt1(maxAbs) + " · " +
+    cargaDeclarada() + " · " + puntoAplicacion().etiqueta, padL + 2, 11);
 }
 
 /* ---------- Optimizador de técnica (21 Dic 2026) ----------
@@ -1391,12 +1731,20 @@ function puntosPose(pose){ // pose [θ₁..θ₅], origen tobillo
     pts.push({ x:prev.x + d.x * ESLABONES[i].len / 100,
                y:prev.y + d.y * ESLABONES[i].len / 100 });
   }
+  if (manoDeclarada()){
+    const phi6 = estado.mano.fijo ? estado.mano.phi
+      : clampPhi(pose[4] + estado.mano.offset);
+    const p6 = rad(phi6);
+    pts.push({ x:pts[5].x + Math.sin(p6) * estado.mano.lenCm / 100,
+               y:pts[5].y - Math.cos(p6) * estado.mano.lenCm / 100 });
+  }
   return pts;
 }
 function momentosPose(patron, pose){
   const pts = puntosPose(pose);
   const Fv = vectorFuerza();
-  const indiceCarga = patron === "hipthrust" ? 2 : 5;
+  const indiceCarga = patron === "hipthrust" ? 2
+    : (manoDeclarada() ? 6 : 5);
   const puntoCarga = pts[indiceCarga];
   const conPesoPropio = !!(estado.masaKg > 0 && estado.sexo && DE_LEVA[estado.sexo]);
   if (!Fv && !conPesoPropio) return null;
@@ -1416,9 +1764,12 @@ function momentosPose(patron, pose){
     segs.push({ i:3, m:T.tronco[0] * M, p:cm(3, 1 - T.tronco[1]) });
     segs.push({ i:4, m:2 * T.brazo[0] * M, p:cm(4, T.brazo[1]) });
     segs.push({ i:5, m:2 * T.antebrazo[0] * M, p:cm(5, T.antebrazo[1]) });
-    const d5 = dirPhi(5, pose[4]);
-    segs.push({ i:5, m:2 * T.mano[0] * M,
-      p:{ x:pts[5].x + d5.x * 0.08, y:pts[5].y + d5.y * 0.08 } });
+    if (manoDeclarada() && pts[6]){
+      // CM de mano aprox. sobre L6 declarado (ver pesoPropioMj).
+      segs.push({ i:5, m:2 * T.mano[0] * M,
+        p:{ x:pts[5].x + (pts[6].x - pts[5].x) * 0.625,
+            y:pts[5].y + (pts[6].y - pts[5].y) * 0.625 } });
+    }
     const d3 = dirPhi(3, pose[2]);
     segs.push({ i:3, m:T.cabeza[0] * M,
       p:{ x:pts[3].x + d3.x * 0.12, y:pts[3].y + d3.y * 0.12 } });
@@ -1449,7 +1800,8 @@ function momentosPose(patron, pose){
     comX = puntoCarga.x;
   }
   return { Mj, comX, hipY:pts[2].y, pts, conPesoPropio,
-    conCarga:!!Fv, puntoCarga: patron === "hipthrust" ? "pelvis" : "muñeca" };
+    conCarga:!!Fv, puntoCarga: patron === "hipthrust" ? "pelvis · L₆ no aplica"
+      : (manoDeclarada() ? "agarre · L₆ declarado" : "muñeca · con vector en muñeca") };
 }
 function costoPose(objetivo, Mj){
   const a = Math.abs(Mj.tobillo), r = Math.abs(Mj.rodilla), c = Math.abs(Mj.cadera);
@@ -1578,7 +1930,10 @@ function mejorasTecnica(patron, objetivo, actualPose, mejor, envolvente){
     const dMj = Math.abs(r1.Mj[artMayor]) -
       Math.abs(momentosPose(patron, actualPose).Mj[artMayor]);
     lista.push({ texto:c.texto(dTotal) + " (" + fmt1(Math.abs(dTotal / 2)) + "° en este paso)",
-      efecto:"Δ|M| " + artMayor + " " + (dMj >= 0 ? "+" : "") + fmt1(dMj) + " N·m",
+      efecto:"Δ|M| " + artMayor + " " + (dMj >= 0 ? "+" : "") + fmt1(dMj) + " N·m" +
+        (normalizado(dMj) === null ? " · — N·m/kg"
+          : " · " + (normalizado(dMj) >= 0 ? "+" : "") + fmt(normalizado(dMj)) + " N·m/kg") +
+        " · " + cargaDeclarada(),
       ganancia });
     // Cambio grande: segundo paso del mismo variable, para adoptar
     // por etapas y no todo de golpe (Lenin, 21 Dic 2026).
@@ -1648,8 +2003,12 @@ function pintarOptimizador(res){
   [["optDeltaTobillo","tobillo"],["optDeltaRodilla","rodilla"],
    ["optDeltaCadera","cadera"]].forEach(([id, art]) => {
     const d = res.delta[art];
-    $(id).textContent = (d.d >= 0 ? "+" : "") + fmt1(d.d) + " N·m" +
-      (d.pct === null ? "" : " (" + (d.pct >= 0 ? "+" : "") + fmt1(d.pct) + "%)");
+    const normD = normalizado(d.d);
+    $(id).innerHTML = (d.d >= 0 ? "+" : "") + fmt1(d.d) + " N·m" +
+      (d.pct === null ? "" : " (" + (d.pct >= 0 ? "+" : "") + fmt1(d.pct) + "%)") +
+      "<small>" + (normD === null ? "— N·m/kg"
+        : (normD >= 0 ? "+" : "") + fmt(normD) + " N·m/kg") +
+      " · " + cargaDeclarada() + "</small>";
   });
   if (res.mejoras.dentro){
     const li = document.createElement("li");
@@ -1668,10 +2027,13 @@ function pintarOptimizador(res){
     }
   }
   $("optAplicar").disabled = false;
-  const modelo = (res.conPesoPropio
-      ? "peso propio de Leva (" + estado.sexo + ") + " : "solo ") +
-    (res.conCarga ? "carga en " + res.puntoCarga : "sin carga externa (F sin dato)") +
-    (res.conPesoPropio ? "" : " · masa/sexo sin dato");
+  const modelo = "cuasiestático · " + (res.conPesoPropio
+      ? "peso propio de Leva bilateral (" + estado.sexo + ") + " : "solo ") +
+    (res.conCarga ? "carga en " + res.puntoCarga + " · " + cargaDeclarada()
+      : "sin carga externa (F sin dato)") +
+    (res.conPesoPropio ? "" : " · masa/sexo sin dato") +
+    (estado.fijacion === "apoyo"
+      ? " · fijación apoyo externo declarada en tabla" : " · fijación muscular");
   $("optEstado").innerHTML = "<b>" + MOVIMIENTOS[res.patron].nombre + "</b> · " +
     modelo + " · actual: " + res.fuenteActual + " · " +
     res.validas + " poses válidas de " + res.combinaciones +
@@ -1690,9 +2052,11 @@ document.querySelectorAll("[data-objetivo]").forEach(b =>
 $("optMasa").addEventListener("input", () => {
   const v = parseFloat($("optMasa").value);
   estado.masaKg = isNaN(v) || v <= 0 ? null : v;
+  actualizar();
 });
 $("optSexo").addEventListener("change", () => {
   estado.sexo = $("optSexo").value || null;
+  actualizar();
 });
 $("optCorrer").addEventListener("click", () => {
   estadoMov.nombre = estadoOpt.patron;
@@ -1839,14 +2203,33 @@ window.HMLVectorial = {
   semaforo: () => ARTICULACIONES.map(semaforoArticular),
   estado: () => ({ F: estado.F, modo: estado.modo, Fx: estado.Fx, Fy: estado.Fy,
     vector: vectorFuerza(),
-    eslabones: ESLABONES.map(e => ({ id:e.id, len:e.len, phi:e.phi, fijo:e.fijo })) }),
+    eslabones: ESLABONES.map(e => ({ id:e.id, len:e.len, phi:e.phi, fijo:e.fijo })),
+    mano:{ lenCm:estado.mano.lenCm, phi:estado.mano.phi, fijo:estado.mano.fijo },
+    fijacion:estado.fijacion, masaKg:estado.masaKg, sexo:estado.sexo }),
   movimiento: () => ({ nombre:estadoMov.nombre, t:estadoMov.t,
     reproduciendo:estadoMov.reproduciendo, velocidad:estadoMov.velocidad, bucle:estadoMov.bucle }),
   aplicarMovimiento: (nombre, t) => { pausarMovimiento(); estadoMov.nombre = nombre;
     estadoMov.t = Math.max(0, Math.min(1, t)); aplicarPoseMovimiento(); actualizar();
     return poseMovimiento(nombre, estadoMov.t); },
   serieMj, poseMovimiento, limitarPhi, poseConTopes, puntoAplicacion,
-  optimizarTecnica, momentosPose,
+  optimizarTecnica, momentosPose, contribuciones, pesoPropioMj,
+  manoDeclarada, normalizado, cargaDeclarada,
+  fijarMano: (lenCm, phi) => {
+    estado.mano.lenCm = (lenCm > 0) ? lenCm : null;
+    if (phi !== undefined){ estado.mano.phi = clampPhi(phi);
+      estado.mano.offset = estado.mano.phi - ESLABONES[5].phi; }
+    actualizar();
+  },
+  fijarFijacion: (f) => { estado.fijacion = f; $("fijacion").value = f; actualizar(); },
+  fijarPose: (pose, longitudes) => {
+    if (longitudes) longitudes.forEach((v, i) => { if (v > 0) ESLABONES[i].len = v; });
+    const p = poseConTopes(pose);
+    ESLABONES.forEach((e, i) => { if (i > 0) e.phi = p[i - 1]; });
+    if (manoDeclarada() && !estado.mano.fijo)
+      estado.mano.phi = clampPhi(ESLABONES[5].phi + estado.mano.offset);
+    actualizar();
+  },
+  fijarF: (kg) => { estado.modo = "peso"; estado.F = kg; actualizar(); },
   fijarOpt: (patron, objetivo, masaKg, sexo, poseActual) => {
     if (patron) { estadoOpt.patron = patron; estadoMov.nombre = patron; }
     if (objetivo) estadoOpt.objetivo = objetivo;
