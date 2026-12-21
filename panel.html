@@ -21,8 +21,8 @@
   .badge{font-size:10px;font-weight:800;letter-spacing:.16em;color:#111;
     background:var(--accent);border-radius:5px;padding:3px 8px}
   /* Navegación de dimensiones (21 Dic 2026): header idéntico en
-     todas las ventanas del sitio; cada dimensión es un enlace más
-     en .dimensiones, ninguna es inicio ni casa. */
+     todas las páginas del sitio; Inicio es la primera pestaña y
+     cada dimensión es un enlace más en .dimensiones. */
   .dimensiones{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;
     justify-content:flex-end;background:var(--surface2);
     border:1px solid var(--line);border-radius:10px;padding:3px}
@@ -118,6 +118,7 @@
 <header>
   <h1><span class="hml">MECHANIZED LAB</span></h1><span class="badge">HML</span>
   <nav class="dimensiones" aria-label="Dimensiones">
+    <a href="inicio.html">Inicio</a>
     <a href="panel.html" class="activa" aria-current="page">Panel de análisis</a>
     <a href="analisis-vectorial.html">Análisis Vectorial</a>
   </nav>
