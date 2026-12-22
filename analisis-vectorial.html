@@ -784,7 +784,11 @@ function angulosArticulares(){
     tobillo: phi[1],              // tibia vs pie firme, + dorsiflexión
     rodilla: phi[1] - phi[2],     // tibia vs fémur, + flexión
     cadera:  phi[3] - phi[2],     // tronco vs fémur, + flexión
-    hombro:  phi[4] - phi[3],     // brazo vs tronco, + flexión
+    hombro:  phi[4] + phi[3],     // brazo vs tronco, + flexión:
+    // θ₃ se mide desde la vertical hacia arriba y θ₄ desde la
+    // vertical hacia abajo (sentido -1); referencias opuestas,
+    // la flexión es la suma. Con la resta, una bisagra real
+    // (tronco inclinado, brazo colgando) marcaba extensión roja.
     codo:    phi[5] - phi[4]      // antebrazo vs brazo, + flexión
   };
 }
@@ -815,8 +819,9 @@ function semaforoArticular(art){
      adyacentes, 0 neutro, + flexión (tobillo dorsiflexión).
      Mapeo a la convención theta de la página: theta = phi contra
      vertical, tobillo theta1-theta0(pie firme=0), rodilla
-     theta1-theta2, cadera theta3-theta2, hombro theta4-theta3,
-     codo theta5-theta4. Rango con signo derivado del marco. */
+     theta1-theta2, cadera theta3-theta2, hombro theta4+theta3
+     (referencias opuestas: tronco hacia arriba, brazo hacia
+     abajo), codo theta5-theta4. Rango con signo del marco. */
   const rangoPos = RANGOS_NORKIN[art][art === "tobillo" ? "dorsiflexion" : "flexion"];
   const rangoNeg = RANGOS_NORKIN[art][art === "tobillo" ? "flexion_plantar" : "extension"];
   const rangoFirmado = (rangoNeg ? "−" + rangoNeg : "0") + "..+" + rangoPos + "°";
@@ -1315,11 +1320,24 @@ function dibujar(){
   if (!(movPie && movPie.sinPieFirme)){
     const tS = X(talon), pS = X(punta);
     ctx.strokeStyle = ESLABONES[0].color; ctx.lineWidth = 8; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(tS.x, tS.y - 3); ctx.lineTo(pS.x, pS.y - 3); ctx.stroke();
-    ctx.fillStyle = ESLABONES[0].color; ctx.textAlign = "center";
-    ctx.font = "700 11px Inter,sans-serif";
-    ctx.fillText(movPie && movPie.etiquetaPie ? movPie.etiquetaPie : "L₀ pie firme",
-      (tS.x + pS.x) / 2, sueloY + 24);
+    if (movPie && movPie.etiquetaPie){
+      // Push-up: solo las puntas tocan el suelo, el tobillo va
+      // elevado sobre ellas; no hay pie plano que dibujar.
+      const puntaS = X({ x:0.03, y:0 }), tobS = X(pts[0]);
+      ctx.beginPath(); ctx.moveTo(puntaS.x - 14, sueloY - 3);
+      ctx.lineTo(puntaS.x + 8, sueloY - 3); ctx.stroke();
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(puntaS.x, sueloY - 3);
+      ctx.lineTo(tobS.x, tobS.y); ctx.stroke();
+      ctx.fillStyle = ESLABONES[0].color; ctx.textAlign = "center";
+      ctx.font = "700 11px Inter,sans-serif";
+      ctx.fillText(movPie.etiquetaPie, puntaS.x, sueloY + 24);
+    } else {
+      ctx.beginPath(); ctx.moveTo(tS.x, tS.y - 3); ctx.lineTo(pS.x, pS.y - 3); ctx.stroke();
+      ctx.fillStyle = ESLABONES[0].color; ctx.textAlign = "center";
+      ctx.font = "700 11px Inter,sans-serif";
+      ctx.fillText("L₀ pie firme", (tS.x + pS.x) / 2, sueloY + 24);
+    }
   }
 
   // Implemento del patrón fundamental L1: barra en hombros al
@@ -1340,7 +1358,9 @@ function dibujar(){
     };
     if (movDib.dibujo === "barraFija"){
       // Barra fija de pull-up: el agarre no se mueve, sube el cuerpo.
-      const a = X({x:-0.28, y:2.40}), b = X({x:0.68, y:2.40});
+      const gy = barraPullupY();
+      const gx = 0.14 * (ESLABONES[4].len + ESLABONES[5].len) / 100;
+      const a = X({x:gx - 0.36, y:gy}), b = X({x:gx + 0.36, y:gy});
       ctx.strokeStyle = "#c7d2e0"; ctx.lineWidth = 6; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       ctx.fillStyle = "#8b98a9"; ctx.textAlign = "left";
@@ -1779,15 +1799,15 @@ const MOVIMIENTOS = {
   patEmpujePerpendicular:{ nombre:"Empuje · perpendicular al eje · push-up",
     carpeta:"patrones", patronBase:"empuje", variante:"perpendicular",
     eje:"perpendicular al eje del cuerpo", puntoTipo:"agarre",
-    apoyo:"manos y puntas de pies en el suelo",
+    apoyo:"muñeca y puntas de pies fijas en el suelo",
     tobilloSinDato:true, tobilloMotivo:"apoyo en puntas de pies, pie no firme",
-    hombroSinDato:true, vistaHorizontal:true, etiquetaPie:"puntas de pies",
+    vistaHorizontal:true, etiquetaPie:"puntas de pies",
     resolver:"empujePerpendicular",
     poses:poses3([67,67,67,0,0],[72,72,72,-18,28],[76,76,76,-32,52]) },
   patJalonParalelo:{ nombre:"Jalón · paralelo al eje · pull-up",
     carpeta:"patrones", patronBase:"jalon", variante:"paralelo",
     eje:"paralelo al eje del cuerpo", puntoTipo:"agarre",
-    apoyo:"agarre fijo en barra · pies libres", dibujo:"barraFija",
+    apoyo:"agarre fijo en barra · codos fuera del plano · pies libres", dibujo:"barraFija",
     sinPieFirme:true, vistaAlta:true,
     tobilloSinDato:true, tobilloMotivo:"pies libres, sin apoyo",
     resolver:"jalonParalelo",
@@ -1797,27 +1817,27 @@ const MOVIMIENTOS = {
   patJalonPerpendicular:{ nombre:"Jalón · perpendicular al eje · remo horizontal",
     carpeta:"patrones", patronBase:"jalon", variante:"perpendicular",
     eje:"perpendicular al eje del cuerpo", puntoTipo:"agarre",
-    apoyo:"pie firme · tronco inclinado fijo", dibujo:"anclajeFrente",
+    apoyo:"pies firmes · tronco inclinado fijo · manos al abdomen", dibujo:"barraAgarre",
     resolver:"jalonPerpendicular",
     poses:poses3([6,-10,12,85,88],[6,-10,12,40,85],[6,-10,12,-15,80]) },
   patSentadilla:{ nombre:"Sentadilla · barra en espalda alta", carpeta:"patrones",
     puntoTipo:"hombro", puntoNombre:"espalda alta · hombro",
-    apoyo:"pie firme · cadera bajo rodilla", dibujo:"barraHombro",
+    apoyo:"pie firme · barra sobre mediopié · agarre fuera del plano", dibujo:"barraHombro",
     resolver:"sentadilla",
     poses:poses3([0,0,0,60,130],[12,-50,28,60,130],[20,-78,32,60,130]) },
   patDesplante:{ nombre:"Desplante · mancuernas en manos", carpeta:"patrones",
     puntoTipo:"agarre",
-    apoyo:"solo pierna de apoyo en perfil", dibujo:"mancuerna",
+    apoyo:"pie de apoyo firme · otra pierna atrás, fuera de perfil", dibujo:"mancuerna",
     resolver:"desplante",
     poses:poses3([0,0,0,5,8],[12,-42,8,5,8],[18,-72,12,5,8]) },
   patExtensionCadera:{ nombre:"Extensión de cadera · bisagra", carpeta:"patrones",
     puntoTipo:"agarre",
-    apoyo:"pie firme · carga pegada a la pierna", dibujo:"barraAgarre",
+    apoyo:"pies firmes · barra en contacto con el muslo", dibujo:"barraAgarre",
     resolver:"extensionCadera",
     poses:poses3([4,-10,8,0,4],[6,-22,30,2,6],[8,-30,50,4,8]) },
   patCore:{ nombre:"Core · zona media, anti-extensión", carpeta:"patrones",
     puntoTipo:"agarre",
-    apoyo:"tronco neutro · sin extender la zona media",
+    apoyo:"pies firmes · tronco neutro, sin extender la zona media",
     resolver:"core",
     poses:poses3([0,0,0,20,95],[0,0,1,95,140],[0,0,2,165,172]) },
   airSquat:{ nombre:"Air squat", carpeta:"complementarios", familia:"sentadillas", puntoTipo:"com",
@@ -1832,7 +1852,8 @@ const MOVIMIENTOS = {
   overheadSquat:{ nombre:"Overhead squat", carpeta:"complementarios", familia:"sentadillas",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"pie firme · barra sobre línea media del pie", dibujo:"barraAgarre",
-    poses:poses3([0,0,0,170,174],[12,-52,16,170,174],[18,-94,18,170,174]) },
+    poses:[[0,0,0,168,172],[12,-52,16,164,168],[18,-94,18,162,166],
+           [12,-52,16,164,168],[0,0,0,168,172]] },
   shoulderPress:{ nombre:"Shoulder press", carpeta:"complementarios", familia:"press",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"piernas extendidas · talones apoyados", dibujo:"barraAgarre",
@@ -1846,7 +1867,7 @@ const MOVIMIENTOS = {
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"recepción parcial · extensión completa al final", dibujo:"barraAgarre",
     poses:[[0,0,0,22,170],[16,-24,4,22,170],[0,0,0,90,190],
-           [14,-42,10,170,174],[0,0,0,168,172],[0,0,0,22,170]] },
+           [14,-42,10,162,166],[0,0,0,168,172],[0,0,0,22,170]] },
   deadlift:{ nombre:"Deadlift", carpeta:"complementarios", familia:"traccion",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"barra sobre línea media del pie · talones apoyados",
@@ -1901,7 +1922,7 @@ let cacheResolver = { clave:"", valor:null };
 function largosM(){ return ESLABONES.map(e => e.len / 100); }
 function ikPierna(dx, dy, l1, l2){
   // Tobillo->rodilla->cadera, rodilla hacia adelante.
-  const d = Math.min(Math.hypot(dx, dy), (l1 + l2) * 0.999);
+  const d = Math.min(Math.hypot(dx, dy), l1 + l2);
   const alfa = Math.atan2(dx, dy);
   const cosA = Math.max(-1, Math.min(1,
     (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)));
@@ -1912,18 +1933,20 @@ function ikPierna(dx, dy, l1, l2){
 }
 function ikBrazo(dx, dy, l4, l5){
   // Hombro->codo->muñeca; solución con codo atrás/abajo.
-  const d = Math.min(Math.hypot(dx, dy), (l4 + l5) * 0.999);
+  const d = Math.min(Math.hypot(dx, dy), l4 + l5);
   const beta = Math.atan2(dx, -dy);
   const cosA = Math.max(-1, Math.min(1,
     (l4 * l4 + d * d - l5 * l5) / (2 * l4 * d)));
   const phi4 = (beta - Math.acos(cosA)) * 180 / Math.PI;
   const ex = l4 * Math.sin(rad(phi4)), ey = -l4 * Math.cos(rad(phi4));
-  const phi5 = Math.atan2(dx - ex, -(dy - ey)) * 180 / Math.PI;
+  let phi5 = Math.atan2(dx - ex, -(dy - ey)) * 180 / Math.PI;
+  while (phi5 < phi4) phi5 += 360; // codo en [0,180], sin saltos
+  while (phi5 - phi4 > 180) phi5 -= 360;
   return [phi4, phi5];
 }
 function angulosDePose(pose){
   return { tobillo:pose[0], rodilla:pose[0] - pose[1],
-    cadera:pose[2] - pose[1], hombro:pose[3] - pose[2],
+    cadera:pose[2] - pose[1], hombro:pose[3] + pose[2],
     codo:pose[4] - pose[3] };
 }
 function poseViola(mov, pose){
@@ -1967,131 +1990,191 @@ function comXDePose(pose){
   segs.forEach(([m, x]) => { mt += m; mx += m * x; });
   return mx / mt;
 }
-function resolverPatron(nombre){
-  const mov = MOVIMIENTOS[nombre];
+/* Contactos físicos de patrones (Lenin, 22 Dic 2026): la
+   interpolación de ángulos entre poses clave rompía el contacto
+   (la muñeca del push-up flotaba). Cada patrón se resuelve por
+   parámetro de ciclo s en [0,1] con sus contactos fijos en todo
+   el ciclo: muñeca y puntas en el suelo (push-up), agarre fijo
+   en la barra (pull-up), pies firmes y manos al abdomen (remo),
+   barra sobre mediopié (sentadilla y press), pie de apoyo firme
+   (desplante), barra en contacto con el muslo (extensión de
+   cadera), pies firmes y tronco neutro (core). Al cambiar las
+   longitudes cambian los ángulos respetando esos contactos. */
+function profundidadCiclo(t){
+  const u = t < 0.5 ? t * 2 : (1 - t) * 2;
+  return u * u * (3 - 2 * u);
+}
+function barraPullupY(){
+  const L = largosM();
+  return Math.max(2.40, Math.max(0.05, L[0] * 0.33) +
+    L[1] + L[2] + L[3] + (L[4] + L[5]) * 0.99 + 0.25);
+}
+let cacheFondoPatron = { clave:"", valor:{} };
+function fondoPatron(nombre, poseFondo, extra){
   const clave = nombre + "|" + ESLABONES.map(e => e.len).join(",") +
     "|" + JSON.stringify(estado.capacidad);
-  if (cacheResolver.clave === clave) return cacheResolver.valor;
+  if (cacheFondoPatron.clave !== clave)
+    cacheFondoPatron = { clave, valor:{} };
+  if (cacheFondoPatron.valor[nombre] !== undefined)
+    return cacheFondoPatron.valor[nombre];
+  const mov = MOVIMIENTOS[nombre], L = largosM();
+  let elegido = 0.5;
+  for (let f = 1; f >= 0.5; f -= 0.02){
+    const pose = poseFondo(f);
+    if (!poseViola(mov, pose) && (!extra || extra(pose, f))){ elegido = f; break; }
+  }
+  cacheFondoPatron.valor[nombre] = elegido;
+  return elegido;
+}
+function posePatronEnT(nombre, t){
+  const mov = MOVIMIENTOS[nombre];
   const L = largosM();
   const [l0, l1, l2, l3, l4, l5] = L;
   const tobY = Math.max(0.05, l0 * 0.33);
   const brazo = l4 + l5, pierna = l1 + l2, cadena = l1 + l2 + l3;
-  const capDorsi = estado.capacidad.dorsiflexion;
-  let inicio, fondo, raizInicio = 0, raizFondo = 0, conCOM = true;
+  const mediopie = l0 * 0.20;
+  const s = profundidadCiclo(Math.max(0, Math.min(1, t)));
+  const lerp = (a, b) => a + (b - a) * s;
   switch (mov.resolver){
-    case "sentadilla": {
-      inicio = [0, 0, 0, 60, 130];
-      const phi1 = Math.min(19, capDorsi > 0 ? capDorsi : 19);
+    case "empujeParalelo": { // press overhead: pies firmes,
+      // barra rodea la cara y termina sobre el mediopié
+      const dx = lerp(0.36 * brazo, mediopie) +
+        0.16 * brazo * Math.sin(Math.PI * s);
+      const dy = brazo * 0.99 * s;
+      const [a4, a5] = ikBrazo(dx, dy, l4, l5);
+      return { pose:[0, 0, 0, a4, a5], raizY:0 };
+    }
+    case "empujePerpendicular": { // push-up: muñeca y puntas
+      // fijas en el suelo; el cuerpo rígido pivota entre apoyos
+      const phiTop = Math.acos(Math.max(-1, Math.min(1,
+        (brazo - tobY) / cadena))) * 180 / Math.PI;
+      const phiBot = Math.acos(Math.max(-1, Math.min(1,
+        (0.62 * brazo - tobY) / cadena))) * 180 / Math.PI;
+      const phi = lerp(phiTop, phiBot);
+      const hombro = { x:cadena * Math.sin(rad(phi)),
+        y:tobY + cadena * Math.cos(rad(phi)) };
+      const muneca = { x:cadena * Math.sin(rad(phiTop)), y:0 };
+      const [a4, a5] = ikBrazo(muneca.x - hombro.x,
+        muneca.y - hombro.y, l4, l5);
+      return { pose:[phi, phi, phi, a4, a5], raizY:0 };
+    }
+    case "jalonParalelo": { // pull-up: agarre fijo en la barra,
+      // el cuerpo sube; pies libres sin tocar el suelo
+      const gx = 0.14 * brazo;
+      const dyRel = brazo * (0.99 - 0.71 * s);
+      const [a4, a5] = ikBrazo(gx, dyRel, l4, l5);
+      const raizY = barraPullupY() - tobY - cadena - dyRel;
+      return { pose:[0, 0, 0, a4, a5], raizY };
+    }
+    case "jalonPerpendicular": { // remo: pies firmes, tronco
+      // fijo, manos viajan hasta el abdomen sin cruzarlo
+      const cadera = { x:-0.45 * l2, y:tobY + 0.82 * pierna };
+      const [phi1, phi2] = ikPierna(cadera.x, cadera.y - tobY, l1, l2);
+      const phi3 = 38;
+      const hombro = { x:cadera.x + l3 * Math.sin(rad(phi3)),
+        y:cadera.y + l3 * Math.cos(rad(phi3)) };
+      const inicio = { x:hombro.x + 0.11 * brazo,
+        y:hombro.y - 0.97 * brazo };
+      const frente = { x:Math.cos(rad(phi3)), y:-Math.sin(rad(phi3)) };
+      const fondo = {
+        x:cadera.x + (hombro.x - cadera.x) * 0.30 + frente.x * 0.09,
+        y:cadera.y + (hombro.y - cadera.y) * 0.30 + frente.y * 0.09 };
+      const target = { x:lerp(inicio.x, fondo.x) +
+          0.06 * Math.sin(Math.PI * s),
+        y:lerp(inicio.y, fondo.y) };
+      const [a4, a5] = ikBrazo(target.x - hombro.x,
+        target.y - hombro.y, l4, l5);
+      return { pose:[phi1, phi2, phi3, a4, a5], raizY:0 };
+    }
+    case "sentadilla": { // pie firme plano, barra sobre el
+      // mediopié en todo el ciclo, cadera bajo la rodilla
+      const capDorsi = estado.capacidad.dorsiflexion;
+      const phi1max = Math.min(19, capDorsi > 0 ? capDorsi : 19);
+      const poseEn = (ss, prof) => {
+        const phi1 = ss * prof * phi1max, phi2 = -ss * prof * 78;
+        const rodilla = { x:l1 * Math.sin(rad(phi1)),
+          y:tobY + l1 * Math.cos(rad(phi1)) };
+        const cadera = { x:rodilla.x + l2 * Math.sin(rad(phi2)),
+          y:rodilla.y + l2 * Math.cos(rad(phi2)) };
+        const phi3 = Math.asin(Math.max(-1, Math.min(1,
+          (mediopie - cadera.x) / l3))) * 180 / Math.PI;
+        return [phi1, phi2, phi3, -20, 115];
+      };
+      const prof = fondoPatron(nombre, f => poseEn(1, f), pose => {
+        const com = comXDePose(pose);
+        return com >= -l0 * 0.30 - 0.03 && com <= l0 * 0.70;
+      });
+      return { pose:poseEn(s, prof), raizY:0, escala:prof };
+    }
+    case "desplante": { // pie de apoyo firme y plano; la otra
+      // pierna apoya atrás, fuera del perfil declarado
+      // Tibia casi vertical y altura de cadera según la pierna:
+      // el ángulo del fémur sale de las longitudes, no de una
+      // trayectoria lineal que empuja la rodilla al frente.
+      const capDorsiD = estado.capacidad.dorsiflexion;
+      const phi1f = Math.min(15, capDorsiD > 0 ? capDorsiD : 15);
+      const rodillaY = tobY + l1 * Math.cos(rad(phi1f));
+      const caderaY = tobY + 0.68 * pierna;
+      const phi2f = -Math.acos(Math.max(-1, Math.min(1,
+        (caderaY - rodillaY) / l2))) * 180 / Math.PI;
+      const poseEn = (ss, factor) =>
+        [ss * factor * phi1f, ss * factor * phi2f, 8 * ss, 5, 8];
+      const factor = fondoPatron(nombre, f => poseEn(1, f),
+        (pose, f) => [0.2, 0.4, 0.6, 0.8].every(ss =>
+          !poseViola(mov, poseEn(ss, f))));
+      return { pose:poseEn(s, factor), raizY:0, escala:factor };
+    }
+    case "extensionCadera": { // bisagra: pies firmes, barra en
+      // contacto con el muslo en todo el recorrido
+      const phi3 = 62 * Math.pow(s, 0.9);
+      const cadera = { x:-0.55 * l2 * Math.pow(s, 0.8),
+        y:tobY + pierna - 0.12 * pierna * s };
+      const [phi1, phi2] = ikPierna(cadera.x, cadera.y - tobY, l1, l2);
       const rodilla = { x:l1 * Math.sin(rad(phi1)),
         y:tobY + l1 * Math.cos(rad(phi1)) };
-      // Mayor profundidad que cumple COM sobre la base y cadera
-      // ≤118°: con fémur largo la cadera queda más atrás y el
-      // fondo honesto es menos profundo, no una pose en rojo.
-      fondo = null;
-      for (let sube = 0.03; sube <= 0.31; sube += 0.03){
-        const dy = sube;
-        if (dy >= l2) break;
-        const dx = -Math.sqrt(Math.max(0.01, l2 * l2 - dy * dy));
-        const caderaX = rodilla.x + dx;
-        const phi2 = Math.atan2(dx, dy) * 180 / Math.PI;
-        let phi3 = Math.asin(Math.max(-1, Math.min(1,
-          (0.04 - caderaX) / l3))) * 180 / Math.PI;
-        phi3 = Math.min(phi3, phi2 + 118);
-        const cand = [phi1, phi2, phi3, phi3 + 28, phi3 + 98];
-        fondo = cand;
-        const com = comXDePose(cand);
-        if (!poseViola(mov, cand) && com >= -l0 * 0.30 - 0.03 &&
-            com <= l0 * 0.70) break;
+      const hombro = { x:cadera.x + l3 * Math.sin(rad(phi3)),
+        y:cadera.y + l3 * Math.cos(rad(phi3)) };
+      // Normal frontal del muslo: la barra queda a 3 cm de la
+      // línea del muslo, ni penetrándolo ni flotando lejos.
+      let nx = cadera.y - rodilla.y, ny = -(cadera.x - rodilla.x);
+      const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+      if (nx < 0){ nx = -nx; ny = -ny; }
+      const muslo = { x:cadera.x - rodilla.x, y:cadera.y - rodilla.y };
+      const muslo2 = muslo.x * muslo.x + muslo.y * muslo.y;
+      let mejor = null;
+      for (let a4 = -70; a4 <= 15; a4 += 0.5){
+        const a5 = a4 + 15;
+        const muneca = {
+          x:hombro.x + l4 * Math.sin(rad(a4)) + l5 * Math.sin(rad(a5)),
+          y:hombro.y - l4 * Math.cos(rad(a4)) - l5 * Math.cos(rad(a5)) };
+        const dist = (muneca.x - rodilla.x) * nx +
+          (muneca.y - rodilla.y) * ny;
+        const q = ((muneca.x - rodilla.x) * muslo.x +
+          (muneca.y - rodilla.y) * muslo.y) / muslo2;
+        const costo = Math.abs(dist - 0.03) +
+          (q < -0.1 ? (-0.1 - q) : q > 1.05 ? (q - 1.05) : 0);
+        if (!mejor || costo < mejor.costo) mejor = { costo, a4, a5 };
       }
-      conCOM = false; // ya resuelto en la búsqueda de profundidad
-      break;
+      return { pose:[phi1, phi2, phi3, mejor.a4, mejor.a5], raizY:0 };
     }
-    case "desplante": {
-      conCOM = false; // la otra pierna apoya: COM de una cadena no manda
-      inicio = [0, 0, 0, 5, 8];
-      const cadera = { x:-0.62 * l2, y:tobY + 0.58 * pierna };
-      const [phi1, phi2] = ikPierna(cadera.x, cadera.y - tobY, l1, l2);
-      fondo = [phi1, phi2, 10, 5, 8];
-      break;
-    }
-    case "extensionCadera": {
-      inicio = [4, -10, 8, 0, 4];
-      const cadera = { x:-0.50 * l2, y:tobY + 0.80 * pierna };
-      const [phi1, phi2] = ikPierna(cadera.x, cadera.y - tobY, l1, l2);
-      const phi3 = Math.asin(Math.max(-1, Math.min(1,
-        (0.06 - cadera.x) / l3))) * 180 / Math.PI;
-      fondo = [phi1, phi2, phi3, 2, 6];
-      break;
-    }
-    case "empujeParalelo": {
-      const [a4, a5] = ikBrazo(0.52 * l4, 0, l4, l5);
-      inicio = [0, 0, 0, a4, a5];
-      fondo = [0, 0, 0, 168, 172];
-      break;
-    }
-    case "empujePerpendicular": {
-      conCOM = false;
-      const phiTop = Math.acos(Math.max(-1, Math.min(1,
-        brazo * 0.98 / cadena))) * 180 / Math.PI;
-      inicio = [phiTop, phiTop, phiTop, 0, 0];
-      const hombroY = tobY + 0.60 * brazo;
-      const phiBot = Math.acos(Math.max(-1, Math.min(1,
-        (hombroY - tobY) / cadena))) * 180 / Math.PI;
-      const hombro = { x:cadena * Math.sin(rad(phiBot)), y:hombroY };
-      const munecaX = cadena * Math.sin(rad(phiTop));
-      const [a4, a5] = ikBrazo(munecaX - hombro.x, tobY - hombro.y, l4, l5);
-      fondo = [phiBot, phiBot, phiBot, a4, a5];
-      break;
-    }
-    case "jalonParalelo": {
-      conCOM = false;
-      inicio = [0, 0, 0, 172, 172];
-      const [a4, a5] = ikBrazo(0.50 * brazo, 0, l4, l5);
-      fondo = [0, 0, 0, a4, a5];
-      const barraY = 2.40;
-      raizInicio = barraY - tobY - cadena - brazo * 0.990;
-      raizFondo = barraY - tobY - cadena;
-      break;
-    }
-    case "jalonPerpendicular": {
-      const cadera = { x:-0.30 * l2, y:tobY + 0.90 * pierna };
-      const [phi1, phi2] = ikPierna(cadera.x, cadera.y - tobY, l1, l2);
-      const [i4, i5] = ikBrazo(0.92 * brazo, -0.18 * brazo, l4, l5);
-      const [f4, f5] = ikBrazo(0.25 * brazo, -0.66 * brazo, l4, l5);
-      inicio = [phi1, phi2, 14, i4, i5];
-      fondo = [phi1, phi2, 14, f4, f5];
-      break;
-    }
-    case "core": {
-      const [i4, i5] = ikBrazo(0.85 * brazo, -0.10 * brazo, l4, l5);
-      inicio = [0, 0, 0, i4, i5];
-      fondo = [0, 0, 2, 168, 174];
-      break;
+    case "core": { // pies firmes, tronco neutro sin extender la
+      // zona media, brazos suben a overhead
+      const dx = lerp(0.85 * brazo, mediopie) +
+        0.08 * brazo * Math.sin(Math.PI * s);
+      const dy = lerp(-0.10 * brazo, 0.99 * brazo);
+      const [a4, a5] = ikBrazo(dx, dy, l4, l5);
+      return { pose:[0, 0, 2 * s, a4, a5], raizY:0 };
     }
     default:
-      return { poses:mov.poses, raizYPoses:mov.raizYPoses || null };
+      return { pose:mov.poses[0], raizY:0 };
   }
-  // Restricciones: marco/capacidad y COM sobre la base (talón a
-  // punta del pie L0). Si el fondo viola, se reduce el rango.
-  const talonX = -l0 * 0.30, puntaX = l0 * 0.70;
-  let escala = 1, fondoOk = fondo;
-  while (escala > 0.35){
-    fondoOk = inicio.map((v, i) => v + (fondo[i] - v) * escala);
-    const com = comXDePose(fondoOk);
-    if (!poseViola(mov, fondoOk) &&
-        (!conCOM || (com >= talonX - 0.03 && com <= puntaX))) break;
-    escala -= 0.05;
-  }
-  const medio = inicio.map((v, i) => v + (fondoOk[i] - v) * 0.55);
-  const raizMedio = raizInicio + (raizFondo - raizInicio) * 0.55;
-  const valor = {
-    poses:[inicio, medio, fondoOk, medio, inicio],
-    raizYPoses: mov.resolver === "jalonParalelo"
-      ? [raizInicio, raizMedio, raizFondo, raizMedio, raizInicio] : null,
-    escala
-  };
-  cacheResolver = { clave, valor };
-  return valor;
+}
+function resolverPatron(nombre){
+  const ts = [0, 0.25, 0.5, 0.75, 1];
+  const muestras = ts.map(t => posePatronEnT(nombre, t));
+  return { poses:muestras.map(m => m.pose),
+    raizYPoses:muestras.map(m => m.raizY),
+    escala:muestras[2].escala !== undefined ? muestras[2].escala : 1 };
 }
 function posesDeMovimiento(nombre){
   const mov = MOVIMIENTOS[nombre];
@@ -2099,8 +2182,8 @@ function posesDeMovimiento(nombre){
 }
 function raizDeMovimiento(nombre, t){
   const mov = MOVIMIENTOS[nombre];
-  const raices = mov.resolver ? resolverPatron(nombre).raizYPoses
-    : mov.raizYPoses;
+  if (mov.resolver) return posePatronEnT(nombre, t).raizY;
+  const raices = mov.raizYPoses;
   if (!raices) return 0;
   const x = Math.max(0, Math.min(1, t)) * (raices.length - 1);
   const i = Math.min(raices.length - 2, Math.floor(x));
@@ -2108,6 +2191,8 @@ function raizDeMovimiento(nombre, t){
   return raices[i] + (raices[i + 1] - raices[i]) * u;
 }
 function poseMovimiento(nombre, t){
+  const mov = MOVIMIENTOS[nombre];
+  if (mov.resolver) return posePatronEnT(nombre, t).pose;
   const poses = posesDeMovimiento(nombre);
   const x = Math.max(0, Math.min(1, t)) * (poses.length - 1);
   const i = Math.min(poses.length - 2, Math.floor(x));
@@ -2443,7 +2528,7 @@ function poseValidaOpt(patron, pose, fondo){
   const [p1, p2, p3] = pose;
   if (p1 - p2 < 0) return false; // tope imposible rodilla
   const art = { tobillo:p1, rodilla:p1 - p2, cadera:p3 - p2,
-    hombro:pose[3] - p3, codo:pose[4] - pose[3] };
+    hombro:pose[3] + p3, codo:pose[4] - pose[3] };
   if (art.codo < 0) return false; // tope imposible codo
   for (const nombre of ARTICULACIONES){
     const a = art[nombre];
@@ -2863,6 +2948,8 @@ window.HMLVectorial = {
   },
   pintarOptimizador,
   puntosPantalla: () => vista ? vista.puntosPantalla : [],
+  puntosMecanismo: () => puntos(),
+  posePatronEnT, barraPullupY,
   puntaVector: () => vista ? vista.puntaVector : null
 };
 aplicarPoseMovimiento();
