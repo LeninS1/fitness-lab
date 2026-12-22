@@ -1,0 +1,127 @@
+# Actualizar metricas del reloj (Garmin Connect) — casi automatico.
+#
+# Que hace: revisa Garmin Connect y actualiza los valores del reloj
+# (FC reposo, HRV, sueno, Body Battery, Readiness, VO2max, carga aguda)
+# en control-cuantitativo/metricas.csv y
+# control-cuantitativo/ultimas-metricas.json, con su fecha, Y ADEMAS
+# los deposita automaticamente en el control de Google Sheets del
+# atleta (depositar_en_sheets.py -> Apps Script action=depositMetrics),
+# que es de donde la app lee las metricas para el perfil y el check-in.
+# La skill metricas_reloj_hyrox lee esos archivos para poblar el perfil
+# y el check-in de la app. Lo que Garmin no midio queda "sin dato",
+# nunca se inventa ni se copia el dia anterior.
+#
+# Como se lanza:
+#   1. Automatico diario 07:00 America/Mexico_City (13:00 UTC): lee
+#      Garmin, genera estatus diario para Bandeja y deposita en Sheets.
+#   2. Automatico domingo 18:00 America/Mexico_City (lunes 00:00 UTC):
+#      genera contraste semanal para Bandeja desde metricas ya leidas,
+#      sin volver a leer Garmin ni depositar.
+#   3. Manual: Actions > Actualizar metricas Garmin > Run workflow
+#      (fecha y tipo opcionales).
+# COROS de Temo vive en workflow separado para que su fallo no tumbe
+# el estatus de Lenin (run 61, 22 Dic 2026: fallo en Leer Coros).
+#
+# Credenciales: NUNCA en la repo. Van como GitHub Secrets:
+#   GARMIN_EMAIL, GARMIN_PASSWORD (cuenta de Lenin, solo su cuenta).
+#   METRICS_TOKEN: mismo valor que en Propiedades del script del Apps
+#   Script (Project Settings > Script properties). Sin el, el paso
+#   "Depositar en Sheets" falla con mensaje claro y no se deposita nada.
+#   Si Garmin pide MFA / captcha, el login falla, el workflow falla
+#   sin escribir nada, y hay que reintentar a mano o anotar la lectura
+#   en Sheets. Es una API no oficial: si Garmin cambia endpoints, el
+#   workflow puede romperse; el fallo queda visible en Actions.
+name: Actualizar metricas Garmin
+
+on:
+  schedule:
+    # Diario 07:00 America/Mexico_City = 13:00 UTC (UTC-6, sin DST)
+    - cron: "0 13 * * *"
+    # Domingo 18:00 America/Mexico_City = lunes 00:00 UTC
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+    inputs:
+      fecha:
+        description: "Fecha a leer (YYYY-MM-DD, vacio = hoy, America/Mexico_City)"
+        required: false
+        default: ""
+      tipo:
+        description: "Estatus a generar: auto, diario, semanal o ambos"
+        required: false
+        default: "auto"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-metricas-garmin
+  cancel-in-progress: false
+
+jobs:
+  actualizar-metricas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install -r control-cuantitativo/requirements.txt
+
+      - name: Verificar parsers (sin red)
+        run: |
+          python3 control-cuantitativo/leer_metricas_garmin.py --self-test
+          python3 control-cuantitativo/generar_estatus_bandeja.py --self-test
+
+      - name: Leer Garmin Connect y actualizar metricas
+        if: github.event_name != 'schedule' || github.event.schedule == '0 13 * * *'
+        env:
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          TZ: America/Mexico_City
+        run: |
+          if [ -n "${{ inputs.fecha }}" ]; then
+            python3 control-cuantitativo/leer_metricas_garmin.py --fecha "${{ inputs.fecha }}"
+          else
+            python3 control-cuantitativo/leer_metricas_garmin.py
+          fi
+
+      - name: Generar estatus Bandeja (diario / contraste dominical)
+        env:
+          TZ: America/Mexico_City
+        run: |
+          TIPO="${{ inputs.tipo }}"
+          if [ -z "$TIPO" ]; then TIPO="auto"; fi
+          if [ "${{ github.event.schedule }}" = "0 0 * * 1" ]; then TIPO="semanal"; fi
+          if [ -n "${{ inputs.fecha }}" ]; then
+            python3 control-cuantitativo/generar_estatus_bandeja.py --fecha "${{ inputs.fecha }}" --tipo "$TIPO"
+          else
+            python3 control-cuantitativo/generar_estatus_bandeja.py --tipo "$TIPO"
+          fi
+
+      - name: Guardar cambios en la repo (solo si hubo cambios)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add control-cuantitativo/metricas.csv control-cuantitativo/ultimas-metricas.json control-cuantitativo/estatus-bandeja.json
+          if git diff --cached --quiet; then
+            echo "Sin cambios en las metricas, no hay commit."
+          else
+            git commit -m "Actualizar metricas y estatus Bandeja $(TZ=America/Mexico_City date +%F)"
+            git pull --rebase origin main
+            git push
+            fi
+
+      # Despues del commit en la repo, para que la lectura quede guardada
+      # aunque el deposito en Sheets falle. Si falta METRICS_TOKEN, este
+      # paso falla con mensaje claro y no deposita nada (ni fila vacia).
+      - name: Depositar en Sheets (control del atleta)
+        if: github.event_name != 'schedule' || github.event.schedule == '0 13 * * *'
+        env:
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
+        run: python3 control-cuantitativo/depositar_en_sheets.py
