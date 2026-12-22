@@ -3388,6 +3388,14 @@ function parseVolumenBlocks(volumen){
       out.workout = [{ name: workoutText, focus: "Workout", sets: "1 set", reps: "1 esfuerzo", rest: "", nota: "", list: [], intensidad: "", video: "" }];
       applyOptional(); return out;
     }
+    /* Workout continuo de un solo movimiento (Lenin, 22 Dic 2026):
+       "1x30 min Bike Erg Z2" -> nombre "Bike Erg Z2", Reps "30 min",
+       sin descanso. Los minutos van en Reps, no en el nombre. */
+    var contW = workoutText.replace(/^[-•]\s*/, "").match(/^1\s*x\s*(\d+(?:[.,]\d+)?)\s*min\s+(.+)$/i);
+    if(contW){
+      out.workout = [{ name: contW[2].trim(), focus: "Workout", sets: "1 bloque", reps: contW[1] + " min", rest: "", nota: "", list: [], intensidad: "", video: "" }];
+      applyOptional(); return out;
+    }
     var wl = extractMinList(workoutText);
     if(wl && wl.items.length){
       var wName = wl.title || "Workout";
