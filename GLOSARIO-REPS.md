@@ -53,8 +53,6 @@ unilateral conserva la misma lógica: `10-12/10-12`.
 
 ## Tempo y reps (Lenin, 14 Dic 2026)
 
-Definición y formato del tempo: `GLOSARIO-INSTRUCCIONES.md` §Tempo (dueño único). Aquí solo vive la prohibición en este campo.
-
 Tempo obligatorio donde aplique (velocidad/pausa = estímulo:
 potencia, pausa/control, movilidad de control), explícito en la
 prescripción tras el nombre: `4x3 Push Press (X3X1)` — `nxn` al
@@ -95,6 +93,7 @@ Detalle en `GLOSARIO-BLOQUES.md` §Tempo.
 | Workout — EMOM | **No como stat** | Las reps van en la lista, por minuto («Min 1: Power Clean max reps») |
 | Workout — AMRAP | **No como stat** | Las reps van en la escalera de la lista («Devil Press 10-8-6-4-2») |
 | Workout — FOR TIME | **No como stat** | Las reps van en la lista («20 m HSW», «400 m Run») |
+| Workout — continuo por tiempo | **Sí, en minutos** | En Reps va la duración con su unidad («30 min», de minutos, Lenin 22 Dic 2026); nunca el número solo |
 | Prueba | **No** | Es 1 esfuerzo: no hay reps que contar, hay un tiempo o una marca que medir |
 | Base Aeróbica | **No** | Trabajo continuo: lleva Duración (`20 min`), no reps |
 

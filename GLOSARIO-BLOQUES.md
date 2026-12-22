@@ -50,10 +50,13 @@ En los stats **SETS y REPS solo va el número, nunca nada más**.
   sobre paralelas o KB, rodillas en el piso. Control total, sin
   rebotes, sin ir al fallo.» (Ese `(5X1X)` es anterior al
   estándar de tempo del 14 Dic 2026; ver «Tempo» abajo.)
-- Excepción: los bloques de workout/skill por tiempo no llevan
+- Excepción: EMOM/AMRAP/FOR TIME y skill por tiempo no llevan
   sets/reps sino Formato/Duración («1 bloque», «20 min»,
   «CAP 20 min»); ahí el stat renderizado es Formato o Duración,
-  no Sets/Reps. El superset mantiene «8 / 12» en REPS: son dos
+  no Sets/Reps. El workout continuo de un solo movimiento
+  (ej. Bike Erg Z2) lleva Reps en minutos («30 min») y sin
+  descanso, según `GLOSARIO-REPS.md` y `GLOSARIO-DESCANSO.md`
+  (Lenin, 22 Dic 2026). El superset mantiene «8 / 12» en REPS: son dos
   cantidades de repeticiones, una por movimiento, y sus viñetas
   van debajo.
 

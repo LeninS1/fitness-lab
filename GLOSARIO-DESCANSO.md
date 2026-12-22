@@ -48,6 +48,9 @@ Si no lo trae, estas dos reglas son el valor por defecto, nunca 60–90 s.
   lleva stat de Descanso.
 - **Calentamiento: no.** Activación por pasos, sin stat de
   descanso propio.
+- **Workout: no, en ningún formato.** Es trabajo continuo: la tarjeta
+  no muestra stat de Descanso (Lenin, 22 Dic 2026). EMOM/AMRAP/FOR TIME
+  abajo son casos de esta regla, no excepciones sueltas.
 - **Workout — EMOM: no.** El formato manda: por minuto, sin
   descanso extra.
 - **Workout — AMRAP: no.** Trabajo continuo: la tarjeta no
@@ -79,6 +82,7 @@ stat, y la tarjeta no lo muestra (ni siquiera un guion).
 | Workout — EMOM | — | — (en la lista, por minuto) | — (por minuto) | Formato + Duración (20 min) |
 | Workout — AMRAP | — (salvo varios sets de AMRAP) | — (en la escalera) | — (continuo) | Formato + Duración (15 min) |
 | Workout — FOR TIME | — (las rondas van en el formato) | — (en la lista) | — (continuo) | Formato (4 SETS) + CAP (20 min) |
+| Workout — continuo (ej. Bike Erg Z2) | 1 bloque | Sí, minutos (30 min) | — (continuo) | — |
 | Prueba | **1** (un solo esfuerzo) | — (se mide el tiempo) | **— (sin descanso)** | Formato + Duración (tiempo medido) |
 | Base Aeróbica | — («1 bloque») | — | — (continuo) | Duración (20 min) |
 
@@ -144,9 +148,7 @@ o fatiga metabólica, descansar mucho destruye el estímulo.
 - Último ejercicio del día, sin otro bloque detrás: puede bajar, porque
   ya no hay que preservar rendimiento para lo siguiente.
 
-## Señales de keywords (aplicación en este glosario)
-
-El parseo general del texto del bloque lo define `GLOSARIO-POBLACION-BLOQUES.md` §Lectura de keywords (dueño único). Aquí solo viven las señales propias de este tema y su prioridad; no se redefine el parseo.
+## Reglas de lectura de keywords
 
 Leer el texto del bloque (título, volumen, objetivo, indicaciones) y buscar
 estas palabras, en este orden de prioridad. La primera regla que aplique manda;
