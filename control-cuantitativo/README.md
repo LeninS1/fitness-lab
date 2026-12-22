@@ -162,3 +162,22 @@ Probar: `python3 leer_metricas_garmin.py --self-test`.
 - **Probar sin red:** `python3 leer_metricas_garmin.py --self-test`.
   Probar el deposito sin escribir:
   `METRICS_TOKEN=ficticio python3 depositar_en_sheets.py --dry-run`.
+
+
+## Estatus diario y contraste dominical en Bandeja (22 Dic 2026)
+
+- `generar_estatus_bandeja.py` lee `metricas.csv` +
+  `ultimas-metricas.json` y escribe `estatus-bandeja.json`
+  (historial podado a 30 días, solo Lenin).
+- Workflow «Actualizar metricas Garmin»: diario 07:00
+  America/Mexico_City genera estatus del día; domingo 18:00
+  America/Mexico_City genera contraste semanal sin releer Garmin.
+- La app lee ese archivo solo en sesión de Lenin y lo enriquece
+  con sesión de hoy, check-in y scores/splits/quiebres locales.
+  Otros atletas arman diario/semanal desde sus propios datos.
+- COROS de Temo vive en workflow separado
+  (`actualizar-metricas-coros-temo.yml`, diario 07:10 CDMX):
+  el run 61 falló en «Leer Coros de Temo» tras guardar/depositar
+  lo de Lenin; aislarlo evita que tumbe su estatus, sin ocultar
+  el fallo con continue-on-error.
+- Probar sin red: `python3 generar_estatus_bandeja.py --self-test`.

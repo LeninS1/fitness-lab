@@ -1,0 +1,28 @@
+{
+  "atleta": "lenin",
+  "actualizado": "2026-12-22",
+  "retencion_dias": 30,
+  "diarios": [
+    {
+      "id": "estatus-diario|2026-12-22",
+      "fecha": "2026-12-22",
+      "titulo": "Estatus del día",
+      "metricas": {
+        "readiness": 67,
+        "hrv_ms": 101,
+        "sueno_h": 8.25,
+        "sueno_score": 81,
+        "fc_reposo": 45,
+        "body_battery_manana": 94,
+        "estado_entrenamiento": "Recuperación",
+        "carga_aguda_7d": 293,
+        "carga_cronica_28d": 391,
+        "acwr": 0.75
+      },
+      "veredicto": "Sesión completa",
+      "ajuste": "Sin ajuste según métricas de hoy",
+      "resumen": "Readiness 67 · HRV 101 ms · Sueño 8.25 h score 81 · FC reposo 45 ppm · Body Battery 94 · Estado de entrenamiento Recuperación · aguda 293 · crónica 391 · ACWR 0.75"
+    }
+  ],
+  "semanales": []
+}

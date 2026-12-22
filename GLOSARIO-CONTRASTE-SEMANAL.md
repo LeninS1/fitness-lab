@@ -179,3 +179,21 @@ carga lun→jue y mar→vie.
   martes ya fue el estímulo alto de la semana. Lo esperado de
   cada sesión se contrasta contra su sesión reacomodada, no
   contra el día original.
+
+
+## Calendarización en Bandeja (22 Dic 2026)
+
+- Diario 07:00 America/Mexico_City: estatus del día en Bandeja
+  (métricas de hoy, veredicto/ajuste, sesión de hoy y registro de
+  ayer). Lo diario decide hoy; no sustituye el contraste semanal.
+- Domingo 18:00 America/Mexico_City: contraste profundo en
+  Bandeja con esperado vs obtenido, scores/cargas, splits y
+  quiebres/escalón, tendencia 7 días, carga propia RPE×duración
+  aguda/crónica, proporción Garmin y decisión
+  subir/mantener/repetir/recortar según reglas de este glosario.
+- Generador: `control-cuantitativo/generar_estatus_bandeja.py`
+  en el workflow «Actualizar metricas Garmin»; salida
+  `estatus-bandeja.json` solo para Lenin, enriquecida en la app
+  con datos locales de su sesión. Otros atletas: mismo aviso
+  desde sus propios datos, sin filtrar el archivo de Lenin.
+- Vigencia de avisos en Bandeja: 30 días para todos.

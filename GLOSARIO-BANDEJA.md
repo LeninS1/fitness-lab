@@ -10,10 +10,26 @@ mensajes entre personas.
 
 Solo datos reales que la app ya cargó de **ese** atleta:
 
+- **Estatus del día** (22 Dic 2026): revisión diaria calendarizada
+  en la repo, 07:00 America/Mexico_City. Para Lenin la genera
+  `control-cuantitativo/generar_estatus_bandeja.py` en
+  `estatus-bandeja.json` desde Garmin (Readiness, HRV, sueño, FC
+  reposo, Body Battery, Estado de entrenamiento/carga aguda,
+  crónica y ACWR si hay dato real) con veredicto y ajuste; la app
+  lo enriquece con sesión de hoy y scores/RPE/duración/check-in
+  de ayer de ese atleta. Otros atletas lo arman solo desde sus
+  datos cargados; el archivo de Lenin nunca se les muestra.
+- **Contraste de la semana** (22 Dic 2026): revisión profunda
+  cada domingo 18:00 America/Mexico_City, mismo generador:
+  promedios/tendencia 7 días, ACWR Garmin y decisión
+  subir/mantener/repetir/recortar; la app agrega esperado vs
+  obtenido, scores, splits, quiebres/escalón y carga propia
+  RPE×duración del atleta en sesión.
 - **Métricas nuevas**: la última lectura del reloj del atleta
   (etiqueta real de fecha/hora de la lectura, nunca la hora de
   apertura), con los valores que existan (Readiness, HRV, sueño,
   Body Battery, FC en reposo). Sin lectura cargada, no hay aviso.
+  Si ya hay estatus del día, no se duplica con métricas/sesión.
 - **Tu sesión de hoy**: el título de la sesión de hoy de la semana
   cargada, solo si la semana en memoria pertenece al atleta en
   sesión (dueño registrado al renderizar la semana).
@@ -45,14 +61,19 @@ hardcodeado en la página.
   nueva de métricas o la sesión de otro día es un aviso nuevo,
   no el mismo ya leído.
 
-## Vigencia: 10 días
+## Vigencia: 30 días
 
-Orden de Lenin, 20 Dic 2026: cada mensaje/aviso se elimina a los
-10 días.
+Orden de Lenin, 22 Dic 2026: cada mensaje/aviso se borra al mes.
+Sustituye la vigencia de 10 días del 20 Dic para toda la Bandeja,
+incluidos avisos diarios, semanales y previos: no conviven dos
+vigencias. Un aviso de hace 11-30 días que antes ya no aparecía
+puede volver a verse hasta cumplir el mes si su fuente sigue
+generándolo; al pasar 30 días sale igual.
 
-- Un aviso cuya **fecha real** tenga más de 10 días ya no aparece
+- Un aviso cuya **fecha real** tenga más de 30 días ya no aparece
   en la bandeja y no cuenta en el contador, esté leído o no
-  leído. Aplica a todos los avisos.
+  leído. Aplica a todos los avisos. El generador de estatus poda
+  su historial a 30 días y la app filtra igual al pintar.
 - La fecha real de cada aviso sale de su fuente, nunca de la hora
   de apertura: métricas, la fecha de la última lectura; sesión de
   hoy, el día de hoy; plan de alimentación, la fecha del archivo
@@ -61,7 +82,7 @@ Orden de Lenin, 20 Dic 2026: cada mensaje/aviso se elimina a los
   archivo) no se inventa una: el aviso cuenta desde la primera
   vez que se vio en ese dispositivo, registrada en el estado por
   atleta (`seen` junto a `read` en `fitnessLab.inbox.<atleta>`), y
-  a los 10 días sale igual que los demás. El registro de primera
+  a los 30 días sale igual que los demás. El registro de primera
   vez visto se conserva aunque el aviso ya haya salido, para que
   no resucite mientras la fuente siga generando el mismo aviso;
   si la fuente trae un aviso nuevo (otro id), entra con su propio
