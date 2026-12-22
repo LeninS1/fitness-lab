@@ -320,6 +320,60 @@
     .capasLinea select{max-width:100%}
     .optBoxes .num b,.mjMax .num b{white-space:normal}
   }
+
+  /* Propuesta estética aprobada por Lenin 22 Dic 2026 (auditoría):
+     amarillo racionado, mecanismo protagonista, EMG compacto,
+     gráfica Mj(t) con alto, tarjetas planas. Solo estética. */
+  :root{--bg:#090c11;--surface:#10151e;--surface2:#0c1118;--line:#1d2736;
+    --muted:#9aa7b8;--faint:#71809a;--radius:10px;--shadow:none}
+  @media(min-width:1221px){main{grid-template-columns:minmax(430px,1.22fr) minmax(460px,1.08fr) minmax(420px,1fr);gap:10px;padding:10px 14px}}
+  header{padding:10px 14px 9px}
+  h1{color:var(--text)} h1 .hml{color:var(--text)}
+  .badge{background:transparent;color:var(--accent);border:1px solid rgba(245,197,24,.55)}
+  .card{box-shadow:none;padding:10px 12px}
+  h3{font-size:10.5px;letter-spacing:.18em;color:var(--faint);margin-bottom:7px}
+  h3::after{background:linear-gradient(90deg,var(--line),transparent)}
+  .escena{background:#05070a;border-color:#161f2d}
+  #graficaMj{background:#05070a}
+  .colIzq .card{position:relative}
+  .colIzq .fila{position:absolute;left:22px;bottom:20px;margin:0;gap:6px;z-index:2}
+  .colIzq .preset{background:rgba(16,21,30,.82);backdrop-filter:blur(3px);font-size:11.5px;padding:6px 10px}
+  input[type=range]{accent-color:#7d8ca3}
+  button.sec.on{border-color:rgba(245,197,24,.6);color:var(--accent);background:transparent}
+  .perfilGrid{gap:6px}
+  .num span{font-size:8.5px;color:var(--muted);margin-top:3px;letter-spacing:.08em}
+  .perfilGrid .num b{font-size:14px;padding:3px 4px;border-radius:7px}
+  .fijo span{display:none}
+  th{font-size:10px;color:var(--muted)}
+  td{border-bottom-color:#182233}
+  td.v{font-size:13px}
+  td.v:last-child{background:rgba(245,197,24,.045);border-radius:6px}
+  .capasLinea{font-size:10px;color:var(--faint)}
+  .emgFila{padding:5px 8px;border-radius:7px}
+  .emgFila .cand{font-size:11px}
+  .sinDatoLinea{font-size:10px;color:var(--faint)}
+  .movFicha{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .movFicha .num b{min-height:30px;font-size:10.5px}
+  .mjMax .num b{font-size:12px;padding:4px 2px}
+  .mjMax .num span{font-size:8px}
+  .optBoxes .num b{font-size:12px;padding:4px 2px}
+  .vectorGrid .num b,.vectorGrid .num input{font-size:14px;padding:5px 4px}
+  @media(max-height:950px) and (min-width:1221px){
+    header{padding:5px 14px 4px}main{padding:6px 14px;gap:8px}
+    .col{gap:7px}.card{padding:6px 9px}h3{margin-bottom:3px;font-size:10px}
+    .perfilGrid{gap:3px;margin-top:5px}.perfilGrid .num b{font-size:10px;padding:0}
+    .num span{font-size:6.5px;margin-top:1px}
+    .estado{min-height:0;margin-top:2px;font-size:10.5px}
+    td{padding:1px 3px}td.v{font-size:11.5px}
+    .emgGrid{gap:2px}.emgFila{padding:1px 5px}
+    .optGrid{gap:3px}.optMejoras{font-size:9.5px;line-height:1.12}
+    .optEstado{font-size:9px;line-height:1.25;min-height:0}
+    .optBoxes .num b{font-size:10px;padding:0}
+    .movGrid{gap:3px}.movFicha .num b{min-height:20px;font-size:9px;padding:2px}
+    .colDer .movGrid{grid-template-rows:auto auto auto minmax(34px,1fr) auto}
+    .mjMax .num b{font-size:10px;padding:1px}
+    .vectorGrid{margin-top:4px}.vectorGrid .num b,.vectorGrid .num input{font-size:11px;padding:1px}
+  }
 </style>
 </head>
 <body>
@@ -334,7 +388,7 @@
 <main>
   <div class="col colIzq">
   <section class="card">
-    <h3>Mecanismo de perfil · 2D</h3>
+    <h3>Mecanismo · perfil</h3>
     <div class="escena"><canvas id="mecanismo"></canvas></div>
     <div class="fila" style="margin-top:6px">
       <button class="sec preset" data-preset="depie" type="button">De pie</button>
@@ -368,7 +422,7 @@
       <div class="estado" id="estadoPerfil"></div>
     </section>
     <section class="card cardTabla">
-      <h3>Tabla de valores · <span class="formula">Mⱼ = Σ mₙ</span> · cuasiestático</h3>
+      <h3>Tabla · <span class="formula">Mⱼ = Σ mₙ</span> · cuasiestático</h3>
       <table id="tabla">
         <colgroup>
           <col style="width:16%"><col style="width:9.5%"><col style="width:11.5%">
@@ -376,8 +430,8 @@
           <col style="width:9.5%"><col style="width:26%">
         </colgroup>
         <thead><tr>
-          <th>Eslabón</th><th>Long. (cm)</th><th>θₙ vs vertical (°)</th><th>Fijo</th>
-          <th>Axial (N)</th><th>Transv. (N)</th><th>mₙ (N·m)</th><th>Mⱼ acum. (N·m)</th>
+          <th>Eslabón</th><th>Long. cm</th><th>θₙ (°)</th><th>Fijo</th>
+          <th>Axial (N)</th><th>Transv. (N)</th><th>mₙ (N·m)</th><th>Mⱼ (N·m)</th>
         </tr></thead>
         <tbody id="tablaBody"></tbody>
       </table>
@@ -392,12 +446,9 @@
       </div>
     </section>
     <section class="card">
-      <h3>Técnica óptima · esquema</h3>
+      <h3>Técnica óptima</h3>
       <div class="optGrid">
         <div class="optFila">
-          <div class="modo" role="group" aria-label="Patrón a optimizar">
-            <button type="button" data-opt="frontSquat" class="on">Front squat</button>
-          </div>
           <div class="modo" role="group" aria-label="Objetivo">
             <button type="button" data-objetivo="equilibrado" class="on" title="Reparto equilibrado">Equilibrado</button>
             <button type="button" data-objetivo="cadera" title="Proteger cadera">Cadera</button>
@@ -427,19 +478,19 @@
           <div class="num"><b id="optDeltaRodilla">—</b><span>ΔM rodilla vs actual</span></div>
           <div class="num"><b id="optDeltaCadera">—</b><span>ΔM cadera vs actual</span></div>
         </div>
-        <ol class="optMejoras" id="optMejoras"><li>—</li><li>—</li><li>—</li><li>—</li><li>—</li></ol>
-        <div class="optEstado" id="optEstado">Demanda Mⱼ cuasiestática en el fondo; sin r(θ) ni fuerza muscular.</div>
+        <ol class="optMejoras" id="optMejoras"><li>—</li><li>—</li><li>—</li></ol>
+        <div class="optEstado" id="optEstado">Front squat · demanda Mⱼ cuasiestática; sin r(θ) ni fuerza muscular.</div>
       </div>
     </section>
     </div>
   <div class="col colDer">
     <section class="card">
-      <h3>Semáforo Norkin · capa EMG</h3>
+      <h3>Semáforo · EMG</h3>
       <div class="emgGrid" id="emgGrid"></div>
-      <div class="sinDatoLinea">muñeca · pronosupinación: sin dato (sin medición directa con signo)</div>
+      <div class="sinDatoLinea">candidato probable, no medido sin %MVC · muñeca y pronosupinación sin dato</div>
     </section>
     <section class="card cardMov">
-      <h3>Movimiento · patrones solo ejecución y complementarios</h3>
+      <h3>Movimiento</h3>
       <div class="movGrid">
         <div class="movFila">
           <div class="modo" role="group" aria-label="Carpeta de movimientos">
@@ -455,7 +506,6 @@
           </div>
         </div>
         <div class="movFicha" aria-label="Ficha del movimiento">
-          <div class="num"><b id="fichaFamilia">—</b><span>Carpeta</span></div>
           <div class="num"><b id="fichaPunto">—</b><span id="fichaPuntoLabel">Punto del vector</span></div>
           <div class="num"><b id="fichaFuente">—</b><span id="fichaFuenteLabel">Dirección / fuente</span></div>
           <div class="num"><b id="fichaApoyo">—</b><span>Apoyo / fijación</span></div>
@@ -519,7 +569,7 @@ const ESLABONES = [
   {id:"L0", sub:"₀", nombre:"Pie",       color:"#e6ebf2", len:24, phi:0,  fijo:true,  sentido:0,  distal:"tobillo"},
   {id:"L1", sub:"₁", nombre:"Tibia",     color:"#f87171", len:45, phi:0,  fijo:false, sentido:1,  distal:"rodilla"},
   {id:"L2", sub:"₂", nombre:"Fémur",     color:"#fb923c", len:42, phi:0,  fijo:false, sentido:1,  distal:"cadera"},
-  {id:"L3", sub:"₃", nombre:"Tronco",    color:"#f5c518", len:55, phi:0,  fijo:false, sentido:1,  distal:"hombro"},
+  {id:"L3", sub:"₃", nombre:"Tronco",    color:"#d9a514", len:55, phi:0,  fijo:false, sentido:1,  distal:"hombro"},
   {id:"L4", sub:"₄", nombre:"Brazo",     color:"#22d3ee", len:30, phi:6,  fijo:false, sentido:-1, distal:"codo"},
   {id:"L5", sub:"₅", nombre:"Antebrazo", color:"#60a5fa", len:26, phi:10, fijo:false, sentido:-1, distal:"muñeca"}
 ];
@@ -997,8 +1047,7 @@ function sincronizarTabla(){
   const pintarCapas = (i) => {
     const celda = tbody.querySelector('[data-acum="' + i + '"]');
     if (fuerzaAnulada()){
-      celda.innerHTML = "sin dato" +
-        '<span class="capa">solo ejecución</span>';
+      celda.innerHTML = "—";
       return;
     }
     const proximalSinDato = apoyo && i >= 1 && i <= 4;
@@ -1036,7 +1085,7 @@ function sincronizarTabla(){
     }
     const fijoIn = tbody.querySelector('[data-fijo="' + i + '"]');
     fijoIn.checked = e.fijo;
-    let axial = fuerzaAnulada() && i > 0 ? "sin dato" : "—",
+    let axial = "—",
         transv = axial, mom = axial;
     const Fv = vectorFuerza();
     if (i > 0 && Fv && i <= puntoAplicacion().indice){
@@ -1072,7 +1121,7 @@ function sincronizarTabla(){
   slider6.disabled = !declarada || estado.mano.fijo;
   tbody.querySelector("[data-fijo6]").checked = estado.mano.fijo;
   tbody.querySelector("[data-fijo6]").disabled = !declarada;
-  let ax6 = fuerzaAnulada() ? "sin dato" : "—", tr6 = ax6, mo6 = ax6;
+  let ax6 = "—", tr6 = ax6, mo6 = ax6;
   if (declarada && FvTabla && puntoAplicacion().indice === 6){
     const c6 = componentesDe(eslabonMano(), FvTabla);
     ax6 = fmt(c6.axial); tr6 = fmt(c6.transversal); mo6 = fmt(c6.momento);
@@ -1279,7 +1328,7 @@ function dibujar(){
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#05070a"; ctx.fillRect(0, 0, W, H);
 
   const suma = (ESLABONES[1].len + ESLABONES[2].len + ESLABONES[3].len) / 100;
   const k = Math.max(1, suma / 1.42);
@@ -1294,10 +1343,10 @@ function dibujar(){
     : movVista && movVista.vistaHorizontal
     ? Math.min(-0.35 * k, Math.min.apply(null, xs) - 0.42 * k)
     : movVista && movVista.vistaAlta ? -0.55 * k
-    : Math.min(-1.12 * k, Math.min.apply(null, xs) - 0.42 * k);
+    : Math.min(-0.78 * k, Math.min.apply(null, xs) - 0.30 * k);
   const xMax = esVup ? troncoBrazoM + 0.22 * k
     : movVista && movVista.vistaAlta ? 0.85 * k
-    : Math.max(1.20 * k, Math.max.apply(null, xs) + 0.80 * k);
+    : Math.max(0.92 * k, Math.max.apply(null, xs) + 0.55 * k);
   const yMin = -0.14 * k;
   const yMax = esVup
     ? Math.max(piernaM, troncoBrazoM) * 0.92 + 0.22 * k
@@ -1766,15 +1815,14 @@ ARTICULACIONES.forEach(art => {
   fila.innerHTML =
     '<div class="art"><span class="puntoSem" data-emg-punto="' + art + '"></span>' + art +
       '<span class="motivo" data-emg-motivo="' + art + '"></span></div>' +
-    '<div class="cand"><span data-emg-cand="' + art + '"></span>' +
-      '<span class="medir" data-emg-medir="' + art + '"></span></div>' +
+    '<div class="cand"><span data-emg-cand="' + art + '"></span></div>' +
     '<div class="emgRegistro">' +
       '<label class="campo">%MVC <input type="number" min="0" step="1" placeholder="sin dato" data-emg-pct="' + art + '" aria-label="%MVC medido ' + art + '"></label>' +
       '<input type="date" data-emg-fecha="' + art + '" aria-label="Fecha EMG ' + art + '">' +
       '<select data-emg-metodo="' + art + '" aria-label="Método EMG ' + art + '">' +
         '<option value="">método</option><option value="superficie">superficie</option>' +
         '<option value="fine-wire">fine-wire</option></select>' +
-      '<span class="estadoEmg" data-emg-estado="' + art + '">sin dato · probable por mecanismo, no medido</span>' +
+      '<span class="estadoEmg" data-emg-estado="' + art + '"></span>' +
     '</div>';
   $("emgGrid").appendChild(fila);
 });
@@ -1797,7 +1845,6 @@ function sincronizarCapas(){
     document.querySelector('[data-emg-punto="' + art + '"]').style.background = COLOR_SEM[sem.color];
     document.querySelector('[data-emg-motivo="' + art + '"]').textContent = sem.motivo;
     document.querySelector('[data-emg-cand="' + art + '"]').textContent = cand.cand;
-    document.querySelector('[data-emg-medir="' + art + '"]').textContent = cand.medir;
     const reg = estado.emg[art];
     const el = document.querySelector('[data-emg-estado="' + art + '"]');
     if (reg && reg.pct !== null && reg.fecha && reg.metodo)
@@ -1805,7 +1852,7 @@ function sincronizarCapas(){
     else if (reg && (reg.pct !== null || reg.fecha || reg.metodo))
       el.textContent = "registro incompleto: %MVC, fecha y método";
     else
-      el.textContent = "sin dato · probable por mecanismo, no medido";
+      el.textContent = "";
   });
   const caps = Object.keys(estado.capacidad).filter(k => estado.capacidad[k] !== null && estado.capacidad[k] !== undefined);
   const elCap = $("capacidadEstado");
@@ -2617,9 +2664,6 @@ function sincronizarMovimientoUI(){
   varEl.style.display = mov.patronBase ? "flex" : "none";
   document.querySelectorAll("[data-variante]").forEach(b =>
     b.classList.toggle("on", b.dataset.variante === mov.variante));
-  $("fichaFamilia").textContent = mov.carpeta === "patrones"
-    ? CARPETAS.patrones
-    : "Complementarios · " + FAMILIAS[mov.familia];
   if (mov.carpeta === "patrones"){
     $("fichaPuntoLabel").textContent = "Fuerza";
     $("fichaFuenteLabel").textContent = "Dirección vs eje";
@@ -3063,6 +3107,7 @@ function pintarOptimizador(res){
   estadoOpt.resultado = res;
   const ol = $("optMejoras"); ol.innerHTML = "";
   if (!res || !res.mejor){
+    ol.innerHTML = "<li>—</li><li>—</li><li>—</li>";
     ["optEnvTronco","optEnvRodilla","optEnvCadera",
      "optDeltaTobillo","optDeltaRodilla","optDeltaCadera"]
       .forEach(id => $(id).textContent = "—");
@@ -3091,7 +3136,7 @@ function pintarOptimizador(res){
     li.textContent = "La técnica actual ya está dentro de la envolvente.";
     ol.appendChild(li);
   } else {
-    res.mejoras.lista.forEach(m => {
+    res.mejoras.lista.slice(0, 3).forEach(m => { /* 3 visibles (auditoría estética) */
       const li = document.createElement("li");
       li.innerHTML = m.texto + ' <span class="efecto">· ' + m.efecto + "</span>";
       ol.appendChild(li);
