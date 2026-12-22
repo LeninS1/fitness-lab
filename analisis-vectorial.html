@@ -780,6 +780,16 @@ const ARTICULACIONES = ["tobillo","rodilla","cadera","hombro","codo"];
 const COLOR_SEM = { verde:"#22c55e", amarillo:"#f5c518", rojo:"#ff2222", sindato:"#8b98a9" };
 function angulosArticulares(){
   const phi = ESLABONES.map(e => e.phi);
+  const movAng = movimientoActual();
+  if (movAng && movAng.resolver === "core"){
+    // V-up acostado (pies a la izquierda, cabeza a la derecha):
+    // la convención de pie invierte el signo de cadera y hombro.
+    // Flexión de cadera = cierre L2-L3; hombro 180° con brazos
+    // overhead en el suelo y baja al alcanzar hacia los pies.
+    return { tobillo:phi[1], rodilla:phi[1] - phi[2],
+      cadera:phi[2] - phi[3], hombro:360 - phi[4] - phi[3],
+      codo:phi[5] - phi[4] };
+  }
   return {
     tobillo: phi[1],              // tibia vs pie firme, + dorsiflexión
     rodilla: phi[1] - phi[2],     // tibia vs fémur, + flexión
@@ -897,7 +907,16 @@ function puntos(){
   const raizY = movRaiz && movRaiz.raizYPoses &&
       typeof estadoMov !== "undefined" ? estadoMov.raizY
     : (movRaiz && movRaiz.raizY ? movRaiz.raizY : 0);
-  const tobillo = { x:0, y: raizY + Math.max(0.05, L0 * 0.33), nombre:"tobillo" };
+  let tobillo = { x:0, y: raizY + Math.max(0.05, L0 * 0.33), nombre:"tobillo" };
+  if (movRaiz && movRaiz.resolver === "core"){
+    // V-up: la pelvis es el pivote apoyado en el suelo y no se
+    // despega en todo el ciclo; el tobillo se deriva de la
+    // cadena para que la cadera quede fija en (0, 0.08).
+    const d1 = dirEslabon(ESLABONES[1]), d2 = dirEslabon(ESLABONES[2]);
+    tobillo = { x:-(d1.x * ESLABONES[1].len + d2.x * ESLABONES[2].len) / 100,
+      y:0.08 - (d1.y * ESLABONES[1].len + d2.y * ESLABONES[2].len) / 100,
+      nombre:"tobillo" };
+  }
   const pts = [tobillo];
   for (let i = 1; i < ESLABONES.length; i++){
     const e = ESLABONES[i], d = dirEslabon(e), prev = pts[pts.length - 1];
@@ -1267,14 +1286,22 @@ function dibujar(){
   const ptsPrev = puntos().pts;
   const xs = ptsPrev.map(q => q.x), ys = ptsPrev.map(q => q.y);
   const movVista = movimientoActual();
-  const xMin = movVista && movVista.vistaHorizontal
+  const esVup = movVista && movVista.resolver === "core";
+  const piernaM = (ESLABONES[1].len + ESLABONES[2].len) / 100;
+  const troncoBrazoM = (ESLABONES[3].len + ESLABONES[4].len +
+    ESLABONES[5].len) / 100;
+  const xMin = esVup ? -piernaM - 0.22 * k
+    : movVista && movVista.vistaHorizontal
     ? Math.min(-0.35 * k, Math.min.apply(null, xs) - 0.42 * k)
     : movVista && movVista.vistaAlta ? -0.55 * k
     : Math.min(-1.12 * k, Math.min.apply(null, xs) - 0.42 * k);
-  const xMax = movVista && movVista.vistaAlta ? 0.85 * k
+  const xMax = esVup ? troncoBrazoM + 0.22 * k
+    : movVista && movVista.vistaAlta ? 0.85 * k
     : Math.max(1.20 * k, Math.max.apply(null, xs) + 0.80 * k);
   const yMin = -0.14 * k;
-  const yMax = movVista && movVista.vistaHorizontal
+  const yMax = esVup
+    ? Math.max(piernaM, troncoBrazoM) * 0.92 + 0.22 * k
+    : movVista && movVista.vistaHorizontal
     ? Math.max(0.95 * k, Math.max.apply(null, ys) + 0.30 * k)
     : Math.max(1.80 * k, Math.max.apply(null, ys) + 0.38 * k);
   const esc = Math.min(W / (xMax - xMin), H / (yMax - yMin));
@@ -1391,6 +1418,23 @@ function dibujar(){
       ctx.lineWidth = 7;
       ctx.beginPath(); ctx.moveTo(gS.x - 16, gS.y - 9); ctx.lineTo(gS.x - 16, gS.y + 9);
       ctx.moveTo(gS.x + 16, gS.y - 9); ctx.lineTo(gS.x + 16, gS.y + 9); ctx.stroke();
+    }
+    else if (movDib.dibujo === "vup"){
+      // Pelvis apoyada: base en el suelo bajo la cadera, que no
+      // se despega; puntas de pies en extensión de la pierna.
+      const cadS = X(pts[2]);
+      ctx.strokeStyle = "#c7d2e0"; ctx.lineWidth = 7; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(cadS.x - 34, sueloY - 3);
+      ctx.lineTo(cadS.x + 34, sueloY - 3); ctx.stroke();
+      const tobS2 = X(pts[0]), rodS2 = X(pts[1]);
+      const vx = tobS2.x - rodS2.x, vy = tobS2.y - rodS2.y;
+      const vl = Math.hypot(vx, vy) || 1;
+      ctx.strokeStyle = ESLABONES[0].color; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(tobS2.x, tobS2.y);
+      ctx.lineTo(tobS2.x + vx / vl * 26, tobS2.y + vy / vl * 26); ctx.stroke();
+      ctx.fillStyle = "#8b98a9"; ctx.textAlign = "center";
+      ctx.font = "700 11px Inter,sans-serif";
+      ctx.fillText("pelvis en suelo", cadS.x, sueloY + 24);
     }
     else if (movDib.dibujo === "balon"){
       // Centro de la pelota bajo las manos que la agarran.
@@ -1838,13 +1882,13 @@ const MOVIMIENTOS = {
     apoyo:"pies firmes · barra en contacto con el muslo", dibujo:"barraAgarre",
     resolver:"extensionCadera",
     poses:poses3([4,-10,8,0,4],[6,-22,30,2,6],[8,-30,50,4,8]) },
-  patCore:{ nombre:"Core · cierre de cadera · V-up", carpeta:"patrones",
+  patCore:{ nombre:"Core · V-up · pelvis en suelo", carpeta:"patrones",
     puntoTipo:"agarre",
-    apoyo:"pivote en cadera · manos buscan los pies",
+    apoyo:"pelvis apoyada en el suelo · manos buscan los pies",
     tobilloSinDato:true, tobilloMotivo:"acostado, sin apoyo de pie firme",
-    sinPieFirme:true, vistaHorizontal:true, raizYPoses:[0,0,0,0,0],
+    sinPieFirme:true, vistaHorizontal:true, dibujo:"vup",
     resolver:"core",
-    poses:poses3([85,85,85,85,93],[25,25,78,20,28],[-35,-35,70,3,11]) },
+    poses:poses3([90,90,90,90,98],[119,119,61,170,178],[148,148,32,251,259]) },
   airSquat:{ resolver:"compAirSquat", nombre:"Air squat", carpeta:"complementarios", familia:"sentadillas", puntoTipo:"com",
     fuenteTipo:"peso", fuente:"sin carga externa · F = peso corporal",
     apoyo:"pie firme · talones apoyados", pagan:[1,2], sinDato:[3,4,5], ppTipo:"noAplica",
@@ -1949,13 +1993,17 @@ function ikBrazo(dx, dy, l4, l5){
   while (phi5 - phi4 > 180) phi5 -= 360;
   return [phi4, phi5];
 }
-function angulosDePose(pose){
+function angulosDePose(pose, mov){
+  if (mov && mov.resolver === "core")
+    return { tobillo:pose[0], rodilla:pose[0] - pose[1],
+      cadera:pose[1] - pose[2], hombro:360 - pose[3] - pose[2],
+      codo:pose[4] - pose[3] };
   return { tobillo:pose[0], rodilla:pose[0] - pose[1],
     cadera:pose[2] - pose[1], hombro:pose[3] + pose[2],
     codo:pose[4] - pose[3] };
 }
 function poseViola(mov, pose){
-  const ang = angulosDePose(pose);
+  const ang = angulosDePose(pose, mov);
   if (ang.rodilla < 0 || ang.codo < 0) return true; // topes imposibles
   for (const art of ARTICULACIONES){
     if (art === "tobillo" && mov.tobilloSinDato) continue;
@@ -2186,35 +2234,57 @@ function posePatronEnT(nombre, t){
       }
       return { pose:[phi1, phi2, phi3, mejor.a4, mejor.a5], raizY:0 };
     }
-    case "core": { // Cierre de cadera tipo V-up (Lenin, 22 Dic
-      // 2026): el ángulo entre L2 y L3 disminuye y ambos
-      // eslabones se acercan, buscando juntar punta de pies con
-      // punta de manos. Inicio acostado extendido, cierre
-      // progresivo con piernas y tronco acercándose y brazos
-      // alcanzando hacia los pies, regreso controlado. El
-      // mecanismo tiene el origen en el tobillo, así que el
-      // cierre se representa con pivote en la cadera en el
-      // marco del mecanismo: lo que se conserva es el ángulo
-      // L2-L3 y la búsqueda pies-manos, no un pie firme.
-      const poseEn = (ss, factor) => {
-        const cierre = 105 * ss * factor; // flexión de cadera
-        const phi2 = 85 - cierre * (120 / 105);
-        const phi3 = phi2 + cierre;
-        const cadera = { x:(l1 + l2) * Math.sin(rad(phi2)),
-          y:tobY + (l1 + l2) * Math.cos(rad(phi2)) };
-        const hombro = { x:cadera.x + l3 * Math.sin(rad(phi3)),
-          y:cadera.y + l3 * Math.cos(rad(phi3)) };
-        // Brazos: de overhead acostado a alcanzar los pies; la
-        // dirección de alcance sale del hombro al tobillo.
-        const alcance = Math.atan2(0 - hombro.x,
-          hombro.y - tobY) * 180 / Math.PI;
-        const a4 = lerp(85, alcance, ss);
-        return [phi2, phi2, phi3, a4, a4 + 8];
+    case "core": { // V-up real (Lenin, 22 Dic 2026): inicio
+      // acostado en el suelo, pelvis apoyada, piernas extendidas
+      // a la izquierda y tronco y brazos extendidos a la
+      // derecha por encima de la cabeza. Piernas rectas y tronco
+      // suben a la vez pivotando en la cadera apoyada formando
+      // la V; los brazos alcanzan hacia los pies. La pelvis no
+      // se despega: puntos() deriva el tobillo de la cadena para
+      // que la cadera quede fija en el suelo todo el ciclo.
+      // Cierre buscado por longitudes: se prueba flexión de
+      // cadera creciente y reparto pierna/tronco casi simétrico;
+      // se elige el menor cierre que junta mano y pie y, si la
+      // geometría no da, el máximo honesto dentro de Norkin
+      // (118°) o de la capacidad medida. Sin fingir contacto.
+      const capCadera = estado.capacidad.cadera_flexion;
+      const flexMax = Math.min(118,
+        capCadera > 0 ? capCadera : 118);
+      const brecha = (alfa, beta) => {
+        const tob = { x:-pierna * Math.cos(rad(alfa)),
+          y:0.08 + pierna * Math.sin(rad(alfa)) };
+        const hom = { x:l3 * Math.cos(rad(beta)),
+          y:0.08 + l3 * Math.sin(rad(beta)) };
+        return Math.hypot(tob.x - hom.x, tob.y - hom.y) - brazo;
       };
-      const factor = fondoPatron(nombre, f => poseEn(1, f),
-        (pose, f) => [0.25, 0.5, 0.75].every(ss =>
-          !poseViola(mov, poseEn(ss, f))));
-      return { pose:poseEn(s, factor), raizY:0, escala:factor };
+      let mejor = null;
+      for (let flex = 60; flex <= flexMax; flex += 2){
+        let mejorFlex = null;
+        for (let alfa = Math.max(25, flex - 70);
+             alfa <= Math.min(70, flex - 25); alfa += 1){
+          const beta = flex - alfa;
+          const costo = brecha(alfa, beta) +
+            0.004 * Math.abs(alfa - beta);
+          if (!mejorFlex || costo < mejorFlex.costo)
+            mejorFlex = { alfa, beta, flex, costo,
+              brecha:brecha(alfa, beta) };
+        }
+        mejor = mejorFlex;
+        if (mejorFlex.brecha <= 0.02) break;
+      }
+      const alfa = mejor.alfa * s, beta = mejor.beta * s;
+      const tobTop = { x:-pierna * Math.cos(rad(mejor.alfa)),
+        y:0.08 + pierna * Math.sin(rad(mejor.alfa)) };
+      const homTop = { x:l3 * Math.cos(rad(mejor.beta)),
+        y:0.08 + l3 * Math.sin(rad(mejor.beta)) };
+      const gammaTop = Math.atan2(tobTop.y - homTop.y,
+        tobTop.x - homTop.x) * 180 / Math.PI;
+      const gamma = gammaTop * s; // brazos: overhead -> pies
+      const pose = [90 + alfa, 90 + alfa, 90 - beta,
+        90 + gamma, 98 + gamma];
+      return { pose, raizY:0, escala:mejor.flex / 118,
+        vup:{ alfa:mejor.alfa, beta:mejor.beta, flex:mejor.flex,
+          brechaCm:Math.max(0, mejor.brecha * 100) } };
     }
 
     case "compAirSquat":
