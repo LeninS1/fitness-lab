@@ -3937,6 +3937,7 @@ var VIDEO_MAP = {
   "sentadilla búlgara": "yewlXtRs3K4",
   "sentadilla bulgara": "yewlXtRs3K4",
   "dislocaciones": "P-tLnJuAbuY",
+  "jefferson curl": "YGlAdtSKQaU",
   "hang muscle clean": "LerlNDmNXOk",
   "hang power clean": "efHjodEVf9w",
   "sentadilla profunda": "IHApHfNA2Ag",
@@ -3970,7 +3971,7 @@ var VIDEO_MAP = {
 function ytVideoId(name){
   var n = String(name || "").toLowerCase().trim();
   if(VIDEO_MAP[n]) return VIDEO_MAP[n];
-  var spec = ["hang muscle snatch","hang muscle clean","hang power snatch","hang power clean","overhead squat","power snatch","power clean","snatch pull","clean pull","split jerk","push jerk","sentadilla búlgara","sentadilla bulgara","front squat","lat pulldown","rear delt","dead hang","farmer carry","knee-to-wall","90/90","pallof","dislocaciones","rotación torácica","rotacion toracica","sentadilla profunda","elevación de pantorrilla","elevacion de pantorrilla","elevación tibial","elevacion tibial","encogimiento","remo apoyado","remo sentado","skierg","row erg","bike erg","grip colgado","posición de rack","posicion de rack"];
+  var spec = ["hang muscle snatch","hang muscle clean","hang power snatch","hang power clean","overhead squat","power snatch","power clean","snatch pull","clean pull","split jerk","push jerk","sentadilla búlgara","sentadilla bulgara","front squat","lat pulldown","rear delt","dead hang","farmer carry","knee-to-wall","90/90","pallof","dislocaciones","rotación torácica","rotacion toracica","sentadilla profunda","elevación de pantorrilla","elevacion de pantorrilla","elevación tibial","elevacion tibial","encogimiento","remo apoyado","remo sentado","skierg","row erg","bike erg","grip colgado","jefferson curl","posición de rack","posicion de rack"];
   for(var si=0;si<spec.length;si++){ if(n.indexOf(spec[si]) >= 0 && VIDEO_MAP[spec[si]]) return VIDEO_MAP[spec[si]]; }
   if(n.indexOf("bench press") >= 0) return VIDEO_MAP["bench press"];
   if(n.indexOf("chest fly") >= 0 || n.indexOf("dumbbell fly") >= 0) return VIDEO_MAP["chest fly"];
