@@ -525,8 +525,8 @@ const ESLABONES = [
 ];
 const PRESETS = {
   depie:      [0, 0, 0, 0, 6, 10],
-  deadlift:   [0, 12, -58, 40, 0, 4],
-  frontSquat: [0, 20, -94, 22, 115, 262]
+  deadlift:   [0, 8, -50, 56, -18, -13],
+  frontSquat: [0, 19, -92, 27, 111, 256]
 };
 const estado = { F:null, modo:"peso", Fx:0, Fy:0, compEslabon:false, compSel:5,
   capacidad:{}, emg:{}, masaKg:null, sexo:null, fijacion:"muscular",
@@ -1368,7 +1368,8 @@ function dibujar(){
       ctx.fillText("barra fija", b.x + 8, b.y + 4);
     }
     else if (movDib.dibujo === "barraHombro") barra(hombro);
-    else if (movDib.dibujo === "barraAgarre") barra(agarreP);
+    else if (movDib.dibujo === "barraAgarre")
+      barra({ x:agarreP.x, y:agarreP.y + (movDib.barraOffsetY || 0) });
     else if (movDib.dibujo === "anclajeAtras" || movDib.dibujo === "anclajeFrente"){
       // Polea: anclaje declarado atrás (empuje) o al frente
       // (jalón), cable punteado hasta el agarre. Esquema.
@@ -1391,7 +1392,8 @@ function dibujar(){
       ctx.moveTo(gS.x + 16, gS.y - 9); ctx.lineTo(gS.x + 16, gS.y + 9); ctx.stroke();
     }
     else if (movDib.dibujo === "balon"){
-      const cS3 = X(agarreP);
+      // Centro de la pelota bajo las manos que la agarran.
+      const cS3 = X({ x:agarreP.x, y:agarreP.y - 0.07 });
       ctx.beginPath(); ctx.arc(cS3.x, cS3.y, 24, 0, Math.PI * 2);
       ctx.fillStyle = "rgba(245,197,24,.16)"; ctx.fill();
       ctx.strokeStyle = "#f5c518"; ctx.lineWidth = 2.5; ctx.stroke();
@@ -1840,46 +1842,46 @@ const MOVIMIENTOS = {
     apoyo:"pies firmes · tronco neutro, sin extender la zona media",
     resolver:"core",
     poses:poses3([0,0,0,20,95],[0,0,1,95,140],[0,0,2,165,172]) },
-  airSquat:{ nombre:"Air squat", carpeta:"complementarios", familia:"sentadillas", puntoTipo:"com",
+  airSquat:{ resolver:"compAirSquat", nombre:"Air squat", carpeta:"complementarios", familia:"sentadillas", puntoTipo:"com",
     fuenteTipo:"peso", fuente:"sin carga externa · F = peso corporal",
     apoyo:"pie firme · talones apoyados", pagan:[1,2], sinDato:[3,4,5], ppTipo:"noAplica",
     poses:poses3([0,0,0,5,8],[10,-48,16,45,50],[18,-98,16,82,88]) },
-  frontSquat:{ nombre:"Front squat", carpeta:"complementarios", familia:"sentadillas",
+  frontSquat:{ resolver:"compFrontSquat", nombre:"Front squat", carpeta:"complementarios", familia:"sentadillas",
     puntoTipo:"hombro", puntoNombre:"hombros al frente",
     fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"pie firme · codos arriba", dibujo:"barraHombro", pagan:[1,2,3], sinDato:[4,5],
-    poses:poses3([0,0,0,115,262],[12,-52,18,115,262],[20,-94,22,115,262]) },
-  overheadSquat:{ nombre:"Overhead squat", carpeta:"complementarios", familia:"sentadillas",
+    poses:poses3([0,0,0,99,244],[10,-46,22,109,254],[19,-92,27,111,256]) },
+  overheadSquat:{ resolver:"compOverheadSquat", nombre:"Overhead squat", carpeta:"complementarios", familia:"sentadillas",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"pie firme · barra sobre línea media del pie", dibujo:"barraAgarre",
     poses:[[0,0,0,168,172],[12,-52,16,164,168],[18,-94,18,162,166],
            [12,-52,16,164,168],[0,0,0,168,172]] },
-  shoulderPress:{ nombre:"Shoulder press", carpeta:"complementarios", familia:"press",
+  shoulderPress:{ resolver:"compShoulderPress", nombre:"Shoulder press", carpeta:"complementarios", familia:"press",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"piernas extendidas · talones apoyados", dibujo:"barraAgarre",
     poses:poses3([0,0,0,22,170],[0,0,0,85,205],[0,0,0,168,172]) },
-  pushPress:{ nombre:"Push press", carpeta:"complementarios", familia:"press",
+  pushPress:{ resolver:"compPushPress", nombre:"Push press", carpeta:"complementarios", familia:"press",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"dip vertical · talones hasta extender", dibujo:"barraAgarre",
     poses:[[0,0,0,22,170],[16,-24,4,22,170],[0,0,0,60,185],
            [0,0,0,168,172],[0,0,0,22,170]] },
-  pushJerk:{ nombre:"Push jerk", carpeta:"complementarios", familia:"press",
+  pushJerk:{ resolver:"compPushJerk", nombre:"Push jerk", carpeta:"complementarios", familia:"press",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"recepción parcial · extensión completa al final", dibujo:"barraAgarre",
     poses:[[0,0,0,22,170],[16,-24,4,22,170],[0,0,0,90,190],
            [14,-42,10,162,166],[0,0,0,168,172],[0,0,0,22,170]] },
-  deadlift:{ nombre:"Deadlift", carpeta:"complementarios", familia:"traccion",
+  deadlift:{ resolver:"compDeadlift", nombre:"Deadlift", carpeta:"complementarios", familia:"traccion",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"barra sobre línea media del pie · talones apoyados",
-    dibujo:"barraAgarre",
+    dibujo:"barraAgarre", barraOffsetY:-0.09,
     poses:poses3([12,-58,40,0,4],[8,-30,42,0,4],[0,0,0,4,8]) },
-  sdhp:{ nombre:"Sumo deadlift high pull", carpeta:"complementarios", familia:"traccion",
+  sdhp:{ resolver:"compSdhp", nombre:"Sumo deadlift high pull", carpeta:"complementarios", familia:"traccion",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"codos arriba/afuera · fuera del plano sagital",
-    dibujo:"barraAgarre", codoFueraPlano:true,
+    dibujo:"barraAgarre", barraOffsetY:-0.09, codoFueraPlano:true,
     poses:[[12,-56,42,0,4],[0,0,0,8,12],[0,0,0,105,-20],
            [0,0,0,8,12],[12,-56,42,0,4]] },
-  mbClean:{ nombre:"Medicine-ball clean", carpeta:"complementarios", familia:"traccion",
+  mbClean:{ resolver:"compMbClean", nombre:"Medicine-ball clean", carpeta:"complementarios", familia:"traccion",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en pelota",
     apoyo:"recepción en front squat · pelota cerca del cuerpo",
     dibujo:"balon",
@@ -2034,7 +2036,7 @@ function posePatronEnT(nombre, t){
   const brazo = l4 + l5, pierna = l1 + l2, cadena = l1 + l2 + l3;
   const mediopie = l0 * 0.20;
   const s = profundidadCiclo(Math.max(0, Math.min(1, t)));
-  const lerp = (a, b) => a + (b - a) * s;
+  const lerp = (a, b, u) => a + (b - a) * (u === undefined ? s : u);
   switch (mov.resolver){
     case "empujeParalelo": { // press overhead: pies firmes,
       // barra rodea la cara y termina sobre el mediopié
@@ -2164,6 +2166,221 @@ function posePatronEnT(nombre, t){
       const dy = lerp(-0.10 * brazo, 0.99 * brazo);
       const [a4, a5] = ikBrazo(dx, dy, l4, l5);
       return { pose:[0, 0, 2 * s, a4, a5], raizY:0 };
+    }
+
+    case "compAirSquat":
+    case "compFrontSquat":
+    case "compOverheadSquat": { // sentadillas L1: pie firme
+      // plano, talón en el suelo, hombro/barra sobre el mediopié
+      // en todo el ciclo (phi3 se resuelve desde la cadera, no
+      // se interpola), cadera bajo la rodilla en el fondo.
+      const capD = estado.capacidad.dorsiflexion;
+      const phi1max = Math.min(19, capD > 0 ? capD : 19);
+      const phi2max = mov.resolver === "compOverheadSquat" ? 84 : 92;
+      const poseEn = (ss, prof) => {
+        const phi1 = ss * prof * phi1max, phi2 = -ss * prof * phi2max;
+        const rodilla = { x:l1 * Math.sin(rad(phi1)),
+          y:tobY + l1 * Math.cos(rad(phi1)) };
+        const cadera = { x:rodilla.x + l2 * Math.sin(rad(phi2)),
+          y:rodilla.y + l2 * Math.cos(rad(phi2)) };
+        const esOverhead = mov.resolver === "compOverheadSquat";
+        // Air/front: hombro sobre la base, cerca del mediopié;
+        // exigirlo exacto recortaba la profundidad por el marco
+        // de cadera. Overhead: la muñeca va sobre el mediopié y
+        // el hombro queda atrás, brazos en línea con el tronco.
+        const phi3 = esOverhead
+          ? Math.asin(Math.max(-1, Math.min(1,
+              (mediopie + 0.02 - cadera.x) / (l3 + brazo)))) * 180 / Math.PI
+          : Math.asin(Math.max(-1, Math.min(1,
+              ((mediopie - 0.07) * ss - cadera.x) / l3))) * 180 / Math.PI;
+        const hombro = { x:cadera.x + l3 * Math.sin(rad(phi3)),
+          y:cadera.y + l3 * Math.cos(rad(phi3)) };
+        let a4, a5;
+        if (mov.resolver === "compAirSquat"){
+          // Brazos rectos al frente como contrapeso, sin cruzar
+          // el tronco: rotan desde colgando a horizontal.
+          a4 = lerp(5, 82); a5 = a4 + 6;
+        } else if (mov.resolver === "compFrontSquat"){
+          // Rack: codos arriba, antebrazo hacia atrás; la barra
+          // descansa en hombros al frente, muñeca junto al hombro.
+          a4 = 100 + phi3 * 0.4; a5 = a4 + 145;
+        } else {
+          // Barra overhead sobre la línea media del pie, brazos
+          // en línea con el tronco (hombro en flexión completa).
+          a4 = 179 - phi3; a5 = a4 + 4;
+        }
+        return [phi1, phi2, phi3, a4, a5];
+      };
+      const prof = fondoPatron(nombre, f => poseEn(1, f), pose => {
+        const com = comXDePose(pose);
+        // Overhead: con las longitudes de esquema el COM corporal
+        // queda atrás del talón en el fondo; la barra sobre el
+        // mediopié lo compensa. No se recorta la profundidad.
+        const minCom = mov.resolver === "compOverheadSquat"
+          ? -0.13 : -l0 * 0.30 - 0.03;
+        return com >= minCom && com <= l0 * 0.70;
+      });
+      return { pose:poseEn(s, prof), raizY:0, escala:prof };
+    }
+    case "compShoulderPress": { // piernas extendidas, barra
+      // rodea la cara y termina sobre el mediopié
+      const dx = lerp(0.28 * brazo, mediopie) +
+        0.10 * brazo * Math.sin(Math.PI * s);
+      const dy = lerp(-0.04 * brazo, brazo * 0.99);
+      const [a4, a5] = ikBrazo(dx, dy, l4, l5);
+      return { pose:[0, 0, 0, a4, a5], raizY:0 };
+    }
+    case "compPushPress":
+    case "compPushJerk": { // dip vertical con hombro sobre el
+      // mediopié (sin desplazamiento horizontal del tronco),
+      // drive con la barra pegada a la cara, recepción parcial
+      // en el jerk y extensión completa al final.
+      const seg = (a, b) => {
+        const u = Math.max(0, Math.min(1, (t - a) / (b - a)));
+        return u * u * (3 - 2 * u);
+      };
+      const esJerk = mov.resolver === "compPushJerk";
+      // Profundidad del cuerpo q: dip, extensión, recepción, de pie.
+      const claves = esJerk
+        ? [[0,0],[0.20,0.55],[0.42,0],[0.60,0.85],[0.82,0],[1,0]]
+        : [[0,0],[0.22,0.55],[0.45,0],[1,0]];
+      let q = 0;
+      for (let i = 0; i < claves.length - 1; i++){
+        const [ta, qa] = claves[i], [tb, qb] = claves[i + 1];
+        if (t >= ta && t <= tb){
+          const u = (t - ta) / (tb - ta);
+          q = qa + (qb - qa) * u * u * (3 - 2 * u);
+          break;
+        }
+      }
+      const cadera = { x:-0.22 * q * (l2 / 0.42),
+        y:tobY + pierna - 0.16 * q * (pierna / 0.87) };
+      const [phi1, phi2] = q > 0.001
+        ? ikPierna(cadera.x, cadera.y - tobY, l1, l2) : [0, 0];
+      // Brazos: rack durante el dip, press en el drive, baja al
+      // rack al final del ciclo.
+      const p = esJerk
+        ? Math.max(0, seg(0.28, 0.52) - seg(0.86, 1))
+        : Math.max(0, seg(0.30, 0.62) - seg(0.78, 1));
+      // Con la barra overhead el hombro queda atrás de ella:
+      // brazos en línea con el tronco sin pasar la flexión
+      // completa del hombro, barra sobre el mediopié.
+      const phi3 = Math.asin(Math.max(-1, Math.min(1,
+        (mediopie * p - cadera.x) / (l3 + p * brazo)))) * 180 / Math.PI;
+      const hombroX = cadera.x + l3 * Math.sin(rad(phi3));
+      const hombro = { x:hombroX,
+        y:cadera.y + l3 * Math.cos(rad(phi3)) };
+      const dx = lerp(0.28 * brazo, mediopie - hombroX, p) +
+        0.08 * brazo * Math.sin(Math.PI * p);
+      const dy = lerp(-0.04 * brazo, brazo * 0.99, p);
+      let [a4, a5] = ikBrazo(dx, dy, l4, l5);
+      if (a4 + phi3 > 179){ a5 -= (a4 + phi3 - 179); a4 = 179 - phi3; }
+      return { pose:[phi1, phi2, phi3, a4, a5], raizY:0 };
+    }
+    case "compDeadlift":
+    case "compSdhp": { // barra sobre el mediopié en todo el
+      // recorrido, pegada a tibias y muslos, brazos extendidos
+      // hasta la extensión; cadera y hombros suben a la vez
+      // (el tronco se endereza monótono, no se dispara la cadera).
+      // Con las longitudes de esquema la muñeca no alcanza el
+      // suelo sin romper rangos: arranca en lo más bajo que la
+      // geometría permite con la barra en contacto con la pierna.
+      const seg = (a, b, u0) => {
+        const u = Math.max(0, Math.min(1, (u0 - a) / (b - a)));
+        return u * u * (3 - 2 * u);
+      };
+      const esSdhp = mov.resolver === "compSdhp";
+      const e = esSdhp ? seg(0, 0.55, s) : s; // extensión
+      const phi1 = lerp(8, 0, e), phi2 = lerp(-50, 0, e),
+        phi3 = lerp(56, 0, e);
+      const rodilla = { x:l1 * Math.sin(rad(phi1)),
+        y:tobY + l1 * Math.cos(rad(phi1)) };
+      const cadera = { x:rodilla.x + l2 * Math.sin(rad(phi2)),
+        y:rodilla.y + l2 * Math.cos(rad(phi2)) };
+      const hombro = { x:cadera.x + l3 * Math.sin(rad(phi3)),
+        y:cadera.y + l3 * Math.cos(rad(phi3)) };
+      // Muñeca sobre el mediopié, brazo recto: su altura sale de
+      // la geometría hombro-brazo, no de una pose escrita.
+      const barraX = mediopie - 0.07 * Math.sin(Math.PI * e);
+      const dxB = barraX - hombro.x;
+      const dyB = -Math.sqrt(Math.max(0.01,
+        brazo * brazo - dxB * dxB)) * 0.999;
+      let [a4, a5] = ikBrazo(dxB, dyB, l4, l5);
+      if (esSdhp){
+        // Encogimiento y después jalón con codos arriba/afuera
+        // (fuera del plano, declarado): la barra sube pegada al
+        // tronco hasta bajo el mentón.
+        const p = seg(0.55, 1, s);
+        a4 = lerp(a4, 95, p); a5 = lerp(a5, -35, p);
+      }
+      return { pose:[phi1, phi2, phi3, a4, a5], raizY:0 };
+    }
+    case "compMbClean": { // pelota entre los pies, pegada al
+      // cuerpo en el tirón, recepción en front squat con la
+      // pelota en rack y extensión completa; baja por el mismo
+      // camino. Fases por t, no interpolación de poses sueltas.
+      const seg = (a, b) => {
+        const u = Math.max(0, Math.min(1, (t - a) / (b - a)));
+        return u * u * (3 - 2 * u);
+      };
+      const e = seg(0, 0.30);            // tirón a extensión
+      const r = seg(0.30, 0.50);         // pull-under a recepción
+      const stand = seg(0.50, 0.70);     // de pie en rack
+      const baja = seg(0.70, 1);         // regresa al suelo
+      // Cuerpo: salida tipo deadlift -> extensión -> recepción
+      // -> de pie -> salida.
+      const salida = [8, -50, 56], recep = [19, -88, 31];
+      let phi1, phi2, phi3;
+      if (t < 0.30){
+        phi1 = lerp(salida[0], 0, e); phi2 = lerp(salida[1], 0, e);
+        phi3 = lerp(salida[2], 0, e);
+      } else if (t < 0.50){
+        phi1 = lerp(0, recep[0], r); phi2 = lerp(0, recep[1], r);
+        phi3 = lerp(0, recep[2], r);
+      } else if (t < 0.70){
+        phi1 = lerp(recep[0], 0, stand); phi2 = lerp(recep[1], 0, stand);
+        phi3 = lerp(recep[2], 0, stand);
+      } else {
+        const hinge = seg(0.85, 1);
+        phi1 = lerp(0, salida[0], hinge); phi2 = lerp(0, salida[1], hinge);
+        phi3 = lerp(0, salida[2], hinge);
+      }
+      const rodilla = { x:l1 * Math.sin(rad(phi1)),
+        y:tobY + l1 * Math.cos(rad(phi1)) };
+      const cadera = { x:rodilla.x + l2 * Math.sin(rad(phi2)),
+        y:rodilla.y + l2 * Math.cos(rad(phi2)) };
+      const hombro = { x:cadera.x + l3 * Math.sin(rad(phi3)),
+        y:cadera.y + l3 * Math.cos(rad(phi3)) };
+      // Brazos: rectos pegando la pelota a la pierna en el tirón,
+      // codos arriba en el pull-under, rack en la recepción.
+      const dxB = mediopie - hombro.x;
+      const dyB = -Math.sqrt(Math.max(0.01,
+        brazo * brazo - dxB * dxB)) * 0.999;
+      const [a4recto, a5recto] = ikBrazo(dxB, dyB, l4, l5);
+      const rack4 = 100 + phi3 * 0.4, rack5 = rack4 + 145;
+      let a4, a5;
+      if (t < 0.30){ a4 = a4recto; a5 = a5recto; }
+      else if (t < 0.50){
+        // Dos tramos: encogimiento con codos arriba y giro a rack,
+        // la pelota nunca se separa del cuerpo hacia el frente.
+        const u = r < 0.5 ? r * 2 : (r - 0.5) * 2;
+        const desde = r < 0.5 ? [4, 8] : [95, 175];
+        const hasta = r < 0.5 ? [95, 175] : [rack4, rack5];
+        a4 = lerp(desde[0], hasta[0], u);
+        a5 = lerp(desde[1], hasta[1], u);
+      } else if (t < 0.70){ a4 = rack4; a5 = rack5; }
+      else if (t < 0.85){
+        // Baja la pelota al frente del cuerpo por claves de
+        // brazo: codos caen primero, la pelota desciende pegada
+        // al pecho y nunca pasa sobre la cabeza.
+        const clavesBrazo = [[rack4, rack5], [70, 215], [40, 160],
+          [20, 80], [4, 8]];
+        const u = seg(0.70, 0.85) * 4;
+        const i = Math.min(3, Math.floor(u)), v = u - i;
+        a4 = lerp(clavesBrazo[i][0], clavesBrazo[i + 1][0], v);
+        a5 = lerp(clavesBrazo[i][1], clavesBrazo[i + 1][1], v);
+      } else { a4 = a4recto; a5 = a5recto; }
+      return { pose:[phi1, phi2, phi3, a4, a5], raizY:0 };
     }
     default:
       return { pose:mov.poses[0], raizY:0 };
