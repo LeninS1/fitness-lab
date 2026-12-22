@@ -27,13 +27,13 @@ Que actualiza (un dia, sin inventar):
 Panel "Entreno" (GLOSARIO-ENTRENO.md, 7 Dic 2026) — estado de lectura,
 sin inventar nada:
   - Readiness: SI se lee (parse_readiness). Ej. 7 Dic 2026: 56.
-  - Estado de entrenamiento: se busca en get_daily_training_status
-    (parse_daily_training_status) pero NO esta verificado contra una
-    respuesta real; en la lectura del 7 Dic 2026 vino en null, aunque
-    el reloj de Lenin marcaba "Mantenimiento". No se escribe a mano.
-  - Carga aguda 7d / cronica 28d / ACWR: se buscan en
-    get_training_status y get_daily_training_status, pero en la
-    lectura del 7 Dic 2026 vinieron en null (no verificados).
+  - Estado de entrenamiento y carga aguda 7d / cronica 28d / ACWR:
+    se leen de get_training_status. Forma verificada 22 Dic 2026:
+    mostRecentTrainingStatus.latestTrainingStatusData.{deviceId} con
+    trainingStatusFeedbackPhrase y acuteTrainingLoadDTO
+    {dailyTrainingLoadAcute, dailyTrainingLoadChronic, acwrStatus}.
+    El parser anterior buscaba claves planas y por eso devolvia null
+    aunque el reloj marcara carga aguda 293 ese dia.
   - Rendimiento (Performance Condition, -20 a +20, solo DURANTE una
     actividad) y Ultima actividad: NO se leen todavia. Falta
     verificar de que endpoint de Garmin salen (actividad, no dato
@@ -395,16 +395,83 @@ def parse_readiness(readiness):
     return {"readiness": _num(nested)}
 
 
+def _training_status_entries(status):
+    """Entradas por dispositivo de la respuesta real de Garmin.
+
+    Forma verificada 22 Dic 2026:
+    {"mostRecentTrainingStatus": {"latestTrainingStatusData":
+      {"<deviceId>": {"trainingStatusFeedbackPhrase": ...,
+                      "acuteTrainingLoadDTO": {
+                        "dailyTrainingLoadAcute": ...,
+                        "dailyTrainingLoadChronic": ...,
+                        "acwrStatus": ...}}}}}
+    Tambien acepta latestTrainingStatusData como lista y la forma
+    plana historica, para no romper fixtures/respuestas viejas."""
+    status = _first_dict(status)
+    entries = []
+    containers = [
+        _get(status, "mostRecentTrainingStatus", "latestTrainingStatusData"),
+        status.get("latestTrainingStatusData"),
+        _get(status, "mostRecentTrainingStatus"),
+        status,
+    ]
+    for container in containers:
+        if isinstance(container, dict):
+            # El contenedor por dispositivo trae dicts como valores;
+            # una entrada directa trae las claves de estado/carga.
+            if any(k in container for k in (
+                    "trainingStatusFeedbackPhrase", "acuteTrainingLoadDTO",
+                    "dailyTrainingLoadAcute", "dailyTrainingLoadChronic")):
+                entries.append(container)
+            for value in container.values():
+                if isinstance(value, dict) and any(k in value for k in (
+                        "trainingStatusFeedbackPhrase",
+                        "acuteTrainingLoadDTO", "dailyTrainingLoadAcute",
+                        "dailyTrainingLoadChronic")):
+                    entries.append(value)
+        elif isinstance(container, list):
+            entries.extend(v for v in container if isinstance(v, dict))
+    # Sin duplicados por identidad, conservando orden.
+    out, seen = [], set()
+    for entry in entries:
+        if id(entry) not in seen:
+            seen.add(id(entry)); out.append(entry)
+    return out
+
+
+def _estado_entrenamiento_es(value):
+    """Etiqueta Garmin -> espanol del glosario; frase desconocida se
+    conserva legible, nunca se inventa una equivalencia."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    raw = value.strip()
+    key = raw.upper().replace("-", "_").replace(" ", "_")
+    for prefix in ("TRAINING_STATUS_", "FEEDBACK_PHRASE_"):
+        if key.startswith(prefix):
+            key = key[len(prefix):]
+    # Algunas frases traen sufijo numerico de variante.
+    base = key.rstrip("_0123456789")
+    labels = {
+        "PEAKING": "En forma",
+        "PRODUCTIVE": "Productivo",
+        "MAINTAINING": "Mantenimiento",
+        "RECOVERY": "Recuperación",
+        "STRAINED": "Tenso",
+        "UNPRODUCTIVE": "Improductivo",
+        "DETRAINING": "Desentrenamiento",
+        "OVERREACHING": "Sobreentrenamiento",
+        "NO_STATUS": "Sin estado",
+    }
+    return labels.get(base, raw.replace("_", " ").strip())
+
+
 def parse_training_status(status):
-    """get_training_status(fecha): VO2max y carga aguda.
-    mostRecentVO2Max.generic.vo2MaxValue (solo fecha, sin hora) y
-    acuteTrainingLoadDTO.acuteTrainingLoadValue. Si no hay carreras GPS,
-    VO2max no existe -> None. Eso explica el vo2max null del 7 Dic:
-    las carreras de noviembre fueron en Woodway/cinta (sin GPS), asi
-    que Garmin aun no tiene estimacion de VO2max; no es un bug del
-    parser. mostRecentVO2Max tambien se acepta como lista.
-    La carga aguda se busca en varias claves porque Garmin no siempre
-    la devuelve en este endpoint; si no viene, queda sin dato."""
+    """get_training_status(fecha): VO2max, estado y cargas.
+
+    La respuesta real anida estado/carga por deviceId (ver
+    _training_status_entries). ACWR numerico solo si Garmin lo trae
+    como numero o si vienen aguda y cronica reales; acwrStatus es
+    una etiqueta de estado, no se convierte a numero."""
     status = _first_dict(status)
     vo2_src = status.get("mostRecentVO2Max")
     if isinstance(vo2_src, list):
@@ -414,22 +481,62 @@ def parse_training_status(status):
         vo2 = _num(_get(vo2_src, "generic", "vo2MaxValue"))
         if vo2 is None:
             vo2 = _num(vo2_src.get("vo2MaxValue"))
-    carga = _num(_get(status, "acuteTrainingLoadDTO", "acuteTrainingLoadValue"))
-    for key in ("acuteTrainingLoadValue", "acuteTrainingLoad",
-                "acuteLoad", "trainingLoad"):
-        if carga is None:
-            carga = _num(status.get(key))
-    return {"vo2max": vo2, "carga_aguda_7d": carga}
 
+    carga = cronica = acwr = None
+    estado = None
+    for entry in _training_status_entries(status):
+        dto = entry.get("acuteTrainingLoadDTO")
+        if not isinstance(dto, dict):
+            dto = {}
+        e_carga = _num(dto.get("dailyTrainingLoadAcute"))
+        if e_carga is None:
+            e_carga = _num(entry.get("dailyTrainingLoadAcute"))
+        e_cronica = _num(dto.get("dailyTrainingLoadChronic"))
+        if e_cronica is None:
+            e_cronica = _num(entry.get("dailyTrainingLoadChronic"))
+        e_estado = _estado_entrenamiento_es(
+            entry.get("trainingStatusFeedbackPhrase")
+            or entry.get("trainingStatusPhrase")
+            or entry.get("trainingStatus"))
+        # Preferir la primera entrada con carga real; si ninguna trae
+        # carga, conservar al menos el estado real que haya venido.
+        if carga is None and e_carga is not None:
+            carga, cronica, estado = e_carga, e_cronica, e_estado or estado
+            acwr = _num(dto.get("acwr"))
+            if acwr is None:
+                acwr = _num(entry.get("acwr"))
+            if acwr is None:
+                # Solo numerico si acwrStatus realmente es numero.
+                acwr = _num(dto.get("acwrStatus"))
+            break
+        if estado is None and e_estado is not None:
+            estado = e_estado
+        if cronica is None and e_cronica is not None:
+            cronica = e_cronica
+
+    # Compatibilidad con claves planas historicas.
+    if carga is None:
+        carga = _num(_get(status, "acuteTrainingLoadDTO",
+                          "acuteTrainingLoadValue"))
+        for key in ("acuteTrainingLoadValue", "acuteTrainingLoad",
+                    "acuteLoad", "trainingLoad"):
+            if carga is None:
+                carga = _num(status.get(key))
+    if acwr is None and carga is not None and cronica:
+        acwr = round(carga / cronica, 2)
+    return {
+        "vo2max": vo2,
+        "carga_aguda_7d": carga,
+        "carga_cronica_28d": cronica,
+        "acwr": acwr,
+        "estado_entrenamiento": estado,
+    }
 
 def parse_daily_training_status(status):
     """get_daily_training_status(fecha): frase de estado y ACWR del dia.
-    Forma NO verificada contra una respuesta real (sin cassette
-    publica); se buscan varias claves conocidas y, si ninguna existe,
-    queda sin dato. No tumbar el run por esto: va dentro de safe().
-    Panel Entreno (7 Dic 2026): este es el parser del Estado de
-    entrenamiento; en la lectura real del 7 Dic 2026 devolvio null
-    aunque el reloj marcaba "Mantenimiento". Rendimiento y
+    Segunda fuente/fallback. La forma verificada de estado/carga
+    vive en get_training_status (22 Dic 2026); aqui solo se aceptan
+    claves planas si vinieran. Rendimiento y
     Puntuacion de resistencia NO se leen aqui: no hay endpoint
     verificado para ellos todavia (ver docstring del modulo)."""
     status = _first_dict(status)
@@ -449,8 +556,9 @@ def parse_daily_training_status(status):
         "carga_aguda_7d": carga,
         "carga_cronica_28d": cronica,
         "acwr": acwr,
-        "estado_entrenamiento": status.get("trainingStatusPhrase")
-        or status.get("trainingStatus"),
+        "estado_entrenamiento": _estado_entrenamiento_es(
+            status.get("trainingStatusPhrase")
+            or status.get("trainingStatus")),
     }
 
 
@@ -753,9 +861,38 @@ def self_test() -> int:
           "spo2_sueno": 96.0, "hrv_sueno": None}),
         ("spo2", parse_spo2({"avgSpO2": 95}),
          {"spo2_promedio": 95.0}),
-        ("vo2max_sin_dato", parse_training_status({}), {"vo2max": None, "carga_aguda_7d": None}),
+        ("vo2max_sin_dato", parse_training_status({}),
+         {"vo2max": None, "carga_aguda_7d": None,
+          "carga_cronica_28d": None, "acwr": None,
+          "estado_entrenamiento": None}),
         ("vo2max", parse_training_status({"mostRecentVO2Max": {"generic": {"vo2MaxValue": 52}}}),
-         {"vo2max": 52.0, "carga_aguda_7d": None}),
+         {"vo2max": 52.0, "carga_aguda_7d": None,
+          "carga_cronica_28d": None, "acwr": None,
+          "estado_entrenamiento": None}),
+        # Forma REAL verificada 22 Dic 2026: anidada por deviceId.
+        # acwrStatus es etiqueta: el ACWR numerico sale de aguda/cronica.
+        ("training_status_real", parse_training_status({
+          "mostRecentVO2Max": {"generic": {"vo2MaxValue": 52}},
+          "mostRecentTrainingStatus": {"latestTrainingStatusData": {
+            "123456789": {
+              "trainingStatusFeedbackPhrase": "MAINTAINING",
+              "acuteTrainingLoadDTO": {
+                "dailyTrainingLoadAcute": 293,
+                "dailyTrainingLoadChronic": 320,
+                "acwrStatus": "OPTIMAL"}}}}}),
+         {"vo2max": 52.0, "carga_aguda_7d": 293.0,
+          "carga_cronica_28d": 320.0, "acwr": 0.92,
+          "estado_entrenamiento": "Mantenimiento"}),
+        ("training_status_sin_cronica", parse_training_status({
+          "mostRecentTrainingStatus": {"latestTrainingStatusData": {
+            "123456789": {
+              "trainingStatusFeedbackPhrase": "PRODUCTIVE",
+              "acuteTrainingLoadDTO": {
+                "dailyTrainingLoadAcute": 293,
+                "acwrStatus": "OPTIMAL"}}}}}),
+         {"vo2max": None, "carga_aguda_7d": 293.0,
+          "carga_cronica_28d": None, "acwr": None,
+          "estado_entrenamiento": "Productivo"}),
     ]
     failed = 0
     for name, got, expected in checks:

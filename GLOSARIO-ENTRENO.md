@@ -64,10 +64,14 @@ historial con actividades con resultado de VO2máx; sin eso es
 - **Sin estado (No Status)**: aún no hay historial suficiente.
 
 **Ejemplo real, Lenin, 7 Dic 2026: el reloj marcaba «Mantenimiento».**
-Ese valor se vio en el reloj, pero NO llegó a la lectura de la repo de
-ese día (`estado_entrenamiento: null` en la lectura del 7 Dic 2026,
-12:15): el parser lo busca y no está verificado contra una respuesta
-real. Queda pendiente leerlo bien (ver `leer_metricas_garmin.py`).
+Ese valor no llegó entonces porque el parser buscaba claves planas.
+Forma verificada 22 Dic 2026: la respuesta anida por dispositivo en
+`mostRecentTrainingStatus.latestTrainingStatusData.{deviceId}`, con
+`trainingStatusFeedbackPhrase` y `acuteTrainingLoadDTO`
+(`dailyTrainingLoadAcute`, `dailyTrainingLoadChronic`, `acwrStatus`).
+Ese día el reloj marcaba carga aguda 293. `acwrStatus` es etiqueta;
+el ACWR numérico solo sale si Garmin lo trae como número o si vienen
+aguda y crónica reales.
 
 ## Puntuación de resistencia: zonas cualitativas
 
@@ -114,10 +118,10 @@ largo plazo: no decide el entrenamiento de hoy.
 | Campo | Estado en la lectura de la repo |
 |---|---|
 | Readiness | Sí se lee: 56, Moderada (7 Dic 2026, 12:15) |
-| Estado de entrenamiento | Visto en el reloj («Mantenimiento»), NO en la lectura (`null`, parser sin verificar) |
+| Estado de entrenamiento | Parser anidado corregido 22 Dic 2026; se muestra solo con dato real de la corrida |
 | Rendimiento | No se lee todavía (falta buscarlo en la API de Garmin) |
 | Última actividad | No se lee todavía como campo (falta buscarlo en la API de Garmin) |
 | Puntuación de resistencia | No se lee todavía, sin valor conocido (falta buscarlo en la API de Garmin) |
 
-El bloque visual «Entreno» en la app NO existe todavía: este glosario
-y su skill son la base para que Lenin lo apruebe antes de pintarlo.
+En la app se muestra como fila/tarjeta «Estado de entrenamiento /
+Carga aguda» en Métricas del día y Contraste, solo con dato real.

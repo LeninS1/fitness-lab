@@ -103,10 +103,14 @@ de readiness (lista vs dict), pero en los parsers.
   GPS al aire libre; las carreras de noviembre fueron en Woodway /
   cinta (sin GPS), asi que aun no existe estimacion. Aparecera solo
   tras carreras GPS al aire libre.
-- **Carga aguda null:** `get_training_status` no siempre devuelve la
-  carga en este endpoint; el parser ahora busca varias claves y
-  `get_daily_training_status` como segunda fuente, pero si Garmin no
-  la trae, queda sin dato (no se inventa).
+- **Carga aguda null (resuelto 22 Dic 2026):** la respuesta real de
+  `get_training_status` anida por dispositivo en
+  `mostRecentTrainingStatus.latestTrainingStatusData.{deviceId}` con
+  `trainingStatusFeedbackPhrase` y `acuteTrainingLoadDTO`
+  (`dailyTrainingLoadAcute`, `dailyTrainingLoadChronic`, `acwrStatus`).
+  El parser buscaba claves planas y devolvía null aunque el reloj
+  marcara 293. `acwrStatus` es etiqueta; ACWR numérico solo si viene
+  como número o si hay aguda y crónica reales.
 - **Leccion estructural:** el parse ahora tambien va dentro de
   `safe()`: un formato inesperado ya no tumba todo el run, como
   paso con readiness. Y el merge solo pisa un valor si el nuevo no
@@ -140,9 +144,9 @@ el check-in) y porque la hoja ya tenia 26 columnas de ancho.
 | Respiracion promedio | `get_sleep_data` (DTO) + `get_respiration_data` | Si (DTO) / no verificado (endpoint) |
 | Pasos, distancia km, kcal, minutos intensidad | `get_stats` | Si, `DailyStats` |
 | Sueno profundo / REM / ligero (h) | `get_sleep_data` | Si, `DailySleepDTO` |
-| Carga cronica 28d, ACWR, estado entrenamiento | `get_daily_training_status` | **No verificado** contra respuesta real; claves tentativas, sin dato si no existen |
+| Carga aguda/cronica, ACWR, estado entrenamiento | `get_training_status` anidado por deviceId | Si, forma verificada 22 Dic 2026; self-test `training_status_real` |
 
-Probar: `python3 leer_metricas_garmin.py --self-test` (17/17).
+Probar: `python3 leer_metricas_garmin.py --self-test`.
 
 ### Si falla
 

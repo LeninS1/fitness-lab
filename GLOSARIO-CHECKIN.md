@@ -189,7 +189,11 @@ reportarlo al entrenador. La señal dura se anota en observaciones.
   y persistentes tras cerrar/reabrir. Vacío = sin dato.
 - Carga propia Fitness Lab = RPE × duración; aguda 7 días y crónica
   promedio semanal de 28 días en Contraste, solo con registros reales.
-  Sin RPE o sin duración no hay carga y no se imprime. Training Status
-  de Garmin sigue sin dato y no se imprime fila vacía.
+  Sin RPE o sin duración no hay carga y no se imprime. Estado de
+  entrenamiento / Carga aguda de Garmin se lee del anidamiento
+  mostRecentTrainingStatus.latestTrainingStatusData.{deviceId}
+  (verificado 22 Dic 2026) y solo se imprime con dato real; sin dato
+  no hay fila vacía. ACWR numérico solo si Garmin lo trae como número
+  o si vienen carga aguda y crónica reales.
 - Domingo: aviso de contraste de la semana en Bandeja si hay datos del
   atleta; sin dato no hay aviso.

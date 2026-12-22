@@ -5185,6 +5185,14 @@ function fetchReadingLabel(athlete, fechaFallback){
    lectura real aunque el Apps Script no pueda disparar el workflow
    (falta GITHUB_TOKEN en sus propiedades) y aunque el depósito a
    Sheets esté en stand by. Solo Lenin: el archivo es suyo. */
+function trainingStatusLoadText_(estado, aguda, cronica, acwr){
+  var parts = [];
+  if(isPresentMetricValue(estado)) parts.push(String(estado).trim());
+  if(isPresentMetricValue(aguda)) parts.push("aguda " + Math.round(parseFloat(aguda)));
+  if(isPresentMetricValue(cronica)) parts.push("crónica " + Math.round(parseFloat(cronica)));
+  if(isPresentMetricValue(acwr)) parts.push("ACWR " + (Math.round(parseFloat(acwr) * 100) / 100));
+  return parts.join(" · ");
+}
 function fetchRepoMetrics(){
   if(current !== "lenin" || !window.fetch) return Promise.resolve(null);
   return fetch("control-cuantitativo/ultimas-metricas.json", {cache:"no-store"})
@@ -5204,7 +5212,10 @@ function fetchRepoMetrics(){
         spo2Promedio: v(j.spo2_promedio), respiracionPromedio: v(j.respiracion_promedio),
         pasos: v(j.pasos), distanciaKm: v(j.distancia_km), kcalTotales: v(j.kcal_totales),
         minutosIntensidad: v(j.minutos_intensidad),
-        suenoProfundoH: v(j.sueno_profundo_h), suenoRemH: v(j.sueno_rem_h), suenoLigeroH: v(j.sueno_ligero_h)
+        suenoProfundoH: v(j.sueno_profundo_h), suenoRemH: v(j.sueno_rem_h), suenoLigeroH: v(j.sueno_ligero_h),
+        cargaAguda7d: v(j.carga_aguda_7d), cargaCronica28d: v(j.carga_cronica_28d),
+        acwr: v(j.acwr), estadoEntrenamiento: v(j.estado_entrenamiento),
+        trainingStatusLoad: trainingStatusLoadText_(j.estado_entrenamiento, j.carga_aguda_7d, j.carga_cronica_28d, j.acwr)
       }};
     })
     .catch(function(){ return null; });
@@ -5283,6 +5294,7 @@ var EXTRA_METRICS = [
   {key:"sleepDeep", label:"Sueño profundo", metric:"sleepDeep", icon:"sleepDeep", suffix:" h", aliases:["sleepDeep","suenoProfundo","sueño profundo","deepSleep","deepSleepHours","suenoProfundoHoras","deepSleepDuration"]},
   {key:"sleepRem", label:"Sueño REM", metric:"sleepRem", icon:"sleepRem", suffix:" h", aliases:["sleepRem","suenoRem","sueño REM","sueño rem","remSleep","remSleepHours","suenoRemHoras","remSleepDuration"]},
   {key:"sleepLight", label:"Sueño ligero", metric:"sleepLight", icon:"sleepLight", suffix:" h", aliases:["sleepLight","suenoLigero","sueño ligero","lightSleep","lightSleepHours","suenoLigeroHoras","lightSleepDuration"]},
+  {key:"trainingStatusLoad", label:"Estado de entrenamiento / Carga aguda", metric:"carga", icon:"carga", suffix:"", aliases:["trainingStatusLoad","estadoEntrenamientoCarga","Estado de entrenamiento / Carga aguda"]},
   {key:"vo2Extra", label:"VO2 máx", metric:"vo2", icon:"vo2", suffix:"", aliases:["vo2","vo2max","VO2 máx","VO2Max","vo2Max"]}
 ];
 function formatExtraMetricValue(def, raw){
@@ -5339,6 +5351,7 @@ var METRIC_INFO = {
   intensityMin:"Minutos de intensidad: minutos del día con esfuerzo moderado o alto. Sirven para ver si el día sumó estímulo, además del entreno.",
   carga:"Carga: carga del entreno según el reloj (duración por intensidad). Sirve para sumar la semana y no pasarse de volumen.",
   acwr:"ACWR: relación entre la carga de esta semana y el promedio de las últimas semanas. Sirve para ver si la carga subió de golpe (riesgo) o se mantiene.",
+  trainingStatusLoad:"Estado de entrenamiento / Carga aguda: etiqueta de tendencia del reloj y carga de los últimos 7 días, con crónica y ACWR cuando Garmin los trae. Se lee semana a semana; no cambia la sesión de hoy por sí solo.",
   trainingStatus:"Estado de entrenamiento: etiqueta de tendencia del reloj (Productivo, Mantenimiento, Recuperación, Tenso…). Se lee semana a semana; no cambia la sesión de hoy por sí solo.",
   performance:"Rendimiento: condición de rendimiento durante una actividad, de −20 a +20. Solo vale para la actividad en la que se midió, nunca como dato de la mañana.",
   enduranceScore:"Puntuación de resistencia: capacidad de sostener esfuerzo prolongado, según VO2 máx y cargas. Es un dato de largo plazo: se sigue mes a mes, no día a día.",
@@ -5443,9 +5456,9 @@ function attachMetricInfo(block, key, label){
    principales y key de EXTRA_METRICS. Las de Coros usan sus nombres
    propios y no se traducen etiquetas de Garmin. */
 var WATCH_MODEL_METRICS = {
-  "fenix 8": ["fc","hrv","hrvWeekly","hrvBaselineLow","hrvBaselineHigh","bb","bbCharged","bbDrained","bbMax","bbMin","readiness","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","altitud","stress","spo2","respiration","steps","distance","kcal","intensityMin"],
-  "forerunner 955": ["fc","hrv","hrvWeekly","hrvBaselineLow","hrvBaselineHigh","bb","bbCharged","bbDrained","bbMax","bbMin","readiness","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","altitud","stress","spo2","respiration","steps","distance","kcal","intensityMin"],
-  "forerunner 255": ["fc","hrv","hrvWeekly","hrvBaselineLow","hrvBaselineHigh","bb","bbCharged","bbDrained","bbMax","bbMin","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","altitud","stress","spo2","respiration","steps","distance","kcal","intensityMin"],
+  "fenix 8": ["fc","hrv","hrvWeekly","hrvBaselineLow","hrvBaselineHigh","bb","bbCharged","bbDrained","bbMax","bbMin","readiness","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","altitud","stress","spo2","respiration","steps","distance","kcal","intensityMin","trainingStatusLoad"],
+  "forerunner 955": ["fc","hrv","hrvWeekly","hrvBaselineLow","hrvBaselineHigh","bb","bbCharged","bbDrained","bbMax","bbMin","readiness","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","altitud","stress","spo2","respiration","steps","distance","kcal","intensityMin","trainingStatusLoad"],
+  "forerunner 255": ["fc","hrv","hrvWeekly","hrvBaselineLow","hrvBaselineHigh","bb","bbCharged","bbDrained","bbMax","bbMin","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","altitud","stress","spo2","respiration","steps","distance","kcal","intensityMin","trainingStatusLoad"],
   "pace 3": ["fc","hrv","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","spo2","steps","distance","kcal","altitud"],
   "apex 2": ["fc","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","spo2","steps","distance","kcal","altitud"],
   "vertix 2": ["fc","hrv","readiness","sleepScore","sleepHours","sleepDeep","sleepRem","sleepLight","vo2","altitud","stress","spo2","respiration","steps","distance","kcal"] /* Vertix 2 de Temo, modelo dado por Lenin 14 Dic 2026; metricas verificadas en su cuenta Training Hub ese dia */
@@ -5647,6 +5660,14 @@ function extractWatchMetrics(data){
     var v = pickNormalized(def.aliases);
     if(isPresentMetricValue(v)){ m.extra[def.key] = v; extraAny = true; }
   });
+  if(!m.extra.trainingStatusLoad){
+    var tsText = trainingStatusLoadText_(
+      pickNormalized(["estadoEntrenamiento","estado_entrenamiento","trainingStatus","trainingStatusFeedbackPhrase"]),
+      pickNormalized(["cargaAguda7d","carga_aguda_7d","cargaAguda","carga_aguda","acuteLoad"]),
+      pickNormalized(["cargaCronica28d","carga_cronica_28d","cargaCronica","carga_cronica","chronicLoad"]),
+      pickNormalized(["acwr","ACWR","loadRatio"]));
+    if(isPresentMetricValue(tsText)){ m.extra.trainingStatusLoad = tsText; extraAny = true; }
+  }
   /* VO2 máx también vive en el bloque nuevo: si ya vino arriba, se refleja ahí. */
   if(!m.extra.vo2Extra && isPresentMetricValue(m.vo2)){ m.extra.vo2Extra = m.vo2; extraAny = true; }
   var any = m.fcReposo || m.vo2 || m.altitud || m.hrv || m.bodyBattery || m.readiness || m.sleepScore || extraAny;
@@ -7572,15 +7593,11 @@ function renderEntries(){
    Fuente: control-cuantitativo/metricas.csv (misma carpeta que la
    app en GitHub Pages), que el workflow de Garmin actualiza cada
    mañana. Se lee al abrir la pestaña, nunca al abrir la app, para
-   no retrasar el check-in. Sin dato = sin dato: la carga aguda,
-   la crónica y el ACWR hoy no existen porque Garmin no devuelve
-   carga y carga_dia está vacía en el CSV. REGLA (Lenin, 9 dic):
-   eso NO se imprime en la página: ni la fila «Carga aguda / ACWR
-   — sin dato» ni ninguna nota explicando que falta la carga. Lo
-   que Lenin debe saber se le dice en la conversación, no en el
-   código de la página; en la app solo va lo esencial para
-   entrenar. La fila de carga solo vuelve cuando haya carga real
-   que mostrar. */
+   no retrasar el check-in. Estado de entrenamiento / Carga aguda
+   viene de ultimas-metricas.json solo para Lenin (parser anidado
+   corregido 22 Dic 2026) o de campos reales de la fila del atleta.
+   REGLA (Lenin, 9 dic): sin dato real NO se imprime la fila ni una
+   nota explicando que falta; solo aparece con estado/carga reales. */
 var weekContrastLoaded = ""; /* atleta cuyo contraste ya se cargó */
 function parseCsvText(text){
   var rows = [], row = [], cur = "", inQ = false;
@@ -7607,7 +7624,7 @@ function fmtFechaCorta(iso){
 }
 function avgNums(vals){ var v = vals.filter(function(x){ return x != null; }); if(!v.length) return null; return Math.round(v.reduce(function(a,b){ return a+b; }, 0) / v.length * 10) / 10; }
 function toneDot(tone){ var cls = tone === "bad" ? "red" : tone === "warn" ? "amber" : (tone === "good" || tone === "excellent") ? "green" : "grey"; return '<span class="sem-dot ' + cls + '" aria-hidden="true"></span>'; }
-function renderWeekContrast(rows){
+function renderWeekContrast(rows, garminTraining){
   var sem = $("weekSemaphore"), upd = $("weekUpdated"),
       trend = $("weekTrend"), tnote = $("weekTrendNote");
   var semCard = $("weekSemaphoreCard"), trendCard = $("weekTrendCard");
@@ -7638,6 +7655,17 @@ function renderWeekContrast(rows){
   html += semRow("HRV anoche", val(hrv, " ms") + (hrvSem != null ? " · semanal " + hrvSem + " ms" : ""), evHrv.tone);
   html += semRow("Sueño anoche", suenoH == null ? "sin dato" : suenoH + " h" + (suenoScore != null ? " · score " + suenoScore : ""), evSueno.tone);
   html += semRow("Body Battery mañana", val(bb), evBb.tone);
+  var ts = garminTraining || {};
+  var tsText = trainingStatusLoadText_(
+    ts.estado_entrenamiento || last.estado_entrenamiento || last.estadoEntrenamiento,
+    ts.carga_aguda_7d != null ? ts.carga_aguda_7d : (last.carga_aguda_7d || last.carga_aguda),
+    ts.carga_cronica_28d != null ? ts.carga_cronica_28d : (last.carga_cronica_28d || last.carga_cronica),
+    ts.acwr != null ? ts.acwr : last.acwr);
+  if(isPresentMetricValue(tsText)){
+    var acwrNum = weekNum(ts.acwr != null ? ts.acwr : last.acwr);
+    var tsTone = acwrNum == null ? "neutral" : (acwrNum >= 0.8 && acwrNum <= 1.3 ? "good" : (acwrNum > 1.5 ? "bad" : "warn"));
+    html += semRow("Estado de entrenamiento / Carga aguda", tsText, tsTone);
+  }
   if(sem) sem.innerHTML = html;
   /* Veredicto de hoy: regla del skill (Readiness <40 o Body Battery
      <50 → recortar 30–40%); si no, el peor tono de las 4 señales. */
@@ -7684,10 +7712,16 @@ function loadWeekContrast(force){
   }
   if(athleteAtStart === "lenin"){
     if(!window.fetch){ fail(); return; }
-    fetch("control-cuantitativo/metricas.csv", {cache:"no-store"}).then(function(res){
-      if(!res.ok) throw new Error("HTTP " + res.status);
-      return res.text();
-    }).then(function(text){
+    Promise.all([
+      fetch("control-cuantitativo/metricas.csv", {cache:"no-store"}).then(function(res){
+        if(!res.ok) throw new Error("HTTP " + res.status);
+        return res.text();
+      }),
+      fetch("control-cuantitativo/ultimas-metricas.json", {cache:"no-store"})
+        .then(function(res){ return res.ok ? res.json() : null; })
+        .catch(function(){ return null; })
+    ]).then(function(pair){
+      var text = pair[0], garminTraining = pair[1];
       if(current !== athleteAtStart) return;
       var grid = parseCsvText(text);
       if(grid.length < 2) throw new Error("CSV vacío");
@@ -7697,7 +7731,7 @@ function loadWeekContrast(force){
         head.forEach(function(h, i){ o[h] = (r[i] == null ? "" : r[i]).trim(); });
         return o;
       }).filter(function(o){ return o.fecha; });
-      renderWeekContrast(rows);
+      renderWeekContrast(rows, garminTraining);
     }).catch(fail);
     return;
   }
@@ -7716,8 +7750,9 @@ function loadWeekContrast(force){
    propia Fitness Lab = RPE x duración; aguda 7 días y crónica
    promedio semanal de 28 días, solo con registros reales. Sin
    RPE o sin duración no hay carga: sin dato, no se inventa.
-   Training Status de Garmin sigue sin dato (devuelve null) y no
-   se imprime fila vacía, regla de Lenin 9 Dic 2026. */
+   Estado de entrenamiento / Carga aguda de Garmin se muestra solo
+   con dato real del parser anidado; sin dato no se imprime fila
+   vacía, regla de Lenin 9 Dic 2026. */
 function checkinStoreKey_(athlete){ return "fitnesslab-checkin-" + athlete; }
 function loadCheckinStore_(athlete){
   try{ var d = JSON.parse(localStorage.getItem(checkinStoreKey_(athlete)) || "null");
