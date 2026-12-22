@@ -140,7 +140,8 @@
   .estadoEmg{color:var(--muted);font-size:10.5px;font-weight:600}
   @media(max-width:640px){.emgFila{grid-template-columns:1fr}}
   .movGrid{display:grid;gap:7px}
-  .movSelect{flex:1;min-width:120px;padding:5px 7px;border-radius:8px;
+  .movGrid>*{min-width:0}
+  .movSelect{flex:1 1 140px;min-width:0;padding:5px 7px;border-radius:8px;
     border:1px solid var(--line);background:var(--surface2);color:var(--text);
     font:700 12px Inter,sans-serif}
   .movFicha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
@@ -149,7 +150,8 @@
     white-space:normal;line-height:1.2;min-height:25px;display:flex;
     align-items:center;justify-content:center}
   .movFicha .num span{text-transform:uppercase;letter-spacing:.06em}
-  .movFila{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .movFila{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+  .movFila .modo{flex-wrap:wrap;min-width:0}
   .movFila button{padding:6px 9px;font-size:12px}
   .movFila input[type=range]{flex:1;min-width:90px;width:auto}
   .movPct{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:12px;min-width:38px;text-align:right}
@@ -433,20 +435,19 @@
       <div class="sinDatoLinea">muñeca · pronosupinación: sin dato (sin medición directa con signo)</div>
     </section>
     <section class="card cardMov">
-      <h3>Movimiento · fundamentales L1</h3>
+      <h3>Movimiento · patrones y complementarios</h3>
       <div class="movGrid">
         <div class="movFila">
-          <div class="modo" role="group" aria-label="Familia de movimientos fundamentales L1">
-            <button type="button" data-familia="sentadillas" class="on">Sentadillas</button>
-            <button type="button" data-familia="press">Press</button>
-            <button type="button" data-familia="traccion">Tracción</button>
+          <div class="modo" role="group" aria-label="Carpeta de movimientos">
+            <button type="button" data-carpeta="patrones" class="on">Patrones de movimiento</button>
+            <button type="button" data-carpeta="complementarios">Movimientos complementarios</button>
           </div>
           <select class="movSelect" id="movSelect" aria-label="Movimiento"></select>
           <button class="sec" id="movPlay" type="button" aria-pressed="false">▶ Reproducir</button>
           <button class="sec on" id="movLoop" type="button" aria-pressed="true">Bucle</button>
         </div>
         <div class="movFicha" aria-label="Ficha del movimiento">
-          <div class="num"><b id="fichaFamilia">—</b><span>Familia L1</span></div>
+          <div class="num"><b id="fichaFamilia">—</b><span>Carpeta</span></div>
           <div class="num"><b id="fichaPunto">—</b><span>Punto del vector</span></div>
           <div class="num"><b id="fichaFuente">—</b><span>Dirección / fuente</span></div>
           <div class="num"><b id="fichaApoyo">—</b><span>Apoyo / fijación</span></div>
@@ -572,8 +573,14 @@ function movimientoActual(){
     ? MOVIMIENTOS[estadoMov.nombre] : null;
 }
 function direccionFuente(){
-  // Fundamentales L1: la carga es peso libre, vector en Y negativa.
+  // Dirección según la fuente declarada por el patrón: peso libre
+  // en Y negativa; polea horizontal, la reacción va hacia el
+  // anclaje (empuje: anclaje atrás, X negativa; jalón: anclaje al
+  // frente, X positiva). F en kg es la magnitud equivalente.
   // El modo Máquina sigue permitiendo Fx/Fy libres declarados.
+  const mov = movimientoActual();
+  if (mov && mov.fuenteTipo === "empujeHorizontal") return { x:-1, y:0 };
+  if (mov && mov.fuenteTipo === "jalonHorizontal") return { x:1, y:0 };
   return { x:0, y:-1 };
 }
 function vectorFuerza(){
@@ -1256,6 +1263,27 @@ function dibujar(){
     };
     if (movDib.dibujo === "barraHombro") barra(hombro);
     else if (movDib.dibujo === "barraAgarre") barra(agarreP);
+    else if (movDib.dibujo === "anclajeAtras" || movDib.dibujo === "anclajeFrente"){
+      // Polea: anclaje declarado atrás (empuje) o al frente
+      // (jalón), cable punteado hasta el agarre. Esquema.
+      const lado = movDib.dibujo === "anclajeFrente" ? 1 : -1;
+      const ancla = { x:hombro.x + lado * 0.62, y:hombro.y - 0.12 };
+      const aS = X(ancla), gS = X(agarreP);
+      ctx.strokeStyle = "rgba(199,210,224,.65)"; ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(aS.x, aS.y); ctx.lineTo(gS.x, gS.y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = "#c7d2e0"; ctx.lineWidth = 3;
+      ctx.strokeRect(aS.x - 7, aS.y - 7, 14, 14);
+    }
+    else if (movDib.dibujo === "mancuerna"){
+      const gS = X(agarreP);
+      ctx.strokeStyle = "#c7d2e0"; ctx.lineWidth = 4; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(gS.x - 16, gS.y); ctx.lineTo(gS.x + 16, gS.y); ctx.stroke();
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(gS.x - 16, gS.y - 9); ctx.lineTo(gS.x - 16, gS.y + 9);
+      ctx.moveTo(gS.x + 16, gS.y - 9); ctx.lineTo(gS.x + 16, gS.y + 9); ctx.stroke();
+    }
     else if (movDib.dibujo === "balon"){
       const cS3 = X(agarreP);
       ctx.beginPath(); ctx.arc(cS3.x, cS3.y, 24, 0, Math.PI * 2);
@@ -1630,66 +1658,97 @@ function sincronizarCapas(){
    medio -> inicio. Dentro del marco Norkin, ninguna en rojo.
    Editar θₙ a mano o arrastrar una articulación pausa; un
    eslabón fijo no se mueve por la animación. */
-/* Nueve movimientos fundamentales del L1 (Lenin, 22 Dic 2026:
-   desde cero, la base de 20 se retiró por deficiencias). Fuente
-   de patrones: Guía de entrenamiento del Nivel 1 de CrossFit,
-   sección de movimientos fundamentales, en BIBLIOGRAFÍA. Poses
-   [L1..L5] fieles a los puntos de desempeño de cada movimiento
-   (posición inicial, ejecución, final), rango completo, sin
-   rojo de semáforo y topes imposibles intactos. El vector va en
-   el contacto carga-cuerpo con dirección y apoyo declarados en
-   la ficha. Esquema de perfil, no medición; lo que el plano
-   sagital no sostiene se declara (codos del SDHP). */
+/* Dos carpetas (Lenin, 22 Dic 2026): «Patrones de movimiento»,
+   los 6 patrones nombrados por Lenin (empuje, jalón, sentadilla,
+   desplante, extensión de cadera y core/zona media), cada uno
+   con un gesto representativo declarado en la ficha; y
+   «Movimientos complementarios», los nueve fundamentales del L1
+   intactos (Guía de entrenamiento del Nivel 1 de CrossFit, en
+   BIBLIOGRAFÍA), poses fieles a sus puntos de desempeño. Rango
+   completo, sin rojo de semáforo, topes imposibles intactos.
+   El vector va en el contacto carga-cuerpo con dirección y
+   apoyo declarados en la ficha. Esquema de perfil, no medición;
+   lo que el plano sagital no sostiene se declara. */
 const poses3 = (a, b, c) => [a, b, c, b, a];
 const MOVIMIENTOS = {
-  airSquat:{ nombre:"Air squat", familia:"sentadillas", puntoTipo:"com",
+  patEmpuje:{ nombre:"Empuje · press horizontal con polea", carpeta:"patrones",
+    puntoTipo:"agarre", fuenteTipo:"empujeHorizontal",
+    fuente:"reacción horizontal · anclaje atrás",
+    apoyo:"pie firme · tronco rígido", dibujo:"anclajeAtras",
+    poses:poses3([8,-12,6,35,95],[8,-12,6,65,92],[8,-12,6,90,90]) },
+  patJalon:{ nombre:"Jalón · remo horizontal con polea", carpeta:"patrones",
+    puntoTipo:"agarre", fuenteTipo:"jalonHorizontal",
+    fuente:"hacia el anclaje · polea al frente",
+    apoyo:"pie firme · tronco inclinado fijo", dibujo:"anclajeFrente",
+    poses:poses3([6,-10,12,85,88],[6,-10,12,40,85],[6,-10,12,-15,80]) },
+  patSentadilla:{ nombre:"Sentadilla · barra en espalda alta", carpeta:"patrones",
+    puntoTipo:"hombro", puntoNombre:"espalda alta · hombro",
+    fuenteTipo:"peso", fuente:"peso Y− en barra",
+    apoyo:"pie firme · cadera bajo rodilla", dibujo:"barraHombro",
+    pagan:[1,2,3], sinDato:[4,5],
+    poses:poses3([0,0,0,60,130],[12,-50,28,60,130],[20,-78,32,60,130]) },
+  patDesplante:{ nombre:"Desplante · mancuernas en manos", carpeta:"patrones",
+    puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en mancuernas",
+    apoyo:"solo pierna de apoyo en perfil", dibujo:"mancuerna",
+    poses:poses3([0,0,0,5,8],[12,-42,8,5,8],[18,-72,12,5,8]) },
+  patExtensionCadera:{ nombre:"Extensión de cadera · bisagra", carpeta:"patrones",
+    puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
+    apoyo:"pie firme · carga pegada a la pierna", dibujo:"barraAgarre",
+    poses:poses3([4,-10,8,0,4],[6,-22,30,2,6],[8,-30,50,4,8]) },
+  patCore:{ nombre:"Core · zona media, anti-extensión", carpeta:"patrones",
+    puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en manos",
+    apoyo:"tronco neutro · sin extender la zona media",
+    poses:poses3([0,0,0,20,95],[0,0,1,95,140],[0,0,2,165,172]) },
+  airSquat:{ nombre:"Air squat", carpeta:"complementarios", familia:"sentadillas", puntoTipo:"com",
     fuenteTipo:"peso", fuente:"sin carga externa · F = peso corporal",
     apoyo:"pie firme · talones apoyados", pagan:[1,2], sinDato:[3,4,5], ppTipo:"noAplica",
     poses:poses3([0,0,0,5,8],[10,-48,16,45,50],[18,-98,16,82,88]) },
-  frontSquat:{ nombre:"Front squat", familia:"sentadillas",
+  frontSquat:{ nombre:"Front squat", carpeta:"complementarios", familia:"sentadillas",
     puntoTipo:"hombro", puntoNombre:"hombros al frente",
     fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"pie firme · codos arriba", dibujo:"barraHombro", pagan:[1,2,3], sinDato:[4,5],
     poses:poses3([0,0,0,115,262],[12,-52,18,115,262],[20,-94,22,115,262]) },
-  overheadSquat:{ nombre:"Overhead squat", familia:"sentadillas",
+  overheadSquat:{ nombre:"Overhead squat", carpeta:"complementarios", familia:"sentadillas",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"pie firme · barra sobre línea media del pie", dibujo:"barraAgarre",
     poses:poses3([0,0,0,170,174],[12,-52,16,170,174],[18,-94,18,170,174]) },
-  shoulderPress:{ nombre:"Shoulder press", familia:"press",
+  shoulderPress:{ nombre:"Shoulder press", carpeta:"complementarios", familia:"press",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"piernas extendidas · talones apoyados", dibujo:"barraAgarre",
     poses:poses3([0,0,0,22,170],[0,0,0,85,205],[0,0,0,168,172]) },
-  pushPress:{ nombre:"Push press", familia:"press",
+  pushPress:{ nombre:"Push press", carpeta:"complementarios", familia:"press",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"dip vertical · talones hasta extender", dibujo:"barraAgarre",
     poses:[[0,0,0,22,170],[16,-24,4,22,170],[0,0,0,60,185],
            [0,0,0,168,172],[0,0,0,22,170]] },
-  pushJerk:{ nombre:"Push jerk", familia:"press",
+  pushJerk:{ nombre:"Push jerk", carpeta:"complementarios", familia:"press",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"recepción parcial · extensión completa al final", dibujo:"barraAgarre",
     poses:[[0,0,0,22,170],[16,-24,4,22,170],[0,0,0,90,190],
            [14,-42,10,170,174],[0,0,0,168,172],[0,0,0,22,170]] },
-  deadlift:{ nombre:"Deadlift", familia:"traccion",
+  deadlift:{ nombre:"Deadlift", carpeta:"complementarios", familia:"traccion",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"barra sobre línea media del pie · talones apoyados",
     dibujo:"barraAgarre",
     poses:poses3([12,-58,40,0,4],[8,-30,42,0,4],[0,0,0,4,8]) },
-  sdhp:{ nombre:"Sumo deadlift high pull", familia:"traccion",
+  sdhp:{ nombre:"Sumo deadlift high pull", carpeta:"complementarios", familia:"traccion",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"codos arriba/afuera · fuera del plano sagital",
     dibujo:"barraAgarre", codoFueraPlano:true,
     poses:[[12,-56,42,0,4],[0,0,0,8,12],[0,0,0,105,-20],
            [0,0,0,8,12],[12,-56,42,0,4]] },
-  mbClean:{ nombre:"Medicine-ball clean", familia:"traccion",
+  mbClean:{ nombre:"Medicine-ball clean", carpeta:"complementarios", familia:"traccion",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en pelota",
     apoyo:"recepción en front squat · pelota cerca del cuerpo",
     dibujo:"balon",
     poses:[[14,-56,46,10,14],[0,0,0,24,70],[18,-90,20,115,262],
            [0,0,0,115,262],[14,-56,46,10,14]] }
 };
-const FAMILIAS = { sentadillas:"Sentadillas · L1", press:"Press · L1",
-  traccion:"Tracción · L1" };
-const estadoMov = { nombre:"airSquat", familia:"sentadillas", t:0, reproduciendo:false, velocidad:1,
+const FAMILIAS = { sentadillas:"Sentadillas", press:"Press",
+  traccion:"Tracción" };
+const CARPETAS = { patrones:"Patrones de movimiento",
+  complementarios:"Movimientos complementarios" };
+const estadoMov = { nombre:"patEmpuje", carpeta:"patrones", familia:null, t:0, reproduciendo:false, velocidad:1,
   bucle:true, raf:0, ultimo:0, duracion:4000 };
 const COLOR_MJ = { tobillo:"#f87171", rodilla:"#fb923c", cadera:"#f5c518",
   hombro:"#22d3ee", codo:"#60a5fa" };
@@ -1717,19 +1776,31 @@ function aplicarPoseMovimiento(){
 }
 function sincronizarMovimientoUI(){
   const mov = MOVIMIENTOS[estadoMov.nombre];
-  estadoMov.familia = mov.familia;
-  document.querySelectorAll("button[data-familia]").forEach(b =>
-    b.classList.toggle("on", b.dataset.familia === estadoMov.familia));
+  estadoMov.carpeta = mov.carpeta;
+  estadoMov.familia = mov.familia || null;
+  document.querySelectorAll("button[data-carpeta]").forEach(b =>
+    b.classList.toggle("on", b.dataset.carpeta === estadoMov.carpeta));
   const sel = $("movSelect");
-  const claves = Object.keys(MOVIMIENTOS)
-    .filter(k => MOVIMIENTOS[k].familia === estadoMov.familia);
-  if (sel.dataset.familia !== estadoMov.familia){
-    sel.innerHTML = claves.map(k =>
-      '<option value="' + k + '">' + MOVIMIENTOS[k].nombre + "</option>").join("");
-    sel.dataset.familia = estadoMov.familia;
+  if (sel.dataset.carpetaActual !== estadoMov.carpeta){
+    const opcion = k =>
+      '<option value="' + k + '">' + MOVIMIENTOS[k].nombre + "</option>";
+    if (estadoMov.carpeta === "patrones"){
+      sel.innerHTML = Object.keys(MOVIMIENTOS)
+        .filter(k => MOVIMIENTOS[k].carpeta === "patrones").map(opcion).join("");
+    } else {
+      sel.innerHTML = Object.keys(FAMILIAS).map(fam =>
+        '<optgroup label="' + FAMILIAS[fam] + '">' +
+        Object.keys(MOVIMIENTOS)
+          .filter(k => MOVIMIENTOS[k].carpeta === "complementarios" &&
+            MOVIMIENTOS[k].familia === fam).map(opcion).join("") +
+        "</optgroup>").join("");
+    }
+    sel.dataset.carpetaActual = estadoMov.carpeta;
   }
   sel.value = estadoMov.nombre;
-  $("fichaFamilia").textContent = FAMILIAS[mov.familia];
+  $("fichaFamilia").textContent = mov.carpeta === "patrones"
+    ? CARPETAS.patrones
+    : "Complementarios · " + FAMILIAS[mov.familia];
   $("fichaPunto").textContent = puntoAplicacion().etiqueta;
   $("fichaFuente").textContent = mov.fuente +
     (estado.modo === "maquina" ? " · Máquina: vector libre" : "");
@@ -1763,11 +1834,11 @@ function pasoMovimiento(ts){
   actualizar();
   if (estadoMov.reproduciendo) estadoMov.raf = requestAnimationFrame(pasoMovimiento);
 }
-document.querySelectorAll("button[data-familia]").forEach(b =>
+document.querySelectorAll("button[data-carpeta]").forEach(b =>
   b.addEventListener("click", () => {
     const primera = Object.keys(MOVIMIENTOS)
-      .find(k => MOVIMIENTOS[k].familia === b.dataset.familia);
-    if (primera && MOVIMIENTOS[estadoMov.nombre].familia !== b.dataset.familia){
+      .find(k => MOVIMIENTOS[k].carpeta === b.dataset.carpeta);
+    if (primera && MOVIMIENTOS[estadoMov.nombre].carpeta !== b.dataset.carpeta){
       pausarMovimiento();
       estadoMov.nombre = primera; estadoMov.t = 0;
       aplicarPoseMovimiento();
@@ -2372,7 +2443,8 @@ window.HMLVectorial = {
   movimiento: () => ({ nombre:estadoMov.nombre, t:estadoMov.t,
     reproduciendo:estadoMov.reproduciendo, velocidad:estadoMov.velocidad, bucle:estadoMov.bucle }),
   aplicarMovimiento: (nombre, t) => { pausarMovimiento(); estadoMov.nombre = nombre;
-    estadoMov.familia = MOVIMIENTOS[nombre].familia;
+    estadoMov.carpeta = MOVIMIENTOS[nombre].carpeta;
+    estadoMov.familia = MOVIMIENTOS[nombre].familia || null;
     estadoMov.t = Math.max(0, Math.min(1, t)); aplicarPoseMovimiento(); actualizar();
     return poseMovimiento(nombre, estadoMov.t); },
   serieMj, poseMovimiento, limitarPhi, poseConTopes, puntoAplicacion,
@@ -2410,6 +2482,7 @@ window.HMLVectorial = {
   puntosPantalla: () => vista ? vista.puntosPantalla : [],
   puntaVector: () => vista ? vista.puntaVector : null
 };
+aplicarPoseMovimiento();
 actualizar();
 </script>
 </body>
