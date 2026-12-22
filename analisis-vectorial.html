@@ -137,7 +137,7 @@
   .emgFila .medir{display:inline;margin-left:6px;color:var(--muted);font-size:10.5px;line-height:1.28}
   .emgRegistro{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:2px}
   .emgRegistro input[type=number]{width:54px;padding:3px 5px;font-size:11.5px}
-  .emgRegistro input[type=date],.emgRegistro select{padding:3px 4px;border-radius:8px;
+  .emgRegistro select{padding:3px 4px;border-radius:8px;
     border:1px solid var(--line);background:var(--surface);color:var(--text);
     font:600 11px Inter,sans-serif}
   .emgRegistro .estadoEmg{flex:1 1 100%}
@@ -218,8 +218,7 @@
     .emgFila .motivo,.emgFila .medir{font-size:10px}
     .emgRegistro{gap:4px}
     .emgRegistro input[type=number]{width:48px;padding:2px 3px;font-size:10.5px}
-    .emgRegistro input[type=date]{width:112px}
-    .emgRegistro input[type=date],.emgRegistro select{padding:2px 3px;font-size:10.5px}
+    .emgRegistro select{padding:2px 3px;font-size:10.5px}
     .estadoEmg{font-size:10px}
     .optFila button{padding:4px 6px;font-size:11px}
     td input[type=number]{padding:2px 4px}
@@ -251,7 +250,7 @@
     .emgFila{padding:2px 6px;font-size:9.5px}
     .emgFila .motivo,.emgFila .medir{font-size:9.5px}
     .emgRegistro input[type=number]{padding:1px 3px}
-    .emgRegistro input[type=date],.emgRegistro select{padding:1px 3px}
+    .emgRegistro select{padding:1px 3px}
     .colDer .movGrid{grid-template-rows:auto auto auto minmax(22px,1fr) auto}
     .optMejoras{font-size:10px;line-height:1.2}
     .optEstado{font-size:9.5px}
@@ -271,7 +270,7 @@
     .optEstado{font-size:9px}
     .emgFila{padding:1px 5px}
     .emgRegistro input[type=number]{font-size:9.5px}
-    .emgRegistro input[type=date],.emgRegistro select{font-size:9.5px}
+    .emgRegistro select{font-size:9.5px}
     .estadoEmg{font-size:9px}
     .vectorGrid .num b{padding:1px;font-size:11px}
     .movFila button{padding:2px 5px;font-size:10.5px}
@@ -347,7 +346,6 @@
   th{font-size:10px;color:var(--muted)}
   td{border-bottom-color:#182233}
   td.v{font-size:13px}
-  td.v:last-child{background:rgba(245,197,24,.045);border-radius:6px}
   .capasLinea{font-size:10px;color:var(--faint)}
   .emgFila{padding:5px 8px;border-radius:7px}
   .emgFila .cand{font-size:11px}
@@ -1818,7 +1816,6 @@ ARTICULACIONES.forEach(art => {
     '<div class="cand"><span data-emg-cand="' + art + '"></span></div>' +
     '<div class="emgRegistro">' +
       '<label class="campo">%MVC <input type="number" min="0" step="1" placeholder="sin dato" data-emg-pct="' + art + '" aria-label="%MVC medido ' + art + '"></label>' +
-      '<input type="date" data-emg-fecha="' + art + '" aria-label="Fecha EMG ' + art + '">' +
       '<select data-emg-metodo="' + art + '" aria-label="Método EMG ' + art + '">' +
         '<option value="">método</option><option value="superficie">superficie</option>' +
         '<option value="fine-wire">fine-wire</option></select>' +
@@ -1828,12 +1825,11 @@ ARTICULACIONES.forEach(art => {
 });
 $("emgGrid").addEventListener("input", ev => {
   const t = ev.target;
-  const art = t.dataset.emgPct || t.dataset.emgFecha || t.dataset.emgMetodo;
+  const art = t.dataset.emgPct || t.dataset.emgMetodo;
   if (!art) return;
   const pct = parseFloat(document.querySelector('[data-emg-pct="' + art + '"]').value);
   estado.emg[art] = {
     pct: isNaN(pct) || pct < 0 ? null : pct,
-    fecha: document.querySelector('[data-emg-fecha="' + art + '"]').value || null,
     metodo: document.querySelector('[data-emg-metodo="' + art + '"]').value || null
   };
   sincronizarCapas();
@@ -1847,10 +1843,10 @@ function sincronizarCapas(){
     document.querySelector('[data-emg-cand="' + art + '"]').textContent = cand.cand;
     const reg = estado.emg[art];
     const el = document.querySelector('[data-emg-estado="' + art + '"]');
-    if (reg && reg.pct !== null && reg.fecha && reg.metodo)
-      el.textContent = fmt1(reg.pct) + "%MVC · " + reg.fecha + " · " + reg.metodo + " · solo sesión";
-    else if (reg && (reg.pct !== null || reg.fecha || reg.metodo))
-      el.textContent = "registro incompleto: %MVC, fecha y método";
+    if (reg && reg.pct !== null && reg.metodo)
+      el.textContent = fmt1(reg.pct) + "%MVC · " + reg.metodo + " · solo sesión";
+    else if (reg && (reg.pct !== null || reg.metodo))
+      el.textContent = "registro incompleto: %MVC y método";
     else
       el.textContent = "";
   });
