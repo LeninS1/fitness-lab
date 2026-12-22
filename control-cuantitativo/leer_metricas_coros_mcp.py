@@ -15,6 +15,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime
@@ -45,12 +47,35 @@ def call(tok, name, args=None):
                  "Accept": "application/json, text/event-stream",
                  "Authorization": "Bearer " + tok})
     res = json.loads(urllib.request.urlopen(req, timeout=90).read())
+    if res.get("error"):
+        raise RuntimeError(f"{name}: error MCP {res['error']}")
     content = (res.get("result") or {}).get("content") or []
     text = "\n".join(c.get("text", "") for c in content)
     try:
         return json.loads(text)
     except Exception:
         return text
+
+
+def call_seguro(tok, name, args=None, critico=False):
+    """Una herramienta que falla deja su metrica en sin dato y nombra el
+    error en el log; no tumba las demas. Solo la autenticacion (401/403)
+    o la llamada critica (Recovery, primera) detienen la corrida, para
+    no depositar una fila vacia fingiendo exito."""
+    try:
+        return call(tok, name, args)
+    except urllib.error.HTTPError as e:
+        print(f"COROS {name}: HTTP {e.code}", file=sys.stderr)
+        if e.code in (401, 403) or critico:
+            raise SystemExit(
+                f"COROS {name}: HTTP {e.code} - token rechazado o vencido; "
+                "revisar TEMO_COROS_ACCESS_TOKEN")
+        return None
+    except Exception as e:
+        print(f"COROS {name}: {type(e).__name__}: {e}", file=sys.stderr)
+        if critico:
+            raise SystemExit(f"COROS {name}: {type(e).__name__}: {e}")
+        return None
 
 
 def find(pattern, text):
@@ -66,13 +91,13 @@ def main():
     meses = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"]
     etiqueta = f"{ahora.day} {meses[ahora.month-1]} · {ahora:%H:%M}"
 
-    recovery = call(tok, "queryRecoveryStatus")
-    rhr = call(tok, "queryRestingHeartRate", {"days": 3})
-    sleep = call(tok, "querySleepOverview", {"days": 3})
-    hrv = call(tok, "querySleepHrv", {"days": 7})
-    health = call(tok, "queryDailyHealthData", {"days": 3})
-    stress = call(tok, "queryStressLevel", {"days": 3})
-    fitness = call(tok, "queryFitnessAssessmentOverview")
+    recovery = call_seguro(tok, "queryRecoveryStatus", critico=True)
+    rhr = call_seguro(tok, "queryRestingHeartRate", {"days": 3})
+    sleep = call_seguro(tok, "querySleepOverview", {"days": 3})
+    hrv = call_seguro(tok, "querySleepHrv", {"days": 7})
+    health = call_seguro(tok, "queryDailyHealthData", {"days": 3})
+    stress = call_seguro(tok, "queryStressLevel", {"days": 3})
+    fitness = call_seguro(tok, "queryFitnessAssessmentOverview")
 
     out = {
         "atleta": "Temo Girón", "fecha": hoy.isoformat(),
