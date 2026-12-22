@@ -1372,7 +1372,12 @@ function dibujar(){
   // frente (front squat), barra en el agarre (overhead, press,
   // tracción) o pelota medicinal. Esquema, no a escala.
   const movDib = movimientoActual();
-  if (movDib && movDib.dibujo){
+  // Patrones: solo el cuerpo, sin implemento ni peso (Lenin,
+  // 22 Dic 2026). Solo se dibujan apoyos del gesto sin peso:
+  // barra fija de pull-up y pelvis en suelo del V-up. La carga
+  // dibujada vive solo en Movimientos complementarios.
+  if (movDib && movDib.dibujo && (movDib.carpeta !== "patrones" ||
+      movDib.dibujo === "barraFija" || movDib.dibujo === "vup")){
     const hombro = pts[3];
     const agarreP = pts[puntoAplicacion().punto];
     const barra = (centro) => {
@@ -1840,7 +1845,7 @@ const MOVIMIENTOS = {
   patEmpujeParalelo:{ nombre:"Empuje · paralelo al eje · press overhead",
     carpeta:"patrones", patronBase:"empuje", variante:"paralelo",
     eje:"paralelo al eje del cuerpo", puntoTipo:"agarre",
-    apoyo:"pie firme · piernas extendidas", dibujo:"barraAgarre",
+    apoyo:"pie firme · piernas extendidas · solo cuerpo",
     resolver:"empujeParalelo",
     poses:poses3([0,0,0,22,170],[0,0,0,90,200],[0,0,0,168,172]) },
   patEmpujePerpendicular:{ nombre:"Empuje · perpendicular al eje · push-up",
@@ -1864,22 +1869,22 @@ const MOVIMIENTOS = {
   patJalonPerpendicular:{ nombre:"Jalón · perpendicular al eje · remo horizontal",
     carpeta:"patrones", patronBase:"jalon", variante:"perpendicular",
     eje:"perpendicular al eje del cuerpo", puntoTipo:"agarre",
-    apoyo:"pies firmes · tronco inclinado fijo · manos al abdomen", dibujo:"barraAgarre",
+    apoyo:"pies firmes · tronco inclinado fijo · manos al abdomen · solo cuerpo",
     resolver:"jalonPerpendicular",
     poses:poses3([6,-10,12,85,88],[6,-10,12,40,85],[6,-10,12,-15,80]) },
-  patSentadilla:{ nombre:"Sentadilla · barra en espalda alta", carpeta:"patrones",
+  patSentadilla:{ nombre:"Sentadilla · solo cuerpo", carpeta:"patrones",
     puntoTipo:"hombro", puntoNombre:"espalda alta · hombro",
-    apoyo:"pie firme · barra sobre mediopié · agarre fuera del plano", dibujo:"barraHombro",
+    apoyo:"pie firme · hombro sobre mediopié · solo cuerpo",
     resolver:"sentadilla",
     poses:poses3([0,0,0,60,130],[12,-50,28,60,130],[20,-78,32,60,130]) },
-  patDesplante:{ nombre:"Desplante · mancuernas en manos", carpeta:"patrones",
+  patDesplante:{ nombre:"Desplante · solo cuerpo", carpeta:"patrones",
     puntoTipo:"agarre",
-    apoyo:"pie de apoyo firme · otra pierna atrás, fuera de perfil", dibujo:"mancuerna",
+    apoyo:"pie de apoyo firme · otra pierna atrás, fuera de perfil · solo cuerpo",
     resolver:"desplante",
     poses:poses3([0,0,0,5,8],[12,-42,8,5,8],[18,-72,12,5,8]) },
   patExtensionCadera:{ nombre:"Extensión de cadera · bisagra", carpeta:"patrones",
     puntoTipo:"agarre",
-    apoyo:"pies firmes · barra en contacto con el muslo", dibujo:"barraAgarre",
+    apoyo:"pies firmes · manos cerca del muslo · solo cuerpo",
     resolver:"extensionCadera",
     poses:poses3([4,-10,8,0,4],[6,-22,30,2,6],[8,-30,50,4,8]) },
   patCore:{ nombre:"Core · V-up · pelvis en suelo", carpeta:"patrones",
