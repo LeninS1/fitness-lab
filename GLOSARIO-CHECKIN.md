@@ -1,7 +1,5 @@
 # Glosario — Check-in (Fitness Lab HYROX)
 
-> Frontera (18 Dic 2026): el check-in es el único dueño del ajuste final del día. La escala del día aporta la señal objetiva 0-100 (`GLOSARIO-ESCALA-DIA.md`); el panel Entreno presenta las lecturas de Garmin sin ponderar nada nuevo (`GLOSARIO-ENTRENO.md`); el lado subjetivo y las señales duras se contrastan aquí. Ningún otro proceso decide go / ajuste / no-go.
-
 Variable **Check-in**: registro diario del estado del atleta antes de
 entrenar, hecho la mañana del día de la sesión. Un solo check-in por día
 y por atleta. No es un test, no es la sesión, no es una nota libre.
@@ -181,3 +179,17 @@ reportarlo al entrenador. La señal dura se anota en observaciones.
   separados.
 - El check-in es por atleta: cada atleta hace el suyo. No se usa el
   check-in de un atleta para decidir el día de otro.
+
+## Mecanismos diarios (22 Dic 2026)
+- Veredicto diario conectado a la sesión: la Escala del día muestra el
+  ajuste de hoy (sin ajuste / −20–30% RPE máx 7 / bajar carga) y al
+  guardar el check-in queda registrado por atleta con RPE y duración.
+- En workout/simulador, junto al score: splits por octavo/tramo, split
+  post trineo y quiebres de la serie objetivo, guardados con los scores
+  y persistentes tras cerrar/reabrir. Vacío = sin dato.
+- Carga propia Fitness Lab = RPE × duración; aguda 7 días y crónica
+  promedio semanal de 28 días en Contraste, solo con registros reales.
+  Sin RPE o sin duración no hay carga y no se imprime. Training Status
+  de Garmin sigue sin dato y no se imprime fila vacía.
+- Domingo: aviso de contraste de la semana en Bandeja si hay datos del
+  atleta; sin dato no hay aviso.

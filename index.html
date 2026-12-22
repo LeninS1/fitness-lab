@@ -693,6 +693,10 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .ex-score textarea::placeholder{color:var(--muted);font-weight:500}
 .ex-score textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 16%,transparent)}
 .ex-score-hint{color:var(--muted);font-size:12px;font-weight:600;margin-top:6px}
+.ex-splits{display:grid;gap:8px;margin-top:10px}
+.ex-splits label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin-bottom:5px}
+.ex-splits input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink);font-weight:600;font-size:16px}
+.ex-splits input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 16%,transparent)}
 
 /* Desplegable de score / adjuntar: colapsado por defecto.
    Solo se ve una flecha hacia abajo; al hacer clic se muestra
@@ -1345,6 +1349,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
           <div><strong id="semTitle"></strong></div>
           <div class="scorebar-value" id="semScore">—<small> / 100</small></div>
         </div>
+        <p id="semText"></p>
         <div class="scorebar-track-zone">
           <div class="scorebar-bubble empty" id="semBubble" aria-hidden="true" style="left:0%">0</div>
           <div class="scorebar-track" id="semTrack" role="progressbar" aria-label="Puntuación del día, de 0 a 100" aria-valuemin="0" aria-valuemax="100">
@@ -4554,6 +4559,18 @@ function openDay(idx, skipPush){
     var sid = "block-score-" + (cardSeq++);
     var score = '<div class="ex-score"><label for="'+sid+'">score</label>'
       + '<textarea id="'+sid+'" data-block-score="'+esc(key)+'" rows="2">'+esc(blockScores[key] || "")+'</textarea></div>';
+    /* Mecanismos diarios (22 Dic 2026): en workout/simulador, campos
+       estructurados de splits y quiebres junto al score. Viajan en el
+       mismo guardado de scores (JSON estructurado) y en caché local
+       por atleta+fecha; sin dato quedan vacíos, nunca inventados. */
+    if(isW){
+      var sp = (window.__blockSplits && window.__blockSplits[key]) || {};
+      score += '<div class="ex-splits">'
+        + '<div><label for="'+sid+'-splits">Splits por octavo / tramo</label><input id="'+sid+'-splits" data-block-split="splits" data-block-key="'+esc(key)+'" type="text" inputmode="text" placeholder="Ej. 4:32 · 4:41 · 4:38" value="'+esc(sp.splits || "")+'"></div>'
+        + '<div><label for="'+sid+'-post">Split post trineo</label><input id="'+sid+'-post" data-block-split="splitPostTrineo" data-block-key="'+esc(key)+'" type="text" inputmode="text" placeholder="Ej. 4:55" value="'+esc(sp.splitPostTrineo || "")+'"></div>'
+        + '<div><label for="'+sid+'-quiebres">Quiebres serie objetivo</label><input id="'+sid+'-quiebres" data-block-split="quiebres" data-block-key="'+esc(key)+'" type="text" inputmode="text" placeholder="Ej. 0 · 60 sin soltar" value="'+esc(sp.quiebres || "")+'"></div>'
+        + '</div>';
+    }
     /* Bloquecito para adjuntar una imagen o video.
        Por ahora el archivo vive en esta sesión: se ve aquí mismo y se
        puede descargar o copiar. Más adelante se conectará a Drive. */
@@ -4787,6 +4804,17 @@ function openDay(idx, skipPush){
   });
   /* Instrucciones bajo el nombre: «Leer más» despliega el texto
      completo; «Leer menos» lo vuelve a recortar a dos renglones. */
+  document.querySelectorAll("[data-block-split]").forEach(function(inp){
+    inp.addEventListener("input", function(){
+      var k = inp.getAttribute("data-block-key");
+      window.__blockSplits = window.__blockSplits || {};
+      window.__blockSplits[k] = window.__blockSplits[k] || {};
+      window.__blockSplits[k][inp.getAttribute("data-block-split")] = inp.value;
+      var _f = dayFechaISO_(currentWeek[currentDayIdx]);
+      if(_f) cacheScoresLocal_(_f, collectTodayScores());
+      scheduleScoresAutosave_();
+    });
+  });
   document.querySelectorAll("[data-instr-toggle]").forEach(function(btn){
     btn.addEventListener("click", function(){
       var box = document.getElementById(btn.getAttribute("data-instr-toggle"));
@@ -6219,6 +6247,12 @@ function applySavedScores_(scores){
     if(String(ta.value || "").trim() && String(ta.value).trim() !== String(s.score || "").trim()) return; // no pisar lo recién escrito
     ta.value = s.score || "";
     blockScores[k] = ta.value;
+    window.__blockSplits = window.__blockSplits || {};
+    window.__blockSplits[k] = { splits: s.splits || "", splitPostTrineo: s.splitPostTrineo || "", quiebres: s.quiebres || "" };
+    document.querySelectorAll('[data-block-key="'+CSS.escape(k)+'"]').forEach(function(inp){
+      var f = inp.getAttribute("data-block-split");
+      if(!String(inp.value||"").trim()) inp.value = window.__blockSplits[k][f] || "";
+    });
     if(String(ta.value).trim()) delete blockStatus[k];
     else if(s.estado === "sin score") blockStatus[k] = "missed";
     refreshBlockStatus(k);
@@ -6269,7 +6303,8 @@ function collectTodayScores(){
     var parts = String(k).split("|");
     var val = String(ta.value || "").trim();
     seen[k] = true;
-    out.push({ dia: parts[0] || currentDayDow, bloque: parts[1] || "", ejercicio: parts.slice(2).join("|") || "", score: val, estado: val ? "registrado" : (blockStatus[k] === "missed" ? "sin score" : "sin registrar") });
+    var _sp = (window.__blockSplits && window.__blockSplits[k]) || {};
+    out.push({ dia: parts[0] || currentDayDow, bloque: parts[1] || "", ejercicio: parts.slice(2).join("|") || "", score: val, splits: String(_sp.splits||"").trim(), splitPostTrineo: String(_sp.splitPostTrineo||"").trim(), quiebres: String(_sp.quiebres||"").trim(), estado: (val || _sp.splits || _sp.splitPostTrineo || _sp.quiebres) ? "registrado" : (blockStatus[k] === "missed" ? "sin score" : "sin registrar") });
   });
   Object.keys(blockScores).forEach(function(k){
     if(seen[k]) return;
@@ -6290,7 +6325,7 @@ function scheduleScoresAutosave_(){
   if(scoresSaveTimer_) clearTimeout(scoresSaveTimer_);
   scoresSaveTimer_ = setTimeout(function(){
     var scores = collectTodayScores();
-    if(!scores.some(function(x){ return !!String(x.score||"").trim(); })) return;
+    if(!scores.some(function(x){ return !!String(x.score||"").trim() || !!String(x.splits||"").trim() || !!String(x.splitPostTrineo||"").trim() || !!String(x.quiebres||"").trim(); })) return;
     var fecha = dayFechaISO_(currentWeek[currentDayIdx]) || localDateISO_(new Date());
     var athleteAtStart = current;
     if(!syncUrl) return;
@@ -7454,16 +7489,16 @@ function computeSemaphore(){
   if(track) track.setAttribute("aria-valuenow", String(score));
   if(level==="red"){
     box.classList.add("red");
-    title.textContent = "Zona roja — bajar carga hoy";
+    title.textContent = "Zona roja — bajar carga hoy"; if(text) text.textContent = "Ajuste de hoy: bajar carga, movilidad / técnica suave / descanso.";
     return {level:"red", label:"Rojo · "+score+"/100", ajuste:"Bajar carga: movilidad / técnica suave / descanso", score:score};
   }
   if(level==="amber"){
     box.classList.add("amber");
-    title.textContent = "Zona amarilla — entrenar con ajuste";
+    title.textContent = "Zona amarilla — entrenar con ajuste"; if(text) text.textContent = "Ajuste de hoy: −20–30% volumen/intensidad, RPE máx 7.";
     return {level:"amber", label:"Amarillo · "+score+"/100", ajuste:"Entrenar con ajuste: −20–30% volumen/intensidad, RPE máx 7", score:score};
   }
   box.classList.add("green");
-  title.textContent = "Zona verde — sesión completa";
+  title.textContent = "Zona verde — sesión completa"; if(text) text.textContent = "Ajuste de hoy: sin ajuste, sesión completa.";
   return {level:"green", label:"Verde · "+score+"/100", ajuste:"Sin ajuste: sesión completa según Sesiones de Entrenamiento", score:score};
 }
 
@@ -7631,7 +7666,7 @@ function renderWeekContrast(rows){
     + avgCell(avgNums(col("readiness"))) + avgCell(avgNums(col("estres_promedio")), "col-estres")
     + "</tr></tfoot></table>";
   if(trend) trend.innerHTML = t;
-  if(tnote) tnote.textContent = "Promedios de los " + w7.length + " día(s) con dato. Los puntos usan los mismos umbrales de «Métricas del día»; donde no hay dato, «—».";
+  renderCargaPropia_(); if(tnote) tnote.textContent = "Promedios de los " + w7.length + " día(s) con dato. Los puntos usan los mismos umbrales de «Métricas del día»; donde no hay dato, «—».";
 }
 function loadWeekContrast(force){
   /* Aislamiento por atleta (Lenin, 20 Dic 2026): metricas.csv es
@@ -7675,7 +7710,56 @@ function loadWeekContrast(force){
 }
 
 
-/* ===== Bandeja de entrada (20 Dic 2026) =====
+/* ===== Mecanismos diarios (22 Dic 2026) =====
+   Check-in persistente por atleta en este dispositivo: veredicto y
+   ajuste del día quedan registrados con RPE/duración. La carga
+   propia Fitness Lab = RPE x duración; aguda 7 días y crónica
+   promedio semanal de 28 días, solo con registros reales. Sin
+   RPE o sin duración no hay carga: sin dato, no se inventa.
+   Training Status de Garmin sigue sin dato (devuelve null) y no
+   se imprime fila vacía, regla de Lenin 9 Dic 2026. */
+function checkinStoreKey_(athlete){ return "fitnesslab-checkin-" + athlete; }
+function loadCheckinStore_(athlete){
+  try{ var d = JSON.parse(localStorage.getItem(checkinStoreKey_(athlete)) || "null");
+    if(d && d.athlete === athlete && Array.isArray(d.entries)) return d.entries; }catch(e){}
+  return [];
+}
+function saveCheckinEntry_(entry){
+  var list = loadCheckinStore_(current).filter(function(e){ return e.fecha !== entry.fecha; });
+  list.push(entry);
+  list.sort(function(a,b){ return a.fecha < b.fecha ? -1 : 1; });
+  try{ localStorage.setItem(checkinStoreKey_(current), JSON.stringify({athlete:current, entries:list})); }catch(e){}
+  return list;
+}
+function cargaPropia_(athlete){
+  var list = loadCheckinStore_(athlete).filter(function(e){
+    return e && e.fecha && parseFloat(e.rpe) > 0 && parseFloat(e.dur) > 0;
+  });
+  if(!list.length) return null;
+  var last = list[list.length-1].fecha;
+  var t = new Date(last + "T12:00:00").getTime();
+  function suma(dias){
+    return list.filter(function(e){
+      var d = (t - new Date(e.fecha + "T12:00:00").getTime()) / 864e5;
+      return d >= 0 && d < dias;
+    }).reduce(function(s,e){ return s + Math.round(parseFloat(e.rpe) * parseFloat(e.dur)); }, 0);
+  }
+  var aguda = suma(7), cronica = Math.round(suma(28) / 4);
+  var spanDias = (t - new Date(list[0].fecha + "T12:00:00").getTime()) / 864e5;
+  return { aguda: aguda, cronica: cronica, ratio: (cronica > 0 && spanDias >= 14) ? Math.round(aguda / cronica * 100) / 100 : null, dias: list.length };
+}
+function renderCargaPropia_(){
+  var host = $("weekSemaphore"); if(!host) return;
+  var old = document.getElementById("cargaPropiaRow"); if(old) old.remove();
+  var c = cargaPropia_(current);
+  if(!c) return; /* sin RPE/duración registrados: sin dato, no se imprime */
+  var div = document.createElement("div");
+  div.className = "kv"; div.id = "cargaPropiaRow";
+  div.innerHTML = "<span>Carga Fitness Lab (RPE×min)</span><b>7 días " + c.aguda + " · 28 días/sem " + c.cronica + (c.ratio !== null ? " · ratio " + c.ratio : "") + "</b>";
+  host.appendChild(div);
+}
+
+/* ===== Bandeja de entrada (20 Dic 2026) ===== =====
    Avisos del sistema por atleta: métricas nuevas, sesión de hoy y
    plan de alimentación. Reglas:
    - Solo datos reales que la app YA cargó de ESE atleta (caché de
@@ -7800,6 +7884,24 @@ function buildInboxNotices_(athlete){
         notices.push({ id:"alimentacion|" + when, kind:"alimentacion",
           ts:inboxTs_((nc.file && nc.file.updated) || plan.fechaPlan || ""),
           title:"Plan de alimentación", body:nparts.join(" · "), date:when });
+      }
+    }
+  }catch(e){}
+  /* 4) Contraste dominical: domingo, aviso para revisar la semana.
+        Solo con datos reales del atleta (check-in guardado o
+        métricas); sin dato no hay aviso inventado. */
+  try{
+    var hoyD = new Date();
+    if(hoyD.getDay() === 0){
+      var cList = loadCheckinStore_(athlete);
+      var cPropia = cargaPropia_(athlete);
+      if(cList.length || cPropia){
+        var isoD = hoyD.getFullYear() + "-" + String(hoyD.getMonth()+1).padStart(2,"0") + "-" + String(hoyD.getDate()).padStart(2,"0");
+        notices.push({ id:"contraste-dominical|" + isoD, kind:"programa",
+          ts:new Date(hoyD.getFullYear(), hoyD.getMonth(), hoyD.getDate()).getTime(),
+          title:"Contraste de la semana",
+          body:"Revisa scores, splits y métricas de la semana" + (cPropia ? " · Carga 7 días " + cPropia.aguda : ""),
+          date:"Hoy · " + hoyD.getDate() + " " + MESES_CORTOS_ES_[hoyD.getMonth()] });
       }
     }
   }catch(e){}
@@ -8167,6 +8269,7 @@ $("btnAdd").addEventListener("click", function(){
   }
   var e = updateRow();
   entries.push(e); renderEntries();
+  saveCheckinEntry_(e); /* veredicto/ajuste + RPE/duración persisten por atleta */
   $("copyStatus").textContent = "✓ Guardado.";
   $("copyStatus").className = "status ok";
 });

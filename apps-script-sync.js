@@ -236,6 +236,7 @@ function doPost(e) {
   const action = (body.action || '').trim();
   if (action === 'saveProfile') return postSaveProfile(body);
   if (action === 'saveScores') return postSaveScores(body);
+  if (action === 'saveCheckin') return postSaveCheckin_(body);
   if (action === 'depositVerdict') return postDepositVerdict(body);
   if (action === 'uploadAttachment') return postUploadAttachment(body);
   if (action === 'depositMetrics') return postDepositMetrics(body);
@@ -349,14 +350,21 @@ function postSaveScores(body) {
   }
   if (!CONTROL_FILES[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
   const scores = Array.isArray(body.scores) ? body.scores : [];
-  const conScore = scores.filter(function(s) { return String((s && s.score) || '').trim() !== ''; });
+  const conScore = scores.filter(function(s) { return String((s && s.score) || '').trim() !== '' || String((s && s.splits) || '').trim() !== '' || String((s && s.quiebres) || '').trim() !== ''; });
   if (!conScore.length) return json({ ok: false, error: 'Sin scores con valor: no se guarda nada' });
   const fecha = String(body.fecha || '').trim();
   if (!fecha) return json({ ok: false, error: 'Sin fecha' });
   const detalle = scores.map(function(s) {
     const ej = String((s && s.ejercicio) || '').trim() || 'Sin ejercicio';
     const sc = String((s && s.score) || '').trim();
-    return sc ? (ej + ': score ' + sc) : (ej + ': sin dato');
+    // Mecanismos diarios (22 Dic 2026): splits/quiebres estructurados
+    // junto al score; vacíos no se imprimen, nunca se inventan.
+    const extras = [];
+    if (String((s && s.splits) || '').trim()) extras.push('splits ' + String(s.splits).trim());
+    if (String((s && s.splitPostTrineo) || '').trim()) extras.push('post trineo ' + String(s.splitPostTrineo).trim());
+    if (String((s && s.quiebres) || '').trim()) extras.push('quiebres ' + String(s.quiebres).trim());
+    const base = sc ? (ej + ': score ' + sc) : (ej + ': sin dato');
+    return extras.length ? base + ' (' + extras.join(', ') + ')' : base;
   }).join('; ');
   // Resultados en la Sheet del PROGRAMA (decisión Lenin 14 Dic 2026):
   // columna N «Resultados» de la fila del día, con los scores y los
@@ -779,6 +787,7 @@ function parseNutritionText_(text, athlete) {
   var plan = {
     fechaPlan: fechaPlan,
     peso: grab(/Peso\s*([\d.,]+\s*kg)/i),
+    altura: grab(/(?:Altura|Estatura|Talla)\s*([\d.,]+\s*(?:cm|m)\b)/i),
     musculo: grab(/Musculo\s*([\d.,]+%\s*\/\s*[\d.,]+\s*kg)/i),
     grasa: grab(/Grasa\s*([\d.,]+%\s*\/\s*[\d.,]+\s*kg)/i),
     kcal: grab(/([\d.,]+)\s*kcal\s*recomendado/i),
@@ -1225,6 +1234,44 @@ function cmPerfil_(v) {
   if (n === null || n <= 0) return null;
   return n < 3 ? Math.round(n * 1000) / 10 : n; // metros -> cm
 }
+// Fuente LAF primero (Lenin, 21 Dic 2026): los valores del atleta
+// se intentan obtener primero del PDF de Luis Angel Villafranco en
+// SU subcarpeta «Plan de alimentación» de Drive (la misma ruta de
+// getNutritionPlan_: depósito del workflow si corresponde al PDF
+// más reciente, si no extracción del PDF), y solo después de
+// Sheets/formulario. Qué trae realmente ese PDF según el parser
+// verificado: peso, músculo/grasa, kcal y macros; altura solo si
+// el texto la declara (InBody). Eslabones L0-L5 NO vienen en el
+// PDF: salen del perfil/formulario o quedan sin dato.
+function perfilDesdeLaf_(athlete) {
+  if (!NUTRITION_FOLDERS[athlete]) return null;
+  var file = null;
+  try { file = latestNutritionPdf_(athlete); } catch (e) { file = null; }
+  if (!file) return null;
+  var info = {
+    name: file.getName(),
+    updated: Utilities.formatDate(file.getLastUpdated(), 'America/Mexico_City', 'yyyy-MM-dd HH:mm')
+  };
+  var deposited = readDepositedNutrition_(athlete);
+  if (deposited && deposited.plan && deposited.file &&
+      deposited.file.name === info.name && deposited.file.updated === info.updated) {
+    return { plan: deposited.plan,
+      fuente: 'PDF LAF Villafranco' + (deposited.plan.fechaPlan ? ' ' + deposited.plan.fechaPlan : '') };
+  }
+  try {
+    var plan = parseNutritionText_(extractPdfText_(file), athlete);
+    if (plan && (plan.peso || plan.altura)) {
+      return { plan: plan,
+        fuente: 'PDF LAF Villafranco' + (plan.fechaPlan ? ' ' + plan.fechaPlan : '') };
+    }
+  } catch (e2) { /* extracción no disponible: cae al depósito */ }
+  if (deposited && deposited.plan && deposited.plan.peso) {
+    return { plan: deposited.plan,
+      fuente: 'PDF LAF Villafranco (depósito' +
+        (deposited.plan.fechaPlan ? ' ' + deposited.plan.fechaPlan : '') + ')' };
+  }
+  return null;
+}
 function postPerfilVectorial(body) {
   var neutro = { ok: false, error: 'No se pudo cargar el perfil. Revisa el código.' };
   var code = String((body && body.code) || '').trim();
@@ -1236,9 +1283,12 @@ function postPerfilVectorial(body) {
     masaKg: null, alturaCm: null,
     eslabonesCm: { L0: null, L1: null, L2: null, L3: null, L4: null, L5: null },
     capacidadGrados: {},
+    sexo: null, composicion: null,
     fuente: '', notas: ''
   };
   var fuentes = [];
+  var laf = null;
+  try { laf = perfilDesdeLaf_(athlete); } catch (eLaf) { laf = null; }
   try {
     var ss = SpreadsheetApp.openById(PROGRAM_FILES[athlete]);
     var pestanas = ['Datos del atleta HML', 'Perfil y objetivos'];
@@ -1248,6 +1298,15 @@ function postPerfilVectorial(body) {
       if (valor === null || valor === undefined) return;
       if (!candidatos[campo] || prioridad > candidatos[campo].prioridad)
         candidatos[campo] = { valor: valor, prioridad: prioridad, fuente: fuente };
+    }
+    // LAF manda en masa/altura (prioridad 4, sobre validado Sheets).
+    if (laf && laf.plan) {
+      ofrece('masaKg', numeroPerfil_(laf.plan.peso), 4, laf.fuente);
+      ofrece('alturaCm', cmPerfil_(laf.plan.altura), 4, laf.fuente);
+      if (laf.plan.musculo || laf.plan.grasa) {
+        perfil.composicion = { musculo: laf.plan.musculo || null,
+          grasa: laf.plan.grasa || null };
+      }
     }
     pestanas.forEach(function(nombrePestana) {
       var sh = ss.getSheetByName(nombrePestana);
@@ -1264,6 +1323,11 @@ function postPerfilVectorial(body) {
             ofrece('masaKg', numeroPerfil_(valorCelda), prioridad, fuente);
           if (/altura|estatura/.test(etiqueta))
             ofrece('alturaCm', cmPerfil_(valorCelda), prioridad, fuente);
+          if (/^(sexo|genero)\b/.test(etiqueta)) {
+            var vSexo = normDia_(valorCelda);
+            if (/hombre|masculino|^h$/.test(vSexo)) ofrece('sexo', 'hombre', prioridad, fuente);
+            else if (/mujer|femenino|^f$/.test(vSexo)) ofrece('sexo', 'mujer', prioridad, fuente);
+          }
           var mL = etiqueta.match(/\bl\s*([0-5])\b/);
           var porNombre = { pie:'L0', tibia:'L1', femur:'L2', tronco:'L3', brazo:'L4', antebrazo:'L5' };
           var campo = mL ? 'L' + mL[1] : null;
@@ -1311,6 +1375,8 @@ function postPerfilVectorial(body) {
     });
     if (candidatos.masaKg) { perfil.masaKg = candidatos.masaKg.valor; fuentes.push('masa: ' + candidatos.masaKg.fuente); }
     if (candidatos.alturaCm) { perfil.alturaCm = candidatos.alturaCm.valor; fuentes.push('altura: ' + candidatos.alturaCm.fuente); }
+    if (candidatos.sexo) { perfil.sexo = candidatos.sexo.valor; fuentes.push('sexo: ' + candidatos.sexo.fuente); }
+    if (perfil.composicion) fuentes.push('composición: ' + (laf ? laf.fuente : 'PDF LAF'));
     ['L0','L1','L2','L3','L4','L5'].forEach(function(id) {
       if (candidatos[id]) {
         perfil.eslabonesCm[id] = candidatos[id].valor;
@@ -1334,4 +1400,33 @@ function postPerfilVectorial(body) {
     perfil.fuente = '';
   }
   return json({ ok: true, perfil: perfil });
+}
+
+// ---- Check-in diario (22 Dic 2026, preparado para redespliegue) ----
+// POST {action:"saveCheckin", athlete, code, entry:{fecha, suenoH, suenoS,
+// fc, hrv, bb, read, carga, tipo, dur, rpe, energia, dolor, motiv, obs,
+// ajuste}}: una fila por fecha en el control del atleta; actualiza solo
+// las columnas del check-in (I:Q) y ajuste (Q) sin pisar métricas del
+// reloj. Hasta redesplegar, la app guarda el check-in por atleta en el
+// dispositivo y la carga propia se calcula desde ahí.
+function postSaveCheckin_(body) {
+  const athlete = String(body.athlete || '').trim();
+  const code = body.code || '';
+  if (code) { const c = checkedAthlete(code); if (!c || c !== athlete) return json({ ok: false, error: 'Código no válido para este atleta' }); }
+  if (!CONTROL_FILES[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
+  const e = body.entry || {};
+  const fecha = String(e.fecha || '').trim();
+  if (!fecha) return json({ ok: false, error: 'Sin fecha' });
+  const sheet = SpreadsheetApp.openById(CONTROL_FILES[athlete]).getSheetByName(ATHLETE_NAMES[athlete]);
+  const rows = sheet.getDataRange().getValues();
+  const vals = [e.tipo || '', e.dur || '', e.rpe || '', e.carga || '', e.energia || '', e.dolor || '', e.motiv || '', e.obs || '', e.ajuste || ''];
+  for (let i = 1; i < rows.length; i++) {
+    const cell = rows[i][0] instanceof Date ? Utilities.formatDate(rows[i][0], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(rows[i][0] || '').trim();
+    if (cell === fecha) { sheet.getRange(i + 1, 9, 1, 9).setValues([vals]); return json({ ok: true, saved: true, athlete: athlete, row: i + 1 }); }
+  }
+  const row = new Array(17).fill('');
+  row[0] = fecha;
+  for (let j = 0; j < vals.length; j++) row[8 + j] = vals[j];
+  sheet.appendRow(row);
+  return json({ ok: true, saved: true, athlete: athlete, row: sheet.getLastRow() });
 }
