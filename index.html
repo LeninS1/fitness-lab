@@ -4587,7 +4587,14 @@ function openDay(idx, skipPush){
        descanso: es práctica técnica, no series con pausa. Los demás
        bloques conservan su stat. */
     var isAmrap = /^AMRAP\b/i.test(String(ex.name || ""));
-    var isNoRest = isAmrap || /^FOR TIME\b/i.test(String(ex.name || "")) || tipo === "Skill" || isBaseAerobica || isCarrera || isPrueba;
+    /* Workout no lleva descanso (Lenin, 22 Dic 2026): es trabajo
+       continuo, la tarjeta no muestra stat de Descanso. */
+    var isNoRest = isAmrap || /^FOR TIME\b/i.test(String(ex.name || "")) || tipo === "Skill" || tipo === "Workout" || isWorkoutCard || isBaseAerobica || isCarrera || isPrueba;
+    var wDur = ex.reps || "";
+    if(!wDur && wList.length === 1){
+      var wdm = String(wList[0]).match(/\d+\s*x\s*(\d+(?:[.,]\d+)?\s*min)/i);
+      if(wdm) wDur = wdm[1];
+    }
     var isRunCard = isCarrera || isBaseAerobica || !!ex.zonaFC;
     var statsHtml = isRunCard
       ? '<div class="ex-stats"><div class="ex-stat"><span>Sets</span><b>'+esc(ex.sets || "1")+'</b></div>'
@@ -4596,7 +4603,7 @@ function openDay(idx, skipPush){
         + (ex.rest ? '<div class="ex-stat"><span>Descanso</span><b>'+esc(ex.rest)+'</b></div>' : '')
         + '</div>'
       : (isWorkoutCard && wList.length) || isPrueba
-      ? '<div class="ex-stats"><div class="ex-stat"><span>Formato</span><b>'+esc(isPrueba ? (ex.sets || "1 set") : (ex.sets || "1 bloque"))+'</b></div><div class="ex-stat"><span>Duración</span><b>'+esc(fmtW(isPrueba ? (ex.reps || "1 esfuerzo") : (ex.reps || "—")))+'</b></div>' + (isNoRest ? '' : '<div class="ex-stat"><span>Descanso</span><b>'+esc(restInfo.value)+'</b></div>') + '</div>'
+      ? '<div class="ex-stats"><div class="ex-stat"><span>Formato</span><b>'+esc(isPrueba ? (ex.sets || "1 set") : (ex.sets || "1 bloque"))+'</b></div><div class="ex-stat"><span>Reps</span><b>'+esc(fmtW(isPrueba ? (ex.reps || "1 esfuerzo") : (wDur || "—")))+'</b></div>' + (isNoRest ? '' : '<div class="ex-stat"><span>Descanso</span><b>'+esc(restInfo.value)+'</b></div>') + '</div>'
       : '<div class="ex-stats">'
       + '<div class="ex-stat"><span>Sets</span><b>'+esc(ex.sets || "—")+'</b></div>'
       + '<div class="ex-stat"><span>Reps</span><b>'+esc(fmtW(ex.reps || "—"))+'</b></div>'
