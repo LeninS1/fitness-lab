@@ -1267,7 +1267,8 @@ function dibujar(){
   const ptsPrev = puntos().pts;
   const xs = ptsPrev.map(q => q.x), ys = ptsPrev.map(q => q.y);
   const movVista = movimientoActual();
-  const xMin = movVista && movVista.vistaHorizontal ? -0.35 * k
+  const xMin = movVista && movVista.vistaHorizontal
+    ? Math.min(-0.35 * k, Math.min.apply(null, xs) - 0.42 * k)
     : movVista && movVista.vistaAlta ? -0.55 * k
     : Math.min(-1.12 * k, Math.min.apply(null, xs) - 0.42 * k);
   const xMax = movVista && movVista.vistaAlta ? 0.85 * k
@@ -1837,11 +1838,13 @@ const MOVIMIENTOS = {
     apoyo:"pies firmes · barra en contacto con el muslo", dibujo:"barraAgarre",
     resolver:"extensionCadera",
     poses:poses3([4,-10,8,0,4],[6,-22,30,2,6],[8,-30,50,4,8]) },
-  patCore:{ nombre:"Core · zona media, anti-extensión", carpeta:"patrones",
+  patCore:{ nombre:"Core · cierre de cadera · V-up", carpeta:"patrones",
     puntoTipo:"agarre",
-    apoyo:"pies firmes · tronco neutro, sin extender la zona media",
+    apoyo:"pivote en cadera · manos buscan los pies",
+    tobilloSinDato:true, tobilloMotivo:"acostado, sin apoyo de pie firme",
+    sinPieFirme:true, vistaHorizontal:true, raizYPoses:[0,0,0,0,0],
     resolver:"core",
-    poses:poses3([0,0,0,20,95],[0,0,1,95,140],[0,0,2,165,172]) },
+    poses:poses3([85,85,85,85,93],[25,25,78,20,28],[-35,-35,70,3,11]) },
   airSquat:{ resolver:"compAirSquat", nombre:"Air squat", carpeta:"complementarios", familia:"sentadillas", puntoTipo:"com",
     fuenteTipo:"peso", fuente:"sin carga externa · F = peso corporal",
     apoyo:"pie firme · talones apoyados", pagan:[1,2], sinDato:[3,4,5], ppTipo:"noAplica",
@@ -2183,13 +2186,35 @@ function posePatronEnT(nombre, t){
       }
       return { pose:[phi1, phi2, phi3, mejor.a4, mejor.a5], raizY:0 };
     }
-    case "core": { // pies firmes, tronco neutro sin extender la
-      // zona media, brazos suben a overhead
-      const dx = lerp(0.85 * brazo, mediopie) +
-        0.08 * brazo * Math.sin(Math.PI * s);
-      const dy = lerp(-0.10 * brazo, 0.99 * brazo);
-      const [a4, a5] = ikBrazo(dx, dy, l4, l5);
-      return { pose:[0, 0, 2 * s, a4, a5], raizY:0 };
+    case "core": { // Cierre de cadera tipo V-up (Lenin, 22 Dic
+      // 2026): el ángulo entre L2 y L3 disminuye y ambos
+      // eslabones se acercan, buscando juntar punta de pies con
+      // punta de manos. Inicio acostado extendido, cierre
+      // progresivo con piernas y tronco acercándose y brazos
+      // alcanzando hacia los pies, regreso controlado. El
+      // mecanismo tiene el origen en el tobillo, así que el
+      // cierre se representa con pivote en la cadera en el
+      // marco del mecanismo: lo que se conserva es el ángulo
+      // L2-L3 y la búsqueda pies-manos, no un pie firme.
+      const poseEn = (ss, factor) => {
+        const cierre = 105 * ss * factor; // flexión de cadera
+        const phi2 = 85 - cierre * (120 / 105);
+        const phi3 = phi2 + cierre;
+        const cadera = { x:(l1 + l2) * Math.sin(rad(phi2)),
+          y:tobY + (l1 + l2) * Math.cos(rad(phi2)) };
+        const hombro = { x:cadera.x + l3 * Math.sin(rad(phi3)),
+          y:cadera.y + l3 * Math.cos(rad(phi3)) };
+        // Brazos: de overhead acostado a alcanzar los pies; la
+        // dirección de alcance sale del hombro al tobillo.
+        const alcance = Math.atan2(0 - hombro.x,
+          hombro.y - tobY) * 180 / Math.PI;
+        const a4 = lerp(85, alcance, ss);
+        return [phi2, phi2, phi3, a4, a4 + 8];
+      };
+      const factor = fondoPatron(nombre, f => poseEn(1, f),
+        (pose, f) => [0.25, 0.5, 0.75].every(ss =>
+          !poseViola(mov, poseEn(ss, f))));
+      return { pose:poseEn(s, factor), raizY:0, escala:factor };
     }
 
     case "compAirSquat":
@@ -2246,10 +2271,14 @@ function posePatronEnT(nombre, t){
       });
       return { pose:poseEn(s, prof), raizY:0, escala:prof };
     }
-    case "compShoulderPress": { // piernas extendidas, barra
-      // rodea la cara y termina sobre el mediopié
+    case "compShoulderPress": { // piernas extendidas. Principio
+      // (Lenin, 22 Dic 2026): con peso, la carga se mantiene
+      // cerca del cuerpo y su recorrido es casi puramente
+      // vertical, lo más eficiente físicamente. La barra sale
+      // del rack pegada al torso, rodea la cara con el mínimo
+      // desplazamiento y termina sobre el mediopié.
       const dx = lerp(0.28 * brazo, mediopie) +
-        0.10 * brazo * Math.sin(Math.PI * s);
+        0.03 * brazo * Math.sin(Math.PI * s);
       const dy = lerp(-0.04 * brazo, brazo * 0.99);
       const [a4, a5] = ikBrazo(dx, dy, l4, l5);
       return { pose:[0, 0, 0, a4, a5], raizY:0 };
@@ -2294,8 +2323,10 @@ function posePatronEnT(nombre, t){
       const hombroX = cadera.x + l3 * Math.sin(rad(phi3));
       const hombro = { x:hombroX,
         y:cadera.y + l3 * Math.cos(rad(phi3)) };
+      // Recorrido de la barra casi vertical (Lenin, 22 Dic
+      // 2026): solo el rodeo mínimo de la cara.
       const dx = lerp(0.28 * brazo, mediopie - hombroX, p) +
-        0.08 * brazo * Math.sin(Math.PI * p);
+        0.03 * brazo * Math.sin(Math.PI * p);
       const dy = lerp(-0.04 * brazo, brazo * 0.99, p);
       let [a4, a5] = ikBrazo(dx, dy, l4, l5);
       if (a4 + phi3 > 179){ a5 -= (a4 + phi3 - 179); a4 = 179 - phi3; }
@@ -2323,9 +2354,13 @@ function posePatronEnT(nombre, t){
         y:rodilla.y + l2 * Math.cos(rad(phi2)) };
       const hombro = { x:cadera.x + l3 * Math.sin(rad(phi3)),
         y:cadera.y + l3 * Math.cos(rad(phi3)) };
-      // Muñeca sobre el mediopié, brazo recto: su altura sale de
-      // la geometría hombro-brazo, no de una pose escrita.
-      const barraX = mediopie - 0.07 * Math.sin(Math.PI * e);
+      // Muñeca casi sobre el mediopié todo el tirón, brazo
+      // recto: su altura sale de la geometría hombro-brazo, no
+      // de una pose escrita. El retroceso mínimo a media
+      // extensión es el contorno de la pierna: la barra lo sigue
+      // pegada sin alejarse; recorrido casi vertical (Lenin,
+      // 22 Dic 2026).
+      const barraX = mediopie - 0.04 * Math.sin(Math.PI * e);
       const dxB = barraX - hombro.x;
       const dyB = -Math.sqrt(Math.max(0.01,
         brazo * brazo - dxB * dxB)) * 0.999;
@@ -2333,9 +2368,15 @@ function posePatronEnT(nombre, t){
       if (esSdhp){
         // Encogimiento y después jalón con codos arriba/afuera
         // (fuera del plano, declarado): la barra sube pegada al
-        // tronco hasta bajo el mentón.
+        // tronco, casi vertical, hasta bajo el mentón. El destino
+        // se resuelve por la posición de la muñeca junto al
+        // tronco, no por ángulos que la alejaban al frente.
         const p = seg(0.55, 1, s);
-        a4 = lerp(a4, 95, p); a5 = lerp(a5, -35, p);
+        const destino = { x:lerp(mediopie, 0.11, p),
+          y:lerp(hombro.y - Math.sqrt(Math.max(0.01,
+            brazo * brazo - mediopie * mediopie)), hombro.y - 0.19, p) };
+        [a4, a5] = ikBrazo(destino.x - hombro.x,
+          destino.y - hombro.y, l4, l5);
       }
       return { pose:[phi1, phi2, phi3, a4, a5], raizY:0 };
     }
@@ -2352,57 +2393,77 @@ function posePatronEnT(nombre, t){
       const stand = seg(0.50, 0.70);     // de pie en rack
       const baja = seg(0.70, 1);         // regresa al suelo
       // Cuerpo: salida tipo deadlift -> extensión -> recepción
-      // -> de pie -> salida.
+      // -> de pie -> salida. En recepción y al ponerse de pie el
+      // tronco se resuelve como en front squat, hombro sobre la
+      // base, para que la pelota en rack viaje casi vertical.
       const salida = [8, -50, 56], recep = [19, -92, 27];
-      let phi1, phi2, phi3;
+      let phi1, phi2;
       if (t < 0.30){
         phi1 = lerp(salida[0], 0, e); phi2 = lerp(salida[1], 0, e);
-        phi3 = lerp(salida[2], 0, e);
       } else if (t < 0.50){
         phi1 = lerp(0, recep[0], r); phi2 = lerp(0, recep[1], r);
-        phi3 = lerp(0, recep[2], r);
       } else if (t < 0.70){
         phi1 = lerp(recep[0], 0, stand); phi2 = lerp(recep[1], 0, stand);
-        phi3 = lerp(recep[2], 0, stand);
       } else {
         const hinge = seg(0.85, 1);
         phi1 = lerp(0, salida[0], hinge); phi2 = lerp(0, salida[1], hinge);
-        phi3 = lerp(0, salida[2], hinge);
       }
       const rodilla = { x:l1 * Math.sin(rad(phi1)),
         y:tobY + l1 * Math.cos(rad(phi1)) };
       const cadera = { x:rodilla.x + l2 * Math.sin(rad(phi2)),
         y:rodilla.y + l2 * Math.cos(rad(phi2)) };
+      let phi3;
+      if (t < 0.30) phi3 = lerp(salida[2], 0, e);
+      else if (t < 0.70){
+        const ss = t < 0.50 ? r : 1 - stand;
+        phi3 = Math.asin(Math.max(-1, Math.min(1,
+          ((mediopie - 0.07) * ss - cadera.x) / l3))) * 180 / Math.PI;
+      } else phi3 = lerp(0, salida[2], seg(0.85, 1));
       const hombro = { x:cadera.x + l3 * Math.sin(rad(phi3)),
         y:cadera.y + l3 * Math.cos(rad(phi3)) };
-      // Brazos: rectos pegando la pelota a la pierna en el tirón,
-      // codos arriba en el pull-under, rack en la recepción.
+      // Brazos: rectos pegando la pelota a la pierna en el tirón.
+      // Pull-under y bajada se resuelven por la posición de la
+      // muñeca: la pelota viaja pegada al cuerpo en una línea
+      // casi vertical entre el cuelgue y el rack (Lenin, 22 Dic
+      // 2026); interpolar ángulos la lanzaba al frente.
       const dxB = mediopie - hombro.x;
       const dyB = -Math.sqrt(Math.max(0.01,
         brazo * brazo - dxB * dxB)) * 0.999;
       const [a4recto, a5recto] = ikBrazo(dxB, dyB, l4, l5);
       const rack4 = 100 + phi3 * 0.4, rack5 = rack4 + 145;
+      const rackMuneca = {
+        x:hombro.x + l4 * Math.sin(rad(rack4)) +
+          l5 * Math.sin(rad(rack5)),
+        y:hombro.y - l4 * Math.cos(rad(rack4)) -
+          l5 * Math.cos(rad(rack5)) };
+      const cuelgue = { x:mediopie,
+        y:tobY + cadena - Math.sqrt(Math.max(0.01,
+          brazo * brazo - mediopie * mediopie)) };
+      // La muñeca no se acerca al hombro más de lo que el codo
+      // permite sin pasar su marco: si el destino queda dentro,
+      // se aleja por la misma línea hasta la distancia mínima.
+      const destinoValido = destino => {
+        const dx = destino.x - hombro.x, dy = destino.y - hombro.y;
+        const d = Math.hypot(dx, dy), minD = 0.175;
+        return d >= minD ? destino
+          : { x:hombro.x + dx / d * minD, y:hombro.y + dy / d * minD };
+      };
       let a4, a5;
       if (t < 0.30){ a4 = a4recto; a5 = a5recto; }
       else if (t < 0.50){
-        // Dos tramos: encogimiento con codos arriba y giro a rack,
-        // la pelota nunca se separa del cuerpo hacia el frente.
-        const u = r < 0.5 ? r * 2 : (r - 0.5) * 2;
-        const desde = r < 0.5 ? [4, 8] : [95, 175];
-        const hasta = r < 0.5 ? [95, 175] : [rack4, rack5];
-        a4 = lerp(desde[0], hasta[0], u);
-        a5 = lerp(desde[1], hasta[1], u);
+        const destino = destinoValido({ x:lerp(cuelgue.x, rackMuneca.x, r) +
+            0.04 * Math.sin(Math.PI * r),
+          y:lerp(cuelgue.y, rackMuneca.y, Math.pow(r, 1.5)) });
+        [a4, a5] = ikBrazo(destino.x - hombro.x,
+          destino.y - hombro.y, l4, l5);
       } else if (t < 0.70){ a4 = rack4; a5 = rack5; }
       else if (t < 0.85){
-        // Baja la pelota al frente del cuerpo por claves de
-        // brazo: codos caen primero, la pelota desciende pegada
-        // al pecho y nunca pasa sobre la cabeza.
-        const clavesBrazo = [[rack4, rack5], [70, 215], [40, 160],
-          [20, 80], [4, 8]];
-        const u = seg(0.70, 0.85) * 4;
-        const i = Math.min(3, Math.floor(u)), v = u - i;
-        a4 = lerp(clavesBrazo[i][0], clavesBrazo[i + 1][0], v);
-        a5 = lerp(clavesBrazo[i][1], clavesBrazo[i + 1][1], v);
+        const u = seg(0.70, 0.85);
+        const destino = destinoValido({ x:lerp(rackMuneca.x, cuelgue.x, u) +
+            0.05 * Math.sin(Math.PI * u),
+          y:lerp(rackMuneca.y, cuelgue.y, Math.pow(u, 0.55)) });
+        [a4, a5] = ikBrazo(destino.x - hombro.x,
+          destino.y - hombro.y, l4, l5);
       } else { a4 = a4recto; a5 = a5recto; }
       return { pose:[phi1, phi2, phi3, a4, a5], raizY:0 };
     }
