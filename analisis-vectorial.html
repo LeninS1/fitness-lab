@@ -1805,7 +1805,7 @@ const MOVIMIENTOS = {
     tobilloSinDato:true, tobilloMotivo:"apoyo en puntas de pies, pie no firme",
     vistaHorizontal:true, etiquetaPie:"puntas de pies",
     resolver:"empujePerpendicular",
-    poses:poses3([67,67,67,0,0],[72,72,72,-18,28],[76,76,76,-32,52]) },
+    poses:poses3([72,72,72,-30,-14],[79,79,79,-68,-2],[86,86,86,-105,3]) },
   patJalonParalelo:{ nombre:"Jalón · paralelo al eje · pull-up",
     carpeta:"patrones", patronBase:"jalon", variante:"paralelo",
     eje:"paralelo al eje del cuerpo", puntoTipo:"agarre",
@@ -2047,18 +2047,42 @@ function posePatronEnT(nombre, t){
       return { pose:[0, 0, 0, a4, a5], raizY:0 };
     }
     case "empujePerpendicular": { // push-up: muñeca y puntas
-      // fijas en el suelo; el cuerpo rígido pivota entre apoyos
-      const phiTop = Math.acos(Math.max(-1, Math.min(1,
-        (brazo - tobY) / cadena))) * 180 / Math.PI;
+      // fijas en el suelo; el cuerpo rígido pivota entre apoyos.
+      // Rango completo (Lenin, 22 Dic 2026): el fondo anterior
+      // dejaba el hombro a 0.62·brazo y el pecho lejos del
+      // suelo. Las manos se colocan atrás de la vertical del
+      // hombro de arriba (0.65·L4) para que en el fondo el
+      // antebrazo quede casi vertical y el hombro baje a
+      // 0.70·L5: el pecho queda a pocos cm del suelo. La
+      // posición de arriba sale de la intersección de la cadena
+      // tobillo-hombro con el alcance del brazo a esa muñeca;
+      // al cambiar L4/L5 cambian fondo y ángulos, muñeca fija.
+      const xHombroViejo = Math.sqrt(Math.max(0,
+        cadena * cadena - (brazo - tobY) * (brazo - tobY)));
+      const muneca = { x:Math.max(0.30, xHombroViejo - 0.65 * l4), y:0 };
+      const alcance = brazo * 0.99;
+      const dTobMun = Math.hypot(muneca.x, tobY);
+      const aCirc = (cadena * cadena - alcance * alcance +
+        dTobMun * dTobMun) / (2 * dTobMun);
+      const hCirc = Math.sqrt(Math.max(0,
+        cadena * cadena - aCirc * aCirc));
+      const ux = muneca.x / dTobMun, uy = -tobY / dTobMun;
+      const hombroTop = { x:aCirc * ux - hCirc * uy,
+        y:tobY + aCirc * uy + hCirc * ux };
+      const phiTop = Math.atan2(hombroTop.x,
+        hombroTop.y - tobY) * 180 / Math.PI;
       const phiBot = Math.acos(Math.max(-1, Math.min(1,
-        (0.62 * brazo - tobY) / cadena))) * 180 / Math.PI;
-      const phi = lerp(phiTop, phiBot);
-      const hombro = { x:cadena * Math.sin(rad(phi)),
-        y:tobY + cadena * Math.cos(rad(phi)) };
-      const muneca = { x:cadena * Math.sin(rad(phiTop)), y:0 };
-      const [a4, a5] = ikBrazo(muneca.x - hombro.x,
-        muneca.y - hombro.y, l4, l5);
-      return { pose:[phi, phi, phi, a4, a5], raizY:0 };
+        (0.70 * l5 - tobY) / cadena))) * 180 / Math.PI;
+      const poseEn = (ss, factor) => {
+        const phi = phiTop + (phiBot - phiTop) * ss * factor;
+        const hombro = { x:cadena * Math.sin(rad(phi)),
+          y:tobY + cadena * Math.cos(rad(phi)) };
+        const [a4, a5] = ikBrazo(muneca.x - hombro.x,
+          muneca.y - hombro.y, l4, l5);
+        return [phi, phi, phi, a4, a5];
+      };
+      const factor = fondoPatron(nombre, f => poseEn(1, f));
+      return { pose:poseEn(s, factor), raizY:0, escala:factor };
     }
     case "jalonParalelo": { // pull-up: agarre fijo en la barra,
       // el cuerpo sube; pies libres sin tocar el suelo
@@ -2093,13 +2117,13 @@ function posePatronEnT(nombre, t){
       const capDorsi = estado.capacidad.dorsiflexion;
       const phi1max = Math.min(19, capDorsi > 0 ? capDorsi : 19);
       const poseEn = (ss, prof) => {
-        const phi1 = ss * prof * phi1max, phi2 = -ss * prof * 78;
+        const phi1 = ss * prof * phi1max, phi2 = -ss * prof * 92;
         const rodilla = { x:l1 * Math.sin(rad(phi1)),
           y:tobY + l1 * Math.cos(rad(phi1)) };
         const cadera = { x:rodilla.x + l2 * Math.sin(rad(phi2)),
           y:rodilla.y + l2 * Math.cos(rad(phi2)) };
         const phi3 = Math.asin(Math.max(-1, Math.min(1,
-          (mediopie - cadera.x) / l3))) * 180 / Math.PI;
+          ((mediopie - 0.07) * ss - cadera.x) / l3))) * 180 / Math.PI;
         return [phi1, phi2, phi3, -20, 115];
       };
       const prof = fondoPatron(nombre, f => poseEn(1, f), pose => {
@@ -2116,7 +2140,7 @@ function posePatronEnT(nombre, t){
       const capDorsiD = estado.capacidad.dorsiflexion;
       const phi1f = Math.min(15, capDorsiD > 0 ? capDorsiD : 15);
       const rodillaY = tobY + l1 * Math.cos(rad(phi1f));
-      const caderaY = tobY + 0.68 * pierna;
+      const caderaY = tobY + 0.60 * pierna;
       const phi2f = -Math.acos(Math.max(-1, Math.min(1,
         (caderaY - rodillaY) / l2))) * 180 / Math.PI;
       const poseEn = (ss, factor) =>
@@ -2128,9 +2152,9 @@ function posePatronEnT(nombre, t){
     }
     case "extensionCadera": { // bisagra: pies firmes, barra en
       // contacto con el muslo en todo el recorrido
-      const phi3 = 62 * Math.pow(s, 0.9);
-      const cadera = { x:-0.55 * l2 * Math.pow(s, 0.8),
-        y:tobY + pierna - 0.12 * pierna * s };
+      const phi3 = 75 * Math.pow(s, 0.9);
+      const cadera = { x:-0.70 * l2 * Math.pow(s, 0.8),
+        y:tobY + pierna - 0.10 * pierna * s };
       const [phi1, phi2] = ikPierna(cadera.x, cadera.y - tobY, l1, l2);
       const rodilla = { x:l1 * Math.sin(rad(phi1)),
         y:tobY + l1 * Math.cos(rad(phi1)) };
@@ -2176,7 +2200,7 @@ function posePatronEnT(nombre, t){
       // se interpola), cadera bajo la rodilla en el fondo.
       const capD = estado.capacidad.dorsiflexion;
       const phi1max = Math.min(19, capD > 0 ? capD : 19);
-      const phi2max = mov.resolver === "compOverheadSquat" ? 84 : 92;
+      const phi2max = 92;
       const poseEn = (ss, prof) => {
         const phi1 = ss * prof * phi1max, phi2 = -ss * prof * phi2max;
         const rodilla = { x:l1 * Math.sin(rad(phi1)),
@@ -2329,7 +2353,7 @@ function posePatronEnT(nombre, t){
       const baja = seg(0.70, 1);         // regresa al suelo
       // Cuerpo: salida tipo deadlift -> extensión -> recepción
       // -> de pie -> salida.
-      const salida = [8, -50, 56], recep = [19, -88, 31];
+      const salida = [8, -50, 56], recep = [19, -92, 27];
       let phi1, phi2, phi3;
       if (t < 0.30){
         phi1 = lerp(salida[0], 0, e); phi2 = lerp(salida[1], 0, e);
