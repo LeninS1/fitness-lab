@@ -90,6 +90,10 @@
   .modo button{background:transparent;color:var(--muted);padding:5px 10px;font-size:12px;border-radius:6px}
   .modo button.on{background:#1d2a42;color:#fff;box-shadow:inset 0 0 0 1px #2f4a73}
   .modo.apagado{opacity:.45}
+  #cardVector.anulada{opacity:.55}
+  #varianteEje button{padding:5px 8px;font-size:11px}
+  body.sinFuerza td.v{font-size:10px}
+  body.sinFuerza td{padding-left:3px;padding-right:3px}
   .vectorGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
   .vectorGrid .num input{width:100%;padding:3px 4px;font-family:"JetBrains Mono",monospace;
     font-size:13px;font-weight:700;text-align:center;border-radius:8px}
@@ -279,7 +283,7 @@
     .optFila button{padding:3px 4px;font-size:10px}
     .colDer .movGrid{grid-template-rows:auto auto auto minmax(18px,1fr) auto}
     .emgGrid{gap:2px}
-    .movFila{flex-wrap:nowrap;gap:4px}
+    .movFila{flex-wrap:wrap;gap:4px}
     .movFila .modo button{padding:2px 4px;font-size:9.5px}
     .movFila>button{padding:2px 4px;font-size:10px}
     .movSelect{min-width:0;padding:3px 4px;font-size:11px}
@@ -435,7 +439,7 @@
       <div class="sinDatoLinea">muñeca · pronosupinación: sin dato (sin medición directa con signo)</div>
     </section>
     <section class="card cardMov">
-      <h3>Movimiento · patrones y complementarios</h3>
+      <h3>Movimiento · patrones solo ejecución y complementarios</h3>
       <div class="movGrid">
         <div class="movFila">
           <div class="modo" role="group" aria-label="Carpeta de movimientos">
@@ -445,11 +449,15 @@
           <select class="movSelect" id="movSelect" aria-label="Movimiento"></select>
           <button class="sec" id="movPlay" type="button" aria-pressed="false">▶ Reproducir</button>
           <button class="sec on" id="movLoop" type="button" aria-pressed="true">Bucle</button>
+          <div class="modo" id="varianteEje" role="group" aria-label="Dirección frente al eje del cuerpo">
+            <button type="button" data-variante="paralelo" class="on">Paralelo al eje</button>
+            <button type="button" data-variante="perpendicular">Perpendicular</button>
+          </div>
         </div>
         <div class="movFicha" aria-label="Ficha del movimiento">
           <div class="num"><b id="fichaFamilia">—</b><span>Carpeta</span></div>
-          <div class="num"><b id="fichaPunto">—</b><span>Punto del vector</span></div>
-          <div class="num"><b id="fichaFuente">—</b><span>Dirección / fuente</span></div>
+          <div class="num"><b id="fichaPunto">—</b><span id="fichaPuntoLabel">Punto del vector</span></div>
+          <div class="num"><b id="fichaFuente">—</b><span id="fichaFuenteLabel">Dirección / fuente</span></div>
           <div class="num"><b id="fichaApoyo">—</b><span>Apoyo / fijación</span></div>
         </div>
         <div class="movFila">
@@ -465,7 +473,7 @@
         <div class="mjMax" id="mjMax"></div>
       </div>
     </section>
-    <section class="card">
+    <section class="card" id="cardVector">
       <h3>Vector de fuerza · <span id="puntoAplicacion">muñeca</span></h3>
       <div class="fila">
         <div class="modo" role="group" aria-label="Modo del vector">
@@ -572,6 +580,15 @@ function movimientoActual(){
   return (typeof MOVIMIENTOS !== "undefined" && typeof estadoMov !== "undefined")
     ? MOVIMIENTOS[estadoMov.nombre] : null;
 }
+/* Patrones de movimiento (Lenin, 22 Dic 2026): solo se
+   visualiza la ejecución, la fuerza se anula. Sin vector, sin
+   componentes, sin flechas de momento y sin Mj inventado: tabla
+   y gráfica en sin dato. La F capturada se conserva en estado y
+   vuelve al pasar a Movimientos complementarios. */
+function fuerzaAnulada(){
+  const mov = movimientoActual();
+  return !!(mov && mov.carpeta === "patrones");
+}
 function direccionFuente(){
   // Dirección según la fuente declarada por el patrón: peso libre
   // en Y negativa; polea horizontal, la reacción va hacia el
@@ -583,13 +600,16 @@ function direccionFuente(){
   if (mov && mov.fuenteTipo === "jalonHorizontal") return { x:1, y:0 };
   return { x:0, y:-1 };
 }
-function vectorFuerza(){
+function vectorFuerzaCrudo(){
   if (estado.modo === "peso"){
     if (estado.F === null) return null;
     const d = direccionFuente(), mag = estado.F * G;
     return { x:d.x * mag, y:d.y * mag };
   }
   return { x:estado.Fx, y:estado.Fy };
+}
+function vectorFuerza(){
+  return fuerzaAnulada() ? null : vectorFuerzaCrudo();
 }
 /* Punto de aplicación según el patrón fundamental L1 (Lenin,
    22 Dic 2026, desde cero): el vector va en el contacto
@@ -681,6 +701,7 @@ function momentosAcumulados(Fv){
    de Leva aplicada al tramo muñeca->agarre; sin L6 declarado la
    mano es sin dato y no entra. */
 function pesoPropioMj(){
+  if (fuerzaAnulada()) return null;
   const movPP = movimientoActual();
   if (movPP && movPP.ppTipo === "noAplica") return null;
   if (!(estado.masaKg > 0 && estado.sexo && DE_LEVA[estado.sexo])) return null;
@@ -722,7 +743,7 @@ function pesoPropioMj(){
   return salida;
 }
 function cargaDeclarada(){
-  const Fv = vectorFuerza();
+  const Fv = vectorFuerzaCrudo();
   if (!Fv) return "F sin dato";
   return estado.modo === "peso"
     ? "F=" + fmt1(estado.F) + " kg"
@@ -776,7 +797,11 @@ function semaforoArticular(art){
   if (art === "tobillo" && movSem && movSem.tobilloSinDato)
     return { art, movimiento:"sin_dato", angulo:angulosArticulares().tobillo,
       excursion:0, marco:null, capacidad:null, rangoFirmado:"sin dato",
-      color:"sindato", motivo:"sin dato · pie no firme en este patrón" };
+      color:"sindato", motivo:"sin dato · " + (movSem.tobilloMotivo || "pie no firme en este patrón") };
+  if (art === "hombro" && movSem && movSem.hombroSinDato)
+    return { art, movimiento:"sin_dato", angulo:angulosArticulares().hombro,
+      excursion:0, marco:null, capacidad:null, rangoFirmado:"sin dato",
+      color:"sindato", motivo:"sin dato · eje del cuerpo horizontal, la convención de pie no aplica" };
   const a = angulosArticulares()[art];
   const mov = art === "tobillo"
     ? (a >= 0 ? "dorsiflexion" : "flexion_plantar")
@@ -830,6 +855,10 @@ function semaforoArticular(art){
    fine-wire, trapecio superficie). %MVC es % de inervación de
    referencia, nunca fuerza ni momento. */
 function candidatoEMG(art){
+  const movEMG = movimientoActual();
+  if (movEMG && ((art === "hombro" && movEMG.hombroSinDato) ||
+      (art === "tobillo" && movEMG.tobilloSinDato)))
+    return { cand:"sin dato en este patrón", medir:"Método: sin dato" };
   const a = angulosArticulares()[art];
   switch (art){
     case "tobillo":
@@ -860,7 +889,9 @@ function candidatoEMG(art){
 function puntos(){
   const L0 = ESLABONES[0].len / 100;
   const movRaiz = movimientoActual();
-  const raizY = movRaiz && movRaiz.raizY ? movRaiz.raizY : 0;
+  const raizY = movRaiz && movRaiz.raizYPoses &&
+      typeof estadoMov !== "undefined" ? estadoMov.raizY
+    : (movRaiz && movRaiz.raizY ? movRaiz.raizY : 0);
   const tobillo = { x:0, y: raizY + Math.max(0.05, L0 * 0.33), nombre:"tobillo" };
   const pts = [tobillo];
   for (let i = 1; i < ESLABONES.length; i++){
@@ -919,6 +950,7 @@ trL6.innerHTML =
 tbody.appendChild(trL6);
 function fmt(v){ return v === null ? "—" : v.toFixed(2); }
 function sincronizarTabla(){
+  document.body.classList.toggle("sinFuerza", fuerzaAnulada());
   const FvTabla = vectorFuerza();
   const MjExt = FvTabla ? momentosAcumulados(FvTabla) : null;
   const MjPP = pesoPropioMj();
@@ -927,7 +959,9 @@ function sincronizarTabla(){
   const sinDatoPatron = movTabla && movTabla.sinDato ? movTabla.sinDato : [];
   const capasEl = $("capasEstado");
   if (capasEl){
-    capasEl.textContent = "cuasiestático · " + cargaDeclarada() + " · " +
+    capasEl.textContent = fuerzaAnulada()
+      ? "solo ejecución · sin fuerza · θₙ y semáforo"
+      : "cuasiestático · " + cargaDeclarada() + " · " +
       puntoAplicacion().etiqueta + " · " +
       (movTabla && movTabla.ppTipo === "noAplica"
         ? "peso propio de Leva no se suma: F es el peso corporal"
@@ -938,6 +972,11 @@ function sincronizarTabla(){
   }
   const pintarCapas = (i) => {
     const celda = tbody.querySelector('[data-acum="' + i + '"]');
+    if (fuerzaAnulada()){
+      celda.innerHTML = "sin dato" +
+        '<span class="capa">solo ejecución</span>';
+      return;
+    }
     const proximalSinDato = apoyo && i >= 1 && i <= 4;
     if (sinDatoPatron.includes(i) || proximalSinDato){
       celda.innerHTML = "sin dato" +
@@ -973,7 +1012,8 @@ function sincronizarTabla(){
     }
     const fijoIn = tbody.querySelector('[data-fijo="' + i + '"]');
     fijoIn.checked = e.fijo;
-    let axial = "—", transv = "—", mom = "—";
+    let axial = fuerzaAnulada() && i > 0 ? "sin dato" : "—",
+        transv = axial, mom = axial;
     const Fv = vectorFuerza();
     if (i > 0 && Fv && i <= puntoAplicacion().indice){
       const c = componentesDe(e, Fv);
@@ -1008,7 +1048,7 @@ function sincronizarTabla(){
   slider6.disabled = !declarada || estado.mano.fijo;
   tbody.querySelector("[data-fijo6]").checked = estado.mano.fijo;
   tbody.querySelector("[data-fijo6]").disabled = !declarada;
-  let ax6 = "—", tr6 = "—", mo6 = "—";
+  let ax6 = fuerzaAnulada() ? "sin dato" : "—", tr6 = ax6, mo6 = ax6;
   if (declarada && FvTabla && puntoAplicacion().indice === 6){
     const c6 = componentesDe(eslabonMano(), FvTabla);
     ax6 = fmt(c6.axial); tr6 = fmt(c6.transversal); mo6 = fmt(c6.momento);
@@ -1016,7 +1056,8 @@ function sincronizarTabla(){
   tbody.querySelector('[data-axial="6"]').textContent = ax6;
   tbody.querySelector('[data-transv="6"]').textContent = tr6;
   tbody.querySelector('[data-momento="6"]').textContent = mo6;
-  if (declarada && puntoAplicacion().indice === 6) pintarCapas(6);
+  if (fuerzaAnulada()) pintarCapas(6);
+  else if (declarada && puntoAplicacion().indice === 6) pintarCapas(6);
   else tbody.querySelector('[data-acum="6"]').innerHTML = declarada
     ? "—" + '<span class="capa">L₆ no aplica en ' + puntoAplicacion().nombre + '</span>'
     : "—" + '<span class="capa">sin declarar</span>';
@@ -1071,6 +1112,17 @@ $("fijacion").addEventListener("change", () => {
 /* ---------- Vector de fuerza: Fx/Fy, modos Peso y Máquina ---------- */
 function fmt1(v){ return (Math.round(v * 10) / 10).toString().replace(/\.0$/, ""); }
 function sincronizarVector(){
+  if (fuerzaAnulada()){
+    $("cardVector").classList.add("anulada");
+    ["modoPeso","modoMaquina","fuerza","ejemploF","fx","fy"]
+      .forEach(id => { $(id).disabled = true; });
+    $("fuerza").value = ""; $("fx").value = ""; $("fy").value = "";
+    $("fMag").textContent = "—"; $("fKg").textContent = "—";
+    $("fDir").textContent = "—";
+    return;
+  }
+  $("cardVector").classList.remove("anulada");
+  $("modoPeso").disabled = false; $("modoMaquina").disabled = false;
   const Fv = vectorFuerza();
   const enPeso = estado.modo === "peso";
   $("modoPeso").classList.toggle("on", enPeso);
@@ -1102,10 +1154,11 @@ $("fuerza").addEventListener("input", () => {
   actualizar();
 });
 $("ejemploF").addEventListener("click", () => {
+  if (fuerzaAnulada()) return;
   estado.F = 20; $("fuerza").value = 20; actualizar();
 });
 function setModo(modo){
-  if (modo === estado.modo) return;
+  if (fuerzaAnulada() || modo === estado.modo) return;
   if (modo === "maquina"){
     const Fv = vectorFuerza();
     estado.Fx = Fv ? Fv.x : 0;
@@ -1140,6 +1193,16 @@ $("fy").addEventListener("input", () => {
    trae axial/transversal/momento de todos. Por defecto L5:
    en curl el momento que importa es el del codo. */
 function sincronizarComp(){
+  if (fuerzaAnulada()){
+    $("puntoAplicacion").textContent = "sin fuerza · solo ejecución";
+    $("compToggle").disabled = true;
+    $("compToggle").classList.remove("on");
+    $("compToggle").setAttribute("aria-pressed", "false");
+    $("compSel").classList.add("apagado");
+    document.querySelectorAll("[data-comp]").forEach(b => b.disabled = true);
+    return;
+  }
+  $("compToggle").disabled = false;
   const tope = puntoAplicacion().indice;
   if (estado.compSel > tope) estado.compSel = tope;
   document.querySelectorAll("[data-comp]").forEach(b =>
@@ -1152,6 +1215,7 @@ function sincronizarComp(){
     b.classList.toggle("on", +b.dataset.comp === estado.compSel));
 }
 $("compToggle").addEventListener("click", () => {
+  if (fuerzaAnulada()) return;
   estado.compEslabon = !estado.compEslabon;
   actualizar();
 });
@@ -1197,10 +1261,16 @@ function dibujar(){
   const k = Math.max(1, suma / 1.42);
   const ptsPrev = puntos().pts;
   const xs = ptsPrev.map(q => q.x), ys = ptsPrev.map(q => q.y);
-  const xMin = Math.min(-1.12 * k, Math.min.apply(null, xs) - 0.42 * k);
-  const xMax = Math.max(1.20 * k, Math.max.apply(null, xs) + 0.80 * k);
+  const movVista = movimientoActual();
+  const xMin = movVista && movVista.vistaHorizontal ? -0.35 * k
+    : movVista && movVista.vistaAlta ? -0.55 * k
+    : Math.min(-1.12 * k, Math.min.apply(null, xs) - 0.42 * k);
+  const xMax = movVista && movVista.vistaAlta ? 0.85 * k
+    : Math.max(1.20 * k, Math.max.apply(null, xs) + 0.80 * k);
   const yMin = -0.14 * k;
-  const yMax = Math.max(1.80 * k, Math.max.apply(null, ys) + 0.38 * k);
+  const yMax = movVista && movVista.vistaHorizontal
+    ? Math.max(0.95 * k, Math.max.apply(null, ys) + 0.30 * k)
+    : Math.max(1.80 * k, Math.max.apply(null, ys) + 0.38 * k);
   const esc = Math.min(W / (xMax - xMin), H / (yMax - yMin));
   const ox = (W - (xMax - xMin) * esc) / 2 - xMin * esc;
   const oy = (H - (yMax - yMin) * esc) / 2 + yMax * esc;
@@ -1218,14 +1288,17 @@ function dibujar(){
     const a = X({x:xMin, y:gy}), b = X({x:xMax, y:gy});
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   }
-  // Línea de gravedad Y negativa por el tobillo
+  // Línea de gravedad Y negativa por el tobillo (en patrones sin
+  // fuerza no se dibuja: solo ejecución)
   const tob = X(pts[0]);
+  if (!fuerzaAnulada()){
   ctx.strokeStyle = "rgba(245,197,24,.45)"; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.moveTo(tob.x, X({x:0, y:yMax}).y); ctx.lineTo(tob.x, X({x:0, y:0}).y); ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = "rgba(245,197,24,.85)";
   ctx.font = "700 11px Inter,sans-serif"; ctx.textAlign = "left";
   ctx.fillText("Y−", tob.x + 6, X({x:0, y:yMax}).y + 14);
+  }
   // Suelo X con achurado
   const sueloY = X({x:0, y:0}).y;
   ctx.strokeStyle = "#8b98a9"; ctx.lineWidth = 2;
@@ -1237,13 +1310,17 @@ function dibujar(){
   ctx.fillStyle = "#8b98a9"; ctx.textAlign = "right";
   ctx.fillText("X · suelo", W - 10, sueloY - 7);
 
-  // Pie L0 firme
-  const tS = X(talon), pS = X(punta);
-  ctx.strokeStyle = ESLABONES[0].color; ctx.lineWidth = 8; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(tS.x, tS.y - 3); ctx.lineTo(pS.x, pS.y - 3); ctx.stroke();
-  ctx.fillStyle = ESLABONES[0].color; ctx.textAlign = "center";
-  ctx.font = "700 11px Inter,sans-serif";
-  ctx.fillText("L₀ pie firme", (tS.x + pS.x) / 2, sueloY + 24);
+  // Pie L0 firme (pull-up: pies libres, sin pie firme que dibujar)
+  const movPie = movimientoActual();
+  if (!(movPie && movPie.sinPieFirme)){
+    const tS = X(talon), pS = X(punta);
+    ctx.strokeStyle = ESLABONES[0].color; ctx.lineWidth = 8; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(tS.x, tS.y - 3); ctx.lineTo(pS.x, pS.y - 3); ctx.stroke();
+    ctx.fillStyle = ESLABONES[0].color; ctx.textAlign = "center";
+    ctx.font = "700 11px Inter,sans-serif";
+    ctx.fillText(movPie && movPie.etiquetaPie ? movPie.etiquetaPie : "L₀ pie firme",
+      (tS.x + pS.x) / 2, sueloY + 24);
+  }
 
   // Implemento del patrón fundamental L1: barra en hombros al
   // frente (front squat), barra en el agarre (overhead, press,
@@ -1261,7 +1338,16 @@ function dibujar(){
       ctx.beginPath(); ctx.arc(cS.x, cS.y, 17, 0, Math.PI * 2);
       ctx.strokeStyle = "#8b98a9"; ctx.lineWidth = 4; ctx.stroke();
     };
-    if (movDib.dibujo === "barraHombro") barra(hombro);
+    if (movDib.dibujo === "barraFija"){
+      // Barra fija de pull-up: el agarre no se mueve, sube el cuerpo.
+      const a = X({x:-0.28, y:2.40}), b = X({x:0.68, y:2.40});
+      ctx.strokeStyle = "#c7d2e0"; ctx.lineWidth = 6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.fillStyle = "#8b98a9"; ctx.textAlign = "left";
+      ctx.font = "700 11px Inter,sans-serif";
+      ctx.fillText("barra fija", b.x + 8, b.y + 4);
+    }
+    else if (movDib.dibujo === "barraHombro") barra(hombro);
     else if (movDib.dibujo === "barraAgarre") barra(agarreP);
     else if (movDib.dibujo === "anclajeAtras" || movDib.dibujo === "anclajeFrente"){
       // Polea: anclaje declarado atrás (empuje) o al frente
@@ -1396,6 +1482,12 @@ function dibujar(){
   // grande y etiqueta roja (orden de Lenin, 21 Dic 2026). Se define
   // por componentes Fx/Fy; la punta se arrastra para acomodarlo.
   // Escala lineal: 196.2 N (20 kg) = 0.44*k m en el dibujo.
+  if (fuerzaAnulada()){
+    vista.puntaVector = null; vista.escF = 0; vista.k = k;
+    vista.puntosPantalla = pts.map(p => { const s = X(p);
+      return { nombre:p.nombre, x:s.x, y:s.y }; });
+    return;
+  }
   const aplicacion = puntoAplicacion();
   const muneca = pts[aplicacion.punto];
   const Fv = vectorFuerza();
@@ -1671,33 +1763,62 @@ function sincronizarCapas(){
    lo que el plano sagital no sostiene se declara. */
 const poses3 = (a, b, c) => [a, b, c, b, a];
 const MOVIMIENTOS = {
-  patEmpuje:{ nombre:"Empuje · press horizontal con polea", carpeta:"patrones",
-    puntoTipo:"agarre", fuenteTipo:"empujeHorizontal",
-    fuente:"reacción horizontal · anclaje atrás",
-    apoyo:"pie firme · tronco rígido", dibujo:"anclajeAtras",
-    poses:poses3([8,-12,6,35,95],[8,-12,6,65,92],[8,-12,6,90,90]) },
-  patJalon:{ nombre:"Jalón · remo horizontal con polea", carpeta:"patrones",
-    puntoTipo:"agarre", fuenteTipo:"jalonHorizontal",
-    fuente:"hacia el anclaje · polea al frente",
+  /* Empuje y jalón existen en dos direcciones frente al eje del
+     cuerpo (Lenin, 22 Dic 2026): paralelo (press overhead,
+     pull-up) y perpendicular (push-up, remo). No es la misma
+     dirección y no trabajan los mismos músculos; la capa EMG lo
+     refleja solo donde el glosario respalda el candidato por
+     ángulo, si no «sin dato». En patrones no hay fuerza: solo
+     ejecución, poses resueltas por geometría desde L0-L5. */
+  patEmpujeParalelo:{ nombre:"Empuje · paralelo al eje · press overhead",
+    carpeta:"patrones", patronBase:"empuje", variante:"paralelo",
+    eje:"paralelo al eje del cuerpo", puntoTipo:"agarre",
+    apoyo:"pie firme · piernas extendidas", dibujo:"barraAgarre",
+    resolver:"empujeParalelo",
+    poses:poses3([0,0,0,22,170],[0,0,0,90,200],[0,0,0,168,172]) },
+  patEmpujePerpendicular:{ nombre:"Empuje · perpendicular al eje · push-up",
+    carpeta:"patrones", patronBase:"empuje", variante:"perpendicular",
+    eje:"perpendicular al eje del cuerpo", puntoTipo:"agarre",
+    apoyo:"manos y puntas de pies en el suelo",
+    tobilloSinDato:true, tobilloMotivo:"apoyo en puntas de pies, pie no firme",
+    hombroSinDato:true, vistaHorizontal:true, etiquetaPie:"puntas de pies",
+    resolver:"empujePerpendicular",
+    poses:poses3([67,67,67,0,0],[72,72,72,-18,28],[76,76,76,-32,52]) },
+  patJalonParalelo:{ nombre:"Jalón · paralelo al eje · pull-up",
+    carpeta:"patrones", patronBase:"jalon", variante:"paralelo",
+    eje:"paralelo al eje del cuerpo", puntoTipo:"agarre",
+    apoyo:"agarre fijo en barra · pies libres", dibujo:"barraFija",
+    sinPieFirme:true, vistaAlta:true,
+    tobilloSinDato:true, tobilloMotivo:"pies libres, sin apoyo",
+    resolver:"jalonParalelo",
+    raizYPoses:[0.35,0.63,0.91,0.63,0.35],
+    poses:[[0,0,0,168,172],[0,0,0,95,178],[0,0,0,35,155],
+           [0,0,0,95,178],[0,0,0,168,172]] },
+  patJalonPerpendicular:{ nombre:"Jalón · perpendicular al eje · remo horizontal",
+    carpeta:"patrones", patronBase:"jalon", variante:"perpendicular",
+    eje:"perpendicular al eje del cuerpo", puntoTipo:"agarre",
     apoyo:"pie firme · tronco inclinado fijo", dibujo:"anclajeFrente",
+    resolver:"jalonPerpendicular",
     poses:poses3([6,-10,12,85,88],[6,-10,12,40,85],[6,-10,12,-15,80]) },
   patSentadilla:{ nombre:"Sentadilla · barra en espalda alta", carpeta:"patrones",
     puntoTipo:"hombro", puntoNombre:"espalda alta · hombro",
-    fuenteTipo:"peso", fuente:"peso Y− en barra",
     apoyo:"pie firme · cadera bajo rodilla", dibujo:"barraHombro",
-    pagan:[1,2,3], sinDato:[4,5],
+    resolver:"sentadilla",
     poses:poses3([0,0,0,60,130],[12,-50,28,60,130],[20,-78,32,60,130]) },
   patDesplante:{ nombre:"Desplante · mancuernas en manos", carpeta:"patrones",
-    puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en mancuernas",
+    puntoTipo:"agarre",
     apoyo:"solo pierna de apoyo en perfil", dibujo:"mancuerna",
+    resolver:"desplante",
     poses:poses3([0,0,0,5,8],[12,-42,8,5,8],[18,-72,12,5,8]) },
   patExtensionCadera:{ nombre:"Extensión de cadera · bisagra", carpeta:"patrones",
-    puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
+    puntoTipo:"agarre",
     apoyo:"pie firme · carga pegada a la pierna", dibujo:"barraAgarre",
+    resolver:"extensionCadera",
     poses:poses3([4,-10,8,0,4],[6,-22,30,2,6],[8,-30,50,4,8]) },
   patCore:{ nombre:"Core · zona media, anti-extensión", carpeta:"patrones",
-    puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en manos",
+    puntoTipo:"agarre",
     apoyo:"tronco neutro · sin extender la zona media",
+    resolver:"core",
     poses:poses3([0,0,0,20,95],[0,0,1,95,140],[0,0,2,165,172]) },
   airSquat:{ nombre:"Air squat", carpeta:"complementarios", familia:"sentadillas", puntoTipo:"com",
     fuenteTipo:"peso", fuente:"sin carga externa · F = peso corporal",
@@ -1748,8 +1869,13 @@ const FAMILIAS = { sentadillas:"Sentadillas", press:"Press",
   traccion:"Tracción" };
 const CARPETAS = { patrones:"Patrones de movimiento",
   complementarios:"Movimientos complementarios" };
-const estadoMov = { nombre:"patEmpuje", carpeta:"patrones", familia:null, t:0, reproduciendo:false, velocidad:1,
-  bucle:true, raf:0, ultimo:0, duracion:4000 };
+const estadoMov = { nombre:"patEmpujeParalelo", carpeta:"patrones", familia:null, t:0, reproduciendo:false, velocidad:1,
+  bucle:true, raf:0, ultimo:0, duracion:4000, raizY:0,
+  variantes:{ empuje:"paralelo", jalon:"paralelo" } };
+function movimientoVariante(base, variante){
+  return Object.keys(MOVIMIENTOS).find(k =>
+    MOVIMIENTOS[k].patronBase === base && MOVIMIENTOS[k].variante === variante);
+}
 const COLOR_MJ = { tobillo:"#f87171", rodilla:"#fb923c", cadera:"#f5c518",
   hombro:"#22d3ee", codo:"#60a5fa" };
 ARTICULACIONES.forEach(art => {
@@ -1759,8 +1885,230 @@ ARTICULACIONES.forEach(art => {
     COLOR_MJ[art] + '">' + art + " máx</span>";
   $("mjMax").appendChild(d);
 });
+
+/* Adaptación de técnica por eslabones en patrones (Lenin,
+   22 Dic 2026): sin fuerza, la adaptación es por geometría y
+   restricciones, no por momentos. Las poses clave se resuelven
+   desde las longitudes L0-L5 vigentes (tabla/perfil) con las
+   restricciones del patrón: apoyos, profundidad/rango, COM
+   aproximado sobre la base donde aplica, semáforo nunca rojo,
+   capacidad medida y topes imposibles. Al cambiar una longitud
+   cambian los ángulos de la ejecución, no solo el dibujo. Si el
+   fondo viola marco/capacidad o saca el COM de la base, el
+   rango se reduce hacia el inicio hasta cumplir: nunca se
+   sugiere una pose en rojo ni sobre capacidad. */
+let cacheResolver = { clave:"", valor:null };
+function largosM(){ return ESLABONES.map(e => e.len / 100); }
+function ikPierna(dx, dy, l1, l2){
+  // Tobillo->rodilla->cadera, rodilla hacia adelante.
+  const d = Math.min(Math.hypot(dx, dy), (l1 + l2) * 0.999);
+  const alfa = Math.atan2(dx, dy);
+  const cosA = Math.max(-1, Math.min(1,
+    (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)));
+  const phi1 = (alfa + Math.acos(cosA)) * 180 / Math.PI;
+  const kx = l1 * Math.sin(rad(phi1)), ky = l1 * Math.cos(rad(phi1));
+  const phi2 = Math.atan2(dx - kx, dy - ky) * 180 / Math.PI;
+  return [phi1, phi2];
+}
+function ikBrazo(dx, dy, l4, l5){
+  // Hombro->codo->muñeca; solución con codo atrás/abajo.
+  const d = Math.min(Math.hypot(dx, dy), (l4 + l5) * 0.999);
+  const beta = Math.atan2(dx, -dy);
+  const cosA = Math.max(-1, Math.min(1,
+    (l4 * l4 + d * d - l5 * l5) / (2 * l4 * d)));
+  const phi4 = (beta - Math.acos(cosA)) * 180 / Math.PI;
+  const ex = l4 * Math.sin(rad(phi4)), ey = -l4 * Math.cos(rad(phi4));
+  const phi5 = Math.atan2(dx - ex, -(dy - ey)) * 180 / Math.PI;
+  return [phi4, phi5];
+}
+function angulosDePose(pose){
+  return { tobillo:pose[0], rodilla:pose[0] - pose[1],
+    cadera:pose[2] - pose[1], hombro:pose[3] - pose[2],
+    codo:pose[4] - pose[3] };
+}
+function poseViola(mov, pose){
+  const ang = angulosDePose(pose);
+  if (ang.rodilla < 0 || ang.codo < 0) return true; // topes imposibles
+  for (const art of ARTICULACIONES){
+    if (art === "tobillo" && mov.tobilloSinDato) continue;
+    if (art === "hombro" && mov.hombroSinDato) continue;
+    if (art === "codo" && mov.codoFueraPlano) continue;
+    const a = ang[art];
+    const movArt = art === "tobillo"
+      ? (a >= 0 ? "dorsiflexion" : "flexion_plantar")
+      : (a >= 0 ? "flexion" : "extension");
+    const marco = RANGOS_NORKIN[art][movArt];
+    const cap = estado.capacidad[art + "_" + movArt];
+    if (cap !== null && cap !== undefined && Math.abs(a) > cap) return true;
+    if (Math.abs(a) > marco &&
+        !(cap !== null && cap !== undefined && Math.abs(a) <= cap))
+      return true;
+  }
+  return false;
+}
+function comXDePose(pose){
+  // COM aproximado de esquema (fracciones de Leva, bilateral)
+  // solo como restricción de base; no se imprime como medición.
+  const L = largosM();
+  const pts = [{ x:0, y:Math.max(0.05, L[0] * 0.33) }];
+  for (let i = 1; i <= 5; i++){
+    const d = dirPhi(i, pose[i - 1]), prev = pts[i - 1];
+    pts.push({ x:prev.x + d.x * L[i], y:prev.y + d.y * L[i] });
+  }
+  const cm = (i, frac) => pts[i - 1].x +
+    (pts[i].x - pts[i - 1].x) * frac;
+  const segs = [
+    [2 * 0.0433, cm(1, 1 - 0.4459)], [2 * 0.1416, cm(2, 1 - 0.4095)],
+    [0.4346, cm(3, 1 - 0.4486)], [2 * 0.0271, cm(4, 0.5772)],
+    [2 * 0.0162, cm(5, 0.4574)],
+    [0.0694, pts[3].x + Math.sin(rad(pose[2])) * 0.12]
+  ];
+  let mt = 0, mx = 0;
+  segs.forEach(([m, x]) => { mt += m; mx += m * x; });
+  return mx / mt;
+}
+function resolverPatron(nombre){
+  const mov = MOVIMIENTOS[nombre];
+  const clave = nombre + "|" + ESLABONES.map(e => e.len).join(",") +
+    "|" + JSON.stringify(estado.capacidad);
+  if (cacheResolver.clave === clave) return cacheResolver.valor;
+  const L = largosM();
+  const [l0, l1, l2, l3, l4, l5] = L;
+  const tobY = Math.max(0.05, l0 * 0.33);
+  const brazo = l4 + l5, pierna = l1 + l2, cadena = l1 + l2 + l3;
+  const capDorsi = estado.capacidad.dorsiflexion;
+  let inicio, fondo, raizInicio = 0, raizFondo = 0, conCOM = true;
+  switch (mov.resolver){
+    case "sentadilla": {
+      inicio = [0, 0, 0, 60, 130];
+      const phi1 = Math.min(19, capDorsi > 0 ? capDorsi : 19);
+      const rodilla = { x:l1 * Math.sin(rad(phi1)),
+        y:tobY + l1 * Math.cos(rad(phi1)) };
+      // Mayor profundidad que cumple COM sobre la base y cadera
+      // ≤118°: con fémur largo la cadera queda más atrás y el
+      // fondo honesto es menos profundo, no una pose en rojo.
+      fondo = null;
+      for (let sube = 0.03; sube <= 0.31; sube += 0.03){
+        const dy = sube;
+        if (dy >= l2) break;
+        const dx = -Math.sqrt(Math.max(0.01, l2 * l2 - dy * dy));
+        const caderaX = rodilla.x + dx;
+        const phi2 = Math.atan2(dx, dy) * 180 / Math.PI;
+        let phi3 = Math.asin(Math.max(-1, Math.min(1,
+          (0.04 - caderaX) / l3))) * 180 / Math.PI;
+        phi3 = Math.min(phi3, phi2 + 118);
+        const cand = [phi1, phi2, phi3, phi3 + 28, phi3 + 98];
+        fondo = cand;
+        const com = comXDePose(cand);
+        if (!poseViola(mov, cand) && com >= -l0 * 0.30 - 0.03 &&
+            com <= l0 * 0.70) break;
+      }
+      conCOM = false; // ya resuelto en la búsqueda de profundidad
+      break;
+    }
+    case "desplante": {
+      conCOM = false; // la otra pierna apoya: COM de una cadena no manda
+      inicio = [0, 0, 0, 5, 8];
+      const cadera = { x:-0.62 * l2, y:tobY + 0.58 * pierna };
+      const [phi1, phi2] = ikPierna(cadera.x, cadera.y - tobY, l1, l2);
+      fondo = [phi1, phi2, 10, 5, 8];
+      break;
+    }
+    case "extensionCadera": {
+      inicio = [4, -10, 8, 0, 4];
+      const cadera = { x:-0.50 * l2, y:tobY + 0.80 * pierna };
+      const [phi1, phi2] = ikPierna(cadera.x, cadera.y - tobY, l1, l2);
+      const phi3 = Math.asin(Math.max(-1, Math.min(1,
+        (0.06 - cadera.x) / l3))) * 180 / Math.PI;
+      fondo = [phi1, phi2, phi3, 2, 6];
+      break;
+    }
+    case "empujeParalelo": {
+      const [a4, a5] = ikBrazo(0.52 * l4, 0, l4, l5);
+      inicio = [0, 0, 0, a4, a5];
+      fondo = [0, 0, 0, 168, 172];
+      break;
+    }
+    case "empujePerpendicular": {
+      conCOM = false;
+      const phiTop = Math.acos(Math.max(-1, Math.min(1,
+        brazo * 0.98 / cadena))) * 180 / Math.PI;
+      inicio = [phiTop, phiTop, phiTop, 0, 0];
+      const hombroY = tobY + 0.60 * brazo;
+      const phiBot = Math.acos(Math.max(-1, Math.min(1,
+        (hombroY - tobY) / cadena))) * 180 / Math.PI;
+      const hombro = { x:cadena * Math.sin(rad(phiBot)), y:hombroY };
+      const munecaX = cadena * Math.sin(rad(phiTop));
+      const [a4, a5] = ikBrazo(munecaX - hombro.x, tobY - hombro.y, l4, l5);
+      fondo = [phiBot, phiBot, phiBot, a4, a5];
+      break;
+    }
+    case "jalonParalelo": {
+      conCOM = false;
+      inicio = [0, 0, 0, 172, 172];
+      const [a4, a5] = ikBrazo(0.50 * brazo, 0, l4, l5);
+      fondo = [0, 0, 0, a4, a5];
+      const barraY = 2.40;
+      raizInicio = barraY - tobY - cadena - brazo * 0.990;
+      raizFondo = barraY - tobY - cadena;
+      break;
+    }
+    case "jalonPerpendicular": {
+      const cadera = { x:-0.30 * l2, y:tobY + 0.90 * pierna };
+      const [phi1, phi2] = ikPierna(cadera.x, cadera.y - tobY, l1, l2);
+      const [i4, i5] = ikBrazo(0.92 * brazo, -0.18 * brazo, l4, l5);
+      const [f4, f5] = ikBrazo(0.25 * brazo, -0.66 * brazo, l4, l5);
+      inicio = [phi1, phi2, 14, i4, i5];
+      fondo = [phi1, phi2, 14, f4, f5];
+      break;
+    }
+    case "core": {
+      const [i4, i5] = ikBrazo(0.85 * brazo, -0.10 * brazo, l4, l5);
+      inicio = [0, 0, 0, i4, i5];
+      fondo = [0, 0, 2, 168, 174];
+      break;
+    }
+    default:
+      return { poses:mov.poses, raizYPoses:mov.raizYPoses || null };
+  }
+  // Restricciones: marco/capacidad y COM sobre la base (talón a
+  // punta del pie L0). Si el fondo viola, se reduce el rango.
+  const talonX = -l0 * 0.30, puntaX = l0 * 0.70;
+  let escala = 1, fondoOk = fondo;
+  while (escala > 0.35){
+    fondoOk = inicio.map((v, i) => v + (fondo[i] - v) * escala);
+    const com = comXDePose(fondoOk);
+    if (!poseViola(mov, fondoOk) &&
+        (!conCOM || (com >= talonX - 0.03 && com <= puntaX))) break;
+    escala -= 0.05;
+  }
+  const medio = inicio.map((v, i) => v + (fondoOk[i] - v) * 0.55);
+  const raizMedio = raizInicio + (raizFondo - raizInicio) * 0.55;
+  const valor = {
+    poses:[inicio, medio, fondoOk, medio, inicio],
+    raizYPoses: mov.resolver === "jalonParalelo"
+      ? [raizInicio, raizMedio, raizFondo, raizMedio, raizInicio] : null,
+    escala
+  };
+  cacheResolver = { clave, valor };
+  return valor;
+}
+function posesDeMovimiento(nombre){
+  const mov = MOVIMIENTOS[nombre];
+  return mov.resolver ? resolverPatron(nombre).poses : mov.poses;
+}
+function raizDeMovimiento(nombre, t){
+  const mov = MOVIMIENTOS[nombre];
+  const raices = mov.resolver ? resolverPatron(nombre).raizYPoses
+    : mov.raizYPoses;
+  if (!raices) return 0;
+  const x = Math.max(0, Math.min(1, t)) * (raices.length - 1);
+  const i = Math.min(raices.length - 2, Math.floor(x));
+  let u = x - i; u = u * u * (3 - 2 * u);
+  return raices[i] + (raices[i + 1] - raices[i]) * u;
+}
 function poseMovimiento(nombre, t){
-  const poses = MOVIMIENTOS[nombre].poses;
+  const poses = posesDeMovimiento(nombre);
   const x = Math.max(0, Math.min(1, t)) * (poses.length - 1);
   const i = Math.min(poses.length - 2, Math.floor(x));
   let u = x - i;
@@ -1768,6 +2116,7 @@ function poseMovimiento(nombre, t){
   return poses[i].map((v, j) => v + (poses[i + 1][j] - v) * u);
 }
 function aplicarPoseMovimiento(){
+  estadoMov.raizY = raizDeMovimiento(estadoMov.nombre, estadoMov.t);
   const pose = poseConTopes(poseMovimiento(estadoMov.nombre, estadoMov.t));
   ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = limitarPhi(i, pose[i - 1],
     [0].concat(pose)); });
@@ -1785,8 +2134,12 @@ function sincronizarMovimientoUI(){
     const opcion = k =>
       '<option value="' + k + '">' + MOVIMIENTOS[k].nombre + "</option>";
     if (estadoMov.carpeta === "patrones"){
-      sel.innerHTML = Object.keys(MOVIMIENTOS)
-        .filter(k => MOVIMIENTOS[k].carpeta === "patrones").map(opcion).join("");
+      sel.innerHTML =
+        '<option value="empuje">Empuje</option>' +
+        '<option value="jalon">Jalón</option>' +
+        Object.keys(MOVIMIENTOS)
+          .filter(k => MOVIMIENTOS[k].carpeta === "patrones" &&
+            !MOVIMIENTOS[k].patronBase).map(opcion).join("");
     } else {
       sel.innerHTML = Object.keys(FAMILIAS).map(fam =>
         '<optgroup label="' + FAMILIAS[fam] + '">' +
@@ -1797,13 +2150,26 @@ function sincronizarMovimientoUI(){
     }
     sel.dataset.carpetaActual = estadoMov.carpeta;
   }
-  sel.value = estadoMov.nombre;
+  sel.value = mov.patronBase || estadoMov.nombre;
+  const varEl = $("varianteEje");
+  varEl.style.display = mov.patronBase ? "flex" : "none";
+  document.querySelectorAll("[data-variante]").forEach(b =>
+    b.classList.toggle("on", b.dataset.variante === mov.variante));
   $("fichaFamilia").textContent = mov.carpeta === "patrones"
     ? CARPETAS.patrones
     : "Complementarios · " + FAMILIAS[mov.familia];
-  $("fichaPunto").textContent = puntoAplicacion().etiqueta;
-  $("fichaFuente").textContent = mov.fuente +
-    (estado.modo === "maquina" ? " · Máquina: vector libre" : "");
+  if (mov.carpeta === "patrones"){
+    $("fichaPuntoLabel").textContent = "Fuerza";
+    $("fichaFuenteLabel").textContent = "Dirección vs eje";
+    $("fichaPunto").textContent = "sin fuerza · solo ejecución";
+    $("fichaFuente").textContent = mov.eje || "—";
+  } else {
+    $("fichaPuntoLabel").textContent = "Punto del vector";
+    $("fichaFuenteLabel").textContent = "Dirección / fuente";
+    $("fichaPunto").textContent = puntoAplicacion().etiqueta;
+    $("fichaFuente").textContent = mov.fuente +
+      (estado.modo === "maquina" ? " · Máquina: vector libre" : "");
+  }
   $("fichaApoyo").textContent = mov.apoyo;
   document.querySelectorAll("[data-vel]").forEach(b =>
     b.classList.toggle("on", +b.dataset.vel === estadoMov.velocidad));
@@ -1847,9 +2213,21 @@ document.querySelectorAll("button[data-carpeta]").forEach(b =>
   }));
 $("movSelect").addEventListener("change", () => {
   pausarMovimiento();
-  estadoMov.nombre = $("movSelect").value; estadoMov.t = 0;
+  const v = $("movSelect").value;
+  estadoMov.nombre = (v === "empuje" || v === "jalon")
+    ? movimientoVariante(v, estadoMov.variantes[v]) : v;
+  estadoMov.t = 0;
   aplicarPoseMovimiento(); actualizar();
 });
+document.querySelectorAll("[data-variante]").forEach(b =>
+  b.addEventListener("click", () => {
+    const mov = MOVIMIENTOS[estadoMov.nombre];
+    if (!mov.patronBase) return;
+    pausarMovimiento();
+    estadoMov.variantes[mov.patronBase] = b.dataset.variante;
+    estadoMov.nombre = movimientoVariante(mov.patronBase, b.dataset.variante);
+    aplicarPoseMovimiento(); actualizar();
+  }));
 $("movPlay").addEventListener("click", () => {
   if (estadoMov.reproduciendo){ pausarMovimiento(); return; }
   if (estadoMov.t >= 1) estadoMov.t = 0;
@@ -1871,7 +2249,7 @@ $("movTiempo").addEventListener("input", () => {
 /* Mⱼ(t) del ciclo: muestreo de la misma pose interpolada con las
    longitudes y el vector vigentes; eslabón fijo conserva su θ. */
 function serieMj(){
-  if (!vectorFuerza()) return null;
+  if (fuerzaAnulada() || !vectorFuerza()) return null;
   const guardado = ESLABONES.map(e => e.phi);
   const guardado6 = estado.mano.phi;
   const guardadoT = estadoMov.t;
@@ -1906,7 +2284,9 @@ function dibujarGraficaMj(){
   if (!serie){
     g.fillStyle = "#8b98a9"; g.font = "600 11px Inter,sans-serif";
     g.textAlign = "center";
-    g.fillText("Mⱼ(t) · sin dato (sin F)", W / 2, H / 2 + 4);
+    g.fillText(fuerzaAnulada()
+      ? "Mⱼ(t) · sin dato (patrón sin fuerza)"
+      : "Mⱼ(t) · sin dato (sin F)", W / 2, H / 2 + 4);
     ARTICULACIONES.forEach(art =>
       document.querySelector('[data-mjmax="' + art + '"]').innerHTML =
         "—<small>— N·m/kg</small>");
@@ -1997,7 +2377,7 @@ function puntosPose(pose){ // pose [θ₁..θ₅], origen tobillo
 }
 function momentosPose(patron, pose){
   const pts = puntosPose(pose);
-  const Fv = vectorFuerza();
+  const Fv = vectorFuerzaCrudo();
   const indiceCarga = 3; // front squat: barra en hombros al frente
   const puntoCarga = pts[indiceCarga];
   const conPesoPropio = !!(estado.masaKg > 0 && estado.sexo && DE_LEVA[estado.sexo]);
@@ -2441,7 +2821,10 @@ window.HMLVectorial = {
     mano:{ lenCm:estado.mano.lenCm, phi:estado.mano.phi, fijo:estado.mano.fijo },
     fijacion:estado.fijacion, masaKg:estado.masaKg, sexo:estado.sexo }),
   movimiento: () => ({ nombre:estadoMov.nombre, t:estadoMov.t,
-    reproduciendo:estadoMov.reproduciendo, velocidad:estadoMov.velocidad, bucle:estadoMov.bucle }),
+    reproduciendo:estadoMov.reproduciendo, velocidad:estadoMov.velocidad,
+    bucle:estadoMov.bucle, variantes:Object.assign({}, estadoMov.variantes),
+    fuerzaAnulada:fuerzaAnulada() }),
+  fuerzaAnulada, posesDeMovimiento, resolverPatron, comXDePose,
   aplicarMovimiento: (nombre, t) => { pausarMovimiento(); estadoMov.nombre = nombre;
     estadoMov.carpeta = MOVIMIENTOS[nombre].carpeta;
     estadoMov.familia = MOVIMIENTOS[nombre].familia || null;
