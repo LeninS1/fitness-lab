@@ -5574,7 +5574,11 @@ function renderDayMetrics(){
   /* Solo lo que el modelo del atleta arroja: sin modelo conocido,
      se muestra todo (no se oculta nada por desconocido). */
   var modeloReloj = String(prof.modeloReloj || "").trim();
-  cards = cards.filter(function(c){ return modelSupportsMetric(modeloReloj, c.info || c.metric, current); });
+  /* Lote 1 paridad COROS (Lenin, 22 Dic 2026): el filtro va por
+     metric (stress/spo2/respiration/kcal), no por info
+     (stressAvg/spo2Avg/...): con info esas tarjetas se descartaban
+     aunque el dato ya viniera depositado. */
+  cards = cards.filter(function(c){ return modelSupportsMetric(modeloReloj, c.metric, current); });
   if(watchBrand(modeloReloj, current) === "coros"){
     cards.forEach(function(c){ if(c.metric === "readiness") c.label = "Recovery"; });
   }
@@ -5710,7 +5714,7 @@ function applyWatchMetrics(m){
   setField("f-sueno-h", m.sleepHours);
   if(m.hrv) applied.push("HRV " + metricNumber(m.hrv) + " ms");
   if(m.bodyBattery) applied.push("Body Battery " + metricNumber(m.bodyBattery));
-  if(m.readiness) applied.push("Readiness " + metricNumber(m.readiness));
+  if(m.readiness) applied.push(((typeof watchBrand === "function" && watchBrand("", current) === "coros") ? "Recovery " : "Readiness ") + metricNumber(m.readiness));
   if(m.sleepScore) applied.push("Score de sueño " + metricNumber(m.sleepScore));
   /* Métricas ampliadas: se guardan por atleta para el bloque
      «Métricas del día». Solo entran las que traen valor. */
@@ -7651,10 +7655,11 @@ function renderWeekContrast(rows, garminTraining){
   var evRdy = evaluateMetric("readiness", rdy), evHrv = evaluateMetric("hrv", hrv),
       evSueno = evaluateMetric("sleepHours", suenoH), evBb = evaluateMetric("bb", bb);
   var html = "";
-  html += semRow("Readiness hoy", val(rdy), evRdy.tone);
+  var esCoros = (typeof watchBrand === "function" && watchBrand("", current) === "coros");
+  html += semRow(esCoros ? "Recovery hoy" : "Readiness hoy", val(rdy), evRdy.tone);
   html += semRow("HRV anoche", val(hrv, " ms") + (hrvSem != null ? " · semanal " + hrvSem + " ms" : ""), evHrv.tone);
   html += semRow("Sueño anoche", suenoH == null ? "sin dato" : suenoH + " h" + (suenoScore != null ? " · score " + suenoScore : ""), evSueno.tone);
-  html += semRow("Body Battery mañana", val(bb), evBb.tone);
+  if(!esCoros) html += semRow("Body Battery mañana", val(bb), evBb.tone);
   var ts = garminTraining || {};
   var tsText = trainingStatusLoadText_(
     ts.estado_entrenamiento || last.estado_entrenamiento || last.estadoEntrenamiento,
@@ -7676,13 +7681,13 @@ function renderWeekContrast(rows, garminTraining){
   if(sem) sem.innerHTML += '<div class="sem-verdict ' + vcls + '">' + esc(verdict) + '</div>';
   /* Tendencia: una fila por día, punto de color con el tono de la app. */
   function cell(metric, v, fmt, cls){ if(v == null) return '<td class="' + (cls || "") + '">—</td>'; var ev = evaluateMetric(metric, v); return '<td class="' + (cls || "") + '">' + toneDot(ev.tone) + esc(fmt(v)) + "</td>"; }
-  var t = '<table class="trend-table"><thead><tr><th>Fecha</th><th>FC</th><th>HRV</th><th>Sueño</th><th>BB</th><th>Readiness</th><th class="col-estres">Estrés</th></tr></thead><tbody>';
+  var t = '<table class="trend-table"><thead><tr><th>Fecha</th><th>FC</th><th>HRV</th><th>Sueño</th>' + (esCoros ? '' : '<th>BB</th>') + '<th>' + (esCoros ? 'Recovery' : 'Readiness') + '</th><th class="col-estres">Estrés</th></tr></thead><tbody>';
   w7.forEach(function(r){
     t += "<tr><td>" + esc(fmtFechaCorta(r.fecha)) + "</td>"
       + cell("fc", weekNum(r.fc_reposo), function(v){ return Math.round(v); })
       + cell("hrv", weekNum(r.hrv_ms), function(v){ return Math.round(v); })
       + cell("sleepHours", weekNum(r.sueno_h), function(v){ return v + " h"; })
-      + cell("bb", weekNum(r.body_battery_manana), function(v){ return Math.round(v); })
+      + (esCoros ? "" : cell("bb", weekNum(r.body_battery_manana), function(v){ return Math.round(v); }))
       + cell("readiness", weekNum(r.readiness), function(v){ return Math.round(v); })
       + cell("stress", weekNum(r.estres_promedio), function(v){ return Math.round(v); }, "col-estres")
       + "</tr>";
@@ -7690,7 +7695,7 @@ function renderWeekContrast(rows, garminTraining){
   function avgCell(v, cls){ return '<td class="' + (cls || "") + '">' + (v == null ? "—" : esc(String(v))) + "</td>"; }
   t += '</tbody><tfoot><tr><td>Promedio</td>'
     + avgCell(avgNums(col("fc_reposo"))) + avgCell(avgNums(col("hrv_ms")))
-    + avgCell(avgNums(col("sueno_h"))) + avgCell(avgNums(col("body_battery_manana")))
+    + avgCell(avgNums(col("sueno_h"))) + (esCoros ? "" : avgCell(avgNums(col("body_battery_manana"))))
     + avgCell(avgNums(col("readiness"))) + avgCell(avgNums(col("estres_promedio")), "col-estres")
     + "</tr></tfoot></table>";
   if(trend) trend.innerHTML = t;
@@ -7810,18 +7815,14 @@ function renderCargaPropia_(){
      (fitnessLab.inbox.<atleta>), sin redespliegue de Apps Script.
      El id de cada aviso lleva su fecha/etiqueta real: una lectura
      nueva de métricas o la sesión de otro día es un aviso nuevo.
-   - Vigencia 30 días (orden de Lenin, 22 Dic 2026; sustituye
-     los 10 días del 20 Dic en toda la Bandeja): un aviso con
-     fecha real de más de 30 días se elimina de la bandeja y del
-     contador, leído o no. Sin fecha real confiable no se inventa
-     una: cuenta desde la primera vez que se vio en este
-     dispositivo (seen en el estado por atleta) y sale al mes
-     igual; el registro se conserva para que no resucite mientras
-     la fuente siga generando el mismo aviso.
-   - Estatus diario 07:00 y contraste domingo 18:00
-     America/Mexico_City, calendarizados en la repo. El archivo
-     generado es solo de Lenin y solo se lee en su sesión; otros
-     atletas arman el aviso desde sus propios datos.
+   - Vigencia 10 días (orden de Lenin, 20 Dic 2026): un aviso con
+     fecha real de hace más de 10 días se elimina de la bandeja y
+     del contador, leído o no. Sin fecha real confiable no se
+     inventa una: cuenta desde la primera vez que se vio en este
+     dispositivo (seen en el estado por atleta) y sale a los 10
+     días igual; el registro se conserva para que no resucite
+     mientras la fuente siga generando el mismo aviso. Regla
+     completa en GLOSARIO-BANDEJA.md.
    - Veredictos HML y contraste de Actualizaciones aún no tienen
      fuente legible desde esta app: no se avisan hasta que exista
      (pendiente acción del Apps Script + redespliegue de Lenin). */
@@ -7845,7 +7846,7 @@ function loadInboxState_(athlete){
 function saveInboxState_(athlete, st){
   try{ localStorage.setItem(inboxStateKey_(athlete), JSON.stringify(st)); }catch(e){}
 }
-var INBOX_MAX_AGE_MS_ = 30 * 24 * 60 * 60 * 1000; /* vigencia: 30 días, orden Lenin 22 Dic 2026 */
+var INBOX_MAX_AGE_MS_ = 10 * 24 * 60 * 60 * 1000; /* vigencia: 10 días */
 function inboxTs_(s){
   /* Fecha real del aviso en ms, o null si la fuente no trae una
      confiable. Acepta ISO (2026-12-20, con hora opcional) y la
@@ -7872,154 +7873,8 @@ function inboxPresent_(v){
   return (typeof isPresentMetricValue === "function") ? isPresentMetricValue(v)
     : (v !== null && v !== undefined && String(v).trim() !== "");
 }
-
-var statusBandeja_ = null, statusBandejaAthlete_ = "";
-function loadStatusBandeja_(athlete){
-  if(athlete !== "lenin" || !window.fetch || statusBandejaAthlete_ === athlete) return;
-  statusBandejaAthlete_ = athlete;
-  fetch("control-cuantitativo/estatus-bandeja.json", {cache:"no-store"})
-    .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
-    .then(function(j){
-      if(!j || j.atleta !== "lenin") return;
-      statusBandeja_ = j;
-      if(current === athlete) refreshInbox();
-    }).catch(function(){});
-}
-function isoLocal_(d){
-  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
-}
-function fechaLabel_(iso){
-  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
-  return m ? (parseInt(m[3],10) + " " + MESES_CORTOS_ES_[parseInt(m[2],10)-1]) : String(iso || "");
-}
-function scoresLocales_(athlete, desdeISO, hastaISO){
-  var out = [], prefix = "fitnesslab-scores-" + athlete + "-";
-  try{
-    for(var i = 0; i < localStorage.length; i++){
-      var key = localStorage.key(i);
-      if(!key || key.indexOf(prefix) !== 0) continue;
-      var fecha = key.slice(prefix.length);
-      if(fecha < desdeISO || fecha > hastaISO) continue;
-      var c = JSON.parse(localStorage.getItem(key) || "null");
-      if(c && c.athlete === athlete && c.fecha === fecha && Array.isArray(c.scores))
-        out.push({fecha:fecha, scores:c.scores});
-    }
-  }catch(e){}
-  return out.sort(function(a,b){ return a.fecha < b.fecha ? -1 : 1; });
-}
-function resumenScores_(dias){
-  var conScore = 0, splits = [], quiebres = [];
-  dias.forEach(function(d){
-    (d.scores || []).forEach(function(x){
-      if(x && String(x.score || "").trim()) conScore++;
-      if(x && String(x.splits || "").trim()) splits.push(x.splits);
-      if(x && String(x.splitPostTrineo || "").trim()) splits.push("post trineo " + x.splitPostTrineo);
-      if(x && String(x.quiebres || "").trim()) quiebres.push(x.quiebres);
-    });
-  });
-  return {conScore:conScore, dias:dias.length, splits:splits, quiebres:quiebres};
-}
-function sesionHoy_(athlete){
-  if(weekOwner_ !== athlete || !Array.isArray(currentWeek)) return "";
-  var hoy = null;
-  currentWeek.forEach(function(d){ if(!hoy && esHoy(d)) hoy = d; });
-  return hoy && hoy.title ? String(hoy.title) : "";
-}
-function ayerResumen_(athlete){
-  var ayer = new Date(); ayer.setDate(ayer.getDate() - 1);
-  var iso = isoLocal_(ayer), parts = [];
-  var entry = loadCheckinStore_(athlete).filter(function(e){ return e.fecha === iso; })[0];
-  if(entry){
-    if(inboxPresent_(entry.rpe)) parts.push("RPE " + entry.rpe);
-    if(inboxPresent_(entry.dur)) parts.push(entry.dur + " min");
-    if(inboxPresent_(entry.ajuste)) parts.push("ajuste: " + entry.ajuste);
-  }
-  var sc = resumenScores_(scoresLocales_(athlete, iso, iso));
-  if(sc.conScore) parts.push(sc.conScore + " score(s)");
-  if(sc.splits.length) parts.push("splits " + sc.splits.join(" · "));
-  if(sc.quiebres.length) parts.push("quiebres " + sc.quiebres.join(" · "));
-  return parts.length ? "Ayer: " + parts.join(" · ") : "";
-}
-function enriquecerDiario_(athlete, fecha, body){
-  if(fecha !== isoLocal_(new Date())) return body;
-  var extra = [];
-  var sesion = sesionHoy_(athlete);
-  if(sesion) extra.push("Sesión de hoy: " + sesion);
-  var ayer = ayerResumen_(athlete);
-  if(ayer) extra.push(ayer);
-  return extra.length ? body + " · " + extra.join(" · ") : body;
-}
-function enriquecerSemanal_(athlete, item, body){
-  var desde = item.desde || item.fecha, hasta = item.hasta || item.fecha;
-  var sc = resumenScores_(scoresLocales_(athlete, desde, hasta));
-  var parts = [];
-  if(weekOwner_ === athlete && Array.isArray(currentWeek) && currentWeek.length)
-    parts.push("Esperado: " + currentWeek.length + " sesión(es) programada(s)");
-  else parts.push("Esperado: sin dato declarado en la app");
-  if(sc.conScore) parts.push("Obtenido: " + sc.conScore + " score(s) en " + sc.dias + " día(s)");
-  if(sc.splits.length) parts.push("Splits " + sc.splits.join(" · "));
-  if(sc.quiebres.length) parts.push("Quiebres " + sc.quiebres.join(" · "));
-  var carga = cargaPropia_(athlete);
-  if(carga) parts.push("Carga Fitness Lab 7 días " + carga.aguda + " · 28 días/sem " + carga.cronica + (carga.ratio !== null ? " · ratio " + carga.ratio : ""));
-  var decision = item.decision || "";
-  var quiebra = sc.quiebres.some(function(q){ return !/^(0|sin quiebres?|ninguno)$/i.test(String(q).trim()); });
-  if(quiebra) decision = "Repetir escalón: hubo quiebres en la serie objetivo";
-  if(decision) parts.push("Decisión: " + decision);
-  return body + " · " + parts.join(" · ");
-}
 function buildInboxNotices_(athlete){
   var notices = [];
-  loadStatusBandeja_(athlete);
-  var hoyISO = isoLocal_(new Date());
-  var diarioHoy = false;
-  /* 0) Estatus diario y contraste dominical calendarizados.
-        Archivo generado solo para Lenin; validado por atleta.
-        Otros atletas: aviso local desde sus propios datos abajo. */
-  if(athlete === "lenin" && statusBandeja_ && statusBandeja_.atleta === "lenin"){
-    (statusBandeja_.diarios || []).forEach(function(d){
-      if(!d || !d.fecha || !d.resumen) return;
-      if(d.fecha === hoyISO) diarioHoy = true;
-      var body = d.resumen + (d.veredicto ? " · " + d.veredicto : "") + (d.ajuste ? " · Ajuste: " + d.ajuste : "");
-      notices.push({ id:d.id || ("estatus-diario|" + d.fecha), kind:"metricas",
-        ts:inboxTs_(d.fecha), title:d.titulo || "Estatus del día",
-        body:enriquecerDiario_(athlete, d.fecha, body), date:fechaLabel_(d.fecha) });
-    });
-    (statusBandeja_.semanales || []).forEach(function(w){
-      if(!w || !w.fecha || !w.resumen) return;
-      notices.push({ id:w.id || ("contraste-semanal|" + w.fecha), kind:"programa",
-        ts:inboxTs_(w.fecha), title:w.titulo || "Contraste de la semana",
-        body:enriquecerSemanal_(athlete, w, w.resumen), date:fechaLabel_(w.fecha) });
-    });
-  }
-  if(!diarioHoy){
-    /* Diario local para cualquier atleta con datos propios ya
-       cargados. Sin métricas ni sesión ni ayer, no hay aviso. */
-    try{
-      var cacheHoy = loadWatchMetricsCache(athlete);
-      var mHoy = cacheHoy && cacheHoy.metrics ? cacheHoy.metrics : null;
-      var partesHoy = [];
-      if(mHoy){
-        if(inboxPresent_(mHoy.readiness)) partesHoy.push("Readiness " + mHoy.readiness);
-        if(inboxPresent_(mHoy.hrv)) partesHoy.push("HRV " + mHoy.hrv + " ms");
-        if(inboxPresent_(mHoy.sleepHours)) partesHoy.push("Sueño " + mHoy.sleepHours + " h");
-        if(inboxPresent_(mHoy.fcReposo)) partesHoy.push("FC en reposo " + mHoy.fcReposo + " ppm");
-        if(inboxPresent_(mHoy.bodyBattery)) partesHoy.push("Body Battery " + mHoy.bodyBattery);
-        if(inboxPresent_(mHoy.trainingStatusLoad)) partesHoy.push("Estado de entrenamiento " + mHoy.trainingStatusLoad);
-      }
-      var sesionLocal = sesionHoy_(athlete);
-      var ayerLocal = ayerResumen_(athlete);
-      if(partesHoy.length || sesionLocal || ayerLocal){
-        diarioHoy = true;
-        var ajusteLocal = "";
-        var entradaHoy = loadCheckinStore_(athlete).filter(function(e){ return e.fecha === hoyISO; })[0];
-        if(entradaHoy && inboxPresent_(entradaHoy.ajuste)) ajusteLocal = " · Ajuste: " + entradaHoy.ajuste;
-        notices.push({ id:"estatus-diario|" + hoyISO, kind:"metricas",
-          ts:inboxTs_(hoyISO), title:"Estatus del día",
-          body:enriquecerDiario_(athlete, hoyISO, partesHoy.join(" · ") || "Sin métricas cargadas") + ajusteLocal,
-          date:fechaLabel_(hoyISO) });
-      }
-    }catch(e){}
-  }
   /* 1) Métricas: última lectura real del atleta en sesión. */
   try{
     var c = loadWatchMetricsCache(athlete);
@@ -8032,7 +7887,7 @@ function buildInboxNotices_(athlete){
       if(inboxPresent_(m.sleepHours)) parts.push("Sueño " + m.sleepHours + " h");
       if(inboxPresent_(m.bodyBattery)) parts.push("Body Battery " + m.bodyBattery);
       if(inboxPresent_(m.fcReposo)) parts.push("FC en reposo " + m.fcReposo + " ppm");
-      if(!diarioHoy && label && parts.length){
+      if(label && parts.length){
         var mts = inboxTs_(c.fechaLectura || m.fechaLectura);
         if(mts === null) mts = inboxTs_(label);
         notices.push({ id:"metricas|" + label, kind:"metricas", ts:mts,
@@ -8046,7 +7901,7 @@ function buildInboxNotices_(athlete){
     if(weekOwner_ === athlete && Array.isArray(currentWeek)){
       var hoy = null;
       currentWeek.forEach(function(d){ if(!hoy && esHoy(d)) hoy = d; });
-      if(!diarioHoy && hoy && hoy.title){
+      if(hoy && hoy.title){
         var t = new Date();
         var iso = t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0") + "-" + String(t.getDate()).padStart(2,"0");
         notices.push({ id:"programa|" + iso + "|" + hoy.title, kind:"programa",
@@ -8072,30 +7927,29 @@ function buildInboxNotices_(athlete){
       }
     }
   }catch(e){}
-  /* 4) Contraste dominical local: domingo, si el archivo
-        calendarizado aún no trae el de hoy. Solo con datos reales
-        del atleta; sin dato no hay aviso inventado. */
+  /* 4) Contraste dominical: domingo, aviso para revisar la semana.
+        Solo con datos reales del atleta (check-in guardado o
+        métricas); sin dato no hay aviso inventado. */
   try{
     var hoyD = new Date();
-    var yaSemanal = notices.some(function(n){ return n.id === "contraste-semanal|" + hoyISO; });
-    if(hoyD.getDay() === 0 && !yaSemanal){
-      var desdeD = new Date(hoyD); desdeD.setDate(desdeD.getDate() - 6);
-      var itemLocal = {fecha:hoyISO, desde:isoLocal_(desdeD), hasta:hoyISO, decision:""};
-      var cList = loadCheckinStore_(athlete).filter(function(e){ return e.fecha >= itemLocal.desde && e.fecha <= hoyISO; });
-      var scLocal = resumenScores_(scoresLocales_(athlete, itemLocal.desde, hoyISO));
-      if(cList.length || scLocal.conScore || cargaPropia_(athlete)){
-        notices.push({ id:"contraste-semanal|" + hoyISO, kind:"programa",
-          ts:inboxTs_(hoyISO), title:"Contraste de la semana",
-          body:enriquecerSemanal_(athlete, itemLocal, "Revisión semanal"),
-          date:fechaLabel_(hoyISO) });
+    if(hoyD.getDay() === 0){
+      var cList = loadCheckinStore_(athlete);
+      var cPropia = cargaPropia_(athlete);
+      if(cList.length || cPropia){
+        var isoD = hoyD.getFullYear() + "-" + String(hoyD.getMonth()+1).padStart(2,"0") + "-" + String(hoyD.getDate()).padStart(2,"0");
+        notices.push({ id:"contraste-dominical|" + isoD, kind:"programa",
+          ts:new Date(hoyD.getFullYear(), hoyD.getMonth(), hoyD.getDate()).getTime(),
+          title:"Contraste de la semana",
+          body:"Revisa scores, splits y métricas de la semana" + (cPropia ? " · Carga 7 días " + cPropia.aguda : ""),
+          date:"Hoy · " + hoyD.getDate() + " " + MESES_CORTOS_ES_[hoyD.getMonth()] });
       }
     }
   }catch(e){}
   return notices;
 }
 function visibleInboxNotices_(athlete){
-  /* Vigencia 30 días: fuera de la bandeja y del contador todo
-     aviso cuya fecha real tenga más de 30 días, leído o no. Sin
+  /* Vigencia 10 días: fuera de la bandeja y del contador todo
+     aviso cuya fecha real tenga más de 10 días, leído o no. Sin
      fecha real, cuenta desde la primera vez visto (seen). */
   var notices = buildInboxNotices_(athlete);
   var st = loadInboxState_(athlete);
@@ -8108,8 +7962,7 @@ function visibleInboxNotices_(athlete){
     }
   });
   if(changed) saveInboxState_(athlete, st);
-  return notices.filter(function(n){ return now - n.ts <= INBOX_MAX_AGE_MS_; })
-    .sort(function(a,b){ return b.ts - a.ts; });
+  return notices.filter(function(n){ return now - n.ts <= INBOX_MAX_AGE_MS_; });
 }
 function clearInbox_(){
   var list = $("inboxList"); if(list) list.innerHTML = "";
@@ -8140,7 +7993,7 @@ function refreshInbox(){
   var btn = $("btnInboxReadAll");
   if(btn) btn.hidden = unread <= 0;
   if(!notices.length){
-    list.innerHTML = '<p class="inbox-empty">Sin avisos por ahora. Aquí llegan tu estatus del día, el contraste del domingo, tus métricas, tu sesión y tu plan de alimentación cuando estén cargados.</p>';
+    list.innerHTML = '<p class="inbox-empty">Sin avisos por ahora. Aquí llegan tus métricas nuevas, tu sesión del día y tu plan de alimentación cuando estén cargados.</p>';
     return;
   }
   list.innerHTML = notices.map(function(n){
