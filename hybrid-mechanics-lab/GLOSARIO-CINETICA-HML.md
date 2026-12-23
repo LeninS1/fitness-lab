@@ -312,3 +312,20 @@ muslo/pierna 0.433, pie 0.429; Winter Tabla 4.1) y omitía las manos
 advertencia de extremos: los landmarks de video (hombro/cadera) son
 aproximación de los centros articulares de Leva, declarado en el
 código. `calcular_cinetica.py` ya era sistema completo de Leva.
+
+## Signo y frente (23 Dic 2026)
+
+- **Qué significa:** en `panel.html` y `calcular_cinetica.py`, + en x es
+  siempre hacia el frente del atleta. El frente sale del pie: de talón a
+  punta, mediana de todo el video.
+- **Por qué importa:** de perfil izquierdo el atleta mira a la izquierda
+  de la imagen. Sin esta corrección, la FRS horizontal, los momentos y
+  la inclinación salían con el signo contrario según hacia dónde mirara.
+- **Cómo se lee:** momento + antihorario, visto con el frente a la
+  derecha. El Panel reporta el momento neto del atleta (dinámica
+  inversa); Análisis Vectorial, el momento que hace la carga. Son
+  opuestos: se comparan por magnitud, no por signo.
+- **Límite:** si no se ve el pie, el signo no es confiable y se avisa.
+- **Carga externa:** se declara en kg en el Panel. Entra en la FRS y en
+  los momentos, supuesta fija al tronco: en press o peso muerto es una
+  aproximación.

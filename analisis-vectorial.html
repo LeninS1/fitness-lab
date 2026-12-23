@@ -600,13 +600,14 @@
     <section class="card">
       <h3>Perfil del atleta</h3>
       <form class="fila" id="formPerfil">
-        <label class="campo">Código de atleta
+        <label class="campo">Código
           <input id="codigo" type="password" inputmode="numeric" autocomplete="off"
             maxlength="4" placeholder="····" style="width:84px;text-align:center;letter-spacing:.3em">
         </label>
         <button id="cargarPerfil" type="submit">Cargar perfil</button>
         <button id="simulacionAbierta" class="sec on" type="button"
           aria-pressed="true" title="Editar las longitudes en la tabla">Simulación abierta</button>
+        <button id="cerrarPerfil" class="sec" type="button" hidden>Cerrar</button>
       </form>
 
       <div class="perfilGrid" id="perfilGrid">
@@ -679,6 +680,7 @@
             <button type="button" data-carpeta="complementarios">Movimientos complementarios</button>
           </div>
           <select class="movSelect" id="movSelect" aria-label="Movimiento"></select>
+          <button class="sec" id="poseVideoBtn" type="button" aria-pressed="false" hidden title="Postura medida en el Panel. Cambia de movimiento sin perderla">Pose del video</button>
           <button class="sec" id="movPlay" type="button" aria-pressed="false">▶ Reproducir</button>
           <div class="modo" id="varianteEje" role="group" aria-label="Dirección frente al eje del cuerpo">
             <button type="button" data-variante="paralelo" class="on">Paralelo al eje</button>
@@ -2775,9 +2777,15 @@ function poseMovimiento(nombre, t){
   u = u * u * (3 - 2 * u); // easing suave entre poses
   return poses[i].map((v, j) => v + (poses[i + 1][j] - v) * u);
 }
+/* Postura medida en el Panel (paso 6 del pipeline). Activa, el movimiento
+   elegido solo pone el contexto —punto del vector, apoyo— y la postura es
+   la del video. Reproducir o mover el tiempo vuelve al esquema. */
+const poseVideo = { dato:null, activa:false, ajustada:false };
 function aplicarPoseMovimiento(){
   estadoMov.raizY = raizDeMovimiento(estadoMov.nombre, estadoMov.t);
-  const pose = poseConTopes(poseMovimiento(estadoMov.nombre, estadoMov.t));
+  const base = poseVideo.activa ? poseVideo.dato.pose : poseMovimiento(estadoMov.nombre, estadoMov.t);
+  const pose = poseConTopes(base);
+  poseVideo.ajustada = poseVideo.activa && pose.some((x, i) => Math.abs(x - base[i]) > 3);
   ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = limitarPhi(i, pose[i - 1],
     [0].concat(pose)); });
   if (manoDeclarada() && !estado.mano.fijo)
@@ -2816,7 +2824,12 @@ function sincronizarMovimientoUI(){
   document.querySelectorAll("[data-variante]").forEach(b =>
     b.classList.toggle("on", b.dataset.variante === mov.variante));
   $("apoyoLinea").textContent = "Apoyo: " + mov.apoyo +
-    (mov.carpeta === "patrones" ? " · sin fuerza" : "");
+    (mov.carpeta === "patrones" ? " · sin fuerza" : "") +
+    (poseVideo.activa ? " · postura del video en " + poseVideo.dato.t.toFixed(2) + " s; la gráfica es del esquema" +
+      (poseVideo.ajustada ? "; ajustada a los topes de rodilla y codo" : "") : "");
+  $("poseVideoBtn").hidden = !poseVideo.dato;
+  $("poseVideoBtn").classList.toggle("on", poseVideo.activa);
+  $("poseVideoBtn").setAttribute("aria-pressed", String(poseVideo.activa));
   document.querySelectorAll("[data-vel]").forEach(b =>
     b.classList.toggle("on", +b.dataset.vel === estadoMov.velocidad));
   $("movPlay").textContent = estadoMov.reproduciendo ? "❚❚ Pausar" : "▶ Reproducir";
@@ -2870,6 +2883,7 @@ document.querySelectorAll("[data-variante]").forEach(b =>
   }));
 $("movPlay").addEventListener("click", () => {
   if (estadoMov.reproduciendo){ pausarMovimiento(); return; }
+  poseVideo.activa = false;
   if (estadoMov.t >= 1) estadoMov.t = 0;
   estadoMov.reproduciendo = true; estadoMov.ultimo = 0;
   sincronizarMovimientoUI();
@@ -2880,6 +2894,7 @@ document.querySelectorAll("[data-vel]").forEach(b =>
     estadoMov.velocidad = +b.dataset.vel; sincronizarMovimientoUI();
   }));
 $("movTiempo").addEventListener("input", () => {
+  poseVideo.activa = false;
   estadoMov.t = +$("movTiempo").value / 1000;
   aplicarPoseMovimiento(); actualizar();
 });
@@ -3099,7 +3114,7 @@ mostrarCM(cmVisible);
 function dibujarCM(X, W){
   if (!cmVisible) return;
   const cm = centroMasa(); if (!cm.cuerpo) return;
-  const ciclo = calcularRecorridoCM(), sueloY = X({ x:0, y:0 }).y;
+  const ciclo = poseVideo.activa ? { cuerpo:[], total:[] } : calcularRecorridoCM(), sueloY = X({ x:0, y:0 }).y;
   const traza = (lista, color) => { if (lista.length < 2) return;
     ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
     lista.forEach((q, i) => { const s = X(q); i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y); });
@@ -3159,7 +3174,7 @@ function sincronizarCM(){
   $("cmDelta").textContent = cm.cuerpo && c.inicio
     ? mm(cm.cuerpo.x - c.inicio.x) + ", " + mm(cm.cuerpo.y - c.inicio.y) + " mm" : "—";
   $("cmNota").textContent = !cm.cuerpo ? "Centro de masa " + cm.motivo + "."
-    : ["Línea blanca: recorrido del CM en el movimiento. Horizontal: + al frente.",
+    : [(poseVideo.activa ? "" : "Línea blanca: recorrido del CM en el movimiento. ") + "Horizontal: + al frente.",
        cm.sinBase ? "Apoyo: " + cm.sinBase + "." : "",
        cm.faltaMasa ? "Cuerpo + carga sin dato: falta el peso del perfil." : "",
        estado.sexo ? "" : "Masas de de Leva para hombre: falta el sexo en el perfil."].filter(Boolean).join(" ");
@@ -3472,7 +3487,7 @@ $("optAplicar").addEventListener("click", () => {
   const res = estadoOpt.resultado;
   if (!res || !res.mejor) return;
   pausarMovimiento();
-  estadoMov.nombre = res.patron;
+  estadoMov.nombre = res.patron; poseVideo.activa = false;
   const pose = poseConTopes(res.mejor.pose);
   ESLABONES.forEach((e, i) => {
     if (i > 0 && !e.fijo) e.phi = limitarPhi(i, pose[i - 1], [0].concat(pose));
@@ -3514,6 +3529,7 @@ function aplicarPerfil(perfil){
   });
   estado.perfilCargado = true;
   estado.simulacionAbierta = false;
+  $("cerrarPerfil").hidden = false;
   pintarPerfil(perfil);
   actualizar();
 }
@@ -3521,8 +3537,38 @@ $("simulacionAbierta").addEventListener("click", () => {
   estado.simulacionAbierta = true;
   actualizar();
 });
-PerfilAtleta.conectar({ formulario:$("formPerfil"), campo:$("codigo"),
-  boton:$("cargarPerfil"), estado:$("estadoPerfil"), alCargar:aplicarPerfil });
+function quitarPoseVideo(){
+  if (poseVideo.activa){ poseVideo.activa = false; aplicarPoseMovimiento(); }
+  if (poseVideo.dato && estado.F === poseVideo.dato.cargaKg) estado.F = null; // la carga venía del mismo video
+  poseVideo.dato = null;
+}
+const enlacePerfil = PerfilAtleta.conectar({ formulario:$("formPerfil"), campo:$("codigo"),
+  boton:$("cargarPerfil"), estado:$("estadoPerfil"),
+  alCargar: p => { quitarPoseVideo(); aplicarPerfil(p); } });
+$("cerrarPerfil").addEventListener("click", () => {
+  enlacePerfil.cancelar(); quitarPoseVideo();
+  aplicarPerfil({ eslabonesCm:{} }); pintarPerfil(null); pintarOptimizador(null);
+  $("optMejoras").innerHTML = "<li>—</li><li>—</li><li>—</li>";
+  estadoOpt.poseActual = null; estadoOpt.fuenteActual = "";
+  estado.perfilCargado = false; estado.simulacionAbierta = true;
+  $("cerrarPerfil").hidden = true;
+  actualizar();
+});
+$("poseVideoBtn").addEventListener("click", () => {
+  pausarMovimiento();
+  poseVideo.activa = !poseVideo.activa;
+  aplicarPoseMovimiento(); actualizar();
+});
+function recibirCuadro(perfil){
+  const c = PerfilAtleta.sesion.leer("cuadro");
+  // Aislamiento: la postura de un atleta no entra con el perfil de otro.
+  if (!c || c.clave !== (perfil ? perfil.clave : null)) return;
+  if (!Array.isArray(c.pose) || c.pose.length !== 5 || !c.pose.every(Number.isFinite) || !Number.isFinite(c.t)) return;
+  poseVideo.dato = c;
+  if (new URLSearchParams(location.search).get("pose") !== "video") return;
+  if (c.cargaKg > 0) estado.F = c.cargaKg;
+  poseVideo.activa = true;
+}
 
 /* Superficie de verificación (cálculo y estado, sin datos de atletas) */
 window.HMLVectorial = {
@@ -3540,7 +3586,7 @@ window.HMLVectorial = {
     fuerzaAnulada:fuerzaAnulada() }),
   centroMasa, segmentosCM, calcularRecorridoCM, cambioCM,
   fuerzaAnulada, posesDeMovimiento, resolverPatron, comXDePose,
-  aplicarMovimiento: (nombre, t) => { pausarMovimiento(); estadoMov.nombre = nombre;
+  aplicarMovimiento: (nombre, t) => { pausarMovimiento(); poseVideo.activa = false; estadoMov.nombre = nombre;
     estadoMov.carpeta = MOVIMIENTOS[nombre].carpeta;
     estadoMov.familia = MOVIMIENTOS[nombre].familia || null;
     estadoMov.t = Math.max(0, Math.min(1, t)); aplicarPoseMovimiento(); actualizar();
@@ -3586,6 +3632,7 @@ window.HMLVectorial = {
   posePatronEnT, barraPullupY,
   puntaVector: () => vista ? vista.puntaVector : null
 };
+recibirCuadro(enlacePerfil.restaurar());
 aplicarPoseMovimiento();
 actualizar();
 </script>

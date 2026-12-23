@@ -337,13 +337,25 @@ def main():
     if len(orden) < 2:
         sys.exit("sin dato: se necesitan al menos 2 cuadros")
     nombres = LM[args.lado]
+    # Frente = +x (23 Dic 2026): de perfil izquierdo el atleta mira a la
+    # izquierda de la imagen. Sin esto, FRS horizontal y momentos salían
+    # con signo contrario según el lado al que mirara. Igual que panel.html.
+    talon = nombres[4].replace("FOOT_INDEX", "HEEL")
+    pies = sorted(frames[fr][nombres[4]][0] - frames[fr][talon][0] for fr in orden
+                  if all(frames[fr].get(n, (0, 0, 0))[2] >= 0.5 for n in (nombres[4], talon)))
+    q = len(pies) // 2
+    sentido = 0 if not pies else pies[q] if len(pies) % 2 else (pies[q - 1] + pies[q]) / 2
+    if not sentido:
+        print("aviso: no se ve hacia dónde mira el atleta; se supone a la derecha, "
+              "el signo de momentos y FRS horizontal no es confiable", file=sys.stderr)
+    signo_x = -1 if sentido < 0 else 1
     todos = sorted(set(nombres) | {x for sg in segmentos_com(args.sexo)
                                    for x in sg[:2]})
     puntos = {n: [] for n in todos}
     for fr in orden:
         for n in todos:
             x, y, vis = frames[fr].get(n, (math.nan, math.nan, 0))
-            puntos[n].append((x * aspecto * args.escala, -y * args.escala) if vis >= 0.5
+            puntos[n].append((signo_x * x * aspecto * args.escala, -y * args.escala) if vis >= 0.5
                              else (math.nan, math.nan))
     dt = (tiempos[orden[-1]] - tiempos[orden[0]]) / (len(orden) - 1)
     if dt <= 0:

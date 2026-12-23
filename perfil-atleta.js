@@ -5,6 +5,9 @@
    Reglas:
    - El código no se guarda ni se muestra. Un código malo responde lo
      mismo exista o no el atleta.
+   - El perfil cargado (sin código) se comparte entre las dos páginas en
+     la pestaña abierta (sessionStorage). Se borra al cerrar el perfil,
+     al cerrar la pestaña o a las 8 horas.
    - Aislamiento: cada carga devuelve un perfil completo y nuevo; lo que
      falta viene en null («sin dato»), nunca con el valor de otro atleta.
    - Un valor fuera de rango humano se descarta y se avisa.
@@ -93,6 +96,15 @@
     } catch (e) { /* sin plan legible: peso sin dato */ }
     return normalizar(clave, { masaKg, fuente }, false);
   }
+  const VIGENCIA_MS = 8 * 3600e3;
+  const sesion = {
+    guardar(k, dato){ try { sessionStorage.setItem("hml-" + k, JSON.stringify({ en:Date.now(), dato })); return true; }
+      catch (e) { return false; } },
+    leer(k){ try { const x = JSON.parse(sessionStorage.getItem("hml-" + k));
+        if (x && Date.now() - x.en < VIGENCIA_MS) return x.dato;
+        sessionStorage.removeItem("hml-" + k); } catch (e) {} return null; },
+    borrar(k){ try { sessionStorage.removeItem("hml-" + k); } catch (e) {} }
+  };
   function resumen(p){
     return [p.fuente,
       p.faltan.length ? "Sin dato: " + p.faltan.join(", ") + "." : "",
@@ -113,14 +125,21 @@
       try {
         const p = await cargar(codigo);
         if (mio !== turno) return;
-        campo.value = ""; alCargar(p); estado.textContent = resumen(p);
+        campo.value = ""; sesion.guardar("perfil", p); sesion.borrar("cuadro");
+        alCargar(p); estado.textContent = resumen(p);
       } catch (e) {
         if (mio !== turno) return;
         estado.textContent = (e.tipo ? e.message : "No se pudo leer el perfil.") + " No se cambió nada.";
         campo.select();
       } finally { if (mio === turno) boton.disabled = false; }
     });
-    return { cancelar(){ turno++; boton.disabled = false; campo.value = ""; estado.textContent = ""; } };
+    return {
+      cancelar(){ turno++; boton.disabled = false; campo.value = ""; estado.textContent = "";
+        sesion.borrar("perfil"); sesion.borrar("cuadro"); },
+      restaurar(){ const p = sesion.leer("perfil"); // el que se cargó en la otra página
+        if (!p || !p.clave) return null;
+        alCargar(p); estado.textContent = resumen(p); return p; }
+    };
   }
-  window.PerfilAtleta = { cargar, conectar, preparar, NOMBRES };
+  window.PerfilAtleta = { cargar, conectar, preparar, NOMBRES, sesion };
 })();
