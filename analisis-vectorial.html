@@ -711,6 +711,7 @@
           </div>
           <select class="movSelect" id="movSelect" aria-label="Movimiento"></select>
           <button class="sec" id="movPlay" type="button" aria-pressed="false">▶ Reproducir</button>
+          <button class="sec" id="movReiniciar" type="button">Reiniciar</button>
           <div class="modo" id="varianteEje" role="group" aria-label="Dirección frente al eje del cuerpo">
             <button type="button" data-variante="paralelo" class="on">Paralelo al eje</button>
             <button type="button" data-variante="perpendicular">Perpendicular</button>
@@ -1383,7 +1384,8 @@ tbody.addEventListener("input", ev => {
     pausarMovimiento();
     if (!ESLABONES[i].fijo){
       const v = parseFloat(t.value);
-      if (!isNaN(v)) ESLABONES[i].phi = limitarPhi(i, v);
+      if (!isNaN(v)){ ESLABONES[i].phi = limitarPhi(i, v);
+        registrarAjusteManual(i, ESLABONES[i].phi); }
     }
   } else if (t.dataset.len6 !== undefined){
     const v = parseFloat(t.value);
@@ -1996,6 +1998,7 @@ function moverArrastre(ev){
     estado.mano.offset = estado.mano.phi - ESLABONES[5].phi;
   } else {
     e.phi = limitarPhi(i, phi);
+    registrarAjusteManual(i, e.phi);
     if (i === 5 && manoDeclarada() && !estado.mano.fijo)
       estado.mano.phi = clampPhi(e.phi + estado.mano.offset);
   }
@@ -2185,6 +2188,16 @@ const CARPETAS = { patrones:"Patrones de movimiento",
   complementarios:"Movimientos complementarios" };
 const estadoMov = { nombre:"patEmpujeParalelo", carpeta:"patrones", familia:null, t:0, reproduciendo:false, velocidad:1,
   bucle:true, raf:0, ultimo:0, duracion:4000, raizY:0,
+  /* Ajuste manual (Lenin, 23 Dic 2026): desplazamiento por
+     eslabón respecto a la pose del ciclo en el instante del
+     ajuste. Al reproducir, θ = pose del ciclo + desplazamiento:
+     el movimiento sigue sobre la postura que Lenin puso y las
+     métricas cambian con ella. «Reiniciar» o cambiar de
+     movimiento limpia los desplazamientos. Un desplazamiento
+     grande puede romper un contacto físico del patrón: no se
+     corrige en silencio ni se bloquea salvo topes imposibles;
+     el semáforo y las métricas reflejan la postura puesta. */
+  offsets:[0,0,0,0,0,0],
   variantes:{ empuje:"paralelo", jalon:"paralelo" } };
 function movimientoVariante(base, variante){
   return Object.keys(MOVIMIENTOS).find(k =>
@@ -2797,9 +2810,21 @@ function poseMovimiento(nombre, t){
   u = u * u * (3 - 2 * u); // easing suave entre poses
   return poses[i].map((v, j) => v + (poses[i + 1][j] - v) * u);
 }
+function poseCodigoEn(t){
+  return poseConTopes(poseMovimiento(estadoMov.nombre, t));
+}
+function poseConAjusteEn(t){
+  const base = poseCodigoEn(t);
+  return poseConTopes(base.map((v, j) => v + (estadoMov.offsets[j + 1] || 0)));
+}
+function registrarAjusteManual(i, phiFinal){
+  if (i < 1 || i > 5) return;
+  estadoMov.offsets[i] = phiFinal - poseCodigoEn(estadoMov.t)[i - 1];
+}
+function limpiarAjustesManuales(){ estadoMov.offsets = [0,0,0,0,0,0]; }
 function aplicarPoseMovimiento(){
   estadoMov.raizY = raizDeMovimiento(estadoMov.nombre, estadoMov.t);
-  const pose = poseConTopes(poseMovimiento(estadoMov.nombre, estadoMov.t));
+  const pose = poseConAjusteEn(estadoMov.t);
   ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = limitarPhi(i, pose[i - 1],
     [0].concat(pose)); });
   if (manoDeclarada() && !estado.mano.fijo)
@@ -2839,7 +2864,12 @@ function sincronizarMovimientoUI(){
     b.classList.toggle("on", b.dataset.variante === mov.variante));
   $("apoyoLinea").textContent = "Apoyo: " + mov.apoyo +
     (mov.carpeta === "patrones" ? " · sin fuerza" : "");
-  document.querySelectorAll("[data-vel]").forEach(b =>
+  $("movReiniciar").addEventListener("click", () => {
+  pausarMovimiento(); limpiarAjustesManuales();
+  estadoMov.t = 0;
+  aplicarPoseMovimiento(); actualizar();
+});
+document.querySelectorAll("[data-vel]").forEach(b =>
     b.classList.toggle("on", +b.dataset.vel === estadoMov.velocidad));
   $("movPlay").textContent = estadoMov.reproduciendo ? "❚❚ Pausar" : "▶ Reproducir";
   $("movPlay").setAttribute("aria-pressed", estadoMov.reproduciendo ? "true" : "false");
@@ -2868,14 +2898,14 @@ document.querySelectorAll("button[data-carpeta]").forEach(b =>
     const primera = Object.keys(MOVIMIENTOS)
       .find(k => MOVIMIENTOS[k].carpeta === b.dataset.carpeta);
     if (primera && MOVIMIENTOS[estadoMov.nombre].carpeta !== b.dataset.carpeta){
-      pausarMovimiento();
+      pausarMovimiento(); limpiarAjustesManuales();
       estadoMov.nombre = primera; estadoMov.t = 0;
       aplicarPoseMovimiento();
     }
     actualizar();
   }));
 $("movSelect").addEventListener("change", () => {
-  pausarMovimiento();
+  pausarMovimiento(); limpiarAjustesManuales();
   const v = $("movSelect").value;
   estadoMov.nombre = (v === "empuje" || v === "jalon")
     ? movimientoVariante(v, estadoMov.variantes[v]) : v;
@@ -2886,7 +2916,7 @@ document.querySelectorAll("[data-variante]").forEach(b =>
   b.addEventListener("click", () => {
     const mov = MOVIMIENTOS[estadoMov.nombre];
     if (!mov.patronBase) return;
-    pausarMovimiento();
+    pausarMovimiento(); limpiarAjustesManuales();
     estadoMov.variantes[mov.patronBase] = b.dataset.variante;
     estadoMov.nombre = movimientoVariante(mov.patronBase, b.dataset.variante);
     aplicarPoseMovimiento(); actualizar();
@@ -2915,7 +2945,7 @@ function serieMj(){
   const guardadoT = estadoMov.t;
   const serie = ARTICULACIONES.map(() => []);
   for (let k = 0; k <= 100; k++){
-    const pose = poseConTopes(poseMovimiento(estadoMov.nombre, k / 100));
+    const pose = poseConAjusteEn(k / 100);
     ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = limitarPhi(i, pose[i - 1],
       [0].concat(pose)); });
     if (manoDeclarada() && !estado.mano.fijo)
@@ -3495,7 +3525,7 @@ $("optPoseActual").addEventListener("click", () => {
 $("optAplicar").addEventListener("click", () => {
   const res = estadoOpt.resultado;
   if (!res || !res.mejor) return;
-  pausarMovimiento();
+  pausarMovimiento(); limpiarAjustesManuales();
   estadoMov.nombre = res.patron;
   const pose = poseConTopes(res.mejor.pose);
   ESLABONES.forEach((e, i) => {
@@ -3570,11 +3600,13 @@ window.HMLVectorial = {
     fijacion:estado.fijacion, masaKg:estado.masaKg, sexo:estado.sexo }),
   movimiento: () => ({ nombre:estadoMov.nombre, t:estadoMov.t,
     reproduciendo:estadoMov.reproduciendo, velocidad:estadoMov.velocidad,
-    bucle:estadoMov.bucle, variantes:Object.assign({}, estadoMov.variantes),
+    bucle:estadoMov.bucle, offsets:estadoMov.offsets.slice(),
+    variantes:Object.assign({}, estadoMov.variantes),
     fuerzaAnulada:fuerzaAnulada() }),
   centroMasa, segmentosCM, calcularRecorridoCM, cambioCM,
   fuerzaAnulada, posesDeMovimiento, resolverPatron, comXDePose,
-  aplicarMovimiento: (nombre, t) => { pausarMovimiento(); estadoMov.nombre = nombre;
+  aplicarMovimiento: (nombre, t) => { pausarMovimiento(); limpiarAjustesManuales();
+    estadoMov.nombre = nombre;
     estadoMov.carpeta = MOVIMIENTOS[nombre].carpeta;
     estadoMov.familia = MOVIMIENTOS[nombre].familia || null;
     estadoMov.t = Math.max(0, Math.min(1, t)); aplicarPoseMovimiento(); actualizar();
