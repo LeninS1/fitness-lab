@@ -488,13 +488,13 @@
   <div class="col colCentro">
     <section class="card">
       <h3>Perfil del atleta</h3>
-      <div class="fila">
+      <form class="fila" id="formPerfil">
         <label class="campo">Código de atleta
           <input id="codigo" type="password" inputmode="numeric" autocomplete="off"
             maxlength="4" placeholder="····" style="width:84px;text-align:center;letter-spacing:.3em">
         </label>
-        <button id="cargarPerfil" type="button">Cargar perfil</button>
-      </div>
+        <button id="cargarPerfil" type="submit">Cargar perfil</button>
+      </form>
 
       <div class="perfilGrid" id="perfilGrid">
         <div class="num"><b id="perfilAtleta">—</b><span>Atleta</span></div>
@@ -615,6 +615,7 @@
     </section>
   </div>
 </main>
+<script src="perfil-atleta.js"></script>
 <script>
 "use strict";
 const G = 9.81;
@@ -3160,20 +3161,8 @@ $("optAplicar").addEventListener("click", () => {
 function actualizar(){ sincronizarVector(); sincronizarComp(); sincronizarTabla(); sincronizarCapas(); sincronizarMovimientoUI(); sincronizarOptUI(); dibujar(); dibujarGraficaMj(); }
 window.addEventListener("resize", () => { dibujar(); dibujarGraficaMj(); });
 
-/* ---------- Carga de perfil por código (sin lista) ----------
-   Ruta que ya funciona hoy: GET ?code= valida contra Accesos y
-   devuelve el atleta; getNutritionPlan trae su peso si hay plan.
-   La acción perfilVectorial (nombre, masa, altura y eslabones
-   desde «Perfil y objetivos» / «Datos del atleta HML») vive en
-   apps-script-sync.js y se activa tras el redespliegue del Apps
-   Script en Nueva versión: se detecta con una sonda de formato
-   imposible (5 dígitos, nunca un código real) para no mandar el
-   código bueno a una versión vieja que no conoce la acción. */
-async function pedirJson(url, opciones){
-  const r = await fetch(url, opciones);
-  const txt = await r.text();
-  try { return JSON.parse(txt); } catch (e) { return null; }
-}
+/* ---------- Carga de perfil por código ----------
+   La lógica vive en perfil-atleta.js, compartida con el Panel. */
 /* Recuadros del perfil: reflejan lo cargado, no la tabla de
    trabajo. Editar la tabla a mano no reescribe el recuadro, y sin
    perfil quedan en «—» aunque la tabla traiga esquema. */
@@ -3190,80 +3179,22 @@ function pintarPerfil(perfil){
   $("perfilMasa").textContent = fmtValor(perfil && perfil.masaKg, "kg");
   $("perfilAltura").textContent = fmtValor(perfil && perfil.alturaCm, "cm");
 }
-function aplicarPerfil(perfil, notaExtra){
+const LEN_ESQUEMA = ESLABONES.map(e => e.len);
+function aplicarPerfil(perfil){
   estado.capacidad = perfil.capacidadGrados || {};
   estado.masaKg = (perfil.masaKg > 0) ? perfil.masaKg : null;
   estado.sexo = perfil.sexo || null;
-  if (perfil.eslabonesCm){
-    ESLABONES.forEach(e => {
-      const v = perfil.eslabonesCm[e.id];
-      if (v !== null && v !== undefined && v > 0) e.len = Math.round(v * 10) / 10;
-    });
-  }
+  // Lo que no trae el perfil vuelve al esquema: nunca se queda la
+  // medida del atleta anterior.
+  ESLABONES.forEach((e, i) => {
+    const v = perfil.eslabonesCm[e.id];
+    e.len = v > 0 ? Math.round(v * 10) / 10 : LEN_ESQUEMA[i];
+  });
   pintarPerfil(perfil);
-  $("estadoPerfil").textContent = notaExtra || "";
   actualizar();
 }
-$("cargarPerfil").addEventListener("click", async () => {
-  const codigo = $("codigo").value.trim();
-  const estadoEl = $("estadoPerfil");
-  if (!/^\d{4}$/.test(codigo)){
-    estadoEl.textContent = "Escribe el código de atleta de 4 dígitos.";
-    return;
-  }
-  $("cargarPerfil").disabled = true;
-  estadoEl.textContent = "Cargando perfil…";
-  try {
-    // Sonda: ¿la versión desplegada ya conoce perfilVectorial?
-    let perfilNuevo = null;
-    const sonda = await pedirJson(SYNC_URL, {
-      method:"POST", headers:{"Content-Type":"text/plain"},
-      body: JSON.stringify({ action:"perfilVectorial", code:"00000" })
-    }).catch(() => null);
-    const accionViva = !!(sonda && sonda.ok === false &&
-      /no se pudo cargar/i.test(String(sonda.error || "")));
-    if (accionViva){
-      const r = await pedirJson(SYNC_URL, {
-        method:"POST", headers:{"Content-Type":"text/plain"},
-        body: JSON.stringify({ action:"perfilVectorial", code:codigo })
-      });
-      if (r && r.ok && r.perfil) perfilNuevo = r.perfil;
-      else {
-        pintarPerfil(null);
-        estadoEl.textContent = "No se pudo cargar el perfil. Revisa el código.";
-        return;
-      }
-    }
-    if (perfilNuevo){
-      aplicarPerfil(perfilNuevo, perfilNuevo.fuente ? "fuente: " + perfilNuevo.fuente : "");
-      return;
-    }
-    // Ruta vigente sin redespliegue: validar código y traer peso.
-    const base = await pedirJson(SYNC_URL + "?code=" + encodeURIComponent(codigo));
-    if (!base || !base.ok || !base.athlete){
-      pintarPerfil(null);
-      estadoEl.textContent = "No se pudo cargar el perfil. Revisa el código.";
-      return;
-    }
-    let masaKg = null;
-    try {
-      const nutri = await pedirJson(SYNC_URL + "?action=getNutritionPlan&athlete=" +
-        encodeURIComponent(base.athlete) + "&code=" + encodeURIComponent(codigo));
-      const pesoTxt = nutri && nutri.plan && nutri.plan.peso ? String(nutri.plan.peso) : "";
-      const m = pesoTxt.replace(",", ".").match(/[\d.]+/);
-      if (m) masaKg = parseFloat(m[0]);
-    } catch (e) { /* sin plan: masa sin dato */ }
-    aplicarPerfil(
-      { atleta: base.athlete, masaKg: masaKg, alturaCm: null, eslabonesCm: null, capacidadGrados: null },
-      "altura, eslabones y capacidad: con el redespliegue del Apps Script");
-  } catch (e) {
-    pintarPerfil(null);
-    estadoEl.textContent = "No se pudo contactar el servidor del perfil. La tabla sigue editable a mano.";
-  } finally {
-    $("codigo").value = "";
-    $("cargarPerfil").disabled = false;
-  }
-});
+PerfilAtleta.conectar({ formulario:$("formPerfil"), campo:$("codigo"),
+  boton:$("cargarPerfil"), estado:$("estadoPerfil"), alCargar:aplicarPerfil });
 
 /* Superficie de verificación (cálculo y estado, sin datos de atletas) */
 window.HMLVectorial = {

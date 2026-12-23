@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panel de análisis · MECHANIZED LAB</title>
-<style>#veredicto[hidden]{display:none!important}</style>
+<style>[hidden]{display:none!important}</style>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
   :root{--bg:#0a0d12;--surface:#11161f;--surface2:#0d1219;--line:#1f2937;
@@ -130,7 +130,6 @@
       <div class="fila-carga">
         <button class="sec" id="seleccionarArchivo">Seleccionar archivo</button>
         <button class="sec" id="cargarDrive">Cargar desde Drive</button>
-        <input id="masa" type="hidden" value="88.3">
         <input id="carga" type="hidden" value="0"><input id="mu" type="hidden" value="0">
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
@@ -186,13 +185,26 @@
     </div>
     <div class="card" style="margin:0;overflow-y:auto;min-height:0">
       <div style="display:block;position:relative">
-      <h3>Datos del atleta</h3>
+      <h3>Perfil del atleta</h3>
       <div id="protocoloPop" hidden style="position:absolute;right:0;top:44px;z-index:50;width:340px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,.55)">
       <div class="sub">Cámara fija a 2-6 m, lente 1×, lado izquierdo de perfil, cuerpo completo con margen,
       buena luz, 1080p a 60 cuadros/s, H.264 preferido.
       Texto completo en la repo: hybrid-mechanics-lab/PROTOCOLO-GRABACION-HML.md</div></div>
       </div>
-      <div class="nums" style="grid-template-columns:repeat(3,1fr)"><div class="num"><b>88.3 kg</b><span>Masa</span></div><div class="num"><b>1.87 m</b><span>Altura</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Pie</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Tibia</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Fémur</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Tronco</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Brazo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Antebrazo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Tobillo reposo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Rodilla reposo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Cadera reposo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Codo reposo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Hombro reposo</span></div></div>
+      <form id="formPerfil" style="display:flex;gap:8px;align-items:end;margin-bottom:8px">
+        <div class="campo" style="flex:0 0 88px"><span id="codigoTxt">Código</span>
+          <input id="codigo" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="····" aria-labelledby="codigoTxt" style="padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 12px Inter,sans-serif;width:100%;text-align:center;letter-spacing:.3em;box-sizing:border-box"></div>
+        <button id="cargarPerfil" type="submit" style="margin:0;padding:8px 10px;flex:1;font-size:12px">Cargar perfil</button>
+        <button id="cerrarPerfil" type="button" class="sec" hidden style="margin:0;padding:8px 10px;font-size:12px">Cerrar</button>
+      </form>
+      <div class="nums" style="grid-template-columns:repeat(2,1fr);margin-bottom:6px"><div class="num"><b id="perfilNombre">—</b><span>Atleta</span></div><div class="num"><b id="perfilMasa">—</b><span>Masa</span></div><div class="num"><b id="perfilAltura">—</b><span>Altura</span></div><div class="num"><b id="perfilSexo">—</b><span>Sexo</span></div></div>
+      <div id="completar" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+        <div class="campo" id="campoMasa"><span id="masaTxt">Masa (kg)</span><input id="masa" type="number" min="30" max="250" step="0.1" placeholder="sin dato" aria-labelledby="masaTxt" style="padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 12px Inter,sans-serif;width:100%;box-sizing:border-box"></div>
+        <div class="campo" id="campoSexo"><span id="sexoTxt">Sexo, tabla de Leva</span><select id="sexo" aria-labelledby="sexoTxt" style="padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 12px Inter,sans-serif;width:100%"><option value="">Sin dato</option><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select></div>
+      </div>
+      <div class="nums" style="grid-template-columns:repeat(3,1fr);margin-bottom:6px"><div class="num"><b id="perfilL0">—</b><span>Pie</span></div><div class="num"><b id="perfilL1">—</b><span>Tibia</span></div><div class="num"><b id="perfilL2">—</b><span>Fémur</span></div><div class="num"><b id="perfilL3">—</b><span>Tronco</span></div><div class="num"><b id="perfilL4">—</b><span>Brazo</span></div><div class="num"><b id="perfilL5">—</b><span>Antebrazo</span></div></div>
+      <div class="nums" style="grid-template-columns:repeat(3,1fr)"><div class="num"><b id="cap_tobillo_dorsiflexion">—</b><span>Dorsiflexión</span></div><div class="num"><b id="cap_rodilla_flexion">—</b><span>Flex. rodilla</span></div><div class="num"><b id="cap_cadera_flexion">—</b><span>Flex. cadera</span></div><div class="num"><b id="cap_codo_flexion">—</b><span>Flex. codo</span></div><div class="num"><b id="cap_hombro_flexion">—</b><span>Flex. hombro</span></div></div>
+      <div class="sub" id="estadoPerfil" role="status" style="margin-top:8px;line-height:1.5"></div>
 <div id="resumen" hidden></div>
     </div>
     <div class="card" style="grid-row:1/3;grid-column:2;margin:0;min-height:0">
@@ -206,6 +218,7 @@
 <h3 style="color:#fff;font-size:14px">Veredicto HML</h3><div id="veredictoTexto" style="white-space:pre-wrap;line-height:1.55"></div>
 <button class="sec" id="cerrarVeredicto" style="margin-top:14px">Cerrar</button></div></div>
 </main>
+<script src="perfil-atleta.js"></script>
 <script type="module">
 import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const $ = id => document.getElementById(id);
@@ -213,18 +226,25 @@ const v = $("v"), ov = $("ov"), ctx = ov.getContext("2d");
 const lienzos={};
 let frames = []; // {t, pts:{nombre:[x,y,vis]}}
 const NOMBRES = ["NOSE","LEFT_EYE_INNER","LEFT_EYE","LEFT_EYE_OUTER","RIGHT_EYE_INNER","RIGHT_EYE","RIGHT_EYE_OUTER","LEFT_EAR","RIGHT_EAR","MOUTH_LEFT","MOUTH_RIGHT","LEFT_SHOULDER","RIGHT_SHOULDER","LEFT_ELBOW","RIGHT_ELBOW","LEFT_WRIST","RIGHT_WRIST","LEFT_PINKY","RIGHT_PINKY","LEFT_INDEX","RIGHT_INDEX","LEFT_THUMB","RIGHT_THUMB","LEFT_HIP","RIGHT_HIP","LEFT_KNEE","RIGHT_KNEE","LEFT_ANKLE","RIGHT_ANKLE","LEFT_HEEL","RIGHT_HEEL","LEFT_FOOT_INDEX","RIGHT_FOOT_INDEX"];
-/* de Leva 1996, Tabla 4 (p. 1228), hombre: fracción de masa, CM desde
-   proximal y radio de giro transversal. Misma tabla que
-   scripts/calcular_cinetica.py. Tronco: extremos hombros-caderas. */
-const DE_LEVA={cabeza:[.0694,.5],tronco:[.4346,.4310,.358],brazo:[.0271,.5772],
-  antebrazo:[.0162,.4574],mano:[.0061,.3624],muslo:[.1416,.4095,.329],
-  pierna:[.0433,.4459,.249],pie:[.0137,.4415,.245]};
-const SEG_COM=[["LEFT_SHOULDER","RIGHT_SHOULDER",...DE_LEVA.cabeza]]; // cabeza aprox. entre hombros
-for(const l of ["LEFT_","RIGHT_"]){
-  SEG_COM.push([l+"SHOULDER",l+"HIP",DE_LEVA.tronco[0]/2,DE_LEVA.tronco[1]]);
-  for(const [s,a,b] of [["brazo","SHOULDER","ELBOW"],["antebrazo","ELBOW","WRIST"],["mano","WRIST","INDEX"],
-    ["muslo","HIP","KNEE"],["pierna","KNEE","ANKLE"],["pie","ANKLE","FOOT_INDEX"]])
-    SEG_COM.push([l+a,l+b,DE_LEVA[s][0],DE_LEVA[s][1]]);
+/* de Leva 1996, Tabla 4 (p. 1228): fracción de masa, CM desde proximal
+   y radio de giro transversal. Misma tabla que calcular_cinetica.py.
+   Tronco: extremos hombros-caderas. Cabeza: aprox. entre hombros. */
+const DE_LEVA={
+  hombre:{cabeza:[.0694,.5],tronco:[.4346,.4310,.358],brazo:[.0271,.5772],
+    antebrazo:[.0162,.4574],mano:[.0061,.3624],muslo:[.1416,.4095,.329],
+    pierna:[.0433,.4459,.249],pie:[.0137,.4415,.245]},
+  mujer:{cabeza:[.0668,.5],tronco:[.4257,.3782,.361],brazo:[.0255,.5754],
+    antebrazo:[.0138,.4559],mano:[.0056,.3427],muslo:[.1478,.3612,.364],
+    pierna:[.0481,.4416,.267],pie:[.0129,.4014,.279]}};
+const SEG_COM={};
+for(const sexo of ["hombre","mujer"]){
+  const T=DE_LEVA[sexo], S=SEG_COM[sexo]=[["LEFT_SHOULDER","RIGHT_SHOULDER",...T.cabeza]];
+  for(const l of ["LEFT_","RIGHT_"]){
+    S.push([l+"SHOULDER",l+"HIP",T.tronco[0]/2,T.tronco[1]]);
+    for(const [s,a,b] of [["brazo","SHOULDER","ELBOW"],["antebrazo","ELBOW","WRIST"],["mano","WRIST","INDEX"],
+      ["muslo","HIP","KNEE"],["pierna","KNEE","ANKLE"],["pie","ANKLE","FOOT_INDEX"]])
+      S.push([l+a,l+b,T[s][0],T[s][1]]);
+  }
 }
 const CORTE_HZ=6, MIN_TRAMO=13; // igual que calcular_cinetica.py
 let pasoCuadro=1/30, analizando=false;
@@ -409,7 +429,7 @@ $("procesar").addEventListener("click", async ()=>{
   try{
     const lm=await cargarModelo();
     await new Promise(r=>{ if(v.readyState>=1) r(); else v.onloadedmetadata=r; });
-    frames=[]; cineticaCache=null; analizando=true; $("procesar").disabled=true;
+    frames=[]; cineticaCache=null; analizando=true; perfilAnalisis=perfilActual; $("procesar").disabled=true;
     $("estado").textContent="Midiendo los cuadros por segundo del video…";
     const medido=await medirPaso(), paso=medido||1/30, dur=v.duration;
     const total=Math.max(1,Math.round(dur/paso)); pasoCuadro=paso;
@@ -473,7 +493,7 @@ function dibujar(){
   {
     const comDe=fr=>{
       let sx=0,sy=0,masa=0;
-      for(const [a,b,m,fc] of SEG_COM){
+      for(const [a,b,m,fc] of SEG_COM[$("sexo").value||"hombre"]){ // sin sexo: solo dibujo, no cinética
         if(fr.pts[a]&&fr.pts[b]){
           sx+=m*(fr.pts[a][0]+fc*(fr.pts[b][0]-fr.pts[a][0]))*dw+m*ox;
           sy+=m*(fr.pts[a][1]+fc*(fr.pts[b][1]-fr.pts[a][1]))*dh+m*oy;
@@ -527,7 +547,7 @@ function dibujar(){
     nums.appendChild(d);
   }
   { const cin=calcularCinetica(), idx=frames.indexOf(f), el=$("numsCinetica");
-    if(el){ if(!cin){el.innerHTML="<div class=\"num\"><b>sin dato</b>declara distancia o tibia</div>";}
+    if(el){ if(!cin){el.innerHTML="<div class=\"num\"><b>sin dato</b>"+faltaCinetica()+"</div>";}
       else{ const fmt=(x,u)=>x===null||x===undefined?"sin dato":Math.round(x)+" "+u;
         const impulso=cin.frsY.slice(0,idx+1).filter(x=>x!==null)
           .reduce((a,b)=>a+b,0)*(frames.length>1?frames[1].t-frames[0].t:0);
@@ -656,6 +676,7 @@ function resumen(){
     cuadros:frames.length});
 }
 const SYNC_URL_PANEL="https://script.google.com/macros/s/AKfycbxUxo52yWpfhycNwKl5d1ZDqwomUd5RdUFFh-ReHW5h0yNB8rvIeBHcYWPC3bT6UdhuKA/exec";
+let perfilActual=null, perfilAnalisis=null; // el del veredicto es el que había al analizar
 async function mostrarVeredicto(d){
   const ritmo=d.reps.length>1
     ? d.reps.slice(1).map((r,k)=>(r.t-d.reps[k].t).toFixed(2)+"s").join(", ")
@@ -671,16 +692,21 @@ async function mostrarVeredicto(d){
   ].join("\n");
   const caja=$("veredicto"), txt=$("veredictoTexto");
   if(!caja||!txt) return;
-  txt.textContent=texto+"\n\nDepositando en tu Sheet…";
   caja.hidden=false;
+  if(!perfilAnalisis){
+    txt.textContent=texto+"\n\nNo se guardó: carga el perfil del atleta antes de analizar para guardarlo en su hoja.";
+    return;
+  }
+  const de=perfilAnalisis.nombre;
+  txt.textContent=texto+"\n\nGuardando en la hoja de "+de+"…";
   try{
     const r=await fetch(SYNC_URL_PANEL,{method:"POST",
       headers:{"Content-Type":"text/plain"},
-      body:JSON.stringify({action:"depositVerdict",athlete:"lenin",veredicto:texto})});
+      body:JSON.stringify({action:"depositVerdict",athlete:perfilAnalisis.clave,veredicto:texto})});
     const j=await r.json().catch(()=>null);
     txt.textContent=texto+(j&&j.ok
-      ? "\n\nDepositado en tu Sheet, pestaña «Veredictos HML»."
-      : "\n\nDepósito pendiente: el Apps Script desplegado aún no acepta depositVerdict. Redespliégalo en Nueva versión y vuelve a analizar; no se fingió éxito.");
+      ? "\n\nGuardado en la hoja de "+de+", pestaña «Veredictos HML»."
+      : "\n\nEl servidor no confirmó el guardado. Revisa «Veredictos HML» en la hoja de "+de+" antes de repetir: puede que sí se haya guardado.");
   }catch(e){
     txt.textContent=texto+"\n\nDepósito pendiente: no se pudo contactar el Apps Script ("+e.message+").";
   }
@@ -753,20 +779,25 @@ function serieEslabon(m){
    apoyo simple o simétrico (mitad y mitad); en alternado o sin
    declarar el reparto es sin dato. */
 let cineticaCache=null, cineticaKey="";
+function faltaCinetica(){
+  const f=[]; if(!(parseFloat($("masa").value)>0)) f.push("masa"); if(!$("sexo").value) f.push("sexo");
+  if(!escalaActual().valor) f.push("distancia o tibia");
+  return f.length?"falta "+f.join(", "):"analiza un video";
+}
 function calcularCinetica(){
-  const masa=parseFloat($("masa").value), escala=escalaActual().valor;
+  const masa=parseFloat($("masa").value), sexo=$("sexo").value, escala=escalaActual().valor;
   const carga=parseFloat($("carga").value)||0, mu=parseFloat($("mu").value);
-  const key=[masa,escala,$("apoyo").value,carga,mu,frames.length,v.videoWidth,v.videoHeight].join("|");
+  const key=[masa,sexo,escala,$("apoyo").value,carga,mu,frames.length,v.videoWidth,v.videoHeight].join("|");
   if(cineticaCache&&key===cineticaKey) return cineticaCache;
   cineticaKey=key;
-  if(!frames.length||!(masa>0)||!(escala>0)){cineticaCache=null;return null;}
+  if(!frames.length||!(masa>0)||!sexo||!(escala>0)){cineticaCache=null;return null;}
   const dt=frames.length>1?frames[1].t-frames[0].t:0.1, G=9.81;
   const aspecto=(v.videoWidth||720)/(v.videoHeight||1280);
   const hay=(...xs)=>xs.every(x=>x!==null&&x!==undefined&&isFinite(x));
   const der=derivarSerie;
   // Posiciones en metros, filtradas; todo lo demás sale de ellas.
   const pos={}, fs=fsVideo();
-  for(const n of new Set(SEG_COM.flatMap(s=>s.slice(0,2)))){
+  for(const n of new Set(SEG_COM[sexo].flatMap(s=>s.slice(0,2)))){
     const x=butterworth(frames.map(f=>f.pts[n]?f.pts[n][0]*aspecto*escala:null),fs);
     const y=butterworth(frames.map(f=>f.pts[n]?-f.pts[n][1]*escala:null),fs);
     pos[n]=x.map((q,i)=>q===null?null:[q,y[i]]);
@@ -774,7 +805,7 @@ function calcularCinetica(){
   const datos={};
   for(const [seg,prox,dist] of [["pie","LEFT_ANKLE","LEFT_FOOT_INDEX"],["pierna","LEFT_KNEE","LEFT_ANKLE"],
       ["muslo","LEFT_HIP","LEFT_KNEE"],["tronco","LEFT_SHOULDER","LEFT_HIP"]]){
-    const [frac,cmf,rg]=DE_LEVA[seg];
+    const [frac,cmf,rg]=DE_LEVA[sexo][seg];
     const par=fn=>frames.map((_,i)=>{const a=pos[prox][i],b=pos[dist][i];return a&&b?fn(a,b):null;});
     const cms=par((a,b)=>[a[0]+(b[0]-a[0])*cmf,a[1]+(b[1]-a[1])*cmf]);
     const angs=desenvolver(par((a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])),2*Math.PI);
@@ -785,7 +816,7 @@ function calcularCinetica(){
   }
   // CM corporal con un conjunto fijo de segmentos: perder un landmark
   // no debe inventar una aceleración.
-  const usados=SEG_COM.filter(([a,b])=>frames.filter((_,i)=>pos[a][i]&&pos[b][i]).length>=.8*frames.length);
+  const usados=SEG_COM[sexo].filter(([a,b])=>frames.filter((_,i)=>pos[a][i]&&pos[b][i]).length>=.8*frames.length);
   const mCom=usados.reduce((t,s)=>t+s[2],0);
   const com=frames.map((_,i)=>mCom<.6||usados.some(([a,b])=>!pos[a][i]||!pos[b][i])?null:
     [0,1].map(k=>usados.reduce((t,[a,b,m,c])=>t+m*(pos[a][i][k]+c*(pos[b][i][k]-pos[a][i][k])),0)/mCom));
@@ -841,7 +872,7 @@ function graficaIndividual(cv,sd){
   if(!frames.length) return;
   const series=sd.series();
   if(!series){c.fillStyle="#8b98a9";c.font="600 18px Inter,system-ui";c.textAlign="center";
-    c.fillText("sin dato: declara distancia o tibia",W/2,H/2);c.textAlign="left";return;}
+    c.fillText("sin dato: "+faltaCinetica(),W/2,H/2);c.textAlign="left";return;}
   const limpios=series.flatMap(x=>x.vals).filter(x=>x!==null&&isFinite(x));
   if(!limpios.length){c.fillStyle="#8b98a9";c.font="600 18px Inter,system-ui";c.textAlign="center";
     c.fillText(["Momento","Potencia","Trabajo"].includes(sd.grupo)&&!["simple","simetrico"].includes($("apoyo").value)
@@ -913,7 +944,7 @@ function graficaModo(g,modoForzado){
   let min=modo==="eslabones"?-180:0, max=modo==="eslabones"?180:200;
   if(["momentos","potencia","fuerza"].includes(modo)){
     if(!cin){gtx.fillStyle="#93a3b5";gtx.font="600 24px Inter,system-ui";gtx.textAlign="center";
-      gtx.fillText("Cinética sin dato: declara distancia o tibia",W/2,H/2);gtx.textAlign="left";return;}
+      gtx.fillText("Cinética sin dato: "+faltaCinetica(),W/2,H/2);gtx.textAlign="left";return;}
     const series=modo==="momentos"?[cin.cadera,cin.rodilla,cin.tobillo]
       :modo==="potencia"?[cin.potCadera,cin.potRodilla,cin.potTobillo]
       :[cin.frsY,cin.frsX,cin.friccionReq,cin.friccionDisp];
@@ -1119,12 +1150,35 @@ function graficasEslabon(){
 const velocidades=[1,0.5,0.25]; let vi=0;
 $("vel").addEventListener("click",()=>{vi=(vi+1)%3;v.playbackRate=velocidades[vi];$("vel").textContent="Velocidad "+velocidades[vi]+"×";});
 $("cuadro").addEventListener("click",()=>{v.pause();v.currentTime+=pasoCuadro;});
+/* ===== Perfil del atleta (perfil-atleta.js, compartido con Análisis
+   Vectorial). Manda el perfil; lo que falte se completa a mano aquí y no
+   se guarda. Cargar o cerrar limpia todo lo del atleta anterior. */
+function pintarPerfil(p){
+  const val=(x,u)=>x>0?String(Math.round(x*10)/10)+" "+u:"—";
+  const pon=(id,t)=>{$(id).textContent=t; $(id).title=t; $(id).style.color=t==="—"?"#8b98a9":"";};
+  pon("perfilNombre",p?p.nombre:"—"); pon("perfilMasa",val(p?.masaKg,"kg")); pon("perfilAltura",val(p?.alturaCm,"cm"));
+  pon("perfilSexo",p?.sexo?p.sexo[0].toUpperCase()+p.sexo.slice(1):"—");
+  for(const id of ["L0","L1","L2","L3","L4","L5"]) pon("perfil"+id,val(p?.eslabonesCm[id],"cm"));
+  for(const id of ["tobillo_dorsiflexion","rodilla_flexion","cadera_flexion","codo_flexion","hombro_flexion"])
+    pon("cap_"+id,val(p?.capacidadGrados[id],"°").replace(" °","°"));
+}
+function usarPerfil(p){
+  perfilActual=p; pintarPerfil(p);
+  $("masa").value=p?.masaKg??""; $("sexo").value=p?.sexo??""; $("tibia").value=p?.eslabonesCm.L1??"";
+  $("campoMasa").hidden=!!p?.masaKg; $("campoSexo").hidden=!!p?.sexo;
+  $("completar").hidden=!!(p?.masaKg&&p?.sexo); $("completar").style.display=$("completar").hidden?"none":"grid";
+  $("cerrarPerfil").hidden=!p; cineticaCache=null;
+}
+const enlacePerfil=PerfilAtleta.conectar({formulario:$("formPerfil"),campo:$("codigo"),
+  boton:$("cargarPerfil"),estado:$("estadoPerfil"),alCargar:usarPerfil});
+$("cerrarPerfil").addEventListener("click",()=>{enlacePerfil.cancelar();usarPerfil(null);});
+usarPerfil(null);
 // Las gráficas solo se repintan si algo cambió: con todos los cuadros
 // del video, repintarlas siempre traba la página.
 let ultimaFirma="";
 (function loop(){ dibujar();
   if(!analizando){
-    const firma=[v.currentTime,frames.length,frames[0]?.t,$("masa").value,$("distancia").value,$("tibia").value,$("tipoMov").value,$("apoyo").value,
+    const firma=[v.currentTime,frames.length,frames[0]?.t,$("masa").value,$("sexo").value,$("distancia").value,$("tibia").value,$("tipoMov").value,$("apoyo").value,
       $("filtrar").checked,(window.__repsHML||[]).length,activos("ang",ANGULOS).join()].join("|");
     if(firma!==ultimaFirma){ ultimaFirma=firma; pintarCalidad(); grafica(); graficasEslabon(); }
   }

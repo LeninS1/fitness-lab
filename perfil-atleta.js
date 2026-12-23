@@ -1,0 +1,126 @@
+/* Perfil del atleta por código — única lógica para Panel de análisis y
+   Análisis Vectorial (23 Dic 2026). Solo trae y valida datos; cada
+   página decide cómo pintarlos.
+
+   Reglas:
+   - El código no se guarda ni se muestra. Un código malo responde lo
+     mismo exista o no el atleta.
+   - Aislamiento: cada carga devuelve un perfil completo y nuevo; lo que
+     falta viene en null («sin dato»), nunca con el valor de otro atleta.
+   - Un valor fuera de rango humano se descarta y se avisa.
+   - Si algo falla se lanza un error y la página conserva lo que tenía.
+
+   Servidor: la acción perfilVectorial solo existe tras redesplegar el
+   Apps Script. Se detecta una vez con un código imposible (5 dígitos)
+   para no mandar el bueno a una versión que no la conoce. Mientras
+   tanto se usa la ruta vigente: validar código y peso del plan. */
+(function(){
+  "use strict";
+  const URL_SYNC = "https://script.google.com/macros/s/AKfycbxUxo52yWpfhycNwKl5d1ZDqwomUd5RdUFFh-ReHW5h0yNB8rvIeBHcYWPC3bT6UdhuKA/exec";
+  const ESLABONES = ["L0","L1","L2","L3","L4","L5"];
+  const NOMBRES = { L0:"pie", L1:"tibia", L2:"fémur", L3:"tronco", L4:"brazo", L5:"antebrazo" };
+  const RANGO = { masaKg:[30,250], alturaCm:[120,230], L0:[15,40], L1:[25,60],
+    L2:[25,65], L3:[35,80], L4:[20,50], L5:[15,45], capacidad:[0,200] };
+  const ESPERA_MS = 25000;
+
+  function falla(tipo, mensaje){ const e = new Error(mensaje); e.tipo = tipo; return e; }
+  async function pedir(url, cuerpo){
+    const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), ESPERA_MS);
+    try {
+      const r = await fetch(url, Object.assign({ signal:corte.signal },
+        cuerpo ? { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(cuerpo) } : {}));
+      return JSON.parse(await r.text());
+    } catch (e) {
+      throw falla("red", e.name === "AbortError"
+        ? "El servidor tardó demasiado. Intenta de nuevo."
+        : "No se pudo contactar el servidor. Revisa tu conexión.");
+    } finally { clearTimeout(reloj); }
+  }
+  let sonda = null;
+  function preparar(){ // la página la llama al enfocar el campo: ahorra espera
+    if (!sonda) sonda = pedir(URL_SYNC, { action:"perfilVectorial", code:"00000" })
+      .then(r => r.ok === false && /no se pudo cargar/i.test(String(r.error || "")))
+      .catch(e => { sonda = null; throw e; });
+    return sonda;
+  }
+  const codigoMalo = () => falla("codigo", "No se pudo cargar el perfil. Revisa el código.");
+  async function atletaDe(codigo){
+    const r = await pedir(URL_SYNC + "?code=" + encodeURIComponent(codigo));
+    if (!r.ok || !r.athlete) throw codigoMalo();
+    return r.athlete;
+  }
+  function normalizar(clave, crudo, completo){
+    const avisos = [];
+    const num = (v, rango, nombre) => {
+      if (v === null || v === undefined || v === "") return null;
+      const n = Number(v);
+      if (Number.isFinite(n) && n >= rango[0] && n <= rango[1]) return n;
+      avisos.push(nombre + " descartado por estar fuera de rango (" + v + ")");
+      return null;
+    };
+    const p = { clave, nombre:crudo.nombre || clave.charAt(0).toUpperCase() + clave.slice(1),
+      masaKg:num(crudo.masaKg, RANGO.masaKg, "peso"),
+      alturaCm:num(crudo.alturaCm, RANGO.alturaCm, "altura"),
+      sexo:crudo.sexo === "hombre" || crudo.sexo === "mujer" ? crudo.sexo : null,
+      eslabonesCm:{}, capacidadGrados:{}, fuente:crudo.fuente || "", notas:crudo.notas || "",
+      avisos, completo };
+    ESLABONES.forEach(id => {
+      p.eslabonesCm[id] = num((crudo.eslabonesCm || {})[id], RANGO[id], NOMBRES[id]); });
+    Object.keys(crudo.capacidadGrados || {}).forEach(k => {
+      const v = num(crudo.capacidadGrados[k], RANGO.capacidad, k.replace("_", " "));
+      if (v !== null) p.capacidadGrados[k] = v; });
+    p.faltan = [["masaKg","peso"],["sexo","sexo"],["alturaCm","altura"]]
+      .filter(([k]) => p[k] === null).map(([, n]) => n)
+      .concat(ESLABONES.filter(id => p.eslabonesCm[id] === null).map(id => NOMBRES[id]));
+    return p;
+  }
+  async function cargar(codigo){
+    codigo = String(codigo || "").trim();
+    if (!/^\d{4}$/.test(codigo)) throw falla("codigo", "Escribe el código de 4 dígitos.");
+    if (await preparar()){
+      const r = await pedir(URL_SYNC, { action:"perfilVectorial", code:codigo });
+      if (!r.ok || !r.perfil) throw codigoMalo();
+      return normalizar(r.perfil.atleta || await atletaDe(codigo), r.perfil, true);
+    }
+    const clave = await atletaDe(codigo);
+    let masaKg = null, fuente = "";
+    try {
+      const n = await pedir(URL_SYNC + "?action=getNutritionPlan&athlete=" +
+        encodeURIComponent(clave) + "&code=" + encodeURIComponent(codigo));
+      const m = String(n.plan && n.plan.peso || "").replace(",", ".").match(/\d+(\.\d+)?/);
+      if (m){ masaKg = parseFloat(m[0]);
+        fuente = "peso: plan de alimentación" + (n.plan.fechaPlan ? " " + n.plan.fechaPlan : ""); }
+    } catch (e) { /* sin plan legible: peso sin dato */ }
+    return normalizar(clave, { masaKg, fuente }, false);
+  }
+  function resumen(p){
+    return [p.fuente,
+      p.faltan.length ? "Sin dato: " + p.faltan.join(", ") + "." : "",
+      p.avisos.join(". "), p.notas,
+      p.completo ? "" : "El servidor aún no envía altura, sexo ni eslabones: falta redesplegar el Apps Script."
+    ].filter(Boolean).join(" · ");
+  }
+  /* Conecta formulario, estado y botón. alCargar(perfil) solo se llama
+     con un perfil válido y con la última petición hecha. */
+  function conectar({ formulario, campo, boton, estado, alCargar }){
+    let turno = 0;
+    campo.addEventListener("focus", () => preparar().catch(() => {}));
+    campo.addEventListener("input", () => { campo.value = campo.value.replace(/\D/g, "").slice(0, 4); });
+    formulario.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const mio = ++turno, codigo = campo.value;
+      boton.disabled = true; estado.textContent = "Cargando perfil…";
+      try {
+        const p = await cargar(codigo);
+        if (mio !== turno) return;
+        campo.value = ""; alCargar(p); estado.textContent = resumen(p);
+      } catch (e) {
+        if (mio !== turno) return;
+        estado.textContent = (e.tipo ? e.message : "No se pudo leer el perfil.") + " No se cambió nada.";
+        campo.select();
+      } finally { if (mio === turno) boton.disabled = false; }
+    });
+    return { cancelar(){ turno++; boton.disabled = false; campo.value = ""; estado.textContent = ""; } };
+  }
+  window.PerfilAtleta = { cargar, conectar, preparar, NOMBRES };
+})();

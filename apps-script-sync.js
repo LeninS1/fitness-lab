@@ -1191,8 +1191,8 @@ function postDepositVerdict(body){
     var sh=ss.getSheetByName('Veredictos HML')||ss.insertSheet('Veredictos HML');
     if(sh.getLastRow()===0) sh.appendRow(['Fecha','Veredicto']);
     sh.appendRow([new Date(), String(body.veredicto||'')]);
-    return json_({ok:true});
-  }catch(err){ return json_({ok:false,error:String(err)}); }
+    return json({ok:true});
+  }catch(err){ return json({ok:false,error:String(err)}); }
 }
 
 // ---- Perfil para Análisis Vectorial (21 Dic 2026) ----
@@ -1279,6 +1279,7 @@ function postPerfilVectorial(body) {
   var athlete = athleteFromCode(code);
   if (!athlete || !PROGRAM_FILES[athlete]) return json(neutro);
   var perfil = {
+    atleta: athlete, // clave interna: a quién se deposita el veredicto
     nombre: ATHLETE_NAMES[athlete] || athlete,
     masaKg: null, alturaCm: null,
     eslabonesCm: { L0: null, L1: null, L2: null, L3: null, L4: null, L5: null },
