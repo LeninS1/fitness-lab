@@ -3950,6 +3950,8 @@ var VIDEO_MAP = {
   "sentadilla búlgara": "yewlXtRs3K4",
   "sentadilla bulgara": "yewlXtRs3K4",
   "dislocaciones": "P-tLnJuAbuY",
+  "leg extension": "vXeHBMDcBkw",
+  "leg curl": "t9sTSr-JYSs",
   "jefferson curl": "YGlAdtSKQaU",
   "hang muscle clean": "LerlNDmNXOk",
   "hang power clean": "efHjodEVf9w",
@@ -3984,7 +3986,7 @@ var VIDEO_MAP = {
 function ytVideoId(name){
   var n = String(name || "").toLowerCase().trim();
   if(VIDEO_MAP[n]) return VIDEO_MAP[n];
-  var spec = ["hang muscle snatch","hang muscle clean","hang power snatch","hang power clean","overhead squat","power snatch","power clean","snatch pull","clean pull","split jerk","push jerk","sentadilla búlgara","sentadilla bulgara","front squat","lat pulldown","rear delt","dead hang","farmer carry","knee-to-wall","90/90","pallof","dislocaciones","rotación torácica","rotacion toracica","sentadilla profunda","elevación de pantorrilla","elevacion de pantorrilla","elevación tibial","elevacion tibial","encogimiento","remo apoyado","remo sentado","skierg","row erg","bike erg","grip colgado","jefferson curl","posición de rack","posicion de rack"];
+  var spec = ["hang muscle snatch","hang muscle clean","hang power snatch","hang power clean","overhead squat","power snatch","power clean","snatch pull","clean pull","split jerk","push jerk","sentadilla búlgara","sentadilla bulgara","front squat","lat pulldown","rear delt","dead hang","farmer carry","knee-to-wall","90/90","pallof","dislocaciones","rotación torácica","rotacion toracica","sentadilla profunda","elevación de pantorrilla","elevacion de pantorrilla","elevación tibial","elevacion tibial","encogimiento","remo apoyado","remo sentado","skierg","row erg","bike erg","grip colgado","jefferson curl","leg extension","leg curl","posición de rack","posicion de rack"];
   for(var si=0;si<spec.length;si++){ if(n.indexOf(spec[si]) >= 0 && VIDEO_MAP[spec[si]]) return VIDEO_MAP[spec[si]]; }
   if(n.indexOf("bench press") >= 0) return VIDEO_MAP["bench press"];
   if(n.indexOf("chest fly") >= 0 || n.indexOf("dumbbell fly") >= 0) return VIDEO_MAP["chest fly"];
@@ -5574,7 +5576,11 @@ function renderDayMetrics(){
   /* Solo lo que el modelo del atleta arroja: sin modelo conocido,
      se muestra todo (no se oculta nada por desconocido). */
   var modeloReloj = String(prof.modeloReloj || "").trim();
-  cards = cards.filter(function(c){ return modelSupportsMetric(modeloReloj, c.info || c.metric, current); });
+  /* Lote 1 paridad COROS (Lenin, 22 Dic 2026): el filtro va por
+     metric (stress/spo2/respiration/kcal), no por info
+     (stressAvg/spo2Avg/...): con info esas tarjetas se descartaban
+     aunque el dato ya viniera depositado. */
+  cards = cards.filter(function(c){ return modelSupportsMetric(modeloReloj, c.metric, current); });
   if(watchBrand(modeloReloj, current) === "coros"){
     cards.forEach(function(c){ if(c.metric === "readiness") c.label = "Recovery"; });
   }
@@ -5710,7 +5716,7 @@ function applyWatchMetrics(m){
   setField("f-sueno-h", m.sleepHours);
   if(m.hrv) applied.push("HRV " + metricNumber(m.hrv) + " ms");
   if(m.bodyBattery) applied.push("Body Battery " + metricNumber(m.bodyBattery));
-  if(m.readiness) applied.push("Readiness " + metricNumber(m.readiness));
+  if(m.readiness) applied.push(((typeof watchBrand === "function" && watchBrand("", current) === "coros") ? "Recovery " : "Readiness ") + metricNumber(m.readiness));
   if(m.sleepScore) applied.push("Score de sueño " + metricNumber(m.sleepScore));
   /* Métricas ampliadas: se guardan por atleta para el bloque
      «Métricas del día». Solo entran las que traen valor. */
@@ -7651,10 +7657,11 @@ function renderWeekContrast(rows, garminTraining){
   var evRdy = evaluateMetric("readiness", rdy), evHrv = evaluateMetric("hrv", hrv),
       evSueno = evaluateMetric("sleepHours", suenoH), evBb = evaluateMetric("bb", bb);
   var html = "";
-  html += semRow("Readiness hoy", val(rdy), evRdy.tone);
+  var esCoros = (typeof watchBrand === "function" && watchBrand("", current) === "coros");
+  html += semRow(esCoros ? "Recovery hoy" : "Readiness hoy", val(rdy), evRdy.tone);
   html += semRow("HRV anoche", val(hrv, " ms") + (hrvSem != null ? " · semanal " + hrvSem + " ms" : ""), evHrv.tone);
   html += semRow("Sueño anoche", suenoH == null ? "sin dato" : suenoH + " h" + (suenoScore != null ? " · score " + suenoScore : ""), evSueno.tone);
-  html += semRow("Body Battery mañana", val(bb), evBb.tone);
+  if(!esCoros) html += semRow("Body Battery mañana", val(bb), evBb.tone);
   var ts = garminTraining || {};
   var tsText = trainingStatusLoadText_(
     ts.estado_entrenamiento || last.estado_entrenamiento || last.estadoEntrenamiento,
@@ -7676,13 +7683,13 @@ function renderWeekContrast(rows, garminTraining){
   if(sem) sem.innerHTML += '<div class="sem-verdict ' + vcls + '">' + esc(verdict) + '</div>';
   /* Tendencia: una fila por día, punto de color con el tono de la app. */
   function cell(metric, v, fmt, cls){ if(v == null) return '<td class="' + (cls || "") + '">—</td>'; var ev = evaluateMetric(metric, v); return '<td class="' + (cls || "") + '">' + toneDot(ev.tone) + esc(fmt(v)) + "</td>"; }
-  var t = '<table class="trend-table"><thead><tr><th>Fecha</th><th>FC</th><th>HRV</th><th>Sueño</th><th>BB</th><th>Readiness</th><th class="col-estres">Estrés</th></tr></thead><tbody>';
+  var t = '<table class="trend-table"><thead><tr><th>Fecha</th><th>FC</th><th>HRV</th><th>Sueño</th>' + (esCoros ? '' : '<th>BB</th>') + '<th>' + (esCoros ? 'Recovery' : 'Readiness') + '</th><th class="col-estres">Estrés</th></tr></thead><tbody>';
   w7.forEach(function(r){
     t += "<tr><td>" + esc(fmtFechaCorta(r.fecha)) + "</td>"
       + cell("fc", weekNum(r.fc_reposo), function(v){ return Math.round(v); })
       + cell("hrv", weekNum(r.hrv_ms), function(v){ return Math.round(v); })
       + cell("sleepHours", weekNum(r.sueno_h), function(v){ return v + " h"; })
-      + cell("bb", weekNum(r.body_battery_manana), function(v){ return Math.round(v); })
+      + (esCoros ? "" : cell("bb", weekNum(r.body_battery_manana), function(v){ return Math.round(v); }))
       + cell("readiness", weekNum(r.readiness), function(v){ return Math.round(v); })
       + cell("stress", weekNum(r.estres_promedio), function(v){ return Math.round(v); }, "col-estres")
       + "</tr>";
@@ -7690,7 +7697,7 @@ function renderWeekContrast(rows, garminTraining){
   function avgCell(v, cls){ return '<td class="' + (cls || "") + '">' + (v == null ? "—" : esc(String(v))) + "</td>"; }
   t += '</tbody><tfoot><tr><td>Promedio</td>'
     + avgCell(avgNums(col("fc_reposo"))) + avgCell(avgNums(col("hrv_ms")))
-    + avgCell(avgNums(col("sueno_h"))) + avgCell(avgNums(col("body_battery_manana")))
+    + avgCell(avgNums(col("sueno_h"))) + (esCoros ? "" : avgCell(avgNums(col("body_battery_manana"))))
     + avgCell(avgNums(col("readiness"))) + avgCell(avgNums(col("estres_promedio")), "col-estres")
     + "</tr></tfoot></table>";
   if(trend) trend.innerHTML = t;
