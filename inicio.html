@@ -3,30 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inicio · MECHANIZED LAB</title>
+<title>Inicio · MECHANICS LAB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
   :root{--bg:#0a0d12;--surface:#11161f;--surface2:#0d1219;--line:#1f2937;
     --text:#e6ebf2;--muted:#8b98a9;--faint:#5b6a7d;--accent:#f5c518;--cyan:#22d3ee;
-    --radius:14px;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -12px rgba(0,0,0,.55)}
+    --radius:8px;--shadow:none}
   *{box-sizing:border-box}
+  body{font-variant-numeric:tabular-nums}
+  input,select,button,td,.valBox,.num b{font-variant-numeric:tabular-nums}
   body{margin:0;color:var(--text);background:var(--bg);
     font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
     font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
   header{display:flex;align-items:center;gap:12px;padding:12px 20px 10px;flex-wrap:wrap;
-    border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0e131c,#0a0d12)}
-  h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.06em;white-space:nowrap}
+    border-bottom:1px solid var(--line);background:var(--bg)}
+  h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.04em;white-space:nowrap}
   h1 .hml{color:var(--accent)}
   .badge{font-size:10px;font-weight:800;letter-spacing:.16em;color:#111;
-    background:var(--accent);border-radius:5px;padding:3px 8px}
+    background:var(--accent);border-radius:8px;padding:3px 8px}
   /* Navegación de dimensiones (21 Dic 2026): header idéntico en
      todas las páginas del sitio; Inicio es la primera pestaña y
      cada dimensión es un enlace más en .dimensiones. */
   .dimensiones{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;
     justify-content:flex-end;background:var(--surface2);
-    border:1px solid var(--line);border-radius:10px;padding:3px}
+    border:1px solid var(--line);border-radius:8px;padding:3px}
   .dimensiones a{color:var(--muted);text-decoration:none;
-    font:700 12.5px Inter,sans-serif;padding:6px 12px;border-radius:7px;
+    font:700 12.5px Inter,sans-serif;padding:6px 12px;border-radius:8px;
     white-space:nowrap;transition:background .15s,color .15s}
   .dimensiones a:hover{color:var(--text)}
   .dimensiones a.activa{background:var(--accent);color:#111}
@@ -35,38 +40,37 @@
     grid-template-rows:auto 1fr 1.2fr auto}
   .card{background:var(--surface);border:1px solid var(--line);
     border-radius:var(--radius);padding:11px 12px;box-shadow:var(--shadow);min-width:0}
-  h3{margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:.14em;
+  h3{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.12em;
     text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;white-space:nowrap}
   h3::after{content:"";flex:1;height:1px;background:var(--line)}
   .principal p{margin:0;font-size:15px;line-height:1.55;max-width:110ch}
-  .principal b{color:var(--accent)}
+  .principal b{color:var(--text);font-weight:700}
   .dimensionesGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   a.dimension{display:flex;flex-direction:column;justify-content:center;text-decoration:none;color:var(--text);
     background:var(--surface);border:1px solid var(--line);
     border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);
-    transition:border-color .15s,transform .08s}
-  a.dimension:hover{border-color:var(--accent)}
-  a.dimension:active{transform:translateY(1px)}
+    transition:border-color .15s}
+  a.dimension:hover{border-color:var(--muted)}
   a.dimension .nombre{font-size:17px;font-weight:800;letter-spacing:.02em}
-  a.dimension .nombre::after{content:" →";color:var(--accent)}
+  a.dimension .nombre::after{content:" →";color:var(--muted)}
   a.dimension .que{color:var(--muted);font-size:13px;line-height:1.5;margin-top:4px}
-  a.dimension .flujo{font-family:"JetBrains Mono",monospace;font-size:12px;
-    font-weight:700;color:var(--cyan);margin-top:8px;white-space:nowrap;
+  a.dimension .flujo{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;
+    font-weight:600;color:var(--muted);margin-top:8px;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis}
   .modelo{display:flex;flex-direction:column}
   .capas{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .capa{display:flex;flex-direction:column;justify-content:center;background:var(--surface2);border:1px solid var(--line);
-    border-radius:10px;padding:10px 12px;min-width:0}
-  .capa .n{font-family:"JetBrains Mono",monospace;font-size:20px;font-weight:700;
-    color:var(--accent);line-height:1.1}
+    border-radius:8px;padding:10px 12px;min-width:0}
+  .capa .n{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;
+    color:var(--text);line-height:1.1}
   .capa .t{font-weight:800;font-size:13.5px;margin-top:2px}
   .capa .d{color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:2px}
   .nota{color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:10px}
   .nota b{color:var(--text)}
   .reglas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   .regla{background:var(--surface2);border:1px solid var(--line);
-    border-radius:10px;padding:10px 12px;min-width:0}
-  .regla .t{font-weight:800;font-size:13px;color:var(--accent)}
+    border-radius:8px;padding:10px 12px;min-width:0}
+  .regla .t{font-weight:700;font-size:13px;color:var(--text)}
   .regla .d{color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:2px}
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#223047;border-radius:8px}
   ::-webkit-scrollbar-track{background:transparent}
@@ -83,12 +87,13 @@
     main{padding:10px}
     .card{padding:10px}
     .principal p{font-size:14px}
+    a.dimension .que{font-size:12.5px}.regla .d{font-size:12px}
   }
 </style>
 </head>
 <body>
 <header>
-  <h1><span class="hml">MECHANIZED LAB</span></h1><span class="badge">HML</span>
+  <h1><span class="hml">MECHANICS LAB</span></h1><span class="badge">HML</span>
   <nav class="dimensiones" aria-label="Dimensiones">
     <a href="inicio.html" class="activa" aria-current="page">Inicio</a>
     <a href="panel.html">Panel de análisis</a>

@@ -3,25 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Análisis Vectorial · MECHANIZED LAB</title>
+<title>Análisis Vectorial · MECHANICS LAB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
   :root{--bg:#0a0d12;--surface:#11161f;--surface2:#0d1219;--line:#1f2937;
     --text:#e6ebf2;--muted:#8b98a9;--faint:#5b6a7d;--accent:#f5c518;--cyan:#22d3ee;
-    --radius:14px;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -12px rgba(0,0,0,.55)}
+    --radius:8px;--shadow:none}
   *{box-sizing:border-box}
+  body{font-variant-numeric:tabular-nums}
+  input,select,button,td,.valBox,.num b{font-variant-numeric:tabular-nums}
   body{margin:0;color:var(--text);background:var(--bg);
     font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
     font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
     display:flex;flex-direction:column;min-height:100vh}
   header{display:flex;align-items:center;gap:12px;padding:12px 20px 10px;flex-wrap:wrap;
-    border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0e131c,#0a0d12)}
-  h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.06em;white-space:nowrap}
+    border-bottom:1px solid var(--line);background:var(--bg)}
+  h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.04em;white-space:nowrap}
   h1 .hml{color:var(--accent)}
-  button{background:var(--accent);color:#111;border:0;border-radius:9px;
+  button{background:var(--accent);color:#111;border:0;border-radius:8px;
     padding:8px 14px;font:700 13px Inter,sans-serif;cursor:pointer;
-    transition:filter .15s,transform .08s;white-space:nowrap}
-  button:hover{filter:brightness(1.07)} button:disabled{opacity:.45;cursor:default} button:active{transform:translateY(1px)}
+    transition:background .15s,color .15s,border-color .15s;white-space:nowrap} button:disabled{opacity:.45;cursor:default}
   button.sec{background:#182130;color:var(--text);border:1px solid var(--line);font-weight:600}
   button.on{border-color:var(--accent);color:var(--accent)}
   /* Navegación de dimensiones (21 Dic 2026): header idéntico en
@@ -29,9 +33,9 @@
      cada dimensión es un enlace más en .dimensiones. */
   .dimensiones{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;
     justify-content:flex-end;background:var(--surface2);
-    border:1px solid var(--line);border-radius:10px;padding:3px}
+    border:1px solid var(--line);border-radius:8px;padding:3px}
   .dimensiones a{color:var(--muted);text-decoration:none;
-    font:700 12.5px Inter,sans-serif;padding:6px 12px;border-radius:7px;
+    font:700 12.5px Inter,sans-serif;padding:6px 12px;border-radius:8px;
     white-space:nowrap;transition:background .15s,color .15s}
   .dimensiones a:hover{color:var(--text)}
   .dimensiones a.activa{background:var(--accent);color:#111}
@@ -55,11 +59,11 @@
   .colCentro td{padding-top:3px;padding-bottom:3px}
   .card{background:var(--surface);border:1px solid var(--line);
     border-radius:var(--radius);padding:11px 12px;box-shadow:var(--shadow);min-width:0}
-  h3{margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:.14em;
+  h3{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.12em;
     text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;white-space:nowrap}
   h3::after{content:"";flex:1;height:1px;background:var(--line)}
   .escena{position:relative;background:#000;border:1px solid var(--line);
-    border-radius:10px;overflow:hidden;flex:1;min-height:0}
+    border-radius:8px;overflow:hidden;flex:1;min-height:0}
   canvas#mecanismo{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
   canvas#mecanismo:active{cursor:grabbing}
   .fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -70,7 +74,7 @@
   .num{text-align:center;white-space:nowrap;overflow:hidden;font-weight:600;
     letter-spacing:.04em;color:var(--muted);text-transform:uppercase;font-size:7.5px}
   .num b{background:var(--surface2);border:1px solid var(--line);border-radius:8px;
-    padding:3px 4px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;
+    padding:3px 4px;font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;
     display:block;line-height:1.25;color:var(--text);text-transform:none;
     font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .num span{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -85,13 +89,13 @@
   input[type=range]{accent-color:var(--accent);width:110px;margin:0}
   .modo{display:flex;gap:4px;background:var(--surface2);border:1px solid var(--line);
     border-radius:8px;padding:3px}
-  .modo button{background:transparent;color:var(--muted);padding:5px 10px;font-size:12px;border-radius:6px}
+  .modo button{background:transparent;color:var(--muted);padding:5px 10px;font-size:12px;border-radius:8px}
   .modo button.on{background:#1d2a42;color:#fff;box-shadow:inset 0 0 0 1px #2f4a73}
   #varianteEje button{padding:5px 8px;font-size:11px}
   body.sinFuerza td.v{font-size:10px}
   body.sinFuerza td{padding-left:3px;padding-right:3px}
   .vectorGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
-  .vectorGrid .num input{width:100%;padding:3px 4px;font-family:"JetBrains Mono",monospace;
+  .vectorGrid .num input{width:100%;padding:3px 4px;font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;
     font-size:13px;font-weight:700;text-align:center;border-radius:8px}
   .vectorGrid .num input:disabled{opacity:.75}
   .vectorGrid .num span{font-size:7px;letter-spacing:.02em}
@@ -105,7 +109,7 @@
   td:first-child{text-align:left;white-space:nowrap;font-weight:600;font-size:12.5px}
   td .punto{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
   td input[type=number]{width:62px;padding:4px 6px;font-size:12.5px;text-align:right}
-  td.v{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:12.5px;white-space:nowrap}
+  td.v{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px;white-space:nowrap}
   td.v .art{display:block;font-family:Inter,sans-serif;font-size:10px;font-weight:600;
     color:var(--muted);line-height:1.2}
   tr.es-fijo td:first-child{color:var(--accent)}
@@ -139,7 +143,7 @@
   .movFila input[type=range]{flex:1;min-width:90px;width:auto}
   .graficaWrap{position:relative;min-height:0}
   #graficaMj{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;border:1px solid var(--line);border-radius:8px}
-  .formula{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;
+  .formula{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;
     color:var(--accent);white-space:nowrap}
   /* Optimizador de técnica (21 Dic 2026): bloque compacto en la
      columna central, bajo la tabla; recuadros y mejoras cortas. */
@@ -159,7 +163,7 @@
      total y N·m/kg en sublíneas compactas; nada empuja bloques. */
   .capasLinea{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
     margin-top:5px;font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.3}
-  .capasLinea select{padding:3px 4px;border-radius:7px;border:1px solid var(--line);
+  .capasLinea select{padding:3px 4px;border-radius:8px;border:1px solid var(--line);
     background:var(--surface2);color:var(--text);font:600 10.5px Inter,sans-serif}
   td.v .capa{display:block;font-family:Inter,sans-serif;font-size:9.5px;
     font-weight:600;color:var(--muted);line-height:1.25;white-space:nowrap}
@@ -301,12 +305,12 @@
   button.sec.on{border-color:rgba(245,197,24,.6);color:var(--accent);background:transparent}
   .perfilGrid{gap:6px}
   .num span{font-size:8.5px;color:var(--muted);margin-top:3px;letter-spacing:.08em}
-  .perfilGrid .num b{font-size:14px;padding:3px 4px;border-radius:7px}
+  .perfilGrid .num b{font-size:14px;padding:3px 4px;border-radius:8px}
   th{font-size:10px;color:var(--muted)}
   td{border-bottom-color:#182233}
   td.v{font-size:13px}
   .capasLinea{font-size:10px;color:var(--faint)}
-  .emgFila{padding:5px 8px;border-radius:7px}
+  .emgFila{padding:5px 8px;border-radius:8px}
   .sinDatoLinea{font-size:10px;color:var(--faint)}
   .optBoxes .num b{font-size:12px;padding:4px 2px}
   .vectorGrid .num b,.vectorGrid .num input{font-size:14px;padding:5px 4px}
@@ -377,7 +381,7 @@
     font-size:12.5px;letter-spacing:.01em;white-space:nowrap}
   .cardTabla td .punto{width:8px;height:8px;margin-right:6px;
     box-shadow:0 0 0 2px rgba(255,255,255,.08)}
-  .cardTabla td.v{font-family:"JetBrains Mono",monospace;font-weight:600;
+  .cardTabla td.v{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;
     font-size:13px;color:#fff;white-space:nowrap}
   .cardTabla td.v:last-child{font-weight:800;font-size:14.5px;
     border-left:1px solid #263449;padding-left:12px}
@@ -391,8 +395,8 @@
   .cardTabla tr.es-fijo td:first-child{color:#fff;font-weight:700}
   .cardTabla tr.sin-declarar{opacity:.82}
   .cardTabla td input[type=number]{width:100%;max-width:60px;padding:4px 6px;
-    background:#0a0f17;border:1px solid #2b3a4f;border-radius:6px;color:#fff;
-    font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:600;
+    background:#0a0f17;border:1px solid #2b3a4f;border-radius:8px;color:#fff;
+    font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;
     text-align:right;font-variant-numeric:tabular-nums;
     -moz-appearance:textfield;appearance:textfield}
   .cardTabla td input[type=number]::-webkit-outer-spin-button,
@@ -410,7 +414,7 @@
   .cardTabla .capasLinea label{display:flex;align-items:center;gap:7px;margin-left:auto;
     color:#c3cedd;font-weight:600}
   .cardTabla .capasLinea select{background:#0a0f17;border:1px solid #2b3a4f;
-    border-radius:6px;color:#fff;font:600 11.5px Inter,sans-serif;padding:4px 6px}
+    border-radius:8px;color:#fff;font:600 11.5px Inter,sans-serif;padding:4px 6px}
   .cardTabla .capasLinea select:focus{outline:2px solid rgba(34,211,238,.5);
     border-color:#22d3ee}
   @media(max-height:950px) and (min-width:1221px){
@@ -449,8 +453,8 @@
   .cardTabla td.v:last-child{border-left:0;padding-left:6px}
   .cardTabla td.v .valBox{display:inline-block;min-width:58px;max-width:100%;
     padding:4px 6px;background:#0a0f17;border:1px solid #2b3a4f;
-    border-radius:6px;color:#fff;text-align:right;white-space:nowrap;
-    font-family:"JetBrains Mono",monospace;font-weight:600;font-size:13px;
+    border-radius:8px;color:#fff;text-align:right;white-space:nowrap;
+    font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;
     font-variant-numeric:tabular-nums;line-height:1.25}
   .cardTabla td.v:last-child .valBox{font-weight:800;font-size:14.5px}
   .cardTabla td.v .valBox.sinValor{color:#c9d4e3;font-family:Inter,sans-serif;
@@ -493,7 +497,7 @@
   .cmp table{width:100%;border-collapse:collapse;margin-top:5px;table-layout:fixed}
   .cmp th,.cmp td{padding:3px 4px;text-align:right;font-size:12px;border-top:1px solid var(--line);white-space:nowrap}
   .cmp th{font-size:10px;border-top:0;letter-spacing:.02em;text-transform:none}
-  .cmp td{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;color:#fff}
+  .cmp td{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-variant-numeric:tabular-nums;color:#fff}
   .cmp th:first-child,.cmp td:first-child{text-align:left;font-family:Inter,sans-serif;font-size:11px;color:var(--muted);width:25%}
   .cmp tr.dif td:not(:first-child){font-weight:800}.cmp td.mayor{color:var(--accent)}
   @media(max-width:760px){.paneles{grid-template-columns:1fr}}
@@ -626,7 +630,7 @@
 </head>
 <body>
 <header>
-  <h1><span class="hml">MECHANIZED LAB</span></h1>
+  <h1><span class="hml">MECHANICS LAB</span></h1>
   <nav class="dimensiones" aria-label="Dimensiones">
     <a href="inicio.html">Inicio</a>
     <a href="panel.html">Panel de análisis</a>
