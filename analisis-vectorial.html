@@ -521,6 +521,20 @@
     box-shadow:none;border:0}
   .cardTabla td:first-child .punto{flex:0 0 8px;width:8px;height:8px;
     box-shadow:none;border:0;vertical-align:middle}
+
+  /* Recuadros alineados en horizontal (23 Dic 2026, Lenin):
+     el círculo semáforo y la etiqueta bajan bajo el recuadro
+     Mⱼ sin empujarlo; todas las celdas se anclan arriba para
+     que los 6 recuadros de la fila compartan el mismo borde
+     superior y la fila crezca hacia abajo parejo. */
+  .cardTabla td{vertical-align:top}
+  .cardTabla td:first-child{padding-top:12px}
+  @media(max-height:950px) and (min-width:1221px){
+    .cardTabla td:first-child{padding-top:7px}
+  }
+  @media(max-width:640px){
+    .cardTabla td:first-child{padding-top:10px}
+  }
 </style>
 </head>
 <body>
