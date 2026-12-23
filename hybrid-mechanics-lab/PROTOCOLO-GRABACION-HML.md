@@ -1,7 +1,8 @@
 # Protocolo de grabación — Hybrid Mechanics Lab
 
-> Texto vivo en la repo. El panel web y MATLAB muestran su resumen;
-> este documento es la fuente de verdad del protocolo.
+> Texto vivo en la repo: fuente de verdad técnica. La versión para
+> clientes es el Google Doc «Protocolo de Grabación», en la carpeta
+> PROTOCOLOS del Drive. Si cambia una regla, se actualizan los dos.
 
 ## Objetivo
 
@@ -17,8 +18,11 @@ marcan como no comparables. Sin dato = no se inventa.
 - **Plano lateral** para movimientos sagitales (Sled Push, Lunges,
   Burpee Broad Jump): eje óptico perpendicular al plano del movimiento.
 - **Altura**: aproximadamente a la altura de la cadera del atleta.
-- **Distancia**: cuerpo completo en cuadro durante todo el movimiento,
-  con margen arriba y abajo. Ningún segmento debe salir del cuadro.
+- **Lado**: el izquierdo hacia la cámara; el panel calcula ese lado.
+- **Lente**: 1×. Nunca gran angular (0.5×): deforma la imagen y crea
+  movimientos falsos (Robertson cap. 1, p. 15). Sin zoom durante la toma.
+- **Distancia**: de 2 a 6 m, según la tabla de Control de Calidad.
+  Cuerpo completo en cuadro durante todo el movimiento, con margen.
 - **Resolución y fps**: mínimo 1080p, 30 fps. Preferir 60 fps para
   fases rápidas (salto, aterrizaje).
 - **Formato**: H.264 preferido. HEVC puede no abrir en algunos
@@ -45,7 +49,60 @@ Cada análisis registra, cuando se conozca:
 
 Lo que no se conoce se deja «sin dato».
 
-## Criterios de calidad del video
+## Control de Calidad
+
+Lenin, 23 Dic 2026. El panel lo aplica al terminar cada análisis y
+escribe el resultado en el veredicto: **Apto**, **Apto con avisos** o
+**No comparable**.
+
+### Distancia según el movimiento
+
+| Movimiento | Distancia | Celular | Ejemplos |
+|---|---|---|---|
+| Aislado | 2-3 m | Vertical | curl, elevación de talón, extensión de rodilla |
+| Compuesto en el lugar | 3-4 m | Vertical | sentadilla, peso muerto, press, clean, wall ball |
+| Con desplazamiento | 5-6 m | Horizontal | lunges, broad jump, sled, carrera |
+
+1 m no se usa: el cuerpo no cabe y el error de perspectiva es el mayor.
+
+Cobertura aproximada (Decisión HML: lente 1× ≈ 26 mm equivalentes,
+video 16:9; cada celular recorta distinto):
+
+| Distancia | Vertical: alto × ancho | Horizontal: alto × ancho | Error cercano-lejano* | Error de escala solo por distancia** |
+|---|---|---|---|---|
+| 2 m | 2.7 × 1.5 m | no cabe de pie | ±10% | ±35% |
+| 3 m | 4.0 × 2.2 m | 2.2 × 4.0 m | ±7% | ±27% |
+| 4 m | 5.3 × 3.0 m | 3.0 × 5.3 m | ±5% | ±23% |
+| 5 m | 6.7 × 3.7 m | 3.7 × 6.7 m | ±4% | ±20% |
+| 6 m | 8.0 × 4.5 m | 4.5 × 8.0 m | ±3% | ±18% |
+
+\* Miembro a 20 cm del plano central. \** Redondeo a 1 m (0.5/D) más
+10% por lente desconocida.
+
+### Escala
+
+Manda la **tibia medida** (eje de rodilla a maléolo lateral). La
+distancia sola da una escala aproximada y se avisa. Si ambas difieren
+más que la tolerancia de la última columna, el video es no comparable.
+
+### Qué revisa el panel (umbrales: Decisión HML)
+
+| Criterio | Bien | Aviso | Falla |
+|---|---|---|---|
+| Cuerpo detectado | ≥80% de cuadros | | <80% |
+| Lado izquierdo completo en cuadro | ≥80% | | <80% |
+| Perfil: ancho de hombros / tronco | ≤0.35 | >0.35 | |
+| Cuadros por segundo | ≥50 | 28-49 | <28 |
+| Resolución, lado menor | ≥1080 px | menor | |
+| Hombro a tobillo en imagen | ≥300 px | menor | |
+| Distancia según tipo | en rango | fuera | |
+| Tibia contra distancia | en tolerancia | | fuera |
+
+Cámara fija, zoom y lente no se pueden confirmar desde el video: se
+piden en el protocolo.
+
+### Criterios generales
+
 
 - Detección de pose en la mayoría de los cuadros.
 - Lado analizado visible; oclusión prolongada del lado de interés
@@ -63,6 +120,22 @@ Lo que no se conoce se deja «sin dato».
 - Gráfica general con todos los eslabones y gráfica particular por
   eslabón. Rejilla cada 10 grados, etiquetas legibles.
 - Velocidades de reproducción: 1×, 0.5× y 0.25× en ambos paneles.
+
+## Fundamento de la toma (Bartlett, Robertson, Winter)
+
+- Trípode rígido apuntando al centro del plano, sin paneo ni
+  inclinación; cámara lo más lejos posible y acercar con óptica, no
+  caminando (Bartlett, *Introduction to Sports Biomechanics*, p. 126).
+  HML limita a 6 m porque con lente 1× el cuerpo pierde píxeles.
+- Imagen del atleta lo más grande posible (Winter 4.ª ed., p. 54).
+- Eje óptico horizontal y a 90° del plano; escalas dentro del plano;
+  enfoque fijo; fondo liso y sin reflejos (Bartlett, p. 127).
+- Ropa mínima que no altere el gesto y luz natural de preferencia;
+  frecuencia de al menos el doble de la máxima de la señal (p. 128).
+- Obturación mínima: 1/100 salto vertical, 1/100-1/200 trote,
+  1/200-1/500 sprint (Bartlett, Tabla 2.1, p. 53).
+- De 5 a 20 repeticiones; diez suele bastar, porque no existe una
+  repetición «representativa» (Bartlett, p. 53).
 
 ## Fundamento y error de medición (Robertson et al. 2014, cap. 1)
 

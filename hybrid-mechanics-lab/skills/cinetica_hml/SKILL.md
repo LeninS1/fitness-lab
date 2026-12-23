@@ -28,10 +28,11 @@ Lee `../../GLOSARIO-CINETICA-HML.md` antes de razonar.
   impulso neto por fase (Robertson caps. 4, 6, 7).
 - Parámetros segmentales poblacionales = error declarado; de Leva 1996 verificado 19 Dic 2026, sistema completo; Robertson cap. 3 fundamento del método.
 - Caso correcto: FRS estimada con supuestos y etiqueta estimado.
-  Caso incorrecto: presentar momento como medición o repartir doble
-  apoyo sin dato.
+  Caso incorrecto: presentar momento como medición, o repartir a la
+  mitad un gesto alternado o de una pierna. En gestos simétricos la
+  mitad por lado es supuesto declarado (glosario, 23 Dic 2026).
 
-- de Leva 1996 verificado 19 Dic: sistema completo, radio sagital, sin híbrido Winter. Potencia con ω articular diferencia de segmentos.
+- de Leva 1996: sistema completo, radio transversal (23 Dic), sin híbrido Winter. Potencia con ω articular diferencia de segmentos.
 - Momento acumulado oficial 21 Dic 2026: mₙ=F·g·Lₙ·senθₙ es
   contribución del eslabón; Mⱼ=Σmₙ distales con signo, distal→proximal.
   Declarar fijación apoyo externo vs muscular; peso propio de Leva

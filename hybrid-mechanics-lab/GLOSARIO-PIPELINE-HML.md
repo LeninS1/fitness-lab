@@ -186,8 +186,9 @@ paso son decisiones del proyecto, no citas de libro.
   no hay longitud de referencia en el video, las métricas de longitud
   y de velocidad lineal se reportan «sin dato» en metros; los ángulos,
   que no necesitan escala, sí se pueden calcular. La calibración
-  concreta se define en el Punto 3 con el primer video real; aquí
-  queda fijado que sin ella no hay longitudes en metros.
+  vigente es la tibia medida; la distancia de cámara (2-6 m) sirve de
+  escala aproximada y de contraste. Ver Control de Calidad en
+  PROTOCOLO-GRABACION-HML.md. Sin ninguna, no hay metros.
 
 ## Frecuencia de muestreo / fps
 

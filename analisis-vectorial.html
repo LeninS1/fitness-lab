@@ -650,8 +650,16 @@ function dirEslabon(e){
    a ella (vector en muñeca): tobillo m₁..m₅, rodilla m₂..m₅,
    cadera m₃..m₅, hombro m₄+m₅, codo m₅. La fuerza se transmite
    por eslabón; el momento se acumula. */
+/* Reparto bilateral (Lenin, 23 Dic 2026): el esquema muestra un lado,
+   pero la persona tiene dos piernas y dos brazos. En gestos simétricos
+   cada tibia, fémur, brazo, antebrazo y mano lleva la mitad de la carga;
+   el tronco la lleva completa. Mⱼ de tobillo a muñeca es POR LADO. Las
+   masas de de Leva ya son de un solo lado: no se dividen; tronco y
+   cabeza sí, porque los sostienen dos caderas. */
+const POR_LADO = 0.5;
 function componentesDe(e, F){
   if (!F) return null;
+  if (e.id !== "L3") F = { x:F.x * POR_LADO, y:F.y * POR_LADO };
   const u = dirEslabon(e);
   const axial = Math.abs(F.x * u.x + F.y * u.y);
   const transversal = u.x * F.y - u.y * F.x;
@@ -680,13 +688,13 @@ function momentosAcumulados(Fv){
     if (aplic.sinDato.includes(i)){ salida.push(null); continue; }
     if (!aplic.pagan.includes(i)){ salida.push(0); continue; }
     const j = pts[i - 1];
-    salida.push((P.x - j.x) * Fv.y - (P.y - j.y) * Fv.x);
+    salida.push(POR_LADO * ((P.x - j.x) * Fv.y - (P.y - j.y) * Fv.x));
   }
   return salida;
 }
 /* Peso propio de Leva como capa separada (GLOSARIO-CINETICA-HML.md):
    cada segmento aporta su peso en su CM y se acumula igual que la
-   carga externa, en la cadena de perfil (un lado). Nunca se suma
+   carga externa, por lado: un miembro más medio tronco. Nunca se suma
    en silencio: la tabla muestra externa, peso propio y total solo
    sumando capas declaradas. Sin masa o sin sexo: sin dato.
    CM de mano: aproximación declarada sobre L6 con la fracción de
@@ -707,12 +715,12 @@ function pesoPropioMj(){
   const segs = [
     { i:1, m:T.tibia[0] * M, p:cmEn(1, 1 - T.tibia[1]) },
     { i:2, m:T.femur[0] * M, p:cmEn(2, 1 - T.femur[1]) },
-    { i:3, m:T.tronco[0] * M, p:cmEn(3, 1 - T.tronco[1]) },
+    { i:3, m:POR_LADO * T.tronco[0] * M, p:cmEn(3, 1 - T.tronco[1]) },
     { i:4, m:T.brazo[0] * M, p:cmEn(4, T.brazo[1]) },
     { i:5, m:T.antebrazo[0] * M, p:cmEn(5, T.antebrazo[1]) }
   ];
   const d3 = dirEslabon(ESLABONES[3]);
-  segs.push({ i:3, m:T.cabeza[0] * M,
+  segs.push({ i:3, m:POR_LADO * T.cabeza[0] * M,
     p:{ x:pts[3].x + d3.x * 0.12, y:pts[3].y + d3.y * 0.12 } });
   if (manoDeclarada()){
     const d6 = dirEslabon(eslabonMano());
@@ -973,7 +981,7 @@ function sincronizarTabla(){
     // Línea reducida (23 Dic 2026): solo lo nuevo, el peso propio.
     capasEl.textContent = fuerzaAnulada()
       ? "peso propio: sin dato · solo ejecución"
-      : (movTabla && movTabla.ppTipo === "noAplica"
+      : "Mⱼ por lado · " + (movTabla && movTabla.ppTipo === "noAplica"
         ? "peso propio de Leva no se suma: F es el peso corporal"
         : MjPP ? "peso propio de Leva: " + estado.sexo + ", " +
           fmt1(estado.masaKg) + " kg" +
@@ -1566,6 +1574,8 @@ function dibujar(){
       const eSel = estado.compSel === 6 ? eslabonMano() : ESLABONES[estado.compSel];
       const u = dirEslabon(eSel);
       const cSel = componentesDe(eSel, Fv);
+      // El triángulo se dibuja con F completa; las etiquetas, por lado.
+      const porLado = eSel.id === "L3" ? "" : " por lado";
       const axialFirmada = Fv.x * u.x + Fv.y * u.y;
       const esquina = { x: muneca.x + u.x * axialFirmada * escF,
                         y: muneca.y + u.y * axialFirmada * escF };
@@ -1610,8 +1620,8 @@ function dibujar(){
         ctx.fillStyle = color;
         ctx.fillText(texto, tx, ty);
       };
-      etiquetaCateto(aS, cS2, bS, "axial " + fmt1(cSel.axial) + " N", "#f5c518", true);
-      etiquetaCateto(cS2, bS, aS, "transversal " + fmt1(cSel.transversal) + " N", "#22d3ee");
+      etiquetaCateto(aS, cS2, bS, "axial " + fmt1(cSel.axial) + " N" + porLado, "#f5c518", true);
+      etiquetaCateto(cS2, bS, aS, "transversal " + fmt1(cSel.transversal) + " N" + porLado, "#22d3ee");
     }
   }
   // Anillo rojo en el punto de aplicación (muñeca), también agarre
@@ -2777,7 +2787,7 @@ function momentosPose(patron, pose){
     segs.forEach(s => {
       if (s.i > j) M += -s.m * G * (s.p.x - pts[j].x);
     });
-    Mj[art] = M;
+    Mj[art] = POR_LADO * M; // segmentos bilaterales arriba: total / 2
   });
   // COM corporal + carga (solo modo Peso aporta masa de carga).
   let comX = null;

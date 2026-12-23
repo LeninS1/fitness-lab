@@ -19,8 +19,10 @@ es **estimación por dinámica inversa** con supuestos declarados:
    mancuerna, kettlebell. Sin carga declarada, se asume cero y se dice.
 5. La fuerza de reacción del suelo se estima desde la aceleración
    del centro de masa total: F = m·(a + g). Es estimación global,
-   no medición por pie. En doble apoyo no se reparte entre pies
-   sin dato: se declara sin dato el reparto.
+   no medición por pie. Reparto (Lenin, 23 Dic 2026): en gestos
+   simétricos, mitad por pie, etiquetado «supuesto simétrico»; en
+   una pierna, completa; en alternados (lunge, sled, carrera), sin
+   dato mientras no se sepa qué pie apoya.
 
 Todo resultado cinético se etiqueta **estimado**, con sus supuestos.
 Nunca se presenta como medición.
@@ -59,9 +61,9 @@ Implementación (`scripts/calcular_cinetica.py`, 21 Dic 2026): el
 corte se declara con `--corte-hz` (default 6 Hz; Butterworth 4.º
 orden ida y vuelta, −6 dB en el corte, fase cero) y queda
 reportado en cada fila. El apoyo se declara con
-`--apoyo {sin-dato,simple,doble}` (default sin-dato): solo en
-simple entra toda la FRS estimada por el pie analizado y hay
-momentos; en doble o sin declarar, momentos y potencias son
+`--apoyo {sin-dato,simple,simetrico,doble}` (default sin-dato): en
+simple entra toda la FRS estimada por el pie analizado; en simetrico,
+la mitad; en doble o sin declarar, momentos y potencias son
 sin dato y solo se reporta la FRS global. La carga declarada
 (`--carga-kg`) entra en la masa total de la FRS suponiendo
 que se mueve con el CM del tronco; `frs_y_pesos` sigue contra
@@ -82,6 +84,25 @@ de la tabla es respecto al eje sagital, no al plano. (c) Tronco con
 extremos hombros-caderas (CM 43.10% H / 37.82% M). (d) `panel.html` usa
 la misma tabla, filtro y regla de apoyo que `calcular_cinetica.py`. Esto
 sustituye los valores anteriores de tronco y radio en este glosario.
+
+## Dos piernas y dos brazos (Lenin, 23 Dic 2026)
+
+La simulación muestra un lado, pero la persona tiene dos. En gestos
+simétricos:
+
+- **Se divide entre 2:** carga externa y FRS en tibia, fémur, brazo,
+  antebrazo y mano; peso de tronco y cabeza que llega a cada cadera.
+- **No se divide:** la masa de cada miembro (de Leva ya es de un lado),
+  ángulos, longitudes, velocidades, ni la carga sobre el tronco.
+- Mⱼ de tobillo a muñeca se reporta **por lado**. El total bilateral es
+  el doble. Los ejemplos de este glosario y de CADENA con F=20 kg
+  corresponden a 20 kg en una sola mano; con 20 kg entre dos manos,
+  codo y hombro pagan la mitad.
+- No aplica a gestos de una pierna, un brazo o alternados.
+
+`calcular_cinetica.py`: `--apoyo simetrico`. `panel.html`: «Dos pies,
+simétrico». `analisis-vectorial.html`: todos sus movimientos con carga
+son simétricos y usan esta regla.
 
 ## Qué no hace esta capa
 

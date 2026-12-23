@@ -140,11 +140,11 @@ def csv_sentadilla(path, dinamica, ancho=1000, alto=1000, dims=True):
                            + ([ancho, alto] if dims else []))
 
 
-def momentos_independientes(t, fila, dinamica):
+def momentos_independientes(t, fila, dinamica, reparto=1.0):
     """Momento neto por d(H)/dt de TODO lo distal a la articulación, sin
     propagar segmento a segmento (no comparte algoritmo con el script)."""
     h = 1e-3
-    F = float(fila["frs_x_n"]), float(fila["frs_y_n"])
+    F = (reparto * float(fila["frs_x_n"]), reparto * float(fila["frs_y_n"]))
     segs = [("pie", "LEFT_ANKLE", "LEFT_FOOT_INDEX"),
             ("pierna", "LEFT_KNEE", "LEFT_ANKLE"),
             ("muslo", "LEFT_HIP", "LEFT_KNEE")]
@@ -338,6 +338,13 @@ def main():
                   for c in cols_m[3:]) / FS
     check("potencia: subir genera trabajo positivo", trabajo > 0,
           f"trabajo articular total en la subida = {trabajo:.0f} J")
+    sim = correr(Path(_TMP.name) / "sentadilla_True.csv",
+                 SALIDAS / "simetrico.csv", "--apoyo", "simetrico")
+    peor = max(abs(float(sim[i][col]) - ref) for i in range(40, 200, 5)
+               for col, ref in zip(cols, momentos_independientes(
+                   i / FS, sim[i], True, 0.5)))
+    check("simétrico: mitad de la FRS, masas de una pierna", peor < 1.0,
+          f"error máximo {peor:.3f} N·m")
     # FRS contra m*(a_CM+g) analítica con los segmentos presentes
     segs = [sg for sg in cc.segmentos_com("hombre")
             if "ELBOW" not in sg[1] and "WRIST" not in sg[1]

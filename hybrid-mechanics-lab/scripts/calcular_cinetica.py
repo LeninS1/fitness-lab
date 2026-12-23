@@ -22,7 +22,8 @@ Corrección 21 Dic 2026 (orden Lenin, bloque B auditoría):
    pie analizado y se calculan momentos/potencias. En doble o
    sin-dato el reparto entre pies es sin dato (glosario): momentos
    y potencias quedan vacíos en el CSV y solo se reporta la FRS
-   global estimada. Nunca se reparte /2.
+   global estimada. (23 Dic 2026: --apoyo simetrico reparte mitad y
+   mitad como supuesto declarado por Lenin para gestos bilaterales.)
 3. --carga-kg entra en la FRS estimada: masa total = masa corporal
    + carga. Supuesto declarado: la carga se mueve con el CM del
    tronco; no se
@@ -304,10 +305,12 @@ def main():
                     help="carga externa declarada; entra en la FRS "
                          "estimada suponiendo que se mueve con el CM "
                          "del tronco")
-    ap.add_argument("--apoyo", choices=("sin-dato", "simple", "doble"),
+    ap.add_argument("--apoyo", choices=("sin-dato", "simple", "simetrico", "doble"),
                     default="sin-dato",
                     help="simple: toda la FRS estimada al pie analizado "
-                         "y momentos calculados; doble/sin-dato: reparto "
+                         "y momentos calculados; simetrico: supuesto de "
+                         "mitad de la FRS por pie (sentadilla, peso "
+                         "muerto); doble/sin-dato: reparto "
                          "sin dato, momentos vacíos, solo FRS global")
     ap.add_argument("--corte-hz", type=float, default=6.0,
                     help="corte del Butterworth 4.º orden fase cero "
@@ -412,10 +415,13 @@ def main():
             frs_x += args.carga_kg * datos["tronco"]["ax"][i]
             frs_y += args.carga_kg * (datos["tronco"]["ay"][i] + G)
         momentos = {}
-        if args.apoyo == "simple" and not (math.isnan(frs_x) or math.isnan(frs_y)):
+        reparto = {"simple": 1.0, "simetrico": 0.5}.get(args.apoyo)
+        if reparto and not (math.isnan(frs_x) or math.isnan(frs_y)):
             # Dinámica inversa distal a proximal; en apoyo simple
             # toda la FRS estimada entra por el pie analizado.
-            fx, fy = frs_x, frs_y
+            # Simétrico: mitad por pie, supuesto declarado. Las masas de
+            # de Leva ya son de un solo lado: no se dividen.
+            fx, fy = frs_x * reparto, frs_y * reparto
             momento_distal = 0.0
             cadena_rota = False
             for seg in ("pie", "pierna", "muslo"):
@@ -468,6 +474,7 @@ def main():
             "filtro": "butterworth4_fase_cero",
             "corte_hz": args.corte_hz,
             "apoyo": args.apoyo,
+            "supuesto_reparto": ("mitad_por_pie" if args.apoyo == "simetrico" else ""),
             "carga_kg": args.carga_kg,
             "masa_total_kg": masa_total,
             "masa_com_fraccion": round(masa_com, 4),

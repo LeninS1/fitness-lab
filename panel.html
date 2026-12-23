@@ -134,11 +134,17 @@
         <input id="carga" type="hidden" value="0"><input id="mu" type="hidden" value="0">
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-        <div class="campo"><span id="escalaTxt">Escala: alto del video (m)</span>
-          <input id="escala" type="number" min="0" step="0.01" placeholder="sin dato" aria-labelledby="escalaTxt"></div>
-        <div class="campo"><span id="apoyoTxt">Apoyo de los pies</span>
+        <div class="campo"><span id="distTxt">Distancia de la cámara</span>
+          <select id="distancia" aria-labelledby="distTxt" style="width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
+            <option value="">Sin dato</option><option value="2">2 m</option><option value="3">3 m</option><option value="4">4 m</option><option value="5">5 m</option><option value="6">6 m</option></select></div>
+        <div class="campo"><span id="tipoTxt">Tipo de movimiento</span>
+          <select id="tipoMov" aria-labelledby="tipoTxt" style="width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
+            <option value="">Sin dato</option><option value="aislado">Aislado</option><option value="compuesto">Compuesto en el lugar</option><option value="desplazamiento">Con desplazamiento</option></select></div>
+        <div class="campo"><span id="apoyoTxt">Reparto entre piernas</span>
           <select id="apoyo" aria-labelledby="apoyoTxt" style="width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
-            <option value="sin-dato">Sin dato</option><option value="simple">Simple (pie izquierdo)</option><option value="doble">Doble</option></select></div>
+            <option value="sin-dato">Sin dato</option><option value="simetrico">Dos pies, simétrico</option><option value="simple">Una pierna (izquierda)</option><option value="alternado">Alternado</option></select></div>
+        <div class="campo"><span id="tibiaTxt">Tibia: rodilla a tobillo (cm)</span>
+          <input id="tibia" type="number" min="20" max="60" step="0.5" placeholder="sin dato" aria-labelledby="tibiaTxt"></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="escena" id="escena">
@@ -152,6 +158,7 @@
       <button class="sec" id="cuadro">Cuadro siguiente</button>
       <progress id="prog" value="0" max="1" hidden></progress>
       <div class="sub" id="estado"></div>
+      <div id="calidad" class="sub" style="margin-top:8px;line-height:1.55"></div>
       <div class="aviso" id="ocluido"></div>
     <div class="controles" style="margin-top:12px">
       <div class="col"><h3>Ángulos</h3><div id="ang"></div></div>
@@ -181,8 +188,8 @@
       <div style="display:block;position:relative">
       <h3>Datos del atleta</h3>
       <div id="protocoloPop" hidden style="position:absolute;right:0;top:44px;z-index:50;width:340px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,.55)">
-      <div class="sub">Cámara fija, plano lateral, cuerpo completo con margen, buena luz,
-      mínimo 1080p/30fps, H.264 preferido. Referencia conocida en cuadro si quieres metros.
+      <div class="sub">Cámara fija a 2-6 m, lente 1×, lado izquierdo de perfil, cuerpo completo con margen,
+      buena luz, 1080p a 60 cuadros/s, H.264 preferido.
       Texto completo en la repo: hybrid-mechanics-lab/PROTOCOLO-GRABACION-HML.md</div></div>
       </div>
       <div class="nums" style="grid-template-columns:repeat(3,1fr)"><div class="num"><b>88.3 kg</b><span>Masa</span></div><div class="num"><b>1.87 m</b><span>Altura</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Pie</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Tibia</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Fémur</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Tronco</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Brazo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Antebrazo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Tobillo reposo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Rodilla reposo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Cadera reposo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Codo reposo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Hombro reposo</span></div></div>
@@ -221,6 +228,74 @@ for(const l of ["LEFT_","RIGHT_"]){
 }
 const CORTE_HZ=6, MIN_TRAMO=13; // igual que calcular_cinetica.py
 let pasoCuadro=1/30, analizando=false;
+/* ===== Control de Calidad (PROTOCOLO-GRABACION-HML.md) =====
+   Lente 1× ≈ 26 mm equivalentes en video 16:9: el lado largo del cuadro
+   cubre ~1.33 veces la distancia. Es una estimación: cada celular recorta
+   distinto. Umbrales: Decisión HML. */
+const COBERTURA=1.33;
+const RANGO_DIST={aislado:[2,3],compuesto:[3,4],desplazamiento:[5,6]};
+const NOMBRE_TIPO={aislado:"aislado",compuesto:"compuesto en el lugar",desplazamiento:"con desplazamiento"};
+const mediana=a=>{a=a.filter(x=>x!==null&&isFinite(x)).sort((x,y)=>x-y);
+  const q=a.length>>1; return a.length?(a.length%2?a[q]:(a[q-1]+a[q])/2):null;};
+/* Metros que cubre el alto del cuadro: {valor, fuente, error}. La tibia
+   medida manda; la distancia sola es aproximada por el redondeo a 1 m. */
+function escalaActual(){
+  const D=parseFloat($("distancia").value), tibia=parseFloat($("tibia").value)/100;
+  const W=v.videoWidth||720, Hh=v.videoHeight||1280, asp=W/Hh;
+  const porDist=D>0?COBERTURA*D*(Hh>=W?1:Hh/W):null;
+  let porTibia=null;
+  if(tibia>0&&frames.length){
+    const ap=memoriza("tibiaAparente",()=>mediana(frames.map(f=>{const a=f.pts.LEFT_KNEE,b=f.pts.LEFT_ANKLE;
+      return a&&b?Math.hypot((b[0]-a[0])*asp,b[1]-a[1]):null;})));
+    if(ap>0) porTibia=tibia/ap;
+  }
+  const tolerancia=D>0?.5/D+.10:null; // redondeo a 1 m + lente desconocida
+  const dif=porDist&&porTibia?Math.abs(porDist-porTibia)/porTibia:null;
+  return {valor:porTibia||porDist, fuente:porTibia?"tibia":porDist?"distancia":null, tolerancia, dif};
+}
+function controlCalidad(){
+  const r=[], add=(nivel,t)=>r.push({nivel,t}); // ok | aviso | falla | sd
+  if(!frames.length) return null;
+  const W=v.videoWidth,Hh=v.videoHeight,asp=W/Hh,n=frames.length,D=parseFloat($("distancia").value),tipo=$("tipoMov").value;
+  const pct=x=>Math.round(100*x/n)+"%";
+  const det=frames.filter(f=>Object.keys(f.pts).length).length;
+  add(det>=.8*n?"ok":"falla","Cuerpo detectado en "+pct(det)+" de los cuadros");
+  const claves=["LEFT_SHOULDER","LEFT_HIP","LEFT_KNEE","LEFT_ANKLE","LEFT_FOOT_INDEX"];
+  const comp=frames.filter(f=>claves.every(k=>f.pts[k]&&f.pts[k][0]>.02&&f.pts[k][0]<.98&&f.pts[k][1]>.02&&f.pts[k][1]<.98)).length;
+  add(comp>=.8*n?"ok":"falla","Lado izquierdo visible y dentro del cuadro en "+pct(comp));
+  const ancho=mediana(frames.map(f=>{const a=f.pts.LEFT_SHOULDER,b=f.pts.RIGHT_SHOULDER,c=f.pts.LEFT_HIP;
+    return a&&b&&c?Math.abs(a[0]-b[0])*asp/Math.hypot((a[0]-c[0])*asp,a[1]-c[1]):null;}));
+  add(ancho===null?"sd":ancho<=.35?"ok":"aviso",ancho===null?"Perfil: sin dato, no se ven ambos hombros":
+    ancho<=.35?"Vista de perfil":"No parece perfil puro: los ángulos salen deformados");
+  const fps=fsVideo();
+  add(fps>=50?"ok":fps>=28?"aviso":"falla",fps.toFixed(0)+" cuadros/s"+(fps>=50?"":fps>=28?": suficiente para gestos lentos, usa 60 en saltos":": menos de 30"));
+  add(Math.min(W,Hh)>=1080?"ok":"aviso",W+"×"+Hh+(Math.min(W,Hh)>=1080?"":": se recomienda 1080p"));
+  const alto=mediana(frames.map(f=>f.pts.LEFT_SHOULDER&&f.pts.LEFT_HIP&&f.pts.LEFT_KNEE&&f.pts.LEFT_ANKLE?
+    [["LEFT_SHOULDER","LEFT_HIP"],["LEFT_HIP","LEFT_KNEE"],["LEFT_KNEE","LEFT_ANKLE"]].reduce((t,[a,b])=>
+      t+Math.hypot((f.pts[a][0]-f.pts[b][0])*W,(f.pts[a][1]-f.pts[b][1])*Hh),0):null));
+  if(alto!==null) add(alto>=300?"ok":"aviso","Tamaño del cuerpo, hombro a tobillo: "+Math.round(alto)+" px"+(alto>=300?"":": acércate, hay más ruido"));
+  if(!(D>0)) add("sd","Distancia de la cámara sin declarar");
+  else if(!tipo) add("sd","Tipo de movimiento sin declarar");
+  else{ const [a,b]=RANGO_DIST[tipo];
+    add(D>=a&&D<=b?"ok":"aviso",D+" m para un movimiento "+NOMBRE_TIPO[tipo]+(D>=a&&D<=b?"":": se sugieren "+a+"-"+b+" m")); }
+  const e=escalaActual();
+  if(!e.valor) add("sd","Escala sin dato: declara distancia o tibia");
+  else if(e.dif!==null) add(e.dif<=e.tolerancia?"ok":"falla","Escala por tibia; difiere "+Math.round(e.dif*100)+"% de la distancia declarada"+
+    (e.dif<=e.tolerancia?"":": revisa la medida, la distancia o si usaste lente 1×"));
+  else if(e.fuente==="tibia") add("ok","Escala por tibia medida");
+  else add("aviso","Escala solo por distancia: error de hasta ±"+Math.round(e.tolerancia*100)+"%. Declara la tibia para reducirlo");
+  add("sd","Cámara fija y sin zoom: verifícalo tú, el video no lo confirma");
+  const estado=r.some(x=>x.nivel==="falla")?"No comparable":r.some(x=>x.nivel==="aviso")?"Apto con avisos":"Apto";
+  return {estado,r};
+}
+function pintarCalidad(){
+  const el=$("calidad"), q=controlCalidad(); el.textContent=""; if(!q) return;
+  const col={ok:"#22c55e",aviso:"#f5a623",falla:"#ff5a5a",sd:"#8b98a9"}, pre={ok:"Bien",aviso:"Aviso",falla:"Falla",sd:"Sin dato"};
+  const t=document.createElement("b"); t.textContent="Control de Calidad: "+q.estado;
+  t.style.color=q.estado==="Apto"?col.ok:q.estado==="No comparable"?col.falla:col.aviso; el.appendChild(t);
+  for(const x of q.r){ const d=document.createElement("div"), b=document.createElement("span");
+    b.textContent=pre[x.nivel]+" · "; b.style.color=col[x.nivel]; d.append(b,x.t); el.appendChild(d); }
+}
 const SEGMENTOS = {
   "Tronco":      {c:"#ffd400", pares:[["LEFT_SHOULDER","RIGHT_SHOULDER"],["LEFT_SHOULDER","LEFT_HIP"],["RIGHT_SHOULDER","RIGHT_HIP"],["LEFT_HIP","RIGHT_HIP"]]},
   "Brazo":       {c:"#00e5ff", pares:[["LEFT_SHOULDER","LEFT_ELBOW"],["RIGHT_SHOULDER","RIGHT_ELBOW"]]},
@@ -452,7 +527,7 @@ function dibujar(){
     nums.appendChild(d);
   }
   { const cin=calcularCinetica(), idx=frames.indexOf(f), el=$("numsCinetica");
-    if(el){ if(!cin){el.innerHTML="<div class=\"num\"><b>sin dato</b>declara masa y escala</div>";}
+    if(el){ if(!cin){el.innerHTML="<div class=\"num\"><b>sin dato</b>declara distancia o tibia</div>";}
       else{ const fmt=(x,u)=>x===null||x===undefined?"sin dato":Math.round(x)+" "+u;
         const impulso=cin.frsY.slice(0,idx+1).filter(x=>x!==null)
           .reduce((a,b)=>a+b,0)*(frames.length>1?frames[1].t-frames[0].t:0);
@@ -496,10 +571,10 @@ function dibujar(){
         <div class="num"><b>${fmt(derivarSerie(serie("Tobillo izq"))[idx],"°/s")}</b>Vel. angular tobillo</div>
         <div class="num"><b>${fmt(derivarSerie(derivarSerie(serie("Rodilla izq")))[idx],"°/s²")}</b>Acel. angular rodilla</div>`;
     } }
-  { const el=$("medidas"), escala=parseFloat($("escala").value);
+  { const el=$("medidas"), escala=escalaActual().valor;
     if(el){
       const dist=(a,b)=>f.pts[a]&&f.pts[b]?Math.hypot((f.pts[b][0]-f.pts[a][0])*(v.videoWidth||720)/(v.videoHeight||1280),f.pts[b][1]-f.pts[a][1]):null;
-      const fmt=x=>x===null?"sin dato":(escala>0?(x*escala).toFixed(2)+" m":x.toFixed(3));
+      const fmt=x=>x===null?"sin dato":(escala>0?(x*escala).toFixed(2)+" m":"sin escala");
       const altura=f.pts.LEFT_ANKLE&&f.pts.NOSE?Math.abs(f.pts.LEFT_ANKLE[1]-f.pts.NOSE[1]):null;
       el.textContent="Altura estimada "+fmt(altura)+" · Tronco "+fmt(dist("LEFT_SHOULDER","LEFT_HIP"))+
         " · Brazo "+fmt(dist("LEFT_SHOULDER","LEFT_ELBOW"))+" · Antebrazo "+fmt(dist("LEFT_ELBOW","LEFT_WRIST"))+
@@ -585,11 +660,13 @@ async function mostrarVeredicto(d){
   const ritmo=d.reps.length>1
     ? d.reps.slice(1).map((r,k)=>(r.t-d.reps[k].t).toFixed(2)+"s").join(", ")
     : "sin dato (se necesitan al menos 2 reps)";
+  const q=controlCalidad(), malas=q?q.r.filter(x=>x.nivel==="falla"||x.nivel==="aviso").map(x=>x.t):[];
   const texto=[
     "Reps detectadas: "+d.reps.length+" en "+d.cuadros+" cuadros analizados.",
     "Ritmo entre fondos: "+ritmo+".",
     "ROM rodilla izq: "+d.romRodilla+"° · ROM cadera izq: "+d.romCadera+"°.",
     "Simetría (diferencia media izq-der): rodilla "+d.simRodilla+"° · cadera "+d.simCadera+"°.",
+    "Control de Calidad: "+(q?q.estado+(malas.length?" ("+malas.join("; ")+")":""):"sin dato")+".",
     "Lectura: sin intervalos personalizados cargados no se juzga técnica ni fatiga contra un corte inventado; la tendencia rep a rep de la tabla es la evidencia para decidir. La cinética es estimada (dinámica inversa, sin plataforma de fuerza).",
   ].join("\n");
   const caja=$("veredicto"), txt=$("veredictoTexto");
@@ -672,11 +749,12 @@ function serieEslabon(m){
    articular (distal - proximal), aspecto del video y sin dato que
    se propaga. escala = metros que cubre el ALTO del cuadro.
    Mismas reglas que calcular_cinetica.py: Butterworth fase cero
-   sobre posiciones, FRS desde el CM corporal, y momentos solo en
-   apoyo simple; en doble o sin declarar el reparto es sin dato. */
+   sobre posiciones, FRS desde el CM corporal, y momentos por pierna en
+   apoyo simple o simétrico (mitad y mitad); en alternado o sin
+   declarar el reparto es sin dato. */
 let cineticaCache=null, cineticaKey="";
 function calcularCinetica(){
-  const masa=parseFloat($("masa").value), escala=parseFloat($("escala").value);
+  const masa=parseFloat($("masa").value), escala=escalaActual().valor;
   const carga=parseFloat($("carga").value)||0, mu=parseFloat($("mu").value);
   const key=[masa,escala,$("apoyo").value,carga,mu,frames.length,v.videoWidth,v.videoHeight].join("|");
   if(cineticaCache&&key===cineticaKey) return cineticaCache;
@@ -724,7 +802,10 @@ function calcularCinetica(){
     const vx=vCom[0][i], vy=vCom[1][i];
     out.velCom.push(hay(vx,vy)?Math.hypot(vx,vy):null);
     out.acelCom.push(hay(ax,ay)?Math.hypot(ax,ay):null); out.velComX.push(vx); out.velComY.push(vy);
-    let fx=frsX, fy=frsY, mDist=0, rota=!conFrs||$("apoyo").value!=="simple"; const mom={};
+    // Simétrico: supuesto declarado, cada pierna recibe la mitad de la
+    // FRS; las masas de de Leva ya son de un solo lado, no se dividen.
+    const reparto={simple:1,simetrico:.5}[$("apoyo").value]||null;
+    let fx=frsX*reparto, fy=frsY*reparto, mDist=0, rota=!conFrs||!reparto; const mom={};
     for(const seg of ["pie","pierna","muslo"]){
       const d=datos[seg], cm=d.cms[i], dist=pos[d.dist][i], prox=pos[d.prox][i];
       if(rota||!cm||!dist||!prox||!hay(d.I,d.ax[i],d.ay[i],d.alfa[i])){mom[seg]=null;rota=true;continue;}
@@ -760,11 +841,11 @@ function graficaIndividual(cv,sd){
   if(!frames.length) return;
   const series=sd.series();
   if(!series){c.fillStyle="#8b98a9";c.font="600 18px Inter,system-ui";c.textAlign="center";
-    c.fillText("sin dato: declara masa y escala",W/2,H/2);c.textAlign="left";return;}
+    c.fillText("sin dato: declara distancia o tibia",W/2,H/2);c.textAlign="left";return;}
   const limpios=series.flatMap(x=>x.vals).filter(x=>x!==null&&isFinite(x));
   if(!limpios.length){c.fillStyle="#8b98a9";c.font="600 18px Inter,system-ui";c.textAlign="center";
-    c.fillText(["Momento","Potencia","Trabajo"].includes(sd.grupo)&&$("apoyo").value!=="simple"
-      ?"sin dato: solo se calcula en apoyo simple":"sin dato",W/2,H/2);c.textAlign="left";return;}
+    c.fillText(["Momento","Potencia","Trabajo"].includes(sd.grupo)&&!["simple","simetrico"].includes($("apoyo").value)
+      ?"sin dato: declara el reparto entre piernas":"sin dato",W/2,H/2);c.textAlign="left";return;}
   let min=Math.min(...limpios),max=Math.max(...limpios);
   if(sd.grupo==="Eslabones"){min=-180;max=180;}
   if(sd.grupo==="Ángulos"){min=0;max=200;}
@@ -832,7 +913,7 @@ function graficaModo(g,modoForzado){
   let min=modo==="eslabones"?-180:0, max=modo==="eslabones"?180:200;
   if(["momentos","potencia","fuerza"].includes(modo)){
     if(!cin){gtx.fillStyle="#93a3b5";gtx.font="600 24px Inter,system-ui";gtx.textAlign="center";
-      gtx.fillText("Cinética sin dato: declara masa y escala",W/2,H/2);gtx.textAlign="left";return;}
+      gtx.fillText("Cinética sin dato: declara distancia o tibia",W/2,H/2);gtx.textAlign="left";return;}
     const series=modo==="momentos"?[cin.cadera,cin.rodilla,cin.tobillo]
       :modo==="potencia"?[cin.potCadera,cin.potRodilla,cin.potTobillo]
       :[cin.frsY,cin.frsX,cin.friccionReq,cin.friccionDisp];
@@ -857,7 +938,7 @@ function graficaModo(g,modoForzado){
   }
   gtx.textAlign="left"; gtx.fillStyle="#c8d4e2"; gtx.font="700 19px Inter,system-ui";
   gtx.fillText(modo==="eslabones"?"Inclinación (grados)":modo==="angulos"?"Ángulo articular (grados)"
-    :modo==="momentos"?"Momento neto estimado (N·m)":modo==="potencia"?"Potencia articular estimada (W)"
+    :modo==="momentos"?"Momento neto estimado por pierna (N·m)":modo==="potencia"?"Potencia articular estimada (W)"
     :"Fuerza estimada (N): reacción, fricción requerida y disponible",P,34);
   const curvas = modo==="eslabones"
     ? ESLABONES.map(m=>({nombre:m[0],c:m[3],vals:serieEslabon(m)}))
@@ -949,7 +1030,7 @@ const SERIES_INDIVIDUALES=[
   {grupo:"Aceleración",nombre:"Angular",c:"#5b8cff",unidad:"°/s²",
     series:()=>Object.keys(ANGULOS).filter(n=>n.endsWith("izq"))
       .map(n=>({nombre:n,c:ANGULOS[n].c,vals:derivarSerie(derivarSerie(serie(n)))}))},
-  {grupo:"Momento",nombre:"Articular neto",c:"#ff8c00",unidad:"N·m",
+  {grupo:"Momento",nombre:"Neto por pierna",c:"#ff8c00",unidad:"N·m",
     series:()=>{const c=calcularCinetica();return c?[
       {nombre:"Cadera",c:"#ff8c00",vals:c.cadera},{nombre:"Rodilla",c:"#ff3333",vals:c.rodilla},
       {nombre:"Tobillo",c:"#ff00ff",vals:c.tobillo}]:null;}},
@@ -1043,9 +1124,9 @@ $("cuadro").addEventListener("click",()=>{v.pause();v.currentTime+=pasoCuadro;})
 let ultimaFirma="";
 (function loop(){ dibujar();
   if(!analizando){
-    const firma=[v.currentTime,frames.length,frames[0]?.t,$("masa").value,$("escala").value,$("apoyo").value,
+    const firma=[v.currentTime,frames.length,frames[0]?.t,$("masa").value,$("distancia").value,$("tibia").value,$("tipoMov").value,$("apoyo").value,
       $("filtrar").checked,(window.__repsHML||[]).length,activos("ang",ANGULOS).join()].join("|");
-    if(firma!==ultimaFirma){ ultimaFirma=firma; grafica(); graficasEslabon(); }
+    if(firma!==ultimaFirma){ ultimaFirma=firma; pintarCalidad(); grafica(); graficasEslabon(); }
   }
   requestAnimationFrame(loop); })();
 </script>
