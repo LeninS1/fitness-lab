@@ -136,7 +136,7 @@
         <button class="sec" id="cargarDrive">Cargar desde Drive</button>
         <button class="sec" id="protocoloBtn" aria-expanded="false" aria-controls="protocoloPop">Cómo grabar</button>
       </div>
-      <div id="protocoloPop" class="sub" hidden style="margin-bottom:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);line-height:1.5">Cámara fija de 2 a 6 m, lente 1×, a la altura de la cadera, lado izquierdo de perfil,
+      <div id="protocoloPop" class="sub" hidden style="margin-bottom:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);line-height:1.5">Cámara fija de 2 a 6 m, lente 1×, a la altura de la cadera, de perfil por cualquier lado,
         cuerpo completo con margen, buena luz, 1080p a 60 cuadros/s. <a href="https://github.com/LeninS1/fitness-lab/blob/main/hybrid-mechanics-lab/PROTOCOLO-GRABACION-HML.md" target="_blank" rel="noopener" style="color:var(--accent,#f5c518)">Protocolo completo</a></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
         <div class="campo"><span id="distTxt">Distancia de la cámara</span>
@@ -235,11 +235,11 @@
 <div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #2a3d59;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=23dice"></script>
-<script src="lector-video.js?v=23dice"></script>
-<script src="apoyos.js?v=23dice"></script>
-<script src="movimientos.js?v=23dice"></script>
-<script src="cinetica-hml.js?v=23dice"></script>
+<script src="perfil-atleta.js?v=23dicf"></script>
+<script src="lector-video.js?v=23dicf"></script>
+<script src="apoyos.js?v=23dicf"></script>
+<script src="movimientos.js?v=23dicf"></script>
+<script src="cinetica-hml.js?v=23dicf"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const v = $("v"), ov = $("ov"), ctx = ov.getContext("2d");
@@ -283,6 +283,9 @@ function controlCalidad(){
   add(comp>=.8*n?"ok":"falla","Lado "+(ladoDerecho?"derecho":"izquierdo")+" visible y dentro del cuadro en "+pct(comp));
   const dos=frames.filter(f=>["HIP","KNEE","ANKLE"].every(k=>f.pts["LEFT_"+k]&&f.pts["RIGHT_"+k])).length;
   add(dos>=.8*n?"ok":"sd",dos?"Ambas piernas visibles en "+pct(dos)+": la simetría sale solo de esos cuadros":"Lado derecho tapado: simetría sin dato");
+  { const a=apoyoVisto(), N={pies:"los pies",manos:"las manos",manosPies:"manos y pies"}, S=$("soporte").value;
+    if(a&&a.en&&$("tipoMov").value!=="desplazamiento") add(SOPORTE_DE[a.en]===S||(a.en==="pies"&&S==="pies,espalda")?"ok":"falla","En el video se queda fijo el apoyo de "+N[a.en]+
+      (SOPORTE_DE[a.en]===S||(a.en==="pies"&&S==="pies,espalda")?"":": no coincide con «Se apoya en»")); }
   if(frente()===null) add("aviso","No se ve hacia dónde mira el atleta: los signos de momento y FRS horizontal no son confiables");
   const ancho=mediana(frames.map(f=>{const a=f.pts.LEFT_SHOULDER,b=f.pts.RIGHT_SHOULDER,c=f.pts.LEFT_HIP;
     return a&&b&&c?Math.abs(a[0]-b[0])*asp/Math.hypot((a[0]-c[0])*asp,a[1]-c[1]):null;}));
@@ -387,6 +390,7 @@ $("archivo").addEventListener("change", e=>{
 /* Todo video nuevo pasa por aquí, venga del teléfono o de Drive: borra
    cuadros, reps y veredicto del anterior y ajusta la proporción. */
 function ponerVideo(f,nombre){
+  olvidarDetectado();
   frames=[]; cineticaCache=null; window.__repsHML=[]; ultimoVeredicto="";
   $("verVeredicto").hidden=$("aVectorial").hidden=true; $("veredicto").hidden=true;
   if(v.src.startsWith("blob:")) URL.revokeObjectURL(v.src);
@@ -439,15 +443,12 @@ $("procesar").addEventListener("click", async ()=>{
     // El lado que da a la cámara es el que se mide; el otro queda tapado.
     const derecho=LectorVideo.ladoVisible(cuadros)==="RIGHT_";
     frames=derecho?LectorVideo.cambiarLado(cuadros):cuadros; pasoCuadro=paso; rotularLado(derecho);
-    const visto=soporteDelVideo(), elegido=!!$("movimiento").value; let nota="";
-    if(!elegido){ if(visto) $("soporte").value=visto; nota=" Elige el movimiento para la cinética y la técnica ideal"+(visto==="manos"?"; parece apoyado en las manos.":"."); }
-    else if(visto==="manos"&&!soportesVideo().includes("manos")) nota=" El video parece apoyado en las manos: revisa el movimiento elegido.";
     $("prog").hidden=true; v.currentTime=0;
     const conDet=frames.filter(f=>Object.keys(f.pts).length).length;
     window.__estadoHML=`${frames.length} cuadros analizados, detección en ${conDet}.`;
     $("estado").textContent=window.__estadoHML+` ${(1/paso).toFixed(1)} cuadros/s`+
-      (medido?" medidos.":" supuestos: el navegador no permite medirlos; los tiempos y velocidades dependen de ese dato.")+nota;
-    analizando=false;
+      (medido?" medidos.":" supuestos: el navegador no permite medirlos; los tiempos y velocidades dependen de ese dato.");
+    analizando=false; $("estado").textContent+=sugerirMovimiento();
     dibujar(); grafica(); resumen();
   }catch(err){
     $("estado").textContent="Error al analizar: "+err.message+". Si el video es HEVC, conviértelo a H.264 y vuelve a subirlo.";
@@ -630,22 +631,36 @@ $("movimiento").addEventListener("change",()=>{ const m=MovimientosHML[$("movimi
   $("soporte").value=m.soporte; $("cargaEn").value=m.carga;
   if(!$("tipoMov").value) $("tipoMov").value="compuesto"; if($("apoyo").value==="sin-dato") $("apoyo").value="simetrico";
   if(frames.length){cineticaCache=null;grafica();} });
+/* Si no eliges movimiento, el apoyo sale del video: el punto que no se
+   mueve. Con las manos fijas, muñeca bajo el hombro es dips y arriba es
+   dominada. Con los pies fijos caben muchos: ese lo eliges tú. */
+const apoyoVisto=()=>frames.length?memoriza("apoyoVisto",()=>LectorVideo.apoyo(frames,aspecto(),"LEFT_")):null;
+const SOPORTE_DE={pies:"pies",manos:"manos",manosPies:"pies,manos"}; let movAuto=false;
+$("movimiento").addEventListener("change",e=>{ if(e.isTrusted) movAuto=false; });
+$("soporte").addEventListener("change",()=>{ movAuto=false; });
+function olvidarDetectado(){ if(!movAuto) return; // lo detectado vale solo para ese video
+  movAuto=false; $("movimiento").value=""; $("soporte").value="pies"; $("cargaEn").value="hombros"; $("apoyo").value="sin-dato"; }
+function sugerirMovimiento(){
+  olvidarDetectado();
+  const a=apoyoVisto(); if($("movimiento").value) return "";
+  if(!a||!a.en||a.en==="pies"||$("soporte").value!=="pies") return " Elige el movimiento para la cinética y la técnica ideal.";
+  $("movimiento").value=a.en==="manosPies"?"pushUp":a.manoArriba?"pullUp":"barDips"; movAuto=true;
+  $("movimiento").dispatchEvent(new Event("change"));
+  return " Movimiento detectado: "+MovimientosHML[$("movimiento").value].nombre+". Cámbialo si no es.";
+}
 const soportesVideo=()=>$("soporte").value.split(",");
 /* Cuadros en que el apoyo está quieto (lector-video.js): sin la llegada ni
    la salida. En desplazamientos el apoyo cambia y cuenta todo el video. */
 function tramoUtil(){
   return $("tipoMov").value==="desplazamiento"?null:tramoDe($("soporte").value==="manos"?"LEFT_WRIST":"LEFT_ANKLE");
 }
-/* Dónde se apoya según el video: el punto que más tiempo se queda quieto.
-   Es una sugerencia; el movimiento elegido manda. */
-function soporteDelVideo(){
-  const d=k=>{const u=tramoDe(k);return u?u[1]-u[0]:0;}, mano=d("LEFT_WRIST"), pie=d("LEFT_ANKLE");
-  return mano>fsVideo()*3&&mano>1.3*pie?"manos":pie>0?"pies":null;
-}
 function tramoDe(k){
   return memoriza("tramo"+k,()=>{ const c=cuadrosF(true), a=aspecto(), xy=n=>[c.map(f=>f.pts[n]?f.pts[n][0]*a:null),c.map(f=>f.pts[n]?-f.pts[n][1]:null)];
     const K=xy("LEFT_KNEE"),A=xy("LEFT_ANKLE"), u=mediana(K[0].map((x,i)=>x===null||A[0][i]===null?null:Math.hypot(x-A[0][i],K[1][i]-A[1][i])));
-    const r=u?LectorVideo.tramoApoyado(LectorVideo.sitio(xy(k),u),fsVideo()):null, m=Math.round(.2*fsVideo()), n=frames.length;
+    let r=u?LectorVideo.tramoApoyado(LectorVideo.sitio(xy(k),u),fsVideo()):null; const v=apoyoVisto();
+    // En dips o dominada, fuera el rato con los pies todavía en la base.
+    if(r&&v&&v.en==="manos"&&k==="LEFT_WRIST"&&v.i0<r[1]&&v.i1>r[0]) r=[Math.max(r[0],v.i0),Math.min(r[1],v.i1)];
+    const m=Math.round(.2*fsVideo()), n=frames.length;
     // Medio paso adentro: al llegar o soltar, el punto aún se está moviendo.
     return r&&[r[0]>m?r[0]+m:0,r[1]<n-1-m?r[1]-m:n-1]; });
 }
@@ -803,7 +818,7 @@ $("aVectorial").addEventListener("click",()=>{
   if(!serie){$("estado").textContent="No se ve lo suficiente de la pierna y el tronco para armar el mecanismo.";return;}
   idEnviado=String(Date.now()); limpiarContraste();
   if(!PerfilAtleta.sesion.guardar("video",{id:idEnviado,clave:perfilActual?.clave||null,cargaKg:cargaKg()||null,
-    mov:$("movimiento").value||null,cargaEn:$("cargaEn").value,t:v.currentTime,...serie})){
+    mov:$("movimiento").value||null,cargaEn:$("cargaEn").value,t:v.currentTime,tramo:tramoUtil(),...serie})){
     $("estado").textContent="El navegador no permite pasar datos entre páginas en este modo.";return;}
   v.pause(); // pestaña nueva: el video analizado no se pierde
   if(!window.open("analisis-vectorial.html?real=video","_blank")) location.href="analisis-vectorial.html?real=video";
@@ -897,16 +912,16 @@ function graficaIndividual(cv,sd){
   if(sd.grupo==="Ángulos"){min=0;max=200;}
   const pad=(max-min)*0.12||10; min-=pad; max+=pad;
   const num=a=>max-min<20?a.toFixed(1):Math.round(a); // sin decimales, 0.4 m/s salía como 0
-  const tmax=frames[frames.length-1].t||1;
-  const X=t=>P+(t/tmax)*(W-P-R), Y=a=>H-B-((a-min)/(max-min))*(H-T-B);
+  const util=tramoUtil(), tmin=util?frames[util[0]].t:0, tmax=frames[util?util[1]:frames.length-1].t||1; cv.tiempo=[tmin,tmax]; // el eje es el tramo medido
+  const X=t=>P+(t-tmin)/((tmax-tmin)||1)*(W-P-R), Y=a=>H-B-((a-min)/(max-min))*(H-T-B);
   c.font="600 16px Inter,system-ui"; c.textAlign="right";
   for(let k=0;k<=4;k++){const a=min+(max-min)*k/4,y=Y(a);
     c.strokeStyle=Math.abs(a)<(max-min)/20?"#3d5878":"#1a2940";c.lineWidth=1;
     c.beginPath();c.moveTo(P,y);c.lineTo(W-R,y);c.stroke();
     c.fillStyle="#e8eef5";c.fillText(num(a),P-8,y+5);}
   c.textAlign="center";c.fillStyle="#e8eef5";
-  const pasoT=tmax>20?5:tmax>10?2:1;
-  for(let tt=0;tt<=tmax;tt+=pasoT)c.fillText(tt+"s",X(tt),H-B+28);
+  const pasoT=tmax-tmin>20?5:tmax-tmin>10?2:1;
+  for(let tt=Math.ceil(tmin/pasoT)*pasoT;tt<=tmax;tt+=pasoT)c.fillText(tt+"s",X(tt),H-B+28);
   c.textAlign="left";
   for(const serieDef of series){
     c.strokeStyle=serieDef.c;c.lineWidth=3;c.lineJoin="round";c.lineCap="round";
@@ -917,11 +932,11 @@ function graficaIndividual(cv,sd){
     /* Ninguna línea desaparece: donde no hay medida sigue recta y punteada,
        para no confundir «no se vio» con un dato. */
     const vistos=serieDef.vals.map((a,i)=>a!==null&&isFinite(a)?i:-1).filter(i=>i>=0);
-    if(vistos.length){ const val=i=>Y(serieDef.vals[i]), a0=vistos[0], z=vistos[vistos.length-1];
+    if(vistos.length){ const val=i=>Y(serieDef.vals[i]), a0=vistos[0], z=vistos[vistos.length-1], [ini,fin]=util||[0,frames.length-1]; // solo dentro del tramo medido
       c.save();c.globalAlpha=.5;c.lineWidth=2;c.setLineDash([3,6]);c.beginPath();
-      if(a0>0){c.moveTo(X(frames[0].t),val(a0));c.lineTo(X(frames[a0].t),val(a0));}
+      if(a0>ini){c.moveTo(X(frames[ini].t),val(a0));c.lineTo(X(frames[a0].t),val(a0));}
       vistos.forEach((i,k)=>{const j=vistos[k+1]; if(j>i+1){c.moveTo(X(frames[i].t),val(i));c.lineTo(X(frames[j].t),val(j));}});
-      if(z<frames.length-1){c.moveTo(X(frames[z].t),val(z));c.lineTo(X(frames[frames.length-1].t),val(z));}
+      if(z<fin){c.moveTo(X(frames[z].t),val(z));c.lineTo(X(frames[fin].t),val(z));}
       c.stroke();c.restore(); }
     const f=buscar(v.currentTime);
     if(f){const idx=frames.indexOf(f),a=serieDef.vals[idx];
@@ -932,7 +947,7 @@ function graficaIndividual(cv,sd){
     c.strokeStyle="rgba(255,212,0,.45)";c.lineWidth=1.2;c.setLineDash([5,5]);
     c.beginPath();c.moveTo(X(r.t),T-6);c.lineTo(X(r.t),H-B);c.stroke();c.setLineDash([]);
   }
-  const cx=X(v.currentTime);
+  const cx=X(Math.max(tmin,Math.min(tmax,v.currentTime)));
   c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=1.6;
   c.beginPath();c.moveTo(cx,T-6);c.lineTo(cx,H-B);c.stroke();
   const fcur=buscar(v.currentTime);
@@ -1008,8 +1023,8 @@ SERIES_INDIVIDUALES.forEach((serieDef,i)=>{
 for(const cv of Object.values(lienzos)){
   let arrastrando=false;
   const ir=e=>{ if(!frames.length||analizando) return;
-    const r=cv.getBoundingClientRect(), W=cv.ancho||r.width, x=(e.clientX-r.left)*(W/r.width), tmax=frames[frames.length-1].t||1;
-    v.currentTime=Math.max(0,Math.min(tmax,(x-64)/(W-64-16)*tmax)); };
+    const r=cv.getBoundingClientRect(), W=cv.ancho||r.width, x=(e.clientX-r.left)*(W/r.width), [t0,t1]=cv.tiempo||[0,1];
+    v.currentTime=Math.max(t0,Math.min(t1,t0+(x-64)/(W-64-16)*(t1-t0))); };
   cv.style.cursor="ew-resize"; cv.style.touchAction="pan-y";
   cv.addEventListener("pointerdown",e=>{ arrastrando=true; v.pause(); cv.setPointerCapture(e.pointerId); ir(e); });
   cv.addEventListener("pointermove",e=>{ if(arrastrando) ir(e); });

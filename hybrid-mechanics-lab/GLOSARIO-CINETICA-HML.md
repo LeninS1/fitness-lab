@@ -388,3 +388,10 @@ código. `calcular_cinetica.py` ya era sistema completo de Leva.
 - **Límite:** si no se ve el pie, el signo no es confiable y se avisa.
 - **Carga externa:** se declara en kg en el Panel, y si va apoyada en
   hombros o en manos. Se mueve con ese punto, no con el tronco.
+
+### Detección del apoyo en el video (23 Dic 2026)
+
+El apoyo es el punto que no se mueve: se busca el rato más largo en que la
+muñeca o el tobillo se queda dentro de 0.3 tibias. En dips y dominada se
+quita además el rato con los pies en la base. Umbrales: Decisión HML,
+probados con un video real (bar dips) y con los demás movimientos simulados.

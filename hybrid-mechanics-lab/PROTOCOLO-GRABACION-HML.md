@@ -18,7 +18,7 @@ marcan como no comparables. Sin dato = no se inventa.
 - **Plano lateral** para movimientos sagitales (Sled Push, Lunges,
   Burpee Broad Jump): eje óptico perpendicular al plano del movimiento.
 - **Altura**: aproximadamente a la altura de la cadera del atleta.
-- **Lado**: el izquierdo hacia la cámara; el panel calcula ese lado.
+- **Lado**: cualquiera, de perfil; el panel detecta y calcula el lado visible.
 - **Lente**: 1×. Nunca gran angular (0.5×): deforma la imagen y crea
   movimientos falsos (Robertson cap. 1, p. 15). Sin zoom durante la toma.
 - **Distancia**: de 2 a 6 m, según la tabla de Control de Calidad.
@@ -90,7 +90,7 @@ más que la tolerancia de la última columna, el video es no comparable.
 | Criterio | Bien | Aviso | Falla |
 |---|---|---|---|
 | Cuerpo detectado | ≥80% de cuadros | | <80% |
-| Lado izquierdo completo en cuadro | ≥80% | | <80% |
+| Lado visible completo en cuadro | ≥80% | | <80% |
 | Perfil: ancho de hombros / tronco | ≤0.35 | >0.35 | |
 | Cuadros por segundo | ≥50 | 28-49 | <28 |
 | Resolución, lado menor | ≥1080 px | menor | |

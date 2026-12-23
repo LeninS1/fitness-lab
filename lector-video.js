@@ -117,6 +117,13 @@ async function leer(v,{estado=()=>{},progreso=()=>{},seguir=()=>true}={}){
    null sin dato. De pie, de talón a punta. Acostado o en plancha el pie
    no lo dice: manda de tobillo a hombro. */
 function frente(cuadros,asp,lado="LEFT_"){
+  /* Rodilla y codo solo doblan hacia un lado: si alguno se ve doblado, eso
+     decide. Sirve colgado, en dips o en hip thrust, donde el pie engaña. */
+  const doblez=(a,b,c,signo)=>mediana(cuadros.map(f=>{const p=f.pts[lado+a],q=f.pts[lado+b],r=f.pts[lado+c]; if(!p||!q||!r) return null;
+    const u=[(q[0]-p[0])*asp,q[1]-p[1]],w=[(r[0]-q[0])*asp,r[1]-q[1]]; return signo*Math.atan2(u[0]*w[1]-u[1]*w[0],u[0]*w[0]+u[1]*w[1])*180/Math.PI;}))||0;
+  const rod=doblez("HIP","KNEE","ANKLE",1), cod=doblez("SHOULDER","ELBOW","WRIST",-1);
+  if(Math.abs(rod)>15) return Math.sign(rod);
+  if(Math.abs(cod)>25&&Math.abs(cod)<140) return Math.sign(cod); // casi cerrado y abierto hacia afuera, el codo no dice
   const dif=(a,b)=>{const d=cuadros.map(f=>{const p=f.pts[lado+a],q=f.pts[lado+b];return p&&q?[(q[0]-p[0])*asp,q[1]-p[1]]:null;}).filter(Boolean);
     return d.length?[mediana(d.map(x=>x[0])),mediana(d.map(x=>x[1]))]:null;};
   const c=dif("ANKLE","SHOULDER"), p=dif("HEEL","FOOT_INDEX");
@@ -152,6 +159,33 @@ function tramoApoyado(lugar,fs,radio=.35){
     if(ok){ if(a<0) a=i; u=i; } else if(a>=0&&(i===n||i-u>hueco)){ if(!r||u-a>r[1]-r[0]) r=[a,u]; a=-1; } }
   return r&&r[1]-r[0]>=fs?r:null;
 }
+/* Dónde se apoya el cuerpo y en qué tramo del video ocurre el ejercicio:
+   el punto de apoyo no se mueve. Se busca el rato más largo en que la
+   muñeca o el tobillo se queda en su lugar (0.3 tibias; se perdona hasta
+   0.5 s de brinco). Umbrales: decisión HML, ajustados con video real.
+   en: "manos", "pies", "manosPies" o null. */
+function apoyo(cuadros,asp,lado=ladoVisible(cuadros)){
+  const n=cuadros.length, todo={en:null,i0:0,i1:n-1}; if(n<MIN_TRAMO) return todo;
+  const dt=cuadros[1].t-cuadros[0].t, xy=(f,k)=>f.pts[lado+k]?[f.pts[lado+k][0]*asp,f.pts[lado+k][1]]:null;
+  const tibia=mediana(cuadros.map(f=>{const a=xy(f,"ANKLE"),b=xy(f,"KNEE");return a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):null;})); if(!tibia) return todo;
+  const quieto=k=>{ const p=cuadros.map(f=>xy(f,k)), celda={}, id=q=>Math.round(q[0]/tibia/.3)+","+Math.round(q[1]/tibia/.3);
+    p.forEach(q=>{if(q) celda[id(q)]=(celda[id(q)]||0)+1;}); const top=Object.entries(celda).sort((a,b)=>b[1]-a[1])[0]; if(!top) return null;
+    const de=p.filter(q=>q&&id(q)===top[0]), c=[0,1].map(e=>mediana(de.map(q=>q[e])));
+    let mejor=null, ini=-1, ult=-1; const cierra=()=>{if(ini>=0&&(!mejor||ult-ini>mejor[1]-mejor[0])) mejor=[ini,ult];};
+    p.forEach((q,i)=>{ if(q&&Math.hypot(q[0]-c[0],q[1]-c[1])<.3*tibia){ if(ini<0||(i-ult)*dt>.5){cierra();ini=i;} ult=i; } }); cierra();
+    return mejor; };
+  const m=quieto("WRIST"), p=quieto("ANKLE"), dura=q=>q?q[1]-q[0]:0, g=dura(m)>dura(p)?m:p;
+  if(!g||(dura(g)*dt<3&&dura(g)<.6*n)||dura(g)<.3*n) return todo; // sin apoyo fijo: carrera, desplantes caminando
+  const junto=m&&p?Math.min(m[1],p[1])-Math.max(m[0],p[0]):0;
+  let en=junto>.8*dura(g)?"manosPies":g===m?"manos":"pies";
+  if(en==="manosPies"){ // de pie con las manos quietas no es apoyo en manos: ahí la muñeca queda lejos del suelo
+    const d=mediana(cuadros.slice(g[0],g[1]+1).map(f=>{const a=xy(f,"ANKLE"),b=xy(f,"WRIST");return a&&b?a[1]-b[1]:null;})); if(d>tibia) en="pies"; }
+  let [i0,i1]=g;
+  // Colgado o en dips: fuera el rato en que los pies siguen apoyados al subir o al bajar.
+  if(en==="manos"&&p&&dura(p)*dt>1){ const mitad=(i0+i1)/2; if(p[0]<=i0+1/dt&&p[1]<mitad) i0=Math.max(i0,p[1]); else if(p[1]>=i1-1/dt&&p[0]>mitad) i1=Math.min(i1,p[0]); }
+  const alto=mediana(cuadros.slice(i0,i1+1).map(f=>{const a=xy(f,"SHOULDER"),b=xy(f,"WRIST");return a&&b?a[1]-b[1]:null;}));
+  return {en,i0,i1,manoArriba:alto>0};
+}
 function mecanismo(cuadros,W,H){
   const CADENA=["ANKLE","KNEE","HIP","SHOULDER","ELBOW","WRIST"], asp=W/H, n=cuadros.length;
   const visto=l=>cuadros.filter(f=>CADENA.slice(0,4).every(k=>f.pts[l+k])).length;
@@ -175,5 +209,5 @@ function mecanismo(cuadros,W,H){
     mano:sitio(P[5],tibia), pie:sitio(P[0],tibia),
     alto:P[0][1].map(y=>y===null||!tibia?null:Math.round(y/tibia*1e3)/1e3)};
 }
-window.LectorVideo={NOMBRES,CORTE_HZ,mediana,butterworth,residuos,corteAutomatico,filtrar,leer,frente,mecanismo,sitio,tramoApoyado,ladoVisible,cambiarLado};
+window.LectorVideo={NOMBRES,CORTE_HZ,mediana,butterworth,residuos,corteAutomatico,filtrar,leer,frente,mecanismo,sitio,tramoApoyado,ladoVisible,cambiarLado,apoyo};
 })();

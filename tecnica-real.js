@@ -64,7 +64,7 @@ function preparar(){
   const D = real.dato, s = D.poses.map(p => { const v = angulos(p, 0)[guia.art]; return v === null ? null : guia.signo * v; });
   // Solo cuenta mientras el apoyo del movimiento está quieto.
   const apoyo = ApoyosHML.soportesDe(movimientoActual()), lugar = apoyo.includes("pies") ? D.pie : apoyo.includes("manos") ? D.mano : null;
-  const util = lugar && LectorVideo.tramoApoyado(lugar, 1 / (D.ts[1] - D.ts[0])); real.util = util;
+  const util = D.tramo && D.mov === estadoMov.nombre ? D.tramo : lugar && LectorVideo.tramoApoyado(lugar, 1 / (D.ts[1] - D.ts[0])); real.util = util;
   if (util) for (let i = 0; i < s.length; i++) if (i < util[0] || i > util[1]) s[i] = null;
   const vistos = s.filter(v => v !== null), n = s.length;
   const min = Math.min(...vistos), rom = Math.max(...vistos) - min;
@@ -209,6 +209,8 @@ function resumenRep(){ // punto clave y diferencia media en toda la repetición
   ARTS.forEach(n => { r.ideal[n] = a[n]; r.media[n] = cuenta[n] >= 21 ? suma[n] / cuenta[n] : null; r.clave[n] = a[n] === null || b[n] === null ? null : vuelta(b[n] - a[n]); });
   return real.media = r;
 }
+// Colgado de las manos, las piernas van libres: se miden, pero no son error de técnica.
+const seJuzga = n => soportes().join() !== "manos" || CARGAN.manos.includes(n);
 let filas = null;
 function pintarTabla(aI, aR, m, completo){
   const res = resumenRep(), con = v => v === null || v === undefined ? "—" : String(Math.round(v)), sig = v => v === null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v));
@@ -221,12 +223,12 @@ function pintarTabla(aI, aR, m, completo){
     const qI = reparto(), qR = completo ? conPose(m.pose, m.raiz, reparto) : null, pct = q => ARTS.map((_, i) => q && i < 3 ? Math.round(q[i] * 100) + "%" : "—");
     if (qI || qR) tabla.push(["Sostiene ideal", pct(qI)], ["Sostiene real", pct(qR)]); }
   pintarEficacia();
-  const mayor = ARTS.reduce((a, n) => dif[n] !== null && (a === null || Math.abs(dif[n]) > Math.abs(dif[a])) ? n : a, null);
+  const mayor = ARTS.reduce((a, n) => dif[n] !== null && seJuzga(n) && (a === null || Math.abs(dif[n]) > Math.abs(dif[a])) ? n : a, null);
   const cuerpo = $("cmpCuerpo");
   if (!filas || filas.length !== tabla.length){ cuerpo.textContent = ""; filas = tabla.map(() => { const tr = document.createElement("tr"); for (let i = 0; i < 6; i++) tr.appendChild(document.createElement("td")); cuerpo.appendChild(tr); return tr; }); }
   tabla.forEach(([n, v, clase], f) => { filas[f].className = clase || ""; [n, ...v].forEach((x, i) => { const td = filas[f].children[i]; if (td.textContent !== x) td.textContent = x;
     td.classList.toggle("mayor", clase === "dif" && i > 0 && ARTS[i - 1] === mayor && Math.abs(dif[mayor]) >= 5); }); });
-  const D = real.dato, q = rep(), top = ARTS.filter(n => res.clave[n] !== null && Math.abs(res.clave[n]) >= 5).sort((a, b) => Math.abs(res.clave[b]) - Math.abs(res.clave[a])).slice(0, 3);
+  const D = real.dato, q = rep(), top = ARTS.filter(n => seJuzga(n) && res.clave[n] !== null && Math.abs(res.clave[n]) >= 5).sort((a, b) => Math.abs(res.clave[b]) - Math.abs(res.clave[a])).slice(0, 3);
   const nota = [
     q.clip ? "No se reconoció una repetición de este movimiento" + (real.guia.rom === null ? ": no se ve " + real.guia.art : ": " + real.guia.art + " se mueve " + Math.round(real.guia.rom) + "°") + ". Revisa que el movimiento elegido sea el del video; se muestra el video completo."
       : "Ida " + (q.m - q.a).toFixed(2) + " s, vuelta " + (q.b - q.m).toFixed(2) + " s" + (q.entera ? "" : " (repetición cortada)") + ". En el punto clave: " +
@@ -307,7 +309,7 @@ function textoContraste(){
   if (ef !== null) L.push("Eficacia: logra " + Math.round(ef) + "% del recorrido de " + real.guia.art + " de la ideal.");
   L.push(ex === null ? "Eficiencia: sin dato; faltan masa, sexo o carga." : "Eficiencia: en el punto clave el esfuerzo es " + firmado(ex, "%") + " contra la ideal" + (n > 1 ? "; de la primera a la última, " + firmado(c.reps[0].extra, "%") + " a " + firmado(c.reps[n - 1].extra, "%") : "") + ".");
   if (ex !== null && ex < -5 && ef !== null && ef < 90) L.push("Cuesta menos porque recorre menos, no por mejor técnica.");
-  const d = ARTS.map(a => { const x = c.reps.map(r => r.a[a] === null || c.ideal.a[a] === null ? null : vuelta(r.a[a] - c.ideal.a[a])), m = prom(x), v = x.filter(q => q !== null);
+  const d = ARTS.filter(seJuzga).map(a => { const x = c.reps.map(r => r.a[a] === null || c.ideal.a[a] === null ? null : vuelta(r.a[a] - c.ideal.a[a])), m = prom(x), v = x.filter(q => q !== null);
     return { a, m, min:Math.min(...v), max:Math.max(...v), I:c.ideal.a[a] }; }).filter(x => x.m !== null && Math.abs(x.m) >= 8 && x.min * x.max > 0).sort((x, y) => Math.abs(y.m) - Math.abs(x.m)).slice(0, 3);
   L.push(d.length ? "Qué corregir (se repite en todas):" : "Ninguna articulación se aparta más de 8° de la ideal de forma constante.");
   d.forEach(x => { const i = ARTS.indexOf(x.a) + 1, MR = prom(c.reps.map(r => r.M && r.M[i] !== null ? Math.abs(r.M[i]) : null)), MI = c.ideal.M && c.ideal.M[i] !== null ? Math.abs(c.ideal.M[i]) : null;
@@ -335,6 +337,6 @@ window.TecnicaReal = {
 const c = PerfilAtleta.sesion.leer("video");
 if (c && (c.clave === null || c.clave === atleta) && Array.isArray(c.poses) && Array.isArray(c.ts) && Array.isArray(c.alto) && c.ts.length > 12 && c.poses.length === c.ts.length)
   poner({ ts:c.ts, poses:c.poses, alto:c.alto, mano:c.mano, pie:c.pie, lado:c.lado, frenteVisto:c.frenteVisto }, atleta,
-    { cargaKg:c.cargaKg || null, mov:c.mov, cargaEn:c.cargaEn, t:c.t, envio:c.id });
+    { cargaKg:c.cargaKg || null, mov:c.mov, tramo:Array.isArray(c.tramo) ? c.tramo : null, cargaEn:c.cargaEn, t:c.t, envio:c.id });
 else actualizar();
 })();
