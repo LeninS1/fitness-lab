@@ -479,6 +479,11 @@
   @media(max-width:560px){.cmGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .cmGrid .num b{font-size:12.5px;padding:4px 3px}
   .cmGrid .num span{white-space:normal;line-height:1.45}
+  .escena{position:relative}
+  #cmToggle{position:absolute;top:8px;right:8px;z-index:2;min-width:44px;min-height:32px;padding:4px 10px;border-radius:8px;
+    border:1px solid #475569;background:#0b1220;color:#94a3b8;font:700 12px/1 inherit;font-family:inherit;cursor:pointer}
+  #cmToggle[aria-pressed="true"]{background:#f5c518;border-color:#f5c518;color:#0b1220}
+  .cmGrid[hidden],.cmNota[hidden]{display:none}
   .cmNota{color:var(--muted);font-size:10.5px;line-height:1.35;margin-top:4px;flex:none}
   .cardTabla{--cajaAlto:30px;--cajaAncho:60px}
   .cardTabla col.colVal{width:calc(var(--cajaAncho) + 8px)}
@@ -580,7 +585,7 @@
   <div class="col colIzq">
   <section class="card">
     <h3>Mecanismo · perfil</h3>
-    <div class="escena"><canvas id="mecanismo"></canvas></div>
+    <div class="escena"><canvas id="mecanismo"></canvas><button id="cmToggle" type="button" aria-pressed="true" aria-label="Mostrar centro de masa" title="Mostrar u ocultar el centro de masa">CM</button></div>
     <div class="cmGrid" id="cmGrid" aria-label="Centro de masa">
       <div class="num"><b id="cmX">—</b><span>CM · horizontal al tobillo</span></div>
       <div class="num"><b id="cmY">—</b><span>CM · altura al suelo</span></div>
@@ -3078,7 +3083,21 @@ function registrarCambioCM(c){
   }
   s.previo = c;
 }
+let cmVisible = true;
+try { cmVisible = localStorage.getItem("hml-cm-visible") !== "0"; } catch (e) {}
+function mostrarCM(v){
+  cmVisible = !!v;
+  $("cmToggle").setAttribute("aria-pressed", String(cmVisible));
+  $("cmGrid").hidden = $("cmNota").hidden = !cmVisible;
+}
+$("cmToggle").addEventListener("click", () => {
+  mostrarCM(!cmVisible);
+  try { localStorage.setItem("hml-cm-visible", cmVisible ? "1" : "0"); } catch (e) {}
+  dibujar();
+});
+mostrarCM(cmVisible);
 function dibujarCM(X, W){
+  if (!cmVisible) return;
   const cm = centroMasa(); if (!cm.cuerpo) return;
   const ciclo = calcularRecorridoCM(), sueloY = X({ x:0, y:0 }).y;
   const traza = (lista, color) => { if (lista.length < 2) return;
