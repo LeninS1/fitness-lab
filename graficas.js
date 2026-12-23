@@ -61,7 +61,9 @@ function dibujar(cv, o){
       if (!junto || i % 5 === 4 || !i){ g.fillStyle = T.tenue; g.textAlign = "center"; g.fillText(String(i + 1), x, top - 5); } }); }
   // Series: donde no hubo medida queda el hueco
   g.save(); g.beginPath(); g.rect(P - 1, top - 3, R - P + 2, H - bot - top + 6); g.clip();
-  S.forEach(s => { const N = s.y.length, denso = N > 3 * (R - P); g.strokeStyle = s.c; g.lineWidth = denso ? 1.25 : 1.75; g.lineJoin = "round"; g.lineCap = "round"; g.beginPath(); let abierta = false;
+  // La de mayor recorrido va al fondo: así no tapa a las que se mueven menos.
+  const alcance = s => { const q = s.y.filter(hay).sort((a, b) => a - b), n = q.length - 1; return n < 0 ? 0 : q[Math.floor(.95 * n)] - q[Math.floor(.05 * n)]; };
+  (o.libre || S.length < 2 ? S : S.map(s => [alcance(s), s]).sort((a, b) => b[0] - a[0]).map(q => q[1])).forEach(s => { const N = s.y.length, denso = N > 3 * (R - P); g.strokeStyle = s.c; g.lineWidth = denso ? 1.25 : 1.75; g.lineJoin = "round"; g.lineCap = "round"; g.beginPath(); let abierta = false;
     for (let i = 0; i < N; i++){ if (!hay(s.y[i]) || !hay(s.x[i])){ abierta = false; continue; } const x = X(s.x[i]), v = Y(s.y[i]); abierta ? g.lineTo(x, v) : g.moveTo(x, v); abierta = true; }
     g.stroke(); });
   g.restore();

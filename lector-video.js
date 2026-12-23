@@ -54,6 +54,37 @@ function corteAutomatico(cuadros,asp,lado="LEFT_"){
   const fs=1/(cuadros[1].t-cuadros[0].t), r=["ANKLE","KNEE","HIP","SHOULDER"].flatMap(k=>[0,1].map(e=>residuos(cuadros.map(f=>{const p=f.pts[lado+k];return p?p[e]*(e?1:asp):null;}),fs))).filter(Boolean);
   return r.length?{corte:Math.min(Math.max(4,...r.map(q=>q.corte)),fs/4),ruido:mediana(r.map(q=>q.ruido))}:null;
 }
+/* Ángulo articular continuo. Con arco coseno, una articulación recta que
+   pasa de 179° a 181° regresaba a 179°: ese rebote no existe en el cuerpo y
+   al derivar era un pico de aceleración. Aquí conserva el signo: arriba de
+   180° es hiperextensión y abajo de 0° cruzó al otro lado. */
+function anguloContinuo(cuadros,[a,b,c],asp){
+  const s=cuadros.map(({pts})=>{ const p=pts[a],q=pts[b],r=pts[c]; if(!p||!q||!r) return null;
+    const x=[(p[0]-q[0])*asp,p[1]-q[1]],y=[(r[0]-q[0])*asp,r[1]-q[1]]; return Math.atan2(x[0]*y[1]-x[1]*y[0],x[0]*y[0]+x[1]*y[1])*180/Math.PI; });
+  // El lado del doblez lo dice el video: pesan más los cuadros claramente doblados.
+  const lado=s.reduce((t,x)=>x===null?t:t+Math.sin(x*Math.PI/180),0)<0?-1:1; let previo=null;
+  return s.map(x=>{ if(x===null) return null; let g=lado*x; if(previo===null){ if(g<-90) g+=360; } else g-=360*Math.round((g-previo)/360); return previo=g; });
+}
+/* Corte según el movimiento (Decisión HML, 23 Dic 2026): el filtro más
+   fuerte que aún no cambia los ángulos. Derivar dos veces multiplica el
+   ruido por la frecuencia al cuadrado, así que el corte por residuos, bueno
+   para posiciones, deja la aceleración hecha ruido: marcaba movimiento
+   donde el ángulo decía reposo. Tolerancia: 1.5% del mayor recorrido (unos 1.5°, lo que ya
+   se equivoca la detección), contra
+   la señal a 6 Hz. Un gesto lento queda cerca de 1.5-2 Hz; un salto pide cerca de 3.
+   El tobillo no decide: el pie es corto y su ángulo es el más ruidoso. */
+function corteMovimiento(cuadros,asp,lado="LEFT_"){
+  if(cuadros.length<4*MIN_TRAMO) return null;
+  const fs=1/(cuadros[1].t-cuadros[0].t), tope=Math.min(CORTE_HZ,fs/4), J=[["HIP","KNEE","ANKLE"],["SHOULDER","HIP","KNEE"],["HIP","SHOULDER","ELBOW"],["SHOULDER","ELBOW","WRIST"]];
+  const usa=[...new Set(J.flat())], solo=cuadros.map(f=>({t:f.t,pts:Object.fromEntries(usa.filter(k=>f.pts[lado+k]).map(k=>[k,f.pts[lado+k]]))}));
+  const angs=fc=>{ const F=filtrar(solo,fc); return J.map(j=>anguloContinuo(F,j,asp)); };
+  const ref=angs(tope), rom=Math.max(0,...ref.map(s=>{const v=s.filter(x=>x!==null).sort((a,b)=>a-b);return v.length?v[Math.floor(.98*(v.length-1))]-v[Math.floor(.02*(v.length-1))]:0;}));
+  if(rom<10) return null; // casi no se mueve: no hay de qué deducirlo
+  for(let fc=1.5;fc<tope;fc+=.25){
+    const ok=angs(fc).every((s,j)=>{ let t=0,m=0; s.forEach((x,i)=>{ if(x!==null&&ref[j][i]!==null){t+=(x-ref[j][i])**2;m++;} }); return !m||Math.sqrt(t/m)<=.015*rom; });
+    if(ok) return fc; }
+  return tope;
+}
 /* Los mismos cuadros con las coordenadas filtradas. Los ángulos salen de
    posiciones filtradas, no al revés (Winter §3.4). */
 function filtrar(cuadros,corte){
@@ -206,14 +237,14 @@ function apoyo(cuadros,asp,lado=ladoVisible(cuadros)){
   const alto=mediana(cuadros.slice(i0,i1+1).map(f=>{const a=xy(f,"SHOULDER"),b=xy(f,"WRIST");return a&&b?a[1]-b[1]:null;}));
   return {en,i0,i1,manoArriba:alto>0};
 }
-function mecanismo(cuadros,W,H){
+function mecanismo(cuadros,W,H,corte=CORTE_HZ){
   const CADENA=["ANKLE","KNEE","HIP","SHOULDER","ELBOW","WRIST"], asp=W/H, n=cuadros.length;
   const visto=l=>cuadros.filter(f=>CADENA.slice(0,4).every(k=>f.pts[l+k])).length;
   const lado=ladoVisible(cuadros);
   if(n<MIN_TRAMO||visto(lado)<.5*n) return null;
   const s=frente(cuadros,asp,lado), signo=s||1, fs=1/(cuadros[1].t-cuadros[0].t);
   const P=CADENA.map(k=>[0,1].map(e=>butterworth(cuadros.map(f=>{const p=f.pts[lado+k];
-    return p?(e?-p[1]:signo*p[0]*asp):null;}),fs)));
+    return p?(e?-p[1]:signo*p[0]*asp):null;}),fs,corte)));
   const cerca=(a,ref)=>a-360*Math.round((a-ref)/360), r1=x=>Math.round(x*10)/10;
   const poses=cuadros.map((_,i)=>{ const phi=[];
     for(let k=0;k<5;k++){ const x0=P[k][0][i],x1=P[k+1][0][i];
@@ -229,5 +260,5 @@ function mecanismo(cuadros,W,H){
     mano:sitio(P[5],tibia), pie:sitio(P[0],tibia),
     alto:P[0][1].map(y=>y===null||!tibia?null:Math.round(y/tibia*1e3)/1e3)};
 }
-window.LectorVideo={recuperar,NOMBRES,CORTE_HZ,mediana,butterworth,residuos,corteAutomatico,filtrar,leer,frente,mecanismo,sitio,tramoApoyado,ladoVisible,cambiarLado,apoyo};
+window.LectorVideo={recuperar,anguloContinuo,corteMovimiento,NOMBRES,CORTE_HZ,mediana,butterworth,residuos,corteAutomatico,filtrar,leer,frente,mecanismo,sitio,tramoApoyado,ladoVisible,cambiarLado,apoyo};
 })();

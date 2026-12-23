@@ -85,6 +85,24 @@ extremos hombros-caderas (CM 43.10% H / 37.82% M). (d) `panel.html` usa
 la misma tabla, filtro y regla de apoyo que `calcular_cinetica.py`. Esto
 sustituye los valores anteriores de tronco y radio en este glosario.
 
+## Coherencia entre gráficas (Lenin, 23 Dic 2026)
+
+Todas miden algo distinto del mismo movimiento: ninguna puede marcar
+reposo donde otra marca movimiento.
+
+- **Un solo filtro** para ángulos, velocidad, aceleración y fuerzas. En
+  automático es el más fuerte que no cambia los ángulos más de 1.5% del
+  mayor recorrido (Decisión HML, no cita). El corte por residuos sirve para
+  posiciones; al derivar dos veces deja ruido (Winter §3.4).
+- **Ángulo continuo:** pasar de 180° ya no rebota ni crea picos.
+- **Prueba en Control de Calidad:** qué parte de la señal se repite entre
+  repeticiones. En un video real de dips la aceleración del codo pasó de
+  17% a cerca de 88%; el ángulo, de 98% a 99%.
+- **Límite:** en golpes y aterrizajes este filtro baja el pico. Para eso
+  usa 6 Hz fijo y video a 60 cuadros/s o más.
+- **Fuera del Panel:** fricción, soporte y simetría. La fricción no incluía
+  la resistencia del trineo; necesitará su propio cálculo.
+
 ## Dónde se apoya y dónde nace el peso (Lenin, 23 Dic 2026)
 
 - **Apoyo:** pies, manos (dips, dominadas), pies y espalda (hip thrust),

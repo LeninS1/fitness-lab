@@ -180,11 +180,9 @@
         <div class="campo"><span id="cargaEnTxt">Carga apoyada en</span>
           <select id="cargaEn" aria-labelledby="cargaEnTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
             <option value="hombros">Hombros o espalda</option><option value="cadera">Cadera</option><option value="manos">Manos</option></select></div>
-        <div class="campo"><span id="muTxt">Fricción del piso <span style="text-transform:none">(μ)</span></span>
-          <input id="mu" type="number" min="0" max="2" step="0.01" placeholder="sin dato" aria-labelledby="muTxt"></div>
         <div class="campo"><span id="filtroTxt">Filtro de ruido</span>
           <select id="filtro" aria-labelledby="filtroTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
-            <option value="6">6 Hz, fijo</option><option value="auto">Automático, por residuos</option></select></div>
+            <option value="auto">Automático, según el movimiento</option><option value="6">6 Hz, fijo</option></select></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="escena" id="escena">
@@ -228,7 +226,7 @@
       <h3>Cinemática</h3>
       <div class="nums" id="numsCinematica" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#c9d4e3">—</b><span>COM x al tobillo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>COM y al suelo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Velocidad COM x</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Velocidad COM y</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Aceleración COM</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Vel. angular cadera</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Vel. angular rodilla</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Vel. angular tobillo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Acel. angular rodilla</span></div></div>
       <h3 style="margin-top:14px">Cinética</h3>
-      <div class="nums" id="numsCinetica" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"><div class="num"><b style="color:#c9d4e3">—</b><span>FRS vertical est.</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>FRS horizontal</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Fricción requerida</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Fricción disponible</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Momento cadera</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Momento rodilla</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Momento tobillo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Potencia cadera</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Potencia rodilla</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Potencia tobillo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Impulso vertical</span></div></div>
+      <div class="nums" id="numsCinetica" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"><div class="num"><b style="color:#c9d4e3">—</b><span>FRS vertical est.</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>FRS horizontal</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Momento cadera</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Momento rodilla</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Momento tobillo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Potencia cadera</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Potencia rodilla</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Potencia tobillo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Impulso vertical</span></div></div>
       <div class="nums" id="nums" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#c9d4e3">—</b><span>Rodilla izq</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Cadera izq</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Tobillo izq</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Hombro izq</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Codo izq</span></div></div>
 <div class="sub" id="medidas" style="margin-top:10px;font-variant-numeric:tabular-nums;min-height:18px">Altura estimada sin dato · medidas de eslabones sin dato</div>
     </div>
@@ -264,12 +262,12 @@
 <div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #2a3d59;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=23dich"></script>
-<script src="lector-video.js?v=23dich"></script>
-<script src="apoyos.js?v=23dich"></script>
-<script src="movimientos.js?v=23dich"></script>
-<script src="graficas.js?v=23dich"></script>
-<script src="cinetica-hml.js?v=23dich"></script>
+<script src="perfil-atleta.js?v=23dici"></script>
+<script src="lector-video.js?v=23dici"></script>
+<script src="apoyos.js?v=23dici"></script>
+<script src="movimientos.js?v=23dici"></script>
+<script src="graficas.js?v=23dici"></script>
+<script src="cinetica-hml.js?v=23dici"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const v = $("v"), ov = $("ov"), ctx = ov.getContext("2d");
@@ -353,7 +351,9 @@ function controlCalidad(){
   const rs=residuosVideo(), esc=escalaActual().valor, fc=corteHz();
   if(!rs) add("sd","Ruido de medida: el video es muy corto para estimarlo");
   else{ const mm=esc?rs.ruido*esc*1000:null;
-    add(mm===null?"sd":mm<=10?"ok":"aviso","Ruido de los puntos: "+(mm===null?"sin escala":mm.toFixed(0)+" mm")+"; el video pide filtrar a "+rs.corte.toFixed(1)+" Hz, se usa "+fc.toFixed(1)); }
+    add(mm===null?"sd":mm<=10?"ok":"aviso","Ruido de los puntos: "+(mm===null?"sin escala":mm.toFixed(0)+" mm")+"; filtro de "+fc.toFixed(2).replace(/0$/,"")+" Hz en todas las gráficas"); }
+  { const c=coherencia(); if(c) add(c.acel>=.7?"ok":c.acel>=.4?"aviso":"falla",(c.acel>=.7?"Gráficas coherentes":"La aceleración trae ruido: léela solo como tendencia")+". Lo que se repite entre repeticiones en "+c.art.toLowerCase()+": ángulo "+c.ang100+"%, velocidad "+c.vel100+"%, aceleración "+c.acel100+"%");
+    if(c?.flojas.length) add("sd","Se mueven poco o sin patrón: "+c.flojas.join(", ").toLowerCase()+". Su aceleración es sobre todo ruido; no la interpretes"); }
   if(fps<4*fc) add("aviso","Se necesitan al menos "+Math.ceil(4*fc)+" cuadros/s para filtrar a "+fc.toFixed(1)+" Hz");
   const cin=calcularCinetica();
   if(cin?.faltaCarga) add("falla","No se ven los puntos donde se apoya la carga: cinética sin dato");
@@ -608,8 +608,6 @@ function dibujar(){
         el.innerHTML=
         `<div class="num"><b style="color:#1aa6b7">${fmt(cin.frsY[idx],"N")}</b>FRS vertical est.</div>
          <div class="num"><b style="color:#d5dde8">${fmt(cin.frsX[idx],"N")}</b>FRS horizontal</div>
-         <div class="num"><b style="color:#dc3d55">${fmt(cin.friccionReq[idx],"N")}</b>Fricción requerida</div>
-         <div class="num"><b style="color:#2f9e6b">${fmt(cin.friccionDisp[idx],"N")}</b>Fricción disponible</div>
          <div class="num"><b style="color:#cf8f0e">${fmt(cin.cadera[idx],"N·m")}</b>Momento cadera</div>
          <div class="num"><b style="color:#dc3d55">${fmt(cin.rodilla[idx],"N·m")}</b>Momento rodilla</div>
          <div class="num"><b style="color:#b36be0">${fmt(cin.tobillo[idx],"N·m")}</b>Momento tobillo</div>
@@ -717,7 +715,7 @@ function tramoUtil(){
   return $("tipoMov").value==="desplazamiento"?null:tramoDe($("soporte").value==="manos"?"LEFT_WRIST":"LEFT_ANKLE");
 }
 function tramoDe(k){
-  return memoriza("tramo"+k,()=>{ const c=cuadrosF(true), a=aspecto(), xy=n=>[c.map(f=>f.pts[n]?f.pts[n][0]*a:null),c.map(f=>f.pts[n]?-f.pts[n][1]:null)];
+  return memoriza("tramo"+k,()=>{ const c=memoriza("fijos",()=>LectorVideo.filtrar(frames,LectorVideo.CORTE_HZ)), a=aspecto(), xy=n=>[c.map(f=>f.pts[n]?f.pts[n][0]*a:null),c.map(f=>f.pts[n]?-f.pts[n][1]:null)];
     const K=xy("LEFT_KNEE"),A=xy("LEFT_ANKLE"), u=mediana(K[0].map((x,i)=>x===null||A[0][i]===null?null:Math.hypot(x-A[0][i],K[1][i]-A[1][i])));
     let r=u?LectorVideo.tramoApoyado(LectorVideo.sitio(xy(k),u),fsVideo()):null; const v=apoyoVisto();
     // En dips o dominada, fuera el rato con los pies todavía en la base.
@@ -739,6 +737,21 @@ function completas(s,reps){
   const abre=(i,j)=>{const x=s.slice(Math.min(i,j),Math.max(i,j)+1).filter(q=>q!==null);return x.length?Math.max(...x):-Infinity;};
   const L=reps.map((r,k)=>{const f=s[r.i];return [abre(k?reps[k-1].i:0,r.i)-f,abre(r.i,k<reps.length-1?reps[k+1].i:s.length-1)-f];});
   const tipico=mediana(L.map(x=>Math.min(...x))); return reps.length<3?reps:reps.filter((_,k)=>Math.min(...L[k])>=.6*tipico);
+}
+/* El movimiento se repite de una rep a otra; el ruido no. Parte de cada señal
+   que se repite: si la aceleración no se parece a sí misma, no describe el
+   gesto aunque el ángulo sí. */
+function coherencia(){
+  const {art,reps}=detectarReps(); if(!art||reps.length<3) return null;
+  const N=50, parte=x=>{ const R=[];
+    for(let k=0;k<reps.length-1;k++){ const a=reps[k].i,b=reps[k+1].i,r=Array.from({length:N},(_,j)=>x[Math.round(a+(b-a)*j/N)]); if(r.every(q=>q!==null)) R.push(r); }
+    if(R.length<2) return null; const T=R.flat(), g=T.reduce((p,q)=>p+q,0)/T.length; let D=0;
+    for(let j=0;j<N;j++){ const m=R.reduce((p,r)=>p+r[j],0)/R.length; R.forEach(r=>{D+=(r[j]-m)**2;}); }
+    return Math.max(0,1-D/((R.length-1)*N)/(T.reduce((p,q)=>p+(q-g)**2,0)/(T.length-1))); };
+  const s=serie(art+" izq",true), ang=parte(s),vel=parte(derivarSerie(s)),acel=parte(segundaSerie(s)); if([ang,vel,acel].some(x=>x===null)) return null;
+  // Articulaciones que casi no participan: su aceleración es más ruido que gesto.
+  const flojas=["Rodilla","Cadera","Tobillo","Hombro","Codo"].filter(n=>{const p=parte(segundaSerie(serie(n+" izq",true)));return p!==null&&p<.5;});
+  const c=x=>Math.round(x*100); return {art,acel,flojas,ang100:c(ang),vel100:c(vel),acel100:c(acel)};
 }
 function detectarReps(){
   const dt=frames.length>1?frames[1].t-frames[0].t:0.1, seg1=Math.max(2,Math.round(1/dt));
@@ -874,7 +887,7 @@ $("verVeredicto").addEventListener("click",()=>{ $("veredictoTexto").textContent
 /* Paso 6 del pipeline: la ejecución medida pasa al panel «Técnica real» de
    Análisis Vectorial, con la carga y el perfil. */
 $("aVectorial").addEventListener("click",()=>{
-  const serie=LectorVideo.mecanismo(frames,v.videoWidth,v.videoHeight);
+  const serie=LectorVideo.mecanismo(frames,v.videoWidth,v.videoHeight,corteHz());
   if(perfilAnalisis&&perfilActual?.clave!==perfilAnalisis.clave){
     $("estado").textContent="Este video se analizó con otro perfil. Vuelve a analizarlo antes de enviarlo.";return;}
   if(!serie){$("estado").textContent="No se ve lo suficiente de la pierna y el tronco para armar el mecanismo.";return;}
@@ -906,10 +919,14 @@ function memoriza(clave,calc){
 }
 const aspecto=()=>(v.videoWidth||720)/(v.videoHeight||1280);
 const residuosVideo=()=>frames.length>1?memoriza("residuos",()=>LectorVideo.corteAutomatico(frames,aspecto())):null;
-const corteHz=()=>$("filtro").value==="auto"?(residuosVideo()?.corte||LectorVideo.CORTE_HZ):LectorVideo.CORTE_HZ;
+/* Un solo filtro para todas las gráficas: así la velocidad es la pendiente
+   del ángulo que se ve, y la aceleración, la de esa velocidad. */
+const corteHz=()=>{ if($("filtro").value!=="auto"||!frames.length) return LectorVideo.CORTE_HZ;
+  const u=tramoUtil()||[0,frames.length-1];
+  return memoriza("corte"+u,()=>LectorVideo.corteMovimiento(frames.slice(u[0],u[1]+1),aspecto()))||LectorVideo.CORTE_HZ; };
 const cuadrosF=filtrar=>filtrar?memoriza("filtrados"+corteHz(),()=>LectorVideo.filtrar(frames,corteHz())):frames;
 function serie(nombre,filtrar=$("filtrar").checked){
-  return memoriza(nombre+filtrar+corteHz()+$("soporte").value+$("tipoMov").value,()=>enTramo(cuadrosF(filtrar).map(f=>angulo(f.pts,ANGULOS[nombre].p))));
+  return memoriza(nombre+filtrar+corteHz()+$("soporte").value+$("tipoMov").value,()=>enTramo(LectorVideo.anguloContinuo(cuadrosF(filtrar),ANGULOS[nombre].p,aspecto())));
 }
 function serieEslabon(m){
   const filtrar=$("filtrar").checked;
@@ -924,13 +941,13 @@ function faltaCinetica(){
   return f.length?"falta "+f.join(", "):"analiza un video";
 }
 function calcularCinetica(){
-  const masa=parseFloat($("masa").value), sexo=$("sexo").value, escala=escalaActual().valor, mu=parseFloat($("mu").value);
-  const key=[masa,sexo,escala,$("apoyo").value,$("soporte").value,$("tipoMov").value,cargaKg(),$("cargaEn").value,mu,corteHz(),frames.length,frames[0]?.t,v.videoWidth,v.videoHeight].join("|");
+  const masa=parseFloat($("masa").value), sexo=$("sexo").value, escala=escalaActual().valor;
+  const key=[masa,sexo,escala,$("apoyo").value,$("soporte").value,$("tipoMov").value,cargaKg(),$("cargaEn").value,corteHz(),frames.length,frames[0]?.t,v.videoWidth,v.videoHeight].join("|");
   if(cineticaCache&&key===cineticaKey) return cineticaCache;
   cineticaKey=key;
   if(!frames.length||!(masa>0)||!sexo||!(escala>0)) return cineticaCache=null;
   const u=tramoUtil()||[0,frames.length-1];
-  const r=CineticaHML.calcular({frames:frames.slice(u[0],u[1]+1),asp:aspecto(),escala,masa,sexo,signoX:frente()||1,corte:corteHz(),apoyo:$("apoyo").value,soportes:soportesVideo(),carga:cargaKg(),cargaEn:$("cargaEn").value,mu});
+  const r=CineticaHML.calcular({frames:frames.slice(u[0],u[1]+1),asp:aspecto(),escala,masa,sexo,signoX:frente()||1,corte:corteHz(),apoyo:$("apoyo").value,soportes:soportesVideo(),carga:cargaKg(),cargaEn:$("cargaEn").value});
   // De vuelta al tiempo del video: fuera del tramo, sin dato.
   const antes=Array(u[0]).fill(null), despues=Array(frames.length-1-u[1]).fill(null), largo=u[1]-u[0]+1;
   for(const k in r) if(Array.isArray(r[k])&&r[k].length===largo&&k!=="soportes") r[k]=[...antes,...r[k],...despues];
@@ -947,8 +964,8 @@ function graficaIndividual(cv,sd){
   const pinta=m=>{cv.lectura=GraficasHML.dibujar(cv,{...o,mensaje:m});};
   if(!frames.length) return pinta("");
   const series=sd.series();
-  if(!series) return pinta(sd.grupo==="Soporte"&&calcularCinetica()?"No aplica: el apoyo no son los pies":"Sin dato: "+faltaCinetica());
-  if(!series.some(x=>x.vals.some(a=>a!==null&&isFinite(a)))) return pinta(["Momento","Potencia","Trabajo","Soporte"].includes(sd.grupo)&&!["simple","simetrico"].includes($("apoyo").value)
+  if(!series) return pinta("Sin dato: "+faltaCinetica());
+  if(!series.some(x=>x.vals.some(a=>a!==null&&isFinite(a)))) return pinta(["Momento","Potencia","Trabajo"].includes(sd.grupo)&&!["simple","simetrico"].includes($("apoyo").value)
     ?"Sin dato: declara el reparto entre lados":"Sin dato");
   const util=tramoUtil()||[0,frames.length-1], ts=memoriza("tiempos"+util,()=>frames.slice(util[0],util[1]+1).map(f=>f.t)); // el eje es el tramo medido
   cv.lectura=GraficasHML.dibujar(cv,{...o,x0:ts[0],x1:ts[ts.length-1],cursor:sobre??v.currentTime,grados:sd.unidad==="°",
@@ -985,27 +1002,16 @@ const SERIES_INDIVIDUALES=[
   {grupo:"Fuerza",titulo:"Fuerza en el apoyo",unidad:"N",
     series:()=>{const c=calcularCinetica();return c?[
       {nombre:"Vertical",c:"#1aa6b7",vals:c.frsY},{nombre:"Horizontal",c:"#cf8f0e",vals:c.frsX}]:null;}},
-  {grupo:"Fricción",titulo:"Fricción",unidad:"N",
-    series:()=>{const c=calcularCinetica();return c?[
-      {nombre:"Requerida",c:"#dc3d55",vals:c.friccionReq},
-      {nombre:"Disponible",c:"#2f9e6b",vals:c.friccionDisp}]:null;}},
   {grupo:"Trabajo",titulo:"Trabajo acumulado",unidad:"J",
     series:()=>{const c=calcularCinetica();if(!c)return null; let g=0,a=0; const G=[],A=[];
       c.potCadera.forEach((_,i)=>{ const p=["potCadera","potRodilla","potTobillo","potHombro","potCodo"].filter(k=>c[k].some(x=>x!==null)).map(k=>c[k][i]); if(!p.length||p.some(x=>x===null)){G.push(null);A.push(null);return;}
         p.forEach(x=>{x>0?g+=x*c.dt*c.piernas:a+=x*c.dt*c.piernas;}); G.push(g);A.push(a); });
       return [{nombre:"Generado",c:"#2f9e6b",vals:G},{nombre:"Absorbido",c:"#dc3d55",vals:A}];}},
-  {grupo:"Soporte",titulo:"Momento de soporte",unidad:"N·m",
-    series:()=>{const c=calcularCinetica(),neg=a=>a.map(x=>x===null?null:-x);return c&&c.soportes.join()==="pies"?[{nombre:"Total",c:"#ffffff",vals:c.soporte},
-      {nombre:"Cadera",c:"#cf8f0e",vals:neg(c.cadera)},{nombre:"Rodilla",c:"#dc3d55",vals:c.rodilla},{nombre:"Tobillo",c:"#b36be0",vals:neg(c.tobillo)}]:null;}},
   {grupo:"Equilibrio",titulo:"Centro de masa y de presión",unidad:"cm",
     series:()=>{const c=calcularCinetica(),cm=a=>a.map(x=>x===null?null:x*100);return c?[{nombre:"COM",c:"#ffffff",vals:cm(c.comX)},{nombre:"Presión",c:"#1aa6b7",vals:cm(c.cpX)}]:null;}},
   {grupo:"Impulso",titulo:"Impulso vertical neto",unidad:"N·s",
     series:()=>{const c=calcularCinetica();if(!c)return null;let t=0;const W=(c.masa+cargaKg())*9.81;
       return [{nombre:"Impulso",c:"#1aa6b7",vals:c.frsY.map(x=>x===null?null:(t+=(x-W)*c.dt))}];}},
-  {grupo:"Simetría",titulo:"Diferencia izquierda–derecha",unidad:"°",
-    series:()=>["Rodilla","Cadera"].map(n=>({nombre:n,c:n==="Rodilla"?"#dc3d55":"#cf8f0e",
-      vals:serie(n+" izq").map((x,i)=>{const d=serie(n+" der")[i];
-        return x===null||d===null?null:Math.abs(x-d);})}))},
   {grupo:"COM",titulo:"Movimiento del centro de masa",unidad:"m/s · m/s²",
     series:()=>{const c=calcularCinetica();return c?[
       {nombre:"Vel x",u:"m/s",c:"#1aa6b7",vals:c.velComX},{nombre:"Vel y",u:"m/s",c:"#5c80f2",vals:c.velComY},
@@ -1065,7 +1071,7 @@ usarPerfil(null); enlacePerfil.restaurar();
 let ultimaFirma="";
 (function loop(){ dibujar();
   if(!analizando){
-    const firma=[v.currentTime,sobre,ladoDerecho,frames.length,frames[0]?.t,$("masa").value,$("sexo").value,$("distancia").value,$("tibia").value,$("tipoMov").value,$("apoyo").value,$("soporte").value,$("carga").value,$("cargaEn").value,$("filtro").value,$("mu").value,
+    const firma=[v.currentTime,sobre,ladoDerecho,frames.length,frames[0]?.t,$("masa").value,$("sexo").value,$("distancia").value,$("tibia").value,$("tipoMov").value,$("apoyo").value,$("soporte").value,$("carga").value,$("cargaEn").value,$("filtro").value,
       $("filtrar").checked,(window.__repsHML||[]).length,activos("ang",ANGULOS).join()].join("|");
     if(firma!==ultimaFirma){ ultimaFirma=firma; pintarCalidad(); grafica(); }
   }
