@@ -439,11 +439,14 @@ $("procesar").addEventListener("click", async ()=>{
     // El lado que da a la cámara es el que se mide; el otro queda tapado.
     const derecho=LectorVideo.ladoVisible(cuadros)==="RIGHT_";
     frames=derecho?LectorVideo.cambiarLado(cuadros):cuadros; pasoCuadro=paso; rotularLado(derecho);
+    const visto=soporteDelVideo(), elegido=!!$("movimiento").value; let nota="";
+    if(!elegido){ if(visto) $("soporte").value=visto; nota=" Elige el movimiento para la cinética y la técnica ideal"+(visto==="manos"?"; parece apoyado en las manos.":"."); }
+    else if(visto==="manos"&&!soportesVideo().includes("manos")) nota=" El video parece apoyado en las manos: revisa el movimiento elegido.";
     $("prog").hidden=true; v.currentTime=0;
     const conDet=frames.filter(f=>Object.keys(f.pts).length).length;
     window.__estadoHML=`${frames.length} cuadros analizados, detección en ${conDet}.`;
     $("estado").textContent=window.__estadoHML+` ${(1/paso).toFixed(1)} cuadros/s`+
-      (medido?" medidos.":" supuestos: el navegador no permite medirlos; los tiempos y velocidades dependen de ese dato.");
+      (medido?" medidos.":" supuestos: el navegador no permite medirlos; los tiempos y velocidades dependen de ese dato.")+nota;
     analizando=false;
     dibujar(); grafica(); resumen();
   }catch(err){
@@ -631,13 +634,26 @@ const soportesVideo=()=>$("soporte").value.split(",");
 /* Cuadros en que el apoyo está quieto (lector-video.js): sin la llegada ni
    la salida. En desplazamientos el apoyo cambia y cuenta todo el video. */
 function tramoUtil(){
-  if($("tipoMov").value==="desplazamiento") return null;
-  const k=$("soporte").value==="manos"?"LEFT_WRIST":"LEFT_ANKLE";
+  return $("tipoMov").value==="desplazamiento"?null:tramoDe($("soporte").value==="manos"?"LEFT_WRIST":"LEFT_ANKLE");
+}
+/* Dónde se apoya según el video: el punto que más tiempo se queda quieto.
+   Es una sugerencia; el movimiento elegido manda. */
+function soporteDelVideo(){
+  const d=k=>{const u=tramoDe(k);return u?u[1]-u[0]:0;}, mano=d("LEFT_WRIST"), pie=d("LEFT_ANKLE");
+  return mano>fsVideo()*3&&mano>1.3*pie?"manos":pie>0?"pies":null;
+}
+function tramoDe(k){
   return memoriza("tramo"+k,()=>{ const c=cuadrosF(true), a=aspecto(), xy=n=>[c.map(f=>f.pts[n]?f.pts[n][0]*a:null),c.map(f=>f.pts[n]?-f.pts[n][1]:null)];
     const K=xy("LEFT_KNEE"),A=xy("LEFT_ANKLE"), u=mediana(K[0].map((x,i)=>x===null||A[0][i]===null?null:Math.hypot(x-A[0][i],K[1][i]-A[1][i])));
     const r=u?LectorVideo.tramoApoyado(LectorVideo.sitio(xy(k),u),fsVideo()):null, m=Math.round(.2*fsVideo()), n=frames.length;
     // Medio paso adentro: al llegar o soltar, el punto aún se está moviendo.
     return r&&[r[0]>m?r[0]+m:0,r[1]<n-1-m?r[1]-m:n-1]; });
+}
+/* −179° y +181° son la misma dirección: sin esto, un brazo que cruza la
+   horizontal dibujaba saltos de una vuelta entera. */
+function continua(s){
+  let previo=null; const o=s.map(x=>x===null?null:previo=previo===null?x:x-360*Math.round((x-previo)/360));
+  const m=mediana(o), g=m===null?0:360*Math.round(m/360); return o.map(x=>x===null?null:x-g);
 }
 const enTramo=s=>{const u=tramoUtil(); return u?s.map((x,i)=>i<u[0]||i>u[1]?null:x):s;};
 /* Una rep abre y cierra: subirse a la barra o bajarse deja un fondo sin
@@ -820,7 +836,7 @@ function serie(nombre,filtrar=$("filtrar").checked){
 }
 function serieEslabon(m){
   const filtrar=$("filtrar").checked;
-  return memoriza("eslabon"+m[1]+m[2]+filtrar+corteHz()+$("soporte").value+$("tipoMov").value,()=>enTramo(cuadrosF(filtrar).map(f=>inclinacion(f.pts,m[1],m[2]))));
+  return memoriza("eslabon"+m[1]+m[2]+filtrar+corteHz()+$("soporte").value+$("tipoMov").value,()=>continua(enTramo(cuadrosF(filtrar).map(f=>inclinacion(f.pts,m[1],m[2])))));
 }
 
 /* ===== Cinética: el cálculo vive en cinetica-hml.js ===== */
@@ -847,6 +863,7 @@ function grafica(){
   SERIES_INDIVIDUALES.forEach((sd,i)=>graficaIndividual(lienzos[i],sd));
 }
 window.addEventListener("resize",()=>grafica());
+const rotuloSerie=x=>lado(x.nombre)+(x.vals.some(a=>a!==null&&isFinite(a))?"":": sin dato");
 function graficaIndividual(cv,sd){
   // El lienzo toma la forma de su recuadro: con tamaño fijo se aplastaba la letra.
   const c=cv.getContext("2d"),caja=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,an=Math.max(60,caja.width),al=Math.max(60,caja.height);
@@ -865,18 +882,18 @@ function graficaIndividual(cv,sd){
   if(!series&&sd.grupo==="Soporte"&&calcularCinetica()){c.fillStyle="#c9d4e3";c.font="600 18px Inter,system-ui";c.textAlign="center";
     c.fillText("no aplica: el apoyo no son los pies",W/2,H/2);c.textAlign="left";return;}
   if(!series){c.fillStyle="#c9d4e3";c.font="600 18px Inter,system-ui";c.textAlign="center";
-    c.fillText("sin dato: "+faltaCinetica(),W/2,H/2);c.textAlign="left";return;}
+    {const t="sin dato: "+faltaCinetica(); c.font="600 "+18*Math.min(1,(W-28)/c.measureText(t).width)+"px Inter,system-ui"; c.fillText(t,W/2,H/2);}c.textAlign="left";return;}
   const limpios=series.flatMap(x=>x.vals).filter(x=>x!==null&&isFinite(x));
   if(!limpios.length){c.fillStyle="#c9d4e3";c.font="600 18px Inter,system-ui";c.textAlign="center";
     c.fillText(["Momento","Potencia","Trabajo","Soporte"].includes(sd.grupo)&&!["simple","simetrico"].includes($("apoyo").value)
       ?"sin dato: declara el reparto entre piernas":"sin dato",W/2,H/2);c.textAlign="left";return;}
   let lx=14; c.font="700 15px Inter,system-ui"; T+=22;
-  for(const x of series){ const ancho=c.measureText(lado(x.nombre)).width+38;
+  for(const x of series){ const ancho=c.measureText(rotuloSerie(x)).width+38;
     if(lx>14&&lx+ancho>W){lx=14;T+=20;}
     c.strokeStyle=x.c;c.lineWidth=3.4;c.lineCap="round";c.beginPath();c.moveTo(lx,T-18);c.lineTo(lx+18,T-18);c.stroke();
-    c.fillStyle="#d5dde7";c.fillText(lado(x.nombre),lx+23,T-13); lx+=ancho; }
+    c.fillStyle="#d5dde7";c.fillText(rotuloSerie(x),lx+23,T-13); lx+=ancho; }
   let min=Math.min(...limpios),max=Math.max(...limpios);
-  if(sd.grupo==="Eslabones"){min=-180;max=180;}
+  if(sd.grupo==="Eslabones"){min=Math.min(-180,min);max=Math.max(180,max);}
   if(sd.grupo==="Ángulos"){min=0;max=200;}
   const pad=(max-min)*0.12||10; min-=pad; max+=pad;
   const num=a=>max-min<20?a.toFixed(1):Math.round(a); // sin decimales, 0.4 m/s salía como 0
@@ -897,6 +914,15 @@ function graficaIndividual(cv,sd){
     serieDef.vals.forEach((a,i)=>{if(a===null||!isFinite(a)){trazo=false;return;}
       const x=X(frames[i].t),y=Y(a);trazo?c.lineTo(x,y):c.moveTo(x,y);trazo=true;});
     c.stroke();c.shadowBlur=0;
+    /* Ninguna línea desaparece: donde no hay medida sigue recta y punteada,
+       para no confundir «no se vio» con un dato. */
+    const vistos=serieDef.vals.map((a,i)=>a!==null&&isFinite(a)?i:-1).filter(i=>i>=0);
+    if(vistos.length){ const val=i=>Y(serieDef.vals[i]), a0=vistos[0], z=vistos[vistos.length-1];
+      c.save();c.globalAlpha=.5;c.lineWidth=2;c.setLineDash([3,6]);c.beginPath();
+      if(a0>0){c.moveTo(X(frames[0].t),val(a0));c.lineTo(X(frames[a0].t),val(a0));}
+      vistos.forEach((i,k)=>{const j=vistos[k+1]; if(j>i+1){c.moveTo(X(frames[i].t),val(i));c.lineTo(X(frames[j].t),val(j));}});
+      if(z<frames.length-1){c.moveTo(X(frames[z].t),val(z));c.lineTo(X(frames[frames.length-1].t),val(z));}
+      c.stroke();c.restore(); }
     const f=buscar(v.currentTime);
     if(f){const idx=frames.indexOf(f),a=serieDef.vals[idx];
       if(a!==null&&isFinite(a)){c.fillStyle=serieDef.c;c.strokeStyle="#fff";c.lineWidth=2;
