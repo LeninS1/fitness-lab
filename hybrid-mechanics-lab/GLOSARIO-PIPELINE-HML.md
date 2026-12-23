@@ -285,6 +285,24 @@ paso son decisiones del proyecto, no citas de libro.
   **Decisión HML:** empezar por una simulación cinemática 2D sin
   fuerzas es una decisión de alcance del MVP.
 
+## Dos páginas, un recorrido (Lenin, 23 Dic 2026)
+
+- **Panel de Análisis:** recibe el video y explica qué pasó, en cinemática
+  y cinética. Ahí se elige el movimiento, el apoyo y la carga.
+- **Análisis Vectorial:** recibe esa ejecución y la contrasta con la
+  técnica ideal. No recibe videos.
+- **Ida:** «Comparar con la ideal» pasa atleta, movimiento, carga, origen
+  del peso y la repetición que se está viendo.
+- **Vuelta:** «Enviar contraste al Panel» lo pone junto al veredicto. Solo
+  se guarda en la hoja si se pide.
+- **Eficacia:** recorrido de la articulación guía contra el de la ideal.
+- **Eficiencia:** esfuerzo en el punto clave contra la ideal, con el mismo
+  cuerpo y la misma carga: el mayor momento de las articulaciones que
+  cargan más 10% de su suma. Decisión HML, no cita. Es estático.
+- **Se leen juntas:** con menos recorrido cuesta menos, y eso no es mejor
+  técnica.
+- **Código:** `movimientos.js` (lista compartida) y `tecnica-real.js`.
+
 ## Técnica ideal contra técnica real (23 Dic 2026)
 
 - **Qué significa:** en Análisis Vectorial, el panel ideal resuelve el
@@ -300,7 +318,7 @@ paso son decisiones del proyecto, no citas de libro.
   capacidad y la carga de ese atleta, con el CM de cuerpo + carga lo más
   cerca posible del mediopié. No es una técnica única para todos (Bartlett,
   pp. 61-72). El objetivo (equilibrado, cadera, rodilla) se elige en
-  «Técnica óptima». Cubre sentadillas, deadlift, sumo high pull y balón;
+  «Técnica óptima». Cubre sentadillas, deadlift, sumo high pull, balón y dips;
   press, jalones, lagartija, desplante, bisagra y core siguen por
   geometría y el panel lo dice.
 - **Si no alcanza:** cede primero el rango y lo muestra: «profundidad

@@ -145,16 +145,21 @@
         <div class="campo"><span id="tipoTxt">Tipo de movimiento</span>
           <select id="tipoMov" aria-labelledby="tipoTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
             <option value="">Sin dato</option><option value="aislado">Aislado</option><option value="compuesto">Compuesto en el lugar</option><option value="desplazamiento">Con desplazamiento</option></select></div>
-        <div class="campo"><span id="apoyoTxt">Reparto entre piernas</span>
+        <div class="campo"><span id="movTxt">Movimiento</span>
+          <select id="movimiento" aria-labelledby="movTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif"><option value="">Otro, sin técnica ideal</option></select></div>
+        <div class="campo"><span id="soporteTxt">Se apoya en</span>
+          <select id="soporte" aria-labelledby="soporteTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
+            <option value="pies">Pies</option><option value="manos">Manos: dips, dominadas</option><option value="pies,espalda">Pies y espalda: hip thrust</option><option value="pies,manos">Pies y manos: lagartijas</option></select></div>
+        <div class="campo"><span id="apoyoTxt">Reparto entre lados</span>
           <select id="apoyo" aria-labelledby="apoyoTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
-            <option value="sin-dato">Sin dato</option><option value="simetrico">Dos pies, simétrico</option><option value="simple">Una pierna (izquierda)</option><option value="alternado">Alternado</option></select></div>
+            <option value="sin-dato">Sin dato</option><option value="simetrico">Los dos, simétrico</option><option value="simple">Una pierna, la visible</option><option value="alternado">Alternado</option></select></div>
         <div class="campo"><span id="tibiaTxt">Tibia: rodilla a tobillo (cm)</span>
           <input id="tibia" type="number" min="20" max="60" step="0.5" placeholder="sin dato" aria-labelledby="tibiaTxt"></div>
         <div class="campo"><span id="cargaTxt">Carga externa (kg)</span>
           <input id="carga" type="number" min="0" max="500" step="0.5" placeholder="sin declarar" aria-labelledby="cargaTxt"></div>
         <div class="campo"><span id="cargaEnTxt">Carga apoyada en</span>
           <select id="cargaEn" aria-labelledby="cargaEnTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
-            <option value="hombros">Hombros o espalda</option><option value="manos">Manos</option></select></div>
+            <option value="hombros">Hombros o espalda</option><option value="cadera">Cadera</option><option value="manos">Manos</option></select></div>
         <div class="campo"><span id="muTxt">Fricción del piso <span style="text-transform:none">(μ)</span></span>
           <input id="mu" type="number" min="0" max="2" step="0.01" placeholder="sin dato" aria-labelledby="muTxt"></div>
         <div class="campo"><span id="filtroTxt">Filtro de ruido</span>
@@ -227,12 +232,15 @@
   </section>
 <div id="veredicto" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:90;display:flex;align-items:center;justify-content:center">
 <div style="background:#101a29;border:1px solid #2a3d59;border-radius:8px;padding:22px;max-width:560px;width:92%;color:#ffffff">
-<h3 style="color:#fff;font-size:14px">Veredicto HML</h3><div id="veredictoTexto" style="white-space:pre-wrap;line-height:1.55;max-height:65vh;overflow-y:auto"></div>
-<button class="sec" id="cerrarVeredicto" style="margin-top:14px">Cerrar</button></div></div>
+<h3 style="color:#fff;font-size:14px">Veredicto HML</h3><div id="veredictoTexto" style="white-space:pre-wrap;line-height:1.55;max-height:46vh;overflow-y:auto"></div>
+<div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #2a3d59;max-height:30vh;overflow-y:auto"></div>
+<div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=23dic"></script>
-<script src="lector-video.js?v=23dic"></script>
-<script src="cinetica-hml.js?v=23dic"></script>
+<script src="perfil-atleta.js?v=23dicc"></script>
+<script src="lector-video.js?v=23dicc"></script>
+<script src="apoyos.js?v=23dicc"></script>
+<script src="movimientos.js?v=23dicc"></script>
+<script src="cinetica-hml.js?v=23dicc"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const v = $("v"), ov = $("ov"), ctx = ov.getContext("2d");
@@ -273,7 +281,7 @@ function controlCalidad(){
   add(det>=.8*n?"ok":"falla","Cuerpo detectado en "+pct(det)+" de los cuadros");
   const claves=["LEFT_SHOULDER","LEFT_HIP","LEFT_KNEE","LEFT_ANKLE","LEFT_FOOT_INDEX"];
   const comp=frames.filter(f=>claves.every(k=>f.pts[k]&&f.pts[k][0]>.02&&f.pts[k][0]<.98&&f.pts[k][1]>.02&&f.pts[k][1]<.98)).length;
-  add(comp>=.8*n?"ok":"falla","Lado izquierdo visible y dentro del cuadro en "+pct(comp));
+  add(comp>=.8*n?"ok":"falla","Lado "+(ladoDerecho?"derecho":"izquierdo")+" visible y dentro del cuadro en "+pct(comp));
   const dos=frames.filter(f=>["HIP","KNEE","ANKLE"].every(k=>f.pts["LEFT_"+k]&&f.pts["RIGHT_"+k])).length;
   add(dos>=.8*n?"ok":"sd",dos?"Ambas piernas visibles en "+pct(dos)+": la simetría sale solo de esos cuadros":"Lado derecho tapado: simetría sin dato");
   if(frente()===null) add("aviso","No se ve hacia dónde mira el atleta: los signos de momento y FRS horizontal no son confiables");
@@ -306,8 +314,8 @@ function controlCalidad(){
   const cin=calcularCinetica();
   if(cin?.faltaCarga) add("falla","No se ven los puntos donde se apoya la carga: cinética sin dato");
   if(cin&&cin.cpCuadros){ const x=cin.cpFuera/cin.cpCuadros;
-    add(x<=.05?"ok":x<=.2?"aviso":"falla",x<=.05?"Equilibrio coherente: el centro de presión cae en el pie":
-      "El centro de presión sale del pie en "+Math.round(x*100)+"% del video: revisa carga, escala, cámara o si hay otro apoyo"); }
+    add(x<=.05?"ok":x<=.2?"aviso":"falla",x<=.05?"Equilibrio coherente: el centro de presión cae en el apoyo":
+      "El centro de presión sale del apoyo en "+Math.round(x*100)+"% del video: revisa «Se apoya en», carga, escala y cámara"); }
   add($("carga").value===""?"sd":"ok",$("carga").value===""?"Carga externa sin declarar: se calcula solo con el peso corporal":
     "Carga externa: "+cargaKg()+" kg en "+$("cargaEn").value);
   add("sd","Cámara fija y sin zoom: verifícalo tú, el video no lo confirma");
@@ -426,10 +434,12 @@ $("procesar").addEventListener("click", async ()=>{
   if(analizando) return;
   if(!v.src){$("estado").textContent="Primero elige un video.";return;}
   try{
-    frames=[]; cineticaCache=null; analizando=true; perfilAnalisis=perfilActual; $("procesar").disabled=true;
+    frames=[]; cineticaCache=null; analizando=true; idEnviado=null; limpiarContraste(); perfilAnalisis=perfilActual; $("procesar").disabled=true;
     $("prog").hidden=false;
     const {cuadros,paso,medido}=await LectorVideo.leer(v,{estado:t=>{$("estado").textContent=t;},progreso:x=>{$("prog").value=x;}});
-    frames=cuadros; pasoCuadro=paso;
+    // El lado que da a la cámara es el que se mide; el otro queda tapado.
+    const derecho=LectorVideo.ladoVisible(cuadros)==="RIGHT_";
+    frames=derecho?LectorVideo.cambiarLado(cuadros):cuadros; pasoCuadro=paso; rotularLado(derecho);
     $("prog").hidden=true; v.currentTime=0;
     const conDet=frames.filter(f=>Object.keys(f.pts).length).length;
     window.__estadoHML=`${frames.length} cuadros analizados, detección en ${conDet}.`;
@@ -525,7 +535,7 @@ function dibujar(){
             ctx.fillStyle=ANGULOS[nombre].c;ctx.fillText(Math.round(a)+"°",p[0]+6,p[1]-8);}
     }
     const d=document.createElement("div"); d.className="num";
-    d.innerHTML=`<b style="color:${ANGULOS[nombre].c}">${a===null?"sin dato":Math.round(a)+"°"}</b>${nombre}`;
+    d.innerHTML=`<b style="color:${ANGULOS[nombre].c}">${a===null?"sin dato":Math.round(a)+"°"}</b>${lado(nombre)}`;
     nums.appendChild(d);
   }
   { const cin=calcularCinetica(), idx=frames.indexOf(f), el=$("numsCinetica");
@@ -542,7 +552,8 @@ function dibujar(){
          <div class="num"><b>${fmt(cin.potCadera[idx],"W")}</b>Potencia cadera</div>
          <div class="num"><b>${fmt(cin.potRodilla[idx],"W")}</b>Potencia rodilla</div>
          <div class="num"><b>${fmt(cin.potTobillo[idx],"W")}</b>Potencia tobillo</div>
-         <div class="num"><b>${fmt(cin.soporte[idx],"N·m")}</b>Momento de soporte</div>
+         ${soportesVideo().join()==="pies"?`<div class="num"><b>${fmt(cin.soporte[idx],"N·m")}</b>Momento de soporte</div>`:
+         `<div class="num"><b style="color:#ffe600">${fmt(cin.hombro[idx],"N·m")}</b>Momento hombro</div><div class="num"><b style="color:#00e5ff">${fmt(cin.codo[idx],"N·m")}</b>Momento codo</div>`}
          <div class="num"><b>${cin.cpX[idx]===null?"sin dato":(cin.cpX[idx]*100).toFixed(1)+" cm"}</b>Centro de presión</div>`;
         // La FRS nace en el centro de presión
         const cp=cin.cpImg[idx], pie=cp&&[ox+cp[0]*dw,oy+cp[1]*dh];
@@ -601,6 +612,42 @@ function dibujar(){
 }
 /* Reps: el fondo es el punto de mayor flexión. Manda la cadera (< 90°);
    si no hay, rodilla y luego codo (press, dominada, lagartija). */
+/* «izq» en el código es el lado medido; en pantalla se nombra el real. */
+let ladoDerecho=false;
+const lado=t=>!ladoDerecho?t:t.replace(/\b(izq|der)\b/g,x=>x==="izq"?"der":"izq");
+function rotularLado(derecho){
+  if(derecho===ladoDerecho) return;
+  ladoDerecho=derecho;
+  for(const caja of [$("ang"),$("nums")]){ const w=document.createTreeWalker(caja,NodeFilter.SHOW_TEXT); while(w.nextNode())
+    w.currentNode.data=w.currentNode.data.replace(/\b(izq|der)\b/g,x=>x==="izq"?"der":"izq"); }
+}
+/* El movimiento fija dónde se apoya y dónde nace el peso; se puede corregir
+   a mano después. */
+for(const [k,m] of Object.entries(MovimientosHML)){ const o=document.createElement("option"); o.value=k; o.textContent=m.nombre; $("movimiento").appendChild(o); }
+$("movimiento").addEventListener("change",()=>{ const m=MovimientosHML[$("movimiento").value]; if(!m) return;
+  $("soporte").value=m.soporte; $("cargaEn").value=m.carga;
+  if(!$("tipoMov").value) $("tipoMov").value="compuesto"; if($("apoyo").value==="sin-dato") $("apoyo").value="simetrico";
+  if(frames.length){cineticaCache=null;grafica();} });
+const soportesVideo=()=>$("soporte").value.split(",");
+/* Cuadros en que el apoyo está quieto (lector-video.js): sin la llegada ni
+   la salida. En desplazamientos el apoyo cambia y cuenta todo el video. */
+function tramoUtil(){
+  if($("tipoMov").value==="desplazamiento") return null;
+  const k=$("soporte").value==="manos"?"LEFT_WRIST":"LEFT_ANKLE";
+  return memoriza("tramo"+k,()=>{ const c=cuadrosF(true), a=aspecto(), xy=n=>[c.map(f=>f.pts[n]?f.pts[n][0]*a:null),c.map(f=>f.pts[n]?-f.pts[n][1]:null)];
+    const K=xy("LEFT_KNEE"),A=xy("LEFT_ANKLE"), u=mediana(K[0].map((x,i)=>x===null||A[0][i]===null?null:Math.hypot(x-A[0][i],K[1][i]-A[1][i])));
+    const r=u?LectorVideo.tramoApoyado(LectorVideo.sitio(xy(k),u),fsVideo()):null, m=Math.round(.2*fsVideo()), n=frames.length;
+    // Medio paso adentro: al llegar o soltar, el punto aún se está moviendo.
+    return r&&[r[0]>m?r[0]+m:0,r[1]<n-1-m?r[1]-m:n-1]; });
+}
+const enTramo=s=>{const u=tramoUtil(); return u?s.map((x,i)=>i<u[0]||i>u[1]?null:x):s;};
+/* Una rep abre y cierra: subirse a la barra o bajarse deja un fondo sin
+   extensión de un lado, y no cuenta. */
+function completas(s,reps){
+  const abre=(i,j)=>{const x=s.slice(Math.min(i,j),Math.max(i,j)+1).filter(q=>q!==null);return x.length?Math.max(...x):-Infinity;};
+  const L=reps.map((r,k)=>{const f=s[r.i];return [abre(k?reps[k-1].i:0,r.i)-f,abre(r.i,k<reps.length-1?reps[k+1].i:s.length-1)-f];});
+  const tipico=mediana(L.map(x=>Math.min(...x))); return reps.length<3?reps:reps.filter((_,k)=>Math.min(...L[k])>=.6*tipico);
+}
 function detectarReps(){
   const dt=frames.length>1?frames[1].t-frames[0].t:0.1, seg1=Math.max(2,Math.round(1/dt));
   const buscarEn=(s,tope)=>{ const reps=[];
@@ -611,8 +658,10 @@ function detectarReps(){
       if(reps.length&&frames[i].t-reps[reps.length-1].t<=1.2) continue;
       reps.push({t:frames[i].t,i});
     } return reps; };
-  for(const [art,tope] of [["Cadera",90],["Rodilla",140],["Codo",140]]){
-    const reps=buscarEn(serie(art+" izq",true),tope); if(reps.length) return {art,reps};
+  const orden=[["Cadera",90],["Rodilla",140],["Codo",140]];
+  if(soportesVideo().includes("manos")) orden.unshift(orden.pop()); // el gesto es del brazo
+  for(const [art,tope] of orden){
+    const s=serie(art+" izq",true), reps=completas(s,buscarEn(s,tope)); if(reps.length) return {art,reps};
   }
   return {art:null,reps:[]};
 }
@@ -625,8 +674,8 @@ function limitesRep(guia,reps,k){
 /* Cinética de una rep: trabajo absorbido y generado, potencia pico y quién
    sostiene en el fondo (reparto del momento de soporte, Winter §11.1). */
 function cineticaRep(c,[i0,i1],fondo){
-  const w=CineticaHML.trabajo(c,i0,i1), A=[["cadera","potCadera"],["rodilla","potRodilla"],["tobillo","potTobillo"]], t=[];
-  if(A.every(([n])=>w[n])){
+  const w=CineticaHML.trabajo(c,i0,i1), A=[["cadera","potCadera"],["rodilla","potRodilla"],["tobillo","potTobillo"],["hombro","potHombro"],["codo","potCodo"]].filter(([n])=>w[n]), t=[];
+  if(A.length>2){
     const suma=k=>A.reduce((x,[n])=>x+w[n][k],0), J=x=>Math.round(x)+" J";
     const pico=A.map(([n,k])=>[n,Math.max(...c[k].slice(i0,i1+1).filter(x=>x!==null))*c.piernas]).sort((a,b)=>b[1]-a[1])[0];
     t.push("trabajo absorbido "+J(-suma("abs"))+", generado "+J(suma("gen"))+" ("+A.map(([n])=>n+" "+J(w[n].gen)).join(", ")+")",
@@ -675,16 +724,37 @@ function resumen(){
 const SYNC_URL_PANEL="https://script.google.com/macros/s/AKfycbxUxo52yWpfhycNwKl5d1ZDqwomUd5RdUFFh-ReHW5h0yNB8rvIeBHcYWPC3bT6UdhuKA/exec";
 let ultimoVeredicto=""; const decirVeredicto=t=>{ultimoVeredicto=t;$("veredictoTexto").textContent=t;};
 let perfilActual=null, perfilAnalisis=null; // el del veredicto es el que había al analizar
+/* Qué hizo el cuerpo, en palabras: quién produce el trabajo y cómo cambian
+   el recorrido y la potencia de la primera a la última repetición. Describe
+   lo medido; la causa la decide quien revisa. */
+function lecturaMecanica({art,reps}){
+  const cin=calcularCinetica(); if(!art||reps.length<2) return [];
+  const g=serie(art+" izq",true), L=reps.map((_,k)=>limitesRep(g,reps,k)), partes=[];
+  const rom=L.map(([a,b],k)=>Math.max(g[a],g[b])-g[reps[k].i]), dif=(x,y)=>Math.round((y-x)/x*100);
+  const media=x=>x.reduce((p,q)=>p+q,0)/x.length, t=Math.max(1,Math.floor(reps.length/3)), pt=x=>(x>0?"+":"")+x+"%";
+  if(cin){
+    const W=L.map(([a,b])=>CineticaHML.trabajo(cin,a,b)), N=["cadera","rodilla","tobillo","hombro","codo"].filter(n=>W.every(w=>w[n]));
+    if(N.length>2){ const s=N.map(n=>[n,media(W.map(w=>w[n].gen))]).sort((a,b)=>b[1]-a[1]), T=s.reduce((x,q)=>x+q[1],0);
+      if(T>0) partes.push("el trabajo lo hace sobre todo "+s[0][0]+" ("+Math.round(100*s[0][1]/T)+"%) y "+s[1][0]+" ("+Math.round(100*s[1][1]/T)+"%)"); }
+  }
+  // Subida: del fondo a la extensión, que es cuando se vence la carga.
+  const sube=L.map(([,b],k)=>frames[b].t-reps[k].t);
+  if(reps.length>=3) partes.push("de las primeras a las últimas, el recorrido de "+art.toLowerCase()+" cambia "+pt(dif(media(rom.slice(0,t)),media(rom.slice(-t))))+
+    " y la subida dura "+media(sube.slice(0,t)).toFixed(1)+" s contra "+media(sube.slice(-t)).toFixed(1)+" s");
+  return partes.length?["Lectura mecánica: "+partes.join("; ")+"."]:[];
+}
 async function mostrarVeredicto(d){
   const rango=rangoContraCapacidad(perfilAnalisis), q=controlCalidad(), malas=q?q.r.filter(x=>x.nivel==="falla"||x.nivel==="aviso").map(x=>x.t):[];
   const texto=[
-    "Reps detectadas: "+d.reps.length+(d.art?", contadas por "+d.art.toLowerCase():"")+", en "+frames.length+" cuadros analizados.",
+    ...($("movimiento").value?["Movimiento: "+MovimientosHML[$("movimiento").value].nombre+"."]:[]),
+    "Reps detectadas: "+d.reps.length+(d.art?", contadas por "+d.art.toLowerCase():"")+", en "+frames.length+" cuadros analizados."+(tramoUtil()&&(tramoUtil()[0]||tramoUtil()[1]<frames.length-1)?" Se midió de "+frames[tramoUtil()[0]].t.toFixed(1)+" a "+frames[tramoUtil()[1]].t.toFixed(1)+" s, con el apoyo quieto.":""),
     ...d.porRep,
+    ...lecturaMecanica(d),
     "Recorrido total: rodilla "+d.rodilla+" · cadera "+d.cadera+".",
     "Simetría, diferencia media izq-der: rodilla "+d.simRodilla+" · cadera "+d.simCadera+".",
     rango.length?"Rango usado contra capacidad medida: "+rango.join(" · ")+".":"Rango contra capacidad medida: sin dato en el perfil.",
     "Contexto: carga "+($("carga").value===""?"sin declarar":cargaKg()+" kg")+" · cámara "+($("distancia").value?$("distancia").value+" m":"sin dato")+
-      " · reparto "+$("apoyo").selectedOptions[0].textContent.toLowerCase()+".",
+      " · apoyo en "+$("soporte").selectedOptions[0].textContent.split(":")[0].toLowerCase()+" · reparto "+$("apoyo").selectedOptions[0].textContent.toLowerCase()+".",
     "Control de Calidad: "+(q?q.estado+(malas.length?" ("+malas.join("; ")+")":""):"sin dato")+".",
     "Lectura: sin intervalos personalizados cargados no se juzga técnica ni fatiga contra un corte inventado; la tendencia rep a rep es la evidencia para decidir. La cinética es estimada (dinámica inversa, sin plataforma de fuerza).",
   ].join("\n");
@@ -716,11 +786,25 @@ $("aVectorial").addEventListener("click",()=>{
   if(perfilAnalisis&&perfilActual?.clave!==perfilAnalisis.clave){
     $("estado").textContent="Este video se analizó con otro perfil. Vuelve a analizarlo antes de enviarlo.";return;}
   if(!serie){$("estado").textContent="No se ve lo suficiente de la pierna y el tronco para armar el mecanismo.";return;}
-  if(!PerfilAtleta.sesion.guardar("video",{clave:perfilActual?.clave||null,cargaKg:cargaKg()||null,...serie})){
+  idEnviado=String(Date.now()); limpiarContraste();
+  if(!PerfilAtleta.sesion.guardar("video",{id:idEnviado,clave:perfilActual?.clave||null,cargaKg:cargaKg()||null,
+    mov:$("movimiento").value||null,cargaEn:$("cargaEn").value,t:v.currentTime,...serie})){
     $("estado").textContent="El navegador no permite pasar datos entre páginas en este modo.";return;}
   v.pause(); // pestaña nueva: el video analizado no se pierde
   if(!window.open("analisis-vectorial.html?real=video","_blank")) location.href="analisis-vectorial.html?real=video";
 });
+/* Regreso: Análisis Vectorial manda el contraste con la ideal y se lee junto
+   al veredicto. Solo se acepta el de este mismo análisis. Guardarlo en la
+   hoja es decisión de quien revisa. */
+let idEnviado=null, contraste="";
+function limpiarContraste(){ contraste=""; $("contraste").hidden=$("guardarContraste").hidden=true; $("contraste").textContent=""; }
+EnlaceHML.recibir(m=>{ if(!m||m.tipo!=="contraste"||!idEnviado||m.id!==idEnviado||typeof m.texto!=="string") return;
+  contraste=m.texto.slice(0,4000); $("contraste").textContent=contraste; $("contraste").hidden=false; $("guardarContraste").hidden=!perfilAnalisis; $("guardarContraste").disabled=false;
+  $("guardarContraste").textContent="Guardar contraste en la hoja"; $("estado").textContent="Llegó el contraste con la técnica ideal: está en «Ver veredicto»."; });
+$("guardarContraste").addEventListener("click",async()=>{ const b=$("guardarContraste"), p=perfilAnalisis; if(!p||!contraste) return; b.disabled=true; b.textContent="Guardando…";
+  try{ const r=await fetch(SYNC_URL_PANEL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"depositVerdict",athlete:p.clave,veredicto:contraste})});
+    const j=await r.json().catch(()=>null); b.textContent=j&&j.ok?"Guardado en la hoja de "+p.nombre:"Sin confirmar: revisa la hoja"; }
+  catch(e){ b.textContent="No se pudo guardar"; b.disabled=false; } });
 const fsVideo=()=>frames.length>1?1/(frames[1].t-frames[0].t):30;
 const memo=new Map(); let memoFrames=null,memoN=0;
 function memoriza(clave,calc){
@@ -733,11 +817,11 @@ const residuosVideo=()=>frames.length>1?memoriza("residuos",()=>LectorVideo.cort
 const corteHz=()=>$("filtro").value==="auto"?(residuosVideo()?.corte||LectorVideo.CORTE_HZ):LectorVideo.CORTE_HZ;
 const cuadrosF=filtrar=>filtrar?memoriza("filtrados"+corteHz(),()=>LectorVideo.filtrar(frames,corteHz())):frames;
 function serie(nombre,filtrar=$("filtrar").checked){
-  return memoriza(nombre+filtrar+corteHz(),()=>cuadrosF(filtrar).map(f=>angulo(f.pts,ANGULOS[nombre].p)));
+  return memoriza(nombre+filtrar+corteHz()+$("soporte").value+$("tipoMov").value,()=>enTramo(cuadrosF(filtrar).map(f=>angulo(f.pts,ANGULOS[nombre].p))));
 }
 function serieEslabon(m){
   const filtrar=$("filtrar").checked;
-  return memoriza("eslabon"+m[1]+m[2]+filtrar+corteHz(),()=>cuadrosF(filtrar).map(f=>inclinacion(f.pts,m[1],m[2])));
+  return memoriza("eslabon"+m[1]+m[2]+filtrar+corteHz()+$("soporte").value+$("tipoMov").value,()=>enTramo(cuadrosF(filtrar).map(f=>inclinacion(f.pts,m[1],m[2]))));
 }
 
 /* ===== Cinética: el cálculo vive en cinetica-hml.js ===== */
@@ -749,11 +833,16 @@ function faltaCinetica(){
 }
 function calcularCinetica(){
   const masa=parseFloat($("masa").value), sexo=$("sexo").value, escala=escalaActual().valor, mu=parseFloat($("mu").value);
-  const key=[masa,sexo,escala,$("apoyo").value,cargaKg(),$("cargaEn").value,mu,corteHz(),frames.length,frames[0]?.t,v.videoWidth,v.videoHeight].join("|");
+  const key=[masa,sexo,escala,$("apoyo").value,$("soporte").value,$("tipoMov").value,cargaKg(),$("cargaEn").value,mu,corteHz(),frames.length,frames[0]?.t,v.videoWidth,v.videoHeight].join("|");
   if(cineticaCache&&key===cineticaKey) return cineticaCache;
   cineticaKey=key;
-  return cineticaCache=!frames.length||!(masa>0)||!sexo||!(escala>0)?null:
-    CineticaHML.calcular({frames,asp:aspecto(),escala,masa,sexo,signoX:frente()||1,corte:corteHz(),apoyo:$("apoyo").value,carga:cargaKg(),cargaEn:$("cargaEn").value,mu});
+  if(!frames.length||!(masa>0)||!sexo||!(escala>0)) return cineticaCache=null;
+  const u=tramoUtil()||[0,frames.length-1];
+  const r=CineticaHML.calcular({frames:frames.slice(u[0],u[1]+1),asp:aspecto(),escala,masa,sexo,signoX:frente()||1,corte:corteHz(),apoyo:$("apoyo").value,soportes:soportesVideo(),carga:cargaKg(),cargaEn:$("cargaEn").value,mu});
+  // De vuelta al tiempo del video: fuera del tramo, sin dato.
+  const antes=Array(u[0]).fill(null), despues=Array(frames.length-1-u[1]).fill(null), largo=u[1]-u[0]+1;
+  for(const k in r) if(Array.isArray(r[k])&&r[k].length===largo&&k!=="soportes") r[k]=[...antes,...r[k],...despues];
+  return cineticaCache=r;
 }
 function grafica(){
   SERIES_INDIVIDUALES.forEach((sd,i)=>graficaIndividual(lienzos[i],sd));
@@ -774,6 +863,8 @@ function graficaIndividual(cv,sd){
   c.fillStyle=sd.c; c.fillText(nombre,26+c.measureText(grupo).width,30);
   if(!frames.length) return;
   const series=sd.series();
+  if(!series&&sd.grupo==="Soporte"&&calcularCinetica()){c.fillStyle="#c9d4e3";c.font="600 18px Inter,system-ui";c.textAlign="center";
+    c.fillText("no aplica: el apoyo no son los pies",W/2,H/2);c.textAlign="left";return;}
   if(!series){c.fillStyle="#c9d4e3";c.font="600 18px Inter,system-ui";c.textAlign="center";
     c.fillText("sin dato: "+faltaCinetica(),W/2,H/2);c.textAlign="left";return;}
   const limpios=series.flatMap(x=>x.vals).filter(x=>x!==null&&isFinite(x));
@@ -781,10 +872,10 @@ function graficaIndividual(cv,sd){
     c.fillText(["Momento","Potencia","Trabajo","Soporte"].includes(sd.grupo)&&!["simple","simetrico"].includes($("apoyo").value)
       ?"sin dato: declara el reparto entre piernas":"sin dato",W/2,H/2);c.textAlign="left";return;}
   let lx=14; c.font="700 15px Inter,system-ui"; T+=22;
-  for(const x of series){ const ancho=c.measureText(x.nombre).width+38;
+  for(const x of series){ const ancho=c.measureText(lado(x.nombre)).width+38;
     if(lx>14&&lx+ancho>W){lx=14;T+=20;}
     c.strokeStyle=x.c;c.lineWidth=3.4;c.lineCap="round";c.beginPath();c.moveTo(lx,T-18);c.lineTo(lx+18,T-18);c.stroke();
-    c.fillStyle="#d5dde7";c.fillText(x.nombre,lx+23,T-13); lx+=ancho; }
+    c.fillStyle="#d5dde7";c.fillText(lado(x.nombre),lx+23,T-13); lx+=ancho; }
   let min=Math.min(...limpios),max=Math.max(...limpios);
   if(sd.grupo==="Eslabones"){min=-180;max=180;}
   if(sd.grupo==="Ángulos"){min=0;max=200;}
@@ -830,6 +921,8 @@ const ESLABONES=[["Tronco","LEFT_HIP","LEFT_SHOULDER","#ffd400"],["Brazo","LEFT_
 ["Antebrazo","LEFT_ELBOW","LEFT_WRIST","#5b8cff"],["Fémur","LEFT_HIP","LEFT_KNEE","#ff8c00"],["Tibia","LEFT_KNEE","LEFT_ANKLE","#ff3333"]];
 const dtVideo=()=>frames.length>1?frames[1].t-frames[0].t:.1;
 const derivarSerie=vals=>derivada(vals,dtVideo()), segundaSerie=vals=>segunda(vals,dtVideo());
+// Hombro y codo solo se calculan cuando el apoyo no son solo los pies
+const brazosDe=(h,c)=>[["Hombro","#ffe600",h],["Codo","#00e5ff",c]].filter(([,,v])=>v.some(x=>x!==null)).map(([nombre,c,vals])=>({nombre,c,vals}));
 const SERIES_INDIVIDUALES=[
   {grupo:"Eslabones",nombre:"Inclinación",c:"#ffd400",unidad:"°",
     series:()=>[["Tronco","#ffd400"],["Brazo","#00e5ff"],["Antebrazo","#5b8cff"],["Fémur","#ff8c00"],["Tibia","#ff3333"]]
@@ -843,15 +936,15 @@ const SERIES_INDIVIDUALES=[
   {grupo:"Aceleración",nombre:"Angular",c:"#5b8cff",unidad:"°/s²",
     series:()=>Object.keys(ANGULOS).filter(n=>n.endsWith("izq"))
       .map(n=>({nombre:n,c:ANGULOS[n].c,vals:segundaSerie(serie(n))}))},
-  {grupo:"Momento",nombre:"Neto por pierna",c:"#ff8c00",unidad:"N·m",
+  {grupo:"Momento",nombre:"Neto por lado",c:"#ff8c00",unidad:"N·m",
     series:()=>{const c=calcularCinetica();return c?[
       {nombre:"Cadera",c:"#ff8c00",vals:c.cadera},{nombre:"Rodilla",c:"#ff3333",vals:c.rodilla},
-      {nombre:"Tobillo",c:"#ff00ff",vals:c.tobillo}]:null;}},
+      {nombre:"Tobillo",c:"#ff00ff",vals:c.tobillo},...brazosDe(c.hombro,c.codo)]:null;}},
   {grupo:"Potencia",nombre:"Articular",c:"#ffe600",unidad:"W",
     series:()=>{const c=calcularCinetica();return c?[
       {nombre:"Cadera",c:"#ff8c00",vals:c.potCadera},{nombre:"Rodilla",c:"#ff3333",vals:c.potRodilla},
-      {nombre:"Tobillo",c:"#ff00ff",vals:c.potTobillo}]:null;}},
-  {grupo:"Fuerza",nombre:"Reacción del suelo",c:"#00e5ff",unidad:"N",
+      {nombre:"Tobillo",c:"#ff00ff",vals:c.potTobillo},...brazosDe(c.potHombro,c.potCodo)]:null;}},
+  {grupo:"Fuerza",nombre:"Reacción en el apoyo",c:"#00e5ff",unidad:"N",
     series:()=>{const c=calcularCinetica();return c?[
       {nombre:"Vertical",c:"#00e5ff",vals:c.frsY},{nombre:"Horizontal",c:"#ffd400",vals:c.frsX}]:null;}},
   {grupo:"Fricción",nombre:"Requerida vs disponible",c:"#00ff80",unidad:"N",
@@ -860,11 +953,11 @@ const SERIES_INDIVIDUALES=[
       {nombre:"Disponible μ·Fy",c:"#00ff80",vals:c.friccionDisp}]:null;}},
   {grupo:"Trabajo",nombre:"Generado y absorbido",c:"#ffe600",unidad:"J",
     series:()=>{const c=calcularCinetica();if(!c)return null; let g=0,a=0; const G=[],A=[];
-      c.potCadera.forEach((_,i)=>{ const p=[c.potCadera[i],c.potRodilla[i],c.potTobillo[i]]; if(p.some(x=>x===null)){G.push(null);A.push(null);return;}
+      c.potCadera.forEach((_,i)=>{ const p=["potCadera","potRodilla","potTobillo","potHombro","potCodo"].filter(k=>c[k].some(x=>x!==null)).map(k=>c[k][i]); if(!p.length||p.some(x=>x===null)){G.push(null);A.push(null);return;}
         p.forEach(x=>{x>0?g+=x*c.dt*c.piernas:a+=x*c.dt*c.piernas;}); G.push(g);A.push(a); });
       return [{nombre:"Generado",c:"#22c55e",vals:G},{nombre:"Absorbido",c:"#ff5a5a",vals:A}];}},
   {grupo:"Soporte",nombre:"Extensión total por pierna",c:"#ffffff",unidad:"N·m",
-    series:()=>{const c=calcularCinetica(),neg=a=>a.map(x=>x===null?null:-x);return c?[{nombre:"Total",c:"#ffffff",vals:c.soporte},
+    series:()=>{const c=calcularCinetica(),neg=a=>a.map(x=>x===null?null:-x);return c&&c.soportes.join()==="pies"?[{nombre:"Total",c:"#ffffff",vals:c.soporte},
       {nombre:"Cadera",c:"#ff8c00",vals:neg(c.cadera)},{nombre:"Rodilla",c:"#ff3333",vals:c.rodilla},{nombre:"Tobillo",c:"#ff00ff",vals:neg(c.tobillo)}]:null;}},
   {grupo:"Equilibrio",nombre:"COM y centro de presión",c:"#00e5ff",unidad:"cm",
     series:()=>{const c=calcularCinetica(),cm=a=>a.map(x=>x===null?null:x*100);return c?[{nombre:"COM",c:"#ffffff",vals:cm(c.comX)},{nombre:"Presión",c:"#00e5ff",vals:cm(c.cpX)}]:null;}},
@@ -934,7 +1027,7 @@ usarPerfil(null); enlacePerfil.restaurar();
 let ultimaFirma="";
 (function loop(){ dibujar();
   if(!analizando){
-    const firma=[v.currentTime,frames.length,frames[0]?.t,$("masa").value,$("sexo").value,$("distancia").value,$("tibia").value,$("tipoMov").value,$("apoyo").value,$("carga").value,$("cargaEn").value,$("filtro").value,$("mu").value,
+    const firma=[v.currentTime,frames.length,frames[0]?.t,$("masa").value,$("sexo").value,$("distancia").value,$("tibia").value,$("tipoMov").value,$("apoyo").value,$("soporte").value,$("carga").value,$("cargaEn").value,$("filtro").value,$("mu").value,
       $("filtrar").checked,(window.__repsHML||[]).length,activos("ang",ANGULOS).join()].join("|");
     if(firma!==ultimaFirma){ ultimaFirma=firma; pintarCalidad(); grafica(); }
   }

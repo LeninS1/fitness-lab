@@ -5,7 +5,7 @@
    Escribe un JSON con las series. Lo usa prueba_cinetica.py. */
 const fs=require("fs"), vm=require("vm"), path=require("path"), raiz=path.join(__dirname,"..","..");
 global.window=global; global.document={createElement:()=>({})};
-for(const f of ["lector-video.js","cinetica-hml.js"])
+for(const f of ["lector-video.js","apoyos.js","cinetica-hml.js"])
   vm.runInThisContext(fs.readFileSync(path.join(raiz,f),"utf8").replace(/\bimport\(/g,"noImportar("),{filename:f});
 const [cab,...filas]=fs.readFileSync(process.argv[2],"utf8").trim().split(/\r?\n/).map(l=>l.split(","));
 const col=n=>cab.indexOf(n), F=new Map(); let dims;

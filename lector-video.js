@@ -123,10 +123,35 @@ function frente(cuadros,asp,lado="LEFT_"){
    Análisis Vectorial (contra la vertical, + al frente; brazo y antebrazo
    desde abajo) y altura del tobillo en tibias. Usa el lado mejor visto.
    Posiciones filtradas; lo que no se ve es null. */
+const sitio=(p,u)=>p[0].map((x,i)=>x===null||p[1][i]===null||!u?null:[Math.round(x/u*1e3)/1e3,Math.round(p[1][i]/u*1e3)/1e3]);
+/* Lado que da a la cámara: el que muestra más puntos de la cadena, brazo
+   incluido. El otro queda tapado por el cuerpo. */
+function ladoVisible(cuadros){
+  const c=l=>cuadros.reduce((t,f)=>t+["ANKLE","KNEE","HIP","SHOULDER","ELBOW","WRIST"].filter(k=>f.pts[l+k]).length,0);
+  return c("LEFT_")>=c("RIGHT_")?"LEFT_":"RIGHT_";
+}
+/* Los mismos cuadros con el lado visible puesto como LEFT_, que es el que
+   miden el Panel y la cinética. */
+const cambiarLado=cuadros=>cuadros.map(f=>({t:f.t,pts:Object.fromEntries(Object.entries(f.pts).map(([k,p])=>
+  [k.startsWith("LEFT_")?"RIGHT_"+k.slice(5):k.startsWith("RIGHT_")?"LEFT_"+k.slice(6):k,p]))}));
+/* Tramo en que el apoyo está quieto: el gesto. Fuera quedan la llegada, el
+   acomodo y la salida, que antes contaban como movimiento. lugar en largos
+   de tibia. Devuelve [primero, último] o null. */
+function tramoApoyado(lugar,fs,radio=.35){
+  const n=lugar.length, paso=Math.max(1,Math.round(fs/6)); let mejor=null;
+  for(let i=0;i<n;i+=paso){ if(!lugar[i]) continue; let c=0;
+    for(let k=0;k<n;k+=paso) if(lugar[k]&&Math.hypot(lugar[k][0]-lugar[i][0],lugar[k][1]-lugar[i][1])<radio) c++;
+    if(!mejor||c>mejor.c) mejor={c,p:lugar[i]}; }
+  if(!mejor) return null;
+  let a=-1,u=-1,r=null; const hueco=.5*fs;
+  for(let i=0;i<=n;i++){ const ok=i<n&&lugar[i]&&Math.hypot(lugar[i][0]-mejor.p[0],lugar[i][1]-mejor.p[1])<radio;
+    if(ok){ if(a<0) a=i; u=i; } else if(a>=0&&(i===n||i-u>hueco)){ if(!r||u-a>r[1]-r[0]) r=[a,u]; a=-1; } }
+  return r&&r[1]-r[0]>=fs?r:null;
+}
 function mecanismo(cuadros,W,H){
   const CADENA=["ANKLE","KNEE","HIP","SHOULDER","ELBOW","WRIST"], asp=W/H, n=cuadros.length;
   const visto=l=>cuadros.filter(f=>CADENA.slice(0,4).every(k=>f.pts[l+k])).length;
-  const lado=visto("LEFT_")>=visto("RIGHT_")?"LEFT_":"RIGHT_";
+  const lado=ladoVisible(cuadros);
   if(n<MIN_TRAMO||visto(lado)<.5*n) return null;
   const s=frente(cuadros,asp,lado), signo=s||1, fs=1/(cuadros[1].t-cuadros[0].t);
   const P=CADENA.map(k=>[0,1].map(e=>butterworth(cuadros.map(f=>{const p=f.pts[lado+k];
@@ -137,12 +162,14 @@ function mecanismo(cuadros,W,H){
       if(x0===null||x1===null){phi.push(null);continue;}
       const dx=x1-x0, dy=P[k+1][1][i]-P[k][1][i]; phi.push(Math.atan2(dx,k<3?dy:-dy)*180/Math.PI); }
     // Vuelta más cercana a una flexión humana de la articulación anterior
-    const ref=[()=>0,()=>(phi[0]??0)-60,()=>(phi[1]??0)+60,()=>90-(phi[2]??0),()=>(phi[3]??0)+70];
+    const ref=[()=>0,()=>(phi[0]??0)-60,()=>(phi[1]??0)+60,()=>60-(phi[2]??0),()=>(phi[3]??0)+70];
     for(let k=0;k<5;k++) if(phi[k]!==null) phi[k]=r1(cerca(phi[k],ref[k]()));
     return phi; });
   const tibia=mediana(cuadros.map((_,i)=>P[0][0][i]===null||P[1][0][i]===null?null:Math.hypot(P[1][0][i]-P[0][0][i],P[1][1][i]-P[0][1][i])));
   return {lado:lado==="LEFT_"?"izquierdo":"derecho", frenteVisto:s!==null, ts:cuadros.map(f=>Math.round(f.t*1e4)/1e4), poses,
+    // Muñeca y tobillo en largos de tibia, para saber cuándo están apoyados
+    mano:sitio(P[5],tibia), pie:sitio(P[0],tibia),
     alto:P[0][1].map(y=>y===null||!tibia?null:Math.round(y/tibia*1e3)/1e3)};
 }
-window.LectorVideo={NOMBRES,CORTE_HZ,mediana,butterworth,residuos,corteAutomatico,filtrar,leer,frente,mecanismo};
+window.LectorVideo={NOMBRES,CORTE_HZ,mediana,butterworth,residuos,corteAutomatico,filtrar,leer,frente,mecanismo,sitio,tramoApoyado,ladoVisible,cambiarLado};
 })();

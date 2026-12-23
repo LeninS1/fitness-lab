@@ -85,6 +85,28 @@ extremos hombros-caderas (CM 43.10% H / 37.82% M). (d) `panel.html` usa
 la misma tabla, filtro y regla de apoyo que `calcular_cinetica.py`. Esto
 sustituye los valores anteriores de tronco y radio en este glosario.
 
+## Dónde se apoya y dónde nace el peso (Lenin, 23 Dic 2026)
+
+- **Apoyo:** pies, manos (dips, dominadas), pies y espalda (hip thrust),
+  pies y manos (lagartija) o pelvis (V-up). Antes todo se calculaba desde
+  los pies, y un dip salía colgado del suelo.
+- **Origen del peso:** hombros (front y back squat), cadera (hip thrust,
+  lastre en cinturón) o manos (deadlift, press).
+- **Regla única (`apoyos.js`):** cada articulación carga lo que está de su
+  lado libre, el que no pasa por el apoyo (cuerpo libre: Craig §5.9, Winter
+  §5.1). Con dos apoyos, el peso se reparte por equilibrio con reacciones
+  verticales; la fricción entre ambos no se conoce: es un supuesto.
+- **Sin carga extra** en dips, dominadas y lagartijas, F = 0: el cuerpo ya
+  es la carga.
+- **Tramo medido:** solo cuenta mientras el apoyo está quieto. La llegada,
+  subirse y bajarse de la barra no son repeticiones.
+- **Lado visible:** se mide el que da a la cámara, sea izquierdo o derecho.
+  Si el gesto es simétrico, el lado tapado toma la posición del visible.
+- **Límite:** `calcular_cinetica.py` solo calcula apoyo en los pies.
+- **Prueba:** nueve posturas quietas dan los mismos momentos en Panel y en
+  Análisis Vectorial. Un video real de dips da 9 repeticiones y el CM a
+  milímetros de la vertical del agarre. Falta plataforma de fuerza.
+
 ## Revisión contra la bibliografía completa (23 Dic 2026)
 
 Errores corregidos en Python, MATLAB y Panel. Los momentos calculados

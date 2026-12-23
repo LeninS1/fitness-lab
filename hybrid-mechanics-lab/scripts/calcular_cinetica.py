@@ -71,7 +71,7 @@ Corrección 23 Dic 2026, segunda revisión contra bibliografía:
    el tobillo; mano hasta el nudillo (MET3), que es lo que marca
    MediaPipe, no hasta la punta del dedo; cabeza en el oído (Winter,
    Tabla 4.1, p. 86) o, si no se ve, sobre la línea del tronco.
-13. La carga va donde se declara: --carga-en hombros o manos.
+13. La carga va donde se declara: --carga-en hombros, cadera o manos.
 
 Uso:
   python3 calcular_cinetica.py landmarks.csv --masa 88.3 \
@@ -431,7 +431,7 @@ def main():
                          "mitad de la FRS por pie (sentadilla, peso "
                          "muerto); doble/sin-dato: reparto "
                          "sin dato, momentos vacíos, solo FRS global")
-    ap.add_argument("--carga-en", choices=("hombros", "manos"), default="hombros",
+    ap.add_argument("--carga-en", choices=("hombros", "cadera", "manos"), default="hombros",
                     help="dónde se apoya la carga externa")
     ap.add_argument("--corte-hz", default="6", help="'auto' (análisis de residuos) o corte del Butterworth 4.º orden fase cero "
                          "(declarado en cada análisis, ver glosario)")
@@ -457,6 +457,18 @@ def main():
     if len(orden) < 2:
         sys.exit("sin dato: se necesitan al menos 2 cuadros")
     nombres = LM[args.lado]
+    if args.apoyo == "simetrico":
+        # De perfil, el cuerpo tapa el otro lado. En un gesto declarado
+        # simétrico se le asigna la posición del lado visible; si no,
+        # faltaría su masa. Igual que cinetica-hml.js.
+        este = nombres[0].split("_")[0] + "_"
+        otro = "RIGHT_" if este == "LEFT_" else "LEFT_"
+        def visto(n):
+            return sum(frames[fr].get(n, (0, 0, 0))[2] >= 0.5 for fr in orden) >= PRESENCIA_COM * len(orden)
+        for k in ("ELBOW", "WRIST", "INDEX", "KNEE", "ANKLE", "HEEL", "FOOT_INDEX"):
+            if visto(este + k) and not visto(otro + k):
+                for fr in orden:
+                    frames[fr][otro + k] = frames[fr].get(este + k, (0.0, 0.0, 0.0))
     # Frente = +x (23 Dic 2026): de perfil izquierdo el atleta mira a la
     # izquierda de la imagen. Sin esto, FRS horizontal y momentos salían
     # con signo contrario según el lado al que mirara. Igual que panel.html.
@@ -546,7 +558,7 @@ def main():
         partes.append((m, m * (rg * cin["largo"]) ** 2 if rg else 0.0, cin))
     carga_cin = None
     if args.carga_kg:
-        base = "SHOULDER" if args.carga_en == "hombros" else "WRIST"
+        base = {"hombros": "SHOULDER", "cadera": "HIP", "manos": "WRIST"}[args.carga_en]
         vistos = [l + base for l in ("LEFT_", "RIGHT_")
                   if sum(map(_hay, filtrados[l + base])) >= PRESENCIA_COM * len(orden)]
         if not vistos:

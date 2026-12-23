@@ -31,7 +31,7 @@ const cache = new Map();
 /* Todo lo que cambia la respuesta. */
 function clave(){
   return JSON.stringify([ESLABONES.map(e => e.len), estado.capacidad, estado.masaKg, estado.sexo,
-    estado.modo === "peso" ? estado.F : null, estadoOpt.objetivo]);
+    estado.modo === "peso" ? estado.F : null, estadoOpt.objetivo, estado.origenes]);
 }
 function guardado(nombre, calcular){
   const k = nombre + clave();
@@ -128,9 +128,39 @@ function salidaSuelo(nombre){ return guardado("d" + nombre, () => {
     const m = elegir(lista, c); if (m) return Object.assign(m, { combinaciones:n });
   }
   return null; }); }
+/* Dips: la muñeca está fija y el CM de cuerpo + lastre queda en su
+   vertical; si no, el cuerpo se balancearía. Fondo: brazo paralelo al
+   suelo. Se busca la inclinación del cuerpo con menos momento en hombro y
+   codo que respete la extensión de hombro del atleta. */
+function antebrazoEnEquilibrio(nombre, th, p4, c){
+  const dif = p5 => { const r = evaluar(nombre, [th, th, th, p4, p5], c); return r.comX - r.pts[5].x; };
+  let a = p4, b = p4 + 150; if (dif(a) * dif(b) > 0) return null;
+  const signo = Math.sign(dif(a));
+  for (let i = 0; i < 20; i++){ const m = (a + b) / 2; Math.sign(dif(m)) === signo ? a = m : b = m; }
+  return (a + b) / 2;
+}
+function fondoDips(nombre){ return guardado("p" + nombre, () => {
+  const c = contexto(nombre); let n = 0;
+  for (let prof = 1; prof >= 0.3; prof -= 0.02){ const lista = [];
+    for (let th = 0; th <= 60; th += 1){ n++;
+      const p4 = -90 * prof, p5 = antebrazoEnEquilibrio(nombre, th, p4, c); if (p5 === null) continue;
+      const pose = [th, th, th, p4, p5]; if (poseViola(c.mov, pose)) continue;
+      const r = evaluar(nombre, pose, c), H = Math.abs(r.Mj.hombro), K = Math.abs(r.Mj.codo);
+      lista.push({ pose, Mj:r.Mj, comX:r.comX, hipY:r.hipY, costo:Math.max(H, K) + 0.1 * (H + K) }); }
+    if (lista.length){ lista.sort((a, b) => a.costo - b.costo); const banda = lista[0].costo * 0.05;
+      return Object.assign({ banda, cerca:lista.filter(q => q.costo <= lista[0].costo + banda), candidatas:lista.length, rango:prof, combinaciones:n }, lista[0]); }
+  }
+  return null; }); }
+function dips(nombre, s){
+  const f = fondoDips(nombre); if (!f) return null;
+  const c = contexto(nombre), N = 40, T = guardado("pt" + nombre, () => Array.from({ length:N + 1 }, (_, k) => {
+    const u = k / N; return antebrazoEnEquilibrio(nombre, u * f.pose[0], u * f.pose[3], c) ?? u * f.pose[4]; }));
+  const x = Math.max(0, Math.min(1, s)) * N, i = Math.min(N - 1, Math.floor(x)), th = s * f.pose[0];
+  return { pose:[th, th, th, s * f.pose[3], T[i] + (T[i + 1] - T[i]) * (x - i)], rango:f.rango };
+}
 const SENTADILLAS = ["sentadilla", "compAirSquat", "compFrontSquat", "compOverheadSquat"], SUELO = ["compDeadlift", "compSdhp", "compMbClean"];
-const tipo = nombre => { const r = MOVIMIENTOS[nombre] && MOVIMIENTOS[nombre].resolver; return SENTADILLAS.includes(r) ? "sentadilla" : SUELO.includes(r) ? "suelo" : null; };
-const optima = nombre => tipo(nombre) === "sentadilla" ? fondoSentadilla(nombre) : tipo(nombre) === "suelo" ? salidaSuelo(nombre) : null;
+const tipo = nombre => { const r = MOVIMIENTOS[nombre] && MOVIMIENTOS[nombre].resolver; return SENTADILLAS.includes(r) ? "sentadilla" : SUELO.includes(r) ? "suelo" : r === "dips" ? "dips" : null; };
+const optima = nombre => tipo(nombre) === "sentadilla" ? fondoSentadilla(nombre) : tipo(nombre) === "suelo" ? salidaSuelo(nombre) : tipo(nombre) === "dips" ? fondoDips(nombre) : null;
 /* Una línea para el panel: cómo salió y qué tuvo que ceder. */
 function nota(nombre){
   const o = optima(nombre); if (!tipo(nombre)) return "por geometría";
@@ -138,6 +168,6 @@ function nota(nombre){
   const cede = o.rango < 0.995 ? "profundidad " + Math.round(o.rango * 100) + "%" : o.elevado > 0.005 ? "sale " + Math.round(o.elevado * 100) + " cm arriba del suelo" : "";
   return "menor esfuerzo" + (cede ? " · " + cede : "");
 }
-window.TecnicaIdeal = { sentadilla, fondoSentadilla, salidaSuelo, optima, tipo, nota, clave,
+window.TecnicaIdeal = { sentadilla, dips, fondoSentadilla, salidaSuelo, optima, tipo, nota, clave,
   momentoClave:nombre => tipo(nombre) === "suelo" ? 0 : 0.5 };
 })();
