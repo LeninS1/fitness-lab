@@ -1222,6 +1222,13 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 .cal-cell.is-today{border-color:var(--yellow);box-shadow:0 0 0 2px color-mix(in srgb,var(--yellow) 45%,transparent)}
 .cal-cell.is-today .cal-num{color:var(--yellow)}
 @media(max-width:560px){.cal-grid{gap:4px}.cal-cell{min-height:58px;padding:6px 5px;border-radius:10px}.cal-cell .cal-name{display:none}}
+
+/* Swipe horizontal entre bloques (23 Dic 2026): transición según dirección */
+section.panel.swipe-from-right{animation:swipeFromRight .28s ease both}
+section.panel.swipe-from-left{animation:swipeFromLeft .28s ease both}
+@keyframes swipeFromRight{from{opacity:.35;transform:translateX(42px)}to{opacity:1;transform:translateX(0)}}
+@keyframes swipeFromLeft{from{opacity:.35;transform:translateX(-42px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){section.panel.swipe-from-right,section.panel.swipe-from-left{animation:none}}
 </style>
 </head>
 <body>
@@ -8430,6 +8437,68 @@ function switchTab(name, skipPush){
 document.querySelectorAll("[data-tab]").forEach(function(el){
   el.addEventListener("click", function(){ switchTab(el.dataset.tab); });
 });
+
+/* Swipe horizontal entre bloques, tipo Instagram (23 Dic 2026):
+   izquierda = siguiente bloque, derecha = anterior, en orden de
+   pestañas y con la pestaña activa sincronizada por switchTab.
+   Solo con desplazamiento horizontal dominante y umbral claro;
+   no secuestra sliders, inputs, pestañas, carruseles internos,
+   gráficas ni ningún contenedor con scroll horizontal propio.
+   El scroll vertical (Semana incluida) queda intacto: un gesto
+   vertical dominante nunca cambia de bloque. */
+(function swipeBloques(){
+  var startX = 0, startY = 0, startT = 0, tracking = false, suppressClickUntil = 0;
+  function gestoInterno(target){
+    if(!target || !target.closest) return true;
+    if(target.closest("input,textarea,select,[contenteditable],.tabs,.ex-carousel,.carousel,.trend-wrap,canvas,video,iframe,.duration-popover")) return true;
+    var el = target;
+    while(el && el !== document.body){
+      if(el.scrollWidth > el.clientWidth + 4){
+        var ox = getComputedStyle(el).overflowX;
+        if(ox === "auto" || ox === "scroll") return true;
+      }
+      el = el.parentElement;
+    }
+    return false;
+  }
+  document.addEventListener("touchstart", function(ev){
+    tracking = false;
+    if($("app").hidden || ev.touches.length !== 1) return;
+    if(gestoInterno(ev.target)) return;
+    startX = ev.touches[0].clientX;
+    startY = ev.touches[0].clientY;
+    startT = Date.now();
+    tracking = true;
+  }, {passive:true});
+  document.addEventListener("touchend", function(ev){
+    if(!tracking) return;
+    tracking = false;
+    if(Date.now() - startT > 800) return;
+    var t = ev.changedTouches[0];
+    var dx = t.clientX - startX, dy = t.clientY - startY;
+    if(Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+    var tabs = Array.prototype.map.call(document.querySelectorAll(".tab[data-tab]"), function(el){ return el.dataset.tab; });
+    var activa = document.querySelector(".tab.active");
+    var panelActivo = document.querySelector("section.panel.active");
+    /* Hoy se muestra como detalle del día (panel-dia) con la pestaña
+       programa activa: el swipe también sale de ahí. */
+    if(!activa || !panelActivo || (panelActivo.id !== "panel-" + activa.dataset.tab && panelActivo.id !== "panel-dia")) return;
+    var idx = tabs.indexOf(activa.dataset.tab);
+    var destino = idx + (dx < 0 ? 1 : -1);
+    if(destino < 0 || destino >= tabs.length) return;
+    suppressClickUntil = Date.now() + 400;
+    switchTab(tabs[destino]);
+    var nuevo = $("panel-" + tabs[destino]);
+    if(nuevo){
+      nuevo.classList.remove("swipe-from-right", "swipe-from-left");
+      void nuevo.offsetWidth;
+      nuevo.classList.add(dx < 0 ? "swipe-from-right" : "swipe-from-left");
+    }
+  }, {passive:true});
+  document.addEventListener("click", function(ev){
+    if(Date.now() < suppressClickUntil){ ev.preventDefault(); ev.stopPropagation(); }
+  }, true);
+})();
 
 /* Puerta, un solo campo de código (revertido 23 Dic 2026): las
    4 casillas del lote 5 reabrían el teclado móvil en cada dígito.
