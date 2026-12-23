@@ -8,7 +8,7 @@
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
   :root{--bg:#0a0d12;--surface:#11161f;--surface2:#0d1219;--line:#1f2937;
-    --text:#e6ebf2;--muted:#8b98a9;--faint:#5b6a7d;--accent:#f5c518;--cyan:#22d3ee;
+    --text:#ffffff;--muted:#c9d4e3;--faint:#aebccf;--accent:#f5c518;--cyan:#22d3ee;
     --radius:14px;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -12px rgba(0,0,0,.55)}
   *{box-sizing:border-box}
   body{margin:0;color:var(--text);background:var(--bg);
@@ -85,7 +85,7 @@
     width:28px;height:16px;border-radius:999px;background:#26334a;position:relative;
     cursor:pointer;transition:background .15s;outline:none;margin:0}
   label input[type=checkbox]::after{content:"";position:absolute;top:2.5px;left:3px;
-    width:12px;height:12px;border-radius:50%;background:#8b98a9;transition:all .15s}
+    width:12px;height:12px;border-radius:50%;background:#c9d4e3;transition:all .15s}
   label input[type=checkbox]:checked{background:#2f6fd0}
   label input[type=checkbox]:checked::after{left:14px;background:#fff}
   .modo{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface2);
@@ -177,10 +177,10 @@
     <div style="display:grid;grid-template-columns:300px 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;height:calc(100vh - 76px)">
     <div class="card" style="margin:0;overflow-y:auto;min-height:0">
       <h3>Cinemática</h3>
-      <div class="nums" id="numsCinematica" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#8b98a9">—</b><span>Posición COM x</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Posición COM y</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Velocidad COM x</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Velocidad COM y</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Aceleración COM</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Vel. angular cadera</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Vel. angular rodilla</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Vel. angular tobillo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Acel. angular rodilla</span></div></div>
+      <div class="nums" id="numsCinematica" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#c9d4e3">—</b><span>Posición COM x</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Posición COM y</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Velocidad COM x</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Velocidad COM y</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Aceleración COM</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Vel. angular cadera</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Vel. angular rodilla</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Vel. angular tobillo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Acel. angular rodilla</span></div></div>
       <h3 style="margin-top:14px">Cinética</h3>
-      <div class="nums" id="numsCinetica" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"><div class="num"><b style="color:#8b98a9">—</b><span>FRS vertical est.</span></div><div class="num"><b style="color:#8b98a9">—</b><span>FRS horizontal</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Fricción requerida</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Fricción disponible</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Momento cadera</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Momento rodilla</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Momento tobillo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Potencia cadera</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Potencia rodilla</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Potencia tobillo</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Impulso vertical</span></div></div>
-      <div class="nums" id="nums" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#8b98a9">—</b><span>Rodilla izq</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Cadera izq</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Tobillo izq</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Hombro izq</span></div><div class="num"><b style="color:#8b98a9">—</b><span>Codo izq</span></div></div>
+      <div class="nums" id="numsCinetica" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"><div class="num"><b style="color:#c9d4e3">—</b><span>FRS vertical est.</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>FRS horizontal</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Fricción requerida</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Fricción disponible</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Momento cadera</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Momento rodilla</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Momento tobillo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Potencia cadera</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Potencia rodilla</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Potencia tobillo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Impulso vertical</span></div></div>
+      <div class="nums" id="nums" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#c9d4e3">—</b><span>Rodilla izq</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Cadera izq</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Tobillo izq</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Hombro izq</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Codo izq</span></div></div>
 <div class="sub" id="medidas" style="margin-top:10px;font-variant-numeric:tabular-nums;min-height:18px">Altura estimada sin dato · medidas de eslabones sin dato</div>
     </div>
     <div class="card" style="margin:0;overflow-y:auto;min-height:0">
@@ -214,7 +214,7 @@
     </div>
   </section>
 <div id="veredicto" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:90;display:flex;align-items:center;justify-content:center">
-<div style="background:#101a29;border:1px solid #2a3d59;border-radius:16px;padding:22px;max-width:560px;width:92%;color:#e8eef5">
+<div style="background:#101a29;border:1px solid #2a3d59;border-radius:16px;padding:22px;max-width:560px;width:92%;color:#ffffff">
 <h3 style="color:#fff;font-size:14px">Veredicto HML</h3><div id="veredictoTexto" style="white-space:pre-wrap;line-height:1.55"></div>
 <button class="sec" id="cerrarVeredicto" style="margin-top:14px">Cerrar</button></div></div>
 </main>
@@ -310,7 +310,7 @@ function controlCalidad(){
 }
 function pintarCalidad(){
   const el=$("calidad"), q=controlCalidad(); el.textContent=""; if(!q) return;
-  const col={ok:"#22c55e",aviso:"#f5a623",falla:"#ff5a5a",sd:"#8b98a9"}, pre={ok:"Bien",aviso:"Aviso",falla:"Falla",sd:"Sin dato"};
+  const col={ok:"#22c55e",aviso:"#f5a623",falla:"#ff5a5a",sd:"#c9d4e3"}, pre={ok:"Bien",aviso:"Aviso",falla:"Falla",sd:"Sin dato"};
   const t=document.createElement("b"); t.textContent="Control de Calidad: "+q.estado;
   t.style.color=q.estado==="Apto"?col.ok:q.estado==="No comparable"?col.falla:col.aviso; el.appendChild(t);
   for(const x of q.r){ const d=document.createElement("div"), b=document.createElement("span");
@@ -668,7 +668,7 @@ function resumen(){
     }).join("");
     el.innerHTML+=`<br><b>Tabla por rep</b>
       <table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px">
-      <tr style="color:#93a3b5;text-align:left"><th>Rep</th><th>Fondo</th><th>Duración</th>
+      <tr style="color:#c9d4e3;text-align:left"><th>Rep</th><th>Fondo</th><th>Duración</th>
       <th>ROM rodilla</th><th>ROM cadera</th><th>Vel. pico rodilla</th></tr>${filas}</table>`;
   }
   grafica(); mostrarVeredicto({reps,romRodilla:rom(rod),romCadera:rom(cad),
@@ -871,10 +871,10 @@ function graficaIndividual(cv,sd){
   c.fillText(sd.nombre+" ("+sd.unidad+")",P+14+anchoGrupo+14,30);
   if(!frames.length) return;
   const series=sd.series();
-  if(!series){c.fillStyle="#8b98a9";c.font="600 18px Inter,system-ui";c.textAlign="center";
+  if(!series){c.fillStyle="#c9d4e3";c.font="600 18px Inter,system-ui";c.textAlign="center";
     c.fillText("sin dato: "+faltaCinetica(),W/2,H/2);c.textAlign="left";return;}
   const limpios=series.flatMap(x=>x.vals).filter(x=>x!==null&&isFinite(x));
-  if(!limpios.length){c.fillStyle="#8b98a9";c.font="600 18px Inter,system-ui";c.textAlign="center";
+  if(!limpios.length){c.fillStyle="#c9d4e3";c.font="600 18px Inter,system-ui";c.textAlign="center";
     c.fillText(["Momento","Potencia","Trabajo"].includes(sd.grupo)&&!["simple","simetrico"].includes($("apoyo").value)
       ?"sin dato: declara el reparto entre piernas":"sin dato",W/2,H/2);c.textAlign="left";return;}
   let min=Math.min(...limpios),max=Math.max(...limpios);
@@ -934,7 +934,7 @@ function graficaModo(g,modoForzado){
   gtx.fillStyle=grad; gtx.beginPath(); gtx.roundRect(0,0,W,H,18); gtx.fill();
   gtx.strokeStyle="#223047"; gtx.lineWidth=1.5; gtx.stroke();
   if(!frames.length){
-    gtx.fillStyle="#93a3b5"; gtx.font="600 24px Inter,system-ui";
+    gtx.fillStyle="#c9d4e3"; gtx.font="600 24px Inter,system-ui";
     gtx.textAlign="center"; gtx.fillText("Analiza un video para ver las gráficas",W/2,H/2);
     gtx.textAlign="left"; return;
   }
@@ -943,7 +943,7 @@ function graficaModo(g,modoForzado){
   const cin=calcularCinetica();
   let min=modo==="eslabones"?-180:0, max=modo==="eslabones"?180:200;
   if(["momentos","potencia","fuerza"].includes(modo)){
-    if(!cin){gtx.fillStyle="#93a3b5";gtx.font="600 24px Inter,system-ui";gtx.textAlign="center";
+    if(!cin){gtx.fillStyle="#c9d4e3";gtx.font="600 24px Inter,system-ui";gtx.textAlign="center";
       gtx.fillText("Cinética sin dato: "+faltaCinetica(),W/2,H/2);gtx.textAlign="left";return;}
     const series=modo==="momentos"?[cin.cadera,cin.rodilla,cin.tobillo]
       :modo==="potencia"?[cin.potCadera,cin.potRodilla,cin.potTobillo]
@@ -960,7 +960,7 @@ function graficaModo(g,modoForzado){
     gtx.beginPath();gtx.moveTo(P,y);gtx.lineTo(W-R,y);gtx.stroke();
     if(a%(pasoY*3)===0){gtx.fillStyle="#aebccb";gtx.fillText(Math.round(a)+(["momentos","potencia","fuerza"].includes(modo)?"":"°"),P-12,y+6);}}
   // eje tiempo
-  gtx.textAlign="center"; gtx.fillStyle="#93a3b5"; gtx.font="600 18px Inter,system-ui";
+  gtx.textAlign="center"; gtx.fillStyle="#c9d4e3"; gtx.font="600 18px Inter,system-ui";
   const pasoT=tmax>20?5:tmax>10?2:1;
   for(let tt=0;tt<=tmax;tt+=pasoT){
     const x=X(tt);
@@ -1123,7 +1123,7 @@ function graficasEslabon(){
       c.beginPath();c.moveTo(P,y);c.lineTo(W-R,y);c.stroke();
       if(a%60===0){c.fillStyle="#aebccb";c.fillText(a+"°",P-10,y+6);}}
     // valores en X: tiempo en segundos
-    c.textAlign="center"; c.fillStyle="#93a3b5"; c.font="600 18px Inter,system-ui";
+    c.textAlign="center"; c.fillStyle="#c9d4e3"; c.font="600 18px Inter,system-ui";
     const pasoT=tmax>20?5:tmax>10?2:1;
     for(let tt=0;tt<=tmax;tt+=pasoT){
       const x=P+(tt/tmax)*(W-P-R);
@@ -1155,7 +1155,7 @@ $("cuadro").addEventListener("click",()=>{v.pause();v.currentTime+=pasoCuadro;})
    se guarda. Cargar o cerrar limpia todo lo del atleta anterior. */
 function pintarPerfil(p){
   const val=(x,u)=>x>0?String(Math.round(x*10)/10)+" "+u:"—";
-  const pon=(id,t)=>{$(id).textContent=t; $(id).title=t; $(id).style.color=t==="—"?"#8b98a9":"";};
+  const pon=(id,t)=>{$(id).textContent=t; $(id).title=t; $(id).style.color=t==="—"?"#c9d4e3":"";};
   pon("perfilNombre",p?p.nombre:"—"); pon("perfilMasa",val(p?.masaKg,"kg")); pon("perfilAltura",val(p?.alturaCm,"cm"));
   pon("perfilSexo",p?.sexo?p.sexo[0].toUpperCase()+p.sexo.slice(1):"—");
   for(const id of ["L0","L1","L2","L3","L4","L5"]) pon("perfil"+id,val(p?.eslabonesCm[id],"cm"));

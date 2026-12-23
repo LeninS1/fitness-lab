@@ -535,6 +535,30 @@
   @media(max-width:640px){
     .cardTabla td:first-child{padding-top:10px}
   }
+
+  /* Columnas repartidas a todo el ancho (23 Dic 2026, Lenin):
+     el nombre del eslabón deja de comerse el espacio sobrante
+     de la izquierda; las 6 columnas de recuadros se reparten
+     el ancho útil en partes iguales, con separación pareja y
+     encabezados centrados sobre su columna. Recuadros uniformes,
+     un poco más anchos aprovechando el espacio. */
+  .cardTabla{--cajaAncho:60px}
+  .cardTabla col:first-child{width:106px}
+  .cardTabla col.colVal{width:auto}
+  .cardTabla thead th{text-align:center;padding-left:4px;padding-right:4px}
+  .cardTabla thead th:first-child{text-align:left}
+  .cardTabla td{text-align:center}
+  .cardTabla td:first-child{text-align:left}
+  .cardTabla td.v .art{margin-left:auto;margin-right:auto}
+  @media(max-height:950px) and (min-width:1221px){
+    .cardTabla{--cajaAncho:46px}
+    .cardTabla col:first-child{width:94px}
+  }
+  @media(max-width:640px){
+    .cardTabla{--cajaAncho:54px}
+    .cardTabla col:first-child{width:72px}
+    .cardTabla col.colVal{width:auto}
+  }
 </style>
 </head>
 <body>
