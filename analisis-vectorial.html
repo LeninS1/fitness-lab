@@ -587,6 +587,41 @@
     .cardTabla col:first-child{width:72px}
     .cardTabla col.colVal{width:auto}
   }
+
+  /* Filas compactas (23 Dic 2026, Lenin): la tabla ya no crece
+     para llenar la columna central, que era lo que estiraba las
+     filas con aire vacío. Cada fila mide solo recuadro + círculo
+     y etiqueta bajo Mⱼ. El alto liberado va a Técnica óptima,
+     que reparte su contenido en el espacio sin dejar hueco. */
+  .colCentro{grid-template-rows:auto auto 1fr}
+  .colCentro .cardTabla table{flex:none}
+  .cardTabla td{padding-top:3px;padding-bottom:3px}
+  .cardTabla td:first-child{padding-top:10px}
+  .cardTabla td.v .art{margin-top:1px;line-height:1.15}
+  .colCentro>section:last-child{display:flex;flex-direction:column}
+  .colCentro>section:last-child .optGrid{flex:1;gap:14px;
+    grid-template-rows:auto minmax(0,1fr) auto}
+  .colCentro>section:last-child .optBoxes{min-height:0}
+  .colCentro>section:last-child .optBoxes .num{display:flex;flex-direction:column}
+  .colCentro>section:last-child .optBoxes .num b{flex:1;display:flex;
+    align-items:center;justify-content:center;padding:14px 4px;font-size:16px}
+  .colCentro>section:last-child .optMejoras{font-size:13.5px;line-height:1.85}
+  .colCentro>section:last-child .optFila button{padding:8px 11px;font-size:12.5px}
+  @media(max-height:950px) and (min-width:1221px){
+    .cardTabla td{padding-top:2px;padding-bottom:2px}
+    .cardTabla td:first-child{padding-top:6px}
+    .colCentro>section:last-child .optGrid{gap:10px}
+    .colCentro>section:last-child .optBoxes .num b{padding:9px 3px;font-size:14px}
+    .colCentro>section:last-child .optMejoras{font-size:12.5px;line-height:1.6}
+    .colCentro>section:last-child .optFila button{padding:6px 9px;font-size:11.5px}
+  }
+  @media(max-width:640px){
+    .cardTabla td{padding-top:2px;padding-bottom:2px}
+    .cardTabla td:first-child{padding-top:7px}
+    .colCentro>section:last-child .optGrid{gap:8px}
+    .colCentro>section:last-child .optBoxes .num b{padding:6px 3px;font-size:13px}
+    .colCentro>section:last-child .optMejoras{font-size:12.5px;line-height:1.5}
+  }
 </style>
 </head>
 <body>
