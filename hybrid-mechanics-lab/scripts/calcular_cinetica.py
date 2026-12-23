@@ -10,13 +10,8 @@ medidas por el usuario, parámetros inerciales de de Leva (1996),
 sin plataforma de fuerza. Todo resultado es estimado.
 
 Corrección 21 Dic 2026 (orden Lenin, bloque B auditoría):
-1. Filtrado Butterworth pasa-bajas 4.º orden fase cero (ida y vuelta,
-   dos biquads por transformación bilineal, solo stdlib: scipy no
-   está en scripts/requirements.txt). Corte declarado con --corte-hz
-   y reportado en cada fila de salida. Convención declarada: el
-   corte es la frecuencia de diseño del Butterworth de 4.º orden;
-   al aplicarlo ida y vuelta la atenuación en el corte es -6 dB y
-   el orden efectivo es 8, con fase cero (sin desplazamiento).
+1. Filtrado Butterworth pasa-bajas 4.º orden fase cero. Corte declarado
+   con --corte-hz y reportado en cada fila de salida (ver punto 9).
 2. Apoyo declarado con --apoyo {sin-dato,simple,doble}, default
    sin-dato. Solo en apoyo simple se asigna toda la FRS estimada al
    pie analizado y se calculan momentos/potencias. En doble o
@@ -58,9 +53,25 @@ Corrección 23 Dic 2026 (revisión contra bibliografía):
    Winter ec. 5.7 p. 120), no desde el tronco. El conjunto de segmentos
    es fijo en todo el video (los visibles en >=80% de los cuadros, con
    al menos 60% de la masa) para que perder un landmark no invente una
-   aceleración; si falta uno del conjunto, ese cuadro es sin dato. La
-   carga sigue suponiéndose unida al CM del tronco. Cabeza aproximada
-   en el punto medio de los hombros.
+   aceleración; si falta uno del conjunto, ese cuadro es sin dato.
+
+Corrección 23 Dic 2026, segunda revisión contra bibliografía:
+9. Filtro de Winter (4.ª ed. ec. 3.8, p. 68-69): 2.º orden ida y vuelta =
+   4.º orden sin desfase, con C = 0.802 para que el corte real sea el
+   declarado. Antes eran 8 órdenes sin corregir: declarar 6 Hz cortaba
+   en 5.4 Hz. --corte-hz auto lo elige por análisis de residuos
+   (§3.4.4.3, p. 70-73).
+10. Aceleración con tres puntos (ec. 3.18c, p. 78). Derivar dos veces con
+   diferencia central quitaba hasta 20% del pico a 30 cuadros/s.
+11. La FRS se aplica en el centro de presión (§5.0.2, p. 109), no en la
+   punta del pie. Sin plataforma, sale del balance de momento angular de
+   todo el cuerpo y la carga respecto al suelo. Antes el momento de
+   tobillo salía varias veces mayor y arrastraba rodilla y cadera.
+12. Extremos de de Leva (Tabla 4, p. 1228): pie de TALÓN a punta, no desde
+   el tobillo; mano hasta el nudillo (MET3), que es lo que marca
+   MediaPipe, no hasta la punta del dedo; cabeza en el oído (Winter,
+   Tabla 4.1, p. 86) o, si no se ve, sobre la línea del tronco.
+13. La carga va donde se declara: --carga-en hombros o manos.
 
 Uso:
   python3 calcular_cinetica.py landmarks.csv --masa 88.3 \
@@ -92,17 +103,23 @@ SEG = {
  "hombre": {"pie":(0.0137,0.4415,0.245),"pierna":(0.0433,0.4459,0.249),
   "muslo":(0.1416,0.4095,0.329),"tronco":(0.4346,0.4310,0.358),
   "brazo":(0.0271,0.5772,0.269),"antebrazo":(0.0162,0.4574,0.265),
-  "mano":(0.0061,0.3624,0.235),"cabeza":(0.0694,0.5976,0.376)},
+  "mano":(0.0061,0.7900,0.513),"cabeza":(0.0694,0.5976,0.376)},
  "mujer": {"pie":(0.0129,0.4014,0.279),"pierna":(0.0481,0.4416,0.267),
   "muslo":(0.1478,0.3612,0.364),"tronco":(0.4257,0.3782,0.361),
   "brazo":(0.0255,0.5754,0.260),"antebrazo":(0.0138,0.4559,0.257),
-  "mano":(0.0056,0.3427,0.208),"cabeza":(0.0668,0.5894,0.359)},
+  "mano":(0.0056,0.7474,0.454),"cabeza":(0.0668,0.5894,0.359)},
 }
+# CM de la cabeza sobre MIDS, en longitudes de tronco MIDS-MIDH, si no se
+# ve el oido: (CERV sobre MIDS + CM sobre CERV) / tronco. Hombre: (603.3-515.5
+# + 0.4998*242.9)/515.5; mujer: (614.8-497.9 + 0.5159*243.7)/497.9.
+CABEZA_SOBRE_HOMBRO = {"hombre": 0.4058, "mujer": 0.4873}
+C_DOBLE_PASADA = 0.802  # Winter ec. 3.8: (2**(1/2) - 1)**0.25
+MARGEN_COP = 0.03  # m fuera del pie que se atribuyen a error de medida
 PRESENCIA_COM = 0.8   # segmento usado en el CM: visible en >=80% de cuadros
 MASA_MINIMA_COM = 0.6  # fraccion de masa corporal minima para dar CM
 LM = {
-    "izquierdo": ("LEFT_SHOULDER", "LEFT_HIP", "LEFT_KNEE", "LEFT_ANKLE", "LEFT_FOOT_INDEX"),
-    "derecho": ("RIGHT_SHOULDER", "RIGHT_HIP", "RIGHT_KNEE", "RIGHT_ANKLE", "RIGHT_FOOT_INDEX"),
+    "izquierdo": ("LEFT_SHOULDER", "LEFT_HIP", "LEFT_KNEE", "LEFT_ANKLE", "LEFT_FOOT_INDEX", "LEFT_HEEL"),
+    "derecho": ("RIGHT_SHOULDER", "RIGHT_HIP", "RIGHT_KNEE", "RIGHT_ANKLE", "RIGHT_FOOT_INDEX", "RIGHT_HEEL"),
 }
 
 
@@ -153,24 +170,28 @@ def derivada(serie, dt):
     return out
 
 
-def _biquads_butterworth4(corte_hz, fs):
-    """Dos biquads pasa-bajas (transformación bilineal, fórmulas RBJ)
-    que componen un Butterworth de 4.º orden. Q de los pares de
-    polos: 1/(2cos(pi/8)) y 1/(2cos(3pi/8))."""
-    w0 = 2 * math.pi * corte_hz / fs
-    cos_w0, sin_w0 = math.cos(w0), math.sin(w0)
-    secciones = []
-    for q in (1 / (2 * math.cos(math.pi / 8)),
-              1 / (2 * math.cos(3 * math.pi / 8))):
-        alfa = sin_w0 / (2 * q)
-        b0 = (1 - cos_w0) / 2
-        b1 = 1 - cos_w0
-        b2 = (1 - cos_w0) / 2
-        a0 = 1 + alfa
-        a1 = -2 * cos_w0
-        a2 = 1 - alfa
-        secciones.append((b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0))
-    return secciones
+def segunda_derivada(serie, dt):
+    """Winter ec. 3.18c: (x[i+1] - 2x[i] + x[i-1]) / dt^2. Los extremos
+    repiten el valor vecino."""
+    n = len(serie)
+    if n < 3:
+        return [math.nan] * n
+    out = [math.nan] * n
+    for i in range(1, n - 1):
+        a, b, c = serie[i - 1:i + 2]
+        if not (math.isnan(a) or math.isnan(b) or math.isnan(c)):
+            out[i] = (c - 2 * b + a) / dt ** 2
+    out[0], out[-1] = out[1], out[-2]
+    return out
+
+
+def _secciones_winter(corte_hz, fs):
+    """Butterworth de 2.º orden para doble pasada (Winter ec. 3.8)."""
+    wc = math.tan(math.pi * corte_hz / fs) / C_DOBLE_PASADA
+    k1, k2 = math.sqrt(2) * wc, wc * wc
+    a0 = k2 / (1 + k1 + k2)
+    return [(a0, 2 * a0, a0, 2 * (k2 - 1) / (1 + k1 + k2),
+             (1 - k1 + k2) / (1 + k1 + k2))]
 
 
 def _filtrar_una_pasada(serie, secciones):
@@ -210,7 +231,7 @@ def butterworth_fase_cero(serie, corte_hz, fs):
         raise ValueError(
             f"--corte-hz {corte_hz} fuera de rango: debe cumplir "
             f"0 < corte < fs/2 = {fs / 2:.2f} Hz (fs={fs:.2f} Hz)")
-    secciones = _biquads_butterworth4(corte_hz, fs)
+    secciones = _secciones_winter(corte_hz, fs)
     out = [math.nan] * len(serie)
     i = 0
     while i < len(serie):
@@ -224,6 +245,38 @@ def butterworth_fase_cero(serie, corte_hz, fs):
             out[i:j] = _filtfilt_tramo(serie[i:j], secciones)
         i = j
     return out
+
+
+def analisis_residuos(serie, fs):
+    """Corte por residuos (Winter §3.4.4.3, ec. 3.9, p. 70-73; Bartlett p. 137).
+
+    R(fc) = rms(crudo - filtrado). Donde solo queda ruido, R baja en línea
+    recta hasta cero en fs/2; su ordenada al origen es el rms del ruido. El
+    corte elegido es donde R iguala ese valor: tanta distorsión como
+    ruido. Devuelve (corte_hz, ruido) o None sin datos suficientes."""
+    vals = [v for v in serie if not math.isnan(v)]
+    if len(vals) < 4 * MIN_TRAMO_FILTRO:
+        return None
+    nyq = fs / 2
+    fcs = [0.5 * k for k in range(2, int((nyq * 0.92) / 0.5) + 1)]
+    res = []
+    for fc in fcs:
+        d = [(a - b) ** 2 for a, b in zip(serie, butterworth_fase_cero(serie, fc, fs))
+             if not (math.isnan(a) or math.isnan(b))]
+        res.append(math.sqrt(sum(d) / len(d)))
+    cola = [(f, q) for f, q in zip(fcs, res) if f >= 0.55 * nyq]
+    if len(cola) < 4:
+        return None
+    mf, mr = (sum(c[k] for c in cola) / len(cola) for k in (0, 1))
+    pend = (sum((f - mf) * (q - mr) for f, q in cola)
+            / sum((f - mf) ** 2 for f, _ in cola))
+    ruido = mr - pend * mf
+    if ruido <= 0:
+        return None
+    for (f0, r0), (f1, r1) in zip(zip(fcs, res), list(zip(fcs, res))[1:]):
+        if r0 >= ruido >= r1:
+            return (f0 + (f1 - f0) * (r0 - ruido) / ((r0 - r1) or 1), ruido)
+    return (fcs[0], ruido)
 
 
 def _desenvolver(angs):
@@ -246,42 +299,109 @@ def _desenvolver(angs):
     return out
 
 
-def segmentos_com(sexo):
-    """(landmark a, landmark b, fraccion de masa, CM desde a)."""
+def segmentos_com(sexo, oidos=()):
+    """(landmark a, landmark b, fraccion de masa, CM desde a, radio de giro).
+
+    oidos: los que se ven en el video. Sin ninguno, la cabeza va sobre la
+    línea del tronco, prolongada por encima del hombro (c negativo)."""
     s = SEG[sexo]
-    out = [("LEFT_SHOULDER", "RIGHT_SHOULDER", s["cabeza"][0], 0.5)]
+    m_cab = s["cabeza"][0]
+    if oidos:
+        out = [(oidos[0], oidos[-1], m_cab, 0.5, None)]
+    else:
+        out = [(l + "SHOULDER", l + "HIP", m_cab / 2,
+                -CABEZA_SOBRE_HOMBRO[sexo], None) for l in ("LEFT_", "RIGHT_")]
     for lado in ("LEFT_", "RIGHT_"):
-        out.append((lado + "SHOULDER", lado + "HIP", s["tronco"][0] / 2,
-                    s["tronco"][1]))
+        m, c, rg = s["tronco"]
+        out.append((lado + "SHOULDER", lado + "HIP", m / 2, c, rg))
         for seg, a, b in (("brazo", "SHOULDER", "ELBOW"),
                           ("antebrazo", "ELBOW", "WRIST"),
                           ("mano", "WRIST", "INDEX"),
                           ("muslo", "HIP", "KNEE"),
                           ("pierna", "KNEE", "ANKLE"),
-                          ("pie", "ANKLE", "FOOT_INDEX")):
-            out.append((lado + a, lado + b, s[seg][0], s[seg][1]))
+                          ("pie", "HEEL", "FOOT_INDEX")):
+            out.append((lado + a, lado + b, *s[seg]))
     return out
 
 
-def com_corporal(filtrados, sexo, n):
-    """CM corporal por cuadro y fraccion de masa que lo sustenta."""
+def oidos_visibles(frames, orden):
+    return tuple(o for o in ("LEFT_EAR", "RIGHT_EAR")
+                 if sum(frames[fr].get(o, (0, 0, 0))[2] >= 0.5 for fr in orden)
+                 >= PRESENCIA_COM * len(orden))
+
+
+def _hay(p):
+    return not (math.isnan(p[0]) or math.isnan(p[1]))
+
+
+def com_corporal(filtrados, segmentos, n):
+    """CM corporal por cuadro, fraccion de masa que lo sustenta y segmentos
+    usados. Winter ec. 4.6-4.7."""
     def ok(a, i):
-        return a in filtrados and not math.isnan(filtrados[a][i][0])
-    usados = [sg for sg in segmentos_com(sexo)
+        return a in filtrados and _hay(filtrados[a][i])
+    usados = [sg for sg in segmentos
               if sum(ok(sg[0], i) and ok(sg[1], i) for i in range(n))
               >= PRESENCIA_COM * n]
     masa = sum(sg[2] for sg in usados)
     com = []
     for i in range(n):
         if masa < MASA_MINIMA_COM or not all(
-                ok(a, i) and ok(b, i) for a, b, _, _ in usados):
+                ok(sg[0], i) and ok(sg[1], i) for sg in usados):
             com.append((math.nan, math.nan))
             continue
         com.append(tuple(
-            sum(m * (filtrados[a][i][k] + c * (filtrados[b][i][k]
-                                               - filtrados[a][i][k]))
-                for a, b, m, c in usados) / masa for k in (0, 1)))
-    return com, masa
+            sum(sg[2] * (filtrados[sg[0]][i][k] + sg[3] * (
+                filtrados[sg[1]][i][k] - filtrados[sg[0]][i][k]))
+                for sg in usados) / masa for k in (0, 1)))
+    return com, masa, usados
+
+
+def cinematica_segmento(a, b, frac_cm, dt):
+    """CM, aceleraciones y giro de un segmento a->b."""
+    n = len(a)
+    nan2 = (math.nan, math.nan)
+    ok = [_hay(p) and _hay(q) for p, q in zip(a, b)]
+    cm = [(p[0] + (q[0] - p[0]) * frac_cm, p[1] + (q[1] - p[1]) * frac_cm)
+          if s else nan2 for p, q, s in zip(a, b, ok)]
+    ang = _desenvolver([math.atan2(q[1] - p[1], q[0] - p[0]) if s else math.nan
+                        for p, q, s in zip(a, b, ok)])
+    largo = mediana_longitud([math.hypot(q[0] - p[0], q[1] - p[1]) if s else math.nan
+                              for p, q, s in zip(a, b, ok)])
+    return dict(cm=cm, largo=largo, omega=derivada(ang, dt) if n else [],
+                alfa=segunda_derivada(ang, dt),
+                ax=segunda_derivada([c[0] for c in cm], dt),
+                ay=segunda_derivada([c[1] for c in cm], dt))
+
+
+def centro_de_presion(partes, i, piso):
+    """X donde actúa la FRS, sin plataforma: balance de momento angular
+    respecto al suelo de todas las masas (cuerpo y carga).
+
+        x_cp * Fy = suma[ m x (ay+g) - m (y-piso) ax + I alfa ]
+
+    Es la forma general de Winter ec. 5.9 (péndulo invertido). partes:
+    (m, I, cinemática). En reposo da la proyección del CM."""
+    fy = mom = 0.0
+    for m, inercia, c in partes:
+        (x, y), ax, ay = c["cm"][i], c["ax"][i], c["ay"][i]
+        fy += m * (ay + G)
+        mom += m * x * (ay + G) - m * (y - piso) * ax
+        if inercia:
+            mom += inercia * c["alfa"][i]
+    return mom / fy if fy > 0 else math.nan
+
+
+def momento_proximal(m, inercia, cin, i, prox, dist, f_dist, m_dist):
+    """Newton-Euler de un segmento (Winter ec. 5.1-5.3, p. 113).
+    f_dist y m_dist actúan SOBRE el segmento en su extremo distal.
+    Devuelve (fuerza proximal, momento proximal) sobre el segmento."""
+    cmx, cmy = cin["cm"][i]
+    fx = m * cin["ax"][i] - f_dist[0]
+    fy = m * (cin["ay"][i] + G) - f_dist[1]
+    mom = (inercia * cin["alfa"][i] - m_dist
+           - ((dist[0] - cmx) * f_dist[1] - (dist[1] - cmy) * f_dist[0])
+           - ((prox[0] - cmx) * fy - (prox[1] - cmy) * fx))
+    return (fx, fy), mom
 
 
 def mediana_longitud(longs):
@@ -302,9 +422,8 @@ def main():
     ap.add_argument("--alto-px", type=float, help="alto del video si el CSV no lo trae")
     ap.add_argument("--lado", choices=list(LM), default="izquierdo")
     ap.add_argument("--carga-kg", type=float, default=0.0,
-                    help="carga externa declarada; entra en la FRS "
-                         "estimada suponiendo que se mueve con el CM "
-                         "del tronco")
+                    help="carga externa declarada, movida con los hombros "
+                         "o las manos (--carga-en)")
     ap.add_argument("--apoyo", choices=("sin-dato", "simple", "simetrico", "doble"),
                     default="sin-dato",
                     help="simple: toda la FRS estimada al pie analizado "
@@ -312,8 +431,9 @@ def main():
                          "mitad de la FRS por pie (sentadilla, peso "
                          "muerto); doble/sin-dato: reparto "
                          "sin dato, momentos vacíos, solo FRS global")
-    ap.add_argument("--corte-hz", type=float, default=6.0,
-                    help="corte del Butterworth 4.º orden fase cero "
+    ap.add_argument("--carga-en", choices=("hombros", "manos"), default="hombros",
+                    help="dónde se apoya la carga externa")
+    ap.add_argument("--corte-hz", default="6", help="'auto' (análisis de residuos) o corte del Butterworth 4.º orden fase cero "
                          "(declarado en cada análisis, ver glosario)")
     ap.add_argument("--sexo", choices=list(SEG), default="hombre", help="tabla de Leva")
     ap.add_argument("--salida", default="cinetica.csv")
@@ -341,7 +461,7 @@ def main():
     # izquierda de la imagen. Sin esto, FRS horizontal y momentos salían
     # con signo contrario según el lado al que mirara. Igual que panel.html.
     # Acostado o en plancha manda de tobillo a hombro.
-    talon = nombres[4].replace("FOOT_INDEX", "HEEL")
+    talon = nombres[5]
     def mediana_dif(a, b, eje):
         d = sorted(frames[fr][b][eje] - frames[fr][a][eje] for fr in orden
                    if all(frames[fr].get(n, (0, 0, 0))[2] >= 0.5 for n in (a, b)))
@@ -355,8 +475,9 @@ def main():
         print("aviso: no se ve hacia dónde mira el atleta; se supone a la derecha, "
               "el signo de momentos y FRS horizontal no es confiable", file=sys.stderr)
     signo_x = -1 if sentido < 0 else 1
-    todos = sorted(set(nombres) | {x for sg in segmentos_com(args.sexo)
-                                   for x in sg[:2]})
+    segmentos = segmentos_com(args.sexo, oidos_visibles(frames, orden))
+    todos = sorted(set(nombres) | {x for sg in segmentos for x in sg[:2]}
+                   | {"LEFT_SHOULDER", "RIGHT_SHOULDER", "LEFT_WRIST", "RIGHT_WRIST"})
     puntos = {n: [] for n in todos}
     for fr in orden:
         for n in todos:
@@ -374,97 +495,103 @@ def main():
         print("aviso: muestreo no uniforme; se usa dt medio "
               f"({dt:.4f} s) para filtro y derivadas", file=sys.stderr)
 
-    # Filtrar posiciones de cada landmark (NaN se propaga) y derivar
-    # CM, ángulo y longitud desde las posiciones ya filtradas, para
-    # que brazos de momento y CM vengan de la misma señal.
+    # Filtrar posiciones de cada landmark (NaN se propaga) y derivar todo
+    # de ellas: brazos de momento y CM vienen de la misma señal.
+    ruido_mm = math.nan
+    if str(args.corte_hz).lower() == "auto":
+        rs = [analisis_residuos([p[k] for p in puntos[n]], fs)
+              for n in nombres[:4] for k in (0, 1)]
+        rs = [q for q in rs if q]
+        if not rs:
+            sys.exit("sin dato: no alcanza para el análisis de residuos; declara --corte-hz")
+        ruido_mm = 1000 * statistics.median(q[1] for q in rs)
+        # Un corte por análisis: el mayor que pide algún punto, dentro de
+        # 4 Hz y fs/4 (Bartlett p. 136: fs al menos 4 veces el corte).
+        corte = min(max(4.0, max(q[0] for q in rs)), fs / 4)
+    else:
+        corte = float(args.corte_hz)
+    if fs < 4 * corte:
+        print(f"aviso: {fs:.0f} cuadros/s es menos de 4 veces el corte de "
+              f"{corte:g} Hz (Bartlett p. 136)", file=sys.stderr)
     try:
         filtrados = {
-            n: list(zip(butterworth_fase_cero([p[0] for p in puntos[n]],
-                                              args.corte_hz, fs),
-                        butterworth_fase_cero([p[1] for p in puntos[n]],
-                                              args.corte_hz, fs)))
+            n: list(zip(*(butterworth_fase_cero([p[k] for p in puntos[n]], corte, fs)
+                          for k in (0, 1))))
             for n in todos
         }
     except ValueError as e:
         sys.exit(str(e))
 
-    # Segmentos distal a proximal: pie, pierna, muslo, tronco
-    cadenas = [("pie", nombres[3], nombres[4]), ("pierna", nombres[2], nombres[3]),
-               ("muslo", nombres[1], nombres[2]), ("tronco", nombres[0], nombres[1])]
+    hombro, cadera, rodilla, tobillo, punta, talon_n = nombres
     datos = {}
-    for seg, prox, dist in cadenas:
-        frac, cm_frac, rg_frac = SEG[args.sexo][seg]
-        masa = frac * args.masa  # de Leva: fracción de masa corporal
-        cms, angs, longs = [], [], []
-        for (xp, yp), (xd, yd) in zip(filtrados[prox], filtrados[dist]):
-            if math.isnan(xp) or math.isnan(yp) or math.isnan(xd) or math.isnan(yd):
-                cms.append((math.nan, math.nan)); angs.append(math.nan); longs.append(math.nan)
-                continue
-            cms.append((xp + (xd - xp) * cm_frac, yp + (yd - yp) * cm_frac))
-            angs.append(math.atan2(yd - yp, xd - xp))
-            longs.append(math.hypot(xd - xp, yd - yp))
-        long_media = mediana_longitud(longs)
-        inercia = (masa * (rg_frac * long_media) ** 2
-                   if not math.isnan(long_media) else math.nan)
-        xs = [c[0] for c in cms]
-        ys = [c[1] for c in cms]
-        angs = _desenvolver(angs)
-        vx, vy = derivada(xs, dt), derivada(ys, dt)
-        ax, ay = derivada(vx, dt), derivada(vy, dt)
-        omega = derivada(angs, dt)
-        alfa = derivada(omega, dt)
-        datos[seg] = dict(masa=masa, inercia=inercia, cm=cms,
-                          ax=ax, ay=ay, omega=omega, alfa=alfa,
-                          prox=filtrados[prox], dist=filtrados[dist])
+    for seg, a, b in (("pie", talon_n, punta), ("pierna", rodilla, tobillo),
+                      ("muslo", cadera, rodilla), ("tronco", hombro, cadera)):
+        frac, cm_frac, rg = SEG[args.sexo][seg]
+        d = cinematica_segmento(filtrados[a], filtrados[b], cm_frac, dt)
+        d["masa"] = frac * args.masa
+        d["inercia"] = d["masa"] * (rg * d["largo"]) ** 2
+        datos[seg] = d
 
-    com, masa_com = com_corporal(filtrados, args.sexo, len(orden))
+    com, masa_com, usados = com_corporal(filtrados, segmentos, len(orden))
     if masa_com < MASA_MINIMA_COM:
         print(f"aviso: solo {masa_com:.0%} de la masa corporal es visible; "
               "CM y FRS sin dato", file=sys.stderr)
-    acel_com = [derivada(derivada([c[k] for c in com], dt), dt) for k in (0, 1)]
+    acel_com = [segunda_derivada([c[k] for c in com], dt) for k in (0, 1)]
+    # Cuerpo por partes para el centro de presión; lo no visible se reparte
+    # en proporción, igual que en el CM.
+    partes = []
+    for a, b, frac, c, rg in usados:
+        cin = cinematica_segmento(filtrados[a], filtrados[b], c, dt)
+        m = frac * args.masa / masa_com
+        partes.append((m, m * (rg * cin["largo"]) ** 2 if rg else 0.0, cin))
+    carga_cin = None
+    if args.carga_kg:
+        base = "SHOULDER" if args.carga_en == "hombros" else "WRIST"
+        vistos = [l + base for l in ("LEFT_", "RIGHT_")
+                  if sum(map(_hay, filtrados[l + base])) >= PRESENCIA_COM * len(orden)]
+        if not vistos:
+            sys.exit(f"sin dato: no se ven {args.carga_en}, donde se declaró la carga")
+        carga_cin = cinematica_segmento(filtrados[vistos[0]], filtrados[vistos[-1]], 0.5, dt)
+        partes.append((args.carga_kg, 0.0, carga_cin))
+    bajos = sorted(p[1] for n in ("LEFT_HEEL", "RIGHT_HEEL", "LEFT_FOOT_INDEX", "RIGHT_FOOT_INDEX")
+                   if n in puntos for p in puntos[n] if _hay(p))
+    piso = bajos[int(len(bajos) * 0.02)] if bajos else math.nan
+    fuera_cop = 0
 
     filas = []
     for i, fr in enumerate(orden):
-        # FRS estimada global: masa corporal con a del CM corporal, más
-        # la carga con a del CM del tronco. NaN se propaga.
-        ax_c, ay_c = acel_com[0][i], acel_com[1][i]
-        frs_x, frs_y = args.masa * ax_c, args.masa * (ay_c + G)
-        if args.carga_kg:
-            frs_x += args.carga_kg * datos["tronco"]["ax"][i]
-            frs_y += args.carga_kg * (datos["tronco"]["ay"][i] + G)
+        # FRS estimada global: masa corporal con a del CM corporal, más la
+        # carga con su propia aceleración. NaN se propaga.
+        frs_x, frs_y = args.masa * acel_com[0][i], args.masa * (acel_com[1][i] + G)
+        if carga_cin:
+            frs_x += args.carga_kg * carga_cin["ax"][i]
+            frs_y += args.carga_kg * (carga_cin["ay"][i] + G)
         momentos = {}
+        cop = cop_usado = math.nan
+        en_vuelo = frs_y < 0.05 * args.masa * G
+        if not (math.isnan(frs_x) or math.isnan(frs_y)) and not en_vuelo:
+            cop = centro_de_presion(partes, i, piso)
+            x0, x1 = sorted((filtrados[talon_n][i][0], filtrados[punta][i][0]))
+            # Físicamente no puede salir del pie: se usa el borde y se avisa.
+            cop_usado = min(max(cop, x0), x1) if not math.isnan(x0 + x1) else math.nan
+            fuera_cop += abs(cop - cop_usado) > MARGEN_COP
         reparto = {"simple": 1.0, "simetrico": 0.5}.get(args.apoyo)
         if reparto and not (math.isnan(frs_x) or math.isnan(frs_y)):
-            # Dinámica inversa distal a proximal; en apoyo simple
-            # toda la FRS estimada entra por el pie analizado.
-            # Simétrico: mitad por pie, supuesto declarado. Las masas de
-            # de Leva ya son de un solo lado: no se dividen.
-            fx, fy = frs_x * reparto, frs_y * reparto
-            momento_distal = 0.0
-            cadena_rota = False
-            for seg in ("pie", "pierna", "muslo"):
+            # Dinámica inversa de distal a proximal. Simétrico: mitad por
+            # pie, supuesto declarado. Las masas de de Leva ya son de un
+            # solo lado: no se dividen.
+            f = (0.0, 0.0) if en_vuelo else (frs_x * reparto, frs_y * reparto)
+            punto = filtrados[tobillo][i] if en_vuelo else (cop_usado, piso)
+            m_dist = 0.0
+            for seg, prox in (("pie", tobillo), ("pierna", rodilla), ("muslo", cadera)):
                 d = datos[seg]
-                cmx, cmy = d["cm"][i]
-                dx, dy = d["dist"][i]
-                px, py = d["prox"][i]
-                if (cadena_rota or math.isnan(cmx) or math.isnan(dx)
-                        or math.isnan(px) or math.isnan(d["inercia"])
-                        or math.isnan(d["ax"][i]) or math.isnan(d["ay"][i])
-                        or math.isnan(d["alfa"][i])):
-                    momentos[seg] = math.nan
-                    cadena_rota = True
-                    continue
-                # Momento proximal: I*alfa - momento distal - r_dist x F - r_prox...
-                m_prox = (d["inercia"] * d["alfa"][i] - momento_distal
-                          - ((dx - cmx) * fy - (dy - cmy) * fx)
-                          - ((px - cmx) * (d["masa"] * d["ay"][i] + d["masa"] * G - fy)
-                             - (py - cmy) * (d["masa"] * d["ax"][i] - fx)))
-                momentos[seg] = m_prox
+                f_prox, m_prox = momento_proximal(
+                    d["masa"], d["inercia"], d, i, filtrados[prox][i], punto, f, m_dist)
+                momentos[seg] = m_prox  # NaN se propaga hacia arriba
                 # Tercera ley: lo proximal de este segmento actúa con
                 # signo contrario sobre el siguiente.
-                fx = -(d["masa"] * d["ax"][i] - fx)
-                fy = -(d["masa"] * (d["ay"][i] + G) - fy)
-                momento_distal = -m_prox
+                f, m_dist = (-f_prox[0], -f_prox[1]), -m_prox
+                punto = filtrados[prox][i]
         # apoyo doble/sin-dato: reparto sin dato, momentos sin dato.
         # Potencia articular P=M*omega_articular (Winter cap.6, Robertson
         # cap.6-7): omega articular es diferencia entre segmentos, NO
@@ -477,6 +604,10 @@ def main():
             m = momentos.get(seg, math.nan)
             w = omega_art[seg]
             return m * w if not (math.isnan(m) or math.isnan(w)) else math.nan
+        # Momento de soporte (Winter §11.1, p. 282): extensión total de la
+        # pierna. Con + antihorario y frente a la derecha: Ms = Mk - Ma - Mh.
+        soporte = (momentos.get("pierna", math.nan) - momentos.get("pie", math.nan)
+                   - momentos.get("muslo", math.nan))
         filas.append({
             "frame": fr, "tiempo_s": round(tiempos[fr], 4),
             "frs_x_n": _r(frs_x, 1), "frs_y_n": _r(frs_y, 1),
@@ -485,15 +616,19 @@ def main():
             "momento_tobillo_nm": _r(momentos.get("pie")),
             "momento_rodilla_nm": _r(momentos.get("pierna")),
             "momento_cadera_nm": _r(momentos.get("muslo")),
+            "momento_soporte_nm": _r(soporte),
+            "cop_x_m": _r(cop - filtrados[tobillo][i][0], 4),
+            "cop_usado_x_m": _r(cop_usado - filtrados[tobillo][i][0], 4),
             "potencia_tobillo_w": _r(pot("pie")),
             "potencia_rodilla_w": _r(pot("pierna")),
             "potencia_cadera_w": _r(pot("muslo")),
             "estimado": 1,
-            "filtro": "butterworth4_fase_cero",
-            "corte_hz": args.corte_hz,
+            "filtro": "winter_2o_orden_doble_pasada",
+            "corte_hz": round(corte, 2),
             "apoyo": args.apoyo,
             "supuesto_reparto": ("mitad_por_pie" if args.apoyo == "simetrico" else ""),
             "carga_kg": args.carga_kg,
+            "carga_en": args.carga_en if args.carga_kg else "",
             "masa_total_kg": masa_total,
             "masa_com_fraccion": round(masa_com, 4),
         })
@@ -501,9 +636,14 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(filas[0]))
         w.writeheader(); w.writerows(filas)
     print(f"{len(filas)} cuadros -> {args.salida} (estimado; "
-          f"Butterworth 4.º fase cero corte {args.corte_hz} Hz, "
+          f"Butterworth 4.º sin desfase, corte {corte:.2f} Hz, "
           f"apoyo {args.apoyo}, carga {args.carga_kg} kg, "
           f"masa total {masa_total} kg; supuestos en glosario)")
+    if not math.isnan(ruido_mm):
+        print(f"ruido de medida (rms, análisis de residuos): {ruido_mm:.1f} mm")
+    if fuera_cop:
+        print(f"aviso: el centro de presión sale del pie en {fuera_cop} de {len(filas)} "
+              "cuadros; revisa carga, escala o que la cámara esté fija", file=sys.stderr)
 
 
 def _r(v, decimales=2):

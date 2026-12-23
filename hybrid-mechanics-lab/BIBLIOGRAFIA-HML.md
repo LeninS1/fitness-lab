@@ -225,6 +225,16 @@ trabajo virtual. El ángulo fuerza-eslabón HML es adaptación
 declarada, no el η de Waldron. Inversión §1.12, singularidades,
 ventaja mecánica y proporciones como antes.
 
-### Knudson, Bartlett
-En Drive desde 16 Dic; no leídos a fondo en esta pasada, sin dato
-citable aquí hasta leerlos.
+## Revisión completa de la carpeta (23 Dic 2026)
+
+| Obra | Alcance de la lectura | Qué cambió en el código |
+|---|---|---|
+| Winter, 4.ª ed. | Texto completo, caps. 3-6, 11 y Apéndice A a fondo | Centro de presión, filtro, aceleración, trabajo, soporte, validación |
+| de Leva 1996 | Completo | Extremos de pie y mano, posición de la cabeza |
+| Bartlett, *Introduction to Sports Biomechanics* | Texto completo; pp. 61-72, 99-105, 136-137 a fondo | Frecuencia mínima, diagramas ángulo-ángulo, «ideal» por atleta |
+| Knudson, Craig, Tözeren | Texto completo, consulta dirigida | Equilibrio, estática y perfiles suaves: sin errores |
+| Norkin, Neumann | OCR de copias idénticas a las de Drive | Rangos AAOS del semáforo: correctos |
+| Hall | Texto completo, consulta dirigida | Sin errores |
+| Konrad, Bompa, Baar, Schumann, Feng | Texto completo, consulta dirigida | Sin impacto en el cálculo |
+| Robertson, Hamill, Oppenheim, guía CrossFit L1 | Solo las primeras ~80 págs. en esta pasada | Sin cambios; lo citado antes no se releyó |
+| Waldron, Kapandji, Hibbeler, Shigley | No accesibles en esta pasada (más de 10 MB) | Sin dato |

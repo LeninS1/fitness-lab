@@ -59,14 +59,14 @@ el filtro no es cita de Craig, Hall ni Tözeren.
 
 Implementación (`scripts/calcular_cinetica.py`, 21 Dic 2026): el
 corte se declara con `--corte-hz` (default 6 Hz; Butterworth 4.º
-orden ida y vuelta, −6 dB en el corte, fase cero) y queda
+orden total sin desfase) y queda
 reportado en cada fila. El apoyo se declara con
 `--apoyo {sin-dato,simple,simetrico,doble}` (default sin-dato): en
 simple entra toda la FRS estimada por el pie analizado; en simetrico,
 la mitad; en doble o sin declarar, momentos y potencias son
 sin dato y solo se reporta la FRS global. La carga declarada
-(`--carga-kg`) entra en la masa total de la FRS suponiendo
-que se mueve con el CM del tronco; `frs_y_pesos` sigue contra
+(`--carga-kg`) se mueve con los hombros o las manos
+(`--carga-en`); `frs_y_pesos` sigue contra
 peso corporal. Sin dato (visibilidad baja) se propaga: nunca
 se convierte a cero. Prueba: `scripts/prueba_cinetica.py`.
 
@@ -84,6 +84,42 @@ de la tabla es respecto al eje sagital, no al plano. (c) Tronco con
 extremos hombros-caderas (CM 43.10% H / 37.82% M). (d) `panel.html` usa
 la misma tabla, filtro y regla de apoyo que `calcular_cinetica.py`. Esto
 sustituye los valores anteriores de tronco y radio en este glosario.
+
+## Revisión contra la bibliografía completa (23 Dic 2026)
+
+Errores corregidos en Python, MATLAB y Panel. Los momentos calculados
+antes de esta revisión no son comparables con los nuevos.
+
+- **Centro de presión.** La FRS se aplicaba en la punta del pie. Va en
+  el centro de presión (Winter, §5.0.2 p. 109; ec. 5.9 p. 130). Con los
+  datos de marcha del libro, el error era de 48 N·m rms en el tobillo.
+  Sin plataforma se estima con el momento angular de todo el cuerpo; en
+  reposo es la proyección del CM. No puede salir del pie: si sale, se usa
+  el borde y Control de Calidad lo avisa, porque indica carga, escala o
+  cámara mal declaradas.
+- **Filtro.** Winter ec. 3.8, pp. 68-69: 2.º orden ida y vuelta con
+  C = 0.802. Sin ese factor, declarar 6 Hz cortaba en 5.4 Hz.
+- **Aceleración.** Tres puntos (Winter ec. 3.18c, p. 78).
+- **Extremos de de Leva (Tabla 4, p. 1228).** Pie de talón a punta; mano
+  de muñeca a nudillo (79.00% H, 74.74% M); CM de la cabeza en el oído
+  (Winter Tabla 4.1, p. 86) o, si no se ve, a 0.4058 (H) o 0.4873 (M)
+  largos de tronco sobre el hombro.
+- **Ángulos** desde coordenadas filtradas, no ángulos filtrados.
+- **Trabajo.** Generado y absorbido por separado (Winter §6.0.4-6.0.7).
+
+Bloques nuevos:
+
+- **Ruido y corte automático.** Análisis de residuos (Winter §3.4.4.3,
+  pp. 70-73; Bartlett p. 137): da el ruido en mm y el corte que pide el
+  video. Bartlett (p. 136) pide al menos 4 cuadros/s por cada Hz de corte.
+- **Momento de soporte.** Ms = Mk − Ma − Mh (Winter §11.1, p. 282): la
+  extensión total de la pierna y qué parte pone cada articulación.
+- **Por repetición.** Trabajo absorbido y generado, potencia pico y
+  reparto en el fondo, en el veredicto.
+
+Validación (`scripts/prueba_cinetica.py`): reproduce la marcha real
+del Apéndice A de Winter y compara Python con `cinetica-hml.js`, cuadro a
+cuadro. Falta contrastar con un video real y una plataforma de fuerza.
 
 ## Dos piernas y dos brazos (Lenin, 23 Dic 2026)
 
@@ -322,10 +358,11 @@ código. `calcular_cinetica.py` ya era sistema completo de Leva.
   de la imagen. Sin esta corrección, la FRS horizontal, los momentos y
   la inclinación salían con el signo contrario según hacia dónde mirara.
 - **Cómo se lee:** momento + antihorario, visto con el frente a la
-  derecha. El Panel reporta el momento neto del atleta (dinámica
-  inversa); Análisis Vectorial, el momento que hace la carga. Son
-  opuestos: se comparan por magnitud, no por signo.
+  derecha. Panel y Análisis Vectorial usan **el mismo signo**: tobillo −
+  (flexión plantar), rodilla + (extensión), cadera − (extensión) cuando
+  el atleta sostiene la carga. Comprobado con la misma postura quieta en
+  las dos páginas: menos de 2 N·m de diferencia, que es el peso de la
+  mano. (Corrige la frase anterior, que decía que eran opuestos.)
 - **Límite:** si no se ve el pie, el signo no es confiable y se avisa.
-- **Carga externa:** se declara en kg en el Panel. Entra en la FRS y en
-  los momentos, supuesta fija al tronco: en press o peso muerto es una
-  aproximación.
+- **Carga externa:** se declara en kg en el Panel, y si va apoyada en
+  hombros o en manos. Se mueve con ese punto, no con el tronco.

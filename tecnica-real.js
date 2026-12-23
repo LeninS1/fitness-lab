@@ -46,7 +46,7 @@ function angulos(pose, raiz){
 }
 /* ---- Repeticiones y fase ---- */
 function preparar(){
-  const firma = JSON.stringify([estadoMov.nombre, ESLABONES.map(e => e.len), estado.capacidad, real.dato && real.dato.id]);
+  const firma = estadoMov.nombre + TecnicaIdeal.clave() + (real.dato ? real.dato.id : "");
   if (firma === real.firma) return;
   real.firma = firma; real.marco = null; real.guia = null; real.reps = [];
   if (!real.dato){ pintarReps(); return; }
@@ -116,7 +116,7 @@ function encuadre(){
 function dibujarReal(){
   preparar();
   const mov = movimientoActual();
-  $("rotuloIdeal").textContent = mov.nombre.split(" · ")[0] + (estado.perfilCargado ? " · medidas del atleta" : " · medidas de esquema");
+  $("rotuloIdeal").textContent = mov.nombre.split(" · ")[0] + " · " + TecnicaIdeal.nota(estadoMov.nombre) + " · " + (estado.perfilCargado ? estado.origenLargos : "medidas de esquema");
   const dpr = window.devicePixelRatio || 1, caja = lienzo.getBoundingClientRect(), W = Math.max(50, caja.width), H = Math.max(50, caja.height);
   if (lienzo.width !== Math.round(W * dpr) || lienzo.height !== Math.round(H * dpr)){ lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr); }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "#05070a"; g.fillRect(0, 0, W, H);
@@ -157,6 +157,41 @@ function dibujarReal(){
   $("rotuloReal").textContent = (real.reps.length > 1 ? "Rep " + (real.sel + 1) + " · " : "") + m.seg.toFixed(2) + " s del video";
   pintarTabla(aI, aR, m, completo);
 }
+/* ---- Coordinación cadera-rodilla ----
+   Diagrama ángulo-ángulo (Bartlett, pp. 99-105): cada punto es un
+   instante. Una línea recta es que cadera y rodilla se mueven a la par;
+   un tramo casi horizontal o vertical, que solo una lo hace. */
+function curvas(){
+  const firma = encuadre().firma; if (real.curvas && real.curvas.firma === firma) return real.curvas;
+  const c = real.curvas = { firma, ideal:[], real:[] };
+  for (let k = 0; k <= 60; k++){ const q = idealEn(k / 60); c.ideal.push(angulos(q.pose, q.raiz));
+    if (real.dato){ const m = medidaEn(k / 60); c.real.push(angulos(m.pose, m.raiz)); } }
+  return c;
+}
+function dibujarCoordinacion(g, W, H){
+  const c = curvas(), todo = c.ideal.concat(c.real).filter(a => a.cadera !== null && a.rodilla !== null);
+  const lim = n => { const x = todo.map(a => a[n]), a = Math.min(...x), b = Math.max(...x), m = Math.max(8, (b - a) * .08); return [a - m, b + m]; };
+  const [r0, r1] = lim("rodilla"), [c0, c1] = lim("cadera"), L = 34, B = 18, T = 20;
+  const X = a => L + (a.rodilla - r0) / (r1 - r0) * (W - L - 10), Y = a => H - B - (a.cadera - c0) / (c1 - c0) * (H - B - T);
+  g.strokeStyle = "#26334a"; g.lineWidth = 1; g.beginPath(); g.moveTo(L, T); g.lineTo(L, H - B); g.lineTo(W - 10, H - B); g.stroke();
+  const traza = (curva, color) => { let abierta = false; g.strokeStyle = color; g.lineWidth = 2; g.beginPath();
+    curva.forEach(a => { if (a.cadera === null || a.rodilla === null){ abierta = false; return; } abierta ? g.lineTo(X(a), Y(a)) : g.moveTo(X(a), Y(a)); abierta = true; }); g.stroke();
+    const p = curva[Math.round(estadoMov.t * 60)]; if (p && p.cadera !== null && p.rodilla !== null){ g.beginPath(); g.arc(X(p), Y(p), 4.5, 0, 7); g.fillStyle = color; g.fill(); } };
+  traza(c.ideal, "#ffffff"); if (c.real.length) traza(c.real, "#f5c518");
+  g.font = "600 10px Inter,sans-serif"; g.textAlign = "left"; g.fillStyle = "#c9d4e3";
+  g.fillText("Flexión de cadera (°)", 4, 12);
+  g.textAlign = "right"; g.fillStyle = "#ffffff"; g.fillText("Ideal", W - (c.real.length ? 44 : 10), 12); if (c.real.length){ g.fillStyle = "#f5c518"; g.fillText("Real", W - 10, 12); }
+  g.fillStyle = "#c9d4e3"; g.fillText(Math.round(c1), L - 4, T + 8); g.fillText(Math.round(c0), L - 4, H - B);
+  g.fillText(Math.round(r1), W - 10, H - 5); g.textAlign = "left"; g.fillText(Math.round(r0), L, H - 5); g.textAlign = "center"; g.fillText("Flexión de rodilla (°)", (W + L) / 2, H - 5);
+}
+/* Quién sostiene: parte de cada articulación en el momento de soporte
+   Ms = Mk − Ma − Mh (Winter §11.1), con carga y peso propio. */
+function reparto(){
+  const Fv = vectorFuerza(); if (!Fv) return null;
+  const e = momentosAcumulados(Fv), p = pesoPropioMj(), M = [1, 2, 3].map(i => e[i] === null || e[i] === undefined ? null : e[i] + (p && p[i] !== null ? p[i] : 0));
+  if (M.some(x => x === null)) return null;
+  const S = M[1] - M[0] - M[2]; return S > 10 ? [-M[0] / S, M[1] / S, -M[2] / S] : null;
+}
 /* ---- Tabla ---- */
 function resumenRep(){ // punto clave y diferencia media en toda la repetición
   if (real.media && real.media.firma === real.marco.firma) return real.media;
@@ -176,7 +211,9 @@ function pintarTabla(aI, aR, m, completo){
   const Fv = vectorFuerza();
   if (Fv){ const mI = momentosAcumulados(Fv), mR = completo ? conPose(m.pose, m.raiz, () => momentosAcumulados(Fv)) : [];
     const abs = x => x === null || x === undefined ? "—" : String(Math.round(Math.abs(x)));
-    tabla.push(["|Mⱼ| ideal N·m", ARTS.map((_, i) => abs(mI[i + 1]))], ["|Mⱼ| real N·m", ARTS.map((_, i) => abs(mR[i + 1]))]); }
+    tabla.push(["|Mⱼ| ideal N·m", ARTS.map((_, i) => abs(mI[i + 1]))], ["|Mⱼ| real N·m", ARTS.map((_, i) => abs(mR[i + 1]))]);
+    const qI = reparto(), qR = completo ? conPose(m.pose, m.raiz, reparto) : null, pct = q => ARTS.map((_, i) => q && i < 3 ? Math.round(q[i] * 100) + "%" : "—");
+    if (qI || qR) tabla.push(["Sostiene ideal", pct(qI)], ["Sostiene real", pct(qR)]); }
   const mayor = ARTS.reduce((a, n) => dif[n] !== null && (a === null || Math.abs(dif[n]) > Math.abs(dif[a])) ? n : a, null);
   const cuerpo = $("cmpCuerpo");
   if (!filas || filas.length !== tabla.length){ cuerpo.textContent = ""; filas = tabla.map(() => { const tr = document.createElement("tr"); for (let i = 0; i < 6; i++) tr.appendChild(document.createElement("td")); cuerpo.appendChild(tr); return tr; }); }
@@ -237,7 +274,7 @@ $("realQuitar").addEventListener("click", () => { pausarMovimiento(); quitar(); 
 $("realRep").addEventListener("change", () => { real.sel = +$("realRep").value; actualizar(); });
 
 window.TecnicaReal = {
-  encuadre, dibujar:dibujarReal,
+  encuadre, dibujar:dibujarReal, dibujarCoordinacion,
   duracion: t => { if (!real.dato || !real.guia) return null; const q = rep(), M = real.guia.tM;
     return 1000 * Math.max(.1, t < M ? (q.m - q.a) / M : (q.b - q.m) / (1 - M)); },
   poseEn: t => { if (!real.dato) return null; preparar(); const p = medidaEn(t).pose; return p.every(x => x !== null) ? p : null; },

@@ -8,17 +8,17 @@ const MP="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const CORTE_HZ=6, MIN_TRAMO=13; // igual que calcular_cinetica.py
 const mediana=a=>{a=a.filter(x=>x!==null&&isFinite(x)).sort((x,y)=>x-y);
   const q=a.length>>1; return a.length?(a.length%2?a[q]:(a[q-1]+a[q])/2):null;};
-/* Butterworth pasa-bajas 4.º orden ida y vuelta (fase cero), port de
-   calcular_cinetica.py. null = sin dato: no se rellena; los tramos con
-   menos de MIN_TRAMO muestras quedan sin dato. */
+/* Filtro de Winter (4.ª ed. ec. 3.8, p. 68-69): Butterworth de 2.º orden ida
+   y vuelta = 4.º orden sin desfase. C = 0.802 corrige la doble pasada para
+   que el corte real sea el declarado; sin ella, pedir 6 Hz cortaba en 5.4.
+   null = sin dato: no se rellena; los tramos con menos de MIN_TRAMO
+   muestras quedan sin dato. */
+const C_DOBLE=.802;
 function butterworth(serie,fs,corte=CORTE_HZ){
   const out=serie.map(()=>null); if(!(corte<fs/2)) return out;
-  const w0=2*Math.PI*corte/fs, cw=Math.cos(w0), sw=Math.sin(w0);
-  const secs=[Math.PI/8,3*Math.PI/8].map(a=>{const al=sw*Math.cos(a), a0=1+al;
-    return [(1-cw)/2/a0,(1-cw)/a0,(1-cw)/2/a0,-2*cw/a0,(1-al)/a0];});
-  const pasada=s=>{for(const [b0,b1,b2,a1,a2] of secs){
-    let x1=s[0],x2=s[0],y1=s[0],y2=s[0];
-    s=s.map(x=>{const y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2; x2=x1;x1=x;y2=y1;y1=y;return y;});} return s;};
+  const w=Math.tan(Math.PI*corte/fs)/C_DOBLE, k1=Math.SQRT2*w, k2=w*w, a0=k2/(1+k1+k2), a1=2*(k2-1)/(1+k1+k2), a2=(1-k1+k2)/(1+k1+k2);
+  const pasada=s=>{ let x1=s[0],x2=s[0],y1=s[0],y2=s[0];
+    return s.map(x=>{const y=a0*(x+2*x1+x2)-a1*y1-a2*y2; x2=x1;x1=x;y2=y1;y1=y;return y;}); };
   for(let i=0;i<serie.length;){
     if(serie[i]===null){i++;continue;}
     let j=i; while(j<serie.length&&serie[j]!==null) j++;
@@ -34,6 +34,32 @@ function butterworth(serie,fs,corte=CORTE_HZ){
     i=j;
   }
   return out;
+}
+/* Análisis de residuos (Winter §3.4.4.3, p. 70-73; Bartlett p. 137): cuánto
+   ruido trae un punto y qué corte iguala ruido y distorsión. */
+function residuos(serie,fs){
+  if(serie.filter(x=>x!==null).length<4*MIN_TRAMO) return null;
+  const nyq=fs/2, R=[]; for(let k=2;k*.5<=nyq*.92;k++){ const fc=k*.5, y=butterworth(serie,fs,fc); let s=0,m=0;
+    serie.forEach((x,i)=>{ if(x!==null&&y[i]!==null){ s+=(x-y[i])**2; m++; } }); R.push([fc,Math.sqrt(s/m)]); }
+  const c=R.filter(q=>q[0]>=.55*nyq); if(c.length<4) return null;
+  const mf=c.reduce((t,q)=>t+q[0],0)/c.length, mr=c.reduce((t,q)=>t+q[1],0)/c.length;
+  const b=c.reduce((t,q)=>t+(q[0]-mf)*(q[1]-mr),0)/c.reduce((t,q)=>t+(q[0]-mf)**2,0), ruido=mr-b*mf;
+  if(!(ruido>0)) return null;
+  for(let i=1;i<R.length;i++){ const [f0,r0]=R[i-1],[f1,r1]=R[i]; if(r0>=ruido&&ruido>=r1) return {corte:f0+(f1-f0)*(r0-ruido)/((r0-r1)||1),ruido}; }
+  return {corte:R[0][0],ruido};
+}
+/* Corte para todo el video: el mayor que pide algún punto de la cadena,
+   entre 4 Hz y fs/4 (Bartlett p. 136). ruido en alturas de cuadro. */
+function corteAutomatico(cuadros,asp,lado="LEFT_"){
+  const fs=1/(cuadros[1].t-cuadros[0].t), r=["ANKLE","KNEE","HIP","SHOULDER"].flatMap(k=>[0,1].map(e=>residuos(cuadros.map(f=>{const p=f.pts[lado+k];return p?p[e]*(e?1:asp):null;}),fs))).filter(Boolean);
+  return r.length?{corte:Math.min(Math.max(4,...r.map(q=>q.corte)),fs/4),ruido:mediana(r.map(q=>q.ruido))}:null;
+}
+/* Los mismos cuadros con las coordenadas filtradas. Los ángulos salen de
+   posiciones filtradas, no al revés (Winter §3.4). */
+function filtrar(cuadros,corte){
+  const fs=1/(cuadros[1].t-cuadros[0].t), puntos=[...new Set(cuadros.flatMap(f=>Object.keys(f.pts)))], F={};
+  for(const k of puntos) F[k]=[0,1].map(e=>butterworth(cuadros.map(f=>f.pts[k]?f.pts[k][e]:null),fs,corte));
+  return cuadros.map((f,i)=>{ const pts={}; for(const k of puntos) if(F[k][0][i]!==null) pts[k]=[F[k][0][i],F[k][1][i],f.pts[k][2]]; return {t:f.t,pts}; });
 }
 let landmarker=null;
 async function cargarModelo(estado){
@@ -118,5 +144,5 @@ function mecanismo(cuadros,W,H){
   return {lado:lado==="LEFT_"?"izquierdo":"derecho", frenteVisto:s!==null, ts:cuadros.map(f=>Math.round(f.t*1e4)/1e4), poses,
     alto:P[0][1].map(y=>y===null||!tibia?null:Math.round(y/tibia*1e3)/1e3)};
 }
-window.LectorVideo={NOMBRES,mediana,butterworth,leer,frente,mecanismo};
+window.LectorVideo={NOMBRES,CORTE_HZ,mediana,butterworth,residuos,corteAutomatico,filtrar,leer,frente,mecanismo};
 })();

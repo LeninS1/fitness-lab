@@ -87,7 +87,8 @@ segmentario, pp. 436–437. Aydın Tözeren, *Human Body Dynamics*, Springer,
   cuerpo, CM de cuerpo + carga (exige peso del atleta), recorrido en el
   ciclo, proyección sobre la base de apoyo y último cambio en mm.
 - **Supuestos:** dos piernas y dos brazos iguales sobre el perfil;
-  cabeza a 12 cm del hombro en línea con el tronco; mano sin L₆ en la
+  cabeza en línea con el tronco, a 0.4058 (H) o 0.4873 (M) largos de
+  tronco sobre el hombro (de Leva, Tabla 4); mano sin L₆ en la
   muñeca; sin sexo en el perfil, tabla de hombre, declarado.
 - **Límites:** la proyección dentro de la base es equilibrio estático;
   en gestos rápidos no basta. En desplante es sin dato: la pierna de

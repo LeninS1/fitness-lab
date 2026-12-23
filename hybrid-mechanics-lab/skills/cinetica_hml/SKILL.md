@@ -41,3 +41,9 @@ Lee `../../GLOSARIO-CINETICA-HML.md` antes de razonar.
   aplicación y como segmento, dinámica inversa completa Winter
   cap.5 cuando hay a/α, y comparación entre atletas en N·m y
   N·m/kg. Detalle único en GLOSARIO-CINETICA-HML (Bloque A).
+
+- 23 Dic 2026: la FRS se aplica en el centro de presión. Si sale del pie
+  en más de 5% del video, primero revisa carga, escala y cámara; no
+  interpretes momentos. Lee el reparto del momento de soporte antes de
+  hablar de una sola articulación. Trabajo generado y absorbido nunca se
+  suman. Tras cambiar el cálculo, corre `scripts/prueba_cinetica.py`.

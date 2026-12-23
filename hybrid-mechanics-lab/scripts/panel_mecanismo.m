@@ -210,26 +210,29 @@ end
 % Ahora masas Y COM de Leva hombre, manos incluidas: suma 100.00%.
 % Limites: poblacion joven caucasica (100 H); landmarks de video
 % (hombro/cadera) aproximan los centros articulares de Leva, declarado.
-% Cabeza: sin landmark de vertice/gonion, se aproxima en cuello (0.5 entre
-% hombros) y tronco repartido mitad/mitad hombro-cadera: aproximacion de
-% visualizacion. Tronco: extremos de Leva hombros-caderas. No mezclar
+% Corregido 23 Dic 2026: pie de TALON a punta y mano hasta el nudillo (MET3,
+% 79.00%), que son los extremos de la Tabla 4; antes iban desde el tobillo y
+% hasta la punta del dedo. Cabeza sobre la linea del tronco, 0.4058 veces su
+% largo por encima del hombro (CERV sobre MIDS + CM sobre CERV); antes quedaba
+% a la altura de los hombros. Tronco repartido mitad/mitad hombro-cadera. Tronco: extremos de Leva hombros-caderas. No mezclar
 % con Winter/Dempster. Segmento: proximal, distal, %masa, COM desde proximal
 segmentos_com = {
-    'LEFT_SHOULDER','RIGHT_SHOULDER', 6.94, 0.5;    % cabeza aprox en cuello
+    'LEFT_SHOULDER','LEFT_HIP',       3.47, -0.4058; % cabeza, mitad por lado
+    'RIGHT_SHOULDER','RIGHT_HIP',     3.47, -0.4058;
     'LEFT_SHOULDER','LEFT_HIP',      21.73, 0.4310; % tronco mitad izq (de Leva MIDS-MIDH)
     'RIGHT_SHOULDER','RIGHT_HIP',    21.73, 0.4310;
     'LEFT_SHOULDER','LEFT_ELBOW',     2.71, 0.5772;
     'RIGHT_SHOULDER','RIGHT_ELBOW',   2.71, 0.5772;
     'LEFT_ELBOW','LEFT_WRIST',        1.62, 0.4574;
     'RIGHT_ELBOW','RIGHT_WRIST',      1.62, 0.4574;
-    'LEFT_WRIST','LEFT_INDEX',        0.61, 0.3624; % mano muneca-dactilion III aprox
-    'RIGHT_WRIST','RIGHT_INDEX',      0.61, 0.3624;
+    'LEFT_WRIST','LEFT_INDEX',        0.61, 0.7900; % mano muneca-nudillo (MET3)
+    'RIGHT_WRIST','RIGHT_INDEX',      0.61, 0.7900;
     'LEFT_HIP','LEFT_KNEE',          14.16, 0.4095;
     'RIGHT_HIP','RIGHT_KNEE',        14.16, 0.4095;
     'LEFT_KNEE','LEFT_ANKLE',         4.33, 0.4459;
     'RIGHT_KNEE','RIGHT_ANKLE',       4.33, 0.4459;
-    'LEFT_ANKLE','LEFT_FOOT_INDEX',   1.37, 0.4415;
-    'RIGHT_ANKLE','RIGHT_FOOT_INDEX', 1.37, 0.4415};
+    'LEFT_HEEL','LEFT_FOOT_INDEX',    1.37, 0.4415;
+    'RIGHT_HEEL','RIGHT_FOOT_INDEX',  1.37, 0.4415};
 com = nan(n,2);
 for i = 1:n
     pts = puntos{i}; suma = [0 0]; masa = 0;

@@ -296,14 +296,25 @@ paso son decisiones del proyecto, no citas de libro.
 - **Cómo se conforma:** se comparan en la misma fase: inicio, punto clave
   y fin de cada repetición. La articulación guía es la de mayor recorrido
   en el ideal. Al reproducir manda el tiempo real del video.
-- **«Ideal» aquí:** solución geométrica dentro de apoyos, equilibrio y
-  capacidad de ese atleta. No es una técnica única para todos. Solo el
-  front squat busca además el menor momento («Técnica óptima»).
+- **«Ideal» aquí:** la postura de menor esfuerzo para las medidas, la
+  capacidad y la carga de ese atleta, con el CM de cuerpo + carga lo más
+  cerca posible del mediopié. No es una técnica única para todos (Bartlett,
+  pp. 61-72). El objetivo (equilibrado, cadera, rodilla) se elige en
+  «Técnica óptima». Cubre sentadillas, deadlift, sumo high pull y balón;
+  press, jalones, lagartija, desplante, bisagra y core siguen por
+  geometría y el panel lo dice.
+- **Si no alcanza:** cede primero el rango y lo muestra: «profundidad
+  80%» o «sale 4 cm arriba del suelo».
+- **Cadera–rodilla:** diagrama ángulo-ángulo (Bartlett, pp. 99-105).
+  Compara la coordinación, no solo la postura en un instante.
+- **Longitudes:** la medida del atleta manda. Si falta y hay estatura, se
+  estima (Winter Fig. 4.1, p. 83) y se marca como estimada.
 - **Límites:** plano sagital y un solo lado; no hay desplazamiento
   horizontal del pie; en gestos de varias fases (push jerk, clean) solo
   coinciden tres instantes. Lo que no se ve es «sin dato».
 - **Código:** `lector-video.js` (lectura, compartida con el Panel) y
-  `tecnica-real.js`.
+  `tecnica-real.js`; `tecnica-ideal.js` (menor esfuerzo);
+  `cinetica-hml.js` (dinámica inversa del Panel).
 
 ## Paso 7 — Re-grabación (cerrar el loop)
 

@@ -26,6 +26,10 @@
     L2:[25,65], L3:[35,80], L4:[20,50], L5:[15,45], capacidad:[0,200] };
   const ESPERA_MS = 25000;
 
+  /* Longitud de segmento / estatura (Drillis y Contini, en Winter 4.ª ed.,
+     Fig. 4.1, p. 83). Promedio de población: solo cuando falta la medida y
+     siempre marcada como estimada. El Panel no la usa para la escala. */
+  const POR_ESTATURA = { L0:.152, L1:.246, L2:.245, L3:.288, L4:.186, L5:.146 };
   function falla(tipo, mensaje){ const e = new Error(mensaje); e.tipo = tipo; return e; }
   async function pedir(url, cuerpo){
     const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), ESPERA_MS);
@@ -72,6 +76,9 @@
     Object.keys(crudo.capacidadGrados || {}).forEach(k => {
       const v = num(crudo.capacidadGrados[k], RANGO.capacidad, k.replace("_", " "));
       if (v !== null) p.capacidadGrados[k] = v; });
+    p.eslabonesEstimadosCm = {};
+    if (p.alturaCm) ESLABONES.forEach(id => { if (p.eslabonesCm[id] === null)
+      p.eslabonesEstimadosCm[id] = Math.round(p.alturaCm * POR_ESTATURA[id] * 10) / 10; });
     p.faltan = [["masaKg","peso"],["sexo","sexo"],["alturaCm","altura"]]
       .filter(([k]) => p[k] === null).map(([, n]) => n)
       .concat(ESLABONES.filter(id => p.eslabonesCm[id] === null).map(id => NOMBRES[id]));
@@ -108,6 +115,8 @@
   function resumen(p){
     return [p.fuente,
       p.faltan.length ? "Sin dato: " + p.faltan.join(", ") + "." : "",
+      Object.keys(p.eslabonesEstimadosCm || {}).length ? "En Análisis Vectorial se estiman por estatura hasta medirlos: " +
+        Object.keys(p.eslabonesEstimadosCm).map(id => NOMBRES[id] + " " + p.eslabonesEstimadosCm[id] + " cm").join(", ") + "." : "",
       p.avisos.join(". "), p.notas,
       p.completo ? "" : "El servidor aún no envía altura, sexo ni eslabones: falta redesplegar el Apps Script."
     ].filter(Boolean).join(" · ");
