@@ -70,7 +70,7 @@
   .fila + .fila{margin-top:8px}
   .sub{color:var(--muted);font-size:12px;line-height:1.5}
   .estado{color:var(--muted);font-size:12px;line-height:1.5;margin-top:6px;min-height:18px}
-  .perfilGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+  .perfilGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
   .num{text-align:center;white-space:nowrap;overflow:hidden;font-weight:600;
     letter-spacing:.04em;color:var(--muted);text-transform:uppercase;font-size:7.5px}
   .num b{background:var(--surface2);border:1px solid var(--line);border-radius:8px;
@@ -705,6 +705,7 @@
         <div class="num"><b id="perfilAtleta">—</b><span>Atleta</span></div>
         <div class="num"><b id="perfilMasa">—</b><span>Masa</span></div>
         <div class="num"><b id="perfilAltura">—</b><span>Altura</span></div>
+        <div class="num"><b id="perfilSexo">—</b><span>Sexo</span></div>
       </div>
       <div class="estado" id="estadoPerfil"></div>
     </section>
@@ -3554,12 +3555,16 @@ function pintarPerfil(perfil){
   elNombre.title = nombre || "";
   $("perfilMasa").textContent = fmtValor(perfil && perfil.masaKg, "kg");
   $("perfilAltura").textContent = fmtValor(perfil && perfil.alturaCm, "cm");
+  // Sexo: manda la Sheet; si no lo trae, vigente Hombre (Lenin,
+  // 23 Dic 2026: por ahora todos los atletas son hombres).
+  const sexo = perfil ? (perfil.sexo || "hombre") : null;
+  $("perfilSexo").textContent = sexo ? sexo[0].toUpperCase() + sexo.slice(1) : "—";
 }
 const LEN_ESQUEMA = ESLABONES.map(e => e.len);
 function aplicarPerfil(perfil){
   estado.capacidad = perfil.capacidadGrados || {};
   estado.masaKg = (perfil.masaKg > 0) ? perfil.masaKg : null;
-  estado.sexo = perfil.sexo || null;
+  estado.sexo = perfil.sexo || "hombre"; // vigente si la Sheet no lo trae
   // Lo que no trae el perfil se estima por estatura o vuelve al esquema:
   // nunca se queda la medida del atleta anterior.
   const estimados = perfil.eslabonesEstimadosCm || {};
@@ -3582,7 +3587,14 @@ $("simulacionAbierta").addEventListener("click", () => {
 });
 const enlacePerfil = PerfilAtleta.conectar({ formulario:$("formPerfil"), campo:$("codigo"),
   boton:$("cargarPerfil"), estado:$("estadoPerfil"),
-  alCargar: p => { if (window.TecnicaReal) TecnicaReal.cambiarPerfil(p); aplicarPerfil(p); } });
+  alCargar: p => { if (window.TecnicaReal) TecnicaReal.cambiarPerfil(p); aplicarPerfil(p);
+    // El resumen compartido lista «sexo» como sin dato; aquí el sexo
+    // vigente es Hombre, así que no se declara faltante.
+    setTimeout(() => { const el = $("estadoPerfil");
+      el.textContent = el.textContent.replace(/Sin dato: ([^.]*)\./, (m, lista) => {
+        const quedan = lista.split(", ").filter(x => x !== "sexo");
+        return quedan.length ? "Sin dato: " + quedan.join(", ") + "." : "";
+      }).replace(/\s*·\s*·\s*/g, " · ").replace(/^\s*·\s*|\s*·\s*$/g, ""); }, 0); } });
 $("cerrarPerfil").addEventListener("click", () => {
   enlacePerfil.cancelar(); if (window.TecnicaReal) TecnicaReal.cambiarPerfil(null);
   aplicarPerfil({ eslabonesCm:{} }); pintarPerfil(null); pintarOptimizador(null);
