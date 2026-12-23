@@ -51,9 +51,9 @@ function dibujar(cv, o){
   E.m.forEach((v, i) => { g.strokeStyle = v === 0 ? T.cero : T.rejilla; g.lineWidth = 1; g.beginPath(); g.moveTo(P, px(Y(v))); g.lineTo(R, px(Y(v))); g.stroke();
     g.textAlign = "right"; g.fillStyle = T.suave; g.fillText(et[i], P - 6, Y(v) + 3.5); });
   const cuantos = Math.max(2, Math.floor((R - P) / 34) + 1), ex = escala(o.x0, o.x1, cuantos, o.libre), fx = o.fx || (v => numero(v, ex.dec));
-  g.textAlign = "center"; ex.m.filter(v => v >= o.x0 - 1e-9 && v <= o.x1 + 1e-9).forEach(v => { const x = X(v);
+  let libreX = -Infinity; g.textAlign = "center"; ex.m.filter(v => v >= o.x0 - 1e-9 && v <= o.x1 + 1e-9).forEach(v => { const x = X(v);
     g.strokeStyle = T.cero; g.beginPath(); g.moveTo(px(x), H - bot); g.lineTo(px(x), H - bot + 4); g.stroke(); g.fillStyle = T.suave;
-    const t = fx(v), w = g.measureText(t).width / 2; g.fillText(t, Math.max(P + w - 4, Math.min(R - w, x)), H - bot + 15); });
+    const t = fx(v), w = g.measureText(t).width / 2; const c = Math.max(P + w - 4, Math.min(R - w, x)); if (c - w < libreX + 5) return; libreX = c + w; g.fillText(t, c, H - bot + 15); });
   if (o.ejeX){ g.fillStyle = T.tenue; g.fillText(o.ejeX, (P + R) / 2, H - 7); }
   // Repeticiones: guía tenue y su número
   if (o.marcas && o.marcas.length){ const junto = (R - P) / o.marcas.length < 11; letra(500, 9);

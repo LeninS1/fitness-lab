@@ -645,6 +645,40 @@
     .cardTabla td{padding-top:6px;padding-bottom:6px}
     .cardTabla td:first-child{padding-top:6px;padding-bottom:6px}
   }
+
+  /* Lecturas de instrumento, iguales a las del Panel (23 Dic 2026):
+     nombre a la izquierda, valor a la derecha; los resultados que se
+     comparan van grandes y sin recuadro. La tabla conserva los suyos. */
+  :root{--bg:#0a0d12;--surface:#11161f;--surface2:#0d1219;--line:#1f2937;--radius:8px}
+  main .escena{background:#0d121a;border-color:var(--line)}
+  main .perfilGrid,main .cmGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+  main .cmGrid .num:last-child{grid-column:auto}
+  main .perfilGrid .num,main .cmGrid .num{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:10px;
+    padding:4px 0;border-bottom:1px solid #18202c;text-align:left}
+  main .perfilGrid .num b,main .cmGrid .num b{background:none;border:0;border-radius:0;padding:0;font-size:12.5px;font-weight:600;flex:none;max-width:65%}
+  main .perfilGrid .num span,main .cmGrid .num span{margin:0;font-size:11.5px;font-weight:500;color:#9aa8ba;text-transform:none;letter-spacing:0;white-space:nowrap}
+  main .eficacia,main .optBoxes{gap:0;margin:10px 0;border-top:1px solid #18202c;border-bottom:1px solid #18202c}
+  main .eficacia .num,main .colCentro>section:last-child .optBoxes .num{display:block;text-align:left;padding:8px 12px;border-left:1px solid #18202c}
+  main .eficacia .num:first-child,main .colCentro>section:last-child .optBoxes .num:first-child{border-left:0;padding-left:0}
+  main .eficacia .num b,main .colCentro>section:last-child .optBoxes .num b{display:block;background:none;border:0;padding:0;font-size:19px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
+  main .colCentro>section:last-child .optBoxes .num b{font-size:15px}
+  main .eficacia .num span,main .optBoxes .num span{margin-top:3px;font-size:11px;font-weight:500;color:#9aa8ba;text-transform:none;letter-spacing:0;white-space:normal;line-height:1.35}
+  main .colCentro>section:last-child .optGrid{grid-template-rows:auto auto 1fr;gap:8px}
+  main .colCentro>section:last-child .optMejoras{line-height:1.6;font-size:12.5px}
+  main .emgGrid{gap:0}
+  main .emgFila{background:none;border:0;border-bottom:1px solid #18202c;border-radius:0;padding:6px 0}
+  main .emgFila .art{font-weight:600;font-size:12px}
+  main .emgFila .motivo{font-weight:500;color:#9aa8ba;font-size:11px}
+  main .cardTabla td.v .capa{white-space:normal;color:#9aa8ba}
+  main #cmToggle[aria-pressed="true"]{background:#182130;border-color:#4b5d78;color:#fff}
+  main .colCentro .fila button{padding:7px 10px;font-size:12px}main .colCentro>section:last-child .optFila button{padding:6px 9px;font-size:12px}
+  main .rotulo{font-weight:600}
+  main .rotulo small{font-weight:500;color:#9aa8ba}
+  /* Laptop: que quepan las tres columnas y los números dentro de su recuadro */
+  @media(min-width:1221px) and (max-width:1450px){main{grid-template-columns:minmax(400px,1.35fr) minmax(440px,1.1fr) minmax(360px,.95fr)}
+    main .cardTabla td.v .valBox,main .cardTabla td.v .valBox.larga{font-size:10.5px;padding:0 3px;letter-spacing:-.02em}main .cardTabla td.v:last-child .valBox{font-size:12px}
+    main .cardTabla thead th{font-size:8.5px;letter-spacing:0}main .colCentro .fila button{padding:6px 8px;font-size:11.5px}main .colCentro #codigo{width:64px!important}}
+  @media(max-width:640px){main .cmGrid{grid-template-columns:1fr}main .eficacia .num b{font-size:16px}}
 </style>
 </head>
 <body>
@@ -828,11 +862,11 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=23dici"></script>
-<script src="apoyos.js?v=23dici"></script>
-<script src="movimientos.js?v=23dici"></script>
-<script src="graficas.js?v=23dici"></script>
-<script src="tecnica-ideal.js?v=23dici"></script>
+<script src="perfil-atleta.js?v=23dicj"></script>
+<script src="apoyos.js?v=23dicj"></script>
+<script src="movimientos.js?v=23dicj"></script>
+<script src="graficas.js?v=23dicj"></script>
+<script src="tecnica-ideal.js?v=23dicj"></script>
 <script>
 "use strict";
 const G = 9.81;
@@ -1350,7 +1384,7 @@ function sincronizarTabla(){
     if (sinDatoPatron.includes(i) || proximalSinDato){
       celda.innerHTML = cajaValor("sin dato") +
         '<span class="capa">' + (sinDatoPatron.includes(i)
-          ? "apoyo del patrón" : "apoyo externo · proximal") + '</span>';
+          ? "no aplica" : "apoyo externo · proximal") + '</span>';
       return;
     }
     const ext = MjExt ? MjExt[i] : null;
@@ -1362,9 +1396,8 @@ function sincronizarTabla(){
     const norm = normalizado(comparable);
     // Manda el total; debajo, cuánto es carga y cuánto es cuerpo.
     celda.innerHTML = cajaValor(comparable === null || comparable === undefined ? "—" : fmt1(comparable)) +
-      '<span class="capa" title="carga externa + peso del cuerpo (de Leva) · normalizado con carga declarada">' + (total !== null ? fmt1(ext) + " + " + fmt1(pp) : pp === null || pp === undefined ? "cuerpo sin dato" : "cuerpo") +
-        " · " + (norm === null ? "—/kg" : fmt(norm) + "/kg") +
-        " " + cargaDeclarada().replace("F=", "F") + "</span>";
+      '<span class="capa" title="' + (total !== null ? "carga " + fmt1(ext) + " + cuerpo " + fmt1(pp) + " N·m · " : "") + 'carga externa + peso del cuerpo (de Leva), entre la masa del atleta">' +
+        (total === null && (pp === null || pp === undefined) ? "cuerpo sin dato" : norm === null ? "—/kg" : fmt(norm) + "/kg") + "</span>";
   };
   ESLABONES.forEach((e, i) => {
     const fila = $("fila-" + e.id);
@@ -1598,7 +1631,28 @@ function dibujarApoyoFijo(g, X, mov){
   else if (mov.dibujo === "banco"){ const h = bancoHipThrust().hombro, a = X({ x:h.x - .22, y:h.y - .05 }), b = X({ x:h.x + .10, y:h.y - .13 });
     g.fillStyle = "rgba(199,210,224,.35)"; g.fillRect(a.x, a.y, b.x - a.x, b.y - a.y); g.fillStyle = "rgba(199,210,224,.18)"; g.fillRect(a.x + 8, b.y, b.x - a.x - 16, suelo - b.y); }
 }
-function dibujar(){ dibujarIdeal(); if (window.TecnicaReal) TecnicaReal.dibujar(); }
+/* Rótulos del mecanismo: se juntan durante el dibujo y al final cada uno
+   busca el lugar libre más cercano a su punto. */
+let rotulos = [], estorbos = [];
+const rotular = (t, x, y, c, peso) => rotulos.push({ t, x, y, c:c || "#d5dde8", peso:peso || 500 });
+function colocarRotulos(){
+  if (!vista || !vista.puntosPantalla){ rotulos = []; return; }
+  const caja = canvas.getBoundingClientRect(), P = vista.puntosPantalla, puestos = [{ x:0, y:0, w:caja.width, h:44 }], S = P.slice(1).map((p, i) => [P[i], p]);
+  if (vista.puntaVector) S.push([P[Math.min(P.length - 1, vista.indiceCarga || 0)], vista.puntaVector]);
+  S.push(...estorbos); estorbos = [];
+  const cruza = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.lineJoin = "round";
+  rotulos.sort((a, b) => b.peso - a.peso).forEach(r => { ctx.font = r.peso + " 11px Inter,sans-serif"; const w = ctx.measureText(r.t).width, h = 13; let mejor = null;
+    for (const d of [14, 22, 32, 44]) for (let k = 0; k < 12; k++){ const a = k * Math.PI / 6, cx = r.x + Math.cos(a) * (d + w / 2), cy = r.y + Math.sin(a) * (d + 2), q = { x:cx - w / 2, y:cy - h / 2, w, h };
+      let costo = d * 1.2 + (Math.abs(Math.sin(a)) > .9 ? 3 : 0); puestos.forEach(p => { costo += cruza(q, p) * 1.5; });
+      if (q.x < 4 || q.x + w > caja.width - 4 || q.y < 4 || q.y + h > caja.height - 4) costo += 900;
+      P.forEach(p => { if (p.x > q.x - 8 && p.x < q.x + w + 8 && p.y > q.y - 8 && p.y < q.y + h + 8) costo += 60; });
+      S.forEach(([u, v]) => { for (let t = 0; t <= 1; t += .05){ const x = u.x + (v.x - u.x) * t, y = u.y + (v.y - u.y) * t; if (x > q.x - 5 && x < q.x + w + 5 && y > q.y - 4 && y < q.y + h + 4){ costo += 12; } } });
+      if (!mejor || costo < mejor.costo) mejor = { costo, q }; }
+    const { q } = mejor; puestos.push(q); ctx.lineWidth = 3; ctx.strokeStyle = "#0d121a"; ctx.strokeText(r.t, q.x, q.y + 10); ctx.fillStyle = r.c; ctx.fillText(r.t, q.x, q.y + 10); });
+  rotulos = [];
+}
+function dibujar(){ rotulos = []; estorbos = []; dibujarIdeal(); colocarRotulos(); if (window.TecnicaReal) TecnicaReal.dibujar(); }
 function dibujarIdeal(){
   const rect = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
@@ -1608,7 +1662,7 @@ function dibujarIdeal(){
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = "#05070a"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#0d121a"; ctx.fillRect(0, 0, W, H);
 
   const suma = (ESLABONES[1].len + ESLABONES[2].len + ESLABONES[3].len) / 100;
   const k = Math.max(1, suma / 1.42);
@@ -1624,7 +1678,7 @@ function dibujarIdeal(){
   const oy = Math.min(H - abajo, (H - arriba - abajo + y1 * esc) / 2 + arriba);
   const xMin = -ox / esc, xMax = (W - ox) / esc, yMin = (oy - H) / esc, yMax = (oy - 8) / esc;
   const X = p => ({ x: ox + p.x * esc, y: oy - p.y * esc });
-  vista = { X, esc, ox, oy };
+  vista = { X, esc, ox, oy, escF:vista && vista.escF };
 
   const { pts, talon, punta } = puntos();
   // Rejilla suave cada 0.25 m
@@ -1646,7 +1700,7 @@ function dibujarIdeal(){
   ctx.setLineDash([]);
   ctx.fillStyle = "rgba(245,197,24,.85)";
   ctx.font = "700 11px Inter,sans-serif"; ctx.textAlign = "left";
-  ctx.fillText("Y−", tob.x + 6, X({x:0, y:yMax}).y + 14);
+  ctx.fillText("Y−", tob.x + 6, 64);
   }
   // Suelo X con achurado
   const sueloY = X({x:0, y:0}).y;
@@ -1661,7 +1715,7 @@ function dibujarIdeal(){
   const movPie = movimientoActual();
   if (!(movPie && movPie.sinPieFirme)){
     const tS = X(talon), pS = X(punta);
-    ctx.strokeStyle = ESLABONES[0].color; ctx.lineWidth = 8; ctx.lineCap = "round";
+    ctx.strokeStyle = ESLABONES[0].color; ctx.lineWidth = 6; ctx.lineCap = "round";
     if (movPie && movPie.etiquetaPie){
       // Push-up: solo las puntas tocan el suelo, el tobillo va
       // elevado sobre ellas; no hay pie plano que dibujar.
@@ -1693,7 +1747,7 @@ function dibujarIdeal(){
     const agarreP = pts[puntoAplicacion().punto];
     const barra = (centro) => {
       const a = X({x:centro.x - 0.20, y:centro.y});
-      const b = X({x:centro.x + 0.20, y:centro.y});
+      const b = X({x:centro.x + 0.20, y:centro.y}); estorbos.push([a, b]);
       ctx.strokeStyle = "#c7d2e0"; ctx.lineWidth = 5; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       const cS = X(centro);
@@ -1771,7 +1825,7 @@ function dibujarIdeal(){
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       ctx.setLineDash([]);
     }
-    ctx.strokeStyle = e.color; ctx.lineWidth = 9; ctx.lineCap = "round";
+    ctx.strokeStyle = e.color; ctx.lineWidth = 7; ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     // Rótulo del eslabón, desplazado perpendicular
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -1780,7 +1834,7 @@ function dibujarIdeal(){
     if (px < 0){ px = -px; py = -py; }
     ctx.fillStyle = e.color; ctx.textAlign = "left";
     ctx.font = "800 12px Inter,sans-serif";
-    ctx.fillText("L" + e.sub + (e.fijo ? " fijo" : ""), mx + px * 14 - 4, my + py * 14 + 4);
+    rotular("L" + e.sub + (e.fijo ? " fijo" : ""), mx, my, e.color, 600);
   }
   // Mano L6 declarada: muñeca -> agarre, donde entra el vector.
   if (manoDeclarada() && pts[6]){
@@ -1856,11 +1910,7 @@ function dibujarIdeal(){
     ctx.fill();
     ctx.strokeStyle = "#0a0d12"; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = "#ffffff"; ctx.font = "600 11.5px Inter,sans-serif";
-    if (p.nombre === "muñeca" && manoDeclarada()){
-      ctx.textAlign = "center"; ctx.fillText(p.nombre, s.x, s.y + 20);
-    } else if (p.nombre === "muñeca" || p.nombre === "agarre"){
-      ctx.textAlign = "left"; ctx.fillText(p.nombre, s.x + 11, s.y + 4);
-    } else { ctx.textAlign = "right"; ctx.fillText(p.nombre, s.x - 11, s.y + 4); }
+    rotular(p.nombre, s.x, s.y);
   });
   // Vector de fuerza en la muñeca: ROJO saturado, grueso, con punta
   // grande y etiqueta roja (orden de Lenin, 21 Dic 2026). Se define
@@ -1876,7 +1926,9 @@ function dibujarIdeal(){
   const aplicacion = puntoAplicacion();
   const muneca = pts[aplicacion.punto];
   const Fv = vectorFuerza();
-  const escF = (0.44 * k) / (20 * G); // metros de dibujo por newton
+  // Metros de dibujo por newton. Una carga grande no se sale del cuadro: el
+  // largo se limita (el valor va escrito); al arrastrar no cambia la escala.
+  const escF = arrastrando === -2 && vista.escF ? vista.escF : Math.min((0.44 * k) / (20 * G), Fv ? 0.62 * k / Math.max(1, Math.hypot(Fv.x, Fv.y)) : Infinity);
   const ROJO_VECTOR = "#ff2222";
   const aS = X(muneca);
   let fin, bS;
@@ -1887,7 +1939,7 @@ function dibujarIdeal(){
     fin = { x: muneca.x + dSinF.x * 0.44 * k, y: muneca.y + dSinF.y * 0.44 * k };
     bS = X(fin);
     ctx.strokeStyle = ROJO_VECTOR; ctx.fillStyle = ROJO_VECTOR;
-    ctx.lineWidth = 6.5; ctx.lineCap = "round"; ctx.setLineDash([9, 6]);
+    ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.setLineDash([9, 6]);
     ctx.beginPath(); ctx.moveTo(aS.x, aS.y); ctx.lineTo(bS.x, bS.y); ctx.stroke();
     ctx.setLineDash([]);
     dibujarPunta(aS, bS, ROJO_VECTOR);
@@ -1914,7 +1966,7 @@ function dibujarIdeal(){
     }
     if (mag > 0){
       ctx.strokeStyle = ROJO_VECTOR; ctx.fillStyle = ROJO_VECTOR;
-      ctx.lineWidth = 6.5; ctx.lineCap = "round";
+      ctx.lineWidth = 4; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(aS.x, aS.y); ctx.lineTo(bS.x, bS.y); ctx.stroke();
       dibujarPunta(aS, bS, ROJO_VECTOR);
     }
@@ -1923,7 +1975,7 @@ function dibujarIdeal(){
     const etiqueta = estado.modo === "peso"
       ? estado.F === null ? "" : "F = " + fmt1(estado.F) + " kg"
       : "F = " + fmt1(mag) + " N";
-    ctx.fillText(etiqueta, bS.x + 12, bS.y + 5);
+    rotular(etiqueta, bS.x, bS.y, "#ff6b6b", 700);
     // Triángulo rectángulo de componentes contra el eslabón
     // seleccionado, en la muñeca: cateto axial amarillo punteado
     // paralelo al eslabón, cateto transversal cian punteado
@@ -1992,8 +2044,8 @@ function dibujarIdeal(){
   ctx.fillStyle = ROJO_VECTOR; ctx.font = "800 11px Inter,sans-serif";
   ctx.textAlign = "left";
   if (aplicacion.nombre !== "agarre")
-    ctx.fillText(aplicacion.nombre, aS.x + 13, aS.y - 10);
-  vista.puntaVector = { x:bS.x, y:bS.y };
+    rotular("carga: " + aplicacion.nombre, aS.x, aS.y, "#ff6b6b", 600);
+  vista.puntaVector = { x:bS.x, y:bS.y }; vista.indiceCarga = aplicacion.punto;
   dibujarCM(X, W); // al final: el vector no debe tapar el CM
   vista.escF = escF; vista.k = k;
   vista.puntosPantalla = pts.map(p => { const s = X(p); return { nombre:p.nombre, x:s.x, y:s.y }; });
@@ -3224,9 +3276,7 @@ function dibujarCM(X, W){
     [0, 2].forEach(k => { ctx.beginPath(); ctx.moveTo(q.x, q.y);
       ctx.arc(q.x, q.y, r, k * Math.PI / 2, (k + 1) * Math.PI / 2); ctx.closePath(); ctx.fill(); });
     ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, Math.PI * 2); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
-    ctx.font = "800 12px Inter,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3.5;
-    ctx.strokeStyle = "rgba(0,0,0,.85)"; const ty = q.y + (abajo ? 18 : -8);
-    ctx.strokeText(texto, q.x + 13, ty); ctx.fillText(texto, q.x + 13, ty); };
+    rotular(texto, q.x, q.y, color, 600); };
   marca(cm.cuerpo, "#ffffff", "CM cuerpo", !!cm.total && cm.total.y > cm.cuerpo.y);
   if (cm.total) marca(cm.total, "#f5c518", "CM + carga", cm.total.y <= cm.cuerpo.y);
 }
@@ -3632,7 +3682,7 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="lector-video.js?v=23dici"></script>
-<script src="tecnica-real.js?v=23dici"></script>
+<script src="lector-video.js?v=23dicj"></script>
+<script src="tecnica-real.js?v=23dicj"></script>
 </body>
 </html>

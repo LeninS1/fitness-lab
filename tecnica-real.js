@@ -125,7 +125,7 @@ function dibujarReal(){
   $("rotuloIdeal").textContent = mov.nombre.split(" · ")[0] + " · " + TecnicaIdeal.nota(estadoMov.nombre) + " · " + (estado.perfilCargado ? estado.origenLargos : "medidas de esquema");
   const dpr = window.devicePixelRatio || 1, caja = lienzo.getBoundingClientRect(), W = Math.max(50, caja.width), H = Math.max(50, caja.height);
   if (lienzo.width !== Math.round(W * dpr) || lienzo.height !== Math.round(H * dpr)){ lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr); }
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "#05070a"; g.fillRect(0, 0, W, H);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "#0d121a"; g.fillRect(0, 0, W, H);
   if (!real.dato || !vista) return;
   const X = vista.X, linea = (a, b, color, ancho, guion) => { g.strokeStyle = color; g.lineWidth = ancho; g.lineCap = "round"; g.setLineDash(guion || []);
     g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]); };
@@ -135,8 +135,8 @@ function dibujarReal(){
   const pI = puntos().pts; for (let i = 1; i <= 5; i++) linea(X(pI[i - 1]), X(pI[i]), "rgba(255,255,255,.28)", 3, [4, 6]);
   const m = medidaEn(estadoMov.t), falta = m.pose.findIndex(p => p === null), hasta = falta < 0 ? 5 : falta;
   const P = conPose(m.pose, m.raiz, puntos), completo = falta < 0;
-  if (!mov.sinPieFirme && !mov.etiquetaPie) linea(X(P.talon), X(P.punta), ESLABONES[0].color, 8);
-  for (let i = 1; i <= hasta; i++) linea(X(P.pts[i - 1]), X(P.pts[i]), ESLABONES[i].color, 9);
+  if (!mov.sinPieFirme && !mov.etiquetaPie) linea(X(P.talon), X(P.punta), ESLABONES[0].color, 6);
+  for (let i = 1; i <= hasta; i++) linea(X(P.pts[i - 1]), X(P.pts[i]), ESLABONES[i].color, 7);
   if (cmVisible && completo && !(mov.resolver === "desplante")){
     // Recorrido del CM en la repetición
     const clave = real.marco.firma + "|" + estado.sexo;
@@ -158,7 +158,7 @@ function dibujarReal(){
     g.beginPath(); g.arc(q.x, q.y, 6, 0, 7); g.fillStyle = "#fff"; g.fill(); g.strokeStyle = "#05070a"; g.lineWidth = 2; g.stroke();
     if (!art || aR[art] === null || aI[art] === null) continue;
     const d = Math.round(vuelta(aR[art] - aI[art])); if (Math.abs(d) < 5) continue;
-    g.font = "800 12px Inter,sans-serif"; g.textAlign = "left"; g.lineWidth = 3.5; g.strokeStyle = "rgba(0,0,0,.9)";
+    g.font = "600 11.5px Inter,sans-serif"; g.textAlign = "left"; g.lineWidth = 3.5; g.strokeStyle = "rgba(0,0,0,.9)";
     const t = (d > 0 ? "+" : "−") + Math.abs(d) + "°"; g.strokeText(t, q.x + 10, q.y - 8); g.fillStyle = "#f5c518"; g.fillText(t, q.x + 10, q.y - 8); }
   if (!completo){ g.font = "600 11px Inter,sans-serif"; g.textAlign = "center"; g.fillStyle = "#c9d4e3";
     g.fillText(hasta ? "Sin dato arriba de " + ["", "la rodilla", "la cadera", "el hombro", "el codo"][hasta] + " en este cuadro" : "Sin dato en este cuadro", W / 2, H - 10); }

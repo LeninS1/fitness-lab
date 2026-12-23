@@ -196,7 +196,6 @@
         <div class="recorteBarra"><i id="recorteZona"></i>
           <input type="range" id="recorteIni" min="0" max="1" step="0.1" aria-label="Inicio del recorte">
           <input type="range" id="recorteFin" min="0" max="1" step="0.1" aria-label="Fin del recorte"></div>
-        <div class="recorteFila"><button class="sec" id="iniAqui" type="button" title="Usa el instante que muestra el video">Inicio aquí</button><button class="sec" id="finAqui" type="button" title="Usa el instante que muestra el video">Fin aquí</button></div>
       </div>
       <button id="procesar">Analizar video</button>
       <button class="sec" id="vel">Velocidad 1×</button>
@@ -262,12 +261,12 @@
 <div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #2a3d59;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=23dici"></script>
-<script src="lector-video.js?v=23dici"></script>
-<script src="apoyos.js?v=23dici"></script>
-<script src="movimientos.js?v=23dici"></script>
-<script src="graficas.js?v=23dici"></script>
-<script src="cinetica-hml.js?v=23dici"></script>
+<script src="perfil-atleta.js?v=23dicj"></script>
+<script src="lector-video.js?v=23dicj"></script>
+<script src="apoyos.js?v=23dicj"></script>
+<script src="movimientos.js?v=23dicj"></script>
+<script src="graficas.js?v=23dicj"></script>
+<script src="cinetica-hml.js?v=23dicj"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const v = $("v"), ov = $("ov"), ctx = ov.getContext("2d");
@@ -473,7 +472,6 @@ function recortar(cual,t){
   if(frames.length) $("estado").textContent="Cambió el recorte: dale «Analizar video» para actualizar los resultados.";
 }
 for(const [id,k] of [["recorteIni","a"],["recorteFin","b"]]) $(id).addEventListener("input",()=>{ v.pause(); recortar(k,+$(id).value); if(!analizando) v.currentTime=recorte[k]; });
-$("iniAqui").addEventListener("click",()=>recortar("a",v.currentTime)); $("finAqui").addEventListener("click",()=>recortar("b",v.currentTime));
 $("recorteTodo").addEventListener("click",()=>{ if(analizando) return; recorte.a=0; recortar("b",v.duration); });
 // Al reproducir se repite solo lo elegido.
 v.addEventListener("timeupdate",()=>{ if(!analizando&&!v.paused&&recorte.b>0&&(v.currentTime>recorte.b||v.currentTime<recorte.a-.3)) v.currentTime=recorte.a; });
