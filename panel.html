@@ -459,7 +459,7 @@ function dibujar(){
     } }
   { const el=$("medidas"), escala=parseFloat($("escala").value);
     if(el){
-      const dist=(a,b)=>f.pts[a]&&f.pts[b]?Math.hypot(f.pts[b][0]-f.pts[a][0],f.pts[b][1]-f.pts[a][1]):null;
+      const dist=(a,b)=>f.pts[a]&&f.pts[b]?Math.hypot((f.pts[b][0]-f.pts[a][0])*(v.videoWidth||720)/(v.videoHeight||1280),f.pts[b][1]-f.pts[a][1]):null;
       const fmt=x=>x===null?"sin dato":(escala>0?(x*escala).toFixed(2)+" m":x.toFixed(3));
       const altura=f.pts.LEFT_ANKLE&&f.pts.NOSE?Math.abs(f.pts.LEFT_ANKLE[1]-f.pts.NOSE[1]):null;
       el.textContent="Altura estimada "+fmt(altura)+" · Tronco "+fmt(dist("LEFT_SHOULDER","LEFT_HIP"))+
@@ -503,15 +503,6 @@ function resumen(){
     const prom=Math.max(...ventana)-suav[i];
     if(prom<40) continue;
     if(reps.length&&frames[i].t-reps[reps.length-1].t<=1.2) continue;
-    const acostado=frames.slice(Math.max(0,i-15),i+16).some(fr=>{
-      const inc=(a,b)=>inclinacion(fr.pts,a,b);
-      const eslabones=[inc("LEFT_SHOULDER","LEFT_HIP"),inc("LEFT_HIP","LEFT_KNEE"),
-        inc("LEFT_KNEE","LEFT_ANKLE")].filter(x=>x!==null);
-      return eslabones.length===3&&eslabones.filter(x=>{
-        const d=Math.abs(((x%180)+180)%180); return Math.min(d,180-d)<=20;
-      }).length>=2;
-    });
-    if(!acostado) continue;
     reps.push({t:frames[i].t,cad:suav[i]});
   }
   // simetria
@@ -598,18 +589,23 @@ function serieEslabon(m){
    Dinámica inversa 2D sagital, lado izquierdo, parámetros de
    Leva 1996. FRS estimada desde aceleración del COM: F=m(a+g).
    Fricción requerida = |Fx|/Fy; fricción disponible = mu*Fy si
-   el usuario declara mu. Todo estimado, supuestos en glosario. */
+   el usuario declara mu. Todo estimado, supuestos en glosario.
+   23 Dic 2026: tercera ley entre segmentos, potencia con omega
+   articular (distal - proximal), aspecto del video y sin dato que
+   se propaga. escala = metros que cubre el ALTO del cuadro. */
 let cineticaCache=null, cineticaKey="";
 function calcularCinetica(){
   const masa=parseFloat($("masa").value), escala=parseFloat($("escala").value);
   const carga=parseFloat($("carga").value)||0, mu=parseFloat($("mu").value);
-  const key=[masa,escala,carga,mu,frames.length].join("|");
+  const key=[masa,escala,carga,mu,frames.length,v.videoWidth,v.videoHeight].join("|");
   if(cineticaCache&&key===cineticaKey) return cineticaCache;
   cineticaKey=key;
   if(!frames.length||!(masa>0)||!(escala>0)){cineticaCache=null;return null;}
   const dt=frames.length>1?frames[1].t-frames[0].t:0.1, G=9.81;
-  const P=(f,n)=>f.pts[n]?[f.pts[n][0]*escala,-f.pts[n][1]*escala]:null;
-  const suav=a=>a.map((_,i)=>{const w=a.slice(Math.max(0,i-2),i+3).filter(x=>x!==null);
+  const aspecto=(v.videoWidth||720)/(v.videoHeight||1280);
+  const P=(f,n)=>f.pts[n]?[f.pts[n][0]*aspecto*escala,-f.pts[n][1]*escala]:null;
+  const hay=(...xs)=>xs.every(x=>x!==null&&x!==undefined&&isFinite(x));
+  const suav=a=>a.map((x0,i)=>{if(x0===null) return null;const w=a.slice(Math.max(0,i-2),i+3).filter(x=>x!==null);
     return w.length?w.reduce((x,y)=>x+y,0)/w.length:null;});
   const der=a=>a.map((v,i)=>{const A=a[Math.max(0,i-1)],B=a[Math.min(a.length-1,i+1)];
     return (A===null||B===null)?null:(B-A)/((i===0||i===a.length-1)?dt:2*dt);});
@@ -635,28 +631,30 @@ function calcularCinetica(){
   const out={frsX:[],frsY:[],friccionReq:[],friccionDisp:[],tobillo:[],rodilla:[],cadera:[],
     potTobillo:[],potRodilla:[],potCadera:[],velCom:[],acelCom:[],velComX:[],velComY:[]};
   frames.forEach((f,i)=>{
-    const axT=datos.tronco.ax[i]||0, ayT=datos.tronco.ay[i]||0;
-    const frsX=(masa+carga)*axT, frsY=(masa+carga)*(ayT+G);
+    const axT=datos.tronco.ax[i], ayT=datos.tronco.ay[i], conFrs=hay(axT,ayT);
+    const frsX=conFrs?(masa+carga)*axT:null, frsY=conFrs?(masa+carga)*(ayT+G):null;
     out.frsX.push(frsX); out.frsY.push(frsY);
-    out.friccionReq.push(frsY>0?Math.abs(frsX):null);
-    out.friccionDisp.push(mu>0?mu*Math.max(0,frsY):null);
-    out.velCom.push(Math.hypot(datos.tronco.ax[i]||0,datos.tronco.ay[i]||0));
-    out.acelCom.push(Math.hypot(axT,ayT)); out.velComX.push(datos.tronco.vx[i]); out.velComY.push(datos.tronco.vy[i]);
-    let fx=frsX/2, fy=frsY/2, mDist=0; const mom={};
+    out.friccionReq.push(conFrs&&frsY>0?Math.abs(frsX):null);
+    out.friccionDisp.push(conFrs&&mu>0?mu*Math.max(0,frsY):null);
+    out.velCom.push(hay(datos.tronco.vx[i],datos.tronco.vy[i])?Math.hypot(datos.tronco.vx[i],datos.tronco.vy[i]):null);
+    out.acelCom.push(conFrs?Math.hypot(axT,ayT):null); out.velComX.push(datos.tronco.vx[i]); out.velComY.push(datos.tronco.vy[i]);
+    let fx=frsX/2, fy=frsY/2, mDist=0, rota=!conFrs; const mom={};
     for(const seg of ["pie","pierna","muslo"]){
       const d=datos[seg], cm=d.cms[i], dist=P(f,d.dist), prox=P(f,d.prox);
-      if(!cm||!dist||!prox){mom[seg]=null;continue;}
-      const mProx=d.I*(d.alfa[i]||0)-mDist
+      if(rota||!cm||!dist||!prox||!hay(d.ax[i],d.ay[i],d.alfa[i])){mom[seg]=null;rota=true;continue;}
+      const mProx=d.I*d.alfa[i]-mDist
         -((dist[0]-cm[0])*fy-(dist[1]-cm[1])*fx)
-        -((prox[0]-cm[0])*(d.m*(d.ay[i]||0)+d.m*G-fy)
-          -(prox[1]-cm[1])*(d.m*(d.ax[i]||0)-fx));
+        -((prox[0]-cm[0])*(d.m*d.ay[i]+d.m*G-fy)
+          -(prox[1]-cm[1])*(d.m*d.ax[i]-fx));
       mom[seg]=mProx;
-      fx=d.m*(d.ax[i]||0)-fx; fy=d.m*((d.ay[i]||0)+G)-fy; mDist=mProx;
+      fx=-(d.m*d.ax[i]-fx); fy=-(d.m*(d.ay[i]+G)-fy); mDist=-mProx; // tercera ley
     }
     out.tobillo.push(mom.pie); out.rodilla.push(mom.pierna); out.cadera.push(mom.muslo);
-    out.potTobillo.push(mom.pie===null?null:mom.pie*(datos.pie.omega[i]||0));
-    out.potRodilla.push(mom.pierna===null?null:mom.pierna*(datos.pierna.omega[i]||0));
-    out.potCadera.push(mom.muslo===null?null:mom.muslo*(datos.muslo.omega[i]||0));
+    const pot=(m,dist,prox)=>{const a=datos[dist].omega[i],b=datos[prox].omega[i];
+      return hay(m,a,b)?m*(a-b):null;};
+    out.potTobillo.push(pot(mom.pie,"pie","pierna"));
+    out.potRodilla.push(pot(mom.pierna,"pierna","muslo"));
+    out.potCadera.push(pot(mom.muslo,"muslo","tronco"));
   });
   cineticaCache=out; return out;
 }

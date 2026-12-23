@@ -20,8 +20,9 @@ demás sale mal):
 - Formato mp4 o mov.
 
 Salida (CSV, una fila por articulación y cuadro):
-    video,frame,tiempo_s,landmark,x,y,z,visibilidad
-- x, y: posición normalizada (0 a 1) dentro del cuadro.
+    video,frame,tiempo_s,landmark,x,y,z,visibilidad,ancho_px,alto_px
+- x, y: posición normalizada (0 a 1): x por el ancho, y por el alto.
+- ancho_px, alto_px: tamaño del cuadro; sin él x e y no son comparables.
 - z: profundidad estimada por MediaPipe (relativa, no es distancia real
   en metros; para el análisis 2D inicial no se usa como medida).
 - visibilidad: 0 a 1. Un punto con visibilidad baja es "sin dato": en
@@ -72,7 +73,8 @@ def leer_video(ruta_video: Path, ruta_salida: Path, cada: int = 1) -> dict:
     ) as pose, open(ruta_salida, "w", newline="", encoding="utf-8") as archivo:
         escritor = csv.writer(archivo)
         escritor.writerow(
-            ["video", "frame", "tiempo_s", "landmark", "x", "y", "z", "visibilidad"]
+            ["video", "frame", "tiempo_s", "landmark", "x", "y", "z", "visibilidad",
+             "ancho_px", "alto_px"]
         )
 
         indice = 0
@@ -86,6 +88,7 @@ def leer_video(ruta_video: Path, ruta_salida: Path, cada: int = 1) -> dict:
 
             tiempo_s = (indice / fps) if fps else 0.0
             cuadros_leidos += 1
+            alto_px, ancho_px = cuadro.shape[:2]
 
             cuadro_rgb = cv2.cvtColor(cuadro, cv2.COLOR_BGR2RGB)
             resultado = pose.process(cuadro_rgb)
@@ -94,14 +97,16 @@ def leer_video(ruta_video: Path, ruta_salida: Path, cada: int = 1) -> dict:
                 cuadros_sin_deteccion += 1
                 for nombre in nombres:
                     escritor.writerow(
-                        [ruta_video.name, indice, f"{tiempo_s:.3f}", nombre, "", "", "", "0.0"]
+                        [ruta_video.name, indice, f"{tiempo_s:.3f}", nombre, "", "", "", "0.0",
+                         ancho_px, alto_px]
                     )
             else:
                 cuadros_con_deteccion += 1
                 for nombre, punto in zip(nombres, resultado.pose_landmarks.landmark):
                     if punto.visibility < VISIBILIDAD_MINIMA:
                         escritor.writerow(
-                            [ruta_video.name, indice, f"{tiempo_s:.3f}", nombre, "", "", "", "0.0"]
+                            [ruta_video.name, indice, f"{tiempo_s:.3f}", nombre, "", "", "", "0.0",
+                         ancho_px, alto_px]
                         )
                     else:
                         escritor.writerow(
@@ -114,6 +119,8 @@ def leer_video(ruta_video: Path, ruta_salida: Path, cada: int = 1) -> dict:
                                 f"{punto.y:.6f}",
                                 f"{punto.z:.6f}",
                                 f"{punto.visibility:.3f}",
+                                ancho_px,
+                                alto_px,
                             ]
                         )
             indice += 1

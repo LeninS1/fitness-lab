@@ -40,11 +40,25 @@ Corrección 21 Dic 2026 (orden Lenin, bloque B auditoría):
    dato (antes el índice len(longs)//2 sobre la lista filtrada
    sesgaba hacia longitudes altas y tronaba con mayoría de NaN).
 
+Corrección 23 Dic 2026 (revisión contra bibliografía):
+5. Tercera ley entre segmentos: la fuerza y el momento proximales de
+   un segmento entran al siguiente con signo contrario (Winter 4.ª ed.
+   ej. 5.3 pp. 115-116). Antes pasaban sin invertir y rodilla y
+   cadera salían mal.
+6. Potencia articular P = M*(omega_distal - omega_proximal), porque M
+   es el momento que actúa sobre el segmento distal. Positiva genera,
+   negativa absorbe. Antes el signo salía invertido.
+7. Relación de aspecto: MediaPipe normaliza x por el ancho e y por el
+   alto. X se multiplica además por ancho/alto. Las dimensiones salen
+   del CSV (ancho_px, alto_px) o de --ancho-px/--alto-px; sin ellas no
+   se calcula.
+
 Uso:
   python3 calcular_cinetica.py landmarks.csv --masa 88.3 \
       --escala 0.0021 --lado izquierdo --apoyo simple \
       --corte-hz 6 --carga-kg 20 --salida cinetica.csv
-Escala: metros por unidad normalizada de landmark en el plano.
+Escala: metros que cubre el ALTO completo del cuadro en el plano del
+movimiento (unidad normalizada vertical).
 Sin --apoyo declarado no hay momentos: es sin dato por diseño.
 """
 from __future__ import annotations
@@ -94,6 +108,17 @@ def leer(path):
                                            vis if not math.isnan(vis) else 0.0)
             tiempos[fr] = float(row["tiempo_s"])
     return frames, tiempos
+
+
+def dimensiones_csv(path):
+    """(ancho_px, alto_px) del CSV de leer_video.py, o None si faltan."""
+    with open(path, newline="") as f:
+        fila = next(csv.DictReader(f), None)
+    try:
+        ancho, alto = float(fila["ancho_px"]), float(fila["alto_px"])
+    except (TypeError, KeyError, ValueError):
+        return None
+    return (ancho, alto) if ancho > 0 and alto > 0 else None
 
 
 def derivada(serie, dt):
@@ -222,7 +247,9 @@ def main():
     ap.add_argument("csv")
     ap.add_argument("--masa", type=float, required=True, help="kg medidos")
     ap.add_argument("--escala", type=float, required=True,
-                    help="metros por unidad normalizada en el plano")
+                    help="metros que cubre el alto completo del cuadro")
+    ap.add_argument("--ancho-px", type=float, help="ancho del video si el CSV no lo trae")
+    ap.add_argument("--alto-px", type=float, help="alto del video si el CSV no lo trae")
     ap.add_argument("--lado", choices=list(LM), default="izquierdo")
     ap.add_argument("--carga-kg", type=float, default=0.0,
                     help="carga externa declarada; entra en la FRS "
@@ -242,6 +269,16 @@ def main():
     if args.masa <= 0 or args.escala <= 0 or args.carga_kg < 0:
         ap.error("--masa y --escala deben ser > 0 y --carga-kg >= 0")
     masa_total = args.masa + args.carga_kg
+    if (args.ancho_px is None) != (args.alto_px is None):
+        ap.error("--ancho-px y --alto-px se declaran juntos")
+    if args.ancho_px is not None:
+        dims = (args.ancho_px, args.alto_px)
+    else:
+        dims = dimensiones_csv(args.csv)
+    if dims is None or min(dims) <= 0:
+        sys.exit("sin dato: faltan las dimensiones del video; usa un CSV "
+                 "nuevo de leer_video.py o declara --ancho-px y --alto-px")
+    aspecto = dims[0] / dims[1]
 
     frames, tiempos = leer(args.csv)
     orden = sorted(frames)
@@ -252,7 +289,7 @@ def main():
     for fr in orden:
         for n in nombres:
             x, y, vis = frames[fr].get(n, (math.nan, math.nan, 0))
-            puntos[n].append((x * args.escala, -y * args.escala) if vis >= 0.5
+            puntos[n].append((x * aspecto * args.escala, -y * args.escala) if vis >= 0.5
                              else (math.nan, math.nan))
     dt = (tiempos[orden[-1]] - tiempos[orden[0]]) / (len(orden) - 1)
     if dt <= 0:
@@ -341,16 +378,19 @@ def main():
                           - ((px - cmx) * (d["masa"] * d["ay"][i] + d["masa"] * G - fy)
                              - (py - cmy) * (d["masa"] * d["ax"][i] - fx)))
                 momentos[seg] = m_prox
-                fx = d["masa"] * d["ax"][i] - fx
-                fy = d["masa"] * (d["ay"][i] + G) - fy
-                momento_distal = m_prox
+                # Tercera ley: lo proximal de este segmento actúa con
+                # signo contrario sobre el siguiente.
+                fx = -(d["masa"] * d["ax"][i] - fx)
+                fy = -(d["masa"] * (d["ay"][i] + G) - fy)
+                momento_distal = -m_prox
         # apoyo doble/sin-dato: reparto sin dato, momentos sin dato.
         # Potencia articular P=M*omega_articular (Winter cap.6, Robertson
         # cap.6-7): omega articular es diferencia entre segmentos, NO
-        # omega del segmento. Correccion 19 Dic 2026.
-        omega_art = {"pie": datos["pierna"]["omega"][i]-datos["pie"]["omega"][i],
-                     "pierna": datos["muslo"]["omega"][i]-datos["pierna"]["omega"][i],
-                     "muslo": datos["tronco"]["omega"][i]-datos["muslo"]["omega"][i]}
+        # omega del segmento. M actúa sobre el segmento distal, así
+        # que omega articular = distal - proximal (23 Dic 2026).
+        omega_art = {"pie": datos["pie"]["omega"][i]-datos["pierna"]["omega"][i],
+                     "pierna": datos["pierna"]["omega"][i]-datos["muslo"]["omega"][i],
+                     "muslo": datos["muslo"]["omega"][i]-datos["tronco"]["omega"][i]}
         def pot(seg):
             m = momentos.get(seg, math.nan)
             w = omega_art[seg]

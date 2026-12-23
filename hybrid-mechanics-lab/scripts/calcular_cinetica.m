@@ -3,7 +3,8 @@ function T = calcular_cinetica(csvLandmarks, masaKg, escala, lado)
 % Espejo MATLAB de calcular_cinetica.py: mismos supuestos declarados
 % en GLOSARIO-CINETICA-HML.md. Todo resultado es estimado.
 %   T = calcular_cinetica('landmarks.csv', 88.3, 2.2, 'izquierdo')
-% escala: metros por unidad normalizada en el plano del movimiento.
+% escala: metros que cubre el alto completo del cuadro (23 Dic 2026).
+% El CSV debe traer ancho_px y alto_px (leer_video.py ya los escribe).
 % La validación numérica Python contra MATLAB se hace cuadro a
 % cuadro sobre el mismo CSV, como se validó la cinemática (126.9°).
     if nargin < 4, lado = 'izquierdo'; end

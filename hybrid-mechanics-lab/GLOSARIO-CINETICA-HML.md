@@ -68,6 +68,13 @@ que se mueve con el CM del tronco; `frs_y_pesos` sigue contra
 peso corporal. Sin dato (visibilidad baja) se propaga: nunca
 se convierte a cero. Prueba: `scripts/prueba_cinetica.py`.
 
+Corrección 23 Dic 2026: entre segmentos se aplica la tercera ley
+(Winter 4.ª ed., pp. 115-116); la potencia usa ω distal − ω proximal,
+de modo que positiva genera; y x se corrige por ancho/alto del video.
+`--escala` son los metros que cubre el alto completo del cuadro. La
+prueba compara los momentos con una solución independiente. Momentos
+y potencias calculados antes de esta fecha no son válidos.
+
 ## Qué no hace esta capa
 
 - No inventa intervalos de momento ni de potencia. Los intervalos

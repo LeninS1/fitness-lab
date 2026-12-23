@@ -17,6 +17,10 @@ que la auditoría dejó a decisión y verifica con números:
    atenuación del ruido a 15 Hz con corte 6 Hz y pico sin desplazar.
 5. mediana_longitud con mayoría de NaN (antes IndexError / sesgo).
 6. --corte-hz >= fs/2 se rechaza.
+7. Momentos contra solución independiente (cuerpo libre de todo lo
+   distal a cada articulación), estático y dinámico; signo de la
+   potencia; aspecto 1080x1920 = mismo resultado que cuadrado; sin
+   dimensiones se rechaza.
 
 Uso: python3 prueba_cinetica.py   (CSV y salidas en carpeta temporal;
 no escribe en la repo)
@@ -67,7 +71,8 @@ def posiciones(t):
 def generar_csv(path, hueco=None):
     with open(path, "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["frame", "tiempo_s", "landmark", "x", "y", "visibilidad"])
+        w.writerow(["frame", "tiempo_s", "landmark", "x", "y", "visibilidad",
+                    "ancho_px", "alto_px"])
         for i in range(N):
             t = i / FS
             for k, (nombre, (xm, ym)) in enumerate(posiciones(t).items()):
@@ -79,7 +84,7 @@ def generar_csv(path, hueco=None):
                 y = (1.8 - ym) / ESCALA
                 vis = 0.2 if hueco and hueco[0] <= i <= hueco[1] else 0.99
                 w.writerow([i, round(t, 6), nombre,
-                            round(x, 6), round(y, 6), vis])
+                            round(x, 6), round(y, 6), vis, 1000, 1000])
 
 
 def correr(csv_in, salida, *extra):
@@ -101,6 +106,65 @@ def media(filas, col):
 
 def llenos(filas, col):
     return sum(1 for f in filas if f[col] != "")
+
+
+def sentadilla(t, dinamica):
+    """Pose exacta (m) de una sentadilla: baja 0-1 s y sube 1-2 s."""
+    s = (1 - math.cos(math.pi * t)) / 2 if dinamica else 0.8
+    pierna, muslo, tronco = (math.radians(a) for a in
+                             (5 + 22 * s, 5 + 75 * s, 4 + 36 * s))
+    tob = (0.0, 0.09)
+    rod = (tob[0] + .43 * math.sin(pierna), tob[1] + .43 * math.cos(pierna))
+    cad = (rod[0] - .42 * math.sin(muslo), rod[1] + .42 * math.cos(muslo))
+    hom = (cad[0] + .52 * math.sin(tronco), cad[1] + .52 * math.cos(tronco))
+    return {"LEFT_FOOT_INDEX": (.18, .02), "LEFT_ANKLE": tob,
+            "LEFT_KNEE": rod, "LEFT_HIP": cad, "LEFT_SHOULDER": hom}
+
+
+def csv_sentadilla(path, dinamica, ancho=1000, alto=1000, dims=True):
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["frame", "tiempo_s", "landmark", "x", "y", "visibilidad"]
+                   + (["ancho_px", "alto_px"] if dims else []))
+        for i in range(N):
+            for k, (x, y) in sentadilla(i / FS, dinamica).items():
+                w.writerow([i, i / FS, k, (x + 1) / ESCALA * alto / ancho,
+                            (1.8 - y) / ESCALA, .99]
+                           + ([ancho, alto] if dims else []))
+
+
+def momentos_independientes(t, fila, dinamica):
+    """Momento neto por d(H)/dt de TODO lo distal a la articulación, sin
+    propagar segmento a segmento (no comparte algoritmo con el script)."""
+    h = 1e-3
+    F = float(fila["frs_x_n"]), float(fila["frs_y_n"])
+    segs = [("pie", "LEFT_ANKLE", "LEFT_FOOT_INDEX"),
+            ("pierna", "LEFT_KNEE", "LEFT_ANKLE"),
+            ("muslo", "LEFT_HIP", "LEFT_KNEE")]
+
+    def cm(tt, p, d, c):
+        q = sentadilla(tt, dinamica)
+        return [q[p][k] + (q[d][k] - q[p][k]) * c for k in (0, 1)]
+
+    def ang(tt, p, d):
+        q = sentadilla(tt, dinamica)
+        return math.atan2(q[d][1] - q[p][1], q[d][0] - q[p][0])
+
+    pose, out = sentadilla(t, dinamica), []
+    for n, (_, art, _d) in enumerate(segs):
+        J, H = pose[art], 0.0
+        for seg, p, d in segs[:n + 1]:
+            frac, c, rg = cc.SEG["hombre"][seg]
+            m, largo = frac * MASA, math.dist(pose[p], pose[d])
+            c0, c1, c2 = (cm(t + e, p, d, c) for e in (-h, 0, h))
+            ax, ay = ((c0[k] - 2 * c1[k] + c2[k]) / h ** 2 for k in (0, 1))
+            alfa = (ang(t - h, p, d) - 2 * ang(t, p, d)
+                    + ang(t + h, p, d)) / h ** 2
+            H += (m * (rg * largo) ** 2 * alfa
+                  + (c1[0] - J[0]) * m * (ay + G) - (c1[1] - J[1]) * m * ax)
+        dedo = pose["LEFT_FOOT_INDEX"]
+        out.append(H - ((dedo[0] - J[0]) * F[1] - (dedo[1] - J[1]) * F[0]))
+    return out
 
 
 def main():
@@ -248,6 +312,39 @@ def main():
     check("--corte-hz 40 con fs=60 se rechaza",
           r.returncode != 0 and "fuera de rango" in (r.stderr + r.stdout),
           f"exit={r.returncode}, mensaje: {(r.stderr + r.stdout).strip()}")
+
+    print("\n[7] Momentos, potencia y aspecto contra solución conocida")
+    cols = cols_m[:3]
+    for dinamica in (False, True):
+        ruta = Path(_TMP.name) / f"sentadilla_{dinamica}.csv"
+        csv_sentadilla(ruta, dinamica)
+        filas = correr(ruta, SALIDAS / "sentadilla.csv", "--apoyo", "simple")
+        peor = max(abs(float(filas[i][col]) - ref)
+                   for i in range(40, 200, 5)
+                   for col, ref in zip(cols, momentos_independientes(
+                       i / FS, filas[i], dinamica)))
+        check(f"momentos {'dinámico' if dinamica else 'estático'}",
+              peor < 1.0, f"error máximo {peor:.3f} N·m en tobillo, "
+              f"rodilla y cadera")
+    # cuadros 70-110: la subida; los músculos deben generar en total
+    trabajo = sum(float(filas[i][c]) for i in range(70, 110)
+                  for c in cols_m[3:]) / FS
+    check("potencia: subir genera trabajo positivo", trabajo > 0,
+          f"trabajo articular total en la subida = {trabajo:.0f} J")
+    ruta = Path(_TMP.name) / "vertical.csv"
+    csv_sentadilla(ruta, True, 1080, 1920)
+    vertical = correr(ruta, SALIDAS / "vertical.csv", "--apoyo", "simple")
+    dif = max(abs(float(a[c]) - float(b[c])) for a, b in
+              zip(filas[10:-10], vertical[10:-10]) for c in cols)
+    check("aspecto 1080x1920 igual a cuadrado", dif < 0.1,
+          f"diferencia máxima {dif:.3f} N·m")
+    csv_sentadilla(ruta, True, dims=False)
+    r = subprocess.run([sys.executable, str(SCRIPT), str(ruta), "--masa",
+                        "80", "--escala", "2", "--salida",
+                        str(SALIDAS / "no.csv")],
+                       capture_output=True, text=True)
+    check("sin dimensiones se rechaza", r.returncode != 0
+          and "dimensiones" in r.stderr, r.stderr.strip())
 
     print(f"\n{'TODO OK' if not fallos else 'FALLOS: ' + ', '.join(fallos)}")
     return 1 if fallos else 0
