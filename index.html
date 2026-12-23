@@ -412,12 +412,11 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
    GLOSARIO-OBJETIVO-SESION.md): píldora pequeña en el encabezado
    de cada bloque de la sesión, como el banner de RPE pero sin
    semáforo: una sola palabra de la lista cerrada. Sin objetivo
-   declarado en Sheets para ese bloque, dice «sin dato», en gris,
-   nunca inventado. */
+   real declarado en Sheets para ese bloque, no se pinta píldora
+   (Lenin, 23 Dic 2026): nada de «Objetivo · sin dato». */
 .objetivo-banner{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;min-height:22px;box-sizing:border-box;border-radius:999px;font-size:11px;line-height:1;font-weight:700;border:1px solid color-mix(in srgb,var(--blue) 45%,transparent);background:color-mix(in srgb,var(--blue-soft) 55%,transparent);color:var(--blue);white-space:nowrap;flex:0 0 auto}
 .objetivo-banner .ob-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
 .objetivo-banner .ob-value{font-family:var(--display);font-size:11.5px;font-weight:800;line-height:1}
-.objetivo-banner.is-sin-dato{background:var(--surface2);border-color:var(--line);color:var(--muted)}
 .block{margin-top:22px}
 .block h3{margin-top:0}
 /* ===== BARAJA DE BLOQUES + CRONOGRAMA =====
@@ -3026,7 +3025,9 @@ function claveBloqueObjetivo(raw){
 }
 function objetivoBannerHtml(valor){
   var n = normalizarObjetivo(valor);
-  if(!n) return '<span class="objetivo-banner is-sin-dato" role="note" aria-label="Objetivo: sin dato"><span class="ob-label">Objetivo</span><span class="ob-value">sin dato</span></span>';
+  /* Sin objetivo real declarado no se pinta píldora (Lenin,
+     23 Dic 2026): nada de «Objetivo · sin dato» en ningún bloque. */
+  if(!n) return "";
   var cap = n.charAt(0).toUpperCase() + n.slice(1);
   return '<span class="objetivo-banner" role="note" aria-label="Objetivo: '+esc(cap)+'"><span class="ob-label">Objetivo</span><span class="ob-value">'+esc(cap)+'</span></span>';
 }
@@ -4548,12 +4549,12 @@ function openDay(idx, skipPush){
   $("d-objetivo").textContent = det.objetivo;
   /* Banner de Objetivo por bloque (9 Dic 2026): una píldora pequeña
      en el encabezado de cada bloque de la sesión, como el banner de
-     RPE. El valor sale de la fila/bloque en Sheets; sin objetivo
-     declarado, «sin dato». Se pinta en cada apertura del día (el
+     RPE. El valor sale de la fila/bloque en Sheets; solo se pinta
+     con objetivo real declarado, sin objetivo no hay píldora
+     (Lenin, 23 Dic 2026). Se pinta en cada apertura del día (el
      banner viejo se quita primero, para no duplicarlo).
-     Calentamiento y Movilidad sin banner (23 Dic 2026, orden de
-     Lenin): siempre decía «sin dato» y basta el Objetivo del
-     Entrenamiento de arriba. */
+     Calentamiento y Movilidad sin banner siempre: basta el
+     Objetivo del Entrenamiento de arriba. */
   (function pintarObjetivosBloque(){
     ["#d-calentamiento-block", "#d-movilidad-block"].forEach(function(sel){
       var viejoSinBanner = document.querySelector(sel + " .deck-head .objetivo-banner");
