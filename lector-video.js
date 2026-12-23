@@ -74,7 +74,7 @@ async function cargarModelo(estado){
 }
 /* Cuadros/s reales del archivo: mediana baja del tiempo de medio entre
    cuadros presentados. null si el navegador no lo permite. */
-async function medirPaso(v){
+async function medirPaso(v,desde=0){
   if(!v.requestVideoFrameCallback) return null;
   const ts=[]; let vivo=true;
   const lote=new Promise(r=>{
@@ -82,7 +82,7 @@ async function medirPaso(v){
       ts.length>=30?r():v.requestVideoFrameCallback(cb); };
     v.requestVideoFrameCallback(cb); });
   const previa=v.playbackRate;
-  v.currentTime=0; v.playbackRate=0.5;
+  v.currentTime=desde; v.playbackRate=0.5;
   try{ await v.play(); await Promise.race([lote,new Promise(r=>setTimeout(r,5000))]); }catch(e){}
   vivo=false; v.pause(); v.playbackRate=previa;
   /* Con la pestaña atrás, Chrome avisa de pocos cuadros: se divide entre los
@@ -94,13 +94,14 @@ async function medirPaso(v){
 }
 /* Recorre el video y devuelve {cuadros:[{t,pts}],paso,medido}. Un punto
    con visibilidad < 0.5 no existe: no se rellena. seguir() corta. */
-async function leer(v,{estado=()=>{},progreso=()=>{},seguir=()=>true}={}){
+async function leer(v,{estado=()=>{},progreso=()=>{},seguir=()=>true,desde=0,hasta=Infinity}={}){
   const lm=await cargarModelo(estado);
   await new Promise(r=>{ if(v.readyState>=1) r(); else v.addEventListener("loadedmetadata",r,{once:true}); });
   estado("Midiendo los cuadros por segundo del video…");
-  const medido=await medirPaso(v), paso=medido||1/30, dur=v.duration, cuadros=[];
-  const total=Math.max(1,Math.round(dur/paso)); v.pause();
-  for(let k=0;k<total;k++){
+  const medido=await medirPaso(v,desde), paso=medido||1/30, dur=v.duration, cuadros=[];
+  // Recorte: solo se leen los cuadros pedidos, con su tiempo en el video.
+  const k0=Math.max(0,Math.round(desde/paso)), k1=Math.max(k0+1,Math.round(Math.min(dur,hasta)/paso)); v.pause();
+  for(let k=k0;k<k1;k++){
     if(!seguir()) return null;
     const t=k*paso, centro=Math.min(dur-1e-3,t+paso/2); // mitad del cuadro: evita repetir o saltar
     await new Promise(r=>{ const to=setTimeout(r,2500);
@@ -108,10 +109,29 @@ async function leer(v,{estado=()=>{},progreso=()=>{},seguir=()=>true}={}){
     const res=lm.detectForVideo(v, performance.now()), pts={};
     if(res.landmarks && res.landmarks[0])
       res.landmarks[0].forEach((p,i)=>{ if((p.visibility??1)>=0.5) pts[NOMBRES[i]]=[p.x,p.y,p.visibility??1]; });
-    cuadros.push({t,pts}); progreso(t/dur); estado(`Analizando… ${Math.round(t/dur*100)}%`);
+    cuadros.push({t,pts}); const p=(k-k0+1)/(k1-k0); progreso(p); estado(`Analizando… ${Math.round(p*100)}%`);
   }
   v.onseeked=null;
-  return {cuadros,paso,medido:!!medido};
+  return {cuadros:recuperar(cuadros),paso,medido:!!medido};
+}
+/* Un punto que se pierde un instante (brazo que cruza, desenfoque) se
+   recupera entre las posiciones vistas antes y después, con curva cúbica que
+   respeta la velocidad de entrada y de salida. Hasta 0.3 s: en ese tiempo un
+   gesto de fuerza no cambia de sentido sin que se note en los extremos. Más
+   largo no se recupera; lo reporta Control de Calidad. */
+const HUECO_S=.3;
+function recuperar(cuadros){
+  const n=cuadros.length; if(n<4) return cuadros;
+  const dt=cuadros[1].t-cuadros[0].t, max=Math.round(HUECO_S/dt), o=cuadros.map(f=>({t:f.t,pts:{...f.pts}}));
+  for(const k of new Set(cuadros.flatMap(f=>Object.keys(f.pts)))){
+    const p=i=>i>=0&&i<n?cuadros[i].pts[k]:null; let a=-1;
+    for(let i=0;i<n;i++){ if(!p(i)) continue; const h=i-a;
+      if(a>=0&&h>1&&h-1<=max){ const A=p(a),B=p(i),A0=p(a-1)||p(a-2),B1=p(i+1)||p(i+2), da=p(a-1)?1:2, db=p(i+1)?1:2;
+        const curva=(e,u)=>{ const va=A0?(A[e]-A0[e])/da*h:B[e]-A[e], vb=B1?(B1[e]-B[e])/db*h:B[e]-A[e], u2=u*u,u3=u2*u;
+          return (2*u3-3*u2+1)*A[e]+(u3-2*u2+u)*va+(3*u2-2*u3)*B[e]+(u3-u2)*vb; };
+        for(let j=a+1;j<i;j++){ const u=(j-a)/h; o[j].pts[k]=[curva(0,u),curva(1,u),.5]; } }
+      a=i; } }
+  return o;
 }
 /* Hacia dónde está el frente en la imagen: +1 derecha, -1 izquierda,
    null sin dato. De pie, de talón a punta. Acostado o en plancha el pie
@@ -209,5 +229,5 @@ function mecanismo(cuadros,W,H){
     mano:sitio(P[5],tibia), pie:sitio(P[0],tibia),
     alto:P[0][1].map(y=>y===null||!tibia?null:Math.round(y/tibia*1e3)/1e3)};
 }
-window.LectorVideo={NOMBRES,CORTE_HZ,mediana,butterworth,residuos,corteAutomatico,filtrar,leer,frente,mecanismo,sitio,tramoApoyado,ladoVisible,cambiarLado,apoyo};
+window.LectorVideo={recuperar,NOMBRES,CORTE_HZ,mediana,butterworth,residuos,corteAutomatico,filtrar,leer,frente,mecanismo,sitio,tramoApoyado,ladoVisible,cambiarLado,apoyo};
 })();

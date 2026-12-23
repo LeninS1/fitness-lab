@@ -38,6 +38,19 @@ marcan como no comparables. Sin dato = no se inventa.
   longitud del sled o una cinta en el suelo). Sin referencia, las
   distancias se reportan en pixeles, nunca en metros inventados.
 
+## Gráficas sin huecos
+
+Cada línea necesita ver su articulación en todos los cuadros. Una
+articulación quieta da una línea recta; una que no se ve la corta.
+
+- Graba del lado libre: barras, discos o personas no deben tapar hombro,
+  codo, muñeca, cadera, rodilla ni tobillo del lado de la cámara.
+- Brazos incluidos en el cuadro, también arriba de la cabeza.
+- El Panel recupera pérdidas de hasta 0.3 s con las posiciones de antes y
+  después. Una más larga queda cortada, y Control de Calidad dice qué
+  articulación fue, en qué segundos y qué corregir.
+- Recorta el video al ejercicio antes de analizarlo.
+
 ## Registro de contexto
 
 Cada análisis registra, cuando se conozca:

@@ -36,6 +36,16 @@
     white-space:nowrap;transition:background .15s,color .15s}
   .dimensiones a:hover{color:var(--text)}
   .dimensiones a.activa{background:var(--accent);color:#111}
+  #recorte{margin:10px 0}.recorteFila{display:flex;gap:8px;align-items:center;font:600 12px Inter,sans-serif}
+  .recorteFila span{flex:1}.recorteFila button{margin:0;padding:6px 10px;font-size:12px}
+  .recorteBarra{position:relative;height:30px;margin:4px 0}
+  .recorteBarra::before,.recorteBarra i{content:"";position:absolute;top:13px;height:4px;border-radius:2px;left:0;right:0;background:var(--line)}
+  .recorteBarra i{background:var(--accent,#f5c518)}
+  .recorteBarra input{position:absolute;inset:0;width:100%;height:30px;margin:0;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
+  .recorteBarra input::-webkit-slider-runnable-track{background:none}.recorteBarra input::-moz-range-track{background:none}
+  .recorteBarra input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:14px;height:24px;border-radius:4px;background:var(--accent,#f5c518);border:2px solid #0a0d12;cursor:ew-resize}
+  .recorteBarra input::-moz-range-thumb{pointer-events:auto;width:12px;height:22px;border-radius:4px;background:#f5c518;border:2px solid #0a0d12;cursor:ew-resize}
+  .recorteBarra input:focus-visible::-webkit-slider-thumb{outline:2px solid #fff}
   .sub{color:var(--muted);font-size:12.5px;line-height:1.55}
   main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:16px;
     padding:10px 16px;align-items:start}
@@ -171,6 +181,13 @@
       </div>
       <canvas id="mecanismo" width="460" height="460" style="width:100%;height:100%;background:#000;border:1px solid var(--line);border-radius:8px"></canvas>
       </div>
+      <div id="recorte" hidden>
+        <div class="recorteFila"><span id="recorteTxt"></span><button class="sec" id="recorteTodo" type="button">Todo</button></div>
+        <div class="recorteBarra"><i id="recorteZona"></i>
+          <input type="range" id="recorteIni" min="0" max="1" step="0.1" aria-label="Inicio del recorte">
+          <input type="range" id="recorteFin" min="0" max="1" step="0.1" aria-label="Fin del recorte"></div>
+        <div class="recorteFila"><button class="sec" id="iniAqui" type="button" title="Usa el instante que muestra el video">Inicio aquí</button><button class="sec" id="finAqui" type="button" title="Usa el instante que muestra el video">Fin aquí</button></div>
+      </div>
       <button id="procesar">Analizar video</button>
       <button class="sec" id="vel">Velocidad 1×</button>
       <button class="sec" id="cuadro">Cuadro siguiente</button>
@@ -235,11 +252,11 @@
 <div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #2a3d59;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=23dicf"></script>
-<script src="lector-video.js?v=23dicf"></script>
-<script src="apoyos.js?v=23dicf"></script>
-<script src="movimientos.js?v=23dicf"></script>
-<script src="cinetica-hml.js?v=23dicf"></script>
+<script src="perfil-atleta.js?v=23dicg"></script>
+<script src="lector-video.js?v=23dicg"></script>
+<script src="apoyos.js?v=23dicg"></script>
+<script src="movimientos.js?v=23dicg"></script>
+<script src="cinetica-hml.js?v=23dicg"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const v = $("v"), ov = $("ov"), ctx = ov.getContext("2d");
@@ -281,6 +298,18 @@ function controlCalidad(){
   const claves=["LEFT_SHOULDER","LEFT_HIP","LEFT_KNEE","LEFT_ANKLE","LEFT_FOOT_INDEX"];
   const comp=frames.filter(f=>claves.every(k=>f.pts[k]&&f.pts[k][0]>.02&&f.pts[k][0]<.98&&f.pts[k][1]>.02&&f.pts[k][1]<.98)).length;
   add(comp>=.8*n?"ok":"falla","Lado "+(ladoDerecho?"derecho":"izquierdo")+" visible y dentro del cuadro en "+pct(comp));
+  { // Un hueco en las gráficas es un punto que el video no dejó ver: cuál, cuándo y qué regla de grabación lo evita.
+    const [i0,i1]=tramoUtil()||[0,n-1], N={SHOULDER:"hombro",ELBOW:"codo",WRIST:"muñeca",HIP:"cadera",KNEE:"rodilla",ANKLE:"tobillo"}, malos=[];
+    for(const k in N){ const id="LEFT_"+k; let falta=0,peor=null,a=-1;
+      for(let i=i0;i<=i1+1;i++){ const ve=i>i1||frames[i].pts[id];
+        if(!ve){falta++; if(a<0) a=i;} else if(a>=0){ if(!peor||i-a>peor[1]-peor[0]) peor=[a,i]; a=-1; } }
+      if(falta) malos.push({k,falta:falta/(i1-i0+1),peor}); }
+    malos.sort((x,y)=>y.falta-x.falta);
+    if(!malos.length) add("ok","Hombro, codo, muñeca, cadera, rodilla y tobillo visibles en todo el movimiento: gráficas sin huecos");
+    for(const {k,falta,peor:[a,b]} of malos.slice(0,3)){
+      const q=(frames[a-1]||frames[b]||{pts:{}}).pts["LEFT_"+k], orilla=q&&(q[0]<.05||q[0]>.95||q[1]<.05||q[1]>.95);
+      add(falta>.1?"falla":"aviso","No se ve "+N[k]+" en "+Math.max(1,Math.round(falta*100))+"% del movimiento (de "+frames[a].t.toFixed(1)+" a "+frames[Math.min(b,n-1)].t.toFixed(1)+" s): "+
+        (orilla?"se sale del cuadro. Graba el cuerpo completo, con margen":"está tapado o borroso. Graba de perfil sin nada enfrente, con buena luz y ropa que contraste")); } }
   const dos=frames.filter(f=>["HIP","KNEE","ANKLE"].every(k=>f.pts["LEFT_"+k]&&f.pts["RIGHT_"+k])).length;
   add(dos>=.8*n?"ok":"sd",dos?"Ambas piernas visibles en "+pct(dos)+": la simetría sale solo de esos cuadros":"Lado derecho tapado: simetría sin dato");
   { const a=apoyoVisto(), N={pies:"los pies",manos:"las manos",manosPies:"manos y pies"}, S=$("soporte").value;
@@ -390,7 +419,7 @@ $("archivo").addEventListener("change", e=>{
 /* Todo video nuevo pasa por aquí, venga del teléfono o de Drive: borra
    cuadros, reps y veredicto del anterior y ajusta la proporción. */
 function ponerVideo(f,nombre){
-  olvidarDetectado();
+  olvidarDetectado(); leidos=null; $("recorte").hidden=true;
   frames=[]; cineticaCache=null; window.__repsHML=[]; ultimoVeredicto="";
   $("verVeredicto").hidden=$("aVectorial").hidden=true; $("veredicto").hidden=true;
   if(v.src.startsWith("blob:")) URL.revokeObjectURL(v.src);
@@ -401,7 +430,8 @@ function ponerVideo(f,nombre){
     { const esc=$("escena"); esc.style.aspectRatio=v.videoWidth+"/"+v.videoHeight;
       esc.style.width="min(100%, calc(46vh * "+(v.videoWidth/v.videoHeight)+"))"; }
     $("estado").textContent=`Video listo: ${nombre}, ${v.videoWidth}×${v.videoHeight}, `+
-      `${v.duration.toFixed(1)} s. Dale «Analizar video».`;
+      `${v.duration.toFixed(1)} s. Recorta si hace falta y dale «Analizar video».`;
+    recorte={a:0,b:v.duration}; $("recorteIni").max=$("recorteFin").max=v.duration; $("recorte").hidden=false; pintarRecorte();
   };
   v.onerror=()=>{
     const cod=v.error?v.error.code:"sin código";
@@ -411,7 +441,30 @@ function ponerVideo(f,nombre){
   };
   v.src=URL.createObjectURL(f);
 }
-const buscar = t => { let s=null; for(const f of frames){ if(f.t<=t) s=f; else break; } return s; };
+/* Recorte: elige qué parte se analiza. El archivo no se toca y los tiempos
+   siguen siendo los del video completo. */
+let recorte={a:0,b:0}, leidos=null; const MIN_RECORTE=1;
+function pintarRecorte(){
+  const d=v.duration||1, {a,b}=recorte, todo=a<.05&&b>d-.05;
+  $("recorteIni").value=a; $("recorteFin").value=b; $("recorteZona").style.left=a/d*100+"%"; $("recorteZona").style.right=(1-b/d)*100+"%";
+  // Con los dos al final, el de inicio queda arriba para poder regresarlo.
+  $("recorteIni").style.zIndex=a>d*.5?2:1; $("recorteFin").style.zIndex=a>d*.5?1:2;
+  $("recorteTxt").textContent=todo?"Se analiza todo: "+d.toFixed(1)+" s":"Se analiza de "+a.toFixed(1)+" a "+b.toFixed(1)+" s ("+(b-a).toFixed(1)+" s)";
+  $("recorteTodo").disabled=todo;
+}
+function recortar(cual,t){
+  if(analizando) return pintarRecorte();
+  const d=v.duration, m=Math.min(MIN_RECORTE,d);
+  if(cual==="a") recorte.a=Math.max(0,Math.min(t,recorte.b-m)); else recorte.b=Math.min(d,Math.max(t,recorte.a+m));
+  pintarRecorte();
+  if(frames.length) $("estado").textContent="Cambió el recorte: dale «Analizar video» para actualizar los resultados.";
+}
+for(const [id,k] of [["recorteIni","a"],["recorteFin","b"]]) $(id).addEventListener("input",()=>{ v.pause(); recortar(k,+$(id).value); if(!analizando) v.currentTime=recorte[k]; });
+$("iniAqui").addEventListener("click",()=>recortar("a",v.currentTime)); $("finAqui").addEventListener("click",()=>recortar("b",v.currentTime));
+$("recorteTodo").addEventListener("click",()=>{ if(analizando) return; recorte.a=0; recortar("b",v.duration); });
+// Al reproducir se repite solo lo elegido.
+v.addEventListener("timeupdate",()=>{ if(!analizando&&!v.paused&&recorte.b>0&&(v.currentTime>recorte.b||v.currentTime<recorte.a-.3)) v.currentTime=recorte.a; });
+const buscar = t => { if(!frames.length||t<frames[0].t-.05||t>frames[frames.length-1].t+.2) return null; let s=null; for(const f of frames){ if(f.t<=t) s=f; else break; } return s; };
 /* Hacia dónde mira el atleta en la imagen: +1 derecha, -1 izquierda,
    null sin dato. Con el lado izquierdo a la cámara mira a la izquierda.
    Las x se multiplican por este signo para que + sea siempre «al frente»
@@ -439,11 +492,15 @@ $("procesar").addEventListener("click", async ()=>{
   try{
     frames=[]; cineticaCache=null; analizando=true; idEnviado=null; limpiarContraste(); perfilAnalisis=perfilActual; $("procesar").disabled=true;
     $("prog").hidden=false;
-    const {cuadros,paso,medido}=await LectorVideo.leer(v,{estado:t=>{$("estado").textContent=t;},progreso:x=>{$("prog").value=x;}});
+    // Un recorte dentro de lo ya leído no vuelve a leer el video.
+    const {a,b}=recorte;
+    if(!leidos||a<leidos.a-.05||b>leidos.b+.05)
+      leidos={a,b,...await LectorVideo.leer(v,{desde:a,hasta:b,estado:t=>{$("estado").textContent=t;},progreso:x=>{$("prog").value=x;}})};
+    const {paso,medido}=leidos, cuadros=leidos.cuadros.filter(f=>f.t>=a-paso/2&&f.t<b);
     // El lado que da a la cámara es el que se mide; el otro queda tapado.
     const derecho=LectorVideo.ladoVisible(cuadros)==="RIGHT_";
     frames=derecho?LectorVideo.cambiarLado(cuadros):cuadros; pasoCuadro=paso; rotularLado(derecho);
-    $("prog").hidden=true; v.currentTime=0;
+    $("prog").hidden=true; v.currentTime=a;
     const conDet=frames.filter(f=>Object.keys(f.pts).length).length;
     window.__estadoHML=`${frames.length} cuadros analizados, detección en ${conDet}.`;
     $("estado").textContent=window.__estadoHML+` ${(1/paso).toFixed(1)} cuadros/s`+
@@ -451,7 +508,7 @@ $("procesar").addEventListener("click", async ()=>{
     analizando=false; $("estado").textContent+=sugerirMovimiento();
     dibujar(); grafica(); resumen();
   }catch(err){
-    $("estado").textContent="Error al analizar: "+err.message+". Si el video es HEVC, conviértelo a H.264 y vuelve a subirlo.";
+    leidos=null; $("estado").textContent="Error al analizar: "+err.message+". Si el video es HEVC, conviértelo a H.264 y vuelve a subirlo.";
   }finally{ analizando=false; $("procesar").disabled=false; $("prog").hidden=true; }
 });
 function dibujar(){
@@ -777,7 +834,7 @@ async function mostrarVeredicto(d){
   const rango=rangoContraCapacidad(perfilAnalisis), q=controlCalidad(), malas=q?q.r.filter(x=>x.nivel==="falla"||x.nivel==="aviso").map(x=>x.t):[];
   const texto=[
     ...($("movimiento").value?["Movimiento: "+MovimientosHML[$("movimiento").value].nombre+"."]:[]),
-    "Reps detectadas: "+d.reps.length+(d.art?", contadas por "+d.art.toLowerCase():"")+", en "+frames.length+" cuadros analizados."+(tramoUtil()&&(tramoUtil()[0]||tramoUtil()[1]<frames.length-1)?" Se midió de "+frames[tramoUtil()[0]].t.toFixed(1)+" a "+frames[tramoUtil()[1]].t.toFixed(1)+" s, con el apoyo quieto.":""),
+    "Reps detectadas: "+d.reps.length+(d.art?", contadas por "+d.art.toLowerCase():"")+", en "+frames.length+" cuadros analizados"+(recorte.a>.05||recorte.b<v.duration-.05?" (recorte de "+recorte.a.toFixed(1)+" a "+recorte.b.toFixed(1)+" s)":"")+"."+(tramoUtil()&&(tramoUtil()[0]||tramoUtil()[1]<frames.length-1)?" Se midió de "+frames[tramoUtil()[0]].t.toFixed(1)+" a "+frames[tramoUtil()[1]].t.toFixed(1)+" s, con el apoyo quieto.":""),
     ...d.porRep,
     ...lecturaMecanica(d),
     "Recorrido total: rodilla "+d.rodilla+" · cadera "+d.cadera+".",
@@ -912,7 +969,7 @@ function graficaIndividual(cv,sd){
   if(sd.grupo==="Ángulos"){min=0;max=200;}
   const pad=(max-min)*0.12||10; min-=pad; max+=pad;
   const num=a=>max-min<20?a.toFixed(1):Math.round(a); // sin decimales, 0.4 m/s salía como 0
-  const util=tramoUtil(), tmin=util?frames[util[0]].t:0, tmax=frames[util?util[1]:frames.length-1].t||1; cv.tiempo=[tmin,tmax]; // el eje es el tramo medido
+  const util=tramoUtil(), tmin=frames[util?util[0]:0].t, tmax=frames[util?util[1]:frames.length-1].t||1; cv.tiempo=[tmin,tmax]; // el eje es el tramo medido
   const X=t=>P+(t-tmin)/((tmax-tmin)||1)*(W-P-R), Y=a=>H-B-((a-min)/(max-min))*(H-T-B);
   c.font="600 16px Inter,system-ui"; c.textAlign="right";
   for(let k=0;k<=4;k++){const a=min+(max-min)*k/4,y=Y(a);
@@ -929,15 +986,6 @@ function graficaIndividual(cv,sd){
     serieDef.vals.forEach((a,i)=>{if(a===null||!isFinite(a)){trazo=false;return;}
       const x=X(frames[i].t),y=Y(a);trazo?c.lineTo(x,y):c.moveTo(x,y);trazo=true;});
     c.stroke();c.shadowBlur=0;
-    /* Ninguna línea desaparece: donde no hay medida sigue recta y punteada,
-       para no confundir «no se vio» con un dato. */
-    const vistos=serieDef.vals.map((a,i)=>a!==null&&isFinite(a)?i:-1).filter(i=>i>=0);
-    if(vistos.length){ const val=i=>Y(serieDef.vals[i]), a0=vistos[0], z=vistos[vistos.length-1], [ini,fin]=util||[0,frames.length-1]; // solo dentro del tramo medido
-      c.save();c.globalAlpha=.5;c.lineWidth=2;c.setLineDash([3,6]);c.beginPath();
-      if(a0>ini){c.moveTo(X(frames[ini].t),val(a0));c.lineTo(X(frames[a0].t),val(a0));}
-      vistos.forEach((i,k)=>{const j=vistos[k+1]; if(j>i+1){c.moveTo(X(frames[i].t),val(i));c.lineTo(X(frames[j].t),val(j));}});
-      if(z<fin){c.moveTo(X(frames[z].t),val(z));c.lineTo(X(frames[fin].t),val(z));}
-      c.stroke();c.restore(); }
     const f=buscar(v.currentTime);
     if(f){const idx=frames.indexOf(f),a=serieDef.vals[idx];
       if(a!==null&&isFinite(a)){c.fillStyle=serieDef.c;c.strokeStyle="#fff";c.lineWidth=2;
