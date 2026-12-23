@@ -467,6 +467,47 @@
     .cardTabla td.v:last-child .valBox{font-size:12.5px}
     .cardTabla td.v .valBox.sinValor{font-size:10px}
   }
+
+  /* Simulación abierta + recuadros uniformes (23 Dic 2026, Lenin):
+     longitudes del atleta bloqueadas tras cargar perfil; en
+     simulación abierta se editan como antes. Todos los recuadros
+     de valor de la tabla miden igual, en retícula; si el valor
+     es largo baja la fuente del recuadro, no su tamaño. */
+  #simulacionAbierta{white-space:nowrap}
+  .cardTabla{--cajaAlto:30px;--cajaAncho:60px}
+  .cardTabla col.colVal{width:calc(var(--cajaAncho) + 8px)}
+  .cardTabla td{padding-left:4px;padding-right:4px}
+  body.sinFuerza .cardTabla td{padding-left:4px;padding-right:4px}
+  .cardTabla td.v:last-child{padding-left:4px;padding-right:4px}
+  .cardTabla td input[type=number],
+  .cardTabla td.v .valBox{box-sizing:border-box;width:var(--cajaAncho);max-width:none;
+    min-width:0;height:var(--cajaAlto);padding:0 6px;margin:0;
+    display:inline-flex;align-items:center;justify-content:flex-end;
+    vertical-align:middle;overflow:hidden}
+  .cardTabla td.v .valBox.sinValor{justify-content:center}
+  .cardTabla td.v .valBox.larga{font-size:11px;letter-spacing:-.02em}
+  .cardTabla td.v:last-child .valBox.larga{font-size:12px}
+  .cardTabla td input[type=number].bloqueada{background:#16202f;
+    border-color:#46586e;border-style:dashed;color:#fff;cursor:not-allowed}
+  .cardTabla td input[type=number].bloqueada:hover{border-color:#46586e}
+  @media(max-height:950px) and (min-width:1221px){
+    .cardTabla{--cajaAlto:24px;--cajaAncho:46px}
+    .cardTabla td input[type=number],
+    .cardTabla td.v .valBox{padding:0 5px}
+    .cardTabla td.v .valBox.larga{font-size:10.5px}
+    .cardTabla td.v:last-child .valBox.larga{font-size:11px}
+  }
+  @media(max-width:640px){
+    .cardTabla{--cajaAlto:26px;--cajaAncho:53px}
+    .cardTabla col.colVal{width:calc(var(--cajaAncho) + 6px)}
+    .cardTabla td{padding-left:3px;padding-right:3px}
+    body.sinFuerza .cardTabla td{padding-left:3px;padding-right:3px}
+    .cardTabla td.v:last-child{padding-left:3px;padding-right:3px}
+    .cardTabla td input[type=number],
+    .cardTabla td.v .valBox{padding:0 4px}
+    .cardTabla td.v .valBox.larga{font-size:10px}
+    .cardTabla td.v:last-child .valBox.larga{font-size:10.5px}
+  }
 </style>
 </head>
 <body>
@@ -494,6 +535,8 @@
             maxlength="4" placeholder="····" style="width:84px;text-align:center;letter-spacing:.3em">
         </label>
         <button id="cargarPerfil" type="submit">Cargar perfil</button>
+        <button id="simulacionAbierta" class="sec on" type="button"
+          aria-pressed="true" title="Editar las longitudes en la tabla">Simulación abierta</button>
       </form>
 
       <div class="perfilGrid" id="perfilGrid">
@@ -507,9 +550,9 @@
       <h3>Tabla · <span class="formula">Mⱼ = Σ mₙ</span> · cuasiestático</h3>
       <table id="tabla">
         <colgroup>
-          <col style="width:23%"><col style="width:11%"><col style="width:11%">
-          <col style="width:11.5%"><col style="width:12%">
-          <col style="width:10.5%"><col style="width:21%">
+          <col><col class="colVal"><col class="colVal">
+          <col class="colVal"><col class="colVal">
+          <col class="colVal"><col class="colVal">
         </colgroup>
         <thead><tr>
           <th>Eslabón</th><th>Long. cm</th><th>θₙ (°)</th>
@@ -635,6 +678,13 @@ const ESLABONES = [
 ];
 const estado = { F:null, modo:"peso", Fx:0, Fy:0, compEslabon:false, compSel:5,
   capacidad:{}, emg:{}, masaKg:null, sexo:null, fijacion:"muscular",
+  /* Modo de longitudes (Lenin, 23 Dic 2026): sin perfil, simulación
+     abierta y la tabla se edita; al cargar perfil por código las
+     longitudes del atleta quedan bloqueadas y solo el botón
+     «Simulación abierta» las desbloquea para simular. Recargar el
+     perfil restaura sus valores y bloquea de nuevo. L6 es captura
+     manual por implemento: editable siempre. */
+  perfilCargado:false, simulacionAbierta:true,
   /* Mano L6 (GLOSARIO-CADENA-HML.md, 21 Dic 2026): muñeca->punto
      de agarre, opcional y declarada a mano en la página porque
      depende del implemento, no del formulario del atleta. Sin
@@ -648,6 +698,31 @@ function eslabonMano(){
     sentido:-1, distal:"agarre" };
 }
 const $ = id => document.getElementById(id);
+function longitudesBloqueadas(){
+  return estado.perfilCargado && !estado.simulacionAbierta;
+}
+function sincronizarModoLongitudes(){
+  const btn = $("simulacionAbierta");
+  if (btn){
+    btn.classList.toggle("on", estado.simulacionAbierta);
+    btn.setAttribute("aria-pressed", estado.simulacionAbierta ? "true" : "false");
+  }
+  const bloqueadas = longitudesBloqueadas();
+  document.querySelectorAll("[data-len]").forEach(inp => {
+    inp.readOnly = bloqueadas;
+    inp.classList.toggle("bloqueada", bloqueadas);
+    inp.title = bloqueadas ? "Longitud del atleta · bloqueada" : "";
+  });
+  const estadoEl = $("estadoPerfil");
+  if (estadoEl){
+    // La marca se suma al resumen del cargador sin pisarlo.
+    const base = estadoEl.textContent
+      .replace(/ ?·? ?simulación abierta · no son valores del atleta$/, "");
+    estadoEl.textContent = estado.perfilCargado && estado.simulacionAbierta
+      ? (base ? base + " · " : "") + "simulación abierta · no son valores del atleta"
+      : base;
+  }
+}
 const rad = d => d * Math.PI / 180;
 const clampPhi = d => Math.max(-140, Math.min(265, d)); // rotación continua: rack L1 lleva el antebrazo más allá de 180
 /* Topes duros de posición imposible (Lenin, 21 Dic 2026): rodilla
@@ -1084,9 +1159,12 @@ function fmt(v){ return v === null ? "—" : v.toFixed(2); }
    tabla; sin valor, el guión va dentro del recuadro. */
 function cajaValor(v){
   const sin = v === "—" || v === "sin dato";
-  return '<span class="valBox' + (sin ? " sinValor" : "") + '">' + v + "</span>";
+  const larga = !sin && String(v).length > 6;
+  return '<span class="valBox' + (sin ? " sinValor" : "") +
+    (larga ? " larga" : "") + '">' + v + "</span>";
 }
 function sincronizarTabla(){
+  sincronizarModoLongitudes();
   document.body.classList.toggle("sinFuerza", fuerzaAnulada());
   const FvTabla = vectorFuerza();
   const MjExt = FvTabla ? momentosAcumulados(FvTabla) : null;
@@ -1195,6 +1273,7 @@ function sincronizarTabla(){
 tbody.addEventListener("input", ev => {
   const t = ev.target;
   if (t.dataset.len !== undefined){
+    if (longitudesBloqueadas()){ t.value = ESLABONES[+t.dataset.len].len; return; }
     const v = parseFloat(t.value);
     if (v > 0) ESLABONES[+t.dataset.len].len = v;
   } else if (t.dataset.phi !== undefined){
@@ -3190,9 +3269,15 @@ function aplicarPerfil(perfil){
     const v = perfil.eslabonesCm[e.id];
     e.len = v > 0 ? Math.round(v * 10) / 10 : LEN_ESQUEMA[i];
   });
+  estado.perfilCargado = true;
+  estado.simulacionAbierta = false;
   pintarPerfil(perfil);
   actualizar();
 }
+$("simulacionAbierta").addEventListener("click", () => {
+  estado.simulacionAbierta = true;
+  actualizar();
+});
 PerfilAtleta.conectar({ formulario:$("formPerfil"), campo:$("codigo"),
   boton:$("cargarPerfil"), estado:$("estadoPerfil"), alCargar:aplicarPerfil });
 
@@ -3236,6 +3321,10 @@ window.HMLVectorial = {
     actualizar();
   },
   fijarF: (kg) => { estado.modo = "peso"; estado.F = kg; actualizar(); },
+  aplicarPerfil,
+  modoLongitudes: () => ({ perfilCargado:estado.perfilCargado,
+    simulacionAbierta:estado.simulacionAbierta,
+    bloqueadas:longitudesBloqueadas() }),
   fijarOpt: (patron, objetivo, masaKg, sexo, poseActual) => {
     if (patron) { estadoOpt.patron = patron; estadoMov.nombre = patron; }
     if (objetivo) estadoOpt.objetivo = objetivo;
