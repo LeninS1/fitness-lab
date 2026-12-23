@@ -4529,9 +4529,13 @@ function openDay(idx, skipPush){
      en el encabezado de cada bloque de la sesión, como el banner de
      RPE. El valor sale de la fila/bloque en Sheets; sin objetivo
      declarado, «sin dato». Se pinta en cada apertura del día (el
-     banner viejo se quita primero, para no duplicarlo). */
+     banner viejo se quita primero, para no duplicarlo).
+     Calentamiento sin banner (23 Dic 2026, orden de Lenin): siempre
+     decía «sin dato» y basta el Objetivo del Entrenamiento de arriba. */
   (function pintarObjetivosBloque(){
-    var mapa = { calentamiento:"d-calentamiento-block", movilidad:"d-movilidad-block", potencia:"d-potencia-block", principal:"d-principal-block", accesorios:"d-accesorios-block", skill:"d-skill-block", workout:"d-workout-block", carrera:"d-carrera-block", baseAerobica:"d-base-aerobica-block" };
+    var calHead = document.querySelector("#d-calentamiento-block .deck-head .objetivo-banner");
+    if(calHead) calHead.remove();
+    var mapa = { movilidad:"d-movilidad-block", potencia:"d-potencia-block", principal:"d-principal-block", accesorios:"d-accesorios-block", skill:"d-skill-block", workout:"d-workout-block", carrera:"d-carrera-block", baseAerobica:"d-base-aerobica-block" };
     Object.keys(mapa).forEach(function(k){
       var block = $(mapa[k]); if(!block) return;
       var head = block.querySelector(".deck-head"); if(!head) return;
