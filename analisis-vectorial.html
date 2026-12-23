@@ -508,6 +508,19 @@
     .cardTabla td.v .valBox.larga{font-size:10px}
     .cardTabla td.v:last-child .valBox.larga{font-size:10.5px}
   }
+
+  /* Puntos del semáforo en Mⱼ alineados (23 Dic 2026, Lenin):
+     punto y articulación en una sola línea bajo el recuadro,
+     con el mismo eje izquierdo en las 6 filas; sin anillo ni
+     marcas sueltas. El bloque de la articulación mide lo mismo
+     que el recuadro y se pega a su borde derecho. */
+  .cardTabla td.v:last-child .capa{display:block;text-align:right}
+  .cardTabla td.v .art{width:var(--cajaAncho);margin:2px 0 0 auto;
+    justify-content:flex-start;gap:5px;line-height:1.2}
+  .cardTabla .puntoSem{flex:0 0 8px;width:8px;height:8px;
+    box-shadow:none;border:0}
+  .cardTabla td:first-child .punto{flex:0 0 8px;width:8px;height:8px;
+    box-shadow:none;border:0;vertical-align:middle}
 </style>
 </head>
 <body>
