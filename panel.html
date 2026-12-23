@@ -162,7 +162,7 @@
       <button class="sec" id="vel">Velocidad 1×</button>
       <button class="sec" id="cuadro">Cuadro siguiente</button>
       <button class="sec" id="verVeredicto" hidden>Ver veredicto</button>
-      <button class="sec" id="aVectorial" hidden title="Abre el mecanismo con la postura, la carga y el perfil de este cuadro">Cuadro a Análisis Vectorial</button>
+      <button class="sec" id="aVectorial" hidden title="Abre Análisis Vectorial con esta ejecución como técnica real">Comparar con la ideal</button>
       <progress id="prog" value="0" max="1" hidden></progress>
       <div class="sub" id="estado"></div>
       <div id="calidad" class="sub" style="margin-top:8px;line-height:1.55"></div>
@@ -221,13 +221,13 @@
 <button class="sec" id="cerrarVeredicto" style="margin-top:14px">Cerrar</button></div></div>
 </main>
 <script src="perfil-atleta.js"></script>
+<script src="lector-video.js"></script>
 <script type="module">
-import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const $ = id => document.getElementById(id);
 const v = $("v"), ov = $("ov"), ctx = ov.getContext("2d");
 const lienzos={};
 let frames = []; // {t, pts:{nombre:[x,y,vis]}}
-const NOMBRES = ["NOSE","LEFT_EYE_INNER","LEFT_EYE","LEFT_EYE_OUTER","RIGHT_EYE_INNER","RIGHT_EYE","RIGHT_EYE_OUTER","LEFT_EAR","RIGHT_EAR","MOUTH_LEFT","MOUTH_RIGHT","LEFT_SHOULDER","RIGHT_SHOULDER","LEFT_ELBOW","RIGHT_ELBOW","LEFT_WRIST","RIGHT_WRIST","LEFT_PINKY","RIGHT_PINKY","LEFT_INDEX","RIGHT_INDEX","LEFT_THUMB","RIGHT_THUMB","LEFT_HIP","RIGHT_HIP","LEFT_KNEE","RIGHT_KNEE","LEFT_ANKLE","RIGHT_ANKLE","LEFT_HEEL","RIGHT_HEEL","LEFT_FOOT_INDEX","RIGHT_FOOT_INDEX"];
+const {mediana,butterworth}=LectorVideo;
 /* de Leva 1996, Tabla 4 (p. 1228): fracción de masa, CM desde proximal
    y radio de giro transversal. Misma tabla que calcular_cinetica.py.
    Tronco: extremos hombros-caderas. Cabeza: aprox. entre hombros. */
@@ -248,7 +248,6 @@ for(const sexo of ["hombre","mujer"]){
       S.push([l+a,l+b,T[s][0],T[s][1]]);
   }
 }
-const CORTE_HZ=6, MIN_TRAMO=13; // igual que calcular_cinetica.py
 let pasoCuadro=1/30, analizando=false;
 /* ===== Control de Calidad (PROTOCOLO-GRABACION-HML.md) =====
    Lente 1× ≈ 26 mm equivalentes en video 16:9: el lado largo del cuadro
@@ -257,8 +256,6 @@ let pasoCuadro=1/30, analizando=false;
 const COBERTURA=1.33;
 const RANGO_DIST={aislado:[2,3],compuesto:[3,4],desplazamiento:[5,6]};
 const NOMBRE_TIPO={aislado:"aislado",compuesto:"compuesto en el lugar",desplazamiento:"con desplazamiento"};
-const mediana=a=>{a=a.filter(x=>x!==null&&isFinite(x)).sort((x,y)=>x-y);
-  const q=a.length>>1; return a.length?(a.length%2?a[q]:(a[q-1]+a[q])/2):null;};
 /* Metros que cubre el alto del cuadro: {valor, fuente, error}. La tibia
    medida manda; la distancia sola es aproximada por el redondeo a 1 m. */
 function escalaActual(){
@@ -402,24 +399,13 @@ function ponerVideo(f,nombre){
   };
   v.src=URL.createObjectURL(f);
 }
-let landmarker=null;
-async function cargarModelo(){
-  if(landmarker) return landmarker;
-  $("estado").textContent="Cargando MediaPipe…";
-  const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-  landmarker=await PoseLandmarker.createFromOptions(vision,{
-    baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"},
-    runningMode:"VIDEO", numPoses:1});
-  return landmarker;
-}
 const buscar = t => { let s=null; for(const f of frames){ if(f.t<=t) s=f; else break; } return s; };
 /* Hacia dónde mira el atleta en la imagen: +1 derecha, -1 izquierda,
    null sin dato. Con el lado izquierdo a la cámara mira a la izquierda.
    Las x se multiplican por este signo para que + sea siempre «al frente»
    y los momentos signifiquen lo mismo en cualquier video. */
 function frente(){
-  return memoriza("frente",()=>{ const d=mediana(frames.map(f=>{const a=f.pts.LEFT_HEEL,b=f.pts.LEFT_FOOT_INDEX;
-    return a&&b?b[0]-a[0]:null;})); return d?Math.sign(d):null; });
+  return memoriza("frente",()=>LectorVideo.frente(frames,(v.videoWidth||720)/(v.videoHeight||1280)));
 }
 /* Altura del suelo en la imagen: contacto más bajo de los pies. */
 function sueloY(){
@@ -435,46 +421,14 @@ function angulo(pts,[a,b,c]){
   const cos=(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2));
   return Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI;
 }
-/* Cuadros/s reales del archivo: mediana baja del tiempo de medio entre
-   cuadros presentados. null si el navegador no lo permite. */
-async function medirPaso(){
-  if(!v.requestVideoFrameCallback) return null;
-  const ts=[]; let vivo=true;
-  const lote=new Promise(r=>{
-    const cb=(_,m)=>{ if(!vivo) return; ts.push(m.mediaTime);
-      ts.length>=30?r():v.requestVideoFrameCallback(cb); };
-    v.requestVideoFrameCallback(cb); });
-  const previa=v.playbackRate;
-  v.currentTime=0; v.playbackRate=0.5;
-  try{ await v.play(); await Promise.race([lote,new Promise(r=>setTimeout(r,5000))]); }catch(e){}
-  vivo=false; v.pause(); v.playbackRate=previa;
-  const d=ts.slice(1).map((t,i)=>t-ts[i]).filter(x=>x>0.002).sort((a,b)=>a-b);
-  return d.length>=5?d[Math.floor(d.length*0.4)]:null;
-}
 $("procesar").addEventListener("click", async ()=>{
   if(analizando) return;
   if(!v.src){$("estado").textContent="Primero elige un video.";return;}
   try{
-    const lm=await cargarModelo();
-    await new Promise(r=>{ if(v.readyState>=1) r(); else v.onloadedmetadata=r; });
     frames=[]; cineticaCache=null; analizando=true; perfilAnalisis=perfilActual; $("procesar").disabled=true;
-    $("estado").textContent="Midiendo los cuadros por segundo del video…";
-    const medido=await medirPaso(), paso=medido||1/30, dur=v.duration;
-    const total=Math.max(1,Math.round(dur/paso)); pasoCuadro=paso;
-    $("prog").hidden=false; v.pause();
-    for(let k=0;k<total;k++){
-      const t=k*paso, centro=Math.min(dur-1e-3,t+paso/2); // mitad del cuadro: evita repetir o saltar
-      await new Promise(r=>{ const to=setTimeout(r,2500);
-        v.onseeked=()=>{clearTimeout(to);r();}; v.currentTime=centro; });
-      const res=lm.detectForVideo(v, performance.now());
-      const pts={};
-      if(res.landmarks && res.landmarks[0]){
-        res.landmarks[0].forEach((p,i)=>{ if((p.visibility??1)>=0.5) pts[NOMBRES[i]]=[p.x,p.y,p.visibility??1]; });
-      }
-      frames.push({t,pts});
-      $("prog").value=t/dur;
-      $("estado").textContent=`Analizando… ${Math.round(t/dur*100)}%`;
-    }
+    $("prog").hidden=false;
+    const {cuadros,paso,medido}=await LectorVideo.leer(v,{estado:t=>{$("estado").textContent=t;},progreso:x=>{$("prog").value=x;}});
+    frames=cuadros; pasoCuadro=paso;
     $("prog").hidden=true; v.currentTime=0;
     const conDet=frames.filter(f=>Object.keys(f.pts).length).length;
     window.__estadoHML=`${frames.length} cuadros analizados, detección en ${conDet}.`;
@@ -734,56 +688,18 @@ async function mostrarVeredicto(d){
 }
 $("cerrarVeredicto").addEventListener("click",()=>{ $("veredicto").hidden=true; });
 $("verVeredicto").addEventListener("click",()=>{ $("veredictoTexto").textContent=ultimoVeredicto; $("veredicto").hidden=false; });
-/* Paso 6 del pipeline: la postura medida pasa al mecanismo. Ángulos con
-   la convención de Análisis Vectorial (θ contra la vertical, + al frente;
-   brazo y antebrazo desde abajo). Sin un punto visible no se envía. */
-function poseDelCuadro(f){
-  const s=frente(), W=v.videoWidth, H=v.videoHeight, P=["ANKLE","KNEE","HIP","SHOULDER","ELBOW","WRIST"].map(n=>f?.pts["LEFT_"+n]);
-  if(s===null||P.some(p=>!p)) return null;
-  const phi=[]; for(let i=0;i<5;i++){ const dx=s*(P[i+1][0]-P[i][0])*W, arriba=-(P[i+1][1]-P[i][1])*H;
-    phi.push(Math.atan2(dx,i<3?arriba:-arriba)*180/Math.PI); }
-  const cerca=(a,ref)=>a-360*Math.round((a-ref)/360);
-  phi[1]=cerca(phi[1],phi[0]-60); phi[2]=cerca(phi[2],phi[1]+60); // flexión de rodilla y cadera
-  phi[3]=cerca(phi[3],90-phi[2]); phi[4]=cerca(phi[4],phi[3]+70);  // hombro y codo
-  return phi.map(x=>Math.round(x*10)/10);
-}
+/* Paso 6 del pipeline: la ejecución medida pasa al panel «Técnica real» de
+   Análisis Vectorial, con la carga y el perfil. */
 $("aVectorial").addEventListener("click",()=>{
-  const f=buscar(v.currentTime), pose=poseDelCuadro(f);
+  const serie=LectorVideo.mecanismo(frames,v.videoWidth,v.videoHeight);
   if(perfilAnalisis&&perfilActual?.clave!==perfilAnalisis.clave){
     $("estado").textContent="Este video se analizó con otro perfil. Vuelve a analizarlo antes de enviarlo.";return;}
-  if(!pose){$("estado").textContent="En este cuadro no se ve completo el lado izquierdo, de tobillo a muñeca. Elige otro cuadro.";return;}
-  if(!PerfilAtleta.sesion.guardar("cuadro",{clave:perfilActual?.clave||null,t:f.t,pose,cargaKg:cargaKg()||null})){
+  if(!serie){$("estado").textContent="No se ve lo suficiente de la pierna y el tronco para armar el mecanismo.";return;}
+  if(!PerfilAtleta.sesion.guardar("video",{clave:perfilActual?.clave||null,cargaKg:cargaKg()||null,...serie})){
     $("estado").textContent="El navegador no permite pasar datos entre páginas en este modo.";return;}
   v.pause(); // pestaña nueva: el video analizado no se pierde
-  if(!window.open("analisis-vectorial.html?pose=video","_blank")) location.href="analisis-vectorial.html?pose=video";
+  if(!window.open("analisis-vectorial.html?real=video","_blank")) location.href="analisis-vectorial.html?real=video";
 });
-/* Butterworth pasa-bajas 4.º orden ida y vuelta (fase cero), port de
-   calcular_cinetica.py. null = sin dato: no se rellena; los tramos con
-   menos de MIN_TRAMO muestras quedan sin dato. */
-function butterworth(serie,fs,corte=CORTE_HZ){
-  const out=serie.map(()=>null); if(!(corte<fs/2)) return out;
-  const w0=2*Math.PI*corte/fs, cw=Math.cos(w0), sw=Math.sin(w0);
-  const secs=[Math.PI/8,3*Math.PI/8].map(a=>{const al=sw*Math.cos(a), a0=1+al;
-    return [(1-cw)/2/a0,(1-cw)/a0,(1-cw)/2/a0,-2*cw/a0,(1-al)/a0];});
-  const pasada=s=>{for(const [b0,b1,b2,a1,a2] of secs){
-    let x1=s[0],x2=s[0],y1=s[0],y2=s[0];
-    s=s.map(x=>{const y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2; x2=x1;x1=x;y2=y1;y1=y;return y;});} return s;};
-  for(let i=0;i<serie.length;){
-    if(serie[i]===null){i++;continue;}
-    let j=i; while(j<serie.length&&serie[j]!==null) j++;
-    const n=j-i;
-    if(n>=MIN_TRAMO){
-      const t=serie.slice(i,j), pad=Math.min(n-1,12), ext=[];
-      for(let k=pad;k>0;k--) ext.push(2*t[0]-t[k]);
-      ext.push(...t);
-      for(let k=1;k<=pad;k++) ext.push(2*t[n-1]-t[n-1-k]);
-      const r=pasada(pasada(ext).reverse()).reverse();
-      for(let k=0;k<n;k++) out[i+k]=r[pad+k];
-    }
-    i=j;
-  }
-  return out;
-}
 /* Quita los saltos de una vuelta para que 179° y -179° sean vecinos. */
 function desenvolver(a,vuelta){
   let previo=null,off=0;

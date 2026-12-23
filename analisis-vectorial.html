@@ -331,7 +331,7 @@
      ancha) y a la gráfica Mⱼ(t) (fila 1fr de Movimiento; en
      Patrones también toma el alto del bloque Vector ausente y
      en Peso el de los derivados, que solo viven en Máquina). */
-  @media(min-width:1221px){main{grid-template-columns:minmax(450px,1.35fr) minmax(440px,1fr) minmax(420px,1.05fr)}}
+  @media(min-width:1221px){main{grid-template-columns:minmax(500px,1.7fr) minmax(440px,1fr) minmax(400px,.95fr)}}
   .colDer .movGrid{grid-template-rows:auto auto auto minmax(56px,1fr)}
   @media(max-height:950px) and (min-width:1221px){
     .colDer .movGrid{grid-template-rows:auto auto auto minmax(34px,1fr)}
@@ -479,7 +479,24 @@
   @media(max-width:560px){.cmGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .cmGrid .num b{font-size:12.5px;padding:4px 3px}
   .cmGrid .num span{white-space:normal;line-height:1.45}
+  #cardVector h3{white-space:normal;line-height:1.4}
   .escena{position:relative}
+  .paneles{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-height:0}
+  #mecReal{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #realVideo{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;bottom:0}
+  .rotulo{position:absolute;top:9px;left:10px;right:60px;z-index:1;font:800 12.5px Inter,sans-serif;color:#fff;pointer-events:none}
+  .rotulo small{display:block;font-weight:600;font-size:10.5px;color:var(--muted);line-height:1.35}
+  .vacio{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
+  .vacio[hidden]{display:none}.vacio p{margin:0;max-width:240px;color:var(--muted);font-size:13px;line-height:1.5}
+  .cmp select{background:var(--surface2);color:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:600 12px Inter,sans-serif}
+  .cmp{flex:none;margin-top:7px;min-width:0}.cmp[hidden]{display:none}
+  .cmp table{width:100%;border-collapse:collapse;margin-top:5px;table-layout:fixed}
+  .cmp th,.cmp td{padding:3px 4px;text-align:right;font-size:12px;border-top:1px solid var(--line);white-space:nowrap}
+  .cmp th{font-size:10px;border-top:0;letter-spacing:.02em;text-transform:none}
+  .cmp td{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;color:#fff}
+  .cmp th:first-child,.cmp td:first-child{text-align:left;font-family:Inter,sans-serif;font-size:11px;color:var(--muted);width:25%}
+  .cmp tr.dif td:not(:first-child){font-weight:800}.cmp td.mayor{color:var(--accent)}
+  @media(max-width:760px){.paneles{grid-template-columns:1fr}}
   #cmToggle{position:absolute;top:8px;right:8px;z-index:2;min-width:44px;min-height:32px;padding:4px 10px;border-radius:8px;
     border:1px solid #475569;background:#0b1220;color:#94a3b8;font:700 12px/1 inherit;font-family:inherit;cursor:pointer}
   #cmToggle[aria-pressed="true"]{background:#f5c518;border-color:#f5c518;color:#0b1220}
@@ -584,8 +601,21 @@
 <main>
   <div class="col colIzq">
   <section class="card">
-    <h3>Mecanismo · perfil</h3>
-    <div class="escena"><canvas id="mecanismo"></canvas><button id="cmToggle" type="button" aria-pressed="true" aria-label="Mostrar centro de masa" title="Mostrar u ocultar el centro de masa">CM</button></div>
+    <h3>Mecanismo · ideal contra real</h3>
+    <div class="paneles">
+    <div class="escena"><canvas id="mecanismo"></canvas><span class="rotulo">Técnica ideal<small id="rotuloIdeal"></small></span><button id="cmToggle" type="button" aria-pressed="true" aria-label="Mostrar centro de masa" title="Mostrar u ocultar el centro de masa">CM</button></div>
+    <div class="escena"><canvas id="mecReal" aria-label="Mecanismo con la técnica medida en el video"></canvas><span class="rotulo">Técnica real<small id="rotuloReal"></small></span>
+      <div class="vacio" id="realVacio"><p id="realAviso" role="status">Sube un video del atleta haciendo el movimiento elegido, de perfil y con el cuerpo completo.</p>
+        <button id="realSubir" type="button">Subir video</button><progress id="realProg" max="1" value="0" hidden></progress></div>
+      <input type="file" id="realArchivo" accept="video/mp4,video/quicktime,video/*" hidden>
+      <video id="realVideo" muted playsinline></video></div>
+    </div>
+    <div class="cmp" id="cmp" hidden>
+      <div class="fila"><label class="campo">Repetición <select id="realRep" aria-label="Repetición del video"></select></label>
+        <button class="sec" id="realCambiar" type="button">Cambiar video</button><button class="sec" id="realQuitar" type="button">Quitar</button></div>
+      <table><thead><tr><th>Flexión (°)</th><th>Tobillo</th><th>Rodilla</th><th>Cadera</th><th>Hombro</th><th>Codo</th></tr></thead><tbody id="cmpCuerpo"></tbody></table>
+      <div class="cmNota" id="cmpNota"></div>
+    </div>
     <div class="cmGrid" id="cmGrid" aria-label="Centro de masa">
       <div class="num"><b id="cmX">—</b><span>CM · horizontal al tobillo</span></div>
       <div class="num"><b id="cmY">—</b><span>CM · altura al suelo</span></div>
@@ -680,7 +710,6 @@
             <button type="button" data-carpeta="complementarios">Movimientos complementarios</button>
           </div>
           <select class="movSelect" id="movSelect" aria-label="Movimiento"></select>
-          <button class="sec" id="poseVideoBtn" type="button" aria-pressed="false" hidden title="Postura medida en el Panel. Cambia de movimiento sin perderla">Pose del video</button>
           <button class="sec" id="movPlay" type="button" aria-pressed="false">▶ Reproducir</button>
           <div class="modo" id="varianteEje" role="group" aria-label="Dirección frente al eje del cuerpo">
             <button type="button" data-variante="paralelo" class="on">Paralelo al eje</button>
@@ -1161,10 +1190,11 @@ function candidatoEMG(art){
 }
 
 /* Puntos del mecanismo en metros, origen en el tobillo, Y hacia arriba. */
+let raizForzada = null; // altura del apoyo medida en video (tecnica-real.js)
 function puntos(){
   const L0 = ESLABONES[0].len / 100;
   const movRaiz = movimientoActual();
-  const raizY = movRaiz && movRaiz.raizYPoses &&
+  const raizY = raizForzada !== null ? raizForzada : movRaiz && movRaiz.raizYPoses &&
       typeof estadoMov !== "undefined" ? estadoMov.raizY
     : (movRaiz && movRaiz.raizY ? movRaiz.raizY : 0);
   let tobillo = { x:0, y: raizY + Math.max(0.05, L0 * 0.33), nombre:"tobillo" };
@@ -1496,7 +1526,10 @@ function dibujarPunta(aS, bS, color){
   ctx.lineTo(bS.x - 19 * Math.cos(ang + 0.46), bS.y - 19 * Math.sin(ang + 0.46));
   ctx.closePath(); ctx.fill();
 }
-function dibujar(){
+/* Dos paneles: este dibuja la técnica ideal; tecnica-real.js, la real,
+   con la misma escala y en el mismo instante de la fase. */
+function dibujar(){ dibujarIdeal(); if (window.TecnicaReal) TecnicaReal.dibujar(); }
+function dibujarIdeal(){
   const rect = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
   const W = Math.max(200, rect.width), H = Math.max(200, rect.height);
@@ -1511,28 +1544,15 @@ function dibujar(){
   const k = Math.max(1, suma / 1.42);
   const ptsPrev = puntos().pts;
   const xs = ptsPrev.map(q => q.x), ys = ptsPrev.map(q => q.y);
-  const movVista = movimientoActual();
-  const esVup = movVista && movVista.resolver === "core";
-  const piernaM = (ESLABONES[1].len + ESLABONES[2].len) / 100;
-  const troncoBrazoM = (ESLABONES[3].len + ESLABONES[4].len +
-    ESLABONES[5].len) / 100;
-  const xMin = esVup ? -piernaM - 0.22 * k
-    : movVista && movVista.vistaHorizontal
-    ? Math.min(-0.35 * k, Math.min.apply(null, xs) - 0.42 * k)
-    : movVista && movVista.vistaAlta ? -0.55 * k
-    : Math.min(-0.78 * k, Math.min.apply(null, xs) - 0.30 * k);
-  const xMax = esVup ? troncoBrazoM + 0.22 * k
-    : movVista && movVista.vistaAlta ? 0.85 * k
-    : Math.max(0.92 * k, Math.max.apply(null, xs) + 0.55 * k);
-  const yMin = -0.14 * k;
-  const yMax = esVup
-    ? Math.max(piernaM, troncoBrazoM) * 0.92 + 0.22 * k
-    : movVista && movVista.vistaHorizontal
-    ? Math.max(0.95 * k, Math.max.apply(null, ys) + 0.30 * k)
-    : Math.max(1.80 * k, Math.max.apply(null, ys) + 0.38 * k);
-  const esc = Math.min(W / (xMax - xMin), H / (yMax - yMin));
-  const ox = (W - (xMax - xMin) * esc) / 2 - xMin * esc;
-  const oy = (H - (yMax - yMin) * esc) / 2 + yMax * esc;
+  // Encuadre fijo para todo el ciclo, ideal y real: sin saltos de escala.
+  const q = window.TecnicaReal ? TecnicaReal.encuadre() : { x0:0, x1:0, y0:0, y1:0 };
+  const x0 = Math.min(q.x0, Math.min.apply(null, xs)), x1 = Math.max(q.x1, Math.max.apply(null, xs));
+  const y1 = Math.max(q.y1, Math.max.apply(null, ys));
+  const lado = Math.min(64, W * 0.19), arriba = 58, abajo = 34;
+  const esc = Math.min((W - 2 * lado) / Math.max(0.5, x1 - x0), (H - arriba - abajo) / Math.max(1, y1), 420);
+  const ox = W / 2 - (x0 + x1) / 2 * esc;
+  const oy = Math.min(H - abajo, (H - arriba - abajo + y1 * esc) / 2 + arriba);
+  const xMin = -ox / esc, xMax = (W - ox) / esc, yMin = (oy - H) / esc, yMax = (oy - 8) / esc;
   const X = p => ({ x: ox + p.x * esc, y: oy - p.y * esc });
   vista = { X, esc, ox, oy };
 
@@ -2777,15 +2797,9 @@ function poseMovimiento(nombre, t){
   u = u * u * (3 - 2 * u); // easing suave entre poses
   return poses[i].map((v, j) => v + (poses[i + 1][j] - v) * u);
 }
-/* Postura medida en el Panel (paso 6 del pipeline). Activa, el movimiento
-   elegido solo pone el contexto —punto del vector, apoyo— y la postura es
-   la del video. Reproducir o mover el tiempo vuelve al esquema. */
-const poseVideo = { dato:null, activa:false, ajustada:false };
 function aplicarPoseMovimiento(){
   estadoMov.raizY = raizDeMovimiento(estadoMov.nombre, estadoMov.t);
-  const base = poseVideo.activa ? poseVideo.dato.pose : poseMovimiento(estadoMov.nombre, estadoMov.t);
-  const pose = poseConTopes(base);
-  poseVideo.ajustada = poseVideo.activa && pose.some((x, i) => Math.abs(x - base[i]) > 3);
+  const pose = poseConTopes(poseMovimiento(estadoMov.nombre, estadoMov.t));
   ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = limitarPhi(i, pose[i - 1],
     [0].concat(pose)); });
   if (manoDeclarada() && !estado.mano.fijo)
@@ -2824,12 +2838,7 @@ function sincronizarMovimientoUI(){
   document.querySelectorAll("[data-variante]").forEach(b =>
     b.classList.toggle("on", b.dataset.variante === mov.variante));
   $("apoyoLinea").textContent = "Apoyo: " + mov.apoyo +
-    (mov.carpeta === "patrones" ? " · sin fuerza" : "") +
-    (poseVideo.activa ? " · postura del video en " + poseVideo.dato.t.toFixed(2) + " s; la gráfica es del esquema" +
-      (poseVideo.ajustada ? "; ajustada a los topes de rodilla y codo" : "") : "");
-  $("poseVideoBtn").hidden = !poseVideo.dato;
-  $("poseVideoBtn").classList.toggle("on", poseVideo.activa);
-  $("poseVideoBtn").setAttribute("aria-pressed", String(poseVideo.activa));
+    (mov.carpeta === "patrones" ? " · sin fuerza" : "");
   document.querySelectorAll("[data-vel]").forEach(b =>
     b.classList.toggle("on", +b.dataset.vel === estadoMov.velocidad));
   $("movPlay").textContent = estadoMov.reproduciendo ? "❚❚ Pausar" : "▶ Reproducir";
@@ -2847,7 +2856,8 @@ function pasoMovimiento(ts){
   if (!estadoMov.reproduciendo) return;
   const dt = estadoMov.ultimo ? ts - estadoMov.ultimo : 0;
   estadoMov.ultimo = ts;
-  estadoMov.t += dt * estadoMov.velocidad / estadoMov.duracion;
+  estadoMov.t += dt * estadoMov.velocidad /
+    ((window.TecnicaReal && TecnicaReal.duracion(estadoMov.t)) || estadoMov.duracion); // con video, a su ritmo real
   if (estadoMov.t >= 1) estadoMov.t = estadoMov.t % 1; // bucle siempre
   aplicarPoseMovimiento();
   actualizar();
@@ -2883,7 +2893,6 @@ document.querySelectorAll("[data-variante]").forEach(b =>
   }));
 $("movPlay").addEventListener("click", () => {
   if (estadoMov.reproduciendo){ pausarMovimiento(); return; }
-  poseVideo.activa = false;
   if (estadoMov.t >= 1) estadoMov.t = 0;
   estadoMov.reproduciendo = true; estadoMov.ultimo = 0;
   sincronizarMovimientoUI();
@@ -2894,7 +2903,6 @@ document.querySelectorAll("[data-vel]").forEach(b =>
     estadoMov.velocidad = +b.dataset.vel; sincronizarMovimientoUI();
   }));
 $("movTiempo").addEventListener("input", () => {
-  poseVideo.activa = false;
   estadoMov.t = +$("movTiempo").value / 1000;
   aplicarPoseMovimiento(); actualizar();
 });
@@ -3114,7 +3122,7 @@ mostrarCM(cmVisible);
 function dibujarCM(X, W){
   if (!cmVisible) return;
   const cm = centroMasa(); if (!cm.cuerpo) return;
-  const ciclo = poseVideo.activa ? { cuerpo:[], total:[] } : calcularRecorridoCM(), sueloY = X({ x:0, y:0 }).y;
+  const ciclo = calcularRecorridoCM(), sueloY = X({ x:0, y:0 }).y;
   const traza = (lista, color) => { if (lista.length < 2) return;
     ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
     lista.forEach((q, i) => { const s = X(q); i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y); });
@@ -3174,7 +3182,7 @@ function sincronizarCM(){
   $("cmDelta").textContent = cm.cuerpo && c.inicio
     ? mm(cm.cuerpo.x - c.inicio.x) + ", " + mm(cm.cuerpo.y - c.inicio.y) + " mm" : "—";
   $("cmNota").textContent = !cm.cuerpo ? "Centro de masa " + cm.motivo + "."
-    : [(poseVideo.activa ? "" : "Línea blanca: recorrido del CM en el movimiento. ") + "Horizontal: + al frente.",
+    : ["Línea blanca: recorrido del CM en el movimiento. Horizontal: + al frente.",
        cm.sinBase ? "Apoyo: " + cm.sinBase + "." : "",
        cm.faltaMasa ? "Cuerpo + carga sin dato: falta el peso del perfil." : "",
        estado.sexo ? "" : "Masas de de Leva para hombre: falta el sexo en el perfil."].filter(Boolean).join(" ");
@@ -3475,8 +3483,9 @@ $("optCorrer").addEventListener("click", () => {
   actualizar();
 });
 $("optPoseActual").addEventListener("click", () => {
-  estadoOpt.poseActual = ESLABONES.slice(1).map(e => e.phi);
-  estadoOpt.fuenteActual = "pose actual capturada";
+  const medida = window.TecnicaReal && TecnicaReal.poseEn(estadoMov.t); // con video manda la técnica real
+  estadoOpt.poseActual = medida || ESLABONES.slice(1).map(e => e.phi);
+  estadoOpt.fuenteActual = medida ? "técnica real del video" : "pose actual capturada";
   if (estadoMov.nombre === "frontSquat")
     estadoOpt.patron = estadoMov.nombre;
   sincronizarOptUI();
@@ -3487,7 +3496,7 @@ $("optAplicar").addEventListener("click", () => {
   const res = estadoOpt.resultado;
   if (!res || !res.mejor) return;
   pausarMovimiento();
-  estadoMov.nombre = res.patron; poseVideo.activa = false;
+  estadoMov.nombre = res.patron;
   const pose = poseConTopes(res.mejor.pose);
   ESLABONES.forEach((e, i) => {
     if (i > 0 && !e.fijo) e.phi = limitarPhi(i, pose[i - 1], [0].concat(pose));
@@ -3537,16 +3546,11 @@ $("simulacionAbierta").addEventListener("click", () => {
   estado.simulacionAbierta = true;
   actualizar();
 });
-function quitarPoseVideo(){
-  if (poseVideo.activa){ poseVideo.activa = false; aplicarPoseMovimiento(); }
-  if (poseVideo.dato && estado.F === poseVideo.dato.cargaKg) estado.F = null; // la carga venía del mismo video
-  poseVideo.dato = null;
-}
 const enlacePerfil = PerfilAtleta.conectar({ formulario:$("formPerfil"), campo:$("codigo"),
   boton:$("cargarPerfil"), estado:$("estadoPerfil"),
-  alCargar: p => { quitarPoseVideo(); aplicarPerfil(p); } });
+  alCargar: p => { if (window.TecnicaReal) TecnicaReal.cambiarPerfil(p); aplicarPerfil(p); } });
 $("cerrarPerfil").addEventListener("click", () => {
-  enlacePerfil.cancelar(); quitarPoseVideo();
+  enlacePerfil.cancelar(); if (window.TecnicaReal) TecnicaReal.cambiarPerfil(null);
   aplicarPerfil({ eslabonesCm:{} }); pintarPerfil(null); pintarOptimizador(null);
   $("optMejoras").innerHTML = "<li>—</li><li>—</li><li>—</li>";
   estadoOpt.poseActual = null; estadoOpt.fuenteActual = "";
@@ -3554,22 +3558,6 @@ $("cerrarPerfil").addEventListener("click", () => {
   $("cerrarPerfil").hidden = true;
   actualizar();
 });
-$("poseVideoBtn").addEventListener("click", () => {
-  pausarMovimiento();
-  poseVideo.activa = !poseVideo.activa;
-  aplicarPoseMovimiento(); actualizar();
-});
-function recibirCuadro(perfil){
-  const c = PerfilAtleta.sesion.leer("cuadro");
-  // Aislamiento: la postura de un atleta no entra con el perfil de otro.
-  if (!c || c.clave !== (perfil ? perfil.clave : null)) return;
-  if (!Array.isArray(c.pose) || c.pose.length !== 5 || !c.pose.every(Number.isFinite) || !Number.isFinite(c.t)) return;
-  poseVideo.dato = c;
-  if (new URLSearchParams(location.search).get("pose") !== "video") return;
-  if (c.cargaKg > 0) estado.F = c.cargaKg;
-  poseVideo.activa = true;
-}
-
 /* Superficie de verificación (cálculo y estado, sin datos de atletas) */
 window.HMLVectorial = {
   componentesDe, vectorFuerza, momentosAcumulados,
@@ -3586,7 +3574,7 @@ window.HMLVectorial = {
     fuerzaAnulada:fuerzaAnulada() }),
   centroMasa, segmentosCM, calcularRecorridoCM, cambioCM,
   fuerzaAnulada, posesDeMovimiento, resolverPatron, comXDePose,
-  aplicarMovimiento: (nombre, t) => { pausarMovimiento(); poseVideo.activa = false; estadoMov.nombre = nombre;
+  aplicarMovimiento: (nombre, t) => { pausarMovimiento(); estadoMov.nombre = nombre;
     estadoMov.carpeta = MOVIMIENTOS[nombre].carpeta;
     estadoMov.familia = MOVIMIENTOS[nombre].familia || null;
     estadoMov.t = Math.max(0, Math.min(1, t)); aplicarPoseMovimiento(); actualizar();
@@ -3632,9 +3620,11 @@ window.HMLVectorial = {
   posePatronEnT, barraPullupY,
   puntaVector: () => vista ? vista.puntaVector : null
 };
-recibirCuadro(enlacePerfil.restaurar());
+const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
+<script src="lector-video.js"></script>
+<script src="tecnica-real.js"></script>
 </body>
 </html>

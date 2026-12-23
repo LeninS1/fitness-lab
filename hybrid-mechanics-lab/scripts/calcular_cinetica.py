@@ -340,11 +340,17 @@ def main():
     # Frente = +x (23 Dic 2026): de perfil izquierdo el atleta mira a la
     # izquierda de la imagen. Sin esto, FRS horizontal y momentos salían
     # con signo contrario según el lado al que mirara. Igual que panel.html.
+    # Acostado o en plancha manda de tobillo a hombro.
     talon = nombres[4].replace("FOOT_INDEX", "HEEL")
-    pies = sorted(frames[fr][nombres[4]][0] - frames[fr][talon][0] for fr in orden
-                  if all(frames[fr].get(n, (0, 0, 0))[2] >= 0.5 for n in (nombres[4], talon)))
-    q = len(pies) // 2
-    sentido = 0 if not pies else pies[q] if len(pies) % 2 else (pies[q - 1] + pies[q]) / 2
+    def mediana_dif(a, b, eje):
+        d = sorted(frames[fr][b][eje] - frames[fr][a][eje] for fr in orden
+                   if all(frames[fr].get(n, (0, 0, 0))[2] >= 0.5 for n in (a, b)))
+        q = len(d) // 2
+        return 0 if not d else d[q] if len(d) % 2 else (d[q - 1] + d[q]) / 2
+    cuerpo_x = mediana_dif(nombres[3], nombres[0], 0) * aspecto
+    cuerpo_y = mediana_dif(nombres[3], nombres[0], 1)
+    sentido = (cuerpo_x if abs(cuerpo_x) > abs(cuerpo_y)
+               else mediana_dif(talon, nombres[4], 0))
     if not sentido:
         print("aviso: no se ve hacia dónde mira el atleta; se supone a la derecha, "
               "el signo de momentos y FRS horizontal no es confiable", file=sys.stderr)

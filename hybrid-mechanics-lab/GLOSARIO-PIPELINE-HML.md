@@ -285,6 +285,26 @@ paso son decisiones del proyecto, no citas de libro.
   **Decisión HML:** empezar por una simulación cinemática 2D sin
   fuerzas es una decisión de alcance del MVP.
 
+## Técnica ideal contra técnica real (23 Dic 2026)
+
+- **Qué significa:** en Análisis Vectorial, el panel ideal resuelve el
+  movimiento elegido con las longitudes y capacidades del atleta; el
+  panel real muestra la ejecución medida en su video.
+- **Por qué importa:** los dos usan las mismas longitudes. Del video
+  salen solo los ángulos y la altura del apoyo, así que la diferencia es
+  de técnica y no de proporciones ni de cámara.
+- **Cómo se conforma:** se comparan en la misma fase: inicio, punto clave
+  y fin de cada repetición. La articulación guía es la de mayor recorrido
+  en el ideal. Al reproducir manda el tiempo real del video.
+- **«Ideal» aquí:** solución geométrica dentro de apoyos, equilibrio y
+  capacidad de ese atleta. No es una técnica única para todos. Solo el
+  front squat busca además el menor momento («Técnica óptima»).
+- **Límites:** plano sagital y un solo lado; no hay desplazamiento
+  horizontal del pie; en gestos de varias fases (push jerk, clean) solo
+  coinciden tres instantes. Lo que no se ve es «sin dato».
+- **Código:** `lector-video.js` (lectura, compartida con el Panel) y
+  `tecnica-real.js`.
+
 ## Paso 7 — Re-grabación (cerrar el loop)
 
 - **Qué entra:** el atleta ejecutando el gesto después de atender las

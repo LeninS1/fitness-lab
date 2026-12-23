@@ -125,7 +125,7 @@
       try {
         const p = await cargar(codigo);
         if (mio !== turno) return;
-        campo.value = ""; sesion.guardar("perfil", p); sesion.borrar("cuadro");
+        campo.value = ""; sesion.guardar("perfil", p); sesion.borrar("video");
         alCargar(p); estado.textContent = resumen(p);
       } catch (e) {
         if (mio !== turno) return;
@@ -135,7 +135,7 @@
     });
     return {
       cancelar(){ turno++; boton.disabled = false; campo.value = ""; estado.textContent = "";
-        sesion.borrar("perfil"); sesion.borrar("cuadro"); },
+        sesion.borrar("perfil"); sesion.borrar("video"); },
       restaurar(){ const p = sesion.leer("perfil"); // el que se cargó en la otra página
         if (!p || !p.clave) return null;
         alCargar(p); estado.textContent = resumen(p); return p; }

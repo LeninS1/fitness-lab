@@ -1,0 +1,122 @@
+/* Lectura de video — única lógica para Panel de análisis y Análisis
+   Vectorial (23 Dic 2026). Mide puntos del cuerpo cuadro a cuadro y arma
+   el mecanismo L1-L5. El video no sale del navegador ni se guarda. */
+(function(){
+"use strict";
+const NOMBRES = ["NOSE","LEFT_EYE_INNER","LEFT_EYE","LEFT_EYE_OUTER","RIGHT_EYE_INNER","RIGHT_EYE","RIGHT_EYE_OUTER","LEFT_EAR","RIGHT_EAR","MOUTH_LEFT","MOUTH_RIGHT","LEFT_SHOULDER","RIGHT_SHOULDER","LEFT_ELBOW","RIGHT_ELBOW","LEFT_WRIST","RIGHT_WRIST","LEFT_PINKY","RIGHT_PINKY","LEFT_INDEX","RIGHT_INDEX","LEFT_THUMB","RIGHT_THUMB","LEFT_HIP","RIGHT_HIP","LEFT_KNEE","RIGHT_KNEE","LEFT_ANKLE","RIGHT_ANKLE","LEFT_HEEL","RIGHT_HEEL","LEFT_FOOT_INDEX","RIGHT_FOOT_INDEX"];
+const MP="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const CORTE_HZ=6, MIN_TRAMO=13; // igual que calcular_cinetica.py
+const mediana=a=>{a=a.filter(x=>x!==null&&isFinite(x)).sort((x,y)=>x-y);
+  const q=a.length>>1; return a.length?(a.length%2?a[q]:(a[q-1]+a[q])/2):null;};
+/* Butterworth pasa-bajas 4.º orden ida y vuelta (fase cero), port de
+   calcular_cinetica.py. null = sin dato: no se rellena; los tramos con
+   menos de MIN_TRAMO muestras quedan sin dato. */
+function butterworth(serie,fs,corte=CORTE_HZ){
+  const out=serie.map(()=>null); if(!(corte<fs/2)) return out;
+  const w0=2*Math.PI*corte/fs, cw=Math.cos(w0), sw=Math.sin(w0);
+  const secs=[Math.PI/8,3*Math.PI/8].map(a=>{const al=sw*Math.cos(a), a0=1+al;
+    return [(1-cw)/2/a0,(1-cw)/a0,(1-cw)/2/a0,-2*cw/a0,(1-al)/a0];});
+  const pasada=s=>{for(const [b0,b1,b2,a1,a2] of secs){
+    let x1=s[0],x2=s[0],y1=s[0],y2=s[0];
+    s=s.map(x=>{const y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2; x2=x1;x1=x;y2=y1;y1=y;return y;});} return s;};
+  for(let i=0;i<serie.length;){
+    if(serie[i]===null){i++;continue;}
+    let j=i; while(j<serie.length&&serie[j]!==null) j++;
+    const n=j-i;
+    if(n>=MIN_TRAMO){
+      const t=serie.slice(i,j), pad=Math.min(n-1,12), ext=[];
+      for(let k=pad;k>0;k--) ext.push(2*t[0]-t[k]);
+      ext.push(...t);
+      for(let k=1;k<=pad;k++) ext.push(2*t[n-1]-t[n-1-k]);
+      const r=pasada(pasada(ext).reverse()).reverse();
+      for(let k=0;k<n;k++) out[i+k]=r[pad+k];
+    }
+    i=j;
+  }
+  return out;
+}
+let landmarker=null;
+async function cargarModelo(estado){
+  if(landmarker) return landmarker;
+  estado("Cargando el detector de postura…");
+  const {FilesetResolver,PoseLandmarker}=await import(MP);
+  const vision=await FilesetResolver.forVisionTasks(MP+"/wasm");
+  landmarker=await PoseLandmarker.createFromOptions(vision,{
+    baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"},
+    runningMode:"VIDEO", numPoses:1});
+  return landmarker;
+}
+/* Cuadros/s reales del archivo: mediana baja del tiempo de medio entre
+   cuadros presentados. null si el navegador no lo permite. */
+async function medirPaso(v){
+  if(!v.requestVideoFrameCallback) return null;
+  const ts=[]; let vivo=true;
+  const lote=new Promise(r=>{
+    const cb=(_,m)=>{ if(!vivo) return; ts.push(m.mediaTime);
+      ts.length>=30?r():v.requestVideoFrameCallback(cb); };
+    v.requestVideoFrameCallback(cb); });
+  const previa=v.playbackRate;
+  v.currentTime=0; v.playbackRate=0.5;
+  try{ await v.play(); await Promise.race([lote,new Promise(r=>setTimeout(r,5000))]); }catch(e){}
+  vivo=false; v.pause(); v.playbackRate=previa;
+  const d=ts.slice(1).map((t,i)=>t-ts[i]).filter(x=>x>0.002).sort((a,b)=>a-b);
+  return d.length>=5?d[Math.floor(d.length*0.4)]:null;
+}
+/* Recorre el video y devuelve {cuadros:[{t,pts}],paso,medido}. Un punto
+   con visibilidad < 0.5 no existe: no se rellena. seguir() corta. */
+async function leer(v,{estado=()=>{},progreso=()=>{},seguir=()=>true}={}){
+  const lm=await cargarModelo(estado);
+  await new Promise(r=>{ if(v.readyState>=1) r(); else v.addEventListener("loadedmetadata",r,{once:true}); });
+  estado("Midiendo los cuadros por segundo del video…");
+  const medido=await medirPaso(v), paso=medido||1/30, dur=v.duration, cuadros=[];
+  const total=Math.max(1,Math.round(dur/paso)); v.pause();
+  for(let k=0;k<total;k++){
+    if(!seguir()) return null;
+    const t=k*paso, centro=Math.min(dur-1e-3,t+paso/2); // mitad del cuadro: evita repetir o saltar
+    await new Promise(r=>{ const to=setTimeout(r,2500);
+      v.onseeked=()=>{clearTimeout(to);r();}; v.currentTime=centro; });
+    const res=lm.detectForVideo(v, performance.now()), pts={};
+    if(res.landmarks && res.landmarks[0])
+      res.landmarks[0].forEach((p,i)=>{ if((p.visibility??1)>=0.5) pts[NOMBRES[i]]=[p.x,p.y,p.visibility??1]; });
+    cuadros.push({t,pts}); progreso(t/dur); estado(`Analizando… ${Math.round(t/dur*100)}%`);
+  }
+  v.onseeked=null;
+  return {cuadros,paso,medido:!!medido};
+}
+/* Hacia dónde está el frente en la imagen: +1 derecha, -1 izquierda,
+   null sin dato. De pie, de talón a punta. Acostado o en plancha el pie
+   no lo dice: manda de tobillo a hombro. */
+function frente(cuadros,asp,lado="LEFT_"){
+  const dif=(a,b)=>{const d=cuadros.map(f=>{const p=f.pts[lado+a],q=f.pts[lado+b];return p&&q?[(q[0]-p[0])*asp,q[1]-p[1]]:null;}).filter(Boolean);
+    return d.length?[mediana(d.map(x=>x[0])),mediana(d.map(x=>x[1]))]:null;};
+  const c=dif("ANKLE","SHOULDER"), p=dif("HEEL","FOOT_INDEX");
+  const d=c&&Math.abs(c[0])>Math.abs(c[1])?c[0]:p?p[0]:0;
+  return d?Math.sign(d):null;
+}
+/* Del cuerpo al mecanismo: θ1..θ5 por cuadro con la convención de
+   Análisis Vectorial (contra la vertical, + al frente; brazo y antebrazo
+   desde abajo) y altura del tobillo en tibias. Usa el lado mejor visto.
+   Posiciones filtradas; lo que no se ve es null. */
+function mecanismo(cuadros,W,H){
+  const CADENA=["ANKLE","KNEE","HIP","SHOULDER","ELBOW","WRIST"], asp=W/H, n=cuadros.length;
+  const visto=l=>cuadros.filter(f=>CADENA.slice(0,4).every(k=>f.pts[l+k])).length;
+  const lado=visto("LEFT_")>=visto("RIGHT_")?"LEFT_":"RIGHT_";
+  if(n<MIN_TRAMO||visto(lado)<.5*n) return null;
+  const s=frente(cuadros,asp,lado), signo=s||1, fs=1/(cuadros[1].t-cuadros[0].t);
+  const P=CADENA.map(k=>[0,1].map(e=>butterworth(cuadros.map(f=>{const p=f.pts[lado+k];
+    return p?(e?-p[1]:signo*p[0]*asp):null;}),fs)));
+  const cerca=(a,ref)=>a-360*Math.round((a-ref)/360), r1=x=>Math.round(x*10)/10;
+  const poses=cuadros.map((_,i)=>{ const phi=[];
+    for(let k=0;k<5;k++){ const x0=P[k][0][i],x1=P[k+1][0][i];
+      if(x0===null||x1===null){phi.push(null);continue;}
+      const dx=x1-x0, dy=P[k+1][1][i]-P[k][1][i]; phi.push(Math.atan2(dx,k<3?dy:-dy)*180/Math.PI); }
+    // Vuelta más cercana a una flexión humana de la articulación anterior
+    const ref=[()=>0,()=>(phi[0]??0)-60,()=>(phi[1]??0)+60,()=>90-(phi[2]??0),()=>(phi[3]??0)+70];
+    for(let k=0;k<5;k++) if(phi[k]!==null) phi[k]=r1(cerca(phi[k],ref[k]()));
+    return phi; });
+  const tibia=mediana(cuadros.map((_,i)=>P[0][0][i]===null||P[1][0][i]===null?null:Math.hypot(P[1][0][i]-P[0][0][i],P[1][1][i]-P[0][1][i])));
+  return {lado:lado==="LEFT_"?"izquierdo":"derecho", frenteVisto:s!==null, ts:cuadros.map(f=>Math.round(f.t*1e4)/1e4), poses,
+    alto:P[0][1].map(y=>y===null||!tibia?null:Math.round(y/tibia*1e3)/1e3)};
+}
+window.LectorVideo={NOMBRES,mediana,butterworth,leer,frente,mecanismo};
+})();
