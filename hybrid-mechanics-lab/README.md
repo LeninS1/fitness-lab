@@ -15,6 +15,7 @@ los glosarios, las skills y los scripts de análisis.
 - `GLOSARIO-FRAMEWORK-HML.md` — vocabulario común de todo el proyecto.
 - `GLOSARIO-CADENA-HML.md` — cadena cinemática: raíz pelvis vs raíz pie.
 - `GLOSARIO-PIPELINE-HML.md` — el recorrido completo de un análisis.
+- `GLOSARIO-MOVIMIENTOS-HML.md` — las técnicas ideales: cómo se definen, fuentes y límites.
 - `skills/` — una carpeta por skill, cada una con su `SKILL.md`.
 - `scripts/` — códigos por módulos, creados sobre la marcha.
 

@@ -94,7 +94,8 @@ function calcular(p){
   /* Con las manos, la espalda o dos apoyos, el camino pie → cadera ya no
      sirve: cada articulación carga lo que está de su lado libre, con su
      peso y su inercia (apoyos.js). */
-  const soportes=p.soportes&&p.soportes.length?p.soportes:["pies"], soloPies=soportes.join()==="pies";
+  const soportes=p.soportes&&p.soportes.length?p.soportes:["pies"], soloPies=soportes.join()==="pies",
+    sinApoyo=soportes.includes("variable"); // asiento, cuerda, trineo, burpee: falta una fuerza que el video no muestra
   const CAD=["ANKLE","KNEE","HIP","SHOULDER","ELBOW","WRIST"].map(k=>pos["LEFT_"+k]);
   const giro={tobillo:["pie","pierna"],rodilla:["pierna","muslo"],cadera:["muslo","tronco"],hombro:["tronco","brazo"],codo:["brazo","antebrazo"]};
   const o={frsX:[],frsY:[],cpX:[],cpImg:[],friccionReq:[],friccionDisp:[],tobillo:[],rodilla:[],cadera:[],soporte:[],potTobillo:[],potRodilla:[],potCadera:[],
@@ -102,7 +103,7 @@ function calcular(p){
     comX:[],comY:[],velComX:vCom[0],velComY:vCom[1],acelCom:[],dt,masa,cpFuera:0,cpCuadros:0,faltaCarga,masaVista:mCom};
   const reparto={simple:1,simetrico:.5}[p.apoyo]||null; o.piernas=reparto===.5?2:1;
   for(let i=0;i<n;i++){
-    const ax=aCom[0][i], ay=aCom[1][i], ok=hay(ax,ay)&&!faltaCarga&&(!cc||hay(cc.ax[i],cc.ay[i]));
+    const ax=aCom[0][i], ay=aCom[1][i], ok=hay(ax,ay)&&!faltaCarga&&!sinApoyo&&(!cc||hay(cc.ax[i],cc.ay[i]));
     const X=ok?masa*ax+(cc?p.carga*cc.ax[i]:0):null, Y=ok?masa*(ay+G)+(cc?p.carga*(cc.ay[i]+G):0):null, vuelo=ok&&Y<.05*masa*G;
     o.frsX.push(X); o.frsY.push(Y); o.acelCom.push(hay(ax,ay)?Math.hypot(ax,ay):null);
     o.friccionReq.push(ok&&Y>0?Math.abs(X):null); o.friccionDisp.push(ok&&p.mu>0?p.mu*Math.max(0,Y):null);

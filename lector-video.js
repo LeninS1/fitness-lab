@@ -258,6 +258,8 @@ function mecanismo(cuadros,W,H,corte=CORTE_HZ){
   return {lado:lado==="LEFT_"?"izquierdo":"derecho", frenteVisto:s!==null, ts:cuadros.map(f=>Math.round(f.t*1e4)/1e4), poses,
     // Muñeca y tobillo en largos de tibia, para saber cuándo están apoyados
     mano:sitio(P[5],tibia), pie:sitio(P[0],tibia),
+    // Inclinación del pie: + es talón arriba. Con el talón o la punta tapados, sin dato
+    piso:butterworth(cuadros.map(f=>{const a=f.pts[lado+"HEEL"],b=f.pts[lado+"FOOT_INDEX"]; return a&&b?cerca(Math.atan2(b[1]-a[1],signo*(b[0]-a[0])*asp)*180/Math.PI,60):null;}),fs,corte).map(v=>v===null?null:r1(v)),
     alto:P[0][1].map(y=>y===null||!tibia?null:Math.round(y/tibia*1e3)/1e3)};
 }
 window.LectorVideo={recuperar,anguloContinuo,corteMovimiento,NOMBRES,CORTE_HZ,mediana,butterworth,residuos,corteAutomatico,filtrar,leer,frente,mecanismo,sitio,tramoApoyado,ladoVisible,cambiarLado,apoyo};

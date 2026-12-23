@@ -163,11 +163,12 @@ const tipo = nombre => { const r = MOVIMIENTOS[nombre] && MOVIMIENTOS[nombre].re
 const optima = nombre => tipo(nombre) === "sentadilla" ? fondoSentadilla(nombre) : tipo(nombre) === "suelo" ? salidaSuelo(nombre) : tipo(nombre) === "dips" ? fondoDips(nombre) : null;
 /* Una línea para el panel: cómo salió y qué tuvo que ceder. */
 function nota(nombre){
+  if (MOVIMIENTOS[nombre].resolver === "guion") return MotorHML.nota(nombre);
   const o = optima(nombre); if (!tipo(nombre)) return "por geometría";
   if (!o) return "sin postura válida";
   const cede = o.rango < 0.995 ? "profundidad " + Math.round(o.rango * 100) + "%" : o.elevado > 0.005 ? "sale " + Math.round(o.elevado * 100) + " cm arriba del suelo" : "";
   return "menor esfuerzo" + (cede ? " · " + cede : "");
 }
 window.TecnicaIdeal = { sentadilla, dips, fondoSentadilla, salidaSuelo, optima, tipo, nota, clave,
-  momentoClave:nombre => tipo(nombre) === "suelo" ? 0 : 0.5 };
+  momentoClave:nombre => MOVIMIENTOS[nombre] && MOVIMIENTOS[nombre].resolver === "guion" ? MotorHML.fase(nombre) : tipo(nombre) === "suelo" ? 0 : 0.5 };
 })();

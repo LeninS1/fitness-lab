@@ -41,10 +41,43 @@ function angulos(pose, raiz){
   const mov = movimientoActual(), a = conPose(pose, raiz, angulosArticulares);
   const usa = { tobillo:[0], rodilla:[0,1], cadera:[1,2], hombro:[2,3], codo:[3,4] };
   const fuera = { tobillo:mov.tobilloSinDato, hombro:mov.hombroSinDato, codo:mov.codoFueraPlano };
+  if (raiz && raiz.real && raiz.sinPie) fuera.tobillo = true; // el pie no se vio: no hay ángulo de tobillo
   ARTS.forEach(n => { a[n] = fuera[n] || usa[n].some(i => pose[i] === null) ? null : vuelta(a[n]); });
   return a;
 }
 /* ---- Repeticiones y fase ---- */
+/* Gestos de varias fases (tirón olímpico, burpee, correr): un solo sube y
+   baja no los describe. Se sigue el gesto entero: cada cuadro del video se
+   asigna a la fase de la ideal que más se le parece, sin retroceder y sin
+   saltar más de tres pasos (camino de costo mínimo). Los cuadros que no se
+   parecen a ninguna fase quedan fuera. Parecido: diferencia media de ángulos
+   vistos; más de 35° por cuadro es «otra cosa». Umbral: decisión HML. */
+const AJENO = 35;
+function seguirGesto(D, util, soloTobillo){
+  const usa = soloTobillo ? ["tobillo"] : ["rodilla","cadera","hombro","codo"],
+    raiz = i => !soloTobillo ? 0 : { guion:estadoMov.nombre, real:true, apoyo:"pies", fb:1, cam:0, tob:{ x:0, y:0 }, pie:D.piso && D.piso[i] !== null ? D.piso[i] : 0, sinPie:!D.piso || D.piso[i] === null }, dt = D.ts[1] - D.ts[0], salto = Math.max(1, Math.round(1 / 30 / dt)), dur = MotorHML.duracion(estadoMov.nombre) / 1000, M = Math.max(24, Math.min(240, Math.round(dur / dt / salto)));
+  const I = Array.from({ length:M }, (_, j) => { const q = idealEn(j / (M - 1)), a = angulos(q.pose, q.raiz); return usa.map(n => a[n]); });
+  const F = []; for (let i = util ? util[0] : 0; i <= (util ? util[1] : D.ts.length - 1); i += salto) F.push(i);
+  const V = F.map(i => { const a = angulos(D.poses[i], raiz(i)); return usa.map(n => a[n]); }), n = F.length, S = M + 1, desde = new Int16Array(n * S);
+  let ant = new Float64Array(S).fill(0), act = new Float64Array(S);
+  const costo = (v, j) => { let s = 0, c = 0; for (let k = 0; k < usa.length; k++) if (v[k] !== null && I[j][k] !== null){ s += Math.abs(vuelta(v[k] - I[j][k])); c++; } return c > 1 || soloTobillo && c ? s / c : AJENO; };
+  for (let i = 0; i < n; i++){
+    for (let j = 0; j < M; j++){ let b = ant[j] + 1.5, d = j; // quedarse o correr cuesta un poco: evita vaivenes
+      if (i) for (let p = 1; p <= 3; p++){ const o = (j - p + M) % M, z = ant[o] + (p - 1) * 1.5; if (z < b){ b = z; d = o; } } else { b = 0; }
+      if (i && j === 0 && ant[M] + AJENO < b){ b = ant[M] + AJENO; d = M; }
+      act[j] = b + costo(V[i], j); desde[i * S + j] = d; }
+    let b = ant[M], d = M; if (i) for (let j = 0; j < M; j++){ const z = ant[j] + (j >= M - 3 ? 0 : AJENO * 2); if (z < b){ b = z; d = j; } }
+    act[M] = b + AJENO; desde[i * S + M] = d; [ant, act] = [act, ant]; }
+  let e = 0; for (let j = 1; j < S; j++) if (ant[j] < ant[e]) e = j;
+  const est = new Array(n); for (let i = n - 1; i >= 0; i--){ est[i] = e; e = desde[i * S + e]; }
+  const reps = []; let ini = -1; const cierra = fin => { if (ini < 0) return; const a = est[ini], z = est[fin]; if (z - a >= .5 * M && fin - ini > 4){
+      const x = [], y = []; for (let i = ini; i <= fin; i++){ if (x.length && est[i] === x[x.length - 1]){ y[y.length - 1].push(D.ts[F[i]]); } else { x.push(est[i]); y.push([D.ts[F[i]]]); } }
+      const pr = y.map(q => (q[0] + q[q.length - 1]) / 2), T = Array.from({ length:41 }, (_, k) => { const j = k / 40 * (M - 1); if (j <= x[0]) return y[0][0]; if (j >= x[x.length - 1]) return y[y.length - 1][y[y.length - 1].length - 1]; let h = 0; while (x[h + 1] < j) h++; return pr[h] + (pr[h + 1] - pr[h]) * (j - x[h]) / (x[h + 1] - x[h]); });
+      reps.push({ a:T[0], b:T[40], mapa:T, entera:z - a >= .9 * M }); } ini = -1; };
+  for (let i = 0; i < n; i++){ if (est[i] === M){ cierra(i - 1); continue; } if (ini >= 0 && est[i] < est[i - 1]) cierra(i - 1); if (ini < 0) ini = i; } cierra(n - 1);
+  return reps;
+}
+const enMapa = (q, t) => { const x = Math.max(0, Math.min(1, t)) * 40, i = Math.min(39, Math.floor(x)); return q.mapa[i] + (q.mapa[i + 1] - q.mapa[i]) * (x - i); };
 function preparar(){
   const firma = estadoMov.nombre + TecnicaIdeal.clave() + (real.dato ? real.dato.id : "");
   if (firma === real.firma) return;
@@ -54,7 +87,8 @@ function preparar(){
   const N = 40, ideal = [];
   for (let k = 0; k <= N; k++){ const q = idealEn(k / N); ideal.push(angulos(q.pose, q.raiz)); }
   let mejor = null;
-  ARTS.forEach(n => { const x = ideal.map(a => a[n]); if (x[0] === null) return;
+  const motor = movimientoActual().resolver === "guion";
+  ARTS.forEach(n => { const x = ideal.map(a => a[n]); if (x[0] === null || motor && n === "tobillo") return;
     const rom = Math.max(...x) - Math.min(...x); if (!mejor || rom > mejor.rom) mejor = { n, rom, x }; });
   const lejos = mejor.x.map(v => Math.abs(v - mejor.x[0])), tope = Math.max(...lejos);
   // Punto clave: centro del tramo más alejado del inicio.
@@ -63,14 +97,18 @@ function preparar(){
   const guia = real.guia = { art:mejor.n, tM:Math.min(0.9, Math.max(0.1, kM / N)), signo:Math.sign(mejor.x[kM] - mejor.x[0]) || 1 };
   const D = real.dato, s = D.poses.map(p => { const v = angulos(p, 0)[guia.art]; return v === null ? null : guia.signo * v; });
   // Solo cuenta mientras el apoyo del movimiento está quieto.
-  const apoyo = ApoyosHML.soportesDe(movimientoActual()), lugar = apoyo.includes("pies") ? D.pie : apoyo.includes("manos") ? D.mano : null;
-  const util = D.tramo && D.mov === estadoMov.nombre ? D.tramo : lugar && LectorVideo.tramoApoyado(lugar, 1 / (D.ts[1] - D.ts[0])); real.util = util;
+const mA = movimientoActual(), apoyo = motor ? [mA.soporteBase === "manos" ? "manos" : "libre"] : ApoyosHML.soportesDe(mA), lugar = apoyo.includes("pies") ? D.pie : apoyo.includes("manos") ? D.mano : null;
+  // En la biblioteca el pie puede moverse dentro del gesto: ahí separa el propio parecido, no el pie quieto.
+  const util = motor && !lugar ? null : D.tramo && D.mov === estadoMov.nombre ? D.tramo : lugar && LectorVideo.tramoApoyado(lugar, 1 / (D.ts[1] - D.ts[0])); real.util = util;
   if (util) for (let i = 0; i < s.length; i++) if (i < util[0] || i > util[1]) s[i] = null;
   const vistos = s.filter(v => v !== null), n = s.length;
   const min = Math.min(...vistos), rom = Math.max(...vistos) - min;
   guia.rom = vistos.length ? rom : null;
+  const xT = motor ? ideal.map(a => a.tobillo) : [], soloTobillo = motor && mejor.rom < 12 && xT[0] !== null && Math.max(...xT) - Math.min(...xT) > 20; // elevación de talones
+  if (motor && mejor.rom < 8 && !soloTobillo && vistos.length) real.reps.push({ a:D.ts[util ? util[0] : 0], m:(D.ts[util ? util[0] : 0] + D.ts[util ? util[1] : n - 1]) / 2, b:D.ts[util ? util[1] : n - 1], entera:true, fija:true }); // postura sostenida
+  else if (motor) real.reps = seguirGesto(D, util, soloTobillo).filter(q => q.entera).map(q => Object.assign(q, { m:enMapa(q, guia.tM) }));
   // Al menos 25° y un tercio del recorrido ideal: si no, es otro movimiento.
-  if (vistos.length && rom >= Math.max(25, mejor.rom * .35)){
+  else if (vistos.length && rom >= Math.max(25, mejor.rom * .35)){
     // Histéresis: sube de 65% del recorrido y vuelve a bajar de 35%.
     let pico = -1, arriba = false; const picos = [];
     for (let i = 0; i < n; i++){ if (s[i] === null) continue;
@@ -95,7 +133,7 @@ function preparar(){
   pintarReps();
 }
 const rep = () => real.reps[real.sel];
-function segundo(t){ const q = rep(), M = real.guia.tM;
+function segundo(t){ const q = rep(), M = real.guia.tM; if (q.mapa) return enMapa(q, t);
   return t <= M ? q.a + (q.m - q.a) * t / M : q.m + (q.b - q.m) * (t - M) / (1 - M); }
 function medidaEn(t){ // postura del video en la fase t, interpolada entre cuadros
   const D = real.dato, seg = segundo(t), dt = D.ts[1] - D.ts[0];
@@ -104,18 +142,22 @@ function medidaEn(t){ // postura del video en la fase t, interpolada entre cuadr
   const base = D.alto[Math.max(0, Math.min(D.ts.length - 1, Math.round((rep().a - D.ts[0]) / dt)))], h = mez(D.alto[i], D.alto[j]);
   // Altura del apoyo: arranca igual que la ideal y sube o baja lo medido.
   const sube = h === null || base === null || base === undefined ? 0 : (h - base) * ESLABONES[1].len / 100;
-  return { seg, pose:D.poses[i].map((a, k) => mez(a, D.poses[j][k], true)), raiz:raizDeMovimiento(estadoMov.nombre, 0) + sube };
+  const pose = D.poses[i].map((a, k) => mez(a, D.poses[j][k], true));
+  if (movimientoActual().resolver === "guion") return { seg, pose, raiz:MotorHML.raizReal(estadoMov.nombre, t, pose, sube, D.piso ? mez(D.piso[i], D.piso[j], true) : null) };
+  return { seg, pose, raiz:raizDeMovimiento(estadoMov.nombre, 0) + sube };
 }
 /* ---- Encuadre común ---- */
 function encuadre(){
   preparar();
   const firma = real.firma + "|" + real.sel + "|" + (estado.mano.lenCm || "");
   if (real.marco && real.marco.firma === firma) return real.marco;
-  const xs = [0], ys = [0.3];
+  const xs = [0], ys = [0.3], motor = movimientoActual().resolver === "guion", pasos = motor ? 48 : 16;
+  if (motor){ xs.length = 0; DibujoHML.alcance(estadoMov.nombre, movimientoActual()).forEach(q => { xs.push(q[0]); ys.push(q[1]); });
+    for (let k = 0; k <= pasos; k++){ const o = MotorHML.estadoEn(estadoMov.nombre, k / pasos).otra; if (o) [o.talon, o.punta, o.rod].forEach(p => { xs.push(p.x); ys.push(p.y); }); } }
   const suma = (pose, raiz) => conPose(pose, raiz, puntos).pts.forEach((p, i) => {
     if (i > 0 && pose[Math.min(4, i - 1)] === null) return; xs.push(p.x); ys.push(p.y); });
-  for (let k = 0; k <= 16; k++){ const q = idealEn(k / 16); suma(q.pose, q.raiz);
-    if (real.dato){ const m = medidaEn(k / 16); suma(m.pose, m.raiz); } }
+  for (let k = 0; k <= pasos; k++){ const q = idealEn(k / pasos); suma(q.pose, q.raiz);
+    if (real.dato){ const m = medidaEn(k / pasos); suma(m.pose, m.raiz); } }
   return real.marco = { firma, x0:Math.min(...xs), x1:Math.max(...xs), y0:0, y1:Math.max(...ys) + .1 };
 }
 /* ---- Dibujo ---- */
@@ -130,14 +172,17 @@ function dibujarReal(){
   const X = vista.X, linea = (a, b, color, ancho, guion) => { g.strokeStyle = color; g.lineWidth = ancho; g.lineCap = "round"; g.setLineDash(guion || []);
     g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]); };
   const suelo = X({ x:0, y:0 }).y; linea({ x:6, y:suelo }, { x:W - 6, y:suelo }, "#8b98a9", 2);
-  if (movimientoActual().carpeta !== "patrones" || mov.dibujo === "barraFija") dibujarApoyoFijo(g, X, mov);
+  const eReal = m0 => m0.raiz && m0.raiz.guion ? m0.raiz : null;
+  if (mov.resolver !== "guion" && movimientoActual().carpeta !== "patrones" || mov.dibujo === "barraFija") dibujarApoyoFijo(g, X, mov);
   // Silueta de la ideal, tenue, para ver la diferencia de un vistazo
   const pI = puntos().pts; for (let i = 1; i <= 5; i++) linea(X(pI[i - 1]), X(pI[i]), "rgba(255,255,255,.28)", 3, [4, 6]);
   const m = medidaEn(estadoMov.t), falta = m.pose.findIndex(p => p === null), hasta = falta < 0 ? 5 : falta;
   const P = conPose(m.pose, m.raiz, puntos), completo = falta < 0;
-  if (!mov.sinPieFirme && !mov.etiquetaPie) linea(X(P.talon), X(P.punta), ESLABONES[0].color, 6);
+  const motor = eReal(m);
+  if (motor){ DibujoHML.suelo(g, X, W, motor.cam || 0); if (hasta === 5) DibujoHML.implemento(g, X, P.pts, Object.assign({ pose:m.pose, otra:MotorHML.estadoEn(estadoMov.nombre, estadoMov.t).otra }, motor), mov, W); if (!motor.sinPie) DibujoHML.pie(g, X, P.pts, P.talon, P.punta, ESLABONES[0].color); }
+  else if (!mov.sinPieFirme && !mov.etiquetaPie) linea(X(P.talon), X(P.punta), ESLABONES[0].color, 6);
   for (let i = 1; i <= hasta; i++) linea(X(P.pts[i - 1]), X(P.pts[i]), ESLABONES[i].color, 7);
-  if (cmVisible && completo && !(mov.resolver === "desplante")){
+  if (cmVisible && completo && !(mov.resolver === "desplante") && !(motor && motor.falta2)){
     // Recorrido del CM en la repetición
     const clave = real.marco.firma + "|" + estado.sexo;
     if (!real.cm || real.cm.clave !== clave){ real.cm = { clave, r:[] };
@@ -186,7 +231,7 @@ function dibujarCoordinacion(cv){
 /* Quién sostiene: parte de cada articulación en el momento de soporte
    Ms = Mk − Ma − Mh (Winter §11.1), con carga y peso propio. */
 function reparto(){
-  if (soportes().join() !== "pies") return null; // solo tiene sentido con los pies firmes
+  if (soportes().join() !== "pies" || movimientoActual().resolver === "guion") return null; // solo tiene sentido con los pies firmes
   const T = momentosTotales(), M = T && T.slice(1, 4); if (!M || M.some(x => x === null)) return null;
   const S = M[1] - M[0] - M[2]; return S > 10 ? [-M[0] / S, M[1] / S, -M[2] / S] : null;
 }
@@ -273,13 +318,13 @@ const CARGAN = { pies:["tobillo","rodilla","cadera"], manos:["hombro","codo"], "
 function contraste(){
   const firma = encuadre().firma.split("|").slice(0, -2).join("|") + estado.masaKg + estado.sexo + estado.F;
   if (real.contra && real.contra.firma === firma) return real.contra;
-  const c = real.contra = { firma, reps:[] }, tM = real.guia.tM, g = real.guia.art, cargan = CARGAN[soportes().join()] || CARGAN.pies;
+  const c = real.contra = { firma, reps:[] }, tM = real.guia.tM, g = real.guia.art, cargan = CARGAN[(movimientoActual().resolver === "guion" ? MotorHML.soportes(MotorHML.estadoEn(estadoMov.nombre, tM)) : soportes()).join()] || CARGAN.pies;
   const q = idealEn(tM), a0 = idealEn(0), medir = p => ({ a:angulos(p.pose, p.raiz), M:p.pose.every(x => x !== null) && pesoPropioMj() ? conPose(p.pose, p.raiz, momentosTotales) : null });
   const costo = M => { const x = M && cargan.map(n => Math.abs(M[ARTS.indexOf(n) + 1])); return !x || x.some(v => !isFinite(v)) || cargan.some(n => M[ARTS.indexOf(n) + 1] === null) ? null : Math.max(...x) + .1 * x.reduce((s, v) => s + v, 0); };
   const I = c.ideal = medir(q), inicio = angulos(a0.pose, a0.raiz)[g], rango = Math.abs(I.a[g] - inicio), cI = costo(I.M), sel = real.sel;
   c.cargan = cargan;
   if (!rep().clip) real.reps.forEach((_, k) => { real.sel = k; const m = medir(medidaEn(tM)), m0 = angulos(medidaEn(0).pose, 0)[g], cR = costo(m.M);
-    c.reps.push({ a:m.a, M:m.M, eficacia:m.a[g] === null || m0 === null || !(rango > 5) ? null : Math.abs(m.a[g] - m0) / rango * 100, extra:cR === null || !(cI > 1) ? null : (cR / cI - 1) * 100 }); });
+    c.reps.push({ a:m.a, M:m.M, eficacia:m.a[g] === null || m0 === null || !(rango > 5) ? null : Math.abs(m.a[g] - m0) / rango * 100, extra:movimientoActual().balistico || cR === null || !(cI > 1) ? null : (cR / cI - 1) * 100 }); });
   real.sel = sel;
   return c;
 }
@@ -298,7 +343,7 @@ function textoContraste(){
   const ef = prom(c.reps.map(r => r.eficacia)), ex = prom(c.reps.map(r => r.extra)), L = ["Contraste con la técnica ideal · " + mov + " · " + n + (n === 1 ? " repetición" : " repeticiones") + "."];
   L.push("Ideal: " + TecnicaIdeal.nota(estadoMov.nombre) + ", con " + (estado.perfilCargado ? estado.origenLargos : "medidas de esquema") + ".");
   if (ef !== null) L.push("Eficacia: logra " + Math.round(ef) + "% del recorrido de " + real.guia.art + " de la ideal.");
-  L.push(ex === null ? "Eficiencia: sin dato; faltan masa, sexo o carga." : "Eficiencia: en el punto clave el esfuerzo es " + firmado(ex, "%") + " contra la ideal" + (n > 1 ? "; de la primera a la última, " + firmado(c.reps[0].extra, "%") + " a " + firmado(c.reps[n - 1].extra, "%") : "") + ".");
+  L.push(movimientoActual().balistico ? "Eficiencia: sin dato; en un gesto rápido el momento estático no la mide." : ex === null ? "Eficiencia: sin dato; faltan masa, sexo o carga." : "Eficiencia: en el punto clave el esfuerzo es " + firmado(ex, "%") + " contra la ideal" + (n > 1 ? "; de la primera a la última, " + firmado(c.reps[0].extra, "%") + " a " + firmado(c.reps[n - 1].extra, "%") : "") + ".");
   if (ex !== null && ex < -5 && ef !== null && ef < 90) L.push("Cuesta menos porque recorre menos, no por mejor técnica.");
   const d = ARTS.filter(seJuzga).map(a => { const x = c.reps.map(r => r.a[a] === null || c.ideal.a[a] === null ? null : vuelta(r.a[a] - c.ideal.a[a])), m = prom(x), v = x.filter(q => q !== null);
     return { a, m, min:Math.min(...v), max:Math.max(...v), I:c.ideal.a[a] }; }).filter(x => x.m !== null && Math.abs(x.m) >= 8 && x.min * x.max > 0).sort((x, y) => Math.abs(y.m) - Math.abs(x.m)).slice(0, 3);
@@ -313,7 +358,7 @@ $("realEnviar").addEventListener("click", () => { const t = textoContraste(), b 
 
 window.TecnicaReal = {
   encuadre, dibujar:dibujarReal, dibujarCoordinacion,
-  duracion: t => { if (!real.dato || !real.guia) return null; const q = rep(), M = real.guia.tM;
+  duracion: t => { if (!real.dato || !real.guia) return null; const q = rep(), M = real.guia.tM; if (q.mapa){ const u = Math.min(.95, t); return 1000 * Math.max(.1, (enMapa(q, u + .05) - enMapa(q, u)) / .05); }
     return 1000 * Math.max(.1, t < M ? (q.m - q.a) / M : (q.b - q.m) / (1 - M)); },
   poseEn: t => { if (!real.dato) return null; preparar(); const p = medidaEn(t).pose; return p.every(x => x !== null) ? p : null; },
   // Un video sin dueño se queda con el primer perfil que se carga; el de
@@ -328,6 +373,6 @@ window.TecnicaReal = {
 const c = PerfilAtleta.sesion.leer("video");
 if (c && (c.clave === null || c.clave === atleta) && Array.isArray(c.poses) && Array.isArray(c.ts) && Array.isArray(c.alto) && c.ts.length > 12 && c.poses.length === c.ts.length)
   poner({ ts:c.ts, poses:c.poses, alto:c.alto, mano:c.mano, pie:c.pie, lado:c.lado, frenteVisto:c.frenteVisto }, atleta,
-    { cargaKg:c.cargaKg || null, mov:c.mov, tramo:Array.isArray(c.tramo) ? c.tramo : null, cargaEn:c.cargaEn, t:c.t, envio:c.id });
+    { cargaKg:c.cargaKg || null, mov:c.mov, tramo:Array.isArray(c.tramo) ? c.tramo : null, piso:Array.isArray(c.piso) ? c.piso : null, cargaEn:c.cargaEn, t:c.t, envio:c.id });
 else actualizar();
 })();

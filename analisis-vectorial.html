@@ -138,6 +138,7 @@
   .movSelect{flex:1 1 140px;min-width:0;padding:5px 7px;border-radius:8px;
     border:1px solid var(--line);background:var(--surface2);color:var(--text);
     font:700 12px Inter,sans-serif}
+  .movBuscar{flex:1 1 84px}
   .movFila{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
   .movFila .modo{flex-wrap:wrap;min-width:0}
   .movFila button{padding:6px 9px;font-size:12px}
@@ -804,6 +805,7 @@
             <button type="button" data-carpeta="patrones" class="on">Patrones de movimiento</button>
             <button type="button" data-carpeta="complementarios">Movimientos complementarios</button>
           </div>
+          <input class="movSelect movBuscar" id="movBuscar" type="search" placeholder="Buscar…" aria-label="Buscar movimiento por nombre">
           <select class="movSelect" id="movSelect" aria-label="Movimiento"></select>
           <button class="sec" id="movPlay" type="button" aria-pressed="false">▶ Reproducir</button>
           <button class="sec" id="movReiniciar" type="button">Reiniciar</button>
@@ -862,11 +864,14 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=23dicj"></script>
-<script src="apoyos.js?v=23dicj"></script>
-<script src="movimientos.js?v=23dicj"></script>
-<script src="graficas.js?v=23dicj"></script>
-<script src="tecnica-ideal.js?v=23dicj"></script>
+<script src="perfil-atleta.js?v=23dick"></script>
+<script src="apoyos.js?v=23dick"></script>
+<script src="movimientos.js?v=23dick"></script>
+<script src="biblioteca-movimientos.js?v=23dick"></script>
+<script src="motor-movimientos.js?v=23dick"></script>
+<script src="dibujo-movimientos.js?v=23dick"></script>
+<script src="graficas.js?v=23dick"></script>
+<script src="tecnica-ideal.js?v=23dick"></script>
 <script>
 "use strict";
 const G = 9.81;
@@ -932,7 +937,7 @@ function sincronizarModoLongitudes(){
   }
 }
 const rad = d => d * Math.PI / 180;
-const clampPhi = d => Math.max(-140, Math.min(265, d)); // rotación continua: rack L1 lleva el antebrazo más allá de 180
+const clampPhi = d => Math.max(-220, Math.min(330, d)); // rotación continua: rack L1 lleva el antebrazo más allá de 180
 /* Topes duros de posición imposible (Lenin, 21 Dic 2026): rodilla
    y codo no pasan de 180° de ángulo interno, es decir flexión
    articular nunca negativa. Distinto del semáforo, que marca
@@ -984,6 +989,7 @@ function direccionFuente(){
   // frente, X positiva). F en kg es la magnitud equivalente.
   // El modo Máquina sigue permitiendo Fx/Fy libres declarados.
   const mov = movimientoActual();
+  if (mov && mov.dirF){ const d = typeof mov.dirF === "function" ? mov.dirF(puntos().pts) : mov.dirF; return { x:d[0], y:d[1] }; }
   if (mov && mov.fuenteTipo === "empujeHorizontal") return { x:-1, y:0 };
   if (mov && mov.fuenteTipo === "jalonHorizontal") return { x:1, y:0 };
   return { x:0, y:-1 };
@@ -994,7 +1000,14 @@ function origenCarga(mov){
   const e = estado.origenes && estado.origenes[mov.resolver + mov.nombre];
   return e && mov.origenes && mov.origenes.includes(e) ? e : mov.puntoTipo;
 }
-const soportes = () => ApoyosHML.soportesDe(movimientoActual());
+const soportes = () => { const e = estadoMotor(); return e ? MotorHML.soportes(e) : ApoyosHML.soportesDe(movimientoActual()); };
+/* Estado del motor (motor-movimientos.js) en el instante vigente: contactos,
+   segunda pierna, avance. null en los movimientos de una sola cadena. */
+function estadoMotor(){
+  const mov = movimientoActual(); if (!mov || mov.resolver !== "guion") return null;
+  const r = raizForzada || estadoMov.raizY;
+  return r && r.guion === estadoMov.nombre ? r : MotorHML.estadoEn(estadoMov.nombre, estadoMov.t);
+}
 function vectorFuerzaCrudo(){
   if (estado.modo === "peso"){
     // En dips, dominadas y lagartijas el cuerpo ya es carga: sin kg extra, F = 0.
@@ -1074,7 +1087,7 @@ function componentesDe(e, F){
 /* Articulación proximal de cada eslabón: su Mⱼ suma mₙ de ese
    eslabón hacia distal. L0 pie firme no lleva Mⱼ propio. */
 const ARTICULACION = [null, "tobillo", "rodilla", "cadera", "hombro", "codo", "muñeca"];
-const transmite = i => ApoyosHML.transmite(i, puntoAplicacion().indice, soportes());
+const transmite = i => { const e = estadoMotor(); if (e && (e.otra || e.fb !== 1 || !["pies","manos"].includes(e.apoyo))) return false; return ApoyosHML.transmite(i, puntoAplicacion().indice, soportes()); };
 function contribuciones(Fv){
   if (!Fv) return null;
   const m = ESLABONES.map((e, i) => i === 0 || !transmite(i) ? null : componentesDe(e, Fv).momento);
@@ -1085,8 +1098,13 @@ function contribuciones(Fv){
    lo que está del lado libre de cada articulación. salida[i] = momento de
    la articulación proximal del eslabón i, por lado. */
 function acumular(cargas){
-  const aplic = puntoAplicacion(), M = ApoyosHML.momentos(puntos().pts, cargas, soportes());
-  const salida = [null];
+  const aplic = puntoAplicacion(), e = estadoMotor(), salida = [null];
+  if (e && !MotorHML.estatico(estadoMov.nombre, e.t)) return [null, null, null, null, null, null, null];
+  if (e){ // varias piernas y apoyo que cambia: ya sale por lado
+    const pts = puntos().pts, segs = MotorHML.segmentos(pts, e), Fv = vectorFuerza(), todas = segs.map(s => ({ k:s.k, p:s.p, fx:0, fy:-s.m * (estado.masaKg || 75) * G }));
+    if (Fv) todas.push({ k:aplic.punto, p:pts[aplic.punto], fx:Fv.x, fy:Fv.y });
+    const Q = MotorHML.momentos(pts, cargas, e, todas); for (let i = 1; i <= 6; i++) salida.push(!Q || Q[i - 1] === undefined || Q[i - 1] === null || aplic.sinDato.includes(i) ? null : Q[i - 1]); return salida; }
+  const M = ApoyosHML.momentos(puntos().pts, cargas, soportes());
   for (let i = 1; i <= 6; i++) salida.push(!M || aplic.sinDato.includes(i) ? null : POR_LADO * M[i - 1]);
   return salida;
 }
@@ -1099,11 +1117,13 @@ function momentosAcumulados(Fv){
    propio y su suma. Sin masa o sin sexo: sin dato. Sin L₆ la mano va
    concentrada en la muñeca. */
 const NIVEL_SEG = [-0.5, 0.5, 1.5, 2.5, 2.5, 3.5, 4.5, 5.5]; // eslabón de cada segmento
-const pesos = (segs, masa) => segs.map((s, k) => ({ k:NIVEL_SEG[k], p:s.p, fx:0, fy:-s.m * masa * G }));
+const pesos = (segs, masa) => segs.map((s, k) => ({ k:s.k === undefined ? NIVEL_SEG[k] : s.k, p:s.p, fx:0, fy:-s.m * masa * G }));
 function pesoPropioMj(){
   const mov = movimientoActual();
   if (fuerzaAnulada() || mov && mov.ppTipo === "noAplica" || !(estado.masaKg > 0 && estado.sexo && DE_LEVA[estado.sexo])) return null;
-  return acumular(pesos(centroMasa().segs, estado.masaKg));
+  if (mov && mov.dirF && !(estado.F > 0)) return null; // sin la fuerza del trineo o del cable, el peso solo daría un momento falso
+  const e = estadoMotor(); // con una sola pierna medida no hay CM, pero sí peso de tronco y brazos
+  return acumular(pesos(e ? MotorHML.segmentos(puntos().pts, e) : centroMasa().segs, estado.masaKg));
 }
 /* Carga más peso propio, lo que de verdad paga cada articulación. */
 function momentosTotales(){
@@ -1158,8 +1178,9 @@ function angulosArticulares(){
       cadera:phi[2] - phi[3], hombro:360 - phi[4] - phi[3],
       codo:phi[5] - phi[4] };
   }
+  const pieInclinado = estadoMotor();
   return {
-    tobillo: phi[1],              // tibia vs pie firme, + dorsiflexión
+    tobillo: phi[1] - (pieInclinado ? pieInclinado.pie || 0 : 0), // tibia vs pie firme, + dorsiflexión
     rodilla: phi[1] - phi[2],     // tibia vs fémur, + flexión
     cadera:  phi[3] - phi[2],     // tronco vs fémur, + flexión
     hombro:  phi[4] + phi[3],     // brazo vs tronco, + flexión:
@@ -1190,9 +1211,12 @@ function semaforoArticular(art){
     : (a >= 0 ? "flexion" : "extension");
   const movTxt = mov.replace("_", " ").replace("flexion", "flexión").replace("extension", "extensión");
   const exc = Math.abs(a);
-  const marco = RANGOS_NORKIN[art] ? RANGOS_NORKIN[art][mov] : null;
+  /* El tronco es un solo eslabón: en gestos con la espalda redondeada la
+     flexión que se lee en la cadera incluye la de la columna. */
+  const columna = art === "cadera" && a >= 0 && movSem && movSem.columna || 0;
+  const marco = RANGOS_NORKIN[art] ? RANGOS_NORKIN[art][mov] + columna : null;
   const cap = estado.capacidad[art + "_" + mov];
-  const capacidad = (cap === null || cap === undefined) ? null : cap;
+  const capacidad = (cap === null || cap === undefined) ? null : cap + columna;
   /* Ángulo con signo (21 Dic 2026): resta de phi absolutos
      adyacentes, 0 neutro, + flexión (tobillo dorsiflexión).
      Mapeo a la convención theta de la página: theta = phi contra
@@ -1202,7 +1226,7 @@ function semaforoArticular(art){
      abajo), codo theta5-theta4. Rango con signo del marco. */
   const rangoPos = RANGOS_NORKIN[art][art === "tobillo" ? "dorsiflexion" : "flexion"];
   const rangoNeg = RANGOS_NORKIN[art][art === "tobillo" ? "flexion_plantar" : "extension"];
-  const rangoFirmado = (rangoNeg ? "−" + rangoNeg : "0") + "..+" + rangoPos + "°";
+  const rangoFirmado = (rangoNeg ? "−" + rangoNeg : "0") + "..+" + (rangoPos + columna) + "°" + (columna ? " con columna" : "");
   const firmado = (a > 0 ? "+" : a < 0 ? "−" : "") + fmt1(Math.abs(a)) + "°";
   const base = firmado + " " + movTxt + " · rango " + rangoFirmado;
   let color, motivo;
@@ -1276,6 +1300,12 @@ function anclaDe(mov){
 }
 let raizForzada = null; // altura del apoyo medida en video (tecnica-real.js)
 function puntos(){
+  const motor = estadoMotor();
+  if (motor){
+    const q = MotorHML.puntos(motor);
+    if (manoDeclarada()){ const d6 = dirEslabon(eslabonMano()), m = q.pts[5]; q.pts.push({ x:m.x + d6.x * estado.mano.lenCm / 100, y:m.y + d6.y * estado.mano.lenCm / 100, nombre:"agarre" }); }
+    return Object.assign(q, { tobillo:q.pts[0] });
+  }
   const L0 = ESLABONES[0].len / 100;
   const movRaiz = movimientoActual();
   const raizY = raizForzada !== null ? raizForzada : movRaiz && movRaiz.raizYPoses &&
@@ -1321,7 +1351,7 @@ ESLABONES.forEach((e, i) => {
     '<td><input type="number" min="1" step="0.5" data-len="' + i + '" value="' + e.len + '" aria-label="Longitud ' + e.id + (e.id === "L5" ? " codo a muñeca" : "") + ' en cm"></td>' +
     (i === 0
       ? '<td class="v"><span class="valBox sinValor">—</span></td>'
-      : '<td><input type="number" min="-140" max="265" step="1" data-phi="' + i + '" value="' + e.phi + '" aria-label="Ángulo ' + e.id + '"></td>') +
+      : '<td><input type="number" min="-220" max="330" step="1" data-phi="' + i + '" value="' + e.phi + '" aria-label="Ángulo ' + e.id + '"></td>') +
     '<td class="v" data-axial="' + i + '"><span class="valBox sinValor">—</span></td>' +
     '<td class="v" data-transv="' + i + '"><span class="valBox sinValor">—</span></td>' +
     '<td class="v" data-momento="' + i + '"><span class="valBox sinValor">—</span></td>' +
@@ -1337,7 +1367,7 @@ trL6.id = "fila-L6";
 trL6.innerHTML =
   '<td><span class="punto" style="background:#a78bfa"></span>Mano · L₆</td>' +
   '<td><input type="number" min="0" step="0.5" data-len6="1" placeholder="—" aria-label="Longitud L6 muñeca a agarre en cm"></td>' +
-  '<td><input type="number" min="-140" max="265" step="1" data-phi6="1" aria-label="Ángulo L6"></td>' +
+  '<td><input type="number" min="-220" max="330" step="1" data-phi6="1" aria-label="Ángulo L6"></td>' +
   '<td class="v" data-axial="6"><span class="valBox sinValor">—</span></td>' +
   '<td class="v" data-transv="6"><span class="valBox sinValor">—</span></td>' +
   '<td class="v" data-momento="6"><span class="valBox sinValor">—</span></td>' +
@@ -1694,7 +1724,8 @@ function dibujarIdeal(){
   // Línea de gravedad Y negativa por el tobillo (en patrones sin
   // fuerza no se dibuja: solo ejecución)
   const tob = X(pts[0]);
-  if (!fuerzaAnulada()){
+  const motor = estadoMotor();
+  if (!fuerzaAnulada() && !motor){
   ctx.strokeStyle = "rgba(245,197,24,.45)"; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.moveTo(tob.x, X({x:0, y:yMax}).y); ctx.lineTo(tob.x, X({x:0, y:0}).y); ctx.stroke();
   ctx.setLineDash([]);
@@ -1711,9 +1742,14 @@ function dibujarIdeal(){
     ctx.beginPath(); ctx.moveTo(x, sueloY); ctx.lineTo(x - 7, sueloY + 8); ctx.stroke();
   }
 
+  if (motor){
+    const colores = ESLABONES.map(e => e.color);
+    DibujoHML.suelo(ctx, X, W, motor.cam || 0); DibujoHML.implemento(ctx, X, pts, motor, movimientoActual(), W);
+    DibujoHML.detras(ctx, X, pts, motor, colores); DibujoHML.pie(ctx, X, pts, talon, punta, ESLABONES[0].color);
+  }
   // Pie L0 firme (pull-up: pies libres, sin pie firme que dibujar)
   const movPie = movimientoActual();
-  if (!(movPie && movPie.sinPieFirme)){
+  if (!motor && !(movPie && movPie.sinPieFirme)){
     const tS = X(talon), pS = X(punta);
     ctx.strokeStyle = ESLABONES[0].color; ctx.lineWidth = 6; ctx.lineCap = "round";
     if (movPie && movPie.etiquetaPie){
@@ -1832,6 +1868,7 @@ function dibujarIdeal(){
     let px = -(b.y - a.y), py = (b.x - a.x);
     const n = Math.hypot(px, py) || 1; px /= n; py /= n;
     if (px < 0){ px = -px; py = -py; }
+    if (motor && esc < 170) continue; // figura chica: los rótulos taparían el cuerpo
     ctx.fillStyle = e.color; ctx.textAlign = "left";
     ctx.font = "800 12px Inter,sans-serif";
     rotular("L" + e.sub + (e.fijo ? " fijo" : ""), mx, my, e.color, 600);
@@ -1909,6 +1946,7 @@ function dibujarIdeal(){
       ? COLOR_SEM[semaforoArticular(p.nombre).color] : "#e6ebf2";
     ctx.fill();
     ctx.strokeStyle = "#0a0d12"; ctx.lineWidth = 2; ctx.stroke();
+    if (motor && esc < 170) return;
     ctx.fillStyle = "#ffffff"; ctx.font = "600 11.5px Inter,sans-serif";
     rotular(p.nombre, s.x, s.y);
   });
@@ -2330,8 +2368,11 @@ const MOVIMIENTOS = {
     poses:[[14,-56,46,10,14],[0,0,0,24,70],[18,-90,20,115,262],
            [0,0,0,115,262],[14,-56,46,10,14]] }
 };
-const FAMILIAS = { sentadillas:"Sentadillas", press:"Press",
-  traccion:"Tracción", manos:"Apoyo en manos", cadera:"Cadera" };
+/* Biblioteca (biblioteca-movimientos.js): HYROX, halterofilia, gimnásticos,
+   fuerza. Se resuelven con el motor; aquí solo se agregan a la lista. */
+Object.assign(MOVIMIENTOS, BibliotecaHML.movimientos);
+MOVIMIENTOS.pushJerk.familia = "jerk";
+const FAMILIAS = BibliotecaHML.FAMILIAS;
 const CARPETAS = { patrones:"Patrones de movimiento",
   complementarios:"Movimientos complementarios" };
 const estadoMov = { nombre:"patEmpujeParalelo", carpeta:"patrones", familia:null, t:0, reproduciendo:false, velocidad:1,
@@ -2473,6 +2514,7 @@ function fondoPatron(nombre, poseFondo, extra){
 }
 function posePatronEnT(nombre, t){
   const mov = MOVIMIENTOS[nombre];
+  if (mov.resolver === "guion") return MotorHML.poseEn(nombre, t);
   const L = largosM();
   const [l0, l1, l2, l3, l4, l5] = L;
   const tobY = Math.max(0.05, l0 * 0.33);
@@ -3004,7 +3046,7 @@ function pasoMovimiento(ts){
   const dt = estadoMov.ultimo ? ts - estadoMov.ultimo : 0;
   estadoMov.ultimo = ts;
   estadoMov.t += dt * estadoMov.velocidad /
-    ((window.TecnicaReal && TecnicaReal.duracion(estadoMov.t)) || estadoMov.duracion); // con video, a su ritmo real
+    ((window.TecnicaReal && TecnicaReal.duracion(estadoMov.t)) || (MOVIMIENTOS[estadoMov.nombre].resolver === "guion" ? MotorHML.duracion(estadoMov.nombre) : estadoMov.duracion)); // con video, a su ritmo real
   if (estadoMov.t >= 1) estadoMov.t = estadoMov.t % 1; // bucle siempre
   aplicarPoseMovimiento();
   actualizar();
@@ -3022,13 +3064,19 @@ document.querySelectorAll("button[data-carpeta]").forEach(b =>
     actualizar();
   }));
 $("movSelect").addEventListener("change", () => {
-  pausarMovimiento(); limpiarAjustesManuales();
   const v = $("movSelect").value;
-  estadoMov.nombre = (v === "empuje" || v === "jalon")
-    ? movimientoVariante(v, estadoMov.variantes[v]) : v;
-  estadoMov.t = 0;
-  aplicarPoseMovimiento(); actualizar();
+  elegirMovimiento(v === "empuje" || v === "jalon" ? movimientoVariante(v, estadoMov.variantes[v]) : v);
 });
+function elegirMovimiento(clave){
+  pausarMovimiento(); limpiarAjustesManuales();
+  estadoMov.nombre = clave; estadoMov.t = 0;
+  if (estadoOpt.resultado){ estadoOpt.patron = clave; pintarOptimizador(optimizarTecnica(clave)); } // el texto era del movimiento anterior
+  aplicarPoseMovimiento(); actualizar();
+}
+/* Buscar abarca las dos carpetas; al elegir, el movimiento se ve moverse. */
+BibliotecaHML.buscador($("movBuscar"), () => Object.keys(FAMILIAS).concat("patrones").flatMap(f => Object.keys(MOVIMIENTOS)
+  .filter(k => (MOVIMIENTOS[k].familia || "patrones") === f).map(k => ({ clave:k, nombre:MOVIMIENTOS[k].nombre, familia:f === "patrones" ? CARPETAS.patrones : f, alias:MOVIMIENTOS[k].alias }))),
+  clave => { elegirMovimiento(clave); $("movPlay").click(); });
 document.querySelectorAll("[data-variante]").forEach(b =>
   b.addEventListener("click", () => {
     const mov = MOVIMIENTOS[estadoMov.nombre];
@@ -3088,9 +3136,10 @@ document.querySelectorAll("[data-grafica]").forEach(b => b.addEventListener("cli
 function dibujarGraficaMj(){
   const cv = $("graficaMj");
   // Sin fuerza no hay momentos que graficar: se muestra la coordinación.
-  const vistaGraf = graficaElegida || (vectorFuerza() ? "mj" : "coord");
+  const rapido = MotorHML.rapido(estadoMov.nombre), vistaGraf = graficaElegida || (vectorFuerza() && !rapido ? "mj" : "coord");
   document.querySelectorAll("[data-grafica]").forEach(b => b.classList.toggle("on", b.dataset.grafica === vistaGraf));
   if (vistaGraf === "coord" && window.TecnicaReal){ TecnicaReal.dibujarCoordinacion(cv); return; }
+  if (rapido){ GraficasHML.dibujar(cv, { titulo:"Momento articular", unidad:"N·m", mensaje:"Sin dato: gesto rápido, el momento estático no vale" }); return; }
   const serie = serieMj(), o = { titulo:"Momento articular · " + cargaDeclarada(), unidad:"N·m" };
   if (!serie){ GraficasHML.dibujar(cv, { ...o, titulo:"Momento articular", mensaje:fuerzaAnulada() ? "Sin dato: patrón sin fuerza" : "Sin dato: falta la carga" }); return; }
   const apoyoGraf = estado.fijacion === "apoyo", sinDatoGraf = puntoAplicacion().sinDato, x = serie[0].map((_, k) => k);
@@ -3167,8 +3216,9 @@ function centroMasa(){
   // Una pierna queda fuera del esquema: el CM saldría falso.
   if (mov && mov.resolver === "desplante")
     return { cuerpo:null, motivo:"sin dato: la pierna de atrás no está en el esquema" };
-  const { pts, talon, punta } = puntos();
-  const segs = segmentosCM(pts, cmPie(pts, talon.y));
+  const { pts, talon, punta } = puntos(), motor = estadoMotor();
+  if (motor && motor.falta2) return { cuerpo:null, motivo:"sin dato: el video solo midió una pierna" };
+  const segs = motor ? MotorHML.segmentos(pts, motor) : segmentosCM(pts, cmPie(pts, talon.y));
   const cuerpo = promedioMasas(segs);
   let total = null, faltaMasa = false;
   const cargaKg = !fuerzaAnulada() && estado.modo === "peso" && estado.F > 0 &&
@@ -3181,6 +3231,12 @@ function centroMasa(){
     } else faltaMasa = true;
   }
   let base = null, sinBase = "", colgado = null;
+  if (motor){ base = MotorHML.base(motor, pts);
+    // Con empuje o tensión, o en pleno avance o salto, el CM no tiene por qué caer en el apoyo.
+    if (base && (mov.dirF || mov.balistico || (mov.desplaza && !mov.busca))){ base = null; sinBase = mov.dirF ? "lo equilibra la fuerza del implemento" : "en movimiento, no aplica"; }
+    if (motor.apoyo === "manos") colgado = pts[5];
+    if (!base && !sinBase) sinBase = { vuelo:"en el aire", manos:"apoyo en las manos", suelo:"acostado en el suelo" }[motor.apoyo] || "apoyo en pelvis, sin medida";
+    return { cuerpo, total, segs, base, sinBase, faltaMasa, colgado }; }
   if (mov && mov.ancla) colgado = pts[5];
   if (mov && mov.etiquetaPie) base = [0.03, pts[5].x];           // puntas a manos
   else if (mov && mov.soportes && mov.soportes.includes("espalda")) base = [pts[3].x, punta.x]; // banco a puntas
@@ -3368,6 +3424,7 @@ function optimizarTecnica(patron, objetivo){
   patron = patron || estadoOpt.patron;
   if (objetivo) estadoOpt.objetivo = objetivo;
   objetivo = estadoOpt.objetivo;
+  if (MOVIMIENTOS[patron].resolver === "guion") return { patron, objetivo, sinSoporte:true, motor:MotorHML.explica(patron), mejor:null };
   if (TecnicaIdeal.tipo(patron) === "dips") return { patron, objetivo, sinSoporte:true, dips:TecnicaIdeal.optima(patron), mejor:null };
   if (!TecnicaIdeal.tipo(patron)) return { patron, objetivo, sinSoporte:true, mejor:null };
   const o = TecnicaIdeal.optima(patron);
@@ -3473,7 +3530,7 @@ function pintarOptimizador(res){
     ol.innerHTML = !res
       ? "<li><b>Sin dato:</b> falta F o perfil con masa y sexo para optimizar.</li>"
       : res.dips ? "<li>Fondo de menor esfuerzo: cuerpo inclinado " + Math.round(res.dips.pose[0]) + "°, codo a " + Math.round(res.dips.pose[4] - res.dips.pose[3]) + "°, brazo " + (res.dips.rango > .99 ? "paralelo al suelo" : "arriba del paralelo por tu capacidad de hombro") + ".</li><li>Hombro " + Math.round(Math.abs(res.dips.Mj.hombro)) + " N·m y codo " + Math.round(Math.abs(res.dips.Mj.codo)) + " N·m por lado.</li>"
-      : res.sinSoporte ? "<li>Este movimiento aún se resuelve por geometría. El menor esfuerzo cubre sentadillas, deadlift, sumo high pull y balón.</li>"
+      : res.motor ? "<li>" + res.motor + "</li>" : res.sinSoporte ? "<li>Este movimiento aún se resuelve por geometría. El menor esfuerzo cubre sentadillas, deadlift, sumo high pull y balón.</li>"
       : "<li><b>Sin pose válida</b> dentro de las restricciones y la capacidad.</li>";
     return;
   }
@@ -3682,7 +3739,7 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="lector-video.js?v=23dicj"></script>
-<script src="tecnica-real.js?v=23dicj"></script>
+<script src="lector-video.js?v=23dick"></script>
+<script src="tecnica-real.js?v=23dick"></script>
 </body>
 </html>
