@@ -78,15 +78,19 @@ async function medirPaso(v){
   if(!v.requestVideoFrameCallback) return null;
   const ts=[]; let vivo=true;
   const lote=new Promise(r=>{
-    const cb=(_,m)=>{ if(!vivo) return; ts.push(m.mediaTime);
+    const cb=(_,m)=>{ if(!vivo) return; ts.push([m.mediaTime,m.presentedFrames]);
       ts.length>=30?r():v.requestVideoFrameCallback(cb); };
     v.requestVideoFrameCallback(cb); });
   const previa=v.playbackRate;
   v.currentTime=0; v.playbackRate=0.5;
   try{ await v.play(); await Promise.race([lote,new Promise(r=>setTimeout(r,5000))]); }catch(e){}
   vivo=false; v.pause(); v.playbackRate=previa;
-  const d=ts.slice(1).map((t,i)=>t-ts[i]).filter(x=>x>0.002).sort((a,b)=>a-b);
-  return d.length>=5?d[Math.floor(d.length*0.4)]:null;
+  /* Con la pestaña atrás, Chrome avisa de pocos cuadros: se divide entre los
+     que de verdad pasaron. Un paso mayor a 1/20 s no es de una cámara: se
+     toma como no medido. */
+  const d=ts.slice(1).map(([t,n],i)=>(t-ts[i][0])/Math.max(1,n-ts[i][1])).filter(x=>x>0.002).sort((a,b)=>a-b);
+  const paso=d.length>=5?d[Math.floor(d.length*0.4)]:null;
+  return paso&&paso<=.05?paso:null;
 }
 /* Recorre el video y devuelve {cuadros:[{t,pts}],paso,medido}. Un punto
    con visibilidad < 0.5 no existe: no se rellena. seguir() corta. */
