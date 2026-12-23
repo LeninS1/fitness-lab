@@ -606,8 +606,22 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
    foco justo después, también a la izquierda. Nada va alineado a
    la derecha (corrección Lenin 9 Dic 2026). El margen derecho
    deja libre la esquina para el ícono de estado. */
-.excard-meta{display:flex;align-items:center;gap:10px;padding-right:36px;min-height:20px;margin-bottom:6px}
+.excard-meta{display:flex;align-items:center;gap:10px;padding-right:36px;min-height:20px;margin-bottom:6px;flex-wrap:wrap}
 .excard-meta .ex-focus{margin-left:0}
+/* Banners nunca mordidos (23 Dic 2026): el banner de RPE y su valor
+   van completos siempre; si el subtítulo/foco es largo, la fila
+   envuelve y el foco se acomoda, sin comerse el banner. */
+.excard-banners{flex:0 0 auto}
+.intensity-banner,.tecnica-banner,.movilidad-banner,.base-aerobica-banner,.opcional-banner,.carrera-banner{flex:0 0 auto}
+.intensity-banner .ib-label,.intensity-banner .ib-score{flex:0 0 auto}
+.excard-meta .ex-focus{flex:0 1 auto;white-space:normal;overflow-wrap:anywhere;text-align:center;border-radius:12px}
+@media(max-width:560px){
+  /* Tarjeta mitad/mitad en móvil: banner compacto para que RPE y su
+     valor quepan completos sin quedar bajo el ícono de estado. */
+  .excards.is-pair .intensity-banner,.excards.is-pair .tecnica-banner,.excards.is-pair .movilidad-banner,.excards.is-pair .base-aerobica-banner,.excards.is-pair .opcional-banner,.excards.is-pair .carrera-banner{padding:2px 5px;gap:3px}
+  .excards.is-pair .intensity-banner .ib-label{font-size:9.5px}
+  .excards.is-pair .intensity-banner .ib-score{font-size:10.5px;padding:2px 4px}
+}
 /* Ícono de estado en la esquina superior derecha de cada bloque:
    círculo vacío = sin registrar · palomita = score registrado ·
    tacha = actividad registrada con el score vacío. */
@@ -1200,6 +1214,13 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 @media(max-width:560px){.brand h1{font-size:20px}}
 
 /* Semana carrusel vertical con hoy destacado + Mes calendario (23 Dic 2026) */
+/* Día largo sin solape (23 Dic 2026): «Miércoles 23 Dic» no cabe en
+   76-88px y se encimaba al texto vecino. La columna del día crece a
+   su contenido y la del título se encoge con min-width:0. */
+.day{grid-template-columns:minmax(96px,auto) minmax(0,1fr)}
+.day .dow{white-space:nowrap}
+.day>div{min-width:0}
+@media(max-width:560px){.day{grid-template-columns:minmax(92px,auto) minmax(0,1fr)}}
 .day.is-today{border-color:var(--yellow);box-shadow:0 0 0 2px color-mix(in srgb,var(--yellow) 45%,transparent)}
 .day.is-empty-day{opacity:.72;cursor:default}
 .day .today-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--yellow);color:var(--yellow-ink);font-size:11px;font-weight:800;letter-spacing:.04em;vertical-align:2px}
