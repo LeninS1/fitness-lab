@@ -18,8 +18,6 @@
     border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0e131c,#0a0d12)}
   h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.06em;white-space:nowrap}
   h1 .hml{color:var(--accent)}
-  .badge{font-size:10px;font-weight:800;letter-spacing:.16em;color:#111;
-    background:var(--accent);border-radius:5px;padding:3px 8px}
   button{background:var(--accent);color:#111;border:0;border-radius:9px;
     padding:8px 14px;font:700 13px Inter,sans-serif;cursor:pointer;
     transition:filter .15s,transform .08s;white-space:nowrap}
@@ -89,8 +87,6 @@
     border-radius:8px;padding:3px}
   .modo button{background:transparent;color:var(--muted);padding:5px 10px;font-size:12px;border-radius:6px}
   .modo button.on{background:#1d2a42;color:#fff;box-shadow:inset 0 0 0 1px #2f4a73}
-  .modo.apagado{opacity:.45}
-  #cardVector.anulada{opacity:.55}
   #varianteEje button{padding:5px 8px;font-size:11px}
   body.sinFuerza td.v{font-size:10px}
   body.sinFuerza td{padding-left:3px;padding-right:3px}
@@ -109,19 +105,9 @@
   td:first-child{text-align:left;white-space:nowrap;font-weight:600;font-size:12.5px}
   td .punto{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
   td input[type=number]{width:62px;padding:4px 6px;font-size:12.5px;text-align:right}
-  td input[type=range]{width:100%;display:block;margin-top:3px}
   td.v{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:12.5px;white-space:nowrap}
   td.v .art{display:block;font-family:Inter,sans-serif;font-size:10px;font-weight:600;
     color:var(--muted);line-height:1.2}
-  .fijo{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;
-    color:var(--muted);cursor:pointer;white-space:nowrap}
-  .fijo input{appearance:none;-webkit-appearance:none;width:28px;height:16px;border-radius:999px;
-    background:#26334a;position:relative;cursor:pointer;margin:0;flex:none}
-  .fijo input::after{content:"";position:absolute;top:2.5px;left:3px;width:12px;height:12px;
-    border-radius:50%;background:#8b98a9;transition:all .15s}
-  .fijo input:checked{background:#2f6fd0}
-  .fijo input:checked::after{left:14px;background:#fff}
-  .fijo input:disabled{opacity:.55;cursor:default}
   tr.es-fijo td:first-child{color:var(--accent)}
   .puntoSem{display:inline-block;width:9px;height:9px;border-radius:50%;
     margin-right:6px;vertical-align:-1px;background:#8b98a9}
@@ -133,7 +119,6 @@
   .emgFila .art{font-weight:800;text-transform:capitalize;line-height:1.28}
   .emgFila .motivo{display:inline;margin-left:6px;color:var(--muted);font-size:10.5px;
     font-weight:600;text-transform:none;line-height:1.28}
-  .emgFila .cand{color:var(--text);line-height:1.28}
   .emgFila .medir{display:inline;margin-left:6px;color:var(--muted);font-size:10.5px;line-height:1.28}
   .emgRegistro{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:2px}
   .emgRegistro input[type=number]{width:54px;padding:3px 5px;font-size:11.5px}
@@ -148,21 +133,12 @@
   .movSelect{flex:1 1 140px;min-width:0;padding:5px 7px;border-radius:8px;
     border:1px solid var(--line);background:var(--surface2);color:var(--text);
     font:700 12px Inter,sans-serif}
-  .movFicha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-  .movFicha .num{text-transform:none;letter-spacing:0;font-size:8.5px}
-  .movFicha .num b{font-family:Inter,sans-serif;font-size:10px;font-weight:700;
-    white-space:normal;line-height:1.2;min-height:25px;display:flex;
-    align-items:center;justify-content:center}
-  .movFicha .num span{text-transform:uppercase;letter-spacing:.06em}
   .movFila{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
   .movFila .modo{flex-wrap:wrap;min-width:0}
   .movFila button{padding:6px 9px;font-size:12px}
   .movFila input[type=range]{flex:1;min-width:90px;width:auto}
-  .movPct{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:12px;min-width:38px;text-align:right}
   .graficaWrap{position:relative;min-height:0}
   #graficaMj{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;border:1px solid var(--line);border-radius:8px}
-  .mjMax{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-  .mjMax .num b{font-size:11px;padding:2px}
   .formula{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;
     color:var(--accent);white-space:nowrap}
   /* Optimizador de técnica (21 Dic 2026): bloque compacto en la
@@ -179,8 +155,6 @@
   .optMejoras{margin:0;padding-left:18px;font-size:11.5px;line-height:1.45;color:var(--text)}
   .optMejoras li{margin:1px 0}
   .optMejoras .efecto{color:var(--muted);font-weight:600}
-  .optEstado{color:var(--muted);font-size:11px;line-height:1.4;min-height:15px}
-  .optEstado b{color:var(--text)}
   /* Capas de momento (21 Dic 2026): externa, peso propio de Leva,
      total y N·m/kg en sublíneas compactas; nada empuja bloques. */
   .capasLinea{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
@@ -190,7 +164,7 @@
   td.v .capa{display:block;font-family:Inter,sans-serif;font-size:9.5px;
     font-weight:600;color:var(--muted);line-height:1.25;white-space:nowrap}
   tr.sin-declarar{opacity:.72}
-  .mjMax .num b small,.optBoxes .num b small{display:block;font-size:8.5px;
+  .optBoxes .num b small{display:block;font-size:8.5px;
     font-weight:600;color:var(--muted);line-height:1.2}
   .sinDatoLinea{margin-top:4px;font-size:10.5px;font-weight:600;color:var(--muted)}
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#223047;border-radius:8px}
@@ -212,7 +186,7 @@
     .optMejoras{font-size:10.5px;line-height:1.25}
     .optMejoras li{margin:0}
     .colCentro td{padding-top:1px;padding-bottom:1px}
-    .emgFila .art,.emgFila .cand{line-height:1.22}
+    .emgFila .art{line-height:1.22}
     .movFila button{padding:3px 6px}
     .vectorGrid .num b{padding:2px}
     .emgFila .motivo,.emgFila .medir{font-size:10px}
@@ -225,7 +199,6 @@
     .optFila .modo button{padding:3px 5px;font-size:10px}
     .optBoxes .num b{font-size:10.5px;padding:1px}
     .optBoxes .num span{font-size:6.5px}
-    .optEstado{font-size:10px;min-height:0}
     .optFila select{padding:3px 4px;font-size:10.5px}
     .optFila input[type=number]{width:54px;padding:3px 4px}
   }
@@ -246,14 +219,12 @@
     .col{gap:7px}.card{padding:7px 10px}h3{margin-bottom:4px}
     .perfilGrid .num b{font-size:10.5px;padding:1px}
     .colCentro td{padding-top:1px;padding-bottom:1px}
-    td input[type=range]{margin-top:1px}
     .emgFila{padding:2px 6px;font-size:9.5px}
     .emgFila .motivo,.emgFila .medir{font-size:9.5px}
     .emgRegistro input[type=number]{padding:1px 3px}
     .emgRegistro select{padding:1px 3px}
     .colDer .movGrid{grid-template-rows:auto auto auto minmax(22px,1fr) auto}
     .optMejoras{font-size:10px;line-height:1.2}
-    .optEstado{font-size:9.5px}
     .capasLinea{margin-top:3px;font-size:9.5px}
     .sinDatoLinea{margin-top:2px;font-size:9.5px}
     .card{padding:6px 9px}h3{margin-bottom:3px;font-size:10px}
@@ -262,19 +233,16 @@
     .perfilGrid .num span{font-size:6.5px;margin-top:1px}
     th{padding:2px 3px}td{font-size:11.5px}
     td input[type=number]{font-size:11px;padding:1px 3px}
-    td input[type=range]{height:14px}
     td.v{font-size:11.5px}td.v .capa{font-size:8.5px}
     .optFila button{padding:3px 5px;font-size:10.5px}
     .optBoxes .num b{font-size:10px;padding:0}
     .optMejoras{font-size:9.5px;line-height:1.15}
-    .optEstado{font-size:9px}
     .emgFila{padding:1px 5px}
     .emgRegistro input[type=number]{font-size:9.5px}
     .emgRegistro select{font-size:9.5px}
     .estadoEmg{font-size:9px}
     .vectorGrid .num b{padding:1px;font-size:11px}
     .movFila button{padding:2px 5px;font-size:10.5px}
-    .mjMax .num b{font-size:10px;padding:1px}
     .optMejoras{line-height:1.1}.optGrid{gap:3px}
     td:first-child{font-size:10.5px}
     td.v .capa{font-size:8.5px}
@@ -287,10 +255,7 @@
     .movFila>button{padding:2px 4px;font-size:10px}
     .movSelect{min-width:0;padding:3px 4px;font-size:11px}
     .movFila .modo,.movFila>button{flex:none}
-    .movFicha .num b{min-height:20px;font-size:9px;padding:2px}
-    .movFicha{gap:4px}
   }
-  @media(max-width:1550px) and (min-width:1221px){.fijo span{display:none}}
   @media(max-width:1220px){
     body{display:block;min-height:0}
     main{grid-template-columns:1fr;padding:12px}
@@ -299,25 +264,23 @@
     .escena{flex:none;height:56vh;min-height:420px}
   }
   @media(max-width:640px){
-    h1{font-size:13px}.badge{display:none}
+    h1{font-size:13px}
     header{gap:8px;padding:10px 12px}
     .dimensiones{order:3;flex:1 1 100%;margin-left:0}
     .dimensiones a{flex:1 1 auto;text-align:center;padding:6px 8px;font-size:12px}
     main{padding:10px}
     .card{padding:10px}
     .escena{height:52vh;min-height:380px}
-    td input[type=range]{display:none}
     td input[type=number]{width:52px;padding:3px 4px;font-size:11.5px}
     td:first-child{font-size:10.5px}
     td.v{font-size:11px}
     th{font-size:9px;padding:4px 3px;white-space:normal;line-height:1.2;letter-spacing:.04em}
     td{padding:4px 3px}
-    .fijo span{display:none}
     input[type=range]{width:80px}
     .num b{font-size:11px}
     td.v .capa{white-space:normal}
     .capasLinea select{max-width:100%}
-    .optBoxes .num b,.mjMax .num b{white-space:normal}
+    .optBoxes .num b{white-space:normal}
   }
 
   /* Propuesta estética aprobada por Lenin 22 Dic 2026 (auditoría):
@@ -328,32 +291,23 @@
   @media(min-width:1221px){main{grid-template-columns:minmax(430px,1.22fr) minmax(460px,1.08fr) minmax(420px,1fr);gap:10px;padding:10px 14px}}
   header{padding:10px 14px 9px}
   h1{color:var(--text)} h1 .hml{color:var(--text)}
-  .badge{background:transparent;color:var(--accent);border:1px solid rgba(245,197,24,.55)}
   .card{box-shadow:none;padding:10px 12px}
   h3{font-size:10.5px;letter-spacing:.18em;color:var(--faint);margin-bottom:7px}
   h3::after{background:linear-gradient(90deg,var(--line),transparent)}
   .escena{background:#05070a;border-color:#161f2d}
   #graficaMj{background:#05070a}
   .colIzq .card{position:relative}
-  .colIzq .fila{position:absolute;left:22px;bottom:20px;margin:0;gap:6px;z-index:2}
-  .colIzq .preset{background:rgba(16,21,30,.82);backdrop-filter:blur(3px);font-size:11.5px;padding:6px 10px}
   input[type=range]{accent-color:#7d8ca3}
   button.sec.on{border-color:rgba(245,197,24,.6);color:var(--accent);background:transparent}
   .perfilGrid{gap:6px}
   .num span{font-size:8.5px;color:var(--muted);margin-top:3px;letter-spacing:.08em}
   .perfilGrid .num b{font-size:14px;padding:3px 4px;border-radius:7px}
-  .fijo span{display:none}
   th{font-size:10px;color:var(--muted)}
   td{border-bottom-color:#182233}
   td.v{font-size:13px}
   .capasLinea{font-size:10px;color:var(--faint)}
   .emgFila{padding:5px 8px;border-radius:7px}
-  .emgFila .cand{font-size:11px}
   .sinDatoLinea{font-size:10px;color:var(--faint)}
-  .movFicha{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .movFicha .num b{min-height:30px;font-size:10.5px}
-  .mjMax .num b{font-size:12px;padding:4px 2px}
-  .mjMax .num span{font-size:8px}
   .optBoxes .num b{font-size:12px;padding:4px 2px}
   .vectorGrid .num b,.vectorGrid .num input{font-size:14px;padding:5px 4px}
   @media(max-height:950px) and (min-width:1221px){
@@ -365,18 +319,46 @@
     td{padding:1px 3px}td.v{font-size:11.5px}
     .emgGrid{gap:2px}.emgFila{padding:1px 5px}
     .optGrid{gap:3px}.optMejoras{font-size:9.5px;line-height:1.12}
-    .optEstado{font-size:9px;line-height:1.25;min-height:0}
     .optBoxes .num b{font-size:10px;padding:0}
-    .movGrid{gap:3px}.movFicha .num b{min-height:20px;font-size:9px;padding:2px}
     .colDer .movGrid{grid-template-rows:auto auto auto minmax(34px,1fr) auto}
-    .mjMax .num b{font-size:10px;padding:1px}
     .vectorGrid{margin-top:4px}.vectorGrid .num b,.vectorGrid .num input{font-size:11px;padding:1px}
+  }
+
+  /* Eliminación de sobrantes aprobada por Lenin (23 Dic 2026):
+     sin badge, presets, ficha, máximos, ΔM, nota, sliders θ,
+     columna Fijo, candidato EMG ni bloque Vector en Patrones.
+     El espacio liberado va al mecanismo (columna izquierda más
+     ancha) y a la gráfica Mⱼ(t) (fila 1fr de Movimiento; en
+     Patrones también toma el alto del bloque Vector ausente y
+     en Peso el de los derivados, que solo viven en Máquina). */
+  @media(min-width:1221px){main{grid-template-columns:minmax(450px,1.35fr) minmax(440px,1fr) minmax(420px,1.05fr)}}
+  .colDer .movGrid{grid-template-rows:auto auto auto minmax(56px,1fr)}
+  @media(max-height:950px) and (min-width:1221px){
+    .colDer .movGrid{grid-template-rows:auto auto auto minmax(34px,1fr)}
+  }
+  .apoyoLinea{font-size:11px;font-weight:600;color:var(--muted);
+    line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .emgRegistro[hidden]{display:none}
+  #emgToggle{padding:4px 9px;font-size:11.5px}
+  td input[type=number]{width:100%;max-width:58px}
+  td:first-child{white-space:normal;line-height:1.2}
+  .capasLinea{justify-content:space-between}
+  /* Centro con menos bloques: escala mayor para que la tabla no
+     quede en filas vacías en pantallas altas. */
+  @media(min-width:1221px) and (min-height:951px){
+    .perfilGrid .num b{font-size:15px;padding:5px 4px}
+    .colCentro td{font-size:13.5px;padding-top:5px;padding-bottom:5px}
+    .colCentro td.v{font-size:14px}
+    .colCentro td input[type=number]{padding:6px;font-size:13px}
+    .optBoxes .num b{font-size:13px;padding:6px 2px}
+    .optMejoras{font-size:12.5px;line-height:1.55}
+    .emgFila{padding:7px 8px}
   }
 </style>
 </head>
 <body>
 <header>
-  <h1><span class="hml">MECHANIZED LAB</span></h1><span class="badge">HML</span>
+  <h1><span class="hml">MECHANIZED LAB</span></h1>
   <nav class="dimensiones" aria-label="Dimensiones">
     <a href="inicio.html">Inicio</a>
     <a href="panel.html">Panel de análisis</a>
@@ -388,11 +370,6 @@
   <section class="card">
     <h3>Mecanismo · perfil</h3>
     <div class="escena"><canvas id="mecanismo"></canvas></div>
-    <div class="fila" style="margin-top:6px">
-      <button class="sec preset" data-preset="depie" type="button">De pie</button>
-      <button class="sec preset" data-preset="deadlift" type="button">Deadlift inicio</button>
-      <button class="sec preset" data-preset="frontSquat" type="button">Front squat fondo</button>
-    </div>
   </section>
   </div>
   <div class="col colCentro">
@@ -410,12 +387,6 @@
         <div class="num"><b id="perfilAtleta">—</b><span>Atleta</span></div>
         <div class="num"><b id="perfilMasa">—</b><span>Masa</span></div>
         <div class="num"><b id="perfilAltura">—</b><span>Altura</span></div>
-        <div class="num"><b id="perfilL0">—</b><span>Pie · L₀</span></div>
-        <div class="num"><b id="perfilL1">—</b><span>Tibia · L₁</span></div>
-        <div class="num"><b id="perfilL2">—</b><span>Fémur · L₂</span></div>
-        <div class="num"><b id="perfilL3">—</b><span>Tronco · L₃</span></div>
-        <div class="num"><b id="perfilL4">—</b><span>Brazo · L₄</span></div>
-        <div class="num"><b id="perfilL5">—</b><span>Antebrazo · L₅</span></div>
       </div>
       <div class="estado" id="estadoPerfil"></div>
     </section>
@@ -423,12 +394,12 @@
       <h3>Tabla · <span class="formula">Mⱼ = Σ mₙ</span> · cuasiestático</h3>
       <table id="tabla">
         <colgroup>
-          <col style="width:16%"><col style="width:9.5%"><col style="width:11.5%">
-          <col style="width:8.5%"><col style="width:9.5%"><col style="width:9.5%">
-          <col style="width:9.5%"><col style="width:26%">
+          <col style="width:21%"><col style="width:10.5%"><col style="width:11%">
+          <col style="width:11%"><col style="width:11%">
+          <col style="width:10.5%"><col style="width:25%">
         </colgroup>
         <thead><tr>
-          <th>Eslabón</th><th>Long. cm</th><th>θₙ (°)</th><th>Fijo</th>
+          <th>Eslabón</th><th>Long. cm</th><th>θₙ (°)</th>
           <th>Axial (N)</th><th>Transv. (N)</th><th>mₙ (N·m)</th><th>Mⱼ (N·m)</th>
         </tr></thead>
         <tbody id="tablaBody"></tbody>
@@ -452,18 +423,6 @@
             <button type="button" data-objetivo="cadera" title="Proteger cadera">Cadera</button>
             <button type="button" data-objetivo="rodilla" title="Proteger rodilla">Rodilla</button>
           </div>
-        </div>
-        <div class="optFila">
-          <label class="campo">Masa kg
-            <input id="optMasa" type="number" min="0" step="0.5" placeholder="sin dato">
-          </label>
-          <label class="campo">De Leva
-            <select id="optSexo" aria-label="Tabla de Leva">
-              <option value="">sexo sin dato</option>
-              <option value="hombre">hombre</option>
-              <option value="mujer">mujer</option>
-            </select>
-          </label>
           <button id="optCorrer" type="button">Optimizar</button>
           <button class="sec" id="optPoseActual" type="button" title="Usar pose actual como técnica actual">Pose actual</button>
           <button class="sec" id="optAplicar" type="button" disabled title="Aplicar pose óptima">Aplicar</button>
@@ -472,12 +431,8 @@
           <div class="num"><b id="optEnvTronco">—</b><span>Envolvente tronco θ₃</span></div>
           <div class="num"><b id="optEnvRodilla">—</b><span>Envolvente rodilla θ₁</span></div>
           <div class="num"><b id="optEnvCadera">—</b><span>Envolvente flex. cadera</span></div>
-          <div class="num"><b id="optDeltaTobillo">—</b><span>ΔM tobillo vs actual</span></div>
-          <div class="num"><b id="optDeltaRodilla">—</b><span>ΔM rodilla vs actual</span></div>
-          <div class="num"><b id="optDeltaCadera">—</b><span>ΔM cadera vs actual</span></div>
         </div>
         <ol class="optMejoras" id="optMejoras"><li>—</li><li>—</li><li>—</li></ol>
-        <div class="optEstado" id="optEstado">Front squat · demanda Mⱼ cuasiestática; sin r(θ) ni fuerza muscular.</div>
       </div>
     </section>
     </div>
@@ -485,6 +440,9 @@
     <section class="card">
       <h3>Semáforo · EMG</h3>
       <div class="emgGrid" id="emgGrid"></div>
+      <div class="fila" style="margin-top:6px">
+        <button class="sec" id="emgToggle" type="button" aria-expanded="false">Registrar EMG</button>
+      </div>
       <div class="sinDatoLinea">candidato probable, no medido sin %MVC · muñeca y pronosupinación sin dato</div>
     </section>
     <section class="card cardMov">
@@ -497,28 +455,20 @@
           </div>
           <select class="movSelect" id="movSelect" aria-label="Movimiento"></select>
           <button class="sec" id="movPlay" type="button" aria-pressed="false">▶ Reproducir</button>
-          <button class="sec on" id="movLoop" type="button" aria-pressed="true">Bucle</button>
           <div class="modo" id="varianteEje" role="group" aria-label="Dirección frente al eje del cuerpo">
             <button type="button" data-variante="paralelo" class="on">Paralelo al eje</button>
             <button type="button" data-variante="perpendicular">Perpendicular</button>
           </div>
         </div>
-        <div class="movFicha" aria-label="Ficha del movimiento">
-          <div class="num"><b id="fichaPunto">—</b><span id="fichaPuntoLabel">Punto del vector</span></div>
-          <div class="num"><b id="fichaFuente">—</b><span id="fichaFuenteLabel">Dirección / fuente</span></div>
-          <div class="num"><b id="fichaApoyo">—</b><span>Apoyo / fijación</span></div>
-        </div>
+        <div class="apoyoLinea" id="apoyoLinea"></div>
         <div class="movFila">
           <input id="movTiempo" type="range" min="0" max="1000" step="1" value="0" aria-label="Instante del ciclo">
-          <span class="movPct" id="movPct">0%</span>
           <div class="modo" role="group" aria-label="Velocidad">
-            <button type="button" data-vel="0.25">0.25×</button>
             <button type="button" data-vel="0.5">0.5×</button>
             <button type="button" data-vel="1" class="on">1×</button>
           </div>
         </div>
         <div class="graficaWrap"><canvas id="graficaMj" aria-label="Gráfica Mj en el ciclo"></canvas></div>
-        <div class="mjMax" id="mjMax"></div>
       </div>
     </section>
     <section class="card" id="cardVector">
@@ -531,9 +481,8 @@
         <label class="campo">F (kg)
           <input id="fuerza" type="number" min="0" step="0.5" placeholder="sin dato">
         </label>
-        <button class="sec" id="ejemploF" type="button">Ejemplo F=20 kg</button>
       </div>
-      <div class="vectorGrid">
+      <div class="vectorGrid" id="vectorGrid">
         <div class="num"><input id="fx" type="number" step="1" placeholder="—" aria-label="Fx en newtons" disabled><span>Fx (N)</span></div>
         <div class="num"><input id="fy" type="number" step="1" placeholder="—" aria-label="Fy en newtons" disabled><span>Fy (N)</span></div>
         <div class="num"><b id="fMag">—</b><span>|F| (N)</span></div>
@@ -542,7 +491,7 @@
       </div>
       <div class="fila" style="margin-top:6px">
         <button class="sec" id="compToggle" type="button" aria-pressed="false">Componentes por eslabón</button>
-        <div class="modo apagado" id="compSel" role="group" aria-label="Eslabón de la descomposición">
+        <div class="modo" id="compSel" style="display:none" role="group" aria-label="Eslabón de la descomposición">
           <button type="button" data-comp="1">L₁</button>
           <button type="button" data-comp="2">L₂</button>
           <button type="button" data-comp="3">L₃</button>
@@ -571,11 +520,6 @@ const ESLABONES = [
   {id:"L4", sub:"₄", nombre:"Brazo",     color:"#22d3ee", len:30, phi:6,  fijo:false, sentido:-1, distal:"codo"},
   {id:"L5", sub:"₅", nombre:"Antebrazo", color:"#60a5fa", len:26, phi:10, fijo:false, sentido:-1, distal:"muñeca"}
 ];
-const PRESETS = {
-  depie:      [0, 0, 0, 0, 6, 10],
-  deadlift:   [0, 8, -50, 56, -18, -13],
-  frontSquat: [0, 19, -92, 27, 111, 256]
-};
 const estado = { F:null, modo:"peso", Fx:0, Fy:0, compEslabon:false, compSel:5,
   capacidad:{}, emg:{}, masaKg:null, sexo:null, fijacion:"muscular",
   /* Mano L6 (GLOSARIO-CADENA-HML.md, 21 Dic 2026): muñeca->punto
@@ -597,7 +541,7 @@ const clampPhi = d => Math.max(-140, Math.min(265, d)); // rotación continua: r
    y codo no pasan de 180° de ángulo interno, es decir flexión
    articular nunca negativa. Distinto del semáforo, que marca
    exposición (amarillo/rojo) dentro de lo posible. Ninguna vía
-   —slider, arrastre, preset, animación, optimizador— entra ahí:
+   —número, arrastre, animación, optimizador— entra ahí:
    el mecanismo se detiene en el tope. */
 function limitarPhi(i, valor, phis){
   let v = clampPhi(valor);
@@ -895,18 +839,18 @@ function semaforoArticular(art){
   } else if (exc > marco){
     color = "rojo";
     motivo = base + " > Norkin " + marco + "°" +
-      (capacidad !== null ? " y capacidad " + fmt1(capacidad) + "°" : " · capacidad sin dato");
+      (capacidad !== null ? " y capacidad " + fmt1(capacidad) + "°" : "");
   } else if (capacidad !== null && exc > capacidad){
     color = "amarillo";
     motivo = base + " > capacidad " + fmt1(capacidad) + "°, dentro de Norkin " + marco + "°";
   } else if (marco > 0 && exc > marco - MARGEN_BORDE){
     color = "amarillo";
     motivo = base + " · borde Norkin (margen " + MARGEN_BORDE + "°)" +
-      (capacidad === null ? " · capacidad sin dato" : "");
+      (capacidad === null ? "" : " · capacidad " + fmt1(capacidad) + "°");
   } else {
     color = "verde";
     motivo = base +
-      (capacidad === null ? " · capacidad sin dato" : " · capacidad " + fmt1(capacidad) + "°");
+      (capacidad === null ? "" : " · capacidad " + fmt1(capacidad) + "°");
   }
   return { art, movimiento:mov, angulo:a, excursion:exc, marco, capacidad,
     rangoFirmado, color, motivo };
@@ -991,10 +935,7 @@ ESLABONES.forEach((e, i) => {
     '<td><input type="number" min="1" step="0.5" data-len="' + i + '" value="' + e.len + '" aria-label="Longitud ' + e.id + (e.id === "L5" ? " codo a muñeca" : "") + ' en cm"></td>' +
     (i === 0
       ? '<td class="v">—</td>'
-      : '<td><input type="number" min="-140" max="265" step="1" data-phi="' + i + '" value="' + e.phi + '" aria-label="Ángulo ' + e.id + '">' +
-        '<input type="range" min="-140" max="265" step="1" data-slider="' + i + '" value="' + e.phi + '" aria-label="Deslizador ' + e.id + '"></td>') +
-    '<td><label class="fijo"><input type="checkbox" data-fijo="' + i + '"' +
-      (e.fijo ? " checked" : "") + (i === 0 ? " disabled" : "") + "><span>Fijo</span></label></td>" +
+      : '<td><input type="number" min="-140" max="265" step="1" data-phi="' + i + '" value="' + e.phi + '" aria-label="Ángulo ' + e.id + '"></td>') +
     '<td class="v" data-axial="' + i + '">—</td>' +
     '<td class="v" data-transv="' + i + '">—</td>' +
     '<td class="v" data-momento="' + i + '">—</td>' +
@@ -1010,10 +951,8 @@ trL6.id = "fila-L6";
 trL6.innerHTML =
   '<td><span class="punto" style="background:#a78bfa"></span>Mano · L₆' +
     '<span style="display:block;margin-left:15px;color:var(--muted);font-size:10.5px;font-weight:600;line-height:1.2">muñeca→agarre · declarar</span></td>' +
-  '<td><input type="number" min="0" step="0.5" data-len6="1" placeholder="sin dato" aria-label="Longitud L6 muñeca a agarre en cm"></td>' +
-  '<td><input type="number" min="-140" max="265" step="1" data-phi6="1" aria-label="Ángulo L6">' +
-    '<input type="range" min="-140" max="265" step="1" data-slider6="1" aria-label="Deslizador L6"></td>' +
-  '<td><label class="fijo"><input type="checkbox" data-fijo6="1"><span>Fijo</span></label></td>' +
+  '<td><input type="number" min="0" step="0.5" data-len6="1" placeholder="—" aria-label="Longitud L6 muñeca a agarre en cm"></td>' +
+  '<td><input type="number" min="-140" max="265" step="1" data-phi6="1" aria-label="Ángulo L6"></td>' +
   '<td class="v" data-axial="6">—</td>' +
   '<td class="v" data-transv="6">—</td>' +
   '<td class="v" data-momento="6">—</td>' +
@@ -1031,16 +970,15 @@ function sincronizarTabla(){
   const sinDatoPatron = movTabla && movTabla.sinDato ? movTabla.sinDato : [];
   const capasEl = $("capasEstado");
   if (capasEl){
+    // Línea reducida (23 Dic 2026): solo lo nuevo, el peso propio.
     capasEl.textContent = fuerzaAnulada()
-      ? "solo ejecución · sin fuerza · θₙ y semáforo"
-      : "cuasiestático · " + cargaDeclarada() + " · " +
-      puntoAplicacion().etiqueta + " · " +
-      (movTabla && movTabla.ppTipo === "noAplica"
+      ? "peso propio: sin dato · solo ejecución"
+      : (movTabla && movTabla.ppTipo === "noAplica"
         ? "peso propio de Leva no se suma: F es el peso corporal"
-        : MjPP ? "peso propio de Leva (" + estado.sexo + ", " + fmt1(estado.masaKg) +
-          " kg, cadena de perfil" + (manoDeclarada() ? "" : ", mano sin dato sin L₆") + ")"
-        : "peso propio de Leva: sin dato (masa/sexo)") +
-      (apoyo ? " · apoyo externo: reparto proximal sin dato" : " · fijación muscular");
+        : MjPP ? "peso propio de Leva: " + estado.sexo + ", " +
+          fmt1(estado.masaKg) + " kg" +
+          (manoDeclarada() ? "" : " · mano sin dato sin L₆")
+        : "peso propio de Leva: sin dato (masa/sexo del perfil)");
   }
   const pintarCapas = (i) => {
     const celda = tbody.querySelector('[data-acum="' + i + '"]');
@@ -1076,13 +1014,9 @@ function sincronizarTabla(){
     if (document.activeElement !== lenIn) lenIn.value = e.len;
     if (i > 0){
       const phiIn = tbody.querySelector('[data-phi="' + i + '"]');
-      const slider = tbody.querySelector('[data-slider="' + i + '"]');
       if (document.activeElement !== phiIn) phiIn.value = Math.round(e.phi);
-      slider.value = e.phi;
-      phiIn.disabled = e.fijo; slider.disabled = e.fijo;
+      phiIn.disabled = e.fijo; // fijación interna (L0 firme), sin toggle
     }
-    const fijoIn = tbody.querySelector('[data-fijo="' + i + '"]');
-    fijoIn.checked = e.fijo;
     let axial = "—",
         transv = axial, mom = axial;
     const Fv = vectorFuerza();
@@ -1112,13 +1046,8 @@ function sincronizarTabla(){
   if (document.activeElement !== len6)
     len6.value = declarada ? estado.mano.lenCm : "";
   const phi6 = tbody.querySelector("[data-phi6]");
-  const slider6 = tbody.querySelector("[data-slider6]");
   if (document.activeElement !== phi6) phi6.value = Math.round(estado.mano.phi);
-  slider6.value = estado.mano.phi;
   phi6.disabled = !declarada || estado.mano.fijo;
-  slider6.disabled = !declarada || estado.mano.fijo;
-  tbody.querySelector("[data-fijo6]").checked = estado.mano.fijo;
-  tbody.querySelector("[data-fijo6]").disabled = !declarada;
   let ax6 = "—", tr6 = ax6, mo6 = ax6;
   if (declarada && FvTabla && puntoAplicacion().indice === 6){
     const c6 = componentesDe(eslabonMano(), FvTabla);
@@ -1142,16 +1071,13 @@ tbody.addEventListener("input", ev => {
   if (t.dataset.len !== undefined){
     const v = parseFloat(t.value);
     if (v > 0) ESLABONES[+t.dataset.len].len = v;
-  } else if (t.dataset.phi !== undefined || t.dataset.slider !== undefined){
-    const i = +(t.dataset.phi !== undefined ? t.dataset.phi : t.dataset.slider);
+  } else if (t.dataset.phi !== undefined){
+    const i = +t.dataset.phi;
     pausarMovimiento();
     if (!ESLABONES[i].fijo){
       const v = parseFloat(t.value);
       if (!isNaN(v)) ESLABONES[i].phi = limitarPhi(i, v);
     }
-  } else if (t.dataset.fijo !== undefined){
-    const i = +t.dataset.fijo;
-    if (i > 0) ESLABONES[i].fijo = t.checked;
   } else if (t.dataset.len6 !== undefined){
     const v = parseFloat(t.value);
     if (isNaN(v) || v <= 0){ estado.mano.lenCm = null; }
@@ -1161,7 +1087,7 @@ tbody.addEventListener("input", ev => {
       }
       estado.mano.lenCm = v;
     }
-  } else if (t.dataset.phi6 !== undefined || t.dataset.slider6 !== undefined){
+  } else if (t.dataset.phi6 !== undefined){
     pausarMovimiento();
     if (manoDeclarada() && !estado.mano.fijo){
       const v = parseFloat(t.value);
@@ -1170,8 +1096,6 @@ tbody.addEventListener("input", ev => {
         estado.mano.offset = estado.mano.phi - ESLABONES[5].phi;
       }
     }
-  } else if (t.dataset.fijo6 !== undefined){
-    estado.mano.fijo = t.checked;
   }
   actualizar();
 });
@@ -1183,23 +1107,24 @@ $("fijacion").addEventListener("change", () => {
 /* ---------- Vector de fuerza: Fx/Fy, modos Peso y Máquina ---------- */
 function fmt1(v){ return (Math.round(v * 10) / 10).toString().replace(/\.0$/, ""); }
 function sincronizarVector(){
+  // En Patrones el bloque Vector no existe en pantalla (23 Dic
+  // 2026): solo ejecución; la F capturada se conserva en estado
+  // y el bloque vuelve en Movimientos complementarios. El alto
+  // liberado lo toma la gráfica Mⱼ(t) (columna derecha 1fr).
   if (fuerzaAnulada()){
-    $("cardVector").classList.add("anulada");
-    ["modoPeso","modoMaquina","fuerza","ejemploF","fx","fy"]
-      .forEach(id => { $(id).disabled = true; });
-    $("fuerza").value = ""; $("fx").value = ""; $("fy").value = "";
-    $("fMag").textContent = "—"; $("fKg").textContent = "—";
-    $("fDir").textContent = "—";
+    $("cardVector").style.display = "none";
     return;
   }
-  $("cardVector").classList.remove("anulada");
+  $("cardVector").style.display = "";
   $("modoPeso").disabled = false; $("modoMaquina").disabled = false;
   const Fv = vectorFuerza();
   const enPeso = estado.modo === "peso";
   $("modoPeso").classList.toggle("on", enPeso);
   $("modoMaquina").classList.toggle("on", !enPeso);
   $("fuerza").disabled = !enPeso;
-  $("ejemploF").disabled = !enPeso;
+  // Derivados Fx/Fy/|F|/equiv./dirección solo en Máquina: en Peso
+  // son la misma F capturada y sobran.
+  $("vectorGrid").style.display = enPeso ? "none" : "";
   $("fx").disabled = enPeso;
   $("fy").disabled = enPeso;
   if (document.activeElement !== $("fuerza"))
@@ -1223,10 +1148,6 @@ $("fuerza").addEventListener("input", () => {
   const v = parseFloat($("fuerza").value);
   estado.F = isNaN(v) || v < 0 ? null : v;
   actualizar();
-});
-$("ejemploF").addEventListener("click", () => {
-  if (fuerzaAnulada()) return;
-  estado.F = 20; $("fuerza").value = 20; actualizar();
 });
 function setModo(modo){
   if (fuerzaAnulada() || modo === estado.modo) return;
@@ -1264,15 +1185,7 @@ $("fy").addEventListener("input", () => {
    trae axial/transversal/momento de todos. Por defecto L5:
    en curl el momento que importa es el del codo. */
 function sincronizarComp(){
-  if (fuerzaAnulada()){
-    $("puntoAplicacion").textContent = "sin fuerza · solo ejecución";
-    $("compToggle").disabled = true;
-    $("compToggle").classList.remove("on");
-    $("compToggle").setAttribute("aria-pressed", "false");
-    $("compSel").classList.add("apagado");
-    document.querySelectorAll("[data-comp]").forEach(b => b.disabled = true);
-    return;
-  }
+  if (fuerzaAnulada()) return; // bloque Vector oculto en patrones
   $("compToggle").disabled = false;
   const tope = puntoAplicacion().indice;
   if (estado.compSel > tope) estado.compSel = tope;
@@ -1281,7 +1194,8 @@ function sincronizarComp(){
   $("puntoAplicacion").textContent = puntoAplicacion().etiqueta;
   $("compToggle").classList.toggle("on", estado.compEslabon);
   $("compToggle").setAttribute("aria-pressed", estado.compEslabon ? "true" : "false");
-  $("compSel").classList.toggle("apagado", !estado.compEslabon);
+  // Selector L1-L6 solo visible con el triángulo encendido.
+  $("compSel").style.display = estado.compEslabon ? "flex" : "none";
   document.querySelectorAll("[data-comp]").forEach(b =>
     b.classList.toggle("on", +b.dataset.comp === estado.compSel));
 }
@@ -1292,18 +1206,6 @@ $("compToggle").addEventListener("click", () => {
 });
 document.querySelectorAll("[data-comp]").forEach(b =>
   b.addEventListener("click", () => { estado.compSel = +b.dataset.comp; actualizar(); }));
-
-/* ---------- Presets de esquema (respetan eslabones fijos) ---------- */
-document.querySelectorAll(".preset").forEach(btn => {
-  btn.addEventListener("click", () => {
-    pausarMovimiento();
-    const p = poseConTopes(PRESETS[btn.dataset.preset].slice(1));
-    ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = limitarPhi(i, p[i - 1]); });
-    if (manoDeclarada() && !estado.mano.fijo)
-      estado.mano.phi = clampPhi(ESLABONES[5].phi + estado.mano.offset);
-    actualizar();
-  });
-});
 
 /* ---------- Dibujo 2D de perfil ---------- */
 const canvas = $("mecanismo"), ctx = canvas.getContext("2d");
@@ -1387,8 +1289,6 @@ function dibujar(){
   for (let x = 14; x < W - 8; x += 18){
     ctx.beginPath(); ctx.moveTo(x, sueloY); ctx.lineTo(x - 7, sueloY + 8); ctx.stroke();
   }
-  ctx.fillStyle = "#8b98a9"; ctx.textAlign = "right";
-  ctx.fillText("X · suelo", W - 10, sueloY - 7);
 
   // Pie L0 firme (pull-up: pies libres, sin pie firme que dibujar)
   const movPie = movimientoActual();
@@ -1409,9 +1309,6 @@ function dibujar(){
       ctx.fillText(movPie.etiquetaPie, puntaS.x, sueloY + 24);
     } else {
       ctx.beginPath(); ctx.moveTo(tS.x, tS.y - 3); ctx.lineTo(pS.x, pS.y - 3); ctx.stroke();
-      ctx.fillStyle = ESLABONES[0].color; ctx.textAlign = "center";
-      ctx.font = "700 11px Inter,sans-serif";
-      ctx.fillText("L₀ pie firme", (tS.x + pS.x) / 2, sueloY + 24);
     }
   }
 
@@ -1813,8 +1710,7 @@ ARTICULACIONES.forEach(art => {
   fila.innerHTML =
     '<div class="art"><span class="puntoSem" data-emg-punto="' + art + '"></span>' + art +
       '<span class="motivo" data-emg-motivo="' + art + '"></span></div>' +
-    '<div class="cand"><span data-emg-cand="' + art + '"></span></div>' +
-    '<div class="emgRegistro">' +
+    '<div class="emgRegistro" hidden>' +
       '<label class="campo">%MVC <input type="number" min="0" step="1" placeholder="sin dato" data-emg-pct="' + art + '" aria-label="%MVC medido ' + art + '"></label>' +
       '<select data-emg-metodo="' + art + '" aria-label="Método EMG ' + art + '">' +
         '<option value="">método</option><option value="superficie">superficie</option>' +
@@ -1837,10 +1733,8 @@ $("emgGrid").addEventListener("input", ev => {
 function sincronizarCapas(){
   ARTICULACIONES.forEach(art => {
     const sem = semaforoArticular(art);
-    const cand = candidatoEMG(art);
     document.querySelector('[data-emg-punto="' + art + '"]').style.background = COLOR_SEM[sem.color];
     document.querySelector('[data-emg-motivo="' + art + '"]').textContent = sem.motivo;
-    document.querySelector('[data-emg-cand="' + art + '"]').textContent = cand.cand;
     const reg = estado.emg[art];
     const el = document.querySelector('[data-emg-estado="' + art + '"]');
     if (reg && reg.pct !== null && reg.metodo)
@@ -1850,14 +1744,15 @@ function sincronizarCapas(){
     else
       el.textContent = "";
   });
-  const caps = Object.keys(estado.capacidad).filter(k => estado.capacidad[k] !== null && estado.capacidad[k] !== undefined);
-  const elCap = $("capacidadEstado");
-  if (elCap) elCap.textContent = caps.length
-    ? caps.map(k => k.replace("_", " ").replace("flexion", "flexión")
-        .replace("extension", "extensión").replace("dorsiflexion", "dorsiflexión")
-        + " " + fmt1(estado.capacidad[k]) + "°").join(" · ")
-    : "sin dato";
 }
+$("emgToggle").addEventListener("click", () => {
+  const abierto = $("emgToggle").getAttribute("aria-expanded") === "true";
+  $("emgToggle").setAttribute("aria-expanded", abierto ? "false" : "true");
+  $("emgToggle").classList.toggle("on", !abierto);
+  document.querySelectorAll(".emgRegistro")
+    .forEach(el => { el.hidden = abierto; });
+  dibujarGraficaMj(); // la gráfica cede/recupera el alto del registro
+});
 
 /* ---------- Movimiento: poses clave interpoladas θₙ(t) ----------
    Esquema declarado, no medición ni técnica prescrita. Poses
@@ -1996,14 +1891,6 @@ function movimientoVariante(base, variante){
 }
 const COLOR_MJ = { tobillo:"#f87171", rodilla:"#fb923c", cadera:"#f5c518",
   hombro:"#22d3ee", codo:"#60a5fa" };
-ARTICULACIONES.forEach(art => {
-  const d = document.createElement("div");
-  d.className = "num";
-  d.innerHTML = '<b data-mjmax="' + art + '">—</b><span style="color:' +
-    COLOR_MJ[art] + '">' + art + " máx</span>";
-  $("mjMax").appendChild(d);
-});
-
 /* Adaptación de técnica por eslabones en patrones (Lenin,
    22 Dic 2026): sin fuerza, la adaptación es por geometría y
    restricciones, no por momentos. Las poses clave se resuelven
@@ -2660,28 +2547,14 @@ function sincronizarMovimientoUI(){
   varEl.style.display = mov.patronBase ? "flex" : "none";
   document.querySelectorAll("[data-variante]").forEach(b =>
     b.classList.toggle("on", b.dataset.variante === mov.variante));
-  if (mov.carpeta === "patrones"){
-    $("fichaPuntoLabel").textContent = "Fuerza";
-    $("fichaFuenteLabel").textContent = "Dirección vs eje";
-    $("fichaPunto").textContent = "sin fuerza · solo ejecución";
-    $("fichaFuente").textContent = mov.eje || "—";
-  } else {
-    $("fichaPuntoLabel").textContent = "Punto del vector";
-    $("fichaFuenteLabel").textContent = "Dirección / fuente";
-    $("fichaPunto").textContent = puntoAplicacion().etiqueta;
-    $("fichaFuente").textContent = mov.fuente +
-      (estado.modo === "maquina" ? " · Máquina: vector libre" : "");
-  }
-  $("fichaApoyo").textContent = mov.apoyo;
+  $("apoyoLinea").textContent = "Apoyo: " + mov.apoyo +
+    (mov.carpeta === "patrones" ? " · sin fuerza" : "");
   document.querySelectorAll("[data-vel]").forEach(b =>
     b.classList.toggle("on", +b.dataset.vel === estadoMov.velocidad));
   $("movPlay").textContent = estadoMov.reproduciendo ? "❚❚ Pausar" : "▶ Reproducir";
   $("movPlay").setAttribute("aria-pressed", estadoMov.reproduciendo ? "true" : "false");
-  $("movLoop").classList.toggle("on", estadoMov.bucle);
-  $("movLoop").setAttribute("aria-pressed", estadoMov.bucle ? "true" : "false");
   if (document.activeElement !== $("movTiempo"))
     $("movTiempo").value = Math.round(estadoMov.t * 1000);
-  $("movPct").textContent = Math.round(estadoMov.t * 100) + "%";
 }
 function pausarMovimiento(){
   if (!estadoMov.reproduciendo) return;
@@ -2694,10 +2567,7 @@ function pasoMovimiento(ts){
   const dt = estadoMov.ultimo ? ts - estadoMov.ultimo : 0;
   estadoMov.ultimo = ts;
   estadoMov.t += dt * estadoMov.velocidad / estadoMov.duracion;
-  if (estadoMov.t >= 1){
-    if (estadoMov.bucle) estadoMov.t = estadoMov.t % 1;
-    else { estadoMov.t = 1; estadoMov.reproduciendo = false; }
-  }
+  if (estadoMov.t >= 1) estadoMov.t = estadoMov.t % 1; // bucle siempre
   aplicarPoseMovimiento();
   actualizar();
   if (estadoMov.reproduciendo) estadoMov.raf = requestAnimationFrame(pasoMovimiento);
@@ -2736,9 +2606,6 @@ $("movPlay").addEventListener("click", () => {
   estadoMov.reproduciendo = true; estadoMov.ultimo = 0;
   sincronizarMovimientoUI();
   estadoMov.raf = requestAnimationFrame(pasoMovimiento);
-});
-$("movLoop").addEventListener("click", () => {
-  estadoMov.bucle = !estadoMov.bucle; sincronizarMovimientoUI();
 });
 document.querySelectorAll("[data-vel]").forEach(b =>
   b.addEventListener("click", () => {
@@ -2784,14 +2651,13 @@ function dibujarGraficaMj(){
   g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
   const serie = serieMj();
   if (!serie){
+    g.strokeStyle = "#26334a"; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(6, H / 2); g.lineTo(W - 6, H / 2); g.stroke();
     g.fillStyle = "#8b98a9"; g.font = "600 11px Inter,sans-serif";
     g.textAlign = "center";
     g.fillText(fuerzaAnulada()
       ? "Mⱼ(t) · sin dato (patrón sin fuerza)"
       : "Mⱼ(t) · sin dato (sin F)", W / 2, H / 2 + 4);
-    ARTICULACIONES.forEach(art =>
-      document.querySelector('[data-mjmax="' + art + '"]').innerHTML =
-        "—<small>— N·m/kg</small>");
     return;
   }
   let maxAbs = 1;
@@ -2805,24 +2671,13 @@ function dibujarGraficaMj(){
   const apoyoGraf = estado.fijacion === "apoyo";
   const sinDatoGraf = puntoAplicacion().sinDato;
   ARTICULACIONES.forEach((art, j) => {
-    if (sinDatoGraf.includes(j + 1) || (apoyoGraf && art !== "codo")){
-      document.querySelector('[data-mjmax="' + art + '"]').innerHTML =
-        "sin dato<small>" + (sinDatoGraf.includes(j + 1)
-          ? "apoyo del patrón" : "apoyo externo") + "</small>";
-      return;
-    }
+    if (sinDatoGraf.includes(j + 1) || (apoyoGraf && art !== "codo")) return;
     g.strokeStyle = COLOR_MJ[art]; g.lineWidth = 1.8; g.beginPath();
     serie[j].forEach((v, k) => {
       const x = X(k / 100), y = Y(v);
       if (k === 0) g.moveTo(x, y); else g.lineTo(x, y);
     });
     g.stroke();
-    const maximo = Math.max.apply(null,
-      serie[j].filter(v => v !== null).map(Math.abs));
-    const normMax = normalizado(maximo);
-    document.querySelector('[data-mjmax="' + art + '"]').innerHTML =
-      fmt1(maximo) + "<small>" +
-      (normMax === null ? "— N·m/kg" : fmt(normMax) + " N·m/kg") + "</small>";
   });
   g.strokeStyle = "#ffffff"; g.lineWidth = 1.4;
   g.beginPath(); g.moveTo(X(estadoMov.t), 3); g.lineTo(X(estadoMov.t), H - 3); g.stroke();
@@ -3092,43 +2947,29 @@ function mejorasTecnica(patron, objetivo, actualPose, mejor, envolvente){
   return { dentro:false, lista:lista.slice(0, 5) };
 }
 function sincronizarOptUI(){
+  // Masa y sexo solo del perfil cargado (23 Dic 2026): sin captura
+  // manual en este bloque; sin masa/sexo, peso propio sin dato.
   document.querySelectorAll("[data-opt]").forEach(b =>
     b.classList.toggle("on", b.dataset.opt === estadoOpt.patron));
   document.querySelectorAll("[data-objetivo]").forEach(b =>
     b.classList.toggle("on", b.dataset.objetivo === estadoOpt.objetivo));
-  if (document.activeElement !== $("optMasa"))
-    $("optMasa").value = estado.masaKg === null ? "" : fmt1(estado.masaKg);
-  if (document.activeElement !== $("optSexo"))
-    $("optSexo").value = estado.sexo || "";
 }
 function pintarOptimizador(res){
   estadoOpt.resultado = res;
   const ol = $("optMejoras"); ol.innerHTML = "";
   if (!res || !res.mejor){
-    ol.innerHTML = "<li>—</li><li>—</li><li>—</li>";
-    ["optEnvTronco","optEnvRodilla","optEnvCadera",
-     "optDeltaTobillo","optDeltaRodilla","optDeltaCadera"]
+    ["optEnvTronco","optEnvRodilla","optEnvCadera"]
       .forEach(id => $(id).textContent = "—");
     $("optAplicar").disabled = true;
-    $("optEstado").innerHTML = !res
-      ? "<b>Sin dato:</b> captura F o masa + sexo de Leva para optimizar."
-      : "<b>Sin pose válida</b> dentro de las restricciones y la capacidad.";
+    ol.innerHTML = !res
+      ? "<li><b>Sin dato:</b> falta F o perfil con masa y sexo para optimizar.</li>"
+      : "<li><b>Sin pose válida</b> dentro de las restricciones y la capacidad.</li>";
     return;
   }
   const rg = r => fmt1(r[0]) + "° a " + fmt1(r[1]) + "°";
   $("optEnvTronco").textContent = rg(res.envolvente.tronco);
   $("optEnvRodilla").textContent = rg(res.envolvente.rodilla);
   $("optEnvCadera").textContent = rg(res.envolvente.caderaFlex);
-  [["optDeltaTobillo","tobillo"],["optDeltaRodilla","rodilla"],
-   ["optDeltaCadera","cadera"]].forEach(([id, art]) => {
-    const d = res.delta[art];
-    const normD = normalizado(d.d);
-    $(id).innerHTML = (d.d >= 0 ? "+" : "") + fmt1(d.d) + " N·m" +
-      (d.pct === null ? "" : " (" + (d.pct >= 0 ? "+" : "") + fmt1(d.pct) + "%)") +
-      "<small>" + (normD === null ? "— N·m/kg"
-        : (normD >= 0 ? "+" : "") + fmt(normD) + " N·m/kg") +
-      " · " + cargaDeclarada() + "</small>";
-  });
   if (res.mejoras.dentro){
     const li = document.createElement("li");
     li.textContent = "La técnica actual ya está dentro de la envolvente.";
@@ -3146,17 +2987,12 @@ function pintarOptimizador(res){
     }
   }
   $("optAplicar").disabled = false;
-  const modelo = "cuasiestático · " + (res.conPesoPropio
-      ? "peso propio de Leva bilateral (" + estado.sexo + ") + " : "solo ") +
-    (res.conCarga ? "carga en " + res.puntoCarga + " · " + cargaDeclarada()
-      : "sin carga externa (F sin dato)") +
-    (res.conPesoPropio ? "" : " · masa/sexo sin dato") +
-    (estado.fijacion === "apoyo"
-      ? " · fijación apoyo externo declarada en tabla" : " · fijación muscular");
-  $("optEstado").innerHTML = "<b>" + MOVIMIENTOS[res.patron].nombre + "</b> · " +
-    modelo + " · actual: " + res.fuenteActual + " · " +
-    res.validas + " poses válidas de " + res.combinaciones +
-    " en " + Math.round(res.ms) + " ms · banda +" + fmt1(res.banda) + " N·m";
+  if (!res.conPesoPropio){
+    const li = document.createElement("li");
+    li.innerHTML = '<span class="efecto">peso propio sin dato ' +
+      "(masa/sexo del perfil)</span>";
+    ol.appendChild(li);
+  }
 }
 document.querySelectorAll("[data-opt]").forEach(b =>
   b.addEventListener("click", () => {
@@ -3168,15 +3004,6 @@ document.querySelectorAll("[data-objetivo]").forEach(b =>
   b.addEventListener("click", () => {
     estadoOpt.objetivo = b.dataset.objetivo; sincronizarOptUI();
   }));
-$("optMasa").addEventListener("input", () => {
-  const v = parseFloat($("optMasa").value);
-  estado.masaKg = isNaN(v) || v <= 0 ? null : v;
-  actualizar();
-});
-$("optSexo").addEventListener("change", () => {
-  estado.sexo = $("optSexo").value || null;
-  actualizar();
-});
 $("optCorrer").addEventListener("click", () => {
   estadoMov.nombre = estadoOpt.patron;
   pintarOptimizador(optimizarTecnica());
@@ -3235,10 +3062,6 @@ function pintarPerfil(perfil){
   elNombre.title = nombre || "";
   $("perfilMasa").textContent = fmtValor(perfil && perfil.masaKg, "kg");
   $("perfilAltura").textContent = fmtValor(perfil && perfil.alturaCm, "cm");
-  ESLABONES.forEach(e => {
-    const v = perfil && perfil.eslabonesCm ? perfil.eslabonesCm[e.id] : null;
-    $("perfil" + e.id).textContent = fmtValor(v, "cm");
-  });
 }
 function aplicarPerfil(perfil, notaExtra){
   estado.capacidad = perfil.capacidadGrados || {};
