@@ -18,7 +18,8 @@ que la auditoría dejó a decisión y verifica con números:
 5. mediana_longitud con mayoría de NaN (antes IndexError / sesgo).
 6. --corte-hz >= fs/2 se rechaza.
 7. Momentos contra solución independiente (cuerpo libre de todo lo
-   distal a cada articulación), estático y dinámico; signo de la
+   distal a cada articulación), estático y dinámico; FRS contra el CM
+   corporal analítico; signo de la
    potencia; aspecto 1080x1920 = mismo resultado que cuadrado; sin
    dimensiones se rechaza.
 
@@ -68,6 +69,12 @@ def posiciones(t):
     }
 
 
+def bilateral(pose):
+    """Vista lateral pura: el lado derecho coincide con el izquierdo."""
+    return {**pose, **{k.replace("LEFT_", "RIGHT_"): v
+                       for k, v in pose.items()}}
+
+
 def generar_csv(path, hueco=None):
     with open(path, "w", newline="") as f:
         w = csv.writer(f)
@@ -75,7 +82,7 @@ def generar_csv(path, hueco=None):
                     "ancho_px", "alto_px"])
         for i in range(N):
             t = i / FS
-            for k, (nombre, (xm, ym)) in enumerate(posiciones(t).items()):
+            for k, (nombre, (xm, ym)) in enumerate(bilateral(posiciones(t)).items()):
                 ruido = 0.0015 * math.sin(2 * math.pi * 13 * t + k)
                 xm, ym = xm + ruido, ym + ruido
                 # a coordenadas normalizadas: el script hace
@@ -127,7 +134,7 @@ def csv_sentadilla(path, dinamica, ancho=1000, alto=1000, dims=True):
         w.writerow(["frame", "tiempo_s", "landmark", "x", "y", "visibilidad"]
                    + (["ancho_px", "alto_px"] if dims else []))
         for i in range(N):
-            for k, (x, y) in sentadilla(i / FS, dinamica).items():
+            for k, (x, y) in bilateral(sentadilla(i / FS, dinamica)).items():
                 w.writerow([i, i / FS, k, (x + 1) / ESCALA * alto / ancho,
                             (1.8 - y) / ESCALA, .99]
                            + ([ancho, alto] if dims else []))
@@ -331,6 +338,20 @@ def main():
                   for c in cols_m[3:]) / FS
     check("potencia: subir genera trabajo positivo", trabajo > 0,
           f"trabajo articular total en la subida = {trabajo:.0f} J")
+    # FRS contra m*(a_CM+g) analítica con los segmentos presentes
+    segs = [sg for sg in cc.segmentos_com("hombre")
+            if "ELBOW" not in sg[1] and "WRIST" not in sg[1]
+            and "INDEX" not in sg[1] or "FOOT" in sg[1]]
+
+    def y_com(t):
+        q = bilateral(sentadilla(t, True))
+        return (sum(m * (q[a][1] + c * (q[b][1] - q[a][1]))
+                    for a, b, m, c in segs) / sum(sg[2] for sg in segs))
+    h = 1e-3
+    err = max(abs(float(filas[i]["frs_y_n"]) - MASA * (G + (
+        y_com(i / FS + h) - 2 * y_com(i / FS) + y_com(i / FS - h)) / h ** 2))
+        for i in range(20, 220))
+    check("FRS desde el CM corporal", err < 5, f"error máximo {err:.2f} N")
     ruta = Path(_TMP.name) / "vertical.csv"
     csv_sentadilla(ruta, True, 1080, 1920)
     vertical = correr(ruta, SALIDAS / "vertical.csv", "--apoyo", "simple")

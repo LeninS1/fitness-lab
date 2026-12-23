@@ -75,6 +75,14 @@ de modo que positiva genera; y x se corrige por ancho/alto del video.
 prueba compara los momentos con una solución independiente. Momentos
 y potencias calculados antes de esta fecha no son válidos.
 
+También 23 Dic 2026: (a) la FRS sale del CM corporal, con un conjunto
+fijo de segmentos visibles que sume al menos 60% de la masa; antes solo
+del tronco. (b) Radio de giro *transversal* de de Leva: el "sagittal r"
+de la tabla es respecto al eje sagital, no al plano. (c) Tronco con
+extremos hombros-caderas (CM 43.10% H / 37.82% M). (d) `panel.html` usa
+la misma tabla, filtro y regla de apoyo que `calcular_cinetica.py`. Esto
+sustituye los valores anteriores de tronco y radio en este glosario.
+
 ## Qué no hace esta capa
 
 - No inventa intervalos de momento ni de potencia. Los intervalos

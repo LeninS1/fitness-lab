@@ -25,7 +25,7 @@ Corrección 21 Dic 2026 (orden Lenin, bloque B auditoría):
    global estimada. Nunca se reparte /2.
 3. --carga-kg entra en la FRS estimada: masa total = masa corporal
    + carga. Supuesto declarado: la carga se mueve con el CM del
-   tronco (misma aceleración que se usa para la FRS global); no se
+   tronco; no se
    modela su posición ni su momento propio. frs_y_pesos sigue
    contra el peso corporal (sin carga). Las masas segmentales de
    de Leva siguen siendo fracción de la masa corporal.
@@ -53,6 +53,14 @@ Corrección 23 Dic 2026 (revisión contra bibliografía):
    del CSV (ancho_px, alto_px) o de --ancho-px/--alto-px; sin ellas no
    se calcula.
 
+8. FRS desde el CM corporal (suma de masa por posición de segmentos,
+   Winter ec. 5.7 p. 120), no desde el tronco. El conjunto de segmentos
+   es fijo en todo el video (los visibles en >=80% de los cuadros, con
+   al menos 60% de la masa) para que perder un landmark no invente una
+   aceleración; si falta uno del conjunto, ese cuadro es sin dato. La
+   carga sigue suponiéndose unida al CM del tronco. Cabeza aproximada
+   en el punto medio de los hombros.
+
 Uso:
   python3 calcular_cinetica.py landmarks.csv --masa 88.3 \
       --escala 0.0021 --lado izquierdo --apoyo simple \
@@ -72,22 +80,25 @@ from collections import defaultdict
 
 G = 9.81
 MIN_TRAMO_FILTRO = 13  # muestras contiguas mínimas para filtrar
-# de Leva 1996 Tabla 4 VERIFICADA en PDF 19 Dic 2026 (pp.1223-1230):
-# fraccion masa, CM desde proximal/craneal, radio giro SAGITAL (plano
-# del analisis 2D). Correccion: pierna rg era 0.302 (valor tipo Winter/
-# Dempster), de Leva sagital hombre es 0.255. Extremos de Leva: pie
-# talon-punta, pierna KJC-maléolo lateral, muslo HJC-KJC, tronco
-# suprasternal-midhip. No mezclar con extremos Winter/Dempster.
+# de Leva 1996 Tabla 4 (p. 1228), re-verificada en PDF 23 Dic 2026:
+# fraccion masa, CM desde proximal/craneal, radio de giro TRANSVERSAL.
+# "Sagittal r" en la tabla es el radio respecto al eje sagital; el giro
+# en el plano sagital ocurre alrededor del eje transversal. Tronco con
+# los extremos alternativos MIDS-MIDH (hombros-caderas), que son los
+# landmarks disponibles; no SUPR-MIDH. Mano: WJC-DAC3. No mezclar con
+# extremos Winter/Dempster.
 SEG = {
- "hombre": {"pie":(0.0137,0.4415,0.257),"pierna":(0.0433,0.4459,0.255),
-  "muslo":(0.1416,0.4095,0.329),"tronco":(0.4346,0.4486,0.372),
-  "brazo":(0.0271,0.5772,0.285),"antebrazo":(0.0162,0.4574,0.276),
-  "mano":(0.0061,0.3624,0.288),"cabeza":(0.0694,0.5976,0.362)},
- "mujer": {"pie":(0.0129,0.4014,0.299),"pierna":(0.0481,0.4416,0.271),
-  "muslo":(0.1478,0.3612,0.369),"tronco":(0.4257,0.4151,0.357),
-  "brazo":(0.0255,0.5754,0.278),"antebrazo":(0.0138,0.4559,0.261),
-  "mano":(0.0056,0.3427,0.244),"cabeza":(0.0668,0.5894,0.330)},
+ "hombre": {"pie":(0.0137,0.4415,0.245),"pierna":(0.0433,0.4459,0.249),
+  "muslo":(0.1416,0.4095,0.329),"tronco":(0.4346,0.4310,0.358),
+  "brazo":(0.0271,0.5772,0.269),"antebrazo":(0.0162,0.4574,0.265),
+  "mano":(0.0061,0.3624,0.235),"cabeza":(0.0694,0.5976,0.376)},
+ "mujer": {"pie":(0.0129,0.4014,0.279),"pierna":(0.0481,0.4416,0.267),
+  "muslo":(0.1478,0.3612,0.364),"tronco":(0.4257,0.3782,0.361),
+  "brazo":(0.0255,0.5754,0.260),"antebrazo":(0.0138,0.4559,0.257),
+  "mano":(0.0056,0.3427,0.208),"cabeza":(0.0668,0.5894,0.359)},
 }
+PRESENCIA_COM = 0.8   # segmento usado en el CM: visible en >=80% de cuadros
+MASA_MINIMA_COM = 0.6  # fraccion de masa corporal minima para dar CM
 LM = {
     "izquierdo": ("LEFT_SHOULDER", "LEFT_HIP", "LEFT_KNEE", "LEFT_ANKLE", "LEFT_FOOT_INDEX"),
     "derecho": ("RIGHT_SHOULDER", "RIGHT_HIP", "RIGHT_KNEE", "RIGHT_ANKLE", "RIGHT_FOOT_INDEX"),
@@ -234,6 +245,44 @@ def _desenvolver(angs):
     return out
 
 
+def segmentos_com(sexo):
+    """(landmark a, landmark b, fraccion de masa, CM desde a)."""
+    s = SEG[sexo]
+    out = [("LEFT_SHOULDER", "RIGHT_SHOULDER", s["cabeza"][0], 0.5)]
+    for lado in ("LEFT_", "RIGHT_"):
+        out.append((lado + "SHOULDER", lado + "HIP", s["tronco"][0] / 2,
+                    s["tronco"][1]))
+        for seg, a, b in (("brazo", "SHOULDER", "ELBOW"),
+                          ("antebrazo", "ELBOW", "WRIST"),
+                          ("mano", "WRIST", "INDEX"),
+                          ("muslo", "HIP", "KNEE"),
+                          ("pierna", "KNEE", "ANKLE"),
+                          ("pie", "ANKLE", "FOOT_INDEX")):
+            out.append((lado + a, lado + b, s[seg][0], s[seg][1]))
+    return out
+
+
+def com_corporal(filtrados, sexo, n):
+    """CM corporal por cuadro y fraccion de masa que lo sustenta."""
+    def ok(a, i):
+        return a in filtrados and not math.isnan(filtrados[a][i][0])
+    usados = [sg for sg in segmentos_com(sexo)
+              if sum(ok(sg[0], i) and ok(sg[1], i) for i in range(n))
+              >= PRESENCIA_COM * n]
+    masa = sum(sg[2] for sg in usados)
+    com = []
+    for i in range(n):
+        if masa < MASA_MINIMA_COM or not all(
+                ok(a, i) and ok(b, i) for a, b, _, _ in usados):
+            com.append((math.nan, math.nan))
+            continue
+        com.append(tuple(
+            sum(m * (filtrados[a][i][k] + c * (filtrados[b][i][k]
+                                               - filtrados[a][i][k]))
+                for a, b, m, c in usados) / masa for k in (0, 1)))
+    return com, masa
+
+
 def mediana_longitud(longs):
     """Mediana de las longitudes con dato; sin dato si no hay
     ninguna. (Antes: sorted(validas)[len(longs)//2], que sesgaba
@@ -285,9 +334,11 @@ def main():
     if len(orden) < 2:
         sys.exit("sin dato: se necesitan al menos 2 cuadros")
     nombres = LM[args.lado]
-    puntos = {n: [] for n in nombres}
+    todos = sorted(set(nombres) | {x for sg in segmentos_com(args.sexo)
+                                   for x in sg[:2]})
+    puntos = {n: [] for n in todos}
     for fr in orden:
-        for n in nombres:
+        for n in todos:
             x, y, vis = frames[fr].get(n, (math.nan, math.nan, 0))
             puntos[n].append((x * aspecto * args.escala, -y * args.escala) if vis >= 0.5
                              else (math.nan, math.nan))
@@ -311,7 +362,7 @@ def main():
                                               args.corte_hz, fs),
                         butterworth_fase_cero([p[1] for p in puntos[n]],
                                               args.corte_hz, fs)))
-            for n in nombres
+            for n in todos
         }
     except ValueError as e:
         sys.exit(str(e))
@@ -345,14 +396,21 @@ def main():
                           ax=ax, ay=ay, omega=omega, alfa=alfa,
                           prox=filtrados[prox], dist=filtrados[dist])
 
+    com, masa_com = com_corporal(filtrados, args.sexo, len(orden))
+    if masa_com < MASA_MINIMA_COM:
+        print(f"aviso: solo {masa_com:.0%} de la masa corporal es visible; "
+              "CM y FRS sin dato", file=sys.stderr)
+    acel_com = [derivada(derivada([c[k] for c in com], dt), dt) for k in (0, 1)]
+
     filas = []
     for i, fr in enumerate(orden):
-        # FRS estimada global: F = m_total(a+g) con a del CM del
-        # tronco; la carga entra con el supuesto declarado de que
-        # se mueve con ese CM. Sin dato si el tronco es sin dato.
-        ax_t, ay_t = datos["tronco"]["ax"][i], datos["tronco"]["ay"][i]
-        frs_x = masa_total * ax_t if not math.isnan(ax_t) else math.nan
-        frs_y = masa_total * (ay_t + G) if not math.isnan(ay_t) else math.nan
+        # FRS estimada global: masa corporal con a del CM corporal, más
+        # la carga con a del CM del tronco. NaN se propaga.
+        ax_c, ay_c = acel_com[0][i], acel_com[1][i]
+        frs_x, frs_y = args.masa * ax_c, args.masa * (ay_c + G)
+        if args.carga_kg:
+            frs_x += args.carga_kg * datos["tronco"]["ax"][i]
+            frs_y += args.carga_kg * (datos["tronco"]["ay"][i] + G)
         momentos = {}
         if args.apoyo == "simple" and not (math.isnan(frs_x) or math.isnan(frs_y)):
             # Dinámica inversa distal a proximal; en apoyo simple
@@ -412,6 +470,7 @@ def main():
             "apoyo": args.apoyo,
             "carga_kg": args.carga_kg,
             "masa_total_kg": masa_total,
+            "masa_com_fraccion": round(masa_com, 4),
         })
     with open(args.salida, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(filas[0]))

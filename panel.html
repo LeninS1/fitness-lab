@@ -130,8 +130,15 @@
       <div class="fila-carga">
         <button class="sec" id="seleccionarArchivo">Seleccionar archivo</button>
         <button class="sec" id="cargarDrive">Cargar desde Drive</button>
-        <input id="masa" type="hidden" value="88.3"><input id="escala" type="hidden" value="1">
+        <input id="masa" type="hidden" value="88.3">
         <input id="carga" type="hidden" value="0"><input id="mu" type="hidden" value="0">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <div class="campo"><span id="escalaTxt">Escala: alto del video (m)</span>
+          <input id="escala" type="number" min="0" step="0.01" placeholder="sin dato" aria-labelledby="escalaTxt"></div>
+        <div class="campo"><span id="apoyoTxt">Apoyo de los pies</span>
+          <select id="apoyo" aria-labelledby="apoyoTxt" style="width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
+            <option value="sin-dato">Sin dato</option><option value="simple">Simple (pie izquierdo)</option><option value="doble">Doble</option></select></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="escena" id="escena">
@@ -199,6 +206,21 @@ const v = $("v"), ov = $("ov"), ctx = ov.getContext("2d");
 const lienzos={};
 let frames = []; // {t, pts:{nombre:[x,y,vis]}}
 const NOMBRES = ["NOSE","LEFT_EYE_INNER","LEFT_EYE","LEFT_EYE_OUTER","RIGHT_EYE_INNER","RIGHT_EYE","RIGHT_EYE_OUTER","LEFT_EAR","RIGHT_EAR","MOUTH_LEFT","MOUTH_RIGHT","LEFT_SHOULDER","RIGHT_SHOULDER","LEFT_ELBOW","RIGHT_ELBOW","LEFT_WRIST","RIGHT_WRIST","LEFT_PINKY","RIGHT_PINKY","LEFT_INDEX","RIGHT_INDEX","LEFT_THUMB","RIGHT_THUMB","LEFT_HIP","RIGHT_HIP","LEFT_KNEE","RIGHT_KNEE","LEFT_ANKLE","RIGHT_ANKLE","LEFT_HEEL","RIGHT_HEEL","LEFT_FOOT_INDEX","RIGHT_FOOT_INDEX"];
+/* de Leva 1996, Tabla 4 (p. 1228), hombre: fracción de masa, CM desde
+   proximal y radio de giro transversal. Misma tabla que
+   scripts/calcular_cinetica.py. Tronco: extremos hombros-caderas. */
+const DE_LEVA={cabeza:[.0694,.5],tronco:[.4346,.4310,.358],brazo:[.0271,.5772],
+  antebrazo:[.0162,.4574],mano:[.0061,.3624],muslo:[.1416,.4095,.329],
+  pierna:[.0433,.4459,.249],pie:[.0137,.4415,.245]};
+const SEG_COM=[["LEFT_SHOULDER","RIGHT_SHOULDER",...DE_LEVA.cabeza]]; // cabeza aprox. entre hombros
+for(const l of ["LEFT_","RIGHT_"]){
+  SEG_COM.push([l+"SHOULDER",l+"HIP",DE_LEVA.tronco[0]/2,DE_LEVA.tronco[1]]);
+  for(const [s,a,b] of [["brazo","SHOULDER","ELBOW"],["antebrazo","ELBOW","WRIST"],["mano","WRIST","INDEX"],
+    ["muslo","HIP","KNEE"],["pierna","KNEE","ANKLE"],["pie","ANKLE","FOOT_INDEX"]])
+    SEG_COM.push([l+a,l+b,DE_LEVA[s][0],DE_LEVA[s][1]]);
+}
+const CORTE_HZ=6, MIN_TRAMO=13; // igual que calcular_cinetica.py
+let pasoCuadro=1/30, analizando=false;
 const SEGMENTOS = {
   "Tronco":      {c:"#ffd400", pares:[["LEFT_SHOULDER","RIGHT_SHOULDER"],["LEFT_SHOULDER","LEFT_HIP"],["RIGHT_SHOULDER","RIGHT_HIP"],["LEFT_HIP","RIGHT_HIP"]]},
   "Brazo":       {c:"#00e5ff", pares:[["LEFT_SHOULDER","LEFT_ELBOW"],["RIGHT_SHOULDER","RIGHT_ELBOW"]]},
@@ -245,7 +267,7 @@ $("cargarDrive").addEventListener("click", async ()=>{
     if(!r.ok) throw new Error("Drive respondió "+r.status);
     const blob=await r.blob();
     if(blob.type.includes("text/html")) throw new Error("Drive devolvió una página, no el video: revisa que esté compartido como «cualquiera con el link»");
-    v.src=URL.createObjectURL(blob); frames=[];
+    v.src=URL.createObjectURL(blob); frames=[]; cineticaCache=null;
     $("estado").textContent="Video de Drive cargado. Dale «Analizar video».";
   }catch(err){
     $("estado").textContent="No se pudo bajar de Drive: "+err.message+". Si el archivo es privado, el panel público no puede entrar sin tu sesión de Google.";
@@ -290,16 +312,37 @@ function angulo(pts,[a,b,c]){
   const cos=(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2));
   return Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI;
 }
+/* Cuadros/s reales del archivo: mediana baja del tiempo de medio entre
+   cuadros presentados. null si el navegador no lo permite. */
+async function medirPaso(){
+  if(!v.requestVideoFrameCallback) return null;
+  const ts=[]; let vivo=true;
+  const lote=new Promise(r=>{
+    const cb=(_,m)=>{ if(!vivo) return; ts.push(m.mediaTime);
+      ts.length>=30?r():v.requestVideoFrameCallback(cb); };
+    v.requestVideoFrameCallback(cb); });
+  const previa=v.playbackRate;
+  v.currentTime=0; v.playbackRate=0.5;
+  try{ await v.play(); await Promise.race([lote,new Promise(r=>setTimeout(r,5000))]); }catch(e){}
+  vivo=false; v.pause(); v.playbackRate=previa;
+  const d=ts.slice(1).map((t,i)=>t-ts[i]).filter(x=>x>0.002).sort((a,b)=>a-b);
+  return d.length>=5?d[Math.floor(d.length*0.4)]:null;
+}
 $("procesar").addEventListener("click", async ()=>{
+  if(analizando) return;
   if(!v.src){$("estado").textContent="Primero elige un video.";return;}
   try{
     const lm=await cargarModelo();
     await new Promise(r=>{ if(v.readyState>=1) r(); else v.onloadedmetadata=r; });
-    frames=[]; const dur=v.duration, paso=1/15; // 15 cuadros/s
+    frames=[]; cineticaCache=null; analizando=true; $("procesar").disabled=true;
+    $("estado").textContent="Midiendo los cuadros por segundo del video…";
+    const medido=await medirPaso(), paso=medido||1/30, dur=v.duration;
+    const total=Math.max(1,Math.round(dur/paso)); pasoCuadro=paso;
     $("prog").hidden=false; v.pause();
-    for(let t=0;t<dur;t+=paso){
+    for(let k=0;k<total;k++){
+      const t=k*paso, centro=Math.min(dur-1e-3,t+paso/2); // mitad del cuadro: evita repetir o saltar
       await new Promise(r=>{ const to=setTimeout(r,2500);
-        v.onseeked=()=>{clearTimeout(to);r();}; v.currentTime=t; });
+        v.onseeked=()=>{clearTimeout(to);r();}; v.currentTime=centro; });
       const res=lm.detectForVideo(v, performance.now());
       const pts={};
       if(res.landmarks && res.landmarks[0]){
@@ -312,10 +355,13 @@ $("procesar").addEventListener("click", async ()=>{
     $("prog").hidden=true; v.currentTime=0;
     const conDet=frames.filter(f=>Object.keys(f.pts).length).length;
     window.__estadoHML=`${frames.length} cuadros analizados, detección en ${conDet}.`;
+    $("estado").textContent=window.__estadoHML+` ${(1/paso).toFixed(1)} cuadros/s`+
+      (medido?" medidos.":" supuestos: el navegador no permite medirlos; los tiempos y velocidades dependen de ese dato.");
+    analizando=false;
     dibujar(); grafica(); resumen();
   }catch(err){
     $("estado").textContent="Error al analizar: "+err.message+". Si el video es HEVC, conviértelo a H.264 y vuelve a subirlo.";
-  }
+  }finally{ analizando=false; $("procesar").disabled=false; $("prog").hidden=true; }
 });
 function dibujar(){
   const W=v.clientWidth,H=v.clientHeight; if(!W) return;
@@ -341,7 +387,7 @@ function dibujar(){
   if(frames.length){
     const ys=frames.flatMap(fr=>["LEFT_HEEL","RIGHT_HEEL","LEFT_FOOT_INDEX","RIGHT_FOOT_INDEX"]
       .filter(n=>fr.pts[n]).map(n=>fr.pts[n][1])).sort((a,b)=>a-b);
-    if(ys.length){ const suelo=ys[Math.floor(ys.length*0.98)]*H;
+    if(ys.length){ const suelo=ys[Math.floor(ys.length*0.98)]*dh+oy;
       ctx.strokeStyle="#b0b0b0"; ctx.lineWidth=2.5;
       ctx.beginPath(); ctx.moveTo(0,suelo); ctx.lineTo(W,suelo); ctx.stroke();
       ctx.lineWidth=1.2; ctx.strokeStyle="#777";
@@ -350,23 +396,16 @@ function dibujar(){
   }
   // Centro de masa estimado y su recorrido (fracciones de Leva 1996)
   {
-    const SEG_COM=[["LEFT_SHOULDER","RIGHT_SHOULDER",6.94,.5],
-      ["LEFT_SHOULDER","LEFT_HIP",21.73,.5],["RIGHT_SHOULDER","RIGHT_HIP",21.73,.5],
-      ["LEFT_SHOULDER","LEFT_ELBOW",2.71,.436],["RIGHT_SHOULDER","RIGHT_ELBOW",2.71,.436],
-      ["LEFT_ELBOW","LEFT_WRIST",1.62,.43],["RIGHT_ELBOW","RIGHT_WRIST",1.62,.43],
-      ["LEFT_HIP","LEFT_KNEE",14.16,.433],["RIGHT_HIP","RIGHT_KNEE",14.16,.433],
-      ["LEFT_KNEE","LEFT_ANKLE",4.33,.433],["RIGHT_KNEE","RIGHT_ANKLE",4.33,.433],
-      ["LEFT_ANKLE","LEFT_FOOT_INDEX",1.37,.429],["RIGHT_ANKLE","RIGHT_FOOT_INDEX",1.37,.429]];
     const comDe=fr=>{
       let sx=0,sy=0,masa=0;
       for(const [a,b,m,fc] of SEG_COM){
         if(fr.pts[a]&&fr.pts[b]){
-          sx+=m*(fr.pts[a][0]+fc*(fr.pts[b][0]-fr.pts[a][0]))*W;
-          sy+=m*(fr.pts[a][1]+fc*(fr.pts[b][1]-fr.pts[a][1]))*H;
+          sx+=m*(fr.pts[a][0]+fc*(fr.pts[b][0]-fr.pts[a][0]))*dw+m*ox;
+          sy+=m*(fr.pts[a][1]+fc*(fr.pts[b][1]-fr.pts[a][1]))*dh+m*oy;
           masa+=m;
         }
       }
-      return masa>60?[sx/masa,sy/masa]:null;
+      return masa>=.6?[sx/masa,sy/masa]:null;
     };
     ctx.strokeStyle="rgba(255,255,255,.45)";ctx.lineWidth=1.4;ctx.beginPath();
     let iniciado=false,actual=null;
@@ -472,7 +511,8 @@ function dibujar(){
   { const mc=$("mecanismo"); if(mc){ const g=mc.getContext("2d");
     g.clearRect(0,0,mc.width,mc.height);
     g.strokeStyle="#3d5878";g.lineWidth=2;g.beginPath();g.moveTo(0,mc.height-24);g.lineTo(mc.width,mc.height-24);g.stroke();
-    const Q=n=>f.pts[n]?[f.pts[n][0]*mc.width,f.pts[n][1]*(mc.height-30)]:null;
+    const em=Math.min(mc.width/vw,(mc.height-30)/vh), mx=(mc.width-vw*em)/2; // misma escala en x e y
+    const Q=n=>f.pts[n]?[mx+f.pts[n][0]*vw*em,f.pts[n][1]*vh*em]:null;
     for(const nombre of Object.keys(SEGMENTOS)){
       g.strokeStyle=SEGMENTOS[nombre].c;g.lineWidth=3;g.lineCap="round";
       for(const [a,b] of SEGMENTOS[nombre].pares){const pa=Q(a),pb=Q(b);
@@ -488,17 +528,16 @@ function dibujar(){
 function resumen(){
   const el=$("resumen"); if(!el||!frames.length) return;
   const dt=frames.length>1?frames[1].t-frames[0].t:0.1;
-  const cad=frames.map(f=>angulo(f.pts,["LEFT_SHOULDER","LEFT_HIP","LEFT_KNEE"]));
-  const rod=frames.map(f=>angulo(f.pts,["LEFT_HIP","LEFT_KNEE","LEFT_ANKLE"]));
-  const vel=a=>a.map((v,i)=>i&&v!==null&&a[i-1]!==null?(v-a[i-1])/dt:null);
+  const cad=serie("Cadera izq",true), rod=serie("Rodilla izq",true);
+  const vel=derivarSerie;
+  const seg1=Math.max(2,Math.round(1/dt)); // ventana de 1 s en cuadros
   const pico=a=>Math.max(...a.filter(v=>v!==null).map(Math.abs),0);
   // reps: valles de cadera
-  const suav=cad.map((v,i)=>{const w=cad.slice(Math.max(0,i-4),i+5).filter(x=>x!==null);
-    return w.length?w.reduce((a,b)=>a+b,0)/w.length:null;});
+  const suav=cad; // ya filtrada; otra media móvil corría el fondo en los bordes
   let reps=[]; window.__repsHML=reps;
   for(let i=2;i<suav.length-2;i++){
     if(suav[i]===null||suav[i]>=90) continue;
-    const ventana=suav.slice(Math.max(0,i-15),i+16).filter(x=>x!==null);
+    const ventana=suav.slice(Math.max(0,i-seg1),i+seg1+1).filter(x=>x!==null);
     if(suav[i]!==Math.min(...ventana)) continue;
     const prom=Math.max(...ventana)-suav[i];
     if(prom<40) continue;
@@ -570,19 +609,58 @@ async function mostrarVeredicto(d){
   }
 }
 $("cerrarVeredicto")?.addEventListener("click",()=>{ $("veredicto").hidden=true; });
-function serie(nombre){
-  let vals=frames.map(f=>angulo(f.pts,ANGULOS[nombre].p));
-  if($("filtrar").checked) vals=vals.map((_,i)=>{
-    const w=vals.slice(Math.max(0,i-3),i+4).filter(x=>x!==null);
-    return w.length?w.reduce((a,b)=>a+b,0)/w.length:null;});
-  return vals;
+/* Butterworth pasa-bajas 4.º orden ida y vuelta (fase cero), port de
+   calcular_cinetica.py. null = sin dato: no se rellena; los tramos con
+   menos de MIN_TRAMO muestras quedan sin dato. */
+function butterworth(serie,fs,corte=CORTE_HZ){
+  const out=serie.map(()=>null); if(!(corte<fs/2)) return out;
+  const w0=2*Math.PI*corte/fs, cw=Math.cos(w0), sw=Math.sin(w0);
+  const secs=[Math.PI/8,3*Math.PI/8].map(a=>{const al=sw*Math.cos(a), a0=1+al;
+    return [(1-cw)/2/a0,(1-cw)/a0,(1-cw)/2/a0,-2*cw/a0,(1-al)/a0];});
+  const pasada=s=>{for(const [b0,b1,b2,a1,a2] of secs){
+    let x1=s[0],x2=s[0],y1=s[0],y2=s[0];
+    s=s.map(x=>{const y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2; x2=x1;x1=x;y2=y1;y1=y;return y;});} return s;};
+  for(let i=0;i<serie.length;){
+    if(serie[i]===null){i++;continue;}
+    let j=i; while(j<serie.length&&serie[j]!==null) j++;
+    const n=j-i;
+    if(n>=MIN_TRAMO){
+      const t=serie.slice(i,j), pad=Math.min(n-1,12), ext=[];
+      for(let k=pad;k>0;k--) ext.push(2*t[0]-t[k]);
+      ext.push(...t);
+      for(let k=1;k<=pad;k++) ext.push(2*t[n-1]-t[n-1-k]);
+      const r=pasada(pasada(ext).reverse()).reverse();
+      for(let k=0;k<n;k++) out[i+k]=r[pad+k];
+    }
+    i=j;
+  }
+  return out;
+}
+/* Quita los saltos de una vuelta para que 179° y -179° sean vecinos. */
+function desenvolver(a,vuelta){
+  let previo=null,off=0;
+  return a.map(x=>{ if(x===null){previo=null;off=0;return null;}
+    if(previo!==null){while(x+off-previo>vuelta/2)off-=vuelta; while(x+off-previo<-vuelta/2)off+=vuelta;}
+    return previo=x+off; });
+}
+const fsVideo=()=>frames.length>1?1/(frames[1].t-frames[0].t):30;
+const memo=new Map(); let memoFrames=null,memoN=0;
+function memoriza(clave,calc){
+  if(memoFrames!==frames||memoN!==frames.length){memo.clear();memoFrames=frames;memoN=frames.length;}
+  if(!memo.has(clave)) memo.set(clave,calc());
+  return memo.get(clave);
+}
+function serie(nombre,filtrar=$("filtrar").checked){
+  return memoriza(nombre+filtrar,()=>{
+    const vals=frames.map(f=>angulo(f.pts,ANGULOS[nombre].p));
+    return filtrar?butterworth(vals,fsVideo()):vals; });
 }
 function serieEslabon(m){
-  let vals=frames.map(f=>inclinacion(f.pts,m[1],m[2]));
-  if($("filtrar").checked) vals=vals.map((_,i)=>{
-    const w=vals.slice(Math.max(0,i-3),i+4).filter(x=>x!==null);
-    return w.length?w.reduce((x,y)=>x+y,0)/w.length:null;});
-  return vals;
+  const filtrar=$("filtrar").checked;
+  return memoriza("eslabon"+m[1]+m[2]+filtrar,()=>{
+    const vals=frames.map(f=>inclinacion(f.pts,m[1],m[2]));
+    return filtrar?butterworth(desenvolver(vals,360),fsVideo())
+      .map(x=>x===null?null:((x+180)%360+360)%360-180):vals; });
 }
 
 /* ===== Cinética integrada: cinemática + masa -> fuerza =====
@@ -592,56 +670,64 @@ function serieEslabon(m){
    el usuario declara mu. Todo estimado, supuestos en glosario.
    23 Dic 2026: tercera ley entre segmentos, potencia con omega
    articular (distal - proximal), aspecto del video y sin dato que
-   se propaga. escala = metros que cubre el ALTO del cuadro. */
+   se propaga. escala = metros que cubre el ALTO del cuadro.
+   Mismas reglas que calcular_cinetica.py: Butterworth fase cero
+   sobre posiciones, FRS desde el CM corporal, y momentos solo en
+   apoyo simple; en doble o sin declarar el reparto es sin dato. */
 let cineticaCache=null, cineticaKey="";
 function calcularCinetica(){
   const masa=parseFloat($("masa").value), escala=parseFloat($("escala").value);
   const carga=parseFloat($("carga").value)||0, mu=parseFloat($("mu").value);
-  const key=[masa,escala,carga,mu,frames.length,v.videoWidth,v.videoHeight].join("|");
+  const key=[masa,escala,$("apoyo").value,carga,mu,frames.length,v.videoWidth,v.videoHeight].join("|");
   if(cineticaCache&&key===cineticaKey) return cineticaCache;
   cineticaKey=key;
   if(!frames.length||!(masa>0)||!(escala>0)){cineticaCache=null;return null;}
   const dt=frames.length>1?frames[1].t-frames[0].t:0.1, G=9.81;
   const aspecto=(v.videoWidth||720)/(v.videoHeight||1280);
-  const P=(f,n)=>f.pts[n]?[f.pts[n][0]*aspecto*escala,-f.pts[n][1]*escala]:null;
   const hay=(...xs)=>xs.every(x=>x!==null&&x!==undefined&&isFinite(x));
-  const suav=a=>a.map((x0,i)=>{if(x0===null) return null;const w=a.slice(Math.max(0,i-2),i+3).filter(x=>x!==null);
-    return w.length?w.reduce((x,y)=>x+y,0)/w.length:null;});
-  const der=a=>a.map((v,i)=>{const A=a[Math.max(0,i-1)],B=a[Math.min(a.length-1,i+1)];
-    return (A===null||B===null)?null:(B-A)/((i===0||i===a.length-1)?dt:2*dt);});
-  const SEG={pie:[.0137,.4415,.257,"LEFT_ANKLE","LEFT_FOOT_INDEX"],
-    pierna:[.0433,.4459,.302,"LEFT_KNEE","LEFT_ANKLE"],
-    muslo:[.1416,.4095,.323,"LEFT_HIP","LEFT_KNEE"],
-    tronco:[.4346,.4486,.328,"LEFT_SHOULDER","LEFT_HIP"]};
-  const datos={};
-  for(const [seg,[frac,cmf,rg,prox,dist]] of Object.entries(SEG)){
-    const cms=frames.map(f=>{const a=P(f,prox),b=P(f,dist);
-      return a&&b?[a[0]+(b[0]-a[0])*cmf,a[1]+(b[1]-a[1])*cmf]:null;});
-    const angs=frames.map(f=>{const a=P(f,prox),b=P(f,dist);
-      return a&&b?Math.atan2(b[1]-a[1],b[0]-a[0]):null;});
-    const longs=frames.map(f=>{const a=P(f,prox),b=P(f,dist);
-      return a&&b?Math.hypot(b[0]-a[0],b[1]-a[1]):null;}).filter(x=>x!==null).sort((a,b)=>a-b);
-    const L=longs[Math.floor(longs.length/2)]||0.4, m=frac*masa;
-    const xs=suav(cms.map(c=>c?c[0]:null)), ys=suav(cms.map(c=>c?c[1]:null));
-    const vx=der(xs),vy=der(ys);
-    datos[seg]={vx,vy,m,I:m*(rg*L)**2,cms,ax:der(vx),ay:der(vy),
-      omega:der(suav(angs)),prox,dist};
-    datos[seg].alfa=der(datos[seg].omega);
+  const der=derivarSerie;
+  // Posiciones en metros, filtradas; todo lo demás sale de ellas.
+  const pos={}, fs=fsVideo();
+  for(const n of new Set(SEG_COM.flatMap(s=>s.slice(0,2)))){
+    const x=butterworth(frames.map(f=>f.pts[n]?f.pts[n][0]*aspecto*escala:null),fs);
+    const y=butterworth(frames.map(f=>f.pts[n]?-f.pts[n][1]*escala:null),fs);
+    pos[n]=x.map((q,i)=>q===null?null:[q,y[i]]);
   }
+  const datos={};
+  for(const [seg,prox,dist] of [["pie","LEFT_ANKLE","LEFT_FOOT_INDEX"],["pierna","LEFT_KNEE","LEFT_ANKLE"],
+      ["muslo","LEFT_HIP","LEFT_KNEE"],["tronco","LEFT_SHOULDER","LEFT_HIP"]]){
+    const [frac,cmf,rg]=DE_LEVA[seg];
+    const par=fn=>frames.map((_,i)=>{const a=pos[prox][i],b=pos[dist][i];return a&&b?fn(a,b):null;});
+    const cms=par((a,b)=>[a[0]+(b[0]-a[0])*cmf,a[1]+(b[1]-a[1])*cmf]);
+    const angs=desenvolver(par((a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])),2*Math.PI);
+    const longs=par((a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1])).filter(x=>x!==null).sort((a,b)=>a-b);
+    const q=longs.length>>1, L=!longs.length?null:longs.length%2?longs[q]:(longs[q-1]+longs[q])/2;
+    const m=frac*masa, vx=der(cms.map(c=>c?c[0]:null)), vy=der(cms.map(c=>c?c[1]:null)), omega=der(angs);
+    datos[seg]={m,I:L===null?null:m*(rg*L)**2,cms,ax:der(vx),ay:der(vy),omega,alfa:der(omega),prox,dist};
+  }
+  // CM corporal con un conjunto fijo de segmentos: perder un landmark
+  // no debe inventar una aceleración.
+  const usados=SEG_COM.filter(([a,b])=>frames.filter((_,i)=>pos[a][i]&&pos[b][i]).length>=.8*frames.length);
+  const mCom=usados.reduce((t,s)=>t+s[2],0);
+  const com=frames.map((_,i)=>mCom<.6||usados.some(([a,b])=>!pos[a][i]||!pos[b][i])?null:
+    [0,1].map(k=>usados.reduce((t,[a,b,m,c])=>t+m*(pos[a][i][k]+c*(pos[b][i][k]-pos[a][i][k])),0)/mCom));
+  const vCom=[0,1].map(k=>der(com.map(c=>c?c[k]:null))), aCom=vCom.map(der);
   const out={frsX:[],frsY:[],friccionReq:[],friccionDisp:[],tobillo:[],rodilla:[],cadera:[],
     potTobillo:[],potRodilla:[],potCadera:[],velCom:[],acelCom:[],velComX:[],velComY:[]};
   frames.forEach((f,i)=>{
-    const axT=datos.tronco.ax[i], ayT=datos.tronco.ay[i], conFrs=hay(axT,ayT);
-    const frsX=conFrs?(masa+carga)*axT:null, frsY=conFrs?(masa+carga)*(ayT+G):null;
+    const ax=aCom[0][i], ay=aCom[1][i], conFrs=hay(ax,ay)&&(!carga||hay(datos.tronco.ax[i],datos.tronco.ay[i]));
+    const frsX=conFrs?masa*ax+(carga?carga*datos.tronco.ax[i]:0):null;
+    const frsY=conFrs?masa*(ay+G)+(carga?carga*(datos.tronco.ay[i]+G):0):null;
     out.frsX.push(frsX); out.frsY.push(frsY);
     out.friccionReq.push(conFrs&&frsY>0?Math.abs(frsX):null);
     out.friccionDisp.push(conFrs&&mu>0?mu*Math.max(0,frsY):null);
-    out.velCom.push(hay(datos.tronco.vx[i],datos.tronco.vy[i])?Math.hypot(datos.tronco.vx[i],datos.tronco.vy[i]):null);
-    out.acelCom.push(conFrs?Math.hypot(axT,ayT):null); out.velComX.push(datos.tronco.vx[i]); out.velComY.push(datos.tronco.vy[i]);
-    let fx=frsX/2, fy=frsY/2, mDist=0, rota=!conFrs; const mom={};
+    const vx=vCom[0][i], vy=vCom[1][i];
+    out.velCom.push(hay(vx,vy)?Math.hypot(vx,vy):null);
+    out.acelCom.push(hay(ax,ay)?Math.hypot(ax,ay):null); out.velComX.push(vx); out.velComY.push(vy);
+    let fx=frsX, fy=frsY, mDist=0, rota=!conFrs||$("apoyo").value!=="simple"; const mom={};
     for(const seg of ["pie","pierna","muslo"]){
-      const d=datos[seg], cm=d.cms[i], dist=P(f,d.dist), prox=P(f,d.prox);
-      if(rota||!cm||!dist||!prox||!hay(d.ax[i],d.ay[i],d.alfa[i])){mom[seg]=null;rota=true;continue;}
+      const d=datos[seg], cm=d.cms[i], dist=pos[d.dist][i], prox=pos[d.prox][i];
+      if(rota||!cm||!dist||!prox||!hay(d.I,d.ax[i],d.ay[i],d.alfa[i])){mom[seg]=null;rota=true;continue;}
       const mProx=d.I*d.alfa[i]-mDist
         -((dist[0]-cm[0])*fy-(dist[1]-cm[1])*fx)
         -((prox[0]-cm[0])*(d.m*d.ay[i]+d.m*G-fy)
@@ -676,7 +762,9 @@ function graficaIndividual(cv,sd){
   if(!series){c.fillStyle="#8b98a9";c.font="600 18px Inter,system-ui";c.textAlign="center";
     c.fillText("sin dato: declara masa y escala",W/2,H/2);c.textAlign="left";return;}
   const limpios=series.flatMap(x=>x.vals).filter(x=>x!==null&&isFinite(x));
-  if(!limpios.length) return;
+  if(!limpios.length){c.fillStyle="#8b98a9";c.font="600 18px Inter,system-ui";c.textAlign="center";
+    c.fillText(["Momento","Potencia","Trabajo"].includes(sd.grupo)&&$("apoyo").value!=="simple"
+      ?"sin dato: solo se calcula en apoyo simple":"sin dato",W/2,H/2);c.textAlign="left";return;}
   let min=Math.min(...limpios),max=Math.max(...limpios);
   if(sd.grupo==="Eslabones"){min=-180;max=180;}
   if(sd.grupo==="Ángulos"){min=0;max=200;}
@@ -933,9 +1021,7 @@ function graficasEslabon(){
     }
     c.textAlign="right";
     let vals=frames.map(f=>inclinacion(f.pts,m.a,m.b));
-    if($("filtrar").checked) vals=vals.map((_,i)=>{
-      const w=vals.slice(Math.max(0,i-3),i+4).filter(x=>x!==null);
-      return w.length?w.reduce((x,y)=>x+y,0)/w.length:null;});
+    if($("filtrar").checked) vals=serieEslabon([null,m.a,m.b]);
     c.strokeStyle=m.c; c.lineWidth=3.4; c.lineJoin="round"; c.shadowColor=m.c; c.shadowBlur=6; c.beginPath(); let trazo=false;
     vals.forEach((a,i)=>{ if(a===null){trazo=false;return;}
       const x=P+(frames[i].t/tmax)*(W-P-R), y=H-B-((a+180)/360)*(H-T-B);
@@ -951,8 +1037,17 @@ function graficasEslabon(){
 
 const velocidades=[1,0.5,0.25]; let vi=0;
 $("vel").addEventListener("click",()=>{vi=(vi+1)%3;v.playbackRate=velocidades[vi];$("vel").textContent="Velocidad "+velocidades[vi]+"×";});
-$("cuadro").addEventListener("click",()=>{v.pause();v.currentTime+=1/15;});
-(function loop(){ dibujar(); grafica(); graficasEslabon(); requestAnimationFrame(loop); })();
+$("cuadro").addEventListener("click",()=>{v.pause();v.currentTime+=pasoCuadro;});
+// Las gráficas solo se repintan si algo cambió: con todos los cuadros
+// del video, repintarlas siempre traba la página.
+let ultimaFirma="";
+(function loop(){ dibujar();
+  if(!analizando){
+    const firma=[v.currentTime,frames.length,frames[0]?.t,$("masa").value,$("escala").value,$("apoyo").value,
+      $("filtrar").checked,(window.__repsHML||[]).length,activos("ang",ANGULOS).join()].join("|");
+    if(firma!==ultimaFirma){ ultimaFirma=firma; grafica(); graficasEslabon(); }
+  }
+  requestAnimationFrame(loop); })();
 </script>
 </body>
 </html>

@@ -2083,7 +2083,7 @@ function comXDePose(pose){
     (pts[i].x - pts[i - 1].x) * frac;
   const segs = [
     [2 * 0.0433, cm(1, 1 - 0.4459)], [2 * 0.1416, cm(2, 1 - 0.4095)],
-    [0.4346, cm(3, 1 - 0.4486)], [2 * 0.0271, cm(4, 0.5772)],
+    [0.4346, cm(3, 1 - 0.4310)], [2 * 0.0271, cm(4, 0.5772)],
     [2 * 0.0162, cm(5, 0.4574)],
     [0.0694, pts[3].x + Math.sin(rad(pose[2])) * 0.12]
   ];
@@ -2846,11 +2846,13 @@ function dibujarGraficaMj(){
    no músculo protagonista. Resultado = envolvente (banda de
    costo ≤ óptimo + máx(2 N·m, 5%)) y 3-5 mejoras de una variable
    para adoptar una por una. */
+/* Tronco: extremos hombros-caderas (MIDS-MIDH, p. 1228), que son
+   los de L3; no suprasternal-caderas (23 Dic 2026). */
 const DE_LEVA = {
-  hombre:{ tibia:[0.0433,0.4459], femur:[0.1416,0.4095], tronco:[0.4346,0.4486],
+  hombre:{ tibia:[0.0433,0.4459], femur:[0.1416,0.4095], tronco:[0.4346,0.4310],
     brazo:[0.0271,0.5772], antebrazo:[0.0162,0.4574], mano:[0.0061,0.3624],
     cabeza:[0.0694,0.5976] },
-  mujer:{ tibia:[0.0481,0.4416], femur:[0.1478,0.3612], tronco:[0.4257,0.4151],
+  mujer:{ tibia:[0.0481,0.4416], femur:[0.1478,0.3612], tronco:[0.4257,0.3782],
     brazo:[0.0255,0.5754], antebrazo:[0.0138,0.4559], mano:[0.0056,0.3427],
     cabeza:[0.0668,0.5894] }
 };

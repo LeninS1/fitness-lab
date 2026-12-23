@@ -212,12 +212,12 @@ end
 % (hombro/cadera) aproximan los centros articulares de Leva, declarado.
 % Cabeza: sin landmark de vertice/gonion, se aproxima en cuello (0.5 entre
 % hombros) y tronco repartido mitad/mitad hombro-cadera: aproximacion de
-% visualizacion, no extremos de Leva (suprasternal-midhip). No mezclar
+% visualizacion. Tronco: extremos de Leva hombros-caderas. No mezclar
 % con Winter/Dempster. Segmento: proximal, distal, %masa, COM desde proximal
 segmentos_com = {
     'LEFT_SHOULDER','RIGHT_SHOULDER', 6.94, 0.5;    % cabeza aprox en cuello
-    'LEFT_SHOULDER','LEFT_HIP',      21.73, 0.4486; % tronco mitad izq (CM de Leva)
-    'RIGHT_SHOULDER','RIGHT_HIP',    21.73, 0.4486;
+    'LEFT_SHOULDER','LEFT_HIP',      21.73, 0.4310; % tronco mitad izq (de Leva MIDS-MIDH)
+    'RIGHT_SHOULDER','RIGHT_HIP',    21.73, 0.4310;
     'LEFT_SHOULDER','LEFT_ELBOW',     2.71, 0.5772;
     'RIGHT_SHOULDER','RIGHT_ELBOW',   2.71, 0.5772;
     'LEFT_ELBOW','LEFT_WRIST',        1.62, 0.4574;
