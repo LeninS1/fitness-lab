@@ -1198,6 +1198,30 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 .scorebar-value{font-size:26px}
 .brand h1{font-size:20px}
 @media(max-width:560px){.brand h1{font-size:20px}}
+
+/* Semana carrusel vertical con hoy destacado + Mes calendario (23 Dic 2026) */
+.day.is-today{border-color:var(--yellow);box-shadow:0 0 0 2px color-mix(in srgb,var(--yellow) 45%,transparent)}
+.day.is-empty-day{opacity:.72;cursor:default}
+.day .today-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--yellow);color:var(--yellow-ink);font-size:11px;font-weight:800;letter-spacing:.04em;vertical-align:2px}
+#weekTrainList{max-height:308px;min-height:300px;overflow-y:auto;scroll-snap-type:y proximity;padding-right:2px}
+#weekTrainList .day{scroll-snap-align:start;min-height:92px}
+@media(max-width:560px){#weekTrainList{max-height:296px}#weekTrainList .day{min-height:88px}}
+.cal-month{margin-bottom:22px}
+.cal-month:last-child{margin-bottom:0}
+.cal-title{font-family:var(--display);font-size:17px;font-weight:800;margin:0 0 10px;text-transform:capitalize}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal-dow{text-align:center;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);padding:4px 0}
+.cal-cell{min-height:76px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;padding:7px 7px 6px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.cal-cell.is-blank{border-color:transparent;background:transparent}
+.cal-cell .cal-num{font-family:var(--display);font-weight:800;font-size:15px;line-height:1}
+.cal-cell .cal-dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);flex:0 0 auto}
+.cal-cell.is-rest .cal-dot{background:var(--muted)}
+.cal-cell .cal-name{font-size:10.5px;font-weight:700;line-height:1.25;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cal-cell.has-session{cursor:pointer}
+.cal-cell.has-session:hover{border-color:color-mix(in srgb,var(--blue) 40%,var(--line))}
+.cal-cell.is-today{border-color:var(--yellow);box-shadow:0 0 0 2px color-mix(in srgb,var(--yellow) 45%,transparent)}
+.cal-cell.is-today .cal-num{color:var(--yellow)}
+@media(max-width:560px){.cal-grid{gap:4px}.cal-cell{min-height:58px;padding:6px 5px;border-radius:10px}.cal-cell .cal-name{display:none}}
 </style>
 </head>
 <body>
@@ -1417,7 +1441,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   <!-- MES DE ENTRENAMIENTO: todas las sesiones del mes -->
   <section class="panel" id="panel-mes">
     <div class="card">
-      <div class="week" id="monthList"></div>
+      <div id="monthList"></div>
     </div>
   </section>
 
@@ -4250,61 +4274,180 @@ window.addEventListener("resize", function(){
   if(instrResizeTimer) clearTimeout(instrResizeTimer);
   instrResizeTimer = setTimeout(fitInstrToggles, 180);
 });
-function esHoy(d){
+/* Fecha real de una sesión (23 Dic 2026): la Sheet no manda campo
+   fecha, manda el nombre del día («Miércoles 23 Dic», «Jueves 1 Ene»
+   o «Martes» a secas en la plantilla). Semana filtraba solo por
+   número de día en el mes actual y quedaba vacía cuando el nombre
+   traía mes distinto o no traía número; Mes pintaba todo sin
+   filtrar. Aquí se resuelve la fecha completa una sola vez y
+   Semana y Mes usan la misma. */
+var MESES_NOMBRE_ = {ene:0,enero:0,feb:1,febrero:1,mar:2,marzo:2,abr:3,abril:3,may:4,mayo:4,jun:5,junio:5,jul:6,julio:6,ago:7,agosto:7,sep:8,sept:8,septiembre:8,oct:9,octubre:9,nov:10,noviembre:10,dic:11,diciembre:11};
+var DIAS_NOMBRE_ = {domingo:0,lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6};
+function normTxt_(t){
+  return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
+function fechaSesion_(d){
+  if(!d) return null;
   var hoy = new Date();
-  var f = String(d.fecha || "");
-  var m = f.match(/(\d{4})-(\d{1,2})-(\d{1,2})/) || f.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  if(m){
-    var y,mo,da;
-    if(m[1].length===4){ y=+m[1]; mo=+m[2]; da=+m[3]; }
-    else { da=+m[1]; mo=+m[2]; y=+m[3]; }
-    return y===hoy.getFullYear() && mo===hoy.getMonth()+1 && da===hoy.getDate();
+  var f = String(d.fecha || d.date || "").trim();
+  var m = f.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m) return new Date(+m[1], +m[2]-1, +m[3]);
+  m = f.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+  if(m) return new Date(m[3].length===2 ? 2000+ +m[3] : +m[3], +m[2]-1, +m[1]);
+  var txt = normTxt_(f || d.dow || "");
+  var diaSem = null;
+  Object.keys(DIAS_NOMBRE_).forEach(function(k){ if(txt.indexOf(k) >= 0) diaSem = DIAS_NOMBRE_[k]; });
+  var numM = txt.match(/(\d{1,2})/);
+  var mes = null, anio = null;
+  txt.split(/[^a-z0-9]+/).forEach(function(w){
+    if(mes === null && MESES_NOMBRE_.hasOwnProperty(w)) mes = MESES_NOMBRE_[w];
+    if(/^(19|20)\d{2}$/.test(w)) anio = +w;
+  });
+  if(numM){
+    var num = +numM[1];
+    if(mes !== null){
+      var y = anio !== null ? anio : hoy.getFullYear();
+      var cand = new Date(y, mes, num);
+      if(anio === null){
+        /* Cruce de año: «Jueves 1 Ene» visto en diciembre es el año
+           siguiente; «Lunes 29 Dic» visto en enero, el anterior. */
+        var prev = new Date(y-1, mes, num), next = new Date(y+1, mes, num);
+        [prev, cand, next].forEach(function(c){
+          if(Math.abs(c - hoy) < Math.abs(cand - hoy)) cand = c;
+        });
+      }
+      return cand;
+    }
+    /* Número sin mes: mes actual, pero si el nombre del día no
+       cuadra con ese mes, es el mes vecino que sí cuadra
+       (semana que cruza de mes). */
+    var base = new Date(hoy.getFullYear(), hoy.getMonth(), num);
+    if(diaSem === null || base.getDay() === diaSem) return base;
+    var antes = new Date(hoy.getFullYear(), hoy.getMonth()-1, num);
+    var despues = new Date(hoy.getFullYear(), hoy.getMonth()+1, num);
+    if(despues.getDay() === diaSem) return despues;
+    if(antes.getDay() === diaSem) return antes;
+    return base;
   }
-  var dowTxt = String(d.dow || "");
-  var num = dowTxt.match(/(\d{1,2})/);
-  if(num) return +num[1] === hoy.getDate();
-  var nombres = ["domingo","lunes","martes","miércoles","miercoles","jueves","viernes","sábado","sabado"];
-  var idx = [0,1,2,3,3,4,5,6,6];
-  var t = dowTxt.toLowerCase();
-  for(var k=0;k<nombres.length;k++) if(t.indexOf(nombres[k])>=0) return idx[k]===hoy.getDay();
-  return false;
+  if(diaSem !== null){
+    /* Plantilla sin fecha («Martes» a secas): ese día de la
+       semana actual, lunes a domingo. */
+    var lunes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - ((hoy.getDay()+6)%7));
+    return new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + ((diaSem+6)%7));
+  }
+  return null;
+}
+function esHoy(d){
+  var f = fechaSesion_(d), hoy = new Date();
+  return !!f && f.getFullYear()===hoy.getFullYear() && f.getMonth()===hoy.getMonth() && f.getDate()===hoy.getDate();
+}
+function scrollSemanaHoy_(){
+  var panel = $("panel-semana-entreno");
+  if(!panel || !panel.classList.contains("active")) return;
+  var hoyCard = panel.querySelector(".day.is-today");
+  var lista = $("weekTrainList");
+  if(hoyCard && lista) requestAnimationFrame(function(){
+    /* Carrusel vertical: hoy queda arriba del contenedor y con
+       scroll se ven los días de antes y después, sin mover la
+       página entera. */
+    lista.scrollTop += hoyCard.getBoundingClientRect().top - lista.getBoundingClientRect().top;
+  });
 }
 function renderWeek(week){
   currentWeek = week || [];
   weekOwner_ = current; /* dueño de la semana cargada: la bandeja solo avisa con la semana del atleta en sesión */
-  var tarjeta = function(d, i){
+  var tarjeta = function(d, i, esHoyDia){
     /* Color de la píldora por intensidad media de la sesión
        (ver dayIntensityInfo): sin promedio, color por tipo. */
     var ii = dayIntensityInfo(d);
     var dowCls = "dow" + (ii ? " dow--" + ii.level : "");
     var avgTxt = ii ? " · Intensidad media de la sesión: " + ii.avgLabel + " de 10" : "";
-    return '<button type="button" class="day '+esc(d.cls)+'" data-day="'+i+'" aria-label="Ver detalle de '+esc(d.dow)+esc(avgTxt)+'"><div class="'+dowCls+'"'+(ii ? ' title="Intensidad media de la sesión: '+esc(ii.avgLabel)+' de 10"' : '')+'>'+esc(d.dow)+'</div><div><strong>'+esc(fmtW(stripRpeText(d.title).text))+'</strong><span class="go">Ver detalle \u2192</span></div></button>';
+    var hoyDia = (esHoyDia !== undefined) ? esHoyDia : esHoy(d);
+    return '<button type="button" class="day '+esc(d.cls)+(hoyDia ? " is-today" : "")+'" data-day="'+i+'" aria-label="Ver detalle de '+esc(d.dow)+esc(avgTxt)+'"><div class="'+dowCls+'"'+(ii ? ' title="Intensidad media de la sesión: '+esc(ii.avgLabel)+' de 10"' : '')+'>'+esc(d.dow)+'</div><div><strong>'+esc(fmtW(stripRpeText(d.title).text))+(hoyDia ? '<span class="today-badge">Hoy</span>' : "")+'</strong><span class="go">Ver detalle \u2192</span></div></button>';
   };
   var hoyIdx = currentWeek.map(function(d,i){ return esHoy(d) ? i : -1; }).filter(function(i){ return i>=0; });
   $("weekList").innerHTML = hoyIdx.length
     ? hoyIdx.map(function(i){ return tarjeta(currentWeek[i], i); }).join("")
     : '<p class="sub">Sin entrenamiento programado para hoy.</p>';
+  /* Mes: calendario común, retícula de 7 columnas con iniciales
+     L M X J V S D. Un calendario por cada mes presente en los
+     datos; día con sesión se marca y se puede tocar para abrir
+     su entrenamiento, día sin sesión queda vacío, sin inventar
+     descanso. Hoy destacado. */
   var ml = $("monthList");
-  if(ml) ml.innerHTML = currentWeek.map(tarjeta).join("");
+  if(ml){
+    var porFecha = {};
+    currentWeek.forEach(function(d, i){
+      var f = fechaSesion_(d);
+      if(!f) return;
+      var k = f.getFullYear() + "-" + f.getMonth() + "-" + f.getDate();
+      if(!porFecha[k]) porFecha[k] = i;
+    });
+    var meses = [];
+    currentWeek.forEach(function(d){
+      var f = fechaSesion_(d);
+      if(!f) return;
+      var mk = f.getFullYear() + "-" + f.getMonth();
+      if(meses.indexOf(mk) < 0) meses.push(mk);
+    });
+    meses.sort();
+    if(!meses.length){
+      var h0 = new Date();
+      meses = [h0.getFullYear() + "-" + h0.getMonth()];
+    }
+    var MESES_LARGO_ = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+    ml.innerHTML = meses.map(function(mk){
+      var partes = mk.split("-"), y = +partes[0], mo = +partes[1];
+      var primero = new Date(y, mo, 1);
+      var huecos = (primero.getDay()+6)%7;
+      var diasMes = new Date(y, mo+1, 0).getDate();
+      var hoyD2 = new Date();
+      var celdas = ["L","M","X","J","V","S","D"].map(function(x){ return '<div class="cal-dow">'+x+'</div>'; }).join("");
+      for(var h=0; h<huecos; h++) celdas += '<div class="cal-cell is-blank" aria-hidden="true"></div>';
+      for(var dia=1; dia<=diasMes; dia++){
+        var idx = porFecha[y + "-" + mo + "-" + dia];
+        var esHoyCelda = (y===hoyD2.getFullYear() && mo===hoyD2.getMonth() && dia===hoyD2.getDate());
+        if(idx === undefined){
+          celdas += '<div class="cal-cell'+(esHoyCelda ? " is-today" : "")+'"><span class="cal-num">'+dia+'</span></div>';
+        } else {
+          var d = currentWeek[idx];
+          var esDescanso = /descanso|movilidad/i.test(String(d.title || "") + " " + String(d.cls || ""));
+          celdas += '<button type="button" class="cal-cell has-session'+(esDescanso ? " is-rest" : "")+(esHoyCelda ? " is-today" : "")+'" data-day="'+idx+'" aria-label="Ver detalle de '+esc(d.dow)+'"><span class="cal-num">'+dia+'</span><span class="cal-dot" aria-hidden="true"></span><span class="cal-name">'+esc(fmtW(stripRpeText(d.title).text))+'</span></button>';
+        }
+      }
+      return '<div class="cal-month"><h3 class="cal-title">'+MESES_LARGO_[mo]+" "+y+'</h3><div class="cal-grid">'+celdas+'</div></div>';
+    }).join("");
+  }
+  /* Semana: lunes a domingo de la semana actual, poblada como Mes
+     con la misma fecha resuelta. Los 7 días siempre presentes;
+     día sin sesión programada se declara, no se inventa. Al abrir
+     se posiciona en hoy y con scroll se ven antes y después. */
   var wl = $("weekTrainList");
   if(wl){
     var hoyD = new Date();
     var lunes = new Date(hoyD.getFullYear(), hoyD.getMonth(), hoyD.getDate() - ((hoyD.getDay()+6)%7));
-    var domingo = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate()+6);
-    var enSemana = currentWeek.map(function(d,i){
-      var f = String(d.fecha || "");
-      var m = f.match(/(\d{4})-(\d{1,2})-(\d{1,2})/) || f.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-      var fecha = null;
-      if(m) fecha = m[1].length===4 ? new Date(+m[1],+m[2]-1,+m[3]) : new Date(+m[3],+m[2]-1,+m[1]);
-      else {
-        var num = String(d.dow || "").match(/(\d{1,2})/);
-        if(num) fecha = new Date(hoyD.getFullYear(), hoyD.getMonth(), +num[1]);
+    var DIAS_LARGO_ = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+    var porFechaSem = {};
+    currentWeek.forEach(function(d, i){
+      var f = fechaSesion_(d);
+      if(!f) return;
+      var k = f.getFullYear() + "-" + f.getMonth() + "-" + f.getDate();
+      if(porFechaSem[k] === undefined) porFechaSem[k] = i;
+    });
+    var tarjetasSem = [];
+    for(var sIdx=0; sIdx<7; sIdx++){
+      var fechaDia = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate()+sIdx);
+      var clave = fechaDia.getFullYear() + "-" + fechaDia.getMonth() + "-" + fechaDia.getDate();
+      var idxSem = porFechaSem[clave];
+      var esHoyDia = fechaDia.getDate()===hoyD.getDate() && fechaDia.getMonth()===hoyD.getMonth() && fechaDia.getFullYear()===hoyD.getFullYear();
+      if(idxSem !== undefined){
+        tarjetasSem.push(tarjeta(currentWeek[idxSem], idxSem, esHoyDia));
+      } else {
+        tarjetasSem.push('<div class="day is-empty-day'+(esHoyDia ? " is-today" : "")+'"><div class="dow">'+DIAS_LARGO_[sIdx]+" "+fechaDia.getDate()+'</div><div><strong>Sin sesión programada'+(esHoyDia ? '<span class="today-badge">Hoy</span>' : "")+'</strong></div></div>');
       }
-      return (fecha && fecha>=lunes && fecha<=domingo) ? i : -1;
-    }).filter(function(i){ return i>=0; });
-    wl.innerHTML = enSemana.length
-      ? enSemana.map(function(i){ return tarjeta(currentWeek[i], i); }).join("")
-      : '<p class="sub">Sin entrenamientos programados esta semana.</p>';
+    }
+    wl.innerHTML = tarjetasSem.join("");
+    scrollSemanaHoy_();
   }
   document.querySelectorAll("[data-day]").forEach(function(el){
     el.addEventListener("click", function(){ openDay(parseInt(el.getAttribute("data-day"), 10)); });
@@ -8267,6 +8410,7 @@ function switchTab(name, skipPush){
   }
   document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-"+name); });
   if(name === "semana") loadWeekContrast();
+  if(name === "semana-entreno") scrollSemanaHoy_();
   if(name === "alimentacion") renderNutritionForAthlete();
   if(name === "bandeja") refreshInbox();
   if(name === "amigos") loadAmigosProfiles();
