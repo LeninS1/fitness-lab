@@ -4551,12 +4551,15 @@ function openDay(idx, skipPush){
      RPE. El valor sale de la fila/bloque en Sheets; sin objetivo
      declarado, «sin dato». Se pinta en cada apertura del día (el
      banner viejo se quita primero, para no duplicarlo).
-     Calentamiento sin banner (23 Dic 2026, orden de Lenin): siempre
-     decía «sin dato» y basta el Objetivo del Entrenamiento de arriba. */
+     Calentamiento y Movilidad sin banner (23 Dic 2026, orden de
+     Lenin): siempre decía «sin dato» y basta el Objetivo del
+     Entrenamiento de arriba. */
   (function pintarObjetivosBloque(){
-    var calHead = document.querySelector("#d-calentamiento-block .deck-head .objetivo-banner");
-    if(calHead) calHead.remove();
-    var mapa = { movilidad:"d-movilidad-block", potencia:"d-potencia-block", principal:"d-principal-block", accesorios:"d-accesorios-block", skill:"d-skill-block", workout:"d-workout-block", carrera:"d-carrera-block", baseAerobica:"d-base-aerobica-block" };
+    ["#d-calentamiento-block", "#d-movilidad-block"].forEach(function(sel){
+      var viejoSinBanner = document.querySelector(sel + " .deck-head .objetivo-banner");
+      if(viejoSinBanner) viejoSinBanner.remove();
+    });
+    var mapa = { potencia:"d-potencia-block", principal:"d-principal-block", accesorios:"d-accesorios-block", skill:"d-skill-block", workout:"d-workout-block", carrera:"d-carrera-block", baseAerobica:"d-base-aerobica-block" };
     Object.keys(mapa).forEach(function(k){
       var block = $(mapa[k]); if(!block) return;
       var head = block.querySelector(".deck-head"); if(!head) return;
