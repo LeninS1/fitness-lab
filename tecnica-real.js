@@ -176,21 +176,12 @@ function curvas(){
     if (real.dato){ const m = medidaEn(k / 60); c.real.push(angulos(m.pose, m.raiz)); } }
   return c;
 }
-function dibujarCoordinacion(g, W, H){
-  const c = curvas(), todo = c.ideal.concat(c.real).filter(a => a.cadera !== null && a.rodilla !== null);
-  const lim = n => { const x = todo.map(a => a[n]), a = Math.min(...x), b = Math.max(...x), m = Math.max(8, (b - a) * .08); return [a - m, b + m]; };
-  const [r0, r1] = lim("rodilla"), [c0, c1] = lim("cadera"), L = 34, B = 18, T = 20;
-  const X = a => L + (a.rodilla - r0) / (r1 - r0) * (W - L - 10), Y = a => H - B - (a.cadera - c0) / (c1 - c0) * (H - B - T);
-  g.strokeStyle = "#26334a"; g.lineWidth = 1; g.beginPath(); g.moveTo(L, T); g.lineTo(L, H - B); g.lineTo(W - 10, H - B); g.stroke();
-  const traza = (curva, color) => { let abierta = false; g.strokeStyle = color; g.lineWidth = 2; g.beginPath();
-    curva.forEach(a => { if (a.cadera === null || a.rodilla === null){ abierta = false; return; } abierta ? g.lineTo(X(a), Y(a)) : g.moveTo(X(a), Y(a)); abierta = true; }); g.stroke();
-    const p = curva[Math.round(estadoMov.t * 60)]; if (p && p.cadera !== null && p.rodilla !== null){ g.beginPath(); g.arc(X(p), Y(p), 4.5, 0, 7); g.fillStyle = color; g.fill(); } };
-  traza(c.ideal, "#ffffff"); if (c.real.length) traza(c.real, "#f5c518");
-  g.font = "600 10px Inter,sans-serif"; g.textAlign = "left"; g.fillStyle = "#c9d4e3";
-  g.fillText("Flexión de cadera (°)", 4, 12);
-  g.textAlign = "right"; g.fillStyle = "#ffffff"; g.fillText("Ideal", W - (c.real.length ? 44 : 10), 12); if (c.real.length){ g.fillStyle = "#f5c518"; g.fillText("Real", W - 10, 12); }
-  g.fillStyle = "#c9d4e3"; g.fillText(Math.round(c1), L - 4, T + 8); g.fillText(Math.round(c0), L - 4, H - B);
-  g.fillText(Math.round(r1), W - 10, H - 5); g.textAlign = "left"; g.fillText(Math.round(r0), L, H - 5); g.textAlign = "center"; g.fillText("Flexión de rodilla (°)", (W + L) / 2, H - 5);
+function dibujarCoordinacion(cv){
+  const c = curvas(), k = Math.round(estadoMov.t * 60), curva = (nombre, color, q) => { const p = q[k];
+    return { nombre, c:color, x:q.map(a => a.rodilla), y:q.map(a => a.cadera), punto:p && [p.rodilla, p.cadera], lectura:p ? p.cadera : null, dec:0 }; };
+  const S = [curva("Ideal", "#d5dde8", c.ideal)]; if (c.real.length) S.push(curva("Real", "#f5c518", c.real));
+  const x = S.flatMap(s => s.x).filter(v => v !== null), m = Math.max(5, (Math.max(...x) - Math.min(...x)) * .05);
+  GraficasHML.dibujar(cv, { titulo:"Coordinación cadera–rodilla", unidad:"cadera, °", libre:true, grados:true, x0:Math.min(...x) - m, x1:Math.max(...x) + m, ejeX:"Flexión de rodilla (°)", series:S });
 }
 /* Quién sostiene: parte de cada articulación en el momento de soporte
    Ms = Mk − Ma − Mh (Winter §11.1), con carga y peso propio. */

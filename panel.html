@@ -63,7 +63,7 @@
     border:1px solid var(--line);height:46vh;min-height:340px;margin:0 auto;max-width:100%}
   video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
   canvas.overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  canvas.grafica{width:100%;box-sizing:border-box;height:calc((100vh - 170px)/3);cursor:ew-resize;touch-action:none;display:block;margin-bottom:10px}
+  canvas.grafica{width:100%;box-sizing:border-box;height:calc((100vh - 170px)/3);min-height:220px;cursor:crosshair;touch-action:none;display:block;margin-bottom:10px}
   button{background:var(--accent);color:#111;border:0;border-radius:8px;
     padding:10px 18px;font:700 13.5px Inter,sans-serif;cursor:pointer;
     margin:8px 8px 0 0;transition:background .15s,color .15s,border-color .15s}
@@ -88,6 +88,12 @@
   #ang{display:grid;grid-template-columns:1fr 1fr;gap:5px}
   .controles{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:6px;width:100%;box-sizing:border-box}.controles .col{min-width:0}
   @media(max-width:1100px){.controles{grid-template-columns:1fr 1fr}}
+  @media(max-width:1750px){#generales{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+  @media(max-width:1560px){#generales{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+  /* Pantalla angosta: una columna, sin alturas fijas */
+  @media(max-width:1180px){#tablero{display:block!important;height:auto!important}#tablero>.card{margin:0 0 12px!important;overflow:visible!important}}
+  @media(max-width:900px){main>section>.card{height:auto!important}main>section{min-width:0}}
+  @media(max-width:600px){#generales{grid-template-columns:1fr!important}canvas.grafica{height:240px}}
   @media(max-width:640px){.controles{grid-template-columns:1fr}}
   label{display:flex;width:100%;box-sizing:border-box;overflow:hidden;font-size:8.5px;white-space:nowrap;box-sizing:border-box;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
     cursor:pointer;color:var(--muted);background:var(--surface2);
@@ -116,6 +122,12 @@
   .num b{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:3px 4px;font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;
     display:block;line-height:1.25;color:var(--text);text-transform:none;
     font-variant-numeric:tabular-nums}
+  /* Lecturas como hoja de datos: nombre a la izquierda, valor a la derecha */
+  .nums{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 18px}
+  #numsCinematica,#numsCinetica,#nums{grid-template-columns:1fr!important}
+  .nums .num{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:10px;
+    padding:4px 0;border-bottom:1px solid #18202c;border-radius:0;text-align:left;text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:500;color:#9aa8ba}
+  .nums .num b{overflow:hidden;text-overflow:ellipsis;background:none;border:0;padding:0;font-size:12.5px;font-weight:600;color:var(--text)!important}
   progress{width:100%;height:8px;accent-color:var(--accent);margin-top:10px}
   .aviso{color:#f5a623;font-size:12.5px;margin-top:8px}
   #resumen{margin-top:14px;line-height:1.7;font-size:13px;background:var(--surface2);
@@ -130,7 +142,7 @@
 </head>
 <body>
 <header>
-  <h1><span class="hml">MECHANICS LAB</span></h1><span class="badge">HML</span>
+  <h1>MECHANICS LAB</h1>
   <nav class="dimensiones" aria-label="Dimensiones">
     <a href="inicio.html">Inicio</a>
     <a href="panel.html" class="activa" aria-current="page">Panel de análisis</a>
@@ -179,7 +191,7 @@
         <video id="v" controls playsinline loop muted></video>
         <canvas class="overlay" id="ov"></canvas>
       </div>
-      <canvas id="mecanismo" width="460" height="460" style="width:100%;height:100%;background:#000;border:1px solid var(--line);border-radius:8px"></canvas>
+      <canvas id="mecanismo" width="460" height="460" style="width:100%;height:100%;min-width:0;background:#0d121a;border:1px solid var(--line);border-radius:8px"></canvas>
       </div>
       <div id="recorte" hidden>
         <div class="recorteFila"><span id="recorteTxt"></span><button class="sec" id="recorteTodo" type="button">Todo</button></div>
@@ -211,7 +223,7 @@
     </div>
   </section>
   <section>
-    <div style="display:grid;grid-template-columns:300px 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;height:calc(100vh - 76px)">
+    <div id="tablero" style="display:grid;grid-template-columns:300px 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;height:calc(100vh - 76px)">
     <div class="card" style="margin:0;overflow-y:auto;min-height:0">
       <h3>Cinemática</h3>
       <div class="nums" id="numsCinematica" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#c9d4e3">—</b><span>COM x al tobillo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>COM y al suelo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Velocidad COM x</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Velocidad COM y</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Aceleración COM</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Vel. angular cadera</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Vel. angular rodilla</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Vel. angular tobillo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Acel. angular rodilla</span></div></div>
@@ -240,8 +252,8 @@
       <div class="nums" style="grid-template-columns:repeat(3,1fr)"><div class="num"><b id="cap_tobillo_dorsiflexion">—</b><span>Dorsiflexión</span></div><div class="num"><b id="cap_rodilla_flexion">—</b><span>Flex. rodilla</span></div><div class="num"><b id="cap_cadera_flexion">—</b><span>Flex. cadera</span></div><div class="num"><b id="cap_codo_flexion">—</b><span>Flex. codo</span></div><div class="num"><b id="cap_hombro_flexion">—</b><span>Flex. hombro</span></div></div>
       <div class="sub" id="estadoPerfil" role="status" style="margin-top:8px;line-height:1.5"></div>
     </div>
-    <div class="card" style="grid-row:1/3;grid-column:2;margin:0;min-height:0">
-      <h3>Gráficas por variable — cinemática a cinética</h3>
+    <div class="card" id="cardGraficas" style="grid-row:1/3;grid-column:2;margin:0;min-height:0;overflow-y:auto">
+      <h3 id="tituloGraficas">Análisis cinemático y cinético</h3>
       <div id="generales" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:100%;margin:0 auto"></div>
     </div>
     </div>
@@ -252,11 +264,12 @@
 <div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #2a3d59;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=23dicg"></script>
-<script src="lector-video.js?v=23dicg"></script>
-<script src="apoyos.js?v=23dicg"></script>
-<script src="movimientos.js?v=23dicg"></script>
-<script src="cinetica-hml.js?v=23dicg"></script>
+<script src="perfil-atleta.js?v=23dich"></script>
+<script src="lector-video.js?v=23dich"></script>
+<script src="apoyos.js?v=23dich"></script>
+<script src="movimientos.js?v=23dich"></script>
+<script src="graficas.js?v=23dich"></script>
+<script src="cinetica-hml.js?v=23dich"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const v = $("v"), ov = $("ov"), ctx = ov.getContext("2d");
@@ -362,24 +375,24 @@ function pintarCalidad(){
     b.textContent=pre[x.nivel]+" · "; b.style.color=col[x.nivel]; d.append(b,x.t); el.appendChild(d); }
 }
 const SEGMENTOS = {
-  "Tronco":      {c:"#ffd400", pares:[["LEFT_SHOULDER","RIGHT_SHOULDER"],["LEFT_SHOULDER","LEFT_HIP"],["RIGHT_SHOULDER","RIGHT_HIP"],["LEFT_HIP","RIGHT_HIP"]]},
-  "Brazo":       {c:"#00e5ff", pares:[["LEFT_SHOULDER","LEFT_ELBOW"],["RIGHT_SHOULDER","RIGHT_ELBOW"]]},
-  "Antebrazo":   {c:"#5b8cff", pares:[["LEFT_ELBOW","LEFT_WRIST"],["RIGHT_ELBOW","RIGHT_WRIST"],["LEFT_WRIST","LEFT_INDEX"],["RIGHT_WRIST","RIGHT_INDEX"]]},
-  "Fémur":       {c:"#ff8c00", pares:[["LEFT_HIP","LEFT_KNEE"],["RIGHT_HIP","RIGHT_KNEE"]]},
-  "Tibia":       {c:"#ff3333", pares:[["LEFT_KNEE","LEFT_ANKLE"],["RIGHT_KNEE","RIGHT_ANKLE"]]},
-  "Pies":        {c:"#ff00ff", pares:[["LEFT_ANKLE","LEFT_HEEL"],["RIGHT_ANKLE","RIGHT_HEEL"],["LEFT_HEEL","LEFT_FOOT_INDEX"],["RIGHT_HEEL","RIGHT_FOOT_INDEX"]]}
+  "Tronco":      {c:"#d5dde8", pares:[["LEFT_SHOULDER","RIGHT_SHOULDER"],["LEFT_SHOULDER","LEFT_HIP"],["RIGHT_SHOULDER","RIGHT_HIP"],["LEFT_HIP","RIGHT_HIP"]]},
+  "Brazo":       {c:"#1aa6b7", pares:[["LEFT_SHOULDER","LEFT_ELBOW"],["RIGHT_SHOULDER","RIGHT_ELBOW"]]},
+  "Antebrazo":   {c:"#5c80f2", pares:[["LEFT_ELBOW","LEFT_WRIST"],["RIGHT_ELBOW","RIGHT_WRIST"],["LEFT_WRIST","LEFT_INDEX"],["RIGHT_WRIST","RIGHT_INDEX"]]},
+  "Fémur":       {c:"#cf8f0e", pares:[["LEFT_HIP","LEFT_KNEE"],["RIGHT_HIP","RIGHT_KNEE"]]},
+  "Tibia":       {c:"#dc3d55", pares:[["LEFT_KNEE","LEFT_ANKLE"],["RIGHT_KNEE","RIGHT_ANKLE"]]},
+  "Pies":        {c:"#b36be0", pares:[["LEFT_ANKLE","LEFT_HEEL"],["RIGHT_ANKLE","RIGHT_HEEL"],["LEFT_HEEL","LEFT_FOOT_INDEX"],["RIGHT_HEEL","RIGHT_FOOT_INDEX"]]}
 };
 const ANGULOS = {
-  "Rodilla izq": {c:"#ff3333", p:["LEFT_HIP","LEFT_KNEE","LEFT_ANKLE"]},
-  "Rodilla der": {c:"#ff7b7b", p:["RIGHT_HIP","RIGHT_KNEE","RIGHT_ANKLE"]},
-  "Cadera izq":  {c:"#ff8c00", p:["LEFT_SHOULDER","LEFT_HIP","LEFT_KNEE"]},
-  "Cadera der":  {c:"#ffb35c", p:["RIGHT_SHOULDER","RIGHT_HIP","RIGHT_KNEE"]},
-  "Tobillo izq": {c:"#ff00ff", p:["LEFT_KNEE","LEFT_ANKLE","LEFT_FOOT_INDEX"]},
-  "Tobillo der": {c:"#ff7bff", p:["RIGHT_KNEE","RIGHT_ANKLE","RIGHT_FOOT_INDEX"]},
-  "Hombro izq":  {c:"#ffe600", p:["LEFT_HIP","LEFT_SHOULDER","LEFT_ELBOW"]},
-  "Hombro der":  {c:"#fff3a0", p:["RIGHT_HIP","RIGHT_SHOULDER","RIGHT_ELBOW"]},
-  "Codo izq":    {c:"#00e5ff", p:["LEFT_SHOULDER","LEFT_ELBOW","LEFT_WRIST"]},
-  "Codo der":    {c:"#8ff2ff", p:["RIGHT_SHOULDER","RIGHT_ELBOW","RIGHT_WRIST"]}
+  "Rodilla izq": {c:"#dc3d55", p:["LEFT_HIP","LEFT_KNEE","LEFT_ANKLE"]},
+  "Rodilla der": {c:"#e98a97", p:["RIGHT_HIP","RIGHT_KNEE","RIGHT_ANKLE"]},
+  "Cadera izq":  {c:"#cf8f0e", p:["LEFT_SHOULDER","LEFT_HIP","LEFT_KNEE"]},
+  "Cadera der":  {c:"#dfb765", p:["RIGHT_SHOULDER","RIGHT_HIP","RIGHT_KNEE"]},
+  "Tobillo izq": {c:"#b36be0", p:["LEFT_KNEE","LEFT_ANKLE","LEFT_FOOT_INDEX"]},
+  "Tobillo der": {c:"#cfa3ec", p:["RIGHT_KNEE","RIGHT_ANKLE","RIGHT_FOOT_INDEX"]},
+  "Hombro izq":  {c:"#d5dde8", p:["LEFT_HIP","LEFT_SHOULDER","LEFT_ELBOW"]},
+  "Hombro der":  {c:"#9aa8ba", p:["RIGHT_HIP","RIGHT_SHOULDER","RIGHT_ELBOW"]},
+  "Codo izq":    {c:"#1aa6b7", p:["LEFT_SHOULDER","LEFT_ELBOW","LEFT_WRIST"]},
+  "Codo der":    {c:"#7fcad4", p:["RIGHT_SHOULDER","RIGHT_ELBOW","RIGHT_WRIST"]}
 };
 function checks(contenedor, obj, activos){
   for(const nombre of Object.keys(obj)){
@@ -527,8 +540,7 @@ function dibujar(){
         ctx.strokeStyle="rgba(0,0,0,.55)"; ctx.lineWidth=5;
         ctx.beginPath();ctx.moveTo(...pa);ctx.lineTo(...pb);ctx.stroke();
         ctx.strokeStyle=SEGMENTOS[nombre].c; ctx.lineWidth=2.2;
-        ctx.shadowColor=SEGMENTOS[nombre].c; ctx.shadowBlur=5;
-        ctx.beginPath();ctx.moveTo(...pa);ctx.lineTo(...pb);ctx.stroke(); ctx.shadowBlur=0;
+                ctx.beginPath();ctx.moveTo(...pa);ctx.lineTo(...pb);ctx.stroke();
       } }
   }
   // Suelo: contacto mas bajo de los pies en todo el video (referencia visual)
@@ -564,26 +576,19 @@ function dibujar(){
     }
     ctx.stroke();
     if(actual){
-      ctx.fillStyle="#fff";ctx.strokeStyle="#000";ctx.lineWidth=1.5;
-      ctx.beginPath();
-      for(let k=0;k<10;k++){
-        const ang=-Math.PI/2+k*Math.PI/5, r=k%2?5:11;
-        const x=actual[0]+r*Math.cos(ang), y=actual[1]+r*Math.sin(ang);
-        k?ctx.lineTo(x,y):ctx.moveTo(x,y);
-      }
-      ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.font="700 12px Inter,sans-serif";ctx.fillStyle="#fff";
-      ctx.fillText("COM",actual[0]+14,actual[1]-10);
+      GraficasHML.simboloCM(ctx,actual[0],actual[1],8,"#ffffff");
+      ctx.font="600 11px Inter,sans-serif";ctx.lineWidth=3;ctx.strokeStyle="rgba(0,0,0,.75)";
+      ctx.strokeText("CM",actual[0]+12,actual[1]+4);ctx.fillStyle="#fff";ctx.fillText("CM",actual[0]+12,actual[1]+4);
     }
   }
   if($("verPuntos").checked) for(const n of Object.keys(f.pts)){
-    if(/NOSE|EYE|EAR|MOUTH/.test(n)) continue;
+    if(/NOSE|EYE|EAR|MOUTH|PINKY|THUMB|INDEX$/.test(n)&&!/FOOT/.test(n)) continue;
     const p=P(n);
-    ctx.fillStyle = /NOSE|EYE|EAR|MOUTH/.test(n) ? "#00ff80"
-      : n.includes("SHOULDER") ? "#ffe600" : n.includes("ELBOW") ? "#00e5ff"
-      : /WRIST|INDEX|THUMB|PINKY/.test(n) ? "#5b8cff"
-      : n.includes("HIP") ? "#ff8c00" : n.includes("KNEE") ? "#ff3333" : "#ff00ff";
-    ctx.strokeStyle="#fff"; ctx.lineWidth=0.8;
+    ctx.fillStyle = /NOSE|EYE|EAR|MOUTH/.test(n) ? "#2f9e6b"
+      : n.includes("SHOULDER") ? "#d5dde8" : n.includes("ELBOW") ? "#1aa6b7"
+      : /WRIST|INDEX|THUMB|PINKY/.test(n) ? "#5c80f2"
+      : n.includes("HIP") ? "#cf8f0e" : n.includes("KNEE") ? "#dc3d55" : "#b36be0";
+    ctx.strokeStyle="#0a0d12"; ctx.lineWidth=1.2;
     ctx.beginPath(); ctx.arc(p[0],p[1],3,0,7); ctx.fill(); ctx.stroke();
   }
   const nums=$("nums"); nums.innerHTML="";
@@ -591,8 +596,7 @@ function dibujar(){
     const a=angulo(f.pts,ANGULOS[nombre].p);
     if($("verEtiquetas").checked && a!==null){
       const p=P(ANGULOS[nombre].p[1]);
-      if(p){ctx.font="700 14px Inter,sans-serif";ctx.fillStyle="#000";ctx.fillText(Math.round(a)+"°",p[0]+7,p[1]-7);
-            ctx.fillStyle=ANGULOS[nombre].c;ctx.fillText(Math.round(a)+"°",p[0]+6,p[1]-8);}
+      if(p){ctx.font="600 11.5px Inter,sans-serif";ctx.lineWidth=3;ctx.strokeStyle="rgba(0,0,0,.75)";ctx.strokeText(Math.round(a)+"°",p[0]+7,p[1]-7);ctx.fillStyle="#fff";ctx.fillText(Math.round(a)+"°",p[0]+7,p[1]-7);}
     }
     const d=document.createElement("div"); d.className="num";
     d.innerHTML=`<b style="color:${ANGULOS[nombre].c}">${a===null?"sin dato":Math.round(a)+"°"}</b>${lado(nombre)}`;
@@ -602,27 +606,27 @@ function dibujar(){
     if(el){ if(!cin){el.innerHTML="<div class=\"num\"><b>sin dato</b>"+faltaCinetica()+"</div>";}
       else{ const fmt=(x,u)=>x===null||x===undefined?"sin dato":Math.round(x)+" "+u;
         el.innerHTML=
-        `<div class="num"><b style="color:#00e5ff">${fmt(cin.frsY[idx],"N")}</b>FRS vertical est.</div>
-         <div class="num"><b style="color:#ffd400">${fmt(cin.frsX[idx],"N")}</b>FRS horizontal</div>
-         <div class="num"><b style="color:#ff3333">${fmt(cin.friccionReq[idx],"N")}</b>Fricción requerida</div>
-         <div class="num"><b style="color:#00ff80">${fmt(cin.friccionDisp[idx],"N")}</b>Fricción disponible</div>
-         <div class="num"><b style="color:#ff8c00">${fmt(cin.cadera[idx],"N·m")}</b>Momento cadera</div>
-         <div class="num"><b style="color:#ff3333">${fmt(cin.rodilla[idx],"N·m")}</b>Momento rodilla</div>
-         <div class="num"><b style="color:#ff00ff">${fmt(cin.tobillo[idx],"N·m")}</b>Momento tobillo</div>
+        `<div class="num"><b style="color:#1aa6b7">${fmt(cin.frsY[idx],"N")}</b>FRS vertical est.</div>
+         <div class="num"><b style="color:#d5dde8">${fmt(cin.frsX[idx],"N")}</b>FRS horizontal</div>
+         <div class="num"><b style="color:#dc3d55">${fmt(cin.friccionReq[idx],"N")}</b>Fricción requerida</div>
+         <div class="num"><b style="color:#2f9e6b">${fmt(cin.friccionDisp[idx],"N")}</b>Fricción disponible</div>
+         <div class="num"><b style="color:#cf8f0e">${fmt(cin.cadera[idx],"N·m")}</b>Momento cadera</div>
+         <div class="num"><b style="color:#dc3d55">${fmt(cin.rodilla[idx],"N·m")}</b>Momento rodilla</div>
+         <div class="num"><b style="color:#b36be0">${fmt(cin.tobillo[idx],"N·m")}</b>Momento tobillo</div>
          <div class="num"><b>${fmt(cin.potCadera[idx],"W")}</b>Potencia cadera</div>
          <div class="num"><b>${fmt(cin.potRodilla[idx],"W")}</b>Potencia rodilla</div>
          <div class="num"><b>${fmt(cin.potTobillo[idx],"W")}</b>Potencia tobillo</div>
          ${soportesVideo().join()==="pies"?`<div class="num"><b>${fmt(cin.soporte[idx],"N·m")}</b>Momento de soporte</div>`:
-         `<div class="num"><b style="color:#ffe600">${fmt(cin.hombro[idx],"N·m")}</b>Momento hombro</div><div class="num"><b style="color:#00e5ff">${fmt(cin.codo[idx],"N·m")}</b>Momento codo</div>`}
+         `<div class="num"><b style="color:#d5dde8">${fmt(cin.hombro[idx],"N·m")}</b>Momento hombro</div><div class="num"><b style="color:#1aa6b7">${fmt(cin.codo[idx],"N·m")}</b>Momento codo</div>`}
          <div class="num"><b>${cin.cpX[idx]===null?"sin dato":(cin.cpX[idx]*100).toFixed(1)+" cm"}</b>Centro de presión</div>`;
         // La FRS nace en el centro de presión
         const cp=cin.cpImg[idx], pie=cp&&[ox+cp[0]*dw,oy+cp[1]*dh];
         if(pie&&cin.frsY[idx]!==null){
           const esc=0.045, vx=Math.max(-70,Math.min(70,cin.frsX[idx]*(frente()||1)*esc)), vy=Math.max(-110,Math.min(110,-cin.frsY[idx]*esc));
-          ctx.strokeStyle="#00e5ff";ctx.lineWidth=4;ctx.lineCap="round";
+          ctx.strokeStyle="#1aa6b7";ctx.lineWidth=4;ctx.lineCap="round";
           ctx.beginPath();ctx.moveTo(...pie);ctx.lineTo(pie[0]+vx,pie[1]+vy);ctx.stroke();
           const ang=Math.atan2(vy,vx);
-          ctx.fillStyle="#00e5ff";ctx.beginPath();
+          ctx.fillStyle="#1aa6b7";ctx.beginPath();
           ctx.moveTo(pie[0]+vx,pie[1]+vy);
           ctx.lineTo(pie[0]+vx-14*Math.cos(ang-.45),pie[1]+vy-14*Math.sin(ang-.45));
           ctx.lineTo(pie[0]+vx-14*Math.cos(ang+.45),pie[1]+vy-14*Math.sin(ang+.45));
@@ -653,21 +657,22 @@ function dibujar(){
         " · Fémur "+fmt(dist("LEFT_HIP","LEFT_KNEE"))+" · Tibia "+fmt(dist("LEFT_KNEE","LEFT_ANKLE"))+
         " · Pie "+fmt(dist("LEFT_ANKLE","LEFT_FOOT_INDEX"));
     } }
-  { const mc=$("mecanismo"); if(mc){ const g=mc.getContext("2d");
+  { const mc=$("mecanismo"); if(mc){ const g=mc.getContext("2d"), cj=mc.getBoundingClientRect(), dp=window.devicePixelRatio||1, an=Math.round(cj.width*dp), al=Math.round(cj.height*dp);
+    if(an&&al&&(mc.width!==an||mc.height!==al)){mc.width=an;mc.height=al;} // forma real del recuadro: antes salía aplastado
     g.clearRect(0,0,mc.width,mc.height);
     g.strokeStyle="#3d5878";g.lineWidth=2;g.beginPath();g.moveTo(0,mc.height-24);g.lineTo(mc.width,mc.height-24);g.stroke();
     const em=Math.min(mc.width/vw,(mc.height-30)/vh), mx=(mc.width-vw*em)/2; // misma escala en x e y
     const Q=n=>f.pts[n]?[mx+f.pts[n][0]*vw*em,f.pts[n][1]*vh*em]:null;
     for(const nombre of Object.keys(SEGMENTOS)){
-      g.strokeStyle=SEGMENTOS[nombre].c;g.lineWidth=3;g.lineCap="round";
+      g.strokeStyle=SEGMENTOS[nombre].c;g.lineWidth=3.5*dp;g.lineCap="round";
       for(const [a,b] of SEGMENTOS[nombre].pares){const pa=Q(a),pb=Q(b);
         if(pa&&pb){g.beginPath();g.moveTo(...pa);g.lineTo(...pb);g.stroke();}}
     }
-    const nariz=Q("NOSE");
-    if(nariz){g.fillStyle="#fff";g.strokeStyle="#000";g.lineWidth=1.5;
-      g.beginPath();g.arc(nariz[0],nariz[1]-8,13,0,7);g.fill();g.stroke();
-      g.fillStyle="#000";g.beginPath();g.arc(nariz[0]-4,nariz[1]-11,1.8,0,7);g.arc(nariz[0]+4,nariz[1]-11,1.8,0,7);g.fill();
-      g.strokeStyle="#000";g.beginPath();g.arc(nariz[0],nariz[1]-7,6,0.15*Math.PI,0.85*Math.PI);g.stroke();}
+    // Cabeza y articulaciones como en un diagrama de cuerpo libre
+    const o1=Q("LEFT_EAR")||Q("RIGHT_EAR")||Q("NOSE"), h1=Q("LEFT_SHOULDER")||Q("RIGHT_SHOULDER");
+    if(o1&&h1){ const rad=Math.max(6,Math.hypot(o1[0]-h1[0],o1[1]-h1[1])*.45); g.strokeStyle="#d5dde8";g.lineWidth=2*dp;g.beginPath();g.arc(o1[0],o1[1],rad,0,7);g.stroke(); }
+    for(const k of ["SHOULDER","ELBOW","WRIST","HIP","KNEE","ANKLE"]) for(const l of ["LEFT_","RIGHT_"]){ const p=Q(l+k); if(!p) continue;
+      g.beginPath();g.arc(p[0],p[1],3.4*dp,0,7);g.fillStyle="#0a0d12";g.fill();g.strokeStyle="#f1f5f9";g.lineWidth=1.5*dp;g.stroke(); }
   } }
 }
 /* Reps: el fondo es el punto de mayor flexión. Manda la cadera (< 90°);
@@ -932,134 +937,79 @@ function calcularCinetica(){
   return cineticaCache=r;
 }
 function grafica(){
+  $("tituloGraficas").textContent="Análisis cinemático y cinético"+(frames.length?" · lado "+(ladoDerecho?"derecho":"izquierdo"):"");
   SERIES_INDIVIDUALES.forEach((sd,i)=>graficaIndividual(lienzos[i],sd));
 }
 window.addEventListener("resize",()=>grafica());
-const rotuloSerie=x=>lado(x.nombre)+(x.vals.some(a=>a!==null&&isFinite(a))?"":": sin dato");
+let sobre=null; // segundo bajo el puntero; si no hay, manda el video
 function graficaIndividual(cv,sd){
-  // El lienzo toma la forma de su recuadro: con tamaño fijo se aplastaba la letra.
-  const c=cv.getContext("2d"),caja=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,an=Math.max(60,caja.width),al=Math.max(60,caja.height);
-  const W=Math.max(340,an*1.6),H=W*al/an,P=64,R=16,B=46; let T=44;
-  if(cv.width!==Math.round(an*dpr)||cv.height!==Math.round(al*dpr)){cv.width=Math.round(an*dpr);cv.height=Math.round(al*dpr);}
-  cv.ancho=W; c.setTransform(cv.width/W,0,0,cv.height/H,0,0);
-  c.clearRect(0,0,W,H);
-  c.fillStyle="#131e2e"; c.beginPath(); c.roundRect(0,0,W,H,14); c.fill();
-  c.strokeStyle="#223047"; c.lineWidth=1.5; c.stroke();
-  const grupo=sd.grupo.toUpperCase(), nombre=sd.nombre+(sd.unidad?" ("+sd.unidad+")":"");
-  c.font="800 19px Inter,system-ui"; const letra=19*Math.min(1,(W-40)/(c.measureText(grupo+nombre).width+12));
-  c.font="800 "+letra+"px Inter,system-ui"; c.fillStyle="#ffffff"; c.fillText(grupo,14,30);
-  c.fillStyle=sd.c; c.fillText(nombre,26+c.measureText(grupo).width,30);
-  if(!frames.length) return;
+  const o={titulo:sd.titulo,unidad:sd.unidad==="°"?"grados":sd.unidad};
+  const pinta=m=>{cv.lectura=GraficasHML.dibujar(cv,{...o,mensaje:m});};
+  if(!frames.length) return pinta("");
   const series=sd.series();
-  if(!series&&sd.grupo==="Soporte"&&calcularCinetica()){c.fillStyle="#c9d4e3";c.font="600 18px Inter,system-ui";c.textAlign="center";
-    c.fillText("no aplica: el apoyo no son los pies",W/2,H/2);c.textAlign="left";return;}
-  if(!series){c.fillStyle="#c9d4e3";c.font="600 18px Inter,system-ui";c.textAlign="center";
-    {const t="sin dato: "+faltaCinetica(); c.font="600 "+18*Math.min(1,(W-28)/c.measureText(t).width)+"px Inter,system-ui"; c.fillText(t,W/2,H/2);}c.textAlign="left";return;}
-  const limpios=series.flatMap(x=>x.vals).filter(x=>x!==null&&isFinite(x));
-  if(!limpios.length){c.fillStyle="#c9d4e3";c.font="600 18px Inter,system-ui";c.textAlign="center";
-    c.fillText(["Momento","Potencia","Trabajo","Soporte"].includes(sd.grupo)&&!["simple","simetrico"].includes($("apoyo").value)
-      ?"sin dato: declara el reparto entre piernas":"sin dato",W/2,H/2);c.textAlign="left";return;}
-  let lx=14; c.font="700 15px Inter,system-ui"; T+=22;
-  for(const x of series){ const ancho=c.measureText(rotuloSerie(x)).width+38;
-    if(lx>14&&lx+ancho>W){lx=14;T+=20;}
-    c.strokeStyle=x.c;c.lineWidth=3.4;c.lineCap="round";c.beginPath();c.moveTo(lx,T-18);c.lineTo(lx+18,T-18);c.stroke();
-    c.fillStyle="#d5dde7";c.fillText(rotuloSerie(x),lx+23,T-13); lx+=ancho; }
-  let min=Math.min(...limpios),max=Math.max(...limpios);
-  if(sd.grupo==="Eslabones"){min=Math.min(-180,min);max=Math.max(180,max);}
-  if(sd.grupo==="Ángulos"){min=0;max=200;}
-  const pad=(max-min)*0.12||10; min-=pad; max+=pad;
-  const num=a=>max-min<20?a.toFixed(1):Math.round(a); // sin decimales, 0.4 m/s salía como 0
-  const util=tramoUtil(), tmin=frames[util?util[0]:0].t, tmax=frames[util?util[1]:frames.length-1].t||1; cv.tiempo=[tmin,tmax]; // el eje es el tramo medido
-  const X=t=>P+(t-tmin)/((tmax-tmin)||1)*(W-P-R), Y=a=>H-B-((a-min)/(max-min))*(H-T-B);
-  c.font="600 16px Inter,system-ui"; c.textAlign="right";
-  for(let k=0;k<=4;k++){const a=min+(max-min)*k/4,y=Y(a);
-    c.strokeStyle=Math.abs(a)<(max-min)/20?"#3d5878":"#1a2940";c.lineWidth=1;
-    c.beginPath();c.moveTo(P,y);c.lineTo(W-R,y);c.stroke();
-    c.fillStyle="#e8eef5";c.fillText(num(a),P-8,y+5);}
-  c.textAlign="center";c.fillStyle="#e8eef5";
-  const pasoT=tmax-tmin>20?5:tmax-tmin>10?2:1;
-  for(let tt=Math.ceil(tmin/pasoT)*pasoT;tt<=tmax;tt+=pasoT)c.fillText(tt+"s",X(tt),H-B+28);
-  c.textAlign="left";
-  for(const serieDef of series){
-    c.strokeStyle=serieDef.c;c.lineWidth=3;c.lineJoin="round";c.lineCap="round";
-    c.shadowColor=serieDef.c;c.shadowBlur=6;c.beginPath();let trazo=false;
-    serieDef.vals.forEach((a,i)=>{if(a===null||!isFinite(a)){trazo=false;return;}
-      const x=X(frames[i].t),y=Y(a);trazo?c.lineTo(x,y):c.moveTo(x,y);trazo=true;});
-    c.stroke();c.shadowBlur=0;
-    const f=buscar(v.currentTime);
-    if(f){const idx=frames.indexOf(f),a=serieDef.vals[idx];
-      if(a!==null&&isFinite(a)){c.fillStyle=serieDef.c;c.strokeStyle="#fff";c.lineWidth=2;
-        c.beginPath();c.arc(X(f.t),Y(a),5.5,0,7);c.fill();c.stroke();}}
-  }
-  for(const r of (window.__repsHML||[])){
-    c.strokeStyle="rgba(255,212,0,.45)";c.lineWidth=1.2;c.setLineDash([5,5]);
-    c.beginPath();c.moveTo(X(r.t),T-6);c.lineTo(X(r.t),H-B);c.stroke();c.setLineDash([]);
-  }
-  const cx=X(Math.max(tmin,Math.min(tmax,v.currentTime)));
-  c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=1.6;
-  c.beginPath();c.moveTo(cx,T-6);c.lineTo(cx,H-B);c.stroke();
-  const fcur=buscar(v.currentTime);
-  if(fcur){const idx=frames.indexOf(fcur);
-    c.font="700 15px Inter,system-ui";let vy=T+16;
-    for(const serieDef of series){const a=serieDef.vals[idx];
-      if(a!==null&&isFinite(a)){c.fillStyle=serieDef.c;
-        c.fillText(num(a)+" "+(serieDef.u||sd.unidad),Math.min(cx+8,W-110),vy);vy+=19;}}}
+  if(!series) return pinta(sd.grupo==="Soporte"&&calcularCinetica()?"No aplica: el apoyo no son los pies":"Sin dato: "+faltaCinetica());
+  if(!series.some(x=>x.vals.some(a=>a!==null&&isFinite(a)))) return pinta(["Momento","Potencia","Trabajo","Soporte"].includes(sd.grupo)&&!["simple","simetrico"].includes($("apoyo").value)
+    ?"Sin dato: declara el reparto entre lados":"Sin dato");
+  const util=tramoUtil()||[0,frames.length-1], ts=memoriza("tiempos"+util,()=>frames.slice(util[0],util[1]+1).map(f=>f.t)); // el eje es el tramo medido
+  cv.lectura=GraficasHML.dibujar(cv,{...o,x0:ts[0],x1:ts[ts.length-1],cursor:sobre??v.currentTime,grados:sd.unidad==="°",
+    dominio:sd.grupo==="Ángulos"?[0,180]:null,marcas:(window.__repsHML||[]).map(q=>q.t),fx:t=>t+" s",
+    series:series.map(x=>({nombre:x.nombre.replace(/ (izq|der)$/,""),c:x.c,x:ts,y:x.vals.slice(util[0],util[1]+1)}))});
 }
-const ESLABONES=[["Tronco","LEFT_HIP","LEFT_SHOULDER","#ffd400"],["Brazo","LEFT_SHOULDER","LEFT_ELBOW","#00e5ff"],
-["Antebrazo","LEFT_ELBOW","LEFT_WRIST","#5b8cff"],["Fémur","LEFT_HIP","LEFT_KNEE","#ff8c00"],["Tibia","LEFT_KNEE","LEFT_ANKLE","#ff3333"]];
+const ESLABONES=[["Tronco","LEFT_HIP","LEFT_SHOULDER","#d5dde8"],["Brazo","LEFT_SHOULDER","LEFT_ELBOW","#1aa6b7"],
+["Antebrazo","LEFT_ELBOW","LEFT_WRIST","#5c80f2"],["Fémur","LEFT_HIP","LEFT_KNEE","#cf8f0e"],["Tibia","LEFT_KNEE","LEFT_ANKLE","#dc3d55"]];
 const dtVideo=()=>frames.length>1?frames[1].t-frames[0].t:.1;
 const derivarSerie=vals=>derivada(vals,dtVideo()), segundaSerie=vals=>segunda(vals,dtVideo());
 // Hombro y codo solo se calculan cuando el apoyo no son solo los pies
-const brazosDe=(h,c)=>[["Hombro","#ffe600",h],["Codo","#00e5ff",c]].filter(([,,v])=>v.some(x=>x!==null)).map(([nombre,c,vals])=>({nombre,c,vals}));
+const brazosDe=(h,c)=>[["Hombro","#d5dde8",h],["Codo","#1aa6b7",c]].filter(([,,v])=>v.some(x=>x!==null)).map(([nombre,c,vals])=>({nombre,c,vals}));
 const SERIES_INDIVIDUALES=[
-  {grupo:"Eslabones",nombre:"Inclinación",c:"#ffd400",unidad:"°",
-    series:()=>[["Tronco","#ffd400"],["Brazo","#00e5ff"],["Antebrazo","#5b8cff"],["Fémur","#ff8c00"],["Tibia","#ff3333"]]
+  {grupo:"Eslabones",titulo:"Inclinación de eslabones",unidad:"°",
+    series:()=>[["Tronco","#d5dde8"],["Brazo","#1aa6b7"],["Antebrazo","#5c80f2"],["Fémur","#cf8f0e"],["Tibia","#dc3d55"]]
       .map(([n,c])=>({nombre:n,c,vals:serieEslabon(ESLABONES.find(e=>e[0]===n))}))},
-  {grupo:"Ángulos",nombre:"Articulares",c:"#ff3333",unidad:"°",
+  {grupo:"Ángulos",titulo:"Ángulos articulares",unidad:"°",
     series:()=>Object.keys(ANGULOS).filter(n=>n.endsWith("izq"))
       .map(n=>({nombre:n,c:ANGULOS[n].c,vals:serie(n)}))},
-  {grupo:"Velocidad",nombre:"Angular",c:"#00e5ff",unidad:"°/s",
+  {grupo:"Velocidad",titulo:"Velocidad angular",unidad:"°/s",
     series:()=>Object.keys(ANGULOS).filter(n=>n.endsWith("izq"))
       .map(n=>({nombre:n,c:ANGULOS[n].c,vals:derivarSerie(serie(n))}))},
-  {grupo:"Aceleración",nombre:"Angular",c:"#5b8cff",unidad:"°/s²",
+  {grupo:"Aceleración",titulo:"Aceleración angular",unidad:"°/s²",
     series:()=>Object.keys(ANGULOS).filter(n=>n.endsWith("izq"))
       .map(n=>({nombre:n,c:ANGULOS[n].c,vals:segundaSerie(serie(n))}))},
-  {grupo:"Momento",nombre:"Neto por lado",c:"#ff8c00",unidad:"N·m",
+  {grupo:"Momento",titulo:"Momento neto por lado",unidad:"N·m",
     series:()=>{const c=calcularCinetica();return c?[
-      {nombre:"Cadera",c:"#ff8c00",vals:c.cadera},{nombre:"Rodilla",c:"#ff3333",vals:c.rodilla},
-      {nombre:"Tobillo",c:"#ff00ff",vals:c.tobillo},...brazosDe(c.hombro,c.codo)]:null;}},
-  {grupo:"Potencia",nombre:"Articular",c:"#ffe600",unidad:"W",
+      {nombre:"Cadera",c:"#cf8f0e",vals:c.cadera},{nombre:"Rodilla",c:"#dc3d55",vals:c.rodilla},
+      {nombre:"Tobillo",c:"#b36be0",vals:c.tobillo},...brazosDe(c.hombro,c.codo)]:null;}},
+  {grupo:"Potencia",titulo:"Potencia articular",unidad:"W",
     series:()=>{const c=calcularCinetica();return c?[
-      {nombre:"Cadera",c:"#ff8c00",vals:c.potCadera},{nombre:"Rodilla",c:"#ff3333",vals:c.potRodilla},
-      {nombre:"Tobillo",c:"#ff00ff",vals:c.potTobillo},...brazosDe(c.potHombro,c.potCodo)]:null;}},
-  {grupo:"Fuerza",nombre:"Reacción en el apoyo",c:"#00e5ff",unidad:"N",
+      {nombre:"Cadera",c:"#cf8f0e",vals:c.potCadera},{nombre:"Rodilla",c:"#dc3d55",vals:c.potRodilla},
+      {nombre:"Tobillo",c:"#b36be0",vals:c.potTobillo},...brazosDe(c.potHombro,c.potCodo)]:null;}},
+  {grupo:"Fuerza",titulo:"Fuerza en el apoyo",unidad:"N",
     series:()=>{const c=calcularCinetica();return c?[
-      {nombre:"Vertical",c:"#00e5ff",vals:c.frsY},{nombre:"Horizontal",c:"#ffd400",vals:c.frsX}]:null;}},
-  {grupo:"Fricción",nombre:"Requerida vs disponible",c:"#00ff80",unidad:"N",
+      {nombre:"Vertical",c:"#1aa6b7",vals:c.frsY},{nombre:"Horizontal",c:"#cf8f0e",vals:c.frsX}]:null;}},
+  {grupo:"Fricción",titulo:"Fricción",unidad:"N",
     series:()=>{const c=calcularCinetica();return c?[
-      {nombre:"Requerida",c:"#ff3333",vals:c.friccionReq},
-      {nombre:"Disponible μ·Fy",c:"#00ff80",vals:c.friccionDisp}]:null;}},
-  {grupo:"Trabajo",nombre:"Generado y absorbido",c:"#ffe600",unidad:"J",
+      {nombre:"Requerida",c:"#dc3d55",vals:c.friccionReq},
+      {nombre:"Disponible",c:"#2f9e6b",vals:c.friccionDisp}]:null;}},
+  {grupo:"Trabajo",titulo:"Trabajo acumulado",unidad:"J",
     series:()=>{const c=calcularCinetica();if(!c)return null; let g=0,a=0; const G=[],A=[];
       c.potCadera.forEach((_,i)=>{ const p=["potCadera","potRodilla","potTobillo","potHombro","potCodo"].filter(k=>c[k].some(x=>x!==null)).map(k=>c[k][i]); if(!p.length||p.some(x=>x===null)){G.push(null);A.push(null);return;}
         p.forEach(x=>{x>0?g+=x*c.dt*c.piernas:a+=x*c.dt*c.piernas;}); G.push(g);A.push(a); });
-      return [{nombre:"Generado",c:"#22c55e",vals:G},{nombre:"Absorbido",c:"#ff5a5a",vals:A}];}},
-  {grupo:"Soporte",nombre:"Extensión total por pierna",c:"#ffffff",unidad:"N·m",
+      return [{nombre:"Generado",c:"#2f9e6b",vals:G},{nombre:"Absorbido",c:"#dc3d55",vals:A}];}},
+  {grupo:"Soporte",titulo:"Momento de soporte",unidad:"N·m",
     series:()=>{const c=calcularCinetica(),neg=a=>a.map(x=>x===null?null:-x);return c&&c.soportes.join()==="pies"?[{nombre:"Total",c:"#ffffff",vals:c.soporte},
-      {nombre:"Cadera",c:"#ff8c00",vals:neg(c.cadera)},{nombre:"Rodilla",c:"#ff3333",vals:c.rodilla},{nombre:"Tobillo",c:"#ff00ff",vals:neg(c.tobillo)}]:null;}},
-  {grupo:"Equilibrio",nombre:"COM y centro de presión",c:"#00e5ff",unidad:"cm",
-    series:()=>{const c=calcularCinetica(),cm=a=>a.map(x=>x===null?null:x*100);return c?[{nombre:"COM",c:"#ffffff",vals:cm(c.comX)},{nombre:"Presión",c:"#00e5ff",vals:cm(c.cpX)}]:null;}},
-  {grupo:"Impulso",nombre:"Vertical, sin el peso",c:"#00e5ff",unidad:"N·s",
+      {nombre:"Cadera",c:"#cf8f0e",vals:neg(c.cadera)},{nombre:"Rodilla",c:"#dc3d55",vals:c.rodilla},{nombre:"Tobillo",c:"#b36be0",vals:neg(c.tobillo)}]:null;}},
+  {grupo:"Equilibrio",titulo:"Centro de masa y de presión",unidad:"cm",
+    series:()=>{const c=calcularCinetica(),cm=a=>a.map(x=>x===null?null:x*100);return c?[{nombre:"COM",c:"#ffffff",vals:cm(c.comX)},{nombre:"Presión",c:"#1aa6b7",vals:cm(c.cpX)}]:null;}},
+  {grupo:"Impulso",titulo:"Impulso vertical neto",unidad:"N·s",
     series:()=>{const c=calcularCinetica();if(!c)return null;let t=0;const W=(c.masa+cargaKg())*9.81;
-      return [{nombre:"Impulso",c:"#00e5ff",vals:c.frsY.map(x=>x===null?null:(t+=(x-W)*c.dt))}];}},
-  {grupo:"Simetría",nombre:"Diferencia izq-der",c:"#00ff80",unidad:"°",
-    series:()=>["Rodilla","Cadera"].map(n=>({nombre:n,c:n==="Rodilla"?"#ff3333":"#ff8c00",
+      return [{nombre:"Impulso",c:"#1aa6b7",vals:c.frsY.map(x=>x===null?null:(t+=(x-W)*c.dt))}];}},
+  {grupo:"Simetría",titulo:"Diferencia izquierda–derecha",unidad:"°",
+    series:()=>["Rodilla","Cadera"].map(n=>({nombre:n,c:n==="Rodilla"?"#dc3d55":"#cf8f0e",
       vals:serie(n+" izq").map((x,i)=>{const d=serie(n+" der")[i];
         return x===null||d===null?null:Math.abs(x-d);})}))},
-  {grupo:"COM",nombre:"Velocidad (m/s) y aceleración (m/s²)",c:"#5b8cff",unidad:"",
+  {grupo:"COM",titulo:"Movimiento del centro de masa",unidad:"m/s · m/s²",
     series:()=>{const c=calcularCinetica();return c?[
-      {nombre:"Vel x",u:"m/s",c:"#00e5ff",vals:c.velComX},{nombre:"Vel y",u:"m/s",c:"#5b8cff",vals:c.velComY},
-      {nombre:"Acel",u:"m/s²",c:"#ffd400",vals:c.acelCom}]:null;}},
+      {nombre:"Vel x",u:"m/s",c:"#1aa6b7",vals:c.velComX},{nombre:"Vel y",u:"m/s",c:"#5c80f2",vals:c.velComY},
+      {nombre:"Acel",u:"m/s²",c:"#cf8f0e",vals:c.acelCom}]:null;}},
 ];
 SERIES_INDIVIDUALES.forEach((serieDef,i)=>{
   const cv=document.createElement("canvas");
@@ -1070,12 +1020,12 @@ SERIES_INDIVIDUALES.forEach((serieDef,i)=>{
    los lienzos: antes se enlazaba a una lista vacía y no respondía. */
 for(const cv of Object.values(lienzos)){
   let arrastrando=false;
-  const ir=e=>{ if(!frames.length||analizando) return;
-    const r=cv.getBoundingClientRect(), W=cv.ancho||r.width, x=(e.clientX-r.left)*(W/r.width), [t0,t1]=cv.tiempo||[0,1];
-    v.currentTime=Math.max(t0,Math.min(t1,t0+(x-64)/(W-64-16)*(t1-t0))); };
-  cv.style.cursor="ew-resize"; cv.style.touchAction="pan-y";
+  const en=e=>cv.lectura?cv.lectura.valor(e.clientX-cv.getBoundingClientRect().left):null;
+  const ir=e=>{ const t=en(e); if(t===null||analizando) return; sobre=null; v.currentTime=t; };
+  cv.style.cursor="crosshair"; cv.style.touchAction="pan-y";
   cv.addEventListener("pointerdown",e=>{ arrastrando=true; v.pause(); cv.setPointerCapture(e.pointerId); ir(e); });
-  cv.addEventListener("pointermove",e=>{ if(arrastrando) ir(e); });
+  cv.addEventListener("pointermove",e=>{ if(arrastrando) ir(e); else if(e.pointerType==="mouse"&&!analizando) sobre=en(e); });
+  cv.addEventListener("pointerleave",()=>{ sobre=null; });
   for(const t of ["pointerup","pointercancel"]) cv.addEventListener(t,()=>{ arrastrando=false; });
 }
 function inclinacion(pts,a,b){
@@ -1115,7 +1065,7 @@ usarPerfil(null); enlacePerfil.restaurar();
 let ultimaFirma="";
 (function loop(){ dibujar();
   if(!analizando){
-    const firma=[v.currentTime,frames.length,frames[0]?.t,$("masa").value,$("sexo").value,$("distancia").value,$("tibia").value,$("tipoMov").value,$("apoyo").value,$("soporte").value,$("carga").value,$("cargaEn").value,$("filtro").value,$("mu").value,
+    const firma=[v.currentTime,sobre,ladoDerecho,frames.length,frames[0]?.t,$("masa").value,$("sexo").value,$("distancia").value,$("tibia").value,$("tipoMov").value,$("apoyo").value,$("soporte").value,$("carga").value,$("cargaEn").value,$("filtro").value,$("mu").value,
       $("filtrar").checked,(window.__repsHML||[]).length,activos("ang",ANGULOS).join()].join("|");
     if(firma!==ultimaFirma){ ultimaFirma=firma; pintarCalidad(); grafica(); }
   }

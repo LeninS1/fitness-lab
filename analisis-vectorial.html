@@ -143,7 +143,7 @@
   .movFila button{padding:6px 9px;font-size:12px}
   .movFila input[type=range]{flex:1;min-width:90px;width:auto}
   .graficaWrap{position:relative;min-height:0}
-  #graficaMj{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;border:1px solid var(--line);border-radius:8px}
+  #graficaMj{position:absolute;inset:0;width:100%;height:100%;display:block}
   .formula{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;
     color:var(--accent);white-space:nowrap}
   /* Optimizador de técnica (21 Dic 2026): bloque compacto en la
@@ -265,7 +265,7 @@
     body{display:block;min-height:0}
     main{grid-template-columns:1fr;padding:12px}
     .colDer{grid-template-rows:none}
-    .graficaWrap{height:92px}
+    .graficaWrap{height:220px}
     .escena{flex:none;height:56vh;min-height:420px}
   }
   @media(max-width:640px){
@@ -300,7 +300,6 @@
   h3{font-size:10.5px;letter-spacing:.18em;color:var(--faint);margin-bottom:7px}
   h3::after{background:linear-gradient(90deg,var(--line),transparent)}
   .escena{background:#05070a;border-color:#161f2d}
-  #graficaMj{background:#05070a}
   .colIzq .card{position:relative}
   input[type=range]{accent-color:#7d8ca3}
   button.sec.on{border-color:rgba(245,197,24,.6);color:var(--accent);background:transparent}
@@ -829,10 +828,11 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=23dicg"></script>
-<script src="apoyos.js?v=23dicg"></script>
-<script src="movimientos.js?v=23dicg"></script>
-<script src="tecnica-ideal.js?v=23dicg"></script>
+<script src="perfil-atleta.js?v=23dich"></script>
+<script src="apoyos.js?v=23dich"></script>
+<script src="movimientos.js?v=23dich"></script>
+<script src="graficas.js?v=23dich"></script>
+<script src="tecnica-ideal.js?v=23dich"></script>
 <script>
 "use strict";
 const G = 9.81;
@@ -844,11 +844,11 @@ const SYNC_URL = "https://script.google.com/macros/s/AKfycbxUxo52yWpfhycNwKl5d1Z
    Longitudes de esquema declaradas, nunca medidas de un atleta. */
 const ESLABONES = [
   {id:"L0", sub:"₀", nombre:"Pie",       color:"#e6ebf2", len:24, phi:0,  fijo:true,  sentido:0,  distal:"tobillo"},
-  {id:"L1", sub:"₁", nombre:"Tibia",     color:"#f87171", len:45, phi:0,  fijo:false, sentido:1,  distal:"rodilla"},
-  {id:"L2", sub:"₂", nombre:"Fémur",     color:"#fb923c", len:42, phi:0,  fijo:false, sentido:1,  distal:"cadera"},
-  {id:"L3", sub:"₃", nombre:"Tronco",    color:"#d9a514", len:55, phi:0,  fijo:false, sentido:1,  distal:"hombro"},
-  {id:"L4", sub:"₄", nombre:"Brazo",     color:"#22d3ee", len:30, phi:6,  fijo:false, sentido:-1, distal:"codo"},
-  {id:"L5", sub:"₅", nombre:"Antebrazo", color:"#60a5fa", len:26, phi:10, fijo:false, sentido:-1, distal:"muñeca"}
+  {id:"L1", sub:"₁", nombre:"Tibia",     color:"#dc3d55", len:45, phi:0,  fijo:false, sentido:1,  distal:"rodilla"},
+  {id:"L2", sub:"₂", nombre:"Fémur",     color:"#cf8f0e", len:42, phi:0,  fijo:false, sentido:1,  distal:"cadera"},
+  {id:"L3", sub:"₃", nombre:"Tronco",    color:"#d5dde8", len:55, phi:0,  fijo:false, sentido:1,  distal:"hombro"},
+  {id:"L4", sub:"₄", nombre:"Brazo",     color:"#1aa6b7", len:30, phi:6,  fijo:false, sentido:-1, distal:"codo"},
+  {id:"L5", sub:"₅", nombre:"Antebrazo", color:"#5c80f2", len:26, phi:10, fijo:false, sentido:-1, distal:"muñeca"}
 ];
 const estado = { F:null, modo:"peso", Fx:0, Fy:0, compEslabon:false, compSel:5,
   capacidad:{}, emg:{}, masaKg:null, sexo:null, fijacion:"muscular",
@@ -2299,8 +2299,7 @@ function movimientoVariante(base, variante){
   return Object.keys(MOVIMIENTOS).find(k =>
     MOVIMIENTOS[k].patronBase === base && MOVIMIENTOS[k].variante === variante);
 }
-const COLOR_MJ = { tobillo:"#f87171", rodilla:"#fb923c", cadera:"#f5c518",
-  hombro:"#22d3ee", codo:"#60a5fa" };
+const COLOR_MJ = GraficasHML.COLOR; // por parte del cuerpo, igual que el Panel
 /* Adaptación de técnica por eslabones en patrones (Lenin,
    22 Dic 2026): sin fuerza, la adaptación es por geometría y
    restricciones, no por momentos. Las poses clave se resuelven
@@ -3035,55 +3034,16 @@ let graficaElegida = null;
 document.querySelectorAll("[data-grafica]").forEach(b => b.addEventListener("click", () => {
   graficaElegida = b.dataset.grafica; dibujarGraficaMj(); }));
 function dibujarGraficaMj(){
-  const cv = $("graficaMj"), g = cv.getContext("2d");
-  const rect = cv.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
-  const W = Math.max(200, rect.width), H = Math.max(60, rect.height);
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  }
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, W, H);
-  g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  const cv = $("graficaMj");
   // Sin fuerza no hay momentos que graficar: se muestra la coordinación.
   const vistaGraf = graficaElegida || (vectorFuerza() ? "mj" : "coord");
   document.querySelectorAll("[data-grafica]").forEach(b => b.classList.toggle("on", b.dataset.grafica === vistaGraf));
-  if (vistaGraf === "coord" && window.TecnicaReal){ TecnicaReal.dibujarCoordinacion(g, W, H); return; }
-  const serie = serieMj();
-  if (!serie){
-    g.strokeStyle = "#26334a"; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(6, H / 2); g.lineTo(W - 6, H / 2); g.stroke();
-    g.fillStyle = "#c9d4e3"; g.font = "600 11px Inter,sans-serif";
-    g.textAlign = "center";
-    g.fillText(fuerzaAnulada()
-      ? "Mⱼ(t) · sin dato (patrón sin fuerza)"
-      : "Mⱼ(t) · sin dato (sin F)", W / 2, H / 2 + 4);
-    return;
-  }
-  let maxAbs = 1;
-  serie.forEach(linea => linea.forEach(v => {
-    if (v !== null) maxAbs = Math.max(maxAbs, Math.abs(v)); }));
-  const padL = 6, padR = 6, padT = 8, padB = 8;
-  const X = t => padL + t * (W - padL - padR);
-  const Y = v => H / 2 - v / maxAbs * (H / 2 - Math.max(padT, padB));
-  g.strokeStyle = "#26334a"; g.lineWidth = 1;
-  g.beginPath(); g.moveTo(padL, Y(0)); g.lineTo(W - padR, Y(0)); g.stroke();
-  const apoyoGraf = estado.fijacion === "apoyo";
-  const sinDatoGraf = puntoAplicacion().sinDato;
-  ARTICULACIONES.forEach((art, j) => {
-    if (sinDatoGraf.includes(j + 1) || (apoyoGraf && art !== "codo")) return;
-    g.strokeStyle = COLOR_MJ[art]; g.lineWidth = 1.8; g.beginPath();
-    serie[j].forEach((v, k) => {
-      const x = X(k / 100), y = Y(v);
-      if (k === 0) g.moveTo(x, y); else g.lineTo(x, y);
-    });
-    g.stroke();
-  });
-  g.strokeStyle = "#ffffff"; g.lineWidth = 1.4;
-  g.beginPath(); g.moveTo(X(estadoMov.t), 3); g.lineTo(X(estadoMov.t), H - 3); g.stroke();
-  g.fillStyle = "#c9d4e3"; g.font = "600 9.5px Inter,sans-serif"; g.textAlign = "left";
-  g.fillText("Mⱼ(t) carga + cuerpo N·m · ±" + fmt1(maxAbs) + " · " +
-    cargaDeclarada() + " · " + puntoAplicacion().etiqueta, padL + 2, 11);
+  if (vistaGraf === "coord" && window.TecnicaReal){ TecnicaReal.dibujarCoordinacion(cv); return; }
+  const serie = serieMj(), o = { titulo:"Momento articular · " + cargaDeclarada(), unidad:"N·m" };
+  if (!serie){ GraficasHML.dibujar(cv, { ...o, titulo:"Momento articular", mensaje:fuerzaAnulada() ? "Sin dato: patrón sin fuerza" : "Sin dato: falta la carga" }); return; }
+  const apoyoGraf = estado.fijacion === "apoyo", sinDatoGraf = puntoAplicacion().sinDato, x = serie[0].map((_, k) => k);
+  GraficasHML.dibujar(cv, { ...o, x0:0, x1:100, cursor:estadoMov.t * 100, fx:v => v + "%", ejeX:"Ciclo del movimiento", series:ARTICULACIONES.map((art, j) =>
+    sinDatoGraf.includes(j + 1) || (apoyoGraf && art !== "codo") ? null : { nombre:art[0].toUpperCase() + art.slice(1), c:COLOR_MJ[art], x, y:serie[j] }).filter(Boolean) });
 }
 
 /* ---------- Optimizador de técnica ----------
@@ -3672,7 +3632,7 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="lector-video.js?v=23dicg"></script>
-<script src="tecnica-real.js?v=23dicg"></script>
+<script src="lector-video.js?v=23dich"></script>
+<script src="tecnica-real.js?v=23dich"></script>
 </body>
 </html>
