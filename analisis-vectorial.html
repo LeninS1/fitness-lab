@@ -433,6 +433,40 @@
     .cardTabla td input[type=number]{font-size:11.5px;padding:3px 4px}
     .cardTabla .capasLinea{justify-content:flex-start}
   }
+
+  /* Fuente blanca en todo el panel + valores en recuadro
+     (23 Dic 2026, Lenin): sin línea vertical antes de Mj y
+     ningún guión suelto; el valor, o el guión sin valor, va
+     dentro de un recuadro como los de Longitud. */
+  :root{--text:#ffffff;--muted:#c9d4e3;--faint:#aebccf}
+  body{color:#fff}
+  h3{color:#f8fafc}
+  .dimensiones a{color:#d7e0ec}
+  .modo button{color:#d7e0ec}
+  .num{color:#c9d4e3}
+  input::placeholder{color:#aebccf}
+  .cardTabla thead th:last-child{border-left:0;padding-left:6px}
+  .cardTabla td.v:last-child{border-left:0;padding-left:6px}
+  .cardTabla td.v .valBox{display:inline-block;min-width:58px;max-width:100%;
+    padding:4px 6px;background:#0a0f17;border:1px solid #2b3a4f;
+    border-radius:6px;color:#fff;text-align:right;white-space:nowrap;
+    font-family:"JetBrains Mono",monospace;font-weight:600;font-size:13px;
+    font-variant-numeric:tabular-nums;line-height:1.25}
+  .cardTabla td.v:last-child .valBox{font-weight:800;font-size:14.5px}
+  .cardTabla td.v .valBox.sinValor{color:#c9d4e3;font-family:Inter,sans-serif;
+    font-size:11px;font-weight:600;text-align:center}
+  @media(max-height:950px) and (min-width:1221px){
+    .cardTabla td.v .valBox{font-size:12px;padding:2px 5px;min-width:52px}
+    .cardTabla td.v:last-child .valBox{font-size:13px}
+    .cardTabla td.v .valBox.sinValor{font-size:10.5px}
+  }
+  @media(max-width:640px){
+    .cardTabla thead th:last-child{padding-left:3px}
+    .cardTabla td.v:last-child{padding-left:3px}
+    .cardTabla td.v .valBox{min-width:44px;font-size:11.5px;padding:3px 4px}
+    .cardTabla td.v:last-child .valBox{font-size:12.5px}
+    .cardTabla td.v .valBox.sinValor{font-size:10px}
+  }
 </style>
 </head>
 <body>
@@ -1020,12 +1054,12 @@ ESLABONES.forEach((e, i) => {
       "</td>" +
     '<td><input type="number" min="1" step="0.5" data-len="' + i + '" value="' + e.len + '" aria-label="Longitud ' + e.id + (e.id === "L5" ? " codo a muñeca" : "") + ' en cm"></td>' +
     (i === 0
-      ? '<td class="v">—</td>'
+      ? '<td class="v"><span class="valBox sinValor">—</span></td>'
       : '<td><input type="number" min="-140" max="265" step="1" data-phi="' + i + '" value="' + e.phi + '" aria-label="Ángulo ' + e.id + '"></td>') +
-    '<td class="v" data-axial="' + i + '">—</td>' +
-    '<td class="v" data-transv="' + i + '">—</td>' +
-    '<td class="v" data-momento="' + i + '">—</td>' +
-    '<td class="v"><span data-acum="' + i + '">—</span>' +
+    '<td class="v" data-axial="' + i + '"><span class="valBox sinValor">—</span></td>' +
+    '<td class="v" data-transv="' + i + '"><span class="valBox sinValor">—</span></td>' +
+    '<td class="v" data-momento="' + i + '"><span class="valBox sinValor">—</span></td>' +
+    '<td class="v"><span data-acum="' + i + '"><span class="valBox sinValor">—</span></span>' +
       (ARTICULACION[i] ? '<span class="art"><span class="puntoSem" data-sem="' + i + '"></span>' + ARTICULACION[i] + "</span>" : "") + "</td>";
   tbody.appendChild(tr);
 });
@@ -1038,13 +1072,19 @@ trL6.innerHTML =
   '<td><span class="punto" style="background:#a78bfa"></span>Mano · L₆</td>' +
   '<td><input type="number" min="0" step="0.5" data-len6="1" placeholder="—" aria-label="Longitud L6 muñeca a agarre en cm"></td>' +
   '<td><input type="number" min="-140" max="265" step="1" data-phi6="1" aria-label="Ángulo L6"></td>' +
-  '<td class="v" data-axial="6">—</td>' +
-  '<td class="v" data-transv="6">—</td>' +
-  '<td class="v" data-momento="6">—</td>' +
-  '<td class="v"><span data-acum="6">—</span>' +
+  '<td class="v" data-axial="6"><span class="valBox sinValor">—</span></td>' +
+  '<td class="v" data-transv="6"><span class="valBox sinValor">—</span></td>' +
+  '<td class="v" data-momento="6"><span class="valBox sinValor">—</span></td>' +
+  '<td class="v"><span data-acum="6"><span class="valBox sinValor">—</span></span>' +
     '<span class="art"><span class="puntoSem" data-sem="6"></span>muñeca</span></td>';
 tbody.appendChild(trL6);
 function fmt(v){ return v === null ? "—" : v.toFixed(2); }
+/* Valor en recuadro (23 Dic 2026): ningún guión suelto en la
+   tabla; sin valor, el guión va dentro del recuadro. */
+function cajaValor(v){
+  const sin = v === "—" || v === "sin dato";
+  return '<span class="valBox' + (sin ? " sinValor" : "") + '">' + v + "</span>";
+}
 function sincronizarTabla(){
   document.body.classList.toggle("sinFuerza", fuerzaAnulada());
   const FvTabla = vectorFuerza();
@@ -1068,12 +1108,12 @@ function sincronizarTabla(){
   const pintarCapas = (i) => {
     const celda = tbody.querySelector('[data-acum="' + i + '"]');
     if (fuerzaAnulada()){
-      celda.innerHTML = "—";
+      celda.innerHTML = cajaValor("—");
       return;
     }
     const proximalSinDato = apoyo && i >= 1 && i <= 4;
     if (sinDatoPatron.includes(i) || proximalSinDato){
-      celda.innerHTML = "sin dato" +
+      celda.innerHTML = cajaValor("sin dato") +
         '<span class="capa">' + (sinDatoPatron.includes(i)
           ? "apoyo del patrón" : "apoyo externo · proximal") + '</span>';
       return;
@@ -1085,7 +1125,7 @@ function sincronizarTabla(){
     const comparable = total !== null ? total
       : (ext !== null && ext !== undefined ? ext : pp);
     const norm = normalizado(comparable);
-    celda.innerHTML = fmt(ext === undefined ? null : ext) +
+    celda.innerHTML = cajaValor(fmt(ext === undefined ? null : ext)) +
       '<span class="capa" title="peso propio de Leva · total capas declaradas · normalizado con carga declarada">pp ' +
         (pp === null || pp === undefined ? "sin dato" : fmt1(pp)) +
         (total !== null ? " Σ " + fmt1(total) : "") +
@@ -1109,10 +1149,10 @@ function sincronizarTabla(){
       const c = componentesDe(e, Fv);
       axial = fmt(c.axial); transv = fmt(c.transversal); mom = fmt(c.momento);
     }
-    tbody.querySelector('[data-axial="' + i + '"]').textContent = axial;
-    tbody.querySelector('[data-transv="' + i + '"]').textContent = transv;
-    tbody.querySelector('[data-momento="' + i + '"]').textContent = mom;
-    if (i === 0) tbody.querySelector('[data-acum="0"]').textContent = "—";
+    tbody.querySelector('[data-axial="' + i + '"]').innerHTML = cajaValor(axial);
+    tbody.querySelector('[data-transv="' + i + '"]').innerHTML = cajaValor(transv);
+    tbody.querySelector('[data-momento="' + i + '"]').innerHTML = cajaValor(mom);
+    if (i === 0) tbody.querySelector('[data-acum="0"]').innerHTML = cajaValor("—");
     else pintarCapas(i);
     if (ARTICULACION[i]){
       const sem = semaforoArticular(ARTICULACION[i]);
@@ -1138,14 +1178,14 @@ function sincronizarTabla(){
     const c6 = componentesDe(eslabonMano(), FvTabla);
     ax6 = fmt(c6.axial); tr6 = fmt(c6.transversal); mo6 = fmt(c6.momento);
   }
-  tbody.querySelector('[data-axial="6"]').textContent = ax6;
-  tbody.querySelector('[data-transv="6"]').textContent = tr6;
-  tbody.querySelector('[data-momento="6"]').textContent = mo6;
+  tbody.querySelector('[data-axial="6"]').innerHTML = cajaValor(ax6);
+  tbody.querySelector('[data-transv="6"]').innerHTML = cajaValor(tr6);
+  tbody.querySelector('[data-momento="6"]').innerHTML = cajaValor(mo6);
   if (fuerzaAnulada()) pintarCapas(6);
   else if (declarada && puntoAplicacion().indice === 6) pintarCapas(6);
   else tbody.querySelector('[data-acum="6"]').innerHTML = declarada
-    ? "—" + '<span class="capa">L₆ no aplica en ' + puntoAplicacion().nombre + '</span>'
-    : "—" + '<span class="capa">sin declarar</span>';
+    ? cajaValor("—") + '<span class="capa">L₆ no aplica en ' + puntoAplicacion().nombre + '</span>'
+    : cajaValor("—") + '<span class="capa">sin declarar</span>';
   const sem6 = tbody.querySelector('[data-sem="6"]');
   sem6.style.background = COLOR_SEM.sindato;
   sem6.title = "muñeca: sin dato sin medición directa con signo";
@@ -1425,7 +1465,7 @@ function dibujar(){
       const a = X({x:gx - 0.36, y:gy}), b = X({x:gx + 0.36, y:gy});
       ctx.strokeStyle = "#c7d2e0"; ctx.lineWidth = 6; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      ctx.fillStyle = "#8b98a9"; ctx.textAlign = "left";
+      ctx.fillStyle = "#c9d4e3"; ctx.textAlign = "left";
       ctx.font = "700 11px Inter,sans-serif";
       ctx.fillText("barra fija", b.x + 8, b.y + 4);
     }
@@ -1466,7 +1506,7 @@ function dibujar(){
       ctx.strokeStyle = ESLABONES[0].color; ctx.lineWidth = 7;
       ctx.beginPath(); ctx.moveTo(tobS2.x, tobS2.y);
       ctx.lineTo(tobS2.x + vx / vl * 26, tobS2.y + vy / vl * 26); ctx.stroke();
-      ctx.fillStyle = "#8b98a9"; ctx.textAlign = "center";
+      ctx.fillStyle = "#c9d4e3"; ctx.textAlign = "center";
       ctx.font = "700 11px Inter,sans-serif";
       ctx.fillText("pelvis en suelo", cadS.x, sueloY + 24);
     }
@@ -1572,7 +1612,7 @@ function dibujar(){
       ? COLOR_SEM[semaforoArticular(p.nombre).color] : "#e6ebf2";
     ctx.fill();
     ctx.strokeStyle = "#0a0d12"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = "#c7d2e0"; ctx.font = "600 11.5px Inter,sans-serif";
+    ctx.fillStyle = "#ffffff"; ctx.font = "600 11.5px Inter,sans-serif";
     if (p.nombre === "muñeca" && manoDeclarada()){
       ctx.textAlign = "center"; ctx.fillText(p.nombre, s.x, s.y + 20);
     } else if (p.nombre === "muñeca" || p.nombre === "agarre"){
@@ -2740,7 +2780,7 @@ function dibujarGraficaMj(){
   if (!serie){
     g.strokeStyle = "#26334a"; g.lineWidth = 1;
     g.beginPath(); g.moveTo(6, H / 2); g.lineTo(W - 6, H / 2); g.stroke();
-    g.fillStyle = "#8b98a9"; g.font = "600 11px Inter,sans-serif";
+    g.fillStyle = "#c9d4e3"; g.font = "600 11px Inter,sans-serif";
     g.textAlign = "center";
     g.fillText(fuerzaAnulada()
       ? "Mⱼ(t) · sin dato (patrón sin fuerza)"
@@ -2768,7 +2808,7 @@ function dibujarGraficaMj(){
   });
   g.strokeStyle = "#ffffff"; g.lineWidth = 1.4;
   g.beginPath(); g.moveTo(X(estadoMov.t), 3); g.lineTo(X(estadoMov.t), H - 3); g.stroke();
-  g.fillStyle = "#8b98a9"; g.font = "600 9.5px Inter,sans-serif"; g.textAlign = "left";
+  g.fillStyle = "#c9d4e3"; g.font = "600 9.5px Inter,sans-serif"; g.textAlign = "left";
   g.fillText("Mⱼ(t) cuasiestático N·m · ±" + fmt1(maxAbs) + " · " +
     cargaDeclarada() + " · " + puntoAplicacion().etiqueta, padL + 2, 11);
 }
