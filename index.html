@@ -75,6 +75,14 @@ a{min-height:44px;display:inline-flex;align-items:center}
 .athlete[aria-pressed="true"] .ini{background:var(--blue-solid);color:#fff}
 .athlete .athlete-cta{display:block;margin-top:10px;font-size:12px;font-weight:800;color:var(--blue);letter-spacing:.01em}
 .athletes-hint{color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.55;margin:2px 0 0}
+/* Amigos (23 Dic 2026): perfiles del resto de atletas, solo
+   nombre y foto; recuadro por atleta, mismo patrón de tarjeta. */
+.friends-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:12px}
+.friend{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:16px;color:var(--ink);box-shadow:var(--shadow-sm);min-width:0}
+.friend .ini{width:56px;height:56px;border-radius:16px;background:var(--blue-solid);color:#fff;display:grid;place-items:center;font-weight:800;font-family:var(--display);font-size:18px;margin-bottom:10px;overflow:hidden}
+.friend .ini img{width:100%;height:100%;object-fit:cover;display:block}
+.friend strong{display:block;font-size:15px;line-height:1.2;font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere}
+@media(max-width:560px){.friends-grid{grid-template-columns:1fr 1fr;gap:10px}.friend{padding:14px}.friend strong{font-size:14px}}
 .profile-card[hidden]{display:none !important}
 .profile-close{margin-left:auto;flex:0 0 auto}
 @media(max-width:560px){.athletes{grid-template-columns:1fr 1fr;gap:10px}.athlete{padding:14px}.athlete strong{font-size:14px}}
@@ -1289,6 +1297,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
     <button class="tab" data-tab="semana-entreno">Semana</button>
     <button class="tab" data-tab="mes">Mes</button>
     <button class="tab" data-tab="semana">Contraste</button>
+    <button class="tab" data-tab="amigos">Amigos</button>
     <button class="tab" data-tab="alimentacion">Alimentación</button>
     <button class="tab" data-tab="bandeja" aria-label="Bandeja de entrada"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg>Bandeja<span class="tab-badge" id="inboxBadge" hidden>0</span></button>
   </nav>
@@ -1524,6 +1533,17 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
       <h2>Tendencia · últimos 7 días</h2>
       <div class="trend-wrap"><div id="weekTrend"></div></div>
       <p class="sub" id="weekTrendNote"></p>
+    </div>
+  </section>
+
+  <!-- AMIGOS (23 Dic 2026): perfiles del resto de atletas, solo
+       nombre y foto. El HTML inicial va vacío a propósito:
+       renderAmigos() lo arma excluyendo al atleta en sesión y
+       sin ningún dato de entrenamiento o salud de los demás. -->
+  <section class="panel" id="panel-amigos">
+    <div class="card">
+      <h2>Amigos</h2>
+      <div class="friends-grid" id="friendsGrid"></div>
     </div>
   </section>
 
@@ -4969,6 +4989,40 @@ function renderAthleteBar(){
   });
 }
 
+/* ===== Amigos (23 Dic 2026) =====
+   Recuadro por cada atleta que no sea el de la sesión, solo
+   nombre y foto (acción profiles ya existente) o iniciales.
+   Ningún dato de entrenamiento, métricas o salud de los demás;
+   de la respuesta solo se leen name/photo por atleta. Si el
+   endpoint falla, iniciales sin mensaje de sistema. */
+function renderAmigos(){
+  var grid = $("friendsGrid");
+  if(!grid) return;
+  grid.innerHTML = Object.keys(ATHLETES).filter(function(key){ return key !== current; }).map(function(key){
+    var a = ATHLETES[key];
+    var avatar = a.photo ? '<img src="'+esc(a.photo)+'" alt="">' : esc(a.ini);
+    return '<div class="friend" data-friend="'+key+'"><span class="ini" aria-hidden="true">'+avatar+'</span><strong>'+esc(a.name)+'</strong></div>';
+  }).join("");
+}
+function loadAmigosProfiles(){
+  renderAmigos();
+  if(!syncUrl) return;
+  var athleteAtStart = current;
+  syncFetchJson(profileProfilesUrl_(athleteAtStart, sessionCode || ""))
+    .then(function(data){
+      if(current !== athleteAtStart || !data || data.ok === false) return;
+      var bag = data.profiles || data.perfiles || data.profile || null;
+      if(!bag) return;
+      Object.keys(ATHLETES).forEach(function(key){
+        if(key === current) return;
+        var row = profileRowFromBag_(bag, key);
+        if(row) applyRemoteProfile(key, row);
+      });
+      renderAmigos();
+    })
+    .catch(function(){ /* iniciales, sin mensaje de sistema */ });
+}
+
 /* ===== Racha tipo Duolingo (Lenin, 14 Dic 2026) =====
    Días cumpliendo el plan, no entrenar sin criterio: descanso
    programado y domingo de movilidad cuentan; 1 congelamiento
@@ -5055,6 +5109,7 @@ function selectAthlete(key){
   }
   applyCachedProfile_(key);
   applyAthlete();
+  renderAmigos();
   loadRemoteProfiles();
   /* Al cambiar de atleta el perfil queda CERRADO: se abre solo al
      tocar el bloque del nombre (sessionbar) o la tarjeta del atleta. */
@@ -8202,7 +8257,7 @@ function routeFromHash(){
     var n = parseInt(h.slice(4), 10);
     return isNaN(n) ? null : { view: "dia", idx: n };
   }
-  if(h === "checkin" || h === "programa" || h === "semana" || h === "semana-entreno" || h === "mes" || h === "alimentacion" || h === "bandeja") return { view: h };
+  if(h === "checkin" || h === "programa" || h === "semana" || h === "semana-entreno" || h === "mes" || h === "alimentacion" || h === "bandeja" || h === "amigos") return { view: h };
   return null;
 }
 function applyRoute(){
@@ -8225,6 +8280,7 @@ function switchTab(name, skipPush){
   if(name === "semana") loadWeekContrast();
   if(name === "alimentacion") renderNutritionForAthlete();
   if(name === "bandeja") refreshInbox();
+  if(name === "amigos") loadAmigosProfiles();
   if(name === "programa"){
     /* Hoy muestra directamente el entrenamiento completo, no la
        miniatura: se abre el detalle del día de hoy. Semana y Mes
