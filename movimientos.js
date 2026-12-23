@@ -25,3 +25,25 @@ window.EnlaceHML = (() => {
   return { enviar(x){ if (!canal) return false; canal.postMessage(x); return true; },
     recibir(fn){ if (canal) canal.addEventListener("message", e => fn(e.data)); } };
 })();
+/* Una pestaña abierta desde antes sigue con el código viejo y sus errores.
+   Al volver a ella se compara con la publicada; recargar lo decide quien la
+   usa, porque se pierde el análisis en pantalla. */
+(() => {
+  if (!location.protocol.startsWith("http")) return;
+  const mia = Date.parse(document.lastModified); let visto = 0, barra = null;
+  const revisar = async () => {
+    if (barra || document.hidden || Date.now() - visto < 60000) return; visto = Date.now();
+    try {
+      const r = await fetch(location.pathname + "?v=" + visto, { method:"HEAD", cache:"no-store" }), h = r.headers.get("last-modified");
+      if (!r.ok || !h || !(Date.parse(h) > mia + 5000) || barra) return;
+      barra = document.createElement("div"); barra.setAttribute("role", "status");
+      barra.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:95;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:8px;border:1px solid #f5c518;background:#101a29;color:#fff;font:600 13px Inter,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)";
+      barra.textContent = "Hay una versión nueva de esta página.";
+      const b = document.createElement("button"); b.type = "button"; b.textContent = "Recargar";
+      b.addEventListener("click", () => { location.href = location.pathname + "?v=" + Date.now(); });
+      barra.appendChild(b); document.body.appendChild(barra);
+    } catch (e) {}
+  };
+  document.addEventListener("visibilitychange", revisar); window.addEventListener("focus", revisar); setInterval(revisar, 180000);
+  window.addEventListener("load", revisar);
+})();
