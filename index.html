@@ -1223,6 +1223,12 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 .cal-cell.is-today .cal-num{color:var(--yellow)}
 @media(max-width:560px){.cal-grid{gap:4px}.cal-cell{min-height:58px;padding:6px 5px;border-radius:10px}.cal-cell .cal-name{display:none}}
 
+/* Huella / Face ID (23 Dic 2026): botón biométrico en puerta y perfil */
+.gate-bio-btn{width:100%;margin:0 0 14px;min-height:52px;font-size:16px}
+.gate-bio-btn[hidden]{display:none}
+.bio-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.bio-actions .btn[hidden]{display:none}
+
 /* Swipe horizontal entre bloques (23 Dic 2026): transición según dirección */
 section.panel.swipe-from-right{animation:swipeFromRight .28s ease both}
 section.panel.swipe-from-left{animation:swipeFromLeft .28s ease both}
@@ -1248,6 +1254,7 @@ section.panel.swipe-from-left{animation:swipeFromLeft .28s ease both}
   <div class="gate-card">
     <div class="gate-brand">Fitness <span>Lab</span></div>
     <p class="gate-sub">Control de entrenamiento</p>
+    <button type="button" class="btn btn-yellow gate-bio-btn" id="gateBioBtn" hidden>Entrar con huella / Face ID</button>
     <form id="gateForm">
       <label for="gateCode">Tu código</label>
       <input id="gateCode" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="4" enterkeyhint="go" aria-label="Tu código de 4 dígitos">
@@ -1308,6 +1315,10 @@ section.panel.swipe-from-left{animation:swipeFromLeft .28s ease both}
       <div class="profile-edit-actions">
         <button type="button" class="btn btn-blue" id="btnSaveProfile">Guardar perfil</button>
         <span class="status profile-save-status" id="profileSaveStatus" role="status" aria-live="polite"></span>
+      </div>
+      <div class="bio-actions">
+        <button type="button" class="btn btn-ghost" id="btnBioToggle" hidden>Activar huella / Face ID</button>
+        <span class="status" id="bioStatus" role="status" aria-live="polite"></span>
       </div>
     </div>
     <div class="profile-grid" id="p-grid"></div>
@@ -7415,10 +7426,14 @@ function showGate(){
   $("app").hidden = true;
   $("gate").hidden = false;
   $("gateCode").value = "";
+  /* Re-teclear el mismo código tras cancelar huella debe revalidar:
+     el evento input reinicia el anti-duplicado del campo. */
+  $("gateCode").dispatchEvent(new Event("input", { bubbles:true }));
   $("gateError").textContent = "";
   /* Sin scrollTo(top): ningún cambio de vista mueve la página arriba. */
   var codeInput = $("gateCode");
   if(codeInput){ try{ codeInput.focus({ preventScroll: true }); }catch(e){} }
+  if(typeof refreshBioGate_ === "function") refreshBioGate_();
 }
 function unlock(key, openProfile){
   current = key;
@@ -7444,6 +7459,7 @@ function unlock(key, openProfile){
   renderNutritionForAthlete();
   loadStreak();
   refreshInbox();
+  if(typeof refreshBioToggle_ === "function") refreshBioToggle_();
   switchTab("checkin", true);
 }
 function lock(){
@@ -8524,9 +8540,11 @@ document.querySelectorAll("[data-tab]").forEach(function(el){
 })();
 
 /* Events */
-$("gateForm").addEventListener("submit", function(ev){
-  ev.preventDefault();
-  var code = $("gateCode").value.trim();
+/* Validación contra servidor, compartida por código tecleado y por
+   huella/Face ID. expectedAthlete: si la biometría era de otro
+   atleta, no se entra a ese perfil. */
+function enterWithCode(code, expectedAthlete){
+  code = String(code || "").trim();
   if(!/^[0-9]{4}$/.test(code)){
     $("gateError").textContent = "El código son 4 dígitos. Revisa e inténtalo de nuevo.";
     return;
@@ -8547,7 +8565,7 @@ $("gateForm").addEventListener("submit", function(ev){
         return;
       }
       var key = r.data && r.data.athlete;
-      if(r.error || !key || !ATHLETES[key]){
+      if(r.error || !key || !ATHLETES[key] || (expectedAthlete && key !== expectedAthlete)){
         $("gateError").textContent = "Código no válido. Revisa los 4 dígitos e inténtalo de nuevo.";
         return;
       }
@@ -8559,7 +8577,197 @@ $("gateForm").addEventListener("submit", function(ev){
     .catch(function(){
       $("gateError").textContent = "El endpoint no respondió. Revisa tu conexión e inténtalo de nuevo.";
     });
+}
+$("gateForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  enterWithCode($("gateCode").value.trim(), null);
 });
+
+/* ===== Huella / Face ID (23 Dic 2026) =====
+   La biometría desbloquea la sesión local de ESTE dispositivo; no
+   reemplaza el código en el servidor: al entrar se valida el código
+   contra el Apps Script como siempre. Con extensión PRF el código
+   guardado va cifrado AES-GCM con llave derivada de la biometría;
+   sin PRF queda guardado local tras la puerta biométrica (límite
+   declarado). La credencial queda ligada al atleta que la activó. */
+var BIO_KEY = "fl-bio-v1";
+var bioSupported_ = null;
+function bioStored_(){
+  try{ var d = JSON.parse(localStorage.getItem(BIO_KEY) || "null"); return (d && d.athlete && d.credId) ? d : null; }
+  catch(e){ return null; }
+}
+function bioB64_(buf){
+  var b = new Uint8Array(buf), t = "";
+  for(var i=0;i<b.length;i++) t += String.fromCharCode(b[i]);
+  return btoa(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function bioUnb64_(t){
+  t = String(t).replace(/-/g,"+").replace(/_/g,"/");
+  while(t.length % 4) t += "=";
+  var bin = atob(t), b = new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) b[i] = bin.charCodeAt(i);
+  return b.buffer;
+}
+function bioRandom_(n){ var b = new Uint8Array(n); crypto.getRandomValues(b); return b; }
+function bioCheckSupport_(){
+  if(bioSupported_ !== null) return Promise.resolve(bioSupported_);
+  if(!window.PublicKeyCredential || !navigator.credentials ||
+     typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable !== "function"){
+    bioSupported_ = false; return Promise.resolve(false);
+  }
+  return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
+    .then(function(ok){ bioSupported_ = !!ok; return bioSupported_; })
+    .catch(function(){ bioSupported_ = false; return false; });
+}
+function refreshBioGate_(){
+  var btn = $("gateBioBtn"); if(!btn) return;
+  btn.hidden = true;
+  if(!bioStored_()) return;
+  bioCheckSupport_().then(function(ok){ btn.hidden = !ok; });
+}
+function refreshBioToggle_(){
+  var btn = $("btnBioToggle"); if(!btn) return;
+  btn.hidden = true;
+  bioCheckSupport_().then(function(ok){
+    if(!ok) return;
+    var d = bioStored_();
+    btn.textContent = (d && d.athlete === current) ? "Desactivar huella / Face ID" : "Activar huella / Face ID";
+    btn.hidden = false;
+  });
+}
+function bioKeyFromPrf_(prfOut){
+  return crypto.subtle.importKey("raw", prfOut, "HKDF", false, ["deriveKey"]).then(function(base){
+    return crypto.subtle.deriveKey(
+      { name:"HKDF", hash:"SHA-256", salt:new Uint8Array(0),
+        info:new TextEncoder().encode("fitness-lab-bio-v1") },
+      base, { name:"AES-GCM", length:256 }, false, ["encrypt","decrypt"]);
+  });
+}
+function bioPrfResult_(cred){
+  try{
+    var ext = cred.getClientExtensionResults && cred.getClientExtensionResults();
+    var first = ext && ext.prf && ext.prf.results && ext.prf.results.first;
+    return first || null;
+  }catch(e){ return null; }
+}
+function bioGetAssertion_(credIdBuf, saltBuf){
+  var opts = { publicKey:{
+    challenge: bioRandom_(32),
+    rpId: location.hostname,
+    allowCredentials:[{ type:"public-key", id:credIdBuf, transports:["internal"] }],
+    userVerification:"required",
+    timeout:60000
+  }};
+  if(saltBuf) opts.publicKey.extensions = { prf:{ eval:{ first:saltBuf } } };
+  return navigator.credentials.get(opts);
+}
+function bioActivate_(){
+  var status = $("bioStatus");
+  if(!sessionCode || !current || !ATHLETES[current]){
+    if(status) status.textContent = "Entra con tu código para activar huella / Face ID.";
+    return;
+  }
+  var athlete = current, code = sessionCode;
+  var salt = bioRandom_(32);
+  if(status) status.textContent = "Confirma con tu huella / Face ID…";
+  navigator.credentials.create({ publicKey:{
+    challenge: bioRandom_(32),
+    rp:{ id: location.hostname, name:"Fitness Lab" },
+    user:{ id: bioRandom_(16),
+           name: ATHLETES[athlete].name || athlete,
+           displayName: ATHLETES[athlete].name || athlete },
+    pubKeyCredParams:[{ type:"public-key", alg:-7 }, { type:"public-key", alg:-257 }],
+    authenticatorSelection:{ authenticatorAttachment:"platform",
+      userVerification:"required", residentKey:"preferred" },
+    timeout:60000,
+    extensions:{ prf:{ eval:{ first:salt } } }
+  }}).then(function(cred){
+    if(!cred) throw new Error("sin credencial");
+    var credId = cred.rawId;
+    var prfOut = bioPrfResult_(cred);
+    var finish = function(prf){
+      if(prf){
+        return bioKeyFromPrf_(prf).then(function(key){
+          var iv = bioRandom_(12);
+          return crypto.subtle.encrypt({ name:"AES-GCM", iv:iv }, key,
+            new TextEncoder().encode(code)).then(function(ct){
+            localStorage.setItem(BIO_KEY, JSON.stringify({
+              athlete:athlete, credId:bioB64_(credId), mode:"prf",
+              salt:bioB64_(salt.buffer), iv:bioB64_(iv.buffer), data:bioB64_(ct)
+            }));
+          });
+        });
+      }
+      localStorage.setItem(BIO_KEY, JSON.stringify({
+        athlete:athlete, credId:bioB64_(credId), mode:"plain", data:code
+      }));
+      return Promise.resolve();
+    };
+    if(prfOut) return finish(prfOut);
+    /* PRF puede venir solo en la aserción: una confirmación más. Si el
+       dispositivo no da PRF, queda el modo local tras la biometría. */
+    return bioGetAssertion_(credId, salt).then(function(assertion){
+      return finish(bioPrfResult_(assertion));
+    }).catch(function(err){
+      if(err && err.name === "NotAllowedError") throw err;
+      return finish(null);
+    });
+  }).then(function(){
+    if(status) status.textContent = "Huella / Face ID activado en este dispositivo.";
+    refreshBioToggle_(); refreshBioGate_();
+  }).catch(function(){
+    if(status) status.textContent = "No se activó. Puedes seguir entrando con tu código.";
+    refreshBioToggle_();
+  });
+}
+function bioDeactivate_(){
+  var d = bioStored_();
+  try{ localStorage.removeItem(BIO_KEY); }catch(e){}
+  if(d && window.PublicKeyCredential &&
+     typeof PublicKeyCredential.signalUnknownCredential === "function"){
+    try{
+      PublicKeyCredential.signalUnknownCredential({
+        rpId: location.hostname, credentialId: d.credId }).catch(function(){});
+    }catch(e){}
+  }
+  var status = $("bioStatus");
+  if(status) status.textContent = "Huella / Face ID desactivado en este dispositivo.";
+  refreshBioToggle_(); refreshBioGate_();
+}
+function bioEnter_(){
+  var d = bioStored_(); if(!d) return;
+  $("gateError").textContent = "Confirma con tu huella / Face ID…";
+  bioGetAssertion_(bioUnb64_(d.credId),
+      d.mode === "prf" && d.salt ? bioUnb64_(d.salt) : null)
+  .then(function(assertion){
+    if(d.mode !== "prf") return d.data;
+    var prfOut = bioPrfResult_(assertion);
+    if(!prfOut) throw new Error("sin PRF");
+    return bioKeyFromPrf_(prfOut).then(function(key){
+      return crypto.subtle.decrypt({ name:"AES-GCM", iv:bioUnb64_(d.iv) },
+        key, bioUnb64_(d.data));
+    }).then(function(pt){ return new TextDecoder().decode(pt); });
+  }).then(function(code){
+    enterWithCode(code, d.athlete);
+  }).catch(function(){
+    $("gateError").textContent = "Huella / Face ID no confirmado. Puedes entrar con tu código.";
+    var input = $("gateCode");
+    if(input){ try{ input.focus({ preventScroll:true }); }catch(e){} }
+  });
+}
+(function bioInit_(){
+  var gateBtn = $("gateBioBtn");
+  if(gateBtn) gateBtn.addEventListener("click", bioEnter_);
+  var toggle = $("btnBioToggle");
+  if(toggle) toggle.addEventListener("click", function(){
+    var d = bioStored_();
+    if(d && d.athlete === current) bioDeactivate_();
+    else bioActivate_();
+  });
+  refreshBioGate_();
+  refreshBioToggle_();
+})();
+
 /* El check-in NUNCA se envía: sin este preventDefault, pulsar Enter
    en el teclado móvil recargaba la página y volvía al inicio. */
 $("checkinForm").addEventListener("submit", function(ev){
