@@ -476,6 +476,7 @@
   #simulacionAbierta{white-space:nowrap}
   .cmGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:7px;flex:none}
   .cmGrid .num:last-child{grid-column:span 2}
+  @media(max-width:560px){.cmGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .cmGrid .num b{font-size:12.5px;padding:4px 3px}
   .cmGrid .num span{white-space:normal;line-height:1.45}
   .cmNota{color:var(--muted);font-size:10.5px;line-height:1.35;margin-top:4px;flex:none}
