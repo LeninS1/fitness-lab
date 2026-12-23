@@ -75,6 +75,24 @@ segmentario, pp. 436–437. Aydın Tözeren, *Human Body Dynamics*, Springer,
   coordinación general del cuerpo, o cuando se comparan dos atletas
   entre sí. Es la raíz por defecto del framework.
 
+## Centro de masa del mecanismo (23 Dic 2026)
+
+- **Qué significa:** el promedio de las posiciones de los segmentos,
+  ponderado por su masa: r_CM = Σ mᵢ·rᵢ / Σ mᵢ (Winter 2009, §4.1.4,
+  p. 88; Tözeren 2000, §3.3). Masas y CM de segmento: de Leva 1996.
+- **Por qué importa:** cada longitud y cada ángulo mueve toda la cadena
+  que está después, así que el CM cambia en cada posición. Mover un
+  eslabón cercano al suelo desplaza más masa que mover el antebrazo.
+- **Cómo se conforma:** Análisis Vectorial lo calcula en vivo: CM del
+  cuerpo, CM de cuerpo + carga (exige peso del atleta), recorrido en el
+  ciclo, proyección sobre la base de apoyo y último cambio en mm.
+- **Supuestos:** dos piernas y dos brazos iguales sobre el perfil;
+  cabeza a 12 cm del hombro en línea con el tronco; mano sin L₆ en la
+  muñeca; sin sexo en el perfil, tabla de hombre, declarado.
+- **Límites:** la proyección dentro de la base es equilibrio estático;
+  en gestos rápidos no basta. En desplante es sin dato: la pierna de
+  atrás no está en el esquema.
+
 ## Raíz pie (cadena desde el suelo)
 
 - **Qué significa:** tomar el pie de apoyo como origen y subir por la
