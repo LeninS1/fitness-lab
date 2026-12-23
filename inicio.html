@@ -37,7 +37,7 @@
   .dimensiones a.activa{background:var(--accent);color:#111}
   body{display:flex;flex-direction:column;min-height:100vh}
   main{flex:1;display:grid;gap:12px;padding:10px 20px;align-items:stretch;
-    grid-template-rows:auto 1fr 1.2fr auto}
+    grid-template-rows:auto 1fr auto 1.2fr auto}
   .card{background:var(--surface);border:1px solid var(--line);
     border-radius:var(--radius);padding:11px 12px;box-shadow:var(--shadow);min-width:0}
   h3{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.12em;
@@ -57,6 +57,19 @@
   a.dimension .flujo{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;
     font-weight:600;color:var(--muted);margin-top:8px;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis}
+  /* Atletas del laboratorio (23 Dic 2026): recuadro por atleta con
+     foto si la tiene puesta en su perfil; sin foto, iniciales. Solo
+     nombre y foto, ningún otro dato. */
+  .atletas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .atleta{display:flex;align-items:center;gap:12px;background:var(--surface2);
+    border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+  .atleta .foto{flex:0 0 auto;width:52px;height:52px;border-radius:50%;
+    border:1px solid var(--line);background:var(--surface);color:#fff;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    font-size:16px;font-weight:800;letter-spacing:.04em}
+  .atleta .foto img{width:100%;height:100%;object-fit:cover;display:block}
+  .atleta .nombre{color:#fff;font-weight:700;font-size:14px;line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .modelo{display:flex;flex-direction:column}
   .capas{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .capa{display:flex;flex-direction:column;justify-content:center;background:var(--surface2);border:1px solid var(--line);
@@ -77,6 +90,7 @@
   @media(max-width:900px){
     body{min-height:0}main{grid-template-rows:none}
     .dimensionesGrid,.capas,.reglas{grid-template-columns:1fr}
+    .atletas{grid-template-columns:repeat(2,minmax(0,1fr))}
     main{padding:12px}
   }
   @media(max-width:640px){
@@ -118,6 +132,17 @@
       <div class="flujo">entran perfil, movimiento y video → salen diferencias de técnica y Mⱼ</div>
     </a>
   </div>
+
+  <section class="card">
+    <h3>Atletas</h3>
+    <div class="atletas" id="atletas">
+      <div class="atleta" data-atleta="lenin"><div class="foto">LS</div><div class="nombre">Lenin Santana</div></div>
+      <div class="atleta" data-atleta="sebastian"><div class="foto">SS</div><div class="nombre">Sebastián Santana</div></div>
+      <div class="atleta" data-atleta="temo"><div class="foto">TG</div><div class="nombre">Temo Girón</div></div>
+      <div class="atleta" data-atleta="ricardo"><div class="foto">RM</div><div class="nombre">Ricardo Madrid</div></div>
+      <div class="atleta" data-atleta="marc"><div class="foto">MF</div><div class="nombre">Marc Faucon</div></div>
+    </div>
+  </section>
 
   <section class="card modelo">
     <h3>El modelo · tres capas</h3>
@@ -163,5 +188,31 @@
     </div>
   </section>
 </main>
+<script>
+/* Fotos de perfil: misma ruta que lee la app (acción profiles del
+   Apps Script desplegado), sin códigos de atleta en la página. Solo
+   se usa la foto; sin foto o si el endpoint falla, quedan las
+   iniciales preimpresas y ningún mensaje de sistema. */
+(function(){
+  var SYNC_URL = "https://script.google.com/macros/s/AKfycbxUxo52yWpfhycNwKl5d1ZDqwomUd5RdUFFh-ReHW5h0yNB8rvIeBHcYWPC3bT6UdhuKA/exec";
+  fetch(SYNC_URL + "?action=profiles")
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      var bag = data && (data.profiles || data.perfiles || null);
+      if(!bag || typeof bag !== "object") return;
+      document.querySelectorAll("#atletas .atleta").forEach(function(card){
+        var row = bag[card.getAttribute("data-atleta")];
+        var photo = row ? String(row.photo || row.foto || "").trim() : "";
+        if(!photo || (photo.indexOf("data:image") !== 0 && photo.indexOf("https://") !== 0)) return;
+        var box = card.querySelector(".foto");
+        var img = document.createElement("img");
+        img.alt = "";
+        img.onload = function(){ box.textContent = ""; box.appendChild(img); };
+        img.src = photo;
+      });
+    })
+    .catch(function(){ /* iniciales, sin mensaje */ });
+})();
+</script>
 </body>
 </html>
