@@ -7,7 +7,7 @@ window.MovimientosHML = {
   backSquat:     { nombre:"Back squat",              soporte:"pies",         carga:"hombros" },
   frontSquat:    { nombre:"Front squat",             soporte:"pies",         carga:"hombros" },
   overheadSquat: { nombre:"Overhead squat",          soporte:"pies",         carga:"manos" },
-  airSquat:      { nombre:"Air squat",               soporte:"pies",         carga:"hombros" },
+  airSquat:      { nombre:"Air squat",               soporte:"pies",         carga:"hombros", sinPeso:true },
   deadlift:      { nombre:"Deadlift",                soporte:"pies",         carga:"manos" },
   sdhp:          { nombre:"Sumo deadlift high pull", soporte:"pies",         carga:"manos" },
   mbClean:       { nombre:"Medicine-ball clean",     soporte:"pies",         carga:"manos" },
@@ -19,6 +19,14 @@ window.MovimientosHML = {
   pullUp:        { nombre:"Pull-up",                 soporte:"manos",        carga:"cadera" },
   pushUp:        { nombre:"Push-up",                 soporte:"pies,manos",   carga:"hombros" }
 };
+/* Cómo se graba cada movimiento: es la tabla del Protocolo de Grabación. Los
+   aislados caben más cerca; saltar en el lugar, el burpee y el remo piden
+   4 m; lo que avanza, de 5 a 6 m. */
+const AISLADOS = ["bicepsCurl", "hammerCurl", "frontRaise", "overheadTriceps", "tricepsPushdown", "legExtension", "calfRaise"];
+const DISTANCIA = { aislado:[2, 3], compuesto:[3, 4], desplazamiento:[5, 6] };
+window.GrabacionHML = { DISTANCIA,
+  tipo(k){ const m = MovimientosHML[k]; return !m ? "" : AISLADOS.includes(k) ? "aislado" : m.desplaza || m.familia === "saltos" ? "desplazamiento" : "compuesto"; },
+  distancia(k, tipo){ const m = MovimientosHML[k]; return m && !m.desplaza && (m.familia === "saltos" || /burpee|devilPress|rowErg/i.test(k)) ? [4, 4] : DISTANCIA[tipo] || null; } };
 /* Aviso entre las dos pestañas abiertas en este navegador. No guarda nada. */
 window.EnlaceHML = (() => {
   let canal = null; try { canal = new BroadcastChannel("hml-enlace"); } catch (e) {}
@@ -37,7 +45,7 @@ window.EnlaceHML = (() => {
       const r = await fetch(location.pathname + "?v=" + visto, { method:"HEAD", cache:"no-store" }), h = r.headers.get("last-modified");
       if (!r.ok || !h || !(Date.parse(h) > mia + 5000) || barra) return;
       barra = document.createElement("div"); barra.setAttribute("role", "status");
-      barra.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:95;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:8px;border:1px solid #f5c518;background:#101a29;color:#fff;font:600 13px Inter,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)";
+      barra.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:95;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:3px;border:1px solid #8ea9c6;background:#12315a;color:#fff;font:600 13px Inter,sans-serif;box-shadow:0 4px 16px rgba(16,35,60,.35)";
       barra.textContent = "Hay una versión nueva de esta página.";
       const b = document.createElement("button"); b.type = "button"; b.textContent = "Recargar";
       b.addEventListener("click", () => { location.href = location.pathname + "?v=" + Date.now(); });

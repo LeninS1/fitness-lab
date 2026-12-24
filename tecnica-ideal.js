@@ -167,7 +167,7 @@ function nota(nombre){
   const o = optima(nombre); if (!tipo(nombre)) return "por geometría" + (ObjetivoHML.aisla(nombre) ? " · aísla " + ObjetivoHML.zona(nombre) : "");
   if (!o) return "sin postura válida";
   const cede = o.rango < 0.995 ? "profundidad " + Math.round(o.rango * 100) + "%" : o.elevado > 0.005 ? "sale " + Math.round(o.elevado * 100) + " cm arriba del suelo" : "";
-  return (ObjetivoHML.aisla(nombre) ? "aísla " + ObjetivoHML.zona(nombre) : "menor esfuerzo") + (cede ? " · " + cede : "");
+  return (tipo(nombre) === "dips" && !ObjetivoHML.aisla(nombre) ? "menor esfuerzo" : ObjetivoHML.rotulo(nombre)) + (cede ? " · " + cede : "");
 }
 window.TecnicaIdeal = { sentadilla, dips, fondoSentadilla, salidaSuelo, optima, tipo, nota, clave,
   momentoClave:nombre => MOVIMIENTOS[nombre] && MOVIMIENTOS[nombre].resolver === "guion" ? MotorHML.fase(nombre) : tipo(nombre) === "suelo" ? 0 : 0.5 };

@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 const B = FrenteHML, C = GraficasHML.COLOR, ESQUEMA = { femur:42, tibia:45, brazo:30, ante:26 }, ID = { femur:"L2", tibia:"L1", brazo:"L4", ante:"L5" };
-const CLARO = { cadera:"#dfb765", rodilla:"#e98a97", hombro:"#a3a9af", codo:"#7fcad4", brazo:"#7fcad4", ante:"#5c80f2" };
+const CLARO = { cadera:"#a9cf7f", rodilla:"#e98a97", hombro:"#a3a9af", codo:"#7fcad4", brazo:"#7fcad4", ante:"#5c80f2" };
 const med = a => B.cuantil(a, .5), lados = f => ({ L:f("L"), R:f("R") });
 /* Medidas del atleta; lo que falte sale de su estatura o de la tibia. */
 function largos(perfil, tibia){
@@ -42,14 +42,14 @@ const SERIES = [G("Apertura de cadera", "cadera"), G("Rodilla, + hacia adentro",
 const VACIO = SERIES.map(s => s.color ? [["Izquierda", C[s.color]], ["Derecha", CLARO[s.color]]] : s.grupo === "Reparto" ? [["Izquierda", C.brazo], ["Derecha", "#7fcad4"]] : s.grupo === "Ángulos" ? [["Tronco", C.tronco], ["Pelvis", C.femur], ["Hombros", C.brazo]] : s.grupo === "Rodillas" ? [["Razón", C.tibia]] : [["CM", "#ffffff"]]);
 /* ---- Lecturas del cuadro ---- */
 function lecturas(R, i){
-  const v = (x, u, d) => x === null || x === undefined || !isFinite(x) ? "sin dato" : x.toFixed(d || 0).replace(/^-(0(\.0+)?)$/, "$1") + (u || ""), li = a => a.map(([t, n]) => '<div class="num"><b>' + t + "</b><span>" + n + "</span></div>").join(""), at = q => q ? q[i] : null, r = at(R.reparto), N = [["izq", "L"], ["der", "R"]];
-  return { cinematica:li([[v(at(R.tronco), "°"), "Tronco"], [v(at(R.pelvis), "°"), "Pelvis"], [v(at(R.hombros), "°"), "Hombros"], [v(at(R.kasr), "", 2), "Rodillas entre tobillos"], [R.escala ? v(at(R.pies), " cm") : "sin escala", "Entre tobillos"], [R.escala ? v(at(R.manos), " cm") : "sin escala", "Entre manos"], [R.escala ? v(at(R.corr), " cm", 1) : "sin escala", "COM de lado"]]),
+  const v = (x, u, d) => x === null || x === undefined || !isFinite(x) ? "sin dato" : x.toFixed(d || 0).replace(/^-(0(\.0+)?)$/, "$1").replace("-", "−") + (u || ""), li = a => a.map(([t, n]) => '<div class="num"><b>' + t + "</b><span>" + n + "</span></div>").join(""), at = q => q ? q[i] : null, r = at(R.reparto), N = [["izq", "L"], ["der", "R"]];
+  return { cinematica:li([[v(at(R.tronco), "°"), "Tronco"], [v(at(R.pelvis), "°"), "Pelvis"], [v(at(R.hombros), "°"), "Hombros"], [v(at(R.kasr), "", 2), "Rodillas entre tobillos"], [R.escala ? v(at(R.pies), " cm") : "sin escala", "Entre tobillos"], [R.escala ? v(at(R.manos), " cm") : "sin escala", "Entre manos"], [R.escala ? v(at(R.corr), " cm", 1) : "sin escala", "CM de lado"]]),
     angulos:li([["Rodilla", "rodilla"], ["Cadera", "cadera"], ["Brazo", "hombro"], ["Antebrazo", "codo"]].flatMap(([t, a]) => N.map(([n, s]) => [v(at(R.ang[a][s]), "°"), t + " " + n]))),
     cinetica:li([[v(r, " %"), "Peso, lado izq"], [v(r === null ? null : 100 - r, " %"), "Peso, lado der"]].concat(R.porque ? [["sin dato", R.porque]] : ["cadera", "rodilla", "hombro", "codo"].flatMap(a => N.map(([n, s]) => [v(at(R.M[a][s]), " N·m"), "Momento " + a + " " + n])))) };
 }
 /* ---- Repeticiones ---- */
 function reps(R, alterna){ const r = B.repeticiones(R.V.P, alterna); return r && (R.V.F || r.recorrido > 12) ? r.reps : []; }
-const NOM = { cadera:"cadera", rodilla:"rodilla", hombro:"brazo", codo:"antebrazo" }, prom = a => { const v = a.filter(x => x !== null && x !== undefined && isFinite(x)); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; }, e = x => x === null || x === undefined ? "sin dato" : (Math.round(x) || 0) + "°", dos = x => x === null ? "sin dato" : x.toFixed(2);
+const NOM = { cadera:"cadera", rodilla:"rodilla", hombro:"brazo", codo:"antebrazo" }, prom = a => { const v = a.filter(x => x !== null && x !== undefined && isFinite(x)); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; }, e = x => x === null || x === undefined ? "sin dato" : String(Math.round(x) || 0).replace("-", "−") + "°", dos = x => x === null ? "sin dato" : x.toFixed(2);
 function veredicto(R, lista, o){
   const T = R.V.ts, en = (q, r) => { const w = Math.max(1, Math.round(.05 / (T[1] - T[0]))); return prom(q.slice(Math.max(0, r.m - w), r.m + w + 1)); }, tramo = (q, r) => prom(q.slice(r.a, r.b + 1)), t = [];
   if (o.movimiento) t.push("Movimiento: " + o.movimiento + ", grabado de " + (R.V.espalda ? "espaldas" : "frente") + "."); else t.push("Video grabado de " + (R.V.espalda ? "espaldas" : "frente") + ".");

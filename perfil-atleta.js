@@ -29,6 +29,10 @@
   /* Longitud de segmento / estatura (Drillis y Contini, en Winter 4.ª ed.,
      Fig. 4.1, p. 83). Promedio de población: solo cuando falta la medida y
      siempre marcada como estimada. El Panel no la usa para la escala. */
+  /* Mientras la hoja no traiga el sexo se usa Hombre (Lenin, 23 Dic 2026: por
+     ahora todos los atletas lo son). Se decide aquí para que el Panel y
+     Análisis Vectorial calculen con lo mismo; sigue contando como faltante. */
+  const SEXO_VIGENTE = "hombre";
   const POR_ESTATURA = { L0:.152, L1:.246, L2:.245, L3:.288, L4:.186, L5:.146 };
   function falla(tipo, mensaje){ const e = new Error(mensaje); e.tipo = tipo; return e; }
   async function pedir(url, cuerpo){
@@ -76,11 +80,12 @@
     Object.keys(crudo.capacidadGrados || {}).forEach(k => {
       const v = num(crudo.capacidadGrados[k], RANGO.capacidad, k.replace("_", " "));
       if (v !== null) p.capacidadGrados[k] = v; });
+    p.sexoSupuesto = p.sexo === null; if (p.sexoSupuesto) p.sexo = SEXO_VIGENTE;
     p.eslabonesEstimadosCm = {};
     if (p.alturaCm) ESLABONES.forEach(id => { if (p.eslabonesCm[id] === null)
       p.eslabonesEstimadosCm[id] = Math.round(p.alturaCm * POR_ESTATURA[id] * 10) / 10; });
     p.faltan = [["masaKg","peso"],["sexo","sexo"],["alturaCm","altura"]]
-      .filter(([k]) => p[k] === null).map(([, n]) => n)
+      .filter(([k]) => k === "sexo" ? p.sexoSupuesto : p[k] === null).map(([, n]) => n)
       .concat(ESLABONES.filter(id => p.eslabonesCm[id] === null).map(id => NOMBRES[id]));
     return p;
   }
@@ -115,6 +120,7 @@
   function resumen(p){
     return [p.fuente,
       p.faltan.length ? "Sin medir en la hoja del atleta: " + p.faltan.join(", ") + "." : "",
+      p.sexoSupuesto ? "Sexo: se calcula como hombre hasta que la hoja lo traiga." : "",
       Object.keys(p.eslabonesEstimadosCm || {}).length ? "Las longitudes que faltan se estiman por la estatura (≈) hasta medirlas." : "",
       p.avisos.join(". "), p.notas,
       p.completo ? "" : "El servidor aún no envía altura, sexo ni eslabones: falta redesplegar el Apps Script."
@@ -133,7 +139,7 @@
       try {
         const p = await cargar(codigo);
         if (mio !== turno) return;
-        campo.value = ""; sesion.guardar("perfil", p); sesion.borrar("video");
+        campo.value = ""; sesion.guardar("perfil", p); sesion.borrar("video"); sesion.borrar("manual");
         alCargar(p); estado.textContent = resumen(p);
       } catch (e) {
         if (mio !== turno) return;
@@ -143,11 +149,11 @@
     });
     return {
       cancelar(){ turno++; boton.disabled = false; campo.value = ""; estado.textContent = "";
-        sesion.borrar("perfil"); sesion.borrar("video"); },
+        sesion.borrar("perfil"); sesion.borrar("video"); sesion.borrar("manual"); },
       restaurar(){ const p = sesion.leer("perfil"); // el que se cargó en la otra página
         if (!p || !p.clave) return null;
         alCargar(p); estado.textContent = resumen(p); return p; }
     };
   }
-  window.PerfilAtleta = { cargar, conectar, preparar, NOMBRES, sesion };
+  window.PerfilAtleta = { cargar, conectar, preparar, NOMBRES, RANGO, URL_SYNC, sesion };
 })();

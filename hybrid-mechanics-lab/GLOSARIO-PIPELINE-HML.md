@@ -190,6 +190,22 @@ paso son decisiones del proyecto, no citas de libro.
   escala aproximada y de contraste. Ver Control de Calidad en
   PROTOCOLO-GRABACION-HML.md. Sin ninguna, no hay metros.
 
+## Convención común de ángulos (Panel y Análisis Vectorial)
+
+- **Qué significa:** las dos páginas dan el mismo número para la misma
+  postura (Decisión HML, 24 Dic 2026).
+- **Flexión articular:** 0° es la articulación extendida. Rodilla, cadera
+  y codo suben al flexionarse; hombro es + en flexión y − en extensión;
+  tobillo es + en dorsiflexión. Se obtiene restando las inclinaciones θ de
+  los dos segmentos, no del ángulo interno, que no distingue flexión de
+  extensión.
+- **Inclinación θ:** contra la vertical, + hacia el frente del atleta.
+- **Fuerzas:** Análisis Vectorial es cuasiestático. El Panel añade la
+  aceleración del cuerpo: por eso el momento de un gesto con velocidad
+  puede diferir entre las dos páginas, y sin inercia coinciden.
+- **Límite:** con piernas alternadas, el video de perfil no dice cuánto
+  carga cada una; el Panel lo deja «sin dato».
+
 ## Frecuencia de muestreo / fps
 
 - **Qué significa:** el número de cuadros por segundo (fps) con el que

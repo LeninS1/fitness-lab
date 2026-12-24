@@ -71,7 +71,7 @@ Corrección 23 Dic 2026, segunda revisión contra bibliografía:
    el tobillo; mano hasta el nudillo (MET3), que es lo que marca
    MediaPipe, no hasta la punta del dedo; cabeza en el oído (Winter,
    Tabla 4.1, p. 86) o, si no se ve, sobre la línea del tronco.
-13. La carga va donde se declara: --carga-en hombros, cadera o manos.
+13. La carga va donde se declara: --carga-en hombros, cadera, codos o manos.
 
 Uso:
   python3 calcular_cinetica.py landmarks.csv --masa 88.3 \
@@ -431,7 +431,7 @@ def main():
                          "mitad de la FRS por pie (sentadilla, peso "
                          "muerto); doble/sin-dato: reparto "
                          "sin dato, momentos vacíos, solo FRS global")
-    ap.add_argument("--carga-en", choices=("hombros", "cadera", "manos"), default="hombros",
+    ap.add_argument("--carga-en", choices=("hombros", "cadera", "codos", "manos"), default="hombros",
                     help="dónde se apoya la carga externa")
     ap.add_argument("--corte-hz", default="6", help="'auto' (análisis de residuos) o corte del Butterworth 4.º orden fase cero "
                          "(declarado en cada análisis, ver glosario)")
@@ -489,7 +489,7 @@ def main():
     signo_x = -1 if sentido < 0 else 1
     segmentos = segmentos_com(args.sexo, oidos_visibles(frames, orden))
     todos = sorted(set(nombres) | {x for sg in segmentos for x in sg[:2]}
-                   | {"LEFT_SHOULDER", "RIGHT_SHOULDER", "LEFT_WRIST", "RIGHT_WRIST"})
+                   | {"LEFT_SHOULDER", "RIGHT_SHOULDER", "LEFT_ELBOW", "RIGHT_ELBOW", "LEFT_WRIST", "RIGHT_WRIST"})
     puntos = {n: [] for n in todos}
     for fr in orden:
         for n in todos:
@@ -558,7 +558,7 @@ def main():
         partes.append((m, m * (rg * cin["largo"]) ** 2 if rg else 0.0, cin))
     carga_cin = None
     if args.carga_kg:
-        base = {"hombros": "SHOULDER", "cadera": "HIP", "manos": "WRIST"}[args.carga_en]
+        base = {"hombros": "SHOULDER", "cadera": "HIP", "codos": "ELBOW", "manos": "WRIST"}[args.carga_en]
         vistos = [l + base for l in ("LEFT_", "RIGHT_")
                   if sum(map(_hay, filtrados[l + base])) >= PRESENCIA_COM * len(orden)]
         if not vistos:

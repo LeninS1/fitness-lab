@@ -9,9 +9,9 @@ const FS = 60, LADO = 3, ORILLA = .3; // cuadros/s, metros que cubre la imagen, 
 function ciclo(o){
   const mov = MOVIMIENTOS[o.mov]; if (!mov) return null;
   pausarMovimiento(); limpiarAjustesManuales();
-  if (o.perfil) aplicarPerfil(o.perfil); else { aplicarPerfil({ eslabonesCm:{ L1:o.tibia > 0 ? o.tibia : null } }); estado.perfilCargado = false; pintarPerfil(null); }
+  if (o.perfil) aplicarPerfil(o.perfil); else aplicarManual(o);
   if (o.masa > 0) estado.masaKg = o.masa; if (o.sexo) estado.sexo = o.sexo;
-  const sitio = { hombros:"hombro", cadera:"cadera", manos:"agarre" }[o.en];
+  const sitio = { hombros:"hombro", cadera:"cadera", codos:"codo", manos:"agarre" }[o.en];
   if (mov.origenes && mov.origenes.includes(sitio)) (estado.origenes = estado.origenes || {})[mov.resolver + mov.nombre] = sitio;
   estado.conPeso[o.mov] = o.kg > 0; elegirMovimiento(o.mov);
   if (!soloCuerpo()){ estado.modo = "peso"; estado.F = o.kg > 0 ? o.kg : null; } actualizar();
@@ -52,8 +52,7 @@ function pintar(g, W, H, t, caja, dp){
   for (let i = 1; i < 6; i++) linea(P[i - 1], P[i], col[i], 6);
   if (!e && !soloCuerpo()){ const c = X(P[puntoAplicacion().punto] || P[5]); // disco de 45 cm o balón
     g.strokeStyle = "#90979e"; g.lineWidth = 4 * dp; g.beginPath(); g.arc(c.x, c.y, (/balon/i.test(mov.dibujo || "") ? .17 : .225) * esc, 0, 7); g.stroke(); }
-  const d = Math.hypot(P[3].x - P[2].x, P[3].y - P[2].y) || 1, k = X({ x:P[3].x + (P[3].x - P[2].x) / d * .2, y:P[3].y + (P[3].y - P[2].y) / d * .2 });
-  g.strokeStyle = col[3]; g.lineWidth = 2 * dp; g.beginPath(); g.arc(k.x, k.y, .095 * esc, 0, 7); g.stroke();
+  dibujarCabeza(g, X, P, col[3]);
   P.slice(0, 6).forEach(p => { const c = X(p); g.beginPath(); g.arc(c.x, c.y, 4 * dp, 0, 7); g.fillStyle = "#141517"; g.fill(); g.strokeStyle = "#f2f3f4"; g.lineWidth = 1.6 * dp; g.stroke(); });
   g.restore(); return { X, esc };
 }

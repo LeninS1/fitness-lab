@@ -12,7 +12,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 /* Extremos de cada columna: los mismos que acepta el perfil (decisión HML). */
-const LARGO = [[15, 40], [25, 60], [25, 65], [35, 75], [18, 45], [15, 40]], MANO = [0, 20], MASA = [30, 200], ESCALAS = [1, 10, 100, 1000];
+const R = PerfilAtleta.RANGO, LARGO = ["L0", "L1", "L2", "L3", "L4", "L5"].map(k => R[k]), MANO = [0, 20], MASA = R.masaKg, ESCALAS = [1, 10, 100, 1000];
 let escala = 100, activa = null, pedido = 0;
 const pintar = () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; actualizar(); }); };
 const redondo = (v, p) => +(Math.round(v / p) * p).toFixed(3);
@@ -54,7 +54,7 @@ ESLABONES.forEach((e, i) => { const n = columna({ nombre:e.nombre, aria:"Longitu
 function ponerMano(v){ if (!(v > 0)){ estado.mano.lenCm = null; return; }
   if (!manoDeclarada()){ estado.mano.phi = ESLABONES[5].phi; estado.mano.offset = 0; } // al declarar, mano alineada al antebrazo
   estado.mano.lenCm = v; }
-{ const n = columna({ nombre:"Mano", aria:"Longitud de muñeca a agarre en cm", color:"#8b6fe0", min:MANO[0], max:MANO[1], paso:.5, leer:() => manoDeclarada() ? estado.mano.lenCm : null, poner:ponerMano });
+{ const n = columna({ nombre:"Mano", aria:"Longitud de muñeca a agarre en cm", color:"#6b7d90", min:MANO[0], max:MANO[1], paso:.5, leer:() => manoDeclarada() ? estado.mano.lenCm : null, poner:ponerMano });
   n.insertAdjacentHTML("beforeend", campo('min="0" step="0.5" data-len6="1" placeholder="—"', "Longitud L6 muñeca a agarre en cm")); zona.append(n); }
 function ponerMasa(v){ estado.masaKg = v > 0 ? v : null; if (estado.masaKg && !estado.sexo) estado.sexo = "hombre"; }
 { const n = columna({ nombre:"Cuerpo kg", aria:"Masa del cuerpo en kg", color:"#51606f", min:MASA[0], max:MASA[1], paso:1, leer:() => estado.masaKg > 0 ? estado.masaKg : null, poner:ponerMasa, base:() => estado.masaBase, bloqueo:candado });
@@ -111,7 +111,8 @@ function subida(){ const q = VELOCIDAD[estadoMov.nombre], p = porcentaje(); if (
 /* Duración del ciclo (ms) que corresponde al instante t: la subida al ritmo de la carga. */
 function duracion(t){ const s = subida(); return s && s.m.dt && s.m.sube[Math.min(s.m.n - 1, Math.floor(t * s.m.n))] ? 1000 * s.seg / s.m.dt : null; }
 for (const id of ["rmPeso", "rmReps"]) $(id).addEventListener("input", () => { const peso = parseFloat($("rmPeso").value), reps = parseInt($("rmReps").value, 10);
-  if (peso > 0 || reps > 0) maximos[llave()] = { peso, reps }; else delete maximos[llave()]; PerfilAtleta.sesion.guardar("maximos", maximos); actualizar(); });
+  if (peso > 0 || reps > 0) maximos[llave()] = { peso, reps }; else delete maximos[llave()]; ObjetivoHML.compartir("maximos", maximos); actualizar(); });
+EnlaceHML.recibir(m => { if (m && m.tipo === "ajuste" && m.k === "maximos"){ maximos = m.dato || {}; PerfilAtleta.sesion.guardar("maximos", maximos); actualizar(); } });
 const f0 = v => String(Math.round(v)), f1 = v => (Math.round(v * 10) / 10).toString();
 function sincronizarRM(){ const t = tipoRM(); $("rmZona").hidden = !t; if (!t) return;
   const d = maximos[llave()] || {}, m = maximo(), p = porcentaje(), s = subida(), L = [];

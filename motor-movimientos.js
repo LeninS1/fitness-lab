@@ -175,7 +175,11 @@ function momentos(pts, cargas, e, todas){
     case "otra": return J.map(j => j > 2 ? arriba(j) * lado(j) : abajo(j));
     // Sentado: el asiento carga el peso y los pies solo empujan lo horizontal.
     case "asiento": { const A = puntaDe(c, pts[0], e.pie || 0), B = talonDe(c, pts[0], e.pie || 0), Ra = { p:{ x:(A.x + B.x) / 2, y:(A.y + B.y) / 2 }, fx:F("fx"), fy:0 }; return J.map(j => (j > 2 ? arriba(j) : abajo(j) - cruz(Ra, pts[j])) * lado(j)); }
-    case "manosPies": { const M = ApoyosHML.momentos(pts, cargas, ["pies", "manos"]); return M && M.map((x, j) => x * lado(j)); }
+    case "manosPies": if (dos){ // alternan: el pie que sostiene es el de atrás; el que viene al frente va en el aire
+      const b = pts[5].x, d0 = Math.abs(b - pts[0].x), d1 = Math.abs(b - e.otra.tob.x), s = Math.abs(d0 - d1) < .05 ? .5 : d0 > d1 ? 1 : 0, a = s ? pts[0] : e.otra.tob;
+      if (Math.abs(b - a.x) < .05) return null; const Rb = -cargas.reduce((m, q) => m + cruz(q, a), 0) / (b - a.x), Ra = { p:pts[0], fx:0, fy:(F("fy") - Rb) * s };
+      return J.map(j => j > 2 ? (arriba(j) + (b - pts[j].x) * Rb) * lado(j) : abajo(j) - cruz(Ra, pts[j])); }
+    { const M = ApoyosHML.momentos(pts, cargas, ["pies", "manos"]); return M && M.map((x, j) => x * lado(j)); }
     case "espaldaPies": { const M = ApoyosHML.momentos(pts, cargas, ["pies", "espalda"]); return M && M.map(x => x * .5); }
     default: { const M = ApoyosHML.momentos(pts, cargas, [e.apoyo]); return M && M.map((x, j) => x * lado(j)); }
   }
@@ -302,7 +306,7 @@ function raizReal(nombre, t, pose, sube, pieA){
 }
 function nota(nombre){ const m = MOVIMIENTOS[nombre], o = m.busca ? optimos(nombre) : {}, L = m.busca && m.busca.libres, f = L && (L.rm && L.rm[0] <= -97 ? o.rm : L.m && L.m[0] <= -97 ? o.m : null);
   const z = ObjetivoHML.aisla(nombre);
-  return m.busca ? (z ? "aísla " + z : "menor esfuerzo") + (m.arrastra && medidas().F > FRICCION * (medidas().masa || 75) ? " · con esa fuerza el pie resbalaría: se resuelve con tu peso corporal" : "") + (f !== null && f > -88 ? " · tus medidas no dejan bajar del paralelo sin perder equilibrio" : "") + (m.Fsup && !medidas().F ? " (supone " + Math.round(m.Fsup * 100) + "% de tu peso)" : "") : (m.metodo || "por contactos") + (z ? " · aísla " + z : ""); }
+  return m.busca ? ObjetivoHML.rotulo(nombre) + (m.arrastra && medidas().F > FRICCION * (medidas().masa || 75) ? " · con esa fuerza el pie resbalaría: se resuelve con tu peso corporal" : "") + (f !== null && f > -88 ? " · tus medidas no dejan bajar del paralelo sin perder equilibrio" : "") + (m.Fsup && !medidas().F ? " (supone " + Math.round(m.Fsup * 100) + "% de tu peso)" : "") : (m.metodo || "por contactos") + (z ? " · aísla " + z : ""); }
 /* ¿Vale el momento estático en t? Solo si el CM del conjunto casi no
    acelera (menos de 0.15 g) y el peso y las fuerzas se equilibran dentro
    del apoyo. Fuera de eso el número sería falso: sin dato. Umbral:

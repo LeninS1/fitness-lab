@@ -7,7 +7,7 @@
 "use strict";
 const COLOR = { tronco:"#dcdfe2", brazo:"#1aa6b7", antebrazo:"#5c80f2", femur:"#72b02f", tibia:"#dc3d55", pie:"#b36be0",
   hombro:"#dcdfe2", codo:"#1aa6b7", cadera:"#72b02f", rodilla:"#dc3d55", tobillo:"#b36be0",
-  bien:"#2f9e6b", mal:"#dc3d55", a:"#1aa6b7", b:"#72b02f", neutro:"#dcdfe2" };
+  bien:"#1d4a80", mal:"#cf4f00", a:"#1d4a80", b:"#7a96b8", c:"#cf4f00", /* lo que no es parte del cuerpo */ neutro:"#dcdfe2" };
 const T = { fondo:"#eef3f9", borde:"#b9cbdf", rejilla:"#d8e3ef", cero:"#8aa3bf", tinta:"#10233c", suave:"#435a73", tenue:"#5c7087" };
 /* Las pantallas (gráficas y mecanismos) son claras. Cada color se declara una
    vez, en su tono para fondo oscuro (video, lecturas), y aquí se pasa al tono
@@ -31,6 +31,8 @@ function pantallaClara(cv){
 const F = "Inter,system-ui,sans-serif", hay = x => x !== null && x !== undefined && isFinite(x);
 /* Escala con pasos 1-2-2.5-5; en grados, 15-30-45-90. */
 function escala(min, max, n, grados){
+  // Casi plana es plana: con un rango del tamaño del redondeo, el paso no avanzaba y la página se trababa.
+  if (!(max - min > 1e-6 * Math.max(1, Math.abs(min), Math.abs(max)))){ const m = (min + max) / 2; min = max = m; }
   if (!(max > min)){ const d = Math.abs(min) * .1 || 1; min -= d; max += d; }
   const bruto = (max - min) / n, p = Math.pow(10, Math.floor(Math.log10(bruto)));
   const paso = (grados ? [5,10,15,30,45,90,180].find(x => x >= bruto) : 0) || p * [1,2,2.5,5,10].find(x => x * p >= bruto - 1e-12);

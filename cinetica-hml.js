@@ -76,7 +76,7 @@ function calcular(p){
   const S=segmentos(sexo,frames), pos={};
   const poner=k=>{ if(pos[k]) return; const F=[0,1].map(e=>LectorVideo.butterworth(frames.map(f=>f.pts[k]?(e?-f.pts[k][1]*escala:signoX*f.pts[k][0]*asp*escala):null),fs,p.corte));
     pos[k]=F[0].map((x,i)=>x===null||F[1][i]===null?null:[x,F[1][i]]); };
-  S.forEach(s=>{poner(s[0]);poner(s[1]);}); ["ANKLE","KNEE","HIP","SHOULDER","WRIST"].forEach(k=>{poner("LEFT_"+k);poner("RIGHT_"+k);});
+  S.forEach(s=>{poner(s[0]);poner(s[1]);}); ["ANKLE","KNEE","HIP","SHOULDER","ELBOW","WRIST"].forEach(k=>{poner("LEFT_"+k);poner("RIGHT_"+k);});
   const leg={}; for(const [s,a,b] of [["pie","HEEL","FOOT_INDEX"],["pierna","KNEE","ANKLE"],["muslo","HIP","KNEE"],["tronco","SHOULDER","HIP"],["brazo","SHOULDER","ELBOW"],["antebrazo","ELBOW","WRIST"]]){
     const [fr,c,rg]=DE_LEVA[sexo][s], k=cinematica(pos["LEFT_"+a],pos["LEFT_"+b],c,dt), m=fr*masa;
     leg[s]=Object.assign(k,{m,I:k.largo===null?null:m*(rg*k.largo)**2}); }
@@ -87,8 +87,8 @@ function calcular(p){
   const vCom=[0,1].map(k=>derivada(com.map(c=>c&&c[k]),dt)), aCom=[0,1].map(k=>segunda(com.map(c=>c&&c[k]),dt));
   const partes=usados.map(([a,b,fr,c,rg])=>{const k=cinematica(pos[a],pos[b],c,dt), m=fr*masa/mCom; return {m,I:rg?m*(rg*k.largo)**2:0,k,nivel:NIVEL[b.replace(/^(LEFT|RIGHT)_/,"")]??2.5};});
   let cc=null, faltaCarga=false;
-  if(p.carga>0){ const base={manos:"WRIST",cadera:"HIP"}[p.cargaEn]||"SHOULDER", v=["LEFT_","RIGHT_"].map(l=>l+base).filter(k=>pos[k].filter(Boolean).length>=PRESENCIA*n);
-    if(v.length){ cc=cinematica(pos[v[0]],pos[v[v.length-1]],.5,dt); partes.push({m:p.carga,I:0,k:cc,nivel:{manos:5,cadera:2}[p.cargaEn]||3}); } else faltaCarga=true; }
+  if(p.carga>0){ const base={manos:"WRIST",codos:"ELBOW",cadera:"HIP"}[p.cargaEn]||"SHOULDER", v=["LEFT_","RIGHT_"].map(l=>l+base).filter(k=>pos[k].filter(Boolean).length>=PRESENCIA*n);
+    if(v.length){ cc=cinematica(pos[v[0]],pos[v[v.length-1]],.5,dt); partes.push({m:p.carga,I:0,k:cc,nivel:{manos:5,codos:4,cadera:2}[p.cargaEn]||3}); } else faltaCarga=true; }
   const bajos=["LEFT_HEEL","RIGHT_HEEL","LEFT_FOOT_INDEX","RIGHT_FOOT_INDEX"].flatMap(k=>frames.filter(f=>f.pts[k]).map(f=>-f.pts[k][1]*escala)).sort((a,b)=>a-b);
   const piso=bajos.length?bajos[Math.floor(bajos.length*.02)]:null;
   /* Con las manos, la espalda o dos apoyos, el camino pie → cadera ya no

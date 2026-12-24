@@ -36,7 +36,16 @@ const aisla = k => modo(k) === "aislamiento" ? zona(k) : null;
 /* Lo que recibe la búsqueda de postura: «aislar:zona» o lo elegido en Técnica óptima. */
 let rendir = false; // la búsqueda al aislar arranca también de la postura de menor esfuerzo
 const vigente = k => rendir ? "equilibrado" : aisla(k) ? "aislar:" + zona(k) : estadoOpt.objetivo;
-function poner(k, x){ if (!puede(k)) return; puesto[k] = Object.assign({}, puesto[k], x); PerfilAtleta.sesion.guardar("objetivos", puesto); }
+function poner(k, x){ if (!puede(k)) return; puesto[k] = Object.assign({}, puesto[k], x); compartir("objetivos", puesto); }
+/* Lo que cambia la técnica ideal vale también para el Panel, que la reproduce:
+   se guarda en la sesión y se avisa a la otra pestaña. */
+function compartir(k, dato){ PerfilAtleta.sesion.guardar(k, dato); EnlaceHML.enviar({ tipo:"ajuste", k, dato }); }
+EnlaceHML.recibir(m => { if (!m || m.tipo !== "ajuste" || !["objetivos", "protege"].includes(m.k)) return; PerfilAtleta.sesion.guardar(m.k, m.dato);
+  if (m.k === "objetivos"){ Object.keys(puesto).forEach(k => delete puesto[k]); Object.assign(puesto, m.dato); }
+  else if (["equilibrado", "cadera", "rodilla"].includes(m.dato)) estadoOpt.objetivo = m.dato;
+  if (estadoOpt.resultado) pintarOptimizador(optimizarTecnica(estadoMov.nombre)); actualizar(); });
+/* Cómo se nombra la técnica ideal vigente, igual en las dos páginas. */
+const rotulo = k => aisla(k) ? "aísla " + zona(k) : "menor esfuerzo" + (estadoOpt.objetivo === "equilibrado" || modo(k) === "aislamiento" ? "" : ", protege " + estadoOpt.objetivo);
 /* Costo de una postura al aislar: lo que NO cae en la zona, de 0 a 200. */
 const costo = (zonaM, resto) => { const t = Math.abs(zonaM) + resto.reduce((s, x) => s + Math.abs(x), 0); return t > 1 ? 200 * (1 - Math.abs(zonaM) / t) : 200; };
 const vuelta = a => a - 360 * Math.round(a / 360);
@@ -62,5 +71,5 @@ const sinDato = a => { const m = movimientoActual(), b = Object.assign({}, a); i
 /* Por qué no hay reparto, en palabras. */
 const motivo = k => fuerzaAnulada() ? "Sin dato en patrones." : MotorHML.rapido(k) ? "Sin dato en gestos rápidos." : FUERA_DE_PLANO.includes(k) ? "Sin dato: entre hombro y codo depende de cuánto empujas la barra de lado, y eso no se ve en video."
   : !(estado.masaKg > 0) ? "Sin dato: falta el peso del cuerpo." : mv(k).dirF && !(estado.F > 0) ? "Sin dato: falta la fuerza." : "Sin dato: aquí no hay recorrido, solo se sostiene.";
-window.ObjetivoHML = { comoRendimiento(fn){ rendir = true; try { return fn(); } finally { rendir = false; } }, motivo, fuera:k => FUERA_DE_PLANO.includes(k), ARTS, N, puede, modo, zona, aisla, vigente, poner, costo, repartir, reparto, firma:() => JSON.stringify(puesto) };
+window.ObjetivoHML = { compartir, rotulo, comoRendimiento(fn){ rendir = true; try { return fn(); } finally { rendir = false; } }, motivo, fuera:k => FUERA_DE_PLANO.includes(k), ARTS, N, puede, modo, zona, aisla, vigente, poner, costo, repartir, reparto, firma:() => JSON.stringify(puesto) };
 })();
