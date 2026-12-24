@@ -1068,23 +1068,25 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 .day-metrics-grid .profile-field .pf-row b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 .day-metrics-grid .profile-field.is-row .pf-row b{text-align:right}
 .day-metrics-grid .profile-field .pf-row .pf-when{white-space:normal}
-/* Bloques largos en Check-in (Lenin, 24 Dic 2026): todas las
-   métricas en un solo formato, bloque largo de todo el ancho y
-   poca altura como Body Battery / Score de sueño, en vez de
-   recuadros. El caso que lo destapó: VO2 máx sin dato caía en
-   recuadro de media columna y «sin dato» se partía en tres
-   renglones. Etiqueta a la izquierda, valor completo a la derecha
-   sin partir palabras, «i» y fecha/hora sin encimarse y barra de
-   color conservada. */
-.day-metrics-grid{grid-template-columns:1fr}
-.day-metrics-grid .profile-field,.day-metrics-grid .profile-field.is-row{grid-column:1/-1;min-height:44px;padding:8px 12px;display:flex;align-items:center;gap:10px}
-.day-metrics-grid .profile-field>span:first-child{flex:1 1 auto;min-width:0;min-height:0;margin:0;padding-right:0;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:none}
-.day-metrics-grid .profile-field .pf-row{flex:0 1 auto;min-width:0;align-items:baseline;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.day-metrics-grid .profile-field .pf-row b{font-size:16px;max-width:none;text-align:right;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none}
-.day-metrics-grid .profile-field .pf-row b.pending{white-space:nowrap}
-.day-metrics-grid .profile-field .pf-row .pf-when{flex:0 0 auto;margin-top:0;white-space:normal;overflow-wrap:normal;word-break:normal}
-.day-metrics-grid .profile-field>.metric-corner{display:none}
-.day-metrics-grid .profile-field.is-empty{grid-column:1/-1;padding:8px 12px}
+/* Bloque según texto en Check-in (Lenin, 24 Dic 2026): no todas
+   en bloque largo, solo las que lo ameritan porque tengan mucho
+   texto dentro. Recuadro compacto por defecto; bloque largo de
+   todo el ancho y poca altura solo cuando la medición de texto
+   (layoutDayMetrics) lo pide: etiqueta o valor largos, p. ej.
+   Estado de entrenamiento / carga aguda o Altitud de
+   entrenamiento. VO2 máx «sin dato» cabe completo en una línea
+   en su recuadro, sin partir palabras. */
+.day-metrics-grid .profile-field{min-height:92px;padding:8px 12px 12px}
+.day-metrics-grid .profile-field>span:first-child{line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:none}
+.day-metrics-grid .profile-field .pf-row b{font-size:19px;max-width:calc(100% - 26px);white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none;text-overflow:clip}
+.day-metrics-grid .profile-field .pf-row b.pending{font-size:15px;white-space:nowrap}
+.day-metrics-grid .profile-field .pf-row .pf-when{white-space:normal;overflow-wrap:normal;word-break:normal}
+.day-metrics-grid .profile-field.is-wide{grid-column:1/-1;min-height:44px;padding:8px 12px;display:flex;align-items:center;gap:10px}
+.day-metrics-grid .profile-field.is-wide>span:first-child{flex:1 1 auto;min-width:0;min-height:0;margin:0;padding-right:0}
+.day-metrics-grid .profile-field.is-wide .pf-row{flex:0 1 auto;min-width:0;align-items:baseline;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.day-metrics-grid .profile-field.is-wide .pf-row b{font-size:16px;max-width:none;text-align:right}
+.day-metrics-grid .profile-field.is-wide .pf-row .pf-when{flex:0 0 auto;margin-top:0}
+.day-metrics-grid .profile-field.is-wide>.metric-corner{display:none}
 .day-metrics-grid .profile-field .metric-bar{height:3px}
 #checkinForm .field{min-width:0}
 #checkinForm .field label,#checkinForm .field input,#checkinForm .field select,#checkinForm .field textarea{overflow-wrap:normal;word-break:normal;hyphens:none}
@@ -5857,10 +5859,12 @@ function renderDayMetrics(){
   if(watchBrand(modeloReloj, current) === "coros"){
     cards.forEach(function(c){ if(c.metric === "readiness") c.label = "Recovery"; });
   }
-  /* Un solo formato (Lenin, 24 Dic 2026): todas las métricas en
-     bloque largo de todo el ancho y poca altura, también las
-     principales y las sin dato; nada de recuadros. Readiness, HRV,
-     Sueño y FC siguen primero en el orden. */
+  /* Bloque según texto (Lenin, 24 Dic 2026): recuadro compacto
+     por defecto y bloque largo solo si el texto lo amerita; la
+     decisión la toma layoutDayMetrics midiendo etiqueta, valor y
+     meta contra el ancho real de la celda compacta, sin lista
+     fija: si con datos reales el valor crece, el bloque se
+     adapta. Readiness, HRV, Sueño y FC siguen primero. */
   var KEY_METRICS = { readiness:1, hrv:1, sleepHours:1, fc:1 };
   cards.forEach(function(c){
     c.hasValue = c.display !== "—" && !/^sin/i.test(String(c.display || ""));
@@ -5869,11 +5873,73 @@ function renderDayMetrics(){
   cards.sort(function(x, y){ return (y.isKey ? 1 : 0) - (x.isKey ? 1 : 0); });
   grid.innerHTML = cards.map(function(c, idx){
     var metaHtml = (c.hasValue && c.meta) ? '<span class="pf-when">' + esc(c.meta) + "</span>" : "";
-    var cls = "profile-field is-watch is-row" + (c.hasValue ? "" : " is-empty");
+    var cls = "profile-field is-watch" + (c.hasValue ? "" : " is-empty");
     var display = c.hasValue ? c.display : "sin dato";
     return '<div class="' + cls + '" data-metric="' + esc(c.metric) + '" data-info="' + esc(c.info || c.metric) + '" style="--d:' + (idx * 0.05) + 's"><span>' + esc(c.label) + '</span><div class="pf-row"><b class="' + (c.hasValue ? "" : "pending") + '">' + esc(display) + "</b>" + metaHtml + "</div></div>";
   }).join("");
   decorateDayMetrics();
+  layoutDayMetrics();
+}
+/* Decide recuadro compacto vs bloque largo midiendo el texto real
+   de cada métrica contra el ancho interior de la celda compacta
+   en la rejilla vigente. Amerita bloque largo si el valor no cabe
+   en una línea del recuadro, si la meta no cabe, o si la etiqueta
+   es tan larga que en el recuadro ocuparía más de dos renglones o
+   casi dos anchos de etiqueta (Altitud de entrenamiento en
+   móvil). Se re-mide al cambiar el tamaño de ventana. */
+var dayMetricsLayoutBound = false;
+function layoutDayMetrics(){
+  var grid = $("dayMetricsGrid"); if(!grid) return;
+  if(!dayMetricsLayoutBound){
+    dayMetricsLayoutBound = true;
+    var t = null;
+    window.addEventListener("resize", function(){
+      clearTimeout(t); t = setTimeout(layoutDayMetrics, 120);
+    });
+  }
+  var cards = grid.querySelectorAll(".profile-field");
+  if(!cards.length) return;
+  var gridW = grid.getBoundingClientRect().width;
+  if(!gridW) return;
+  var cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+  var gap = parseFloat(getComputedStyle(grid).columnGap) || 8;
+  var cellW = (gridW - (cols - 1) * gap) / cols;
+  var innerW = cellW - 24; /* padding lateral del recuadro */
+  var labelW = innerW - 32; /* hueco del icono de la esquina */
+  var valueW = innerW - 26; /* hueco de la «i» superíndice */
+  var ctx = layoutDayMetrics.ctx || (layoutDayMetrics.ctx = document.createElement("canvas").getContext("2d"));
+  function textW(el, text, sizePx){
+    var cs = getComputedStyle(el);
+    ctx.font = cs.fontWeight + " " + (sizePx ? sizePx + "px" : cs.fontSize) + " " + cs.fontFamily;
+    var ls = parseFloat(cs.letterSpacing) || 0;
+    return ctx.measureText(text).width + ls * Math.max(0, text.length - 1);
+  }
+  function labelLines(el, text, avail){
+    var words = text.split(/\s+/).filter(Boolean), lines = 1, cur = 0;
+    for(var i = 0; i < words.length; i++){
+      var w = textW(el, words[i]);
+      if(w > avail) return 99;
+      var add = cur ? cur + textW(el, " ") + w : w;
+      if(add > avail && cur){ lines++; cur = w; } else cur = add;
+    }
+    return lines;
+  }
+  cards.forEach(function(card){
+    var label = card.querySelector("span:first-child");
+    var val = card.querySelector(".pf-row b");
+    var when = card.querySelector(".pf-when");
+    var wide = false;
+    if(label){
+      var lt = label.textContent.trim().toUpperCase();
+      if(labelLines(label, lt, labelW) > 2 || textW(label, lt) > labelW * 1.65) wide = true;
+    }
+    /* El valor se mide a su tamaño de recuadro (19 px, 15 sin
+       dato), no al del bloque largo, para que la decisión no
+       oscile entre estados. */
+    if(val && textW(val, val.textContent.trim(), val.classList.contains("pending") ? 15 : 19) > valueW) wide = true;
+    if(when && textW(when, when.textContent.trim()) > innerW) wide = true;
+    card.classList.toggle("is-wide", wide);
+  });
 }
 function decorateDayMetrics(){
   var grid = $("dayMetricsGrid"); if(!grid) return;
