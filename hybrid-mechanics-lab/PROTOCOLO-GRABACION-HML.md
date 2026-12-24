@@ -3,6 +3,8 @@
 > Texto vivo en la repo: fuente de verdad técnica. La versión para
 > clientes es el Google Doc «Protocolo de Grabación», en la carpeta
 > PROTOCOLOS del Drive. Si cambia una regla, se actualizan los dos.
+> La versión para clientes no lleva fuentes, umbrales ni notas de
+> análisis (Lenin, 24 Dic 2026): todo eso vive aquí.
 
 ## Objetivo
 
@@ -12,12 +14,20 @@ marcan como no comparables. Sin dato = no se inventa.
 
 ## Cámara
 
-- **Fija**, sin seguir al atleta. Si la cámara se mueve, el suelo y el
+- **Fija** en la toma principal. Si la cámara se mueve, el suelo y el
   recorrido del centro de masa dejan de ser medición y pasan a ser
-  referencia visual.
+  referencia visual. La toma de seguimiento es complementaria: ver
+  «Cámara que sigue al atleta».
 - **Plano lateral** para movimientos sagitales (Sled Push, Lunges,
   Burpee Broad Jump): eje óptico perpendicular al plano del movimiento.
-- **Altura**: aproximadamente a la altura de la cadera del atleta.
+- **Altura**: H ÷ 2, donde H es el punto más alto que alcanza el
+  movimiento con todo y carga. En sentadilla queda cerca de la cadera;
+  en piso, 0.4 a 0.6 m; en dominada o dips, cerca de 1.2 m. Decisión HML:
+  lleva al eje vertical la regla de apuntar al centro del plano
+  (Bartlett, p. 126).
+- **Comprobar 90°**: dos puntos a 1 m de cada lado del centro deben quedar
+  a la misma medida del celular. Desvío y acortamiento horizontal
+  (coseno): 10° 1.5%, 15° 3.4%, 20° 6%.
 - **Lado**: cualquiera, de perfil; el panel detecta y calcula el lado visible.
 - **Lente**: 1×. Nunca gran angular (0.5×): deforma la imagen y crea
   movimientos falsos (Robertson cap. 1, p. 15). Sin zoom durante la toma.
@@ -34,8 +44,10 @@ marcan como no comparables. Sin dato = no se inventa.
 - Fondo lo más limpio posible; evitar otras personas cruzando.
 - Ropa que contraste con el fondo y deje ver articulaciones.
 - **Referencia de calibración** en el cuadro cuando se quieran metros:
-  una medida conocida en el plano del movimiento (por ejemplo, la
-  longitud del sled o una cinta en el suelo). Sin referencia, las
+  una medida conocida en el plano del movimiento. El protocolo del
+  cliente pide una cinta de 1 m en el piso; el Panel todavía no la lee,
+  es una comprobación manual (Bartlett, p. 127, pide además una escala
+  vertical y una plomada). Sin referencia, las
   distancias se reportan en pixeles, nunca en metros inventados.
 
 ## Gráficas sin huecos
@@ -92,6 +104,38 @@ video 16:9; cada celular recorta distinto):
 \* Miembro a 20 cm del plano central. \** Redondeo a 1 m (0.5/D) más
 10% por lente desconocida.
 
+### Qué cambia con la distancia
+
+| Efecto | Al acercarse | Al alejarse | Fuente |
+|---|---|---|---|
+| Perspectiva | Aumenta: el miembro cercano se ve mayor y parece recorrer más | Disminuye | Bartlett, pp. 124 y 126; Robertson, p. 16 |
+| Tamaño del cuerpo en la imagen | Mayor, con más exactitud | Menor | Winter, p. 54; Robertson, p. 13 |
+| Detalle por píxel | Más fino | Más grueso | Knudson 2.ª ed., p. 292 |
+| Vista lateral en las orillas | Se pierde antes | Se conserva más | Bartlett, p. 124 |
+| Margen dentro del cuadro | Menor | Mayor | Robertson, p. 13 |
+| Qué conviene observar | El detalle | El recorrido | Hall 6.ª ed., p. 45 |
+
+Ninguna de las obras consultadas da una distancia máxima ni un tramo útil
+en metros. Referencias de ruido: 1-1.5 mm a 4 m (Winter, p. 58) y 1.8 mm
+a 5 m con imagen de 2 × 3 m (p. 73); son de cine digitalizado a mano,
+orden de magnitud y no el error del Panel.
+
+**Tramo útil horizontal** (Decisión HML): 2.5 m a 3 m de distancia, 3 a 4,
+4 a 5 y 5 a 6. Límite de unos 3° de inclinación falsa, suponiendo 5 cm de
+diferencia de profundidad entre los extremos de una tibia de 40 cm:
+atan(0.05·x / D / 0.40), con x medido desde el centro.
+
+### Discos que tapan articulaciones
+
+Decisión HML por geometría de la toma; **falta comprobarla con video real**.
+No se gira la cámara para esquivar el disco.
+
+- Sentadilla con barra: puede tapar hombro y codo. Discos de menor
+  diámetro si la carga lo permite.
+- Hip thrust: puede tapar la cadera. Discos pequeños o mancuerna.
+- Desde el piso: se conserva el diámetro, porque fija la altura de salida;
+  el tobillo tapado al inicio no es confiable.
+
 ### Escala
 
 Manda la **tibia medida** (eje de rodilla a maléolo lateral). La
@@ -122,6 +166,38 @@ piden en el protocolo.
   invalida simetría y ángulos de ese lado.
 - Sin cortes dentro de la serie.
 
+## Cámara que sigue al atleta (sugerencia, 24 Dic 2026)
+
+Idea de Lenin para recorridos que no caben en una toma fija: una persona
+camina en paralelo, a la misma distancia y paso, con el celular siempre en
+la misma dirección. Es complementaria a la toma fija, no la sustituye.
+
+- Sirve para ángulos, postura, ritmo y conteo. **No** para distancia,
+  velocidad, centro de masa, aceleración, impulso ni fuerzas: el Panel
+  toma como fijo el fondo y sumaría el movimiento de la cámara al del
+  atleta. Bartlett, p. 126, pide cámara sin paneo para medir en 2D, y
+  p. 52 contempla cámaras que siguen el movimiento en análisis cualitativo.
+- Seguir girando desde un punto no sirve: se pierden los 90°.
+- **Límite actual:** el Panel no tiene un campo «cámara en movimiento» y
+  no lo detecta. Quien analiza debe ignorar esas gráficas.
+
+### Estabilizador (DJI Osmo Mobile)
+
+Qué dice el fabricante, consultado el 24 Dic 2026:
+
+- Modo Lock: el teléfono no sigue los movimientos del mango; se mantiene
+  presionado el gatillo ([manual Osmo Mobile 8P](https://dl.djicdn.com/downloads/Osmo_Mobile_8P/20260414/DJI_Osmo_Mobile_8P_User_Manual_v1.0_en.pdf), pp. 14 y 20-21).
+- ActiveTrack: persona a 0.5-8 m; evitar contraluz y poca luz (pp. 27-28).
+- Tripié integrado: solo superficie estable, plana y sin viento (p. 7).
+- Osmo Mobile 8: teléfono de 170-300 g y hasta 10 mm de grosor con funda;
+  rosca de 1/4" para tripié; calibración horizontal en DJI Mimo
+  ([preguntas frecuentes](https://www.dji.com/my/osmo-mobile-8/faq)).
+
+Decisión HML: Lock sí, para conservar la dirección; ActiveTrack no, porque
+gira el teléfono para seguir a la persona y se pierde el perfil. El
+estabilizador corrige giros, no todo el sube y baja de los pasos. DJI no
+publica datos de su efecto en mediciones biomecánicas: sin dato.
+
 ## Formato de visualización HML
 
 - **Panel web**: se ve la cabeza real del participante; no se grafica
@@ -147,6 +223,15 @@ piden en el protocolo.
   frecuencia de al menos el doble de la máxima de la señal (p. 128).
 - Obturación mínima: 1/100 salto vertical, 1/100-1/200 trote,
   1/200-1/500 sprint (Bartlett, Tabla 2.1, p. 53).
+- Enfocar con la persona quieta al centro y bloquear (Robertson, p. 14).
+- Grabar antes y después del movimiento: el suavizado pierde exactitud en
+  los extremos (Robertson, p. 13). HML pide 3 s quieto.
+- Obturador de 1/500 s o más rápido si la cámara lo permite (Robertson,
+  p. 14).
+- Prueba previa (Bartlett, p. 51) y acostumbrarse a la cámara (Bartlett,
+  p. 128; Hall, p. 47). Consentimiento por escrito (Bartlett, p. 128).
+- HML pide 1× aunque Bartlett y Robertson prefieren teleobjetivo: el Panel
+  supone ese lente al calcular la escala por distancia.
 - De 5 a 20 repeticiones; diez suele bastar, porque no existe una
   repetición «representativa» (Bartlett, p. 53).
 
