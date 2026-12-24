@@ -204,7 +204,7 @@ function dibujarReal(){
     if (!art || aR[art] === null || aI[art] === null) continue;
     const d = Math.round(vuelta(aR[art] - aI[art])); if (Math.abs(d) < 5) continue;
     g.font = "600 11.5px Inter,sans-serif"; g.textAlign = "left"; g.lineWidth = 3.5; g.strokeStyle = "rgba(0,0,0,.9)";
-    const t = (d > 0 ? "+" : "−") + Math.abs(d) + "°"; g.strokeText(t, q.x + 10, q.y - 8); g.fillStyle = "#f5c518"; g.fillText(t, q.x + 10, q.y - 8); }
+    const t = (d > 0 ? "+" : "−") + Math.abs(d) + "°"; g.strokeText(t, q.x + 10, q.y - 8); g.fillStyle = "#8a6200"; g.fillText(t, q.x + 10, q.y - 8); }
   if (!completo){ g.font = "600 11px Inter,sans-serif"; g.textAlign = "center"; g.fillStyle = "#cfd3d7";
     g.fillText(hasta ? "Sin dato arriba de " + ["", "la rodilla", "la cadera", "el hombro", "el codo"][hasta] + " en este cuadro" : "Sin dato en este cuadro", W / 2, H - 10); }
   $("rotuloReal").textContent = (real.reps.length > 1 ? "Rep " + (real.sel + 1) + " · " : "") + m.seg.toFixed(2) + " s del video";
@@ -224,7 +224,7 @@ function curvas(){
 function dibujarCoordinacion(cv){
   const c = curvas(), k = Math.round(estadoMov.t * 60), curva = (nombre, color, q) => { const p = q[k];
     return { nombre, c:color, x:q.map(a => a.rodilla), y:q.map(a => a.cadera), punto:p && [p.rodilla, p.cadera], lectura:p ? p.cadera : null, dec:0 }; };
-  const S = [curva("Ideal", "#dcdfe2", c.ideal)]; if (c.real.length) S.push(curva("Real", "#f5c518", c.real));
+  const S = [curva("Ideal", "#dcdfe2", c.ideal)]; if (c.real.length) S.push(curva("Real", "#d97706", c.real));
   const x = S.flatMap(s => s.x).filter(v => v !== null), m = Math.max(5, (Math.max(...x) - Math.min(...x)) * .05);
   GraficasHML.dibujar(cv, { titulo:"Coordinación cadera–rodilla", unidad:"cadera, °", libre:true, grados:true, x0:Math.min(...x) - m, x1:Math.max(...x) + m, ejeX:"Flexión de rodilla (°)", series:S });
 }

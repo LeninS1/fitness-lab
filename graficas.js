@@ -8,7 +8,26 @@
 const COLOR = { tronco:"#dcdfe2", brazo:"#1aa6b7", antebrazo:"#5c80f2", femur:"#cf8f0e", tibia:"#dc3d55", pie:"#b36be0",
   hombro:"#dcdfe2", codo:"#1aa6b7", cadera:"#cf8f0e", rodilla:"#dc3d55", tobillo:"#b36be0",
   bien:"#2f9e6b", mal:"#dc3d55", a:"#1aa6b7", b:"#cf8f0e", neutro:"#dcdfe2" };
-const T = { fondo:"#141517", borde:"#363a3e", rejilla:"#222528", cero:"#4b5157", tinta:"#f2f3f4", suave:"#a3a9af", tenue:"#858c93" };
+const T = { fondo:"#f4f8fd", borde:"#c3d3e6", rejilla:"#dfe9f4", cero:"#8fa6c0", tinta:"#12294a", suave:"#4a6078", tenue:"#66798e" };
+/* Las pantallas (gráficas y mecanismos) son claras. Cada color se declara una
+   vez, en su tono para fondo oscuro (video, lecturas), y aquí se pasa al tono
+   de la misma familia que se lee sobre claro. */
+const TINTA = { "#dcdfe2":"#38495c", "#e8eaec":"#38495c", "#ffffff":"#1c3452", "#fff":"#1c3452", "#f2f3f4":"#1c3452", "#cfd3d7":"#33475f", "#a3a9af":"#6b7d90",
+  "#c9cdd1":"#61768d", "#90979e":"#6b7d90", "#5a6168":"#7f93a8", "#141517":"#f4f8fd", "#1aa6b7":"#00899c", "#7fcad4":"#5fb0bb", "#5c80f2":"#3f62dc", "#cf8f0e":"#c47e00", "#dfb765":"#d0a05a",
+  "#dc3d55":"#c4204a", "#e98a97":"#e0808f", "#b36be0":"#9440cc", "#cfa3ec":"#bd8fdc", "#a78bfa":"#6d4fd0", "#2f9e6b":"#1f8757", "#22c55e":"#18a04a", "#f5c518":"#e3b000",
+  "#ff2222":"#e01b24", "#ff5a5a":"#d92d3a", "#ff6b6b":"#c9202c", "#22d3ee":"#0a8fa8" };
+const TINTA_RGB = [[[199,210,224],[58,82,110],1.25], [[139,152,169],[70,104,146],1.3], [[230,235,242],[58,82,110],1], [[255,255,255],[28,52,82],1], [[0,0,0],[255,255,255],1], [[245,197,24],[138,98,0],1], [[255,90,90],[201,32,44],1], [[255,34,34],[224,27,36],1]];
+function sobreClaro(c){
+  if (typeof c !== "string") return c; const k = c.toLowerCase(); if (TINTA[k]) return TINTA[k];
+  const m = k.match(/^rgba\(([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)\)$/); if (!m) return c;
+  const r = TINTA_RGB.find(([a]) => a.every((v, i) => v === +m[i + 1])); return r ? "rgba(" + r[1].join(",") + "," + Math.min(1, m[4] * r[2]).toFixed(3) + ")" : c;
+}
+/* Deja un lienzo listo para pantalla clara: todo lo que se pinte en él pasa por sobreClaro. */
+function pantallaClara(cv){
+  const g = cv.getContext("2d"), P = CanvasRenderingContext2D.prototype; if (g.pantallaClara) return g; g.pantallaClara = true;
+  for (const k of ["fillStyle", "strokeStyle"]){ const d = Object.getOwnPropertyDescriptor(P, k); Object.defineProperty(g, k, { get(){ return d.get.call(this); }, set(v){ d.set.call(this, sobreClaro(v)); } }); }
+  return g;
+}
 const F = "Inter,system-ui,sans-serif", hay = x => x !== null && x !== undefined && isFinite(x);
 /* Escala con pasos 1-2-2.5-5; en grados, 15-30-45-90. */
 function escala(min, max, n, grados){
@@ -35,7 +54,7 @@ function dibujar(cv, o){
   // Sin video: qué se va a medir y con qué color, sin inventar datos
   if (o.vacio){ const n = o.vacio.length, col = Math.min(78, (W - 2 * M) / n), top = 82, b = H - 20;
     letra(500, 10); const tn = Math.max(7.5, 10 * Math.min(1, (col - 5) / Math.max(...o.vacio.map(s => g.measureText(s[0]).width))));
-    o.vacio.forEach(([t, c], i) => { const x = M + i * col; g.strokeStyle = c; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, 32.5); g.lineTo(x + 14, 32.5); g.stroke();
+    o.vacio.forEach(([t, c], i) => { const x = M + i * col; g.strokeStyle = sobreClaro(c); g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, 32.5); g.lineTo(x + 14, 32.5); g.stroke();
       letra(500, tn); g.fillStyle = T.suave; g.fillText(t, x, 46); g.fillStyle = T.tenue; letra(600, 12.5); g.fillText("—", x, 61); });
     g.lineWidth = 1; for (let i = 0; i < 5; i++){ g.strokeStyle = i === 4 ? T.cero : T.rejilla; const v = Math.round(top + (b - top) * i / 4) + .5; g.beginPath(); g.moveTo(M, v); g.lineTo(W - M, v); g.stroke(); }
     return null; }
@@ -49,7 +68,7 @@ function dibujar(cv, o){
     if (!o.libre) for (let i = 0; i < s.x.length; i++){ const q = Math.abs(s.x[i] - u); if (q < d){ d = q; k = i; } } return k < 0 || !hay(s.y[k]) ? null : s.y[k]; };
   letra(500, 10); const tn = Math.max(7.5, 10 * Math.min(1, (col - 5) / Math.max(...S.map(s => g.measureText(s.nombre).width)))); // un solo tamaño
   S.forEach((s, i) => { const x = M + i * col, v = lee(s, o.cursor), a = s.y.filter(hay), dec = !a.length ? 0 : s.dec !== undefined ? s.dec : Math.max(E.dec, hi - lo < 20 ? (hi - lo < 2 ? 2 : 1) : 0);
-    g.strokeStyle = s.c; g.lineWidth = 2.5; g.lineCap = "butt"; g.beginPath(); g.moveTo(x, 32.5); g.lineTo(x + 14, 32.5); g.stroke();
+    g.strokeStyle = sobreClaro(s.c); g.lineWidth = 2.5; g.lineCap = "butt"; g.beginPath(); g.moveTo(x, 32.5); g.lineTo(x + 14, 32.5); g.stroke();
     g.fillStyle = T.suave; letra(500, tn); g.fillText(s.nombre, x, 46);
     g.fillStyle = v === null ? T.tenue : T.tinta; const t = v === null ? (a.length ? "—" : "sin dato") : numero(v, dec); ajustar(600, v === null && !a.length ? 10 : 12.5, t, col - 6); g.fillText(t, x, 61); });
   // Ejes
@@ -64,20 +83,20 @@ function dibujar(cv, o){
   if (o.ejeX){ g.fillStyle = T.tenue; g.fillText(o.ejeX, (P + R) / 2, H - 7); }
   // Repeticiones: guía tenue y su número
   if (o.marcas && o.marcas.length){ const junto = (R - P) / o.marcas.length < 11; letra(500, 9);
-    o.marcas.forEach((m, i) => { const x = X(m); if (x < P - 1 || x > R + 1) return; g.strokeStyle = "rgba(154,168,186,.20)"; g.beginPath(); g.moveTo(px(x), top - 2); g.lineTo(px(x), H - bot); g.stroke();
+    o.marcas.forEach((m, i) => { const x = X(m); if (x < P - 1 || x > R + 1) return; g.strokeStyle = "rgba(74,96,120,.16)"; g.beginPath(); g.moveTo(px(x), top - 2); g.lineTo(px(x), H - bot); g.stroke();
       if (!junto || i % 5 === 4 || !i){ g.fillStyle = T.tenue; g.textAlign = "center"; g.fillText(String(i + 1), x, top - 5); } }); }
   // Series: donde no hubo medida queda el hueco
   g.save(); g.beginPath(); g.rect(P - 1, top - 3, R - P + 2, H - bot - top + 6); g.clip();
   // La de mayor recorrido va al fondo: así no tapa a las que se mueven menos.
   const alcance = s => { const q = s.y.filter(hay).sort((a, b) => a - b), n = q.length - 1; return n < 0 ? 0 : q[Math.floor(.95 * n)] - q[Math.floor(.05 * n)]; };
-  (o.libre || S.length < 2 ? S : S.map(s => [alcance(s), s]).sort((a, b) => b[0] - a[0]).map(q => q[1])).forEach(s => { const N = s.y.length, denso = N > 3 * (R - P); g.strokeStyle = s.c; g.lineWidth = denso ? 1.25 : 1.75; g.lineJoin = "round"; g.lineCap = "round"; g.beginPath(); let abierta = false;
+  (o.libre || S.length < 2 ? S : S.map(s => [alcance(s), s]).sort((a, b) => b[0] - a[0]).map(q => q[1])).forEach(s => { const N = s.y.length, denso = N > 3 * (R - P); g.strokeStyle = sobreClaro(s.c); g.lineWidth = denso ? 1.25 : 1.75; g.lineJoin = "round"; g.lineCap = "round"; g.beginPath(); let abierta = false;
     for (let i = 0; i < N; i++){ if (!hay(s.y[i]) || !hay(s.x[i])){ abierta = false; continue; } const x = X(s.x[i]), v = Y(s.y[i]); abierta ? g.lineTo(x, v) : g.moveTo(x, v); abierta = true; }
     g.stroke(); });
   g.restore();
   // Cursor
-  const punto = (x, v, c) => { g.beginPath(); g.arc(x, v, 3.5, 0, 7); g.fillStyle = c; g.fill(); g.strokeStyle = T.fondo; g.lineWidth = 1.5; g.stroke(); };
+  const punto = (x, v, c) => { g.beginPath(); g.arc(x, v, 3.5, 0, 7); g.fillStyle = sobreClaro(c); g.fill(); g.strokeStyle = T.fondo; g.lineWidth = 1.5; g.stroke(); };
   if (o.libre) S.forEach(s => { if (s.punto && hay(s.punto[0]) && hay(s.punto[1])) punto(X(s.punto[0]), Y(s.punto[1]), s.c); });
-  else if (hay(o.cursor)){ const u = Math.max(o.x0, Math.min(o.x1, o.cursor)), x = X(u); g.strokeStyle = "rgba(241,245,249,.7)"; g.lineWidth = 1; g.beginPath(); g.moveTo(px(x), top - 2); g.lineTo(px(x), H - bot); g.stroke();
+  else if (hay(o.cursor)){ const u = Math.max(o.x0, Math.min(o.x1, o.cursor)), x = X(u); g.strokeStyle = "rgba(18,41,74,.65)"; g.lineWidth = 1; g.beginPath(); g.moveTo(px(x), top - 2); g.lineTo(px(x), H - bot); g.stroke();
     S.forEach(s => { const v = lee(s, u); if (v !== null) punto(x, Y(v), s.c); }); }
   g.textAlign = "left";
   return { P, R, valor:x => Math.max(o.x0, Math.min(o.x1, o.x0 + (x - P) / (R - P) * (o.x1 - o.x0))) };
@@ -86,5 +105,5 @@ function dibujar(cv, o){
 function simboloCM(g, x, y, r, c){ g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = "#141517"; g.fill(); g.fillStyle = c;
   [0, 2].forEach(k => { g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, k * Math.PI / 2, (k + 1) * Math.PI / 2); g.fill(); });
   g.beginPath(); g.arc(x, y, r, 0, 7); g.strokeStyle = c; g.lineWidth = 1.5; g.stroke(); g.restore(); }
-window.GraficasHML = { COLOR, dibujar, escala, numero, simboloCM };
+window.GraficasHML = { COLOR, sobreClaro, pantallaClara, dibujar, escala, numero, simboloCM };
 })();

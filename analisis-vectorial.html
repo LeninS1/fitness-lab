@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 
-  :root{--bg:#141517;--surface:#25282b;--surface2:#1b1d1f;--line:#363a3e;
-    --text:#e8eaec;--muted:#90979e;--faint:#6a7178;--accent:#2f6fe4;--cyan:#22d3ee;
+  :root{
+    --accent:#2f6fe4;--cyan:#22d3ee;
     --radius:3px;--shadow:none}
   *{box-sizing:border-box}
   body{font-variant-numeric:tabular-nums}
@@ -26,7 +26,7 @@
   button{background:var(--accent);color:#fff;border:0;border-radius:3px;
     padding:8px 14px;font:700 13px Inter,sans-serif;cursor:pointer;
     transition:background .15s,color .15s,border-color .15s;white-space:nowrap} button:disabled{opacity:.45;cursor:default}
-  button.sec{background:#3a3f44;color:var(--text);border:1px solid var(--line);font-weight:600}
+  button.sec{background:var(--boton);color:var(--text);border:1px solid var(--line);font-weight:600}
   button.on{border-color:var(--accent);color:var(--accent)}
   /* Navegación de dimensiones (21 Dic 2026): header idéntico en
      todas las páginas del sitio; Inicio es la primera pestaña y
@@ -90,7 +90,7 @@
   .modo{display:flex;gap:4px;background:var(--surface2);border:1px solid var(--line);
     border-radius:3px;padding:3px}
   .modo button{background:transparent;color:var(--muted);padding:5px 10px;font-size:12px;border-radius:3px}
-  .modo button.on{background:#4a5056;color:#fff;box-shadow:inset 0 0 0 1px #5a6168}
+  .modo button.on{background:#4a5056;color:#fff;box-shadow:inset 0 0 0 1px var(--borde)}
   #varianteEje button{padding:5px 8px;font-size:11px}
   body.sinFuerza td.v{font-size:10px}
   body.sinFuerza td{padding-left:3px;padding-right:3px}
@@ -115,7 +115,7 @@
     color:var(--muted);line-height:1.2}
   tr.es-fijo td:first-child{color:var(--accent)}
   .puntoSem{display:inline-block;width:9px;height:9px;border-radius:50%;
-    margin-right:6px;vertical-align:-1px;background:#90979e}
+    margin-right:6px;vertical-align:-1px;background:var(--muted)}
   td .art .puntoSem{width:8px;height:8px;margin-right:4px}
   .emgGrid{display:grid;gap:5px}
   .emgFila{display:grid;grid-template-columns:1fr;gap:1px;
@@ -139,7 +139,7 @@
     border:1px solid var(--line);background:var(--surface2);color:var(--text);
     font:700 12px Inter,sans-serif}
   main .cardMov .movGrid{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}main .cardMov .movGrid>*{flex:none}main .cardMov .movGrid>.graficaWrap{flex:1 1 auto;min-height:190px}main #varianteEje{align-self:flex-start}
-  main .movCampo{display:block;width:100%;min-width:0;flex:none;box-sizing:border-box;padding:7px 11px;border-radius:3px;border:1px solid var(--line);background:var(--surface2);color:#fff;font:500 13px Inter,sans-serif;text-overflow:ellipsis}
+  main .movCampo{display:block;width:100%;min-width:0;flex:none;box-sizing:border-box;padding:7px 11px;border-radius:3px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif;text-overflow:ellipsis}
   .movFila{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
   .movFila .modo{flex-wrap:wrap;min-width:0}
   .movFila button{padding:6px 9px;font-size:12px}
@@ -174,7 +174,7 @@
   .optBoxes .num b small{display:block;font-size:8.5px;
     font-weight:600;color:var(--muted);line-height:1.2}
   .sinDatoLinea{margin-top:4px;font-size:10.5px;font-weight:600;color:var(--muted)}
-  ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#464b50;border-radius:3px}
+  ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:var(--borde);border-radius:3px}
   ::-webkit-scrollbar-track{background:transparent}
   @media(max-height:950px) and (min-width:1221px){
     .colDer .movGrid{grid-template-rows:auto auto auto minmax(24px,1fr) auto}
@@ -293,23 +293,23 @@
   /* Propuesta estética aprobada por Lenin 22 Dic 2026 (auditoría):
      amarillo racionado, mecanismo protagonista, EMG compacto,
      gráfica Mj(t) con alto, tarjetas planas. Solo estética. */
-  :root{--bg:#141517;--surface:#25282b;--surface2:#1b1d1f;--line:#363a3e;
-    --muted:#9aa1a7;--faint:#90979e;--radius:10px;--shadow:none}
+  :root{
+    --radius:10px;--shadow:none}
   @media(min-width:1221px){main{grid-template-columns:minmax(430px,1.22fr) minmax(460px,1.08fr) minmax(420px,1fr);gap:10px;padding:10px 14px}}
   header{padding:10px 14px 9px}
   h1{color:var(--text)} h1 .hml{color:var(--text)}
   .card{box-shadow:none;padding:10px 12px}
   h3{font-size:10.5px;letter-spacing:.18em;color:var(--faint);margin-bottom:7px}
   h3::after{background:linear-gradient(90deg,var(--line),transparent)}
-  .escena{background:#141517;border-color:#2b2e32}
+  .escena{background:var(--pantalla);border-color:var(--line)}
   .colIzq .card{position:relative}
-  input[type=range]{accent-color:#9aa1a7}
-  button.sec.on{border-color:#90979e;color:var(--accent);background:transparent}
+  input[type=range]{accent-color:var(--muted)}
+  button.sec.on{border-color:var(--muted);color:var(--accent);background:transparent}
   .perfilGrid{gap:6px}
   .num span{font-size:8.5px;color:var(--muted);margin-top:3px;letter-spacing:.08em}
   .perfilGrid .num b{font-size:14px;padding:3px 4px;border-radius:3px}
   th{font-size:10px;color:var(--muted)}
-  td{border-bottom-color:#2b2e32}
+  td{border-bottom-color:var(--line)}
   td.v{font-size:13px}
   .capasLinea{font-size:10px;color:var(--faint)}
   .emgFila{padding:5px 8px;border-radius:3px}
@@ -364,59 +364,59 @@
   /* Tabla profesional tipo instrumento (23 Dic 2026, Lenin):
      fuente blanca, jerarquía por peso/tamaño, Mj destacado por
      tipografía y separación, sin tintes. Solo .cardTabla. */
-  .cardTabla h3{color:#f2f3f4}
-  .cardTabla .formula{color:#fff}
-  .cardTabla table{color:#fff;font-variant-numeric:tabular-nums}
+  .cardTabla h3{color:var(--text)}
+  .cardTabla .formula{color:var(--text)}
+  .cardTabla table{color:var(--text);font-variant-numeric:tabular-nums}
   .cardTabla thead th{font-size:9.5px;font-weight:700;letter-spacing:.04em;
-    color:#c6cacd;text-align:right;padding:5px 6px 7px;white-space:nowrap;
-    border-bottom:1px solid #4b5157;vertical-align:bottom}
+    color:var(--muted);text-align:right;padding:5px 6px 7px;white-space:nowrap;
+    border-bottom:1px solid var(--borde);vertical-align:bottom}
   .cardTabla thead th:first-child{text-align:left}
-  .cardTabla thead th:last-child{color:#fff;border-left:1px solid #363a3e;
+  .cardTabla thead th:last-child{color:var(--text);border-left:1px solid var(--line);
     padding-left:12px}
-  .cardTabla tbody tr{border-bottom:1px solid #2b2e32;transition:background .12s}
+  .cardTabla tbody tr{border-bottom:1px solid var(--line);transition:background .12s}
   .cardTabla tbody tr:nth-child(even){background:rgba(255,255,255,.018)}
   .cardTabla tbody tr:hover{background:rgba(255,255,255,.035)}
   .cardTabla tbody tr:last-child{border-bottom:0}
-  .cardTabla td{color:#f2f3f4;font-size:13px;padding:5px 6px;
+  .cardTabla td{color:var(--text);font-size:13px;padding:5px 6px;
     border-bottom:0;text-align:right;vertical-align:middle}
-  .cardTabla td:first-child{text-align:left;color:#fff;font-weight:600;
+  .cardTabla td:first-child{text-align:left;color:var(--text);font-weight:600;
     font-size:12.5px;letter-spacing:.01em;white-space:nowrap}
   .cardTabla td .punto{width:8px;height:8px;margin-right:6px;
     box-shadow:0 0 0 2px rgba(255,255,255,.08)}
   .cardTabla td.v{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;
-    font-size:13px;color:#fff;white-space:nowrap}
+    font-size:13px;color:var(--text);white-space:nowrap}
   .cardTabla td.v:last-child{font-weight:800;font-size:14.5px;
-    border-left:1px solid #363a3e;padding-left:12px}
+    border-left:1px solid var(--line);padding-left:12px}
   .cardTabla td.v .art{display:flex;align-items:center;justify-content:flex-end;
     gap:5px;font-family:Inter,sans-serif;font-size:10.5px;font-weight:600;
-    color:#a3a9af;line-height:1.3;margin-top:1px}
+    color:var(--muted);line-height:1.3;margin-top:1px}
   .cardTabla td.v .capa{font-family:Inter,sans-serif;font-size:9.5px;
-    font-weight:500;color:#a3a9af;line-height:1.3}
+    font-weight:500;color:var(--muted);line-height:1.3}
   .cardTabla .puntoSem{width:8px;height:8px;margin-right:0;
     box-shadow:0 0 0 2px rgba(255,255,255,.08)}
-  .cardTabla tr.es-fijo td:first-child{color:#fff;font-weight:700}
+  .cardTabla tr.es-fijo td:first-child{color:var(--text);font-weight:700}
   .cardTabla tr.sin-declarar{opacity:.82}
   .cardTabla td input[type=number]{width:100%;max-width:60px;padding:4px 6px;
-    background:#1b1d1f;border:1px solid #464b50;border-radius:3px;color:#fff;
+    background:var(--surface2);border:1px solid var(--borde);border-radius:3px;color:var(--text);
     font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;
     text-align:right;font-variant-numeric:tabular-nums;
     -moz-appearance:textfield;appearance:textfield}
   .cardTabla td input[type=number]::-webkit-outer-spin-button,
   .cardTabla td input[type=number]::-webkit-inner-spin-button{
     -webkit-appearance:none;margin:0}
-  .cardTabla td input[type=number]:hover{border-color:#5a6168}
+  .cardTabla td input[type=number]:hover{border-color:var(--borde)}
   .cardTabla td input[type=number]:focus{outline:2px solid rgba(150,185,220,.7);
     outline-offset:0;border-color:#96b9dc}
-  .cardTabla td input[type=number]::placeholder{color:#9aa1a7}
+  .cardTabla td input[type=number]::placeholder{color:var(--muted)}
   body.sinFuerza .cardTabla td.v{font-size:13px}
   body.sinFuerza .cardTabla td.v:last-child{font-size:14.5px}
-  .cardTabla .capasLinea{border-top:1px solid #363a3e;padding-top:8px;
-    margin-top:2px;color:#c6cacd;font-size:11.5px;font-weight:500;
+  .cardTabla .capasLinea{border-top:1px solid var(--line);padding-top:8px;
+    margin-top:2px;color:var(--muted);font-size:11.5px;font-weight:500;
     justify-content:space-between}
   .cardTabla .capasLinea label{display:flex;align-items:center;gap:7px;margin-left:auto;
-    color:#c6cacd;font-weight:600}
-  .cardTabla .capasLinea select{background:#1b1d1f;border:1px solid #464b50;
-    border-radius:3px;color:#fff;font:600 11.5px Inter,sans-serif;padding:4px 6px}
+    color:var(--muted);font-weight:600}
+  .cardTabla .capasLinea select{background:var(--surface2);border:1px solid var(--borde);
+    border-radius:3px;color:var(--text);font:600 11.5px Inter,sans-serif;padding:4px 6px}
   .cardTabla .capasLinea select:focus{outline:2px solid rgba(150,185,220,.7);
     border-color:#96b9dc}
   @media(max-height:950px) and (min-width:1221px){
@@ -444,22 +444,22 @@
      (23 Dic 2026, Lenin): sin línea vertical antes de Mj y
      ningún guión suelto; el valor, o el guión sin valor, va
      dentro de un recuadro como los de Longitud. */
-  :root{--text:#ffffff;--muted:#cfd3d7;--faint:#b0b6bc}
-  body{color:#fff}
-  h3{color:#f2f3f4}
-  .dimensiones a{color:#d9dcdf}
-  .modo button{color:#d9dcdf}
-  .num{color:#cfd3d7}
-  input::placeholder{color:#b0b6bc}
+  :root{}
+  body{color:var(--text)}
+  h3{color:var(--text)}
+  .dimensiones a{color:var(--muted)}
+  .modo button{color:var(--muted)}
+  .num{color:var(--muted)}
+  input::placeholder{color:var(--muted)}
   .cardTabla thead th:last-child{border-left:0;padding-left:6px}
   .cardTabla td.v:last-child{border-left:0;padding-left:6px}
   .cardTabla td.v .valBox{display:inline-block;min-width:58px;max-width:100%;
-    padding:4px 6px;background:#1b1d1f;border:1px solid #464b50;
-    border-radius:3px;color:#fff;text-align:right;white-space:nowrap;
+    padding:4px 6px;background:var(--surface2);border:1px solid var(--borde);
+    border-radius:3px;color:var(--text);text-align:right;white-space:nowrap;
     font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;
     font-variant-numeric:tabular-nums;line-height:1.25}
   .cardTabla td.v:last-child .valBox{font-weight:800;font-size:14.5px}
-  .cardTabla td.v .valBox.sinValor{color:#cfd3d7;font-family:Inter,sans-serif;
+  .cardTabla td.v .valBox.sinValor{color:var(--muted);font-family:Inter,sans-serif;
     font-size:11px;font-weight:600;text-align:center}
   @media(max-height:950px) and (min-width:1221px){
     .cardTabla td.v .valBox{font-size:12px;padding:2px 5px;min-width:52px}
@@ -491,24 +491,24 @@
   #mecReal{position:absolute;inset:0;width:100%;height:100%;display:block}
   .irPanel{display:inline-block;padding:9px 16px;border-radius:3px;background:var(--accent);color:#fff;font:700 13px Inter,sans-serif;text-decoration:none}
   .eficacia{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
-  .rotulo{position:absolute;top:9px;left:10px;right:60px;z-index:1;font:800 12.5px Inter,sans-serif;color:#fff;pointer-events:none}
+  .rotulo{position:absolute;top:9px;left:10px;right:60px;z-index:1;font:800 12.5px Inter,sans-serif;color:var(--text);pointer-events:none}
   .rotulo small{display:block;font-weight:600;font-size:10.5px;color:var(--muted);line-height:1.35}
   .vacio{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
   .vacio[hidden]{display:none}.vacio p{margin:0;max-width:240px;color:var(--muted);font-size:13px;line-height:1.5}
-  .cmp select{background:var(--surface2);color:#fff;border:1px solid var(--line);border-radius:3px;padding:5px 8px;font:600 12px Inter,sans-serif}
+  .cmp select{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:3px;padding:5px 8px;font:600 12px Inter,sans-serif}
   .cmp{flex:none;margin-top:7px;min-width:0}.cmp[hidden]{display:none}
   .cmp table{width:100%;border-collapse:collapse;margin-top:5px;table-layout:fixed}
   .cmp th,.cmp td{padding:3px 4px;text-align:right;font-size:12px;border-top:1px solid var(--line);white-space:nowrap}
   .cmp th{font-size:10px;border-top:0;letter-spacing:.02em;text-transform:none}
-  .cmp td{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-variant-numeric:tabular-nums;color:#fff}
+  .cmp td{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-variant-numeric:tabular-nums;color:var(--text)}
   .cmp th:first-child,.cmp td:first-child{text-align:left;font-family:Inter,sans-serif;font-size:11px;color:var(--muted);width:25%}
-  .cmp tr.dif td:not(:first-child){font-weight:800}.cmp td.mayor{color:#f5c518}
+  .cmp tr.dif td:not(:first-child){font-weight:800}.cmp td.mayor{color:#8a6200}
   .paneles.solo{grid-template-columns:1fr}.paneles.solo .escena:nth-child(2){display:none}
   .mecTop{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex:none}.mecTop h3{flex:1;margin:0}.mecTop .modo{flex:none}
   @media(max-width:760px){.paneles{grid-template-columns:1fr}}
   #cmToggle{position:absolute;top:8px;right:8px;z-index:2;min-width:44px;min-height:32px;padding:4px 10px;border-radius:3px;
-    border:1px solid #4b5157;background:#141517;color:#9aa1a7;font:700 12px/1 inherit;font-family:inherit;cursor:pointer}
-  #cmToggle[aria-pressed="true"]{background:#f5c518;border-color:#f5c518;color:#141517}
+    border:1px solid var(--borde);background:var(--pantalla);color:var(--muted);font:700 12px/1 inherit;font-family:inherit;cursor:pointer}
+  #cmToggle[aria-pressed="true"]{background:#f5c518;border-color:#f5c518;color:var(--pantalla)}
   .cmGrid[hidden],.cmNota[hidden]{display:none}
   .cmNota{color:var(--muted);font-size:10.5px;line-height:1.35;margin-top:4px;flex:none}
   .cardTabla{--cajaAlto:30px;--cajaAncho:60px}
@@ -524,9 +524,9 @@
   .cardTabla td.v .valBox.sinValor{justify-content:center}
   .cardTabla td.v .valBox.larga{font-size:11px;letter-spacing:-.02em}
   .cardTabla td.v:last-child .valBox.larga{font-size:12px}
-  .cardTabla td input[type=number].bloqueada{background:#2b2e32;
-    border-color:#5a6168;border-style:dashed;color:#fff;cursor:not-allowed}
-  .cardTabla td input[type=number].bloqueada:hover{border-color:#5a6168}
+  .cardTabla td input[type=number].bloqueada{background:var(--line);
+    border-color:var(--borde);border-style:dashed;color:var(--text);cursor:not-allowed}
+  .cardTabla td input[type=number].bloqueada:hover{border-color:var(--borde)}
   @media(max-height:950px) and (min-width:1221px){
     .cardTabla{--cajaAlto:24px;--cajaAncho:46px}
     .cardTabla td input[type=number],
@@ -653,31 +653,31 @@
   /* Lecturas de instrumento, iguales a las del Panel (23 Dic 2026):
      nombre a la izquierda, valor a la derecha; los resultados que se
      comparan van grandes y sin recuadro. La tabla conserva los suyos. */
-  :root{--bg:#141517;--surface:#25282b;--surface2:#1b1d1f;--line:#363a3e;--radius:3px}
-  main .escena{background:#141517;border-color:var(--line)}
+  :root{--radius:3px}
+  main .escena{background:var(--pantalla);border-color:var(--line)}
   main .perfilGrid,main .cmGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
   main .cmGrid .num:last-child{grid-column:auto}
   main .perfilGrid .num,main .cmGrid .num{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:10px;
-    padding:4px 0;border-bottom:1px solid #33373b;text-align:left}
+    padding:4px 0;border-bottom:1px solid var(--line);text-align:left}
   main .perfilGrid .num b,main .cmGrid .num b{background:none;border:0;border-radius:0;padding:0;font-size:12.5px;font-weight:600;flex:none;max-width:65%}
-  main .perfilGrid .num span,main .cmGrid .num span{margin:0;font-size:11.5px;font-weight:500;color:#a3a9af;text-transform:none;letter-spacing:0;white-space:nowrap}
-  main .eficacia,main .optBoxes{gap:0;margin:10px 0;border-top:1px solid #33373b;border-bottom:1px solid #33373b}
-  main .eficacia .num,main .colCentro>section:last-child .optBoxes .num{display:block;text-align:left;padding:8px 12px;border-left:1px solid #33373b}
+  main .perfilGrid .num span,main .cmGrid .num span{margin:0;font-size:11.5px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;white-space:nowrap}
+  main .eficacia,main .optBoxes{gap:0;margin:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  main .eficacia .num,main .colCentro>section:last-child .optBoxes .num{display:block;text-align:left;padding:8px 12px;border-left:1px solid var(--line)}
   main .eficacia .num:first-child,main .colCentro>section:last-child .optBoxes .num:first-child{border-left:0;padding-left:0}
   main .eficacia .num b,main .colCentro>section:last-child .optBoxes .num b{display:block;background:none;border:0;padding:0;font-size:19px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
   main .colCentro>section:last-child .optBoxes .num b{font-size:15px}
-  main .eficacia .num span,main .optBoxes .num span{margin-top:3px;font-size:11px;font-weight:500;color:#a3a9af;text-transform:none;letter-spacing:0;white-space:normal;line-height:1.35}
+  main .eficacia .num span,main .optBoxes .num span{margin-top:3px;font-size:11px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;white-space:normal;line-height:1.35}
   main .colCentro>section:last-child .optGrid{grid-template-rows:auto auto 1fr;gap:8px}
   main .colCentro>section:last-child .optMejoras{line-height:1.6;font-size:12.5px}
   main .emgGrid{gap:0}
-  main .emgFila{background:none;border:0;border-bottom:1px solid #33373b;border-radius:0;padding:6px 0}
+  main .emgFila{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0}
   main .emgFila .art{font-weight:600;font-size:12px}
-  main .emgFila .motivo{font-weight:500;color:#a3a9af;font-size:11px}
-  main .cardTabla td.v .capa{white-space:normal;color:#a3a9af}
-  main #cmToggle[aria-pressed="true"]{background:#3a3f44;border-color:#646b72;color:#fff}
+  main .emgFila .motivo{font-weight:500;color:var(--muted);font-size:11px}
+  main .cardTabla td.v .capa{white-space:normal;color:var(--muted)}
+  main #cmToggle[aria-pressed="true"]{background:var(--boton);border-color:var(--borde);color:var(--text)}
   main .colCentro .fila button{padding:7px 10px;font-size:12px}main .colCentro>section:last-child .optFila button{padding:6px 9px;font-size:12px}
   main .rotulo{font-weight:600}
-  main .rotulo small{font-weight:500;color:#a3a9af}
+  main .rotulo small{font-weight:500;color:var(--muted)}
   /* Laptop: que quepan las tres columnas y los números dentro de su recuadro */
   @media(min-width:1221px) and (max-width:1450px){main{grid-template-columns:minmax(400px,1.35fr) minmax(440px,1.1fr) minmax(360px,.95fr)}
     main .cardTabla td.v .valBox,main .cardTabla td.v .valBox.larga{font-size:10.5px;padding:0 3px;letter-spacing:-.02em}main .cardTabla td.v:last-child .valBox{font-size:12px}
@@ -699,7 +699,7 @@
   @media(max-width:640px){main .movGrid>.movFila:first-child{grid-template-columns:repeat(2,minmax(0,1fr))}}
   main .movFila>.modo button,main .optFila>.modo button,main #cardVector .fila>.modo button{height:auto;padding-top:0;padding-bottom:0}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dice">
+<link rel="stylesheet" href="estilo.css?v=24dich">
 </head>
 <body>
 <header>
@@ -712,7 +712,7 @@
 </header>
 <main>
   <div class="col colIzq">
-  <section class="card">
+  <section class="card claro">
     <div class="mecTop"><h3>Mecanismo</h3>
       <div class="modo" role="group" aria-label="Qué se muestra">
         <button type="button" data-vista="ideal" aria-pressed="true" class="on">Solo ideal</button>
@@ -765,7 +765,7 @@
       </div>
       <div class="estado" id="estadoPerfil"></div>
     </section>
-    <section class="card cardTabla">
+    <section class="card claro cardTabla">
       <h3>Tabla · <span class="formula">Mⱼ = Σ mₙ</span> · cuasiestático</h3>
       <table id="tabla">
         <colgroup>
@@ -883,15 +883,17 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dice"></script>
-<script src="apoyos.js?v=24dice"></script>
-<script src="movimientos.js?v=24dice"></script>
-<script src="biblioteca-movimientos.js?v=24dice"></script>
-<script src="motor-movimientos.js?v=24dice"></script>
-<script src="dibujo-movimientos.js?v=24dice"></script>
-<script src="graficas.js?v=24dice"></script>
-<script src="tecnica-ideal.js?v=24dice"></script>
+<script src="perfil-atleta.js?v=24dich"></script>
+<script src="apoyos.js?v=24dich"></script>
+<script src="movimientos.js?v=24dich"></script>
+<script src="biblioteca-movimientos.js?v=24dich"></script>
+<script src="motor-movimientos.js?v=24dich"></script>
+<script src="dibujo-movimientos.js?v=24dich"></script>
+<script src="graficas.js?v=24dich"></script>
+<script src="tecnica-ideal.js?v=24dich"></script>
 <script>
+/* Los dos mecanismos se pintan en pantalla clara. */
+for (const id of ["mecanismo", "mecReal"]) GraficasHML.pantallaClara(document.getElementById(id));
 "use strict";
 const G = 9.81;
 const SYNC_URL = "https://script.google.com/macros/s/AKfycbxUxo52yWpfhycNwKl5d1ZDqwomUd5RdUFFh-ReHW5h0yNB8rvIeBHcYWPC3bT6UdhuKA/exec";
@@ -1701,7 +1703,7 @@ function colocarRotulos(){
       P.forEach(p => { if (p.x > q.x - 8 && p.x < q.x + w + 8 && p.y > q.y - 8 && p.y < q.y + h + 8) costo += 60; });
       S.forEach(([u, v]) => { for (let t = 0; t <= 1; t += .05){ const x = u.x + (v.x - u.x) * t, y = u.y + (v.y - u.y) * t; if (x > q.x - 5 && x < q.x + w + 5 && y > q.y - 4 && y < q.y + h + 4){ costo += 12; } } });
       if (!mejor || costo < mejor.costo) mejor = { costo, q }; }
-    const { q } = mejor; puestos.push(q); ctx.lineWidth = 3; ctx.strokeStyle = "#141517"; ctx.strokeText(r.t, q.x, q.y + 10); ctx.fillStyle = r.c; ctx.fillText(r.t, q.x, q.y + 10); });
+    const { q } = mejor; puestos.push(q); ctx.lineWidth = 3; ctx.strokeStyle = "#141517"; ctx.strokeText(r.t, q.x, q.y + 10); ctx.fillStyle = r.c === "#f5c518" ? "#8a6200" : r.c; ctx.fillText(r.t, q.x, q.y + 10); });
   rotulos = [];
 }
 function dibujar(){ rotulos = []; estorbos = []; dibujarIdeal(); colocarRotulos(); if (window.TecnicaReal) TecnicaReal.dibujar(); }
@@ -3354,13 +3356,13 @@ function sincronizarCM(){
   else {
     const margen = Math.min(manda.x - cm.base[0], cm.base[1] - manda.x);
     ap.textContent = margen >= 0 ? "dentro, a " + cms(margen) : "fuera por " + cms(-margen);
-    ap.style.color = margen >= 0 ? "#22c55e" : "#ff7070";
+    ap.style.color = margen >= 0 ? "#1f8757" : "#c4204a";
   }
   const c = cambioCM;
   $("cmDelta").textContent = cm.cuerpo && c.inicio
     ? mm(cm.cuerpo.x - c.inicio.x) + ", " + mm(cm.cuerpo.y - c.inicio.y) + " mm" : "—";
   $("cmNota").textContent = !cm.cuerpo ? "Centro de masa " + cm.motivo + "."
-    : ["Línea blanca: recorrido del CM en el movimiento. Horizontal: + al frente.",
+    : ["Línea azul oscuro: recorrido del CM en el movimiento. Horizontal: + al frente.",
        cm.sinBase ? "Apoyo: " + cm.sinBase + "." : "",
        cm.faltaMasa ? "Cuerpo + carga sin dato: falta el peso del perfil." : "",
        estado.sexo ? "" : "Masas de de Leva para hombre: falta el sexo en el perfil."].filter(Boolean).join(" ");
@@ -3605,6 +3607,10 @@ function actualizar(){
   if (claveIdeal && claveIdeal !== TecnicaIdeal.clave()) aplicarPoseMovimiento();
   sincronizarVector(); sincronizarComp(); sincronizarTabla(); sincronizarCapas(); sincronizarMovimientoUI(); sincronizarOptUI(); sincronizarCM(); dibujar(); dibujarGraficaMj(); }
 window.addEventListener("resize", () => { dibujar(); dibujarGraficaMj(); });
+/* Al abrir la comparación el recuadro cambia de alto sin que cambie la
+   ventana: se redibuja, porque si no el mecanismo sale estirado. */
+{ let pedido = 0; const ojo = new ResizeObserver(() => { cancelAnimationFrame(pedido); pedido = requestAnimationFrame(() => window.dispatchEvent(new Event("resize"))); });
+  for (const id of ["mecanismo", "mecReal", "graficaMj"]) ojo.observe(document.getElementById(id)); }
 
 /* ---------- Carga de perfil por código ----------
    La lógica vive en perfil-atleta.js, compartida con el Panel. */
@@ -3740,7 +3746,7 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="lector-video.js?v=24dice"></script>
-<script src="tecnica-real.js?v=24dice"></script>
+<script src="lector-video.js?v=24dich"></script>
+<script src="tecnica-real.js?v=24dich"></script>
 </body>
 </html>

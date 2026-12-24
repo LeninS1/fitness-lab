@@ -35,8 +35,8 @@
 </style>
 <style>
 
-  :root{--bg:#141517;--surface:#25282b;--surface2:#1b1d1f;--line:#363a3e;
-    --text:#ffffff;--muted:#cfd3d7;--faint:#b0b6bc;--accent:#2f6fe4;--cyan:#22d3ee;
+  :root{
+    --accent:#2f6fe4;--cyan:#22d3ee;
     --radius:3px;--shadow:none}
   *{box-sizing:border-box}
   body{font-variant-numeric:tabular-nums}
@@ -68,8 +68,8 @@
   .recorteBarra i{background:var(--accent)}
   .recorteBarra input{position:absolute;inset:0;width:100%;height:30px;margin:0;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
   .recorteBarra input::-webkit-slider-runnable-track{background:none}.recorteBarra input::-moz-range-track{background:none}
-  .recorteBarra input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:14px;height:24px;border-radius:4px;background:var(--accent);border:2px solid #141517;cursor:ew-resize}
-  .recorteBarra input::-moz-range-thumb{pointer-events:auto;width:12px;height:22px;border-radius:4px;background:var(--accent);border:2px solid #141517;cursor:ew-resize}
+  .recorteBarra input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:14px;height:24px;border-radius:4px;background:var(--accent);border:2px solid var(--pantalla);cursor:ew-resize}
+  .recorteBarra input::-moz-range-thumb{pointer-events:auto;width:12px;height:22px;border-radius:4px;background:var(--accent);border:2px solid var(--pantalla);cursor:ew-resize}
   .recorteBarra input:focus-visible::-webkit-slider-thumb{outline:2px solid #fff}
   .sub{color:var(--muted);font-size:12.5px;line-height:1.55}
   main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:16px;
@@ -92,7 +92,7 @@
   button{background:var(--accent);color:#fff;border:0;border-radius:3px;
     padding:10px 18px;font:700 13.5px Inter,sans-serif;cursor:pointer;
     margin:8px 8px 0 0;transition:background .15s,color .15s,border-color .15s}
-  button.sec{background:#3a3f44;color:var(--text);border:1px solid var(--line);font-weight:600}
+  button.sec{background:var(--boton);color:var(--text);border:1px solid var(--line);font-weight:600}
   /* Renglón Seleccionar archivo / Cargar desde Drive: dos botones
      secundarios en el mismo renglón, misma altura. Análisis
      Vectorial vive en la navegación del header (21 Dic 2026). */
@@ -122,21 +122,21 @@
     cursor:pointer;color:var(--muted);background:var(--surface2);
     border:1px solid var(--line);border-radius:3px;padding:3px 6px;
     transition:background .15s,color .15s,border-color .15s;user-select:none}
-  label:hover{color:var(--text);border-color:#464b50}
-  label:has(input:checked){background:#33373b;border-color:#5a6168;color:var(--text)}
+  label:hover{color:var(--text);border-color:var(--borde)}
+  label:has(input:checked){background:var(--line);border-color:var(--borde);color:var(--text)}
   label input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;
     width:28px;height:16px;border-radius:3px;background:#4a5056;position:relative;
     cursor:pointer;transition:background .15s;outline:none;margin:0}
   label input[type=checkbox]::after{content:"";position:absolute;top:2.5px;left:3px;
-    width:12px;height:12px;border-radius:50%;background:#cfd3d7;transition:all .15s}
+    width:12px;height:12px;border-radius:50%;background:var(--muted);transition:all .15s}
   label input[type=checkbox]:checked{background:var(--accent)}
   label input[type=checkbox]:checked::after{left:14px;background:#fff}
   .modo{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface2);
     border:1px solid var(--line);border-radius:3px;padding:4px;margin-bottom:12px}
   .modo label{flex:1;min-width:150px;justify-content:center;background:transparent;
     border:0;border-radius:3px;padding:8px 10px;font-size:12.5px}
-  .modo label:has(input:checked){background:#4a5056;color:#fff;
-    box-shadow:inset 0 0 0 1px #5a6168}
+  .modo label:has(input:checked){background:#4a5056;color:var(--text);
+    box-shadow:inset 0 0 0 1px var(--borde)}
   .modo input[type=radio]{position:absolute;opacity:0;pointer-events:none}
   .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
   .num{background:transparent;border:0;border-radius:3px;
@@ -149,7 +149,7 @@
   .nums{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 18px}
   #numsCinematica,#numsCinetica,#nums{grid-template-columns:1fr!important}
   .nums .num{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:10px;
-    padding:4px 0;border-bottom:1px solid #33373b;border-radius:0;text-align:left;text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:500;color:#a3a9af}
+    padding:4px 0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:500;color:var(--muted)}
   .nums .num b{overflow:hidden;text-overflow:ellipsis;background:none;border:0;padding:0;font-size:12.5px;font-weight:600;color:var(--text)!important}
   progress{width:100%;height:8px;accent-color:var(--accent);margin-top:10px}
   .aviso{color:#f5a623;font-size:12.5px;margin-top:8px}
@@ -159,10 +159,10 @@
   #resumen table{font-variant-numeric:tabular-nums}
   #resumen th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
   details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--text)}
-  ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#464b50;border-radius:3px}
+  ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:var(--borde);border-radius:3px}
   ::-webkit-scrollbar-track{background:transparent}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dice">
+<link rel="stylesheet" href="estilo.css?v=24dich">
 </head>
 <body>
 <header>
@@ -216,7 +216,7 @@
         <canvas class="overlay" id="ov"></canvas>
         <p id="sinVideo">Elige un video grabado de perfil</p>
       </div>
-      <canvas id="mecanismo" width="460" height="460" style="width:100%;height:100%;min-width:0;background:#141517;border:1px solid var(--line);border-radius:3px"></canvas>
+      <canvas id="mecanismo" width="460" height="460" style="width:100%;height:100%;min-width:0;background:var(--pantalla);border:1px solid var(--line);border-radius:3px"></canvas>
       </div>
       <div id="recorte" hidden>
         <div class="recorteFila"><span id="recorteTxt"></span><button class="sec" id="recorteTodo" type="button">Todo</button></div>
@@ -278,25 +278,25 @@
       <div class="nums" style="grid-template-columns:repeat(3,1fr)"><div class="num"><b id="cap_tobillo_dorsiflexion">—</b><span>Dorsiflexión</span></div><div class="num"><b id="cap_rodilla_flexion">—</b><span>Flex. rodilla</span></div><div class="num"><b id="cap_cadera_flexion">—</b><span>Flex. cadera</span></div><div class="num"><b id="cap_codo_flexion">—</b><span>Flex. codo</span></div><div class="num"><b id="cap_hombro_flexion">—</b><span>Flex. hombro</span></div></div>
       <div class="sub" id="estadoPerfil" role="status" style="margin-top:8px;line-height:1.5"></div>
     </div>
-    <div class="card" id="cardGraficas" style="grid-row:1/3;grid-column:2;margin:0;min-height:0;overflow-y:auto">
+    <div class="card claro" id="cardGraficas" style="grid-row:1/3;grid-column:2;margin:0;min-height:0;overflow-y:auto">
       <h3 id="tituloGraficas">Análisis cinemático y cinético</h3>
       <div id="generales" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:100%;margin:0 auto"></div>
     </div>
     </div>
   </section>
 <div id="veredicto" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:90;display:flex;align-items:center;justify-content:center">
-<div style="background:#25282b;border:1px solid #464b50;border-radius:3px;padding:22px;max-width:560px;width:92%;color:#ffffff">
+<div style="background:#12294a;border:1px solid #2a4467;border-radius:3px;padding:22px;max-width:560px;width:92%;color:#ffffff">
 <h3 style="color:#fff;font-size:14px">Veredicto HML</h3><div id="veredictoTexto" style="white-space:pre-wrap;line-height:1.55;max-height:46vh;overflow-y:auto"></div>
-<div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #464b50;max-height:30vh;overflow-y:auto"></div>
+<div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #2a4467;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=24dice"></script>
-<script src="lector-video.js?v=24dice"></script>
-<script src="apoyos.js?v=24dice"></script>
-<script src="movimientos.js?v=24dice"></script>
-<script src="biblioteca-movimientos.js?v=24dice"></script>
-<script src="graficas.js?v=24dice"></script>
-<script src="cinetica-hml.js?v=24dice"></script>
+<script src="perfil-atleta.js?v=24dich"></script>
+<script src="lector-video.js?v=24dich"></script>
+<script src="apoyos.js?v=24dich"></script>
+<script src="movimientos.js?v=24dich"></script>
+<script src="biblioteca-movimientos.js?v=24dich"></script>
+<script src="graficas.js?v=24dich"></script>
+<script src="cinetica-hml.js?v=24dich"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const v = $("v"), ov = $("ov"), ctx = ov.getContext("2d");
@@ -560,6 +560,7 @@ $("procesar").addEventListener("click", async ()=>{
 });
 /* Antes de analizar: el cuerpo como cadena de eslabones, con el color que
    cada parte lleva en las gráficas y en las lecturas. */
+GraficasHML.pantallaClara($("mecanismo"));
 let guiaHecha="";
 function guiaMecanismo(){
   const mc=$("mecanismo"), cj=mc.getBoundingClientRect(), dp=window.devicePixelRatio||1, W=Math.round(cj.width*dp), H=Math.round(cj.height*dp), k=W+"x"+H;
@@ -733,7 +734,7 @@ const lado=t=>!ladoDerecho?t:t.replace(/\b(izq|der)\b/g,x=>x==="izq"?"der":"izq"
 const PARTE=[[/tobillo|dorsiflex|^pie/i,"pie"],[/rodilla|tibia/i,"tibia"],[/cadera|fémur/i,"femur"],[/codo|^brazo/i,"codo"],[/antebrazo/i,"antebrazo"],[/hombro|tronco/i,"tronco"]];
 function colorearLecturas(){
   for(const n of document.querySelectorAll(".nums .num")){ const t=(n.querySelector("span")||n.lastChild).textContent.trim(), p=PARTE.find(([r])=>r.test(t));
-    if(!n.querySelector("#perfilNombre,#perfilMasa,#perfilAltura,#perfilSexo")) n.style.setProperty("--parte",p&&!/^COM/.test(t)?GraficasHML.COLOR[p[1]]:"#5a6168"); }
+    if(!n.querySelector("#perfilNombre,#perfilMasa,#perfilAltura,#perfilSexo")) n.style.setProperty("--parte",p&&!/^COM/.test(t)?GraficasHML.COLOR[p[1]]:"#7089a6"); }
 }
 new MutationObserver(colorearLecturas).observe(document.getElementById("tablero"),{childList:true,subtree:true}); colorearLecturas();
 function rotularLado(derecho){
