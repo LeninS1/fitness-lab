@@ -703,8 +703,15 @@
   .consola{flex:none;margin-top:8px;border-top:1px solid var(--line);padding-top:7px;--alto:104px}
   .consolaTop{display:flex;align-items:center;gap:10px;min-height:28px}
   .consolaTop b{font-size:13px;font-weight:600}.consolaTop small{flex:1;min-width:0;font-size:11px;line-height:1.35;color:var(--muted)}
-  .consolaTop button{padding:0 10px;height:28px;font-size:12px}
-  .consolaCuerpo{display:flex;gap:12px;margin-top:4px}
+  .consola{display:flex;gap:12px}.medidasZona{flex:1;min-width:0}.medidasZona .columnas{margin-top:6px}
+  .fuerzaZona{flex:none;border-left:1px solid var(--line);padding-left:10px}
+  main #bwW{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px;height:30px;box-sizing:border-box}main #bwW button{padding:0;height:auto;font-size:12px}
+  main #bwW button:disabled{opacity:.45;cursor:not-allowed}main #bwW button.on:disabled{opacity:.7}
+  .fuerzaBloque{display:flex;gap:14px;margin-top:4px}.fuerzaZona.cerrada{cursor:not-allowed}.fuerzaZona.cerrada .fuerzaBloque{opacity:.5}
+  #cardVector.cerrada{opacity:.6}
+  .escenaBotones{position:absolute;top:8px;right:8px;z-index:2;display:flex;gap:6px;align-items:flex-start}main .escenaBotones #cmToggle{position:static}
+  main .escenaBotones button{height:32px;padding:0 10px;font-size:12px;border:1px solid var(--borde)}.escena .rotulo:has(+.escenaBotones){right:196px}
+  .paneles:not(.solo) .escenaBotones{flex-direction:column-reverse;align-items:flex-end}.paneles:not(.solo) .rotulo:has(+.escenaBotones){right:130px}
   .columnas{display:flex;min-width:0}#colsCuerpo{flex:1}
   .colv{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px}
   .colv[hidden],.fuerzaNums[hidden],.rm[hidden]{display:none}
@@ -723,22 +730,19 @@
   main .consola input[type=number]{width:100%;max-width:46px;box-sizing:border-box;height:26px;padding:0 3px;text-align:center;font-size:12px;font-weight:600;background:var(--surface2);border:1px solid var(--line);border-radius:3px;-moz-appearance:textfield;appearance:textfield}
   .consola input::-webkit-inner-spin-button,.rm input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .consola input.bloqueada,.consola input[readonly]{color:var(--muted);cursor:not-allowed}
-  .fuerzaZona{flex:none;display:flex;gap:14px;border-left:1px solid var(--line);padding-left:6px}
   #colsFuerza .colv{flex:0 0 50px}
   .fuerzaLado{display:flex;flex-direction:column;justify-content:space-between;width:104px;padding-top:18px}
   main #escalaF{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px}main #escalaF button{padding:0;height:26px;font-size:11.5px}
-  .consolaTop .modo{flex:none;padding:2px}.consolaTop .modo[hidden],.fuerzaNo button[hidden]{display:none}main .consolaTop .modo button{height:24px;min-width:40px;padding:0 10px}
-  .fuerzaNo{width:160px;align-self:center;font-size:12px;line-height:1.4;color:var(--text)}.fuerzaNo p{margin:0 0 8px}.fuerzaNo button{white-space:normal;padding:7px 10px;font-size:12px}.fuerzaNo[hidden],.fuerzaLado[hidden],#colsFuerza[hidden]{display:none}
   .fuerzaNums{display:grid;gap:4px}.fuerzaNums label{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);white-space:nowrap}
   main .fuerzaNums input[type=number]{max-width:66px}
   .rm{margin-top:8px}.rmDatos{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;color:var(--muted)}.rmDatos b{color:var(--text);font-size:14px;margin-left:3px}
   .rm label{display:inline-flex;align-items:center;gap:5px}.rm small{display:block;margin-top:5px;font-size:11px;line-height:1.4;color:var(--muted)}
   main .rm input[type=number]{width:54px;height:28px;padding:0 5px;box-sizing:border-box;text-align:center;-moz-appearance:textfield;appearance:textfield}
   .vectorGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  @media(min-width:1221px) and (max-width:1450px){.colv{--n:10.5px}.colNombre{font-size:10.5px;letter-spacing:-.02em}.consolaCuerpo{gap:8px}.fuerzaZona{gap:10px}.fuerzaLado{width:92px}}
-  @media(max-width:640px){.consolaCuerpo{flex-direction:column;gap:14px}.fuerzaZona{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}.colNombre{font-size:9.5px;letter-spacing:-.03em}.colMax,.colMin{left:calc(50% + 12px);font-size:8px}.colRiel{width:16px}.fuerzaLado{flex:1;max-width:200px}main .consola input[type=number]{font-size:11px;max-width:38px}}
+  @media(min-width:1221px) and (max-width:1450px){.colv{--n:10.5px}.colNombre{font-size:10.5px;letter-spacing:-.02em}.consola{gap:8px}.fuerzaBloque{gap:10px}.fuerzaLado{width:92px}}
+  @media(max-width:640px){.consola{flex-direction:column;gap:14px}.fuerzaZona{border-left:0;border-top:1px solid var(--line);padding:10px 0 0;max-width:270px}.colNombre{font-size:9.5px;letter-spacing:-.03em}.colMax,.colMin{left:calc(50% + 12px);font-size:8px}.colRiel{width:16px}.fuerzaLado{flex:1;max-width:200px}main .consola input[type=number]{font-size:11px;max-width:38px}}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicq">
+<link rel="stylesheet" href="estilo.css?v=24dicp">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
@@ -758,7 +762,7 @@
         <button type="button" data-vista="ideal" aria-pressed="true" class="on">Solo ideal</button>
         <button type="button" data-vista="ambas" aria-pressed="false">Ideal y real</button></div></div>
     <div class="paneles solo" id="paneles">
-    <div class="escena"><canvas id="mecanismo"></canvas><span class="rotulo">Técnica ideal<small id="rotuloIdeal"></small></span><button id="cmToggle" type="button" aria-pressed="true" aria-label="Mostrar centro de masa" title="Mostrar u ocultar el centro de masa">CM</button></div>
+    <div class="escena"><canvas id="mecanismo"></canvas><span class="rotulo">Técnica ideal<small id="rotuloIdeal"></small></span><div class="escenaBotones"><button class="sec" id="medidasBase" type="button" title="Volver a las medidas con las que empezaste (la raya de cada columna)">Medidas iniciales</button><button id="cmToggle" type="button" aria-pressed="true" aria-label="Mostrar centro de masa" title="Mostrar u ocultar el centro de masa">CM</button></div></div>
     <div class="escena"><canvas id="mecReal" aria-label="Mecanismo con la técnica medida en el video"></canvas><span class="rotulo">Técnica real<small id="rotuloReal"></small></span>
       <div class="vacio" id="realVacio"><p id="realAviso" role="status">El video se analiza en el Panel. Ahí presiona «Comparar con la ideal» y la técnica real aparece aquí.</p>
         <a class="irPanel" href="panel.html">Ir al Panel de análisis</a></div>
@@ -766,13 +770,15 @@
     </div>
     <!-- Variables con columnas que se arrastran (variables.js) -->
     <div class="consola" id="consola" aria-label="Variables del mecanismo">
-      <div class="consolaTop"><b>Variables · cm</b><small id="consolaNota" role="status"></small><div class="modo" id="bwW" role="group" aria-label="Peso del cuerpo o peso externo" hidden><button type="button" data-bw="1" title="Solo el peso del cuerpo">BW</button><button type="button" data-bw="" title="Con peso externo">W</button></div><button class="sec" id="medidasBase" type="button" title="Volver a las medidas con las que empezaste (la raya de cada columna)">Medidas iniciales</button></div>
-      <div class="consolaCuerpo">
+      <div class="medidasZona">
+        <div class="consolaTop"><b>Variables · cm</b><small id="consolaNota" role="status"></small></div>
         <div class="columnas" id="colsCuerpo" role="group" aria-label="Medidas del cuerpo"></div>
-        <div class="fuerzaZona" role="group" aria-label="Fuerza">
+      </div>
+      <div class="fuerzaZona" role="group" aria-label="Fuerza">
+        <div class="modo" id="bwW" role="group" aria-label="Peso del cuerpo o peso externo"><button type="button" data-bw="1" title="Solo el peso del cuerpo">BW</button><button type="button" data-bw="" title="Con peso externo">W</button></div>
+        <div class="fuerzaBloque" id="fuerzaBloque">
           <div class="columnas" id="colsFuerza"></div>
-          <div class="fuerzaNo" id="fuerzaNo" hidden><p id="fuerzaNoTexto"></p><button type="button" id="conFuerza">Cambiar a back squat</button></div>
-          <div class="fuerzaLado" id="fuerzaLado">
+          <div class="fuerzaLado">
             <div class="modo" id="escalaF" role="group" aria-label="Escala de la fuerza"></div>
             <div class="fuerzaNums" id="numPeso"><label><input id="fuerzaN" type="number" min="0" step="1" placeholder="sin dato">N</label><label><input id="fuerza" type="number" min="0" step="0.5" placeholder="sin dato">kg</label></div>
             <div class="fuerzaNums" id="numMaquina" hidden><label><input id="fx" type="number" step="1" placeholder="—">N Fx</label><label><input id="fy" type="number" step="1" placeholder="—">N Fy</label></div>
@@ -940,14 +946,14 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dicq"></script>
-<script src="apoyos.js?v=24dicq"></script>
-<script src="movimientos.js?v=24dicq"></script>
-<script src="biblioteca-movimientos.js?v=24dicq"></script>
-<script src="motor-movimientos.js?v=24dicq"></script>
-<script src="dibujo-movimientos.js?v=24dicq"></script>
-<script src="graficas.js?v=24dicq"></script>
-<script src="tecnica-ideal.js?v=24dicq"></script>
+<script src="perfil-atleta.js?v=24dicp"></script>
+<script src="apoyos.js?v=24dicp"></script>
+<script src="movimientos.js?v=24dicp"></script>
+<script src="biblioteca-movimientos.js?v=24dicp"></script>
+<script src="motor-movimientos.js?v=24dicp"></script>
+<script src="dibujo-movimientos.js?v=24dicp"></script>
+<script src="graficas.js?v=24dicp"></script>
+<script src="tecnica-ideal.js?v=24dicp"></script>
 <script>
 /* Los dos mecanismos se pintan en pantalla clara. */
 for (const id of ["mecanismo", "mecReal"]) GraficasHML.pantallaClara(document.getElementById(id));
@@ -1618,7 +1624,9 @@ function sincronizarVector(){
   // 2026): solo ejecución; la F capturada se conserva en estado
   // y el bloque vuelve en Movimientos complementarios. El alto
   // liberado lo toma la gráfica Mⱼ(t) (columna derecha 1fr).
-  if (fuerzaAnulada() || soloCuerpo()){
+  // Con el peso del cuerpo se ve, pero cerrado (Lenin, 24 Dic 2026).
+  $("cardVector").inert = soloCuerpo(); $("cardVector").classList.toggle("cerrada", soloCuerpo());
+  if (fuerzaAnulada()){
     $("cardVector").style.display = "none";
     return;
   }
@@ -1835,17 +1843,13 @@ function dibujarIdeal(){
     if (movPie && movPie.etiquetaPie){
       // Push-up: solo las puntas tocan el suelo, el tobillo va
       // elevado sobre ellas; no hay pie plano que dibujar.
-      const puntaS = X({ x:0.03, y:0 }), tobS = X(pts[0]);
-      ctx.beginPath(); ctx.moveTo(puntaS.x - 14, sueloY - 3);
-      ctx.lineTo(puntaS.x + 8, sueloY - 3); ctx.stroke();
-      ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.moveTo(puntaS.x, sueloY - 3);
-      ctx.lineTo(tobS.x, tobS.y); ctx.stroke();
+      const z = pieEnPuntas(pts), puntaS = X(z.punta);
+      GraficasHML.pie(ctx, X(pts[0]), X(z.talon), puntaS, ESLABONES[0].color);
       ctx.fillStyle = ESLABONES[0].color; ctx.textAlign = "center";
       ctx.font = "700 11px Inter,sans-serif";
       ctx.fillText(movPie.etiquetaPie, puntaS.x, sueloY + 24);
     } else {
-      ctx.beginPath(); ctx.moveTo(tS.x, tS.y - 3); ctx.lineTo(pS.x, pS.y - 3); ctx.stroke();
+      GraficasHML.pie(ctx, X(pts[0]), tS, pS, ESLABONES[0].color);
     }
   }
 
@@ -3273,6 +3277,12 @@ function cmPie(pts, raizY){
   }
   return { x:tob.x + L0 * (f - 0.30), y:(raizY || 0) + 0.03 };
 }
+/* Lagartija y plancha: la punta en el suelo y el talón arriba. El pie es
+   rígido: con tobillo y punta queda dado el talón. */
+function pieEnPuntas(pts){
+  const P = { x:.03, y:0 }, A = pts[0], g = Math.atan2(A.y - P.y, A.x - P.x) - Math.atan2(.33, -.7), k = Math.hypot(A.x - P.x, A.y - P.y) / Math.hypot(.33, .7);
+  return { punta:P, talon:{ x:P.x - Math.cos(g) * k, y:P.y - Math.sin(g) * k } };
+}
 function centroMasa(){
   const mov = movimientoActual();
   // Una pierna queda fuera del esquema: el CM saldría falso.
@@ -3808,9 +3818,9 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="variables.js?v=24dicq"></script>
-<script src="lector-video.js?v=24dicq"></script>
-<script src="tecnica-real.js?v=24dicq"></script>
-<script src="ciclo-ideal.js?v=24dicq"></script>
+<script src="variables.js?v=24dicp"></script>
+<script src="lector-video.js?v=24dicp"></script>
+<script src="tecnica-real.js?v=24dicp"></script>
+<script src="ciclo-ideal.js?v=24dicp"></script>
 </body>
 </html>

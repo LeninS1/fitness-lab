@@ -162,7 +162,7 @@
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:var(--borde);border-radius:3px}
   ::-webkit-scrollbar-track{background:transparent}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicq">
+<link rel="stylesheet" href="estilo.css?v=24dicp">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
@@ -293,13 +293,13 @@
 <div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #b9cbdf;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=24dicq"></script>
-<script src="lector-video.js?v=24dicq"></script>
-<script src="apoyos.js?v=24dicq"></script>
-<script src="movimientos.js?v=24dicq"></script>
-<script src="biblioteca-movimientos.js?v=24dicq"></script>
-<script src="graficas.js?v=24dicq"></script>
-<script src="cinetica-hml.js?v=24dicq"></script>
+<script src="perfil-atleta.js?v=24dicp"></script>
+<script src="lector-video.js?v=24dicp"></script>
+<script src="apoyos.js?v=24dicp"></script>
+<script src="movimientos.js?v=24dicp"></script>
+<script src="biblioteca-movimientos.js?v=24dicp"></script>
+<script src="graficas.js?v=24dicp"></script>
+<script src="cinetica-hml.js?v=24dicp"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const video = $("v"); let v = video, ideal = null; // en modo ideal, v es un reproductor simulado
@@ -578,7 +578,7 @@ function guiaMecanismo(){
   const tob=Q(0,.045),rod=Q(.105,.27),cad=Q(-.105,.42),hom=Q(.04,.71),cod=Q(.2,.6),mun=Q(.245,.76),pie=Q(.13,.012),cab=Q(.085,.83);
   g.strokeStyle="#5a6168";g.lineWidth=dp;g.beginPath();g.moveTo(0,y0);g.lineTo(W,y0);g.stroke();
   const e=[[tob,pie,C.pie,"Pie"],[tob,rod,C.tibia,"Tibia"],[rod,cad,C.femur,"Fémur"],[cad,hom,C.tronco,"Tronco"],[hom,cod,C.brazo,"Brazo"],[cod,mun,C.antebrazo,"Antebrazo"]];
-  g.lineCap="round"; for(const [a,b,c] of e){g.strokeStyle=c;g.lineWidth=5*dp;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();}
+  g.lineCap="round"; for(const [a,b,c,n] of e){if(n==="Pie"){const y=y0-dp;GraficasHML.pie(g,{x:tob[0],y:tob[1]},{x:tob[0]-.05*L,y},{x:pie[0]+.01*L,y},c);continue;}g.strokeStyle=c;g.lineWidth=5*dp;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();}
   g.strokeStyle=C.tronco;g.lineWidth=2*dp;g.beginPath();g.arc(...cab,L*.05,0,7);g.stroke();
   for(const p of [tob,rod,cad,hom,cod,mun]){g.beginPath();g.arc(...p,4*dp,0,7);g.fillStyle="#141517";g.fill();g.strokeStyle="#f2f3f4";g.lineWidth=1.6*dp;g.stroke();}
   g.font="500 "+11*dp+"px Inter,system-ui,sans-serif";g.fillStyle="#cfd3d7";g.textBaseline="middle";
@@ -724,6 +724,7 @@ function dibujar(){
     const Q=n=>f.pts[n]?[mx+f.pts[n][0]*vw*em,f.pts[n][1]*vh*em]:null;
     for(const nombre of Object.keys(SEGMENTOS)){
       g.strokeStyle=SEGMENTOS[nombre].c;g.lineWidth=3.5*dp;g.lineCap="round";
+      if(nombre==="Pies"){ for(const l of ["RIGHT_","LEFT_"]){ const [a,b,c]=["ANKLE","HEEL","FOOT_INDEX"].map(k=>Q(l+k)), o=q=>({x:q[0],y:q[1]}); if(a&&b&&c) GraficasHML.pie(g,o(a),o(b),o(c),SEGMENTOS[nombre].c); } continue; }
       for(const [a,b] of SEGMENTOS[nombre].pares){const pa=Q(a),pb=Q(b);
         if(pa&&pb){g.beginPath();g.moveTo(...pa);g.lineTo(...pb);g.stroke();}}
     }

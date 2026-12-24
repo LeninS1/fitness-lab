@@ -22,7 +22,7 @@ function ciclo(o){
   const veces = Math.max(3, Math.ceil(4 / dur)), frames = [], caja = { x0:0, x1:0, y1:1 };
   for (let i = -Math.round(ORILLA * FS), fin = Math.round((veces * dur + ORILLA) * FS); i <= fin; i++){
     const s = i / FS, vuelta = Math.floor(s / dur + 1e-9), t = Math.max(0, Math.min(1, fase(Math.max(0, s - vuelta * dur))));
-    estadoMov.t = t; aplicarPoseMovimiento(); const q = puntos(), e = estadoMotor(), P = q.pts, dx = vuelta * avance + (e && e.cam || 0), pts = {};
+    estadoMov.t = t; aplicarPoseMovimiento(); const q = Object.assign(puntos(), mov.etiquetaPie ? pieEnPuntas(puntos().pts) : null), e = estadoMotor(), P = q.pts, dx = vuelta * avance + (e && e.cam || 0), pts = {};
     const pon = (n, p) => { pts[n] = [.5 + (p.x + dx) / LADO, 1 - (p.y + .1) / LADO, 1]; };
     const lado = (l, rod, tob, talon, punta, cod, mun) => { const d = Math.hypot(mun.x - cod.x, mun.y - cod.y) || 1;
       pon(l + "SHOULDER", P[3]); pon(l + "HIP", P[2]); pon(l + "KNEE", rod); pon(l + "ANKLE", tob); pon(l + "HEEL", talon); pon(l + "FOOT_INDEX", punta); pon(l + "ELBOW", cod); pon(l + "WRIST", mun);
@@ -41,13 +41,14 @@ function ciclo(o){
 /* Dibuja el instante t (0-1) en un lienzo del Panel, con su implemento. */
 function pintar(g, W, H, t, caja, dp){
   estadoMov.t = t; aplicarPoseMovimiento();
-  const mov = movimientoActual(), q = puntos(), e = estadoMotor(), P = q.pts, m = 26 * dp, cab = .34, esc = Math.min((W - 2 * m) / Math.max(.6, caja.x1 - caja.x0), (H - 2 * m) / (caja.y1 + cab));
+  const mov = movimientoActual(), q = Object.assign(puntos(), mov.etiquetaPie ? pieEnPuntas(puntos().pts) : null), e = estadoMotor(), P = q.pts, m = 26 * dp, cab = .34, esc = Math.min((W - 2 * m) / Math.max(.6, caja.x1 - caja.x0), (H - 2 * m) / (caja.y1 + cab));
   const ox = W / 2 - (caja.x0 + caja.x1) / 2 * esc, oy = H - m, X = p => ({ x:ox + p.x * esc, y:oy - p.y * esc }), col = ESLABONES.map(s => s.color);
   const linea = (a, b, c, w) => { const u = X(a), v = X(b); g.strokeStyle = c; g.lineWidth = w * dp; g.lineCap = "round"; g.beginPath(); g.moveTo(u.x, u.y); g.lineTo(v.x, v.y); g.stroke(); };
   g.save(); g.setLineDash([]);
+  g.strokeStyle = "#5a6168"; g.lineWidth = 2 * dp; g.beginPath(); g.moveTo(0, oy); g.lineTo(W, oy); g.stroke();
   if (e){ DibujoHML.suelo(g, X, W, e.cam || 0); DibujoHML.implemento(g, X, P, e, mov, W); DibujoHML.detras(g, X, P, e, col); }
-  else { g.strokeStyle = "#5a6168"; g.lineWidth = 2 * dp; g.beginPath(); g.moveTo(0, oy); g.lineTo(W, oy); g.stroke(); if (mov.dibujo) dibujarApoyoFijo(g, X, mov); }
-  linea(q.talon, q.punta, col[0], 5); linea(P[0], q.punta, col[0], 4);
+  else if (mov.dibujo) dibujarApoyoFijo(g, X, mov);
+  if (e ? !e.sinPie : !mov.sinPieFirme) GraficasHML.pie(g, X(P[0]), X(q.talon), X(q.punta), col[0]);
   for (let i = 1; i < 6; i++) linea(P[i - 1], P[i], col[i], 6);
   if (!e && !soloCuerpo()){ const c = X(P[puntoAplicacion().punto] || P[5]); // disco de 45 cm o balón
     g.strokeStyle = "#90979e"; g.lineWidth = 4 * dp; g.beginPath(); g.arc(c.x, c.y, (/balon/i.test(mov.dibujo || "") ? .17 : .225) * esc, 0, 7); g.stroke(); }

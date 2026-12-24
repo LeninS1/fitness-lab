@@ -105,5 +105,18 @@ function dibujar(cv, o){
 function simboloCM(g, x, y, r, c){ g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = "#141517"; g.fill(); g.fillStyle = c;
   [0, 2].forEach(k => { g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, k * Math.PI / 2, (k + 1) * Math.PI / 2); g.fill(); });
   g.beginPath(); g.arc(x, y, r, 0, 7); g.strokeStyle = c; g.lineWidth = 1.5; g.stroke(); g.restore(); }
-window.GraficasHML = { COLOR, sobreClaro, pantallaClara, dibujar, escala, numero, simboloCM };
+/* Pie de perfil: talón redondo, planta, punta y empeine que sube al tobillo.
+   Los tres puntos van en píxeles; nada sobresale detrás del talón. */
+function pie(g, tob, talon, punta, color){
+  const L = Math.hypot(punta.x - talon.x, punta.y - talon.y); if (!(L > 4)) return;
+  const ux = (punta.x - talon.x) / L, uy = (punta.y - talon.y) / L, s = (tob.x - talon.x) * -uy + (tob.y - talon.y) * ux < 0 ? -1 : 1, nx = -uy * s, ny = ux * s;
+  const a = Math.max(.12, Math.min(.5, ((tob.x - talon.x) * ux + (tob.y - talon.y) * uy) / L)), h = Math.max(.2, Math.min(.5, ((tob.x - talon.x) * nx + (tob.y - talon.y) * ny) / L));
+  const q = (x, y) => [talon.x + (ux * x + nx * y) * L, talon.y + (uy * x + ny * y) * L];
+  g.save(); g.setLineDash([]); g.lineJoin = "round"; g.beginPath(); g.moveTo(...q(a - .1, h + .02));
+  g.bezierCurveTo(...q(a - .1, h * .72), ...q(0, h * .72), ...q(0, h * .34)); g.quadraticCurveTo(...q(0, 0), ...q(.1, 0)); // tendón y talón
+  g.lineTo(...q(.92, 0)); g.quadraticCurveTo(...q(1, 0), ...q(1, .06)); g.quadraticCurveTo(...q(.99, .12), ...q(.88, .14)); // planta y punta
+  g.bezierCurveTo(...q(.66, .19), ...q(a + .2, h * .72), ...q(a + .12, h + .02)); g.quadraticCurveTo(...q(a, h + .1), ...q(a - .1, h + .02)); g.closePath(); // empeine
+  g.fillStyle = color; g.fill(); g.strokeStyle = color; g.lineWidth = 1.5; g.stroke(); g.restore();
+}
+window.GraficasHML = { pie, COLOR, sobreClaro, pantallaClara, dibujar, escala, numero, simboloCM };
 })();

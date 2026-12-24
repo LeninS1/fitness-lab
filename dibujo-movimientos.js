@@ -21,10 +21,10 @@ function suelo(g, X, W, cam){ const p = pluma(g, X), y = X({ x:0, y:0 }).y, ox =
 function detras(g, X, pts, e, colores){
   const p = pluma(g, X), o = e.otra, b = e.brazo2; g.save(); g.globalAlpha = .42;
   if (b){ p.linea(pts[3], b.cod, colores[4], 6); p.linea(b.cod, b.mun, colores[5], 6); }
-  if (o){ p.linea(pts[2], o.rod, colores[2], 6); p.linea(o.rod, o.tob, colores[1], 6); p.linea(o.talon, o.punta, colores[0], 6); p.linea(o.tob, lerp(o.talon, o.punta, .3), colores[0], 5); }
+  if (o){ p.linea(pts[2], o.rod, colores[2], 6); p.linea(o.rod, o.tob, colores[1], 6); GraficasHML.pie(g, X(o.tob), X(o.talon), X(o.punta), colores[0]); }
   g.restore();
 }
-function pie(g, X, pts, talon, punta, color){ const p = pluma(g, X); p.linea(talon, punta, color, 6); p.linea(pts[0], lerp(talon, punta, .3), color, 5); }
+function pie(g, X, pts, talon, punta, color){ GraficasHML.pie(g, X(pts[0]), X(talon), X(punta), color); }
 /* ---- Implementos ---- */
 function dir(a, b){ const d = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x:(b.x - a.x) / d, y:(b.y - a.y) / d }; }
 function implemento(g, X, pts, e, mov, W){

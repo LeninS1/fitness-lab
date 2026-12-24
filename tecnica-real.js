@@ -154,6 +154,7 @@ function encuadre(){
   const xs = [0], ys = [0.3], motor = movimientoActual().resolver === "guion", pasos = motor ? 48 : 16;
   if (motor){ xs.length = 0; DibujoHML.alcance(estadoMov.nombre, movimientoActual()).forEach(q => { xs.push(q[0]); ys.push(q[1]); });
     for (let k = 0; k <= pasos; k++){ const o = MotorHML.estadoEn(estadoMov.nombre, k / pasos).otra; if (o) [o.talon, o.punta, o.rod].forEach(p => { xs.push(p.x); ys.push(p.y); }); } }
+  if (!motor && !movimientoActual().sinPieFirme && !movimientoActual().etiquetaPie) xs.push(-.3 * ESLABONES[0].len / 100, .7 * ESLABONES[0].len / 100); // el pie completo, no solo el tobillo
   const suma = (pose, raiz) => conPose(pose, raiz, puntos).pts.forEach((p, i) => {
     if (i > 0 && pose[Math.min(4, i - 1)] === null) return; xs.push(p.x); ys.push(p.y); });
   for (let k = 0; k <= pasos; k++){ const q = idealEn(k / pasos); suma(q.pose, q.raiz);
@@ -180,7 +181,7 @@ function dibujarReal(){
   const P = conPose(m.pose, m.raiz, puntos), completo = falta < 0;
   const motor = eReal(m);
   if (motor){ DibujoHML.suelo(g, X, W, motor.cam || 0); if (hasta === 5) DibujoHML.implemento(g, X, P.pts, Object.assign({ pose:m.pose, otra:MotorHML.estadoEn(estadoMov.nombre, estadoMov.t).otra }, motor), mov, W); if (!motor.sinPie) DibujoHML.pie(g, X, P.pts, P.talon, P.punta, ESLABONES[0].color); }
-  else if (!mov.sinPieFirme && !mov.etiquetaPie) linea(X(P.talon), X(P.punta), ESLABONES[0].color, 6);
+  else if (!mov.sinPieFirme && !mov.etiquetaPie) GraficasHML.pie(g, X(P.pts[0]), X(P.talon), X(P.punta), ESLABONES[0].color);
   for (let i = 1; i <= hasta; i++) linea(X(P.pts[i - 1]), X(P.pts[i]), ESLABONES[i].color, 7);
   if (cmVisible && completo && !(mov.resolver === "desplante") && !(motor && motor.falta2)){
     // Recorrido del CM en la repetición

@@ -70,9 +70,11 @@ $("medidasBase").addEventListener("click", () => { ESLABONES.forEach((e, i) => {
 const sinFuerza = () => fuerzaAnulada() ? "Este patrón se muestra sin fuerza." : !soloCuerpo() ? "" : MAQUINA_BW.includes(movimientoActual().impl) ? "La resistencia de esta máquina todavía no se calcula."
   : admiteBW() ? "Con el peso del cuerpo. Presiona W para agregar peso externo."
   : "Con el peso del cuerpo. Para agregar peso, elige goblet, front o back squat.", N = v => +v.toFixed(3);
+/* En BW se ve, atenuado, el peso que quedó puesto en W. */
+const fuerzaVista = () => soloCuerpo() && admiteBW() ? (estado.cajas[estadoMov.nombre] || { F:null }).F : estado.F;
 const rieles = $("colsFuerza");
 rieles.append(
-  columna({ id:"colF", nombre:"F", aria:"Fuerza, de 0 a 10 por la escala", color:"#d92d20", min:0, max:10, paso:.1, leer:() => estado.F === null ? null : estado.F * G / escala, poner:v => { estado.F = v * escala / G; }, bloqueo:sinFuerza }),
+  columna({ id:"colF", nombre:"F", aria:"Fuerza, de 0 a 10 por la escala", color:"#d92d20", min:0, max:10, paso:.1, leer:() => fuerzaVista() === null ? null : fuerzaVista() * G / escala, poner:v => { estado.F = v * escala / G; }, bloqueo:sinFuerza }),
   columna({ id:"colFx", nombre:"Fx", aria:"Fuerza horizontal por la escala", color:"#d92d20", min:-10, max:10, rMin:"−10", paso:.1, leer:() => estado.Fx / escala, poner:v => { estado.Fx = N(v * escala); }, bloqueo:sinFuerza }),
   columna({ id:"colFy", nombre:"Fy", aria:"Fuerza vertical por la escala", color:"#d92d20", min:-10, max:10, rMin:"−10", paso:.1, leer:() => estado.Fy / escala, poner:v => { estado.Fy = N(v * escala); }, bloqueo:sinFuerza }));
 $("escalaF").innerHTML = ESCALAS.map(e => '<button type="button" data-escala="' + e + '" title="Cada unidad de la columna vale ' + e + ' N">1:' + e + "</button>").join("");
@@ -81,8 +83,6 @@ $("escalaF").addEventListener("click", ev => { const b = ev.target.closest("[dat
   actualizar(); });
 $("fuerzaN").addEventListener("input", () => { const v = parseFloat($("fuerzaN").value); estado.F = isNaN(v) || v < 0 ? null : v / G; actualizar(); });
 $("bwW").addEventListener("click", ev => { const b = ev.target.closest("[data-bw]"); if (b){ estado.conPeso[estadoMov.nombre] = !b.dataset.bw; actualizar(); } });
-/* Salida rápida de un patrón: el back squat, que sí lleva carga. */
-$("conFuerza").addEventListener("click", () => elegirMovimiento("backSquat"));
 /* ---- 1RM estimado ---- */
 const LENTOS = ["sentadillas", "desplantes", "traccion", "press", "cadera"], OLIMPICOS = ["snatch", "clean", "jerk"], REPS_MAX = 10;
 /* Velocidad media de subida (m/s) por % del 1RM, de 40 a 100 de 5 en 5, a
@@ -130,17 +130,18 @@ function sincronizar(){
     if (mayor > escala * 1.0001) escala = ESCALAS.find(e => e >= mayor) || 1000; } // un valor escrito que no cabe sube la escala
   const peso = estado.modo === "peso", nada = fuerzaAnulada() || soloCuerpo();
   $("colF").hidden = !peso; $("colFx").hidden = $("colFy").hidden = peso; $("numPeso").hidden = !peso; $("numMaquina").hidden = peso;
-  $("fuerzaNo").hidden = !nada; $("fuerzaNoTexto").textContent = sinFuerza(); $("conFuerza").hidden = !fuerzaAnulada();
-  $("bwW").hidden = !admiteBW(); $("bwW").querySelectorAll("button").forEach(b => { const on = !!b.dataset.bw === soloCuerpo(); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); $("fuerzaLado").hidden = $("colsFuerza").hidden = nada;
+  // Sin fuerza externa el bloque sigue a la vista, cerrado.
+  $("fuerzaBloque").inert = nada; $("fuerzaBloque").parentNode.classList.toggle("cerrada", nada); $("fuerzaBloque").parentNode.title = sinFuerza();
+  $("bwW").querySelectorAll("button").forEach(b => { const on = !!b.dataset.bw === nada; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.disabled = !admiteBW(); });
   columnas.forEach(f => f());
   const poner = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
   ESLABONES.forEach((e, i) => { const n = zona.querySelector('[data-len="' + i + '"]'); if (document.activeElement !== n) n.value = e.len; });
   const n6 = zona.querySelector("[data-len6]"); if (document.activeElement !== n6) n6.value = manoDeclarada() ? estado.mano.lenCm : "";
   poner("masaSim", estado.masaKg > 0 ? estado.masaKg : ""); $("masaSim").readOnly = longitudesBloqueadas();
-  poner("fuerzaN", peso && estado.F !== null ? f1(estado.F * G) : ""); $("fuerzaN").disabled = $("fuerza").disabled = nada || !peso; $("fx").disabled = $("fy").disabled = nada || peso;
+  { const F = fuerzaVista(); poner("fuerzaN", peso && F !== null ? f1(F * G) : ""); if (peso) poner("fuerza", F !== null ? fmt1(F) : ""); } $("fuerzaN").disabled = $("fuerza").disabled = nada || !peso; $("fx").disabled = $("fy").disabled = nada || peso;
   $("escalaF").querySelectorAll("button").forEach(b => { const on = +b.dataset.escala === escala; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
   $("medidasBase").disabled = !!candado() || !(movidas() || manoDeclarada() || estado.masaKg !== estado.masaBase);
-  $("consolaNota").textContent = candado() || (!nada && estado.F > 0 && peso && !(estado.masaKg > 0) ? "Sube también la columna «Cuerpo»: sin ese peso, la carga no cambia la postura en todos los movimientos." : "");
+  $("consolaNota").textContent = candado() || (nada && !admiteBW() ? sinFuerza() : !nada && estado.F > 0 && peso && !(estado.masaKg > 0) ? "Sube también la columna «Cuerpo»: sin ese peso, la carga no cambia la postura en todos los movimientos." : "");
   sincronizarRM();
 }
 window.VariablesHML = { sincronizar, movidas, duracion, estimar, subida, escala:() => escala };
