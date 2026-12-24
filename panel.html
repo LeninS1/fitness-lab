@@ -7,7 +7,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>[hidden]{display:none!important}</style>
+<style>[hidden]{display:none!important}
+  /* Simetría (24 Dic 2026): una misma altura para todos los controles; lo
+     que no hace pareja ocupa la fila completa, sin casillas sueltas. */
+  .ajustes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .ajustes .campo,#completar .campo{align-content:start;min-width:0}
+  .ajustes .ancho{grid-column:1/-1}
+  .ajustes .par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ajustes select,.ajustes input,#completar select,#completar input{display:block;width:100%;height:38px;margin:0;padding:0 11px;box-sizing:border-box;
+    border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif;text-overflow:ellipsis}
+  .ajustes button{height:38px;width:100%;margin:0;padding:0 11px;font-size:13px}
+  #completar{display:flex;gap:8px;margin:10px 0}#completar .campo{flex:1 1 0}#completar .campo[hidden]{display:none}
+  #completar select,#completar input{height:32px;padding:0 8px;font-size:12px}
+  #formPerfil input,#formPerfil button{height:32px;padding-top:0!important;padding-bottom:0!important}
+  .acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .acciones button{flex:1 1 30%;height:40px;margin:0;padding:0 8px;white-space:nowrap}
+  .controles{grid-template-columns:minmax(0,2.3fr) minmax(0,1.05fr) minmax(0,1fr);margin-top:14px}
+  .controles label{font-size:11px;gap:5px;padding:4px 5px}.controles label input[type=checkbox]{width:22px;height:13px}
+  .controles label input[type=checkbox]::after{width:9px;height:9px;top:2px;left:2px}.controles label input[type=checkbox]:checked::after{left:11px}
+  /* 11 gráficas sin hueco al final: la última fila se reparte el ancho */
+  #generales{grid-template-columns:repeat(12,minmax(0,1fr))!important}
+  #generales>*{grid-column:span 3}#generales>:nth-child(n+9){grid-column:span 4}
+  @media(max-width:1750px){#generales>*,#generales>:nth-child(n+9){grid-column:span 4}#generales>:nth-child(n+10){grid-column:span 6}}
+  @media(max-width:1560px){#generales>*,#generales>:nth-child(n+9),#generales>:nth-child(n+10){grid-column:span 6}#generales>:nth-child(11){grid-column:1/-1}}
+  @media(max-width:600px){#generales{grid-template-columns:1fr!important}#generales>*,#generales>:nth-child(n+9),#generales>:nth-child(n+10),#generales>:nth-child(11){grid-column:1}
+    .controles{grid-template-columns:1fr}}
+</style>
 <style>
 
   :root{--bg:#0a0d12;--surface:#11161f;--surface2:#0d1219;--line:#1f2937;
@@ -88,8 +113,6 @@
   #ang{display:grid;grid-template-columns:1fr 1fr;gap:5px}
   .controles{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:6px;width:100%;box-sizing:border-box}.controles .col{min-width:0}
   @media(max-width:1100px){.controles{grid-template-columns:1fr 1fr}}
-  @media(max-width:1750px){#generales{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-  @media(max-width:1560px){#generales{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
   /* Pantalla angosta: una columna, sin alturas fijas */
   @media(max-width:1180px){#tablero{display:block!important;height:auto!important}#tablero>.card{margin:0 0 12px!important;overflow:visible!important}}
   @media(max-width:900px){main>section>.card{height:auto!important}main>section{min-width:0}}
@@ -160,30 +183,31 @@
       </div>
       <div id="protocoloPop" class="sub" hidden style="margin-bottom:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);line-height:1.5">Cámara fija de 2 a 6 m, lente 1×, a la altura de la cadera, de perfil por cualquier lado,
         cuerpo completo con margen, buena luz, 1080p a 60 cuadros/s. <a href="https://github.com/LeninS1/fitness-lab/blob/main/hybrid-mechanics-lab/PROTOCOLO-GRABACION-HML.md" target="_blank" rel="noopener" style="color:var(--accent,#f5c518)">Protocolo completo</a></div>
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px">
+      <div class="ajustes">
         <div class="campo"><span id="distTxt">Distancia de la cámara</span>
-          <select id="distancia" aria-labelledby="distTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
+          <select id="distancia" aria-labelledby="distTxt">
             <option value="">Sin dato</option><option value="2">2 m</option><option value="3">3 m</option><option value="4">4 m</option><option value="5">5 m</option><option value="6">6 m</option></select></div>
         <div class="campo"><span id="tipoTxt">Tipo de movimiento</span>
-          <select id="tipoMov" aria-labelledby="tipoTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
+          <select id="tipoMov" aria-labelledby="tipoTxt">
             <option value="">Sin dato</option><option value="aislado">Aislado</option><option value="compuesto">Compuesto en el lugar</option><option value="desplazamiento">Con desplazamiento</option></select></div>
-        <div class="campo"><span id="movTxt">Movimiento</span>
-          <div style="display:flex;gap:6px;margin-bottom:4px"><input id="movBuscar" type="search" placeholder="Buscar por nombre…" aria-label="Buscar movimiento por nombre" style="flex:1;min-width:0;width:auto;padding:3px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif"><button class="sec" id="verIdeal" type="button" style="flex:none;margin:0;padding:3px 10px;font-size:12px;border-radius:8px" title="Abre la técnica ideal del movimiento elegido; no necesita video">Ver ideal</button></div>
-          <select id="movimiento" aria-labelledby="movTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif"><option value="">Otro, sin técnica ideal</option></select></div>
+        <div class="campo ancho"><span id="movTxt">Movimiento</span><div class="par">
+          <input id="movBuscar" type="search" placeholder="Buscar por nombre…" aria-label="Buscar movimiento por nombre">
+          <select id="movimiento" aria-labelledby="movTxt"><option value="">Otro, sin técnica ideal</option></select></div></div>
         <div class="campo"><span id="soporteTxt">Se apoya en</span>
-          <select id="soporte" aria-labelledby="soporteTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
+          <select id="soporte" aria-labelledby="soporteTxt">
             <option value="pies">Pies</option><option value="manos">Manos: dips, dominadas</option><option value="pies,espalda">Pies y espalda: hip thrust</option><option value="pies,manos">Pies y manos: lagartijas</option><option value="variable">Asiento, tensión o apoyo que cambia: sin momentos</option></select></div>
         <div class="campo"><span id="apoyoTxt">Reparto entre lados</span>
-          <select id="apoyo" aria-labelledby="apoyoTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
+          <select id="apoyo" aria-labelledby="apoyoTxt">
             <option value="sin-dato">Sin dato</option><option value="simetrico">Los dos, simétrico</option><option value="simple">Una pierna, la visible</option><option value="alternado">Alternado</option></select></div>
         <div class="campo"><span id="cargaTxt">Carga externa (kg)</span>
           <input id="carga" type="number" min="0" max="500" step="0.5" placeholder="sin declarar" aria-labelledby="cargaTxt"></div>
         <div class="campo"><span id="cargaEnTxt">Carga apoyada en</span>
-          <select id="cargaEn" aria-labelledby="cargaEnTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
+          <select id="cargaEn" aria-labelledby="cargaEnTxt">
             <option value="hombros">Hombros o espalda</option><option value="cadera">Cadera</option><option value="manos">Manos</option></select></div>
         <div class="campo"><span id="filtroTxt">Filtro de ruido</span>
-          <select id="filtro" aria-labelledby="filtroTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
-            <option value="auto">Automático, según el movimiento</option><option value="6">6 Hz, fijo</option></select></div>
+          <select id="filtro" aria-labelledby="filtroTxt">
+            <option value="auto" title="Según el movimiento">Automático</option><option value="6">6 Hz, fijo</option></select></div>
+        <div class="campo"><span>Técnica ideal</span><button class="sec" id="verIdeal" type="button" title="Abre la técnica ideal del movimiento elegido; no necesita video">Ver ideal</button></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="escena" id="escena">
@@ -198,11 +222,13 @@
           <input type="range" id="recorteIni" min="0" max="1" step="0.1" aria-label="Inicio del recorte">
           <input type="range" id="recorteFin" min="0" max="1" step="0.1" aria-label="Fin del recorte"></div>
       </div>
+      <div class="acciones">
       <button id="procesar">Analizar video</button>
       <button class="sec" id="vel">Velocidad 1×</button>
       <button class="sec" id="cuadro">Cuadro siguiente</button>
       <button class="sec" id="verVeredicto" hidden>Ver veredicto</button>
       <button class="sec" id="aVectorial" hidden title="Abre Análisis Vectorial con esta ejecución como técnica real">Comparar con la ideal</button>
+      </div>
       <progress id="prog" value="0" max="1" hidden></progress>
       <div class="sub" id="estado"></div>
       <div id="calidad" class="sub" style="margin-top:8px;line-height:1.55"></div>
@@ -241,10 +267,10 @@
         <button id="cerrarPerfil" type="button" class="sec" hidden style="margin:0;padding:8px 10px;font-size:12px">Cerrar</button>
       </form>
       <div class="nums" style="grid-template-columns:repeat(2,1fr);margin-bottom:6px"><div class="num"><b id="perfilNombre">—</b><span>Atleta</span></div><div class="num"><b id="perfilMasa">—</b><span>Masa</span></div><div class="num"><b id="perfilAltura">—</b><span>Altura</span></div><div class="num"><b id="perfilSexo">—</b><span>Sexo</span></div></div>
-      <div id="completar" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
-        <div class="campo" id="campoMasa"><span id="masaTxt">Masa (kg)</span><input id="masa" type="number" min="30" max="250" step="0.1" placeholder="sin dato" aria-labelledby="masaTxt" style="padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 12px Inter,sans-serif;width:100%;box-sizing:border-box"></div>
-        <div class="campo" id="campoSexo"><span id="sexoTxt">Sexo, tabla de Leva</span><select id="sexo" aria-labelledby="sexoTxt" style="padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 12px Inter,sans-serif;width:100%"><option value="">Sin dato</option><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select></div>
-        <div class="campo" id="campoTibia"><span id="tibiaTxt">Tibia: rodilla a tobillo (cm)</span><input id="tibia" type="number" min="20" max="60" step="0.5" placeholder="sin dato" aria-labelledby="tibiaTxt" style="padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 12px Inter,sans-serif;width:100%;box-sizing:border-box"></div>
+      <div id="completar">
+        <div class="campo" id="campoMasa"><span id="masaTxt">Masa (kg)</span><input id="masa" type="number" min="30" max="250" step="0.1" placeholder="sin dato" aria-labelledby="masaTxt"></div>
+        <div class="campo" id="campoSexo"><span id="sexoTxt" title="Tabla de Leva">Sexo</span><select id="sexo" aria-labelledby="sexoTxt"><option value="">Sin dato</option><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select></div>
+        <div class="campo" id="campoTibia"><span id="tibiaTxt" title="Rodilla a tobillo">Tibia (cm)</span><input id="tibia" type="number" min="20" max="60" step="0.5" placeholder="sin dato" aria-labelledby="tibiaTxt"></div>
       </div>
       <div class="nums" style="grid-template-columns:repeat(3,1fr);margin-bottom:6px"><div class="num"><b id="perfilL0">—</b><span>Pie</span></div><div class="num"><b id="perfilL1">—</b><span>Tibia</span></div><div class="num"><b id="perfilL2">—</b><span>Fémur</span></div><div class="num"><b id="perfilL3">—</b><span>Tronco</span></div><div class="num"><b id="perfilL4">—</b><span>Brazo</span></div><div class="num"><b id="perfilL5">—</b><span>Antebrazo</span></div></div>
       <div class="nums" style="grid-template-columns:repeat(3,1fr)"><div class="num"><b id="cap_tobillo_dorsiflexion">—</b><span>Dorsiflexión</span></div><div class="num"><b id="cap_rodilla_flexion">—</b><span>Flex. rodilla</span></div><div class="num"><b id="cap_cadera_flexion">—</b><span>Flex. cadera</span></div><div class="num"><b id="cap_codo_flexion">—</b><span>Flex. codo</span></div><div class="num"><b id="cap_hombro_flexion">—</b><span>Flex. hombro</span></div></div>
@@ -262,13 +288,13 @@
 <div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #2a3d59;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=24dica"></script>
-<script src="lector-video.js?v=24dica"></script>
-<script src="apoyos.js?v=24dica"></script>
-<script src="movimientos.js?v=24dica"></script>
-<script src="biblioteca-movimientos.js?v=24dica"></script>
-<script src="graficas.js?v=24dica"></script>
-<script src="cinetica-hml.js?v=24dica"></script>
+<script src="perfil-atleta.js?v=24dicb"></script>
+<script src="lector-video.js?v=24dicb"></script>
+<script src="apoyos.js?v=24dicb"></script>
+<script src="movimientos.js?v=24dicb"></script>
+<script src="biblioteca-movimientos.js?v=24dicb"></script>
+<script src="graficas.js?v=24dicb"></script>
+<script src="cinetica-hml.js?v=24dicb"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const v = $("v"), ov = $("ov"), ctx = ov.getContext("2d");
@@ -1070,7 +1096,7 @@ function usarPerfil(p){
   if(perfilAnalisis&&perfilAnalisis.clave!==p?.clave){$("verVeredicto").hidden=true;$("veredicto").hidden=true;} // no mostrar el veredicto de otro atleta
   $("masa").value=p?.masaKg??""; $("sexo").value=p?.sexo??""; $("tibia").value=p?.eslabonesCm.L1??"";
   $("campoMasa").hidden=!!p?.masaKg; $("campoSexo").hidden=!!p?.sexo;
-  $("campoTibia").style.display=p?.eslabonesCm.L1>0?"none":""; $("completar").hidden=!!(p?.masaKg&&p?.sexo&&p?.eslabonesCm.L1>0); $("completar").style.display=$("completar").hidden?"none":"grid";
+  $("campoTibia").style.display=p?.eslabonesCm.L1>0?"none":""; $("completar").hidden=!!(p?.masaKg&&p?.sexo&&p?.eslabonesCm.L1>0); $("completar").style.display=$("completar").hidden?"none":"flex";
   $("cerrarPerfil").hidden=!p; cineticaCache=null;
 }
 const enlacePerfil=PerfilAtleta.conectar({formulario:$("formPerfil"),campo:$("codigo"),

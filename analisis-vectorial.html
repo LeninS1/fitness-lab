@@ -682,6 +682,21 @@
     main .cardTabla td.v .valBox,main .cardTabla td.v .valBox.larga{font-size:10.5px;padding:0 3px;letter-spacing:-.02em}main .cardTabla td.v:last-child .valBox{font-size:12px}
     main .cardTabla thead th{font-size:8.5px;letter-spacing:0}main .colCentro .fila button{padding:6px 8px;font-size:11.5px}main .colCentro #codigo{width:64px!important}}
   @media(max-width:640px){main .cmGrid{grid-template-columns:1fr}main .eficacia .num b{font-size:16px}}
+
+  /* Simetría (24 Dic 2026): en cada fila, todos los controles miden igual */
+  main .movFila>button,main .movFila>.movSelect,main .movFila>.modo,main .optFila>button,main .optFila>.modo,main .colCentro .fila>button,main #codigo,
+  main #cardVector .fila>.modo,main #cardVector .fila input,main #cardVector .fila select{height:32px;box-sizing:border-box;padding-top:0;padding-bottom:0}
+  main .movFila>.modo,main .optFila>.modo,main #cardVector .fila>.modo{align-items:stretch;padding:2px;flex-wrap:nowrap}
+  @media(min-width:1221px) and (max-width:1450px){main .cardTabla td.v:last-child .valBox{font-size:10.5px}}
+  @media(min-width:1451px){main .cardTabla td.v .valBox,main .cardTabla td .valBox,main .cardTabla td input{width:60px;min-width:0;box-sizing:border-box}}
+  main .colDer{grid-template-rows:auto 1fr}main .colDer>#cardVector{grid-row:3}
+  main .movGrid>.movFila:first-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto auto;gap:7px}
+  main .movGrid>.movFila:first-child>.modo{grid-column:1/-1}
+  main .movGrid>.movFila:first-child>.modo button{flex:1 1 0}
+  main .optFila>.modo{flex:3 1 auto}main .optFila>.modo button{flex:1 1 auto}main .optFila>button{flex:1 1 auto}
+  @media(max-width:1450px){main .optFila{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}main .optFila>.modo{grid-column:1/-1}}
+  @media(max-width:640px){main .movGrid>.movFila:first-child{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  main .movFila>.modo button,main .optFila>.modo button,main #cardVector .fila>.modo button{height:auto;padding-top:0;padding-bottom:0}
 </style>
 </head>
 <body>
@@ -869,14 +884,14 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dica"></script>
-<script src="apoyos.js?v=24dica"></script>
-<script src="movimientos.js?v=24dica"></script>
-<script src="biblioteca-movimientos.js?v=24dica"></script>
-<script src="motor-movimientos.js?v=24dica"></script>
-<script src="dibujo-movimientos.js?v=24dica"></script>
-<script src="graficas.js?v=24dica"></script>
-<script src="tecnica-ideal.js?v=24dica"></script>
+<script src="perfil-atleta.js?v=24dicb"></script>
+<script src="apoyos.js?v=24dicb"></script>
+<script src="movimientos.js?v=24dicb"></script>
+<script src="biblioteca-movimientos.js?v=24dicb"></script>
+<script src="motor-movimientos.js?v=24dicb"></script>
+<script src="dibujo-movimientos.js?v=24dicb"></script>
+<script src="graficas.js?v=24dicb"></script>
+<script src="tecnica-ideal.js?v=24dicb"></script>
 <script>
 "use strict";
 const G = 9.81;
@@ -1432,7 +1447,7 @@ function sincronizarTabla(){
     // Manda el total; debajo, cuánto es carga y cuánto es cuerpo.
     celda.innerHTML = cajaValor(comparable === null || comparable === undefined ? "—" : fmt1(comparable)) +
       '<span class="capa" title="' + (total !== null ? "carga " + fmt1(ext) + " + cuerpo " + fmt1(pp) + " N·m · " : "") + 'carga externa + peso del cuerpo (de Leva), entre la masa del atleta">' +
-        (total === null && (pp === null || pp === undefined) ? "cuerpo sin dato" : norm === null ? "—/kg" : fmt(norm) + "/kg") + "</span>";
+        (total === null && (pp === null || pp === undefined) ? "—/kg" : norm === null ? "—/kg" : fmt(norm) + "/kg") + "</span>";
   };
   ESLABONES.forEach((e, i) => {
     const fila = $("fila-" + e.id);
@@ -3744,7 +3759,7 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="lector-video.js?v=24dica"></script>
-<script src="tecnica-real.js?v=24dica"></script>
+<script src="lector-video.js?v=24dicb"></script>
+<script src="tecnica-real.js?v=24dicb"></script>
 </body>
 </html>
