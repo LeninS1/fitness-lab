@@ -292,20 +292,34 @@ function poner(serie, clave, extra){
     const mov = MOVIMIENTOS[m], o = { hombros:"hombro", cadera:"cadera", manos:"agarre" }[extra.cargaEn];
     if (mov.origenes && mov.origenes.includes(o)) (estado.origenes = estado.origenes || {})[mov.resolver + mov.nombre] = o; }
   if (extra.cargaKg > 0) estado.F = extra.cargaKg;
-  aplicarPoseMovimiento(); preparar();
+  mostrar(true); aplicarPoseMovimiento(); preparar();
   if (extra.t > 0 && real.reps.length > 1){ // la repetición que se estaba viendo
     const k = real.reps.findIndex(q => extra.t >= q.a && extra.t <= q.b); if (k >= 0){ real.sel = k; pintarReps(); } }
   if (m) estadoMov.t = real.guia.tM;
   aplicarPoseMovimiento(); actualizar();
 }
+/* ---- Solo ideal, o ideal y real ----
+   En «Solo ideal» el video queda guardado aparte: la ideal va a su propio
+   ritmo y ninguna gráfica lo mezcla. Al volver, regresa como estaba. */
+let guardado = null;
+function mostrar(ambas){
+  if (ambas && guardado){ const s = guardado; guardado = null; real.dato = s.dato;
+    if (s.mov !== estadoMov.nombre && MOVIMIENTOS[s.mov]){ pausarMovimiento(); limpiarAjustesManuales(); estadoMov.nombre = s.mov; estadoMov.t = 0; } // el video es de este movimiento
+    aplicarPoseMovimiento(); preparar(); if (real.reps[s.sel]){ real.sel = s.sel; pintarReps(); } }
+  else if (!ambas && real.dato){ preparar(); guardado = { dato:real.dato, sel:real.sel, mov:estadoMov.nombre }; real.dato = null; real.cm = real.media = real.contra = null; $("rotuloReal").textContent = ""; }
+  $("paneles").classList.toggle("solo", !ambas);
+  document.querySelectorAll("[data-vista]").forEach(b => { const on = (b.dataset.vista === "ambas") === ambas; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+}
+document.querySelectorAll("[data-vista]").forEach(b => b.addEventListener("click", () => { mostrar(b.dataset.vista === "ambas"); actualizar(); }));
 function quitar(){
   turno++;
+  if (guardado){ real.dato = guardado.dato; guardado = null; }
   if (real.dato && real.dato.cargaKg && estado.F === real.dato.cargaKg) estado.F = null; // venía con el video
   real.dato = null; real.cm = real.media = real.contra = null; $("rotuloReal").textContent = "";
   PerfilAtleta.sesion.borrar("video");
 }
 let atleta = perfilRestaurado ? perfilRestaurado.clave : null;
-$("realQuitar").addEventListener("click", () => { pausarMovimiento(); quitar(); actualizar(); });
+$("realQuitar").addEventListener("click", () => { pausarMovimiento(); quitar(); mostrar(false); actualizar(); });
 $("realRep").addEventListener("change", () => { real.sel = +$("realRep").value; actualizar(); });
 /* ---- Contraste: eficacia y eficiencia ----
    Eficacia: ¿cumple el movimiento? Recorrido de la articulación guía contra
@@ -364,14 +378,24 @@ window.TecnicaReal = {
   // Un video sin dueño se queda con el primer perfil que se carga; el de
   // otro atleta se quita.
   cambiarPerfil: p => { const clave = p ? p.clave : null;
-    if (real.dato && real.dato.clave === null && clave) real.dato.clave = clave;
-    else if (clave !== atleta || !p) quitar();
+    const d = real.dato || guardado && guardado.dato;
+    if (d && d.clave === null && clave) d.clave = clave;
+    else if (clave !== atleta || !p){ quitar(); mostrar(false); }
     atleta = clave; },
   estado: () => ({ hay:!!real.dato, guia:real.guia, reps:real.reps, sel:real.sel, resumen:real.dato ? resumenRep() : null, contraste:real.dato ? contraste() : null, texto:real.dato ? textoContraste() : null })
 };
 // Ejecución enviada desde el Panel, solo si es del mismo atleta.
-const c = PerfilAtleta.sesion.leer("video");
-if (c && (c.clave === null || c.clave === atleta) && Array.isArray(c.poses) && Array.isArray(c.ts) && Array.isArray(c.alto) && c.ts.length > 12 && c.poses.length === c.ts.length)
+// Con ?ideal=<movimiento> se abre solo la técnica ideal, sin video.
+const pide = new URLSearchParams(location.search), soloMov = pide.get("ideal");
+const c = soloMov === null ? PerfilAtleta.sesion.leer("video") : null;
+if (soloMov !== null){
+  const kg = parseFloat(pide.get("kg")); if (kg > 0 && kg <= 500) estado.F = kg;
+  if (Object.prototype.hasOwnProperty.call(MOVIMIENTOS, soloMov)){
+    const mov = MOVIMIENTOS[soloMov], o = { hombros:"hombro", cadera:"cadera", manos:"agarre" }[pide.get("en")];
+    if (mov.origenes && mov.origenes.includes(o)) (estado.origenes = estado.origenes || {})[mov.resolver + mov.nombre] = o;
+    elegirMovimiento(soloMov); $("movPlay").click(); }
+  else actualizar();
+} else if (c && (c.clave === null || c.clave === atleta) && Array.isArray(c.poses) && Array.isArray(c.ts) && Array.isArray(c.alto) && c.ts.length > 12 && c.poses.length === c.ts.length)
   poner({ ts:c.ts, poses:c.poses, alto:c.alto, mano:c.mano, pie:c.pie, lado:c.lado, frenteVisto:c.frenteVisto }, atleta,
     { cargaKg:c.cargaKg || null, mov:c.mov, tramo:Array.isArray(c.tramo) ? c.tramo : null, piso:Array.isArray(c.piso) ? c.piso : null, cargaEn:c.cargaEn, t:c.t, envio:c.id });
 else actualizar();

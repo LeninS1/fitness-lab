@@ -502,6 +502,8 @@
   .cmp td{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-variant-numeric:tabular-nums;color:#fff}
   .cmp th:first-child,.cmp td:first-child{text-align:left;font-family:Inter,sans-serif;font-size:11px;color:var(--muted);width:25%}
   .cmp tr.dif td:not(:first-child){font-weight:800}.cmp td.mayor{color:var(--accent)}
+  .paneles.solo{grid-template-columns:1fr}.paneles.solo .escena:nth-child(2){display:none}
+  .mecTop{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex:none}.mecTop h3{flex:1;margin:0}.mecTop .modo{flex:none}
   @media(max-width:760px){.paneles{grid-template-columns:1fr}}
   #cmToggle{position:absolute;top:8px;right:8px;z-index:2;min-width:44px;min-height:32px;padding:4px 10px;border-radius:8px;
     border:1px solid #475569;background:#0b1220;color:#94a3b8;font:700 12px/1 inherit;font-family:inherit;cursor:pointer}
@@ -694,8 +696,11 @@
 <main>
   <div class="col colIzq">
   <section class="card">
-    <h3>Mecanismo · ideal contra real</h3>
-    <div class="paneles">
+    <div class="mecTop"><h3>Mecanismo</h3>
+      <div class="modo" role="group" aria-label="Qué se muestra">
+        <button type="button" data-vista="ideal" aria-pressed="true" class="on">Solo ideal</button>
+        <button type="button" data-vista="ambas" aria-pressed="false">Ideal y real</button></div></div>
+    <div class="paneles solo" id="paneles">
     <div class="escena"><canvas id="mecanismo"></canvas><span class="rotulo">Técnica ideal<small id="rotuloIdeal"></small></span><button id="cmToggle" type="button" aria-pressed="true" aria-label="Mostrar centro de masa" title="Mostrar u ocultar el centro de masa">CM</button></div>
     <div class="escena"><canvas id="mecReal" aria-label="Mecanismo con la técnica medida en el video"></canvas><span class="rotulo">Técnica real<small id="rotuloReal"></small></span>
       <div class="vacio" id="realVacio"><p id="realAviso" role="status">El video se analiza en el Panel. Ahí presiona «Comparar con la ideal» y la técnica real aparece aquí.</p>
@@ -864,14 +869,14 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=23dick"></script>
-<script src="apoyos.js?v=23dick"></script>
-<script src="movimientos.js?v=23dick"></script>
-<script src="biblioteca-movimientos.js?v=23dick"></script>
-<script src="motor-movimientos.js?v=23dick"></script>
-<script src="dibujo-movimientos.js?v=23dick"></script>
-<script src="graficas.js?v=23dick"></script>
-<script src="tecnica-ideal.js?v=23dick"></script>
+<script src="perfil-atleta.js?v=24dica"></script>
+<script src="apoyos.js?v=24dica"></script>
+<script src="movimientos.js?v=24dica"></script>
+<script src="biblioteca-movimientos.js?v=24dica"></script>
+<script src="motor-movimientos.js?v=24dica"></script>
+<script src="dibujo-movimientos.js?v=24dica"></script>
+<script src="graficas.js?v=24dica"></script>
+<script src="tecnica-ideal.js?v=24dica"></script>
 <script>
 "use strict";
 const G = 9.81;
@@ -3739,7 +3744,7 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="lector-video.js?v=23dick"></script>
-<script src="tecnica-real.js?v=23dick"></script>
+<script src="lector-video.js?v=24dica"></script>
+<script src="tecnica-real.js?v=24dica"></script>
 </body>
 </html>

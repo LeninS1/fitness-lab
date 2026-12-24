@@ -303,6 +303,15 @@ paso son decisiones del proyecto, no citas de libro.
   técnica.
 - **Código:** `movimientos.js` (lista compartida) y `tecnica-real.js`.
 
+## Solo la técnica ideal, sin video (24 Dic 2026)
+
+- Análisis Vectorial abre en «Solo ideal» cuando no hay video; con video
+  abre en «Ideal y real». El cambio es manual y no borra el video.
+- En «Solo ideal» el movimiento va a su propio ritmo y las gráficas no
+  mezclan la técnica real.
+- Desde el Panel, «Ver ideal» abre el movimiento elegido con su
+  carga. No necesita video.
+
 ## Técnica ideal contra técnica real (23 Dic 2026)
 
 - **Qué significa:** en Análisis Vectorial, el panel ideal resuelve el

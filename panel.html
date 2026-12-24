@@ -160,7 +160,7 @@
       </div>
       <div id="protocoloPop" class="sub" hidden style="margin-bottom:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);line-height:1.5">Cámara fija de 2 a 6 m, lente 1×, a la altura de la cadera, de perfil por cualquier lado,
         cuerpo completo con margen, buena luz, 1080p a 60 cuadros/s. <a href="https://github.com/LeninS1/fitness-lab/blob/main/hybrid-mechanics-lab/PROTOCOLO-GRABACION-HML.md" target="_blank" rel="noopener" style="color:var(--accent,#f5c518)">Protocolo completo</a></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px">
         <div class="campo"><span id="distTxt">Distancia de la cámara</span>
           <select id="distancia" aria-labelledby="distTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
             <option value="">Sin dato</option><option value="2">2 m</option><option value="3">3 m</option><option value="4">4 m</option><option value="5">5 m</option><option value="6">6 m</option></select></div>
@@ -168,7 +168,7 @@
           <select id="tipoMov" aria-labelledby="tipoTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
             <option value="">Sin dato</option><option value="aislado">Aislado</option><option value="compuesto">Compuesto en el lugar</option><option value="desplazamiento">Con desplazamiento</option></select></div>
         <div class="campo"><span id="movTxt">Movimiento</span>
-          <input id="movBuscar" type="search" placeholder="Buscar por nombre…" aria-label="Buscar movimiento por nombre" style="margin-bottom:4px;width:100%;padding:3px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
+          <div style="display:flex;gap:6px;margin-bottom:4px"><input id="movBuscar" type="search" placeholder="Buscar por nombre…" aria-label="Buscar movimiento por nombre" style="flex:1;min-width:0;width:auto;padding:3px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif"><button class="sec" id="verIdeal" type="button" style="flex:none;margin:0;padding:3px 10px;font-size:12px;border-radius:8px" title="Abre la técnica ideal del movimiento elegido; no necesita video">Ver ideal</button></div>
           <select id="movimiento" aria-labelledby="movTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif"><option value="">Otro, sin técnica ideal</option></select></div>
         <div class="campo"><span id="soporteTxt">Se apoya en</span>
           <select id="soporte" aria-labelledby="soporteTxt" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif">
@@ -262,13 +262,13 @@
 <div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #2a3d59;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=23dick"></script>
-<script src="lector-video.js?v=23dick"></script>
-<script src="apoyos.js?v=23dick"></script>
-<script src="movimientos.js?v=23dick"></script>
-<script src="biblioteca-movimientos.js?v=23dick"></script>
-<script src="graficas.js?v=23dick"></script>
-<script src="cinetica-hml.js?v=23dick"></script>
+<script src="perfil-atleta.js?v=24dica"></script>
+<script src="lector-video.js?v=24dica"></script>
+<script src="apoyos.js?v=24dica"></script>
+<script src="movimientos.js?v=24dica"></script>
+<script src="biblioteca-movimientos.js?v=24dica"></script>
+<script src="graficas.js?v=24dica"></script>
+<script src="cinetica-hml.js?v=24dica"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const v = $("v"), ov = $("ov"), ctx = ov.getContext("2d");
@@ -892,6 +892,11 @@ $("cerrarVeredicto").addEventListener("click",()=>{ $("veredicto").hidden=true; 
 $("verVeredicto").addEventListener("click",()=>{ $("veredictoTexto").textContent=ultimoVeredicto; $("veredicto").hidden=false; });
 /* Paso 6 del pipeline: la ejecución medida pasa al panel «Técnica real» de
    Análisis Vectorial, con la carga y el perfil. */
+/* Solo la simulación ideal: movimiento, carga y dónde nace el peso, sin video. */
+$("verIdeal").addEventListener("click",()=>{
+  const q=new URLSearchParams({ideal:$("movimiento").value,en:$("cargaEn").value}); if(cargaKg()>0) q.set("kg",cargaKg());
+  v.pause(); const u="analisis-vectorial.html?"+q; if(!window.open(u,"_blank")) location.href=u;
+});
 $("aVectorial").addEventListener("click",()=>{
   const serie=LectorVideo.mecanismo(frames,v.videoWidth,v.videoHeight,corteHz());
   if(perfilAnalisis&&perfilActual?.clave!==perfilAnalisis.clave){
