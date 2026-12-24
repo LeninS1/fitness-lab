@@ -29,6 +29,16 @@ marcan como no comparables. Sin dato = no se inventa.
   a la misma medida del celular. Desvío y acortamiento horizontal
   (coseno): 10° 1.5%, 15° 3.4%, 20° 6%.
 - **Lado**: cualquiera, de perfil; el panel detecta y calcula el lado visible.
+- **Toma de frente** (24 Dic 2026): segundo video, aparte del de perfil.
+  La cámara va justo enfrente o justo detrás, en la línea por donde pasa el
+  centro del cuerpo, nivelada y a la misma altura H ÷ 2. Se deben ver los dos
+  lados completos, incluidos los pies; si los discos o el rack tapan las
+  manos, graba de espaldas. En bench, desde los pies o la cabeza, centrado
+  con el banco. Umbral de ancho de hombros / tronco: ≥0.50 bien,
+  0.35 a 0.50 diagonal, <0.35 es perfil (decisión HML).
+- **Cuándo grabar de frente**: sentadillas, desplantes, una pierna, saltos y
+  carrera (rodilla, cadera y pelvis); press, dominadas y dips (brazos y
+  peso en cada lado); peso muerto (reparto entre lados).
 - **Lente**: 1×. Nunca gran angular (0.5×): deforma la imagen y crea
   movimientos falsos (Robertson cap. 1, p. 15). Sin zoom durante la toma.
 - **Distancia**: de 2 a 6 m, según la tabla de Control de Calidad.

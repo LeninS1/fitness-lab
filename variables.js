@@ -144,5 +144,5 @@ function sincronizar(){
   $("consolaNota").textContent = candado() || (nada && !admiteBW() ? sinFuerza() : !nada && estado.F > 0 && peso && !(estado.masaKg > 0) ? "Sube también la columna «Cuerpo»: sin ese peso, la carga no cambia la postura en todos los movimientos." : "");
   sincronizarRM();
 }
-window.VariablesHML = { sincronizar, movidas, duracion, estimar, subida, escala:() => escala };
+window.VariablesHML = { columna, sincronizar, movidas, duracion, estimar, subida, escala:() => escala };
 })();

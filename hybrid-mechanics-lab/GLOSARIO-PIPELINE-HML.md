@@ -394,3 +394,12 @@ paso son decisiones del proyecto, no citas de libro.
 - El video analizado se guarda aparte y regresa con «Cerrar ideal». La ideal no genera veredicto ni se guarda en la hoja.
 - Sin momentos ni fuerzas (decisión HML): gestos rápidos, trineos y cables, y cuando la fuerza en el apoyo sale de 0.3 a 2.5 veces el peso. En esos casos quedan ángulos, velocidades y centro de masa.
 - Si el equilibrio sale del apoyo en más de 5 % del gesto, se avisa que los momentos son aproximados.
+
+## Video de frente (24 Dic 2026)
+
+- **Vista del video**: Automática la reconoce por el ancho de hombros; se puede fijar. De frente se miden los dos lados y no se intercambian.
+- El Panel cambia sus 11 gráficas, lecturas, Control de Calidad y veredicto a los de frente. «Reproducir ideal» con la vista de frente llena las mismas gráficas.
+- «Comparar con la ideal» abre Análisis Vectorial en «Frente», empareja cada repetición con la ideal por su punto clave y regresa el contraste al Panel.
+- La unidad sale del eslabón que mejor se ve de frente contra la medida del atleta. Sin medidas ni distancia hay ángulos, pero no centímetros ni momentos.
+- El video de perfil y el de frente son dos grabaciones: se leen juntos, no se funden en un solo 3D.
+- Prueba: la ideal convertida en video simulado y vuelta a medir da la misma ideal (menos de 2° sin ruido).

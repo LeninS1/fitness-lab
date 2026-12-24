@@ -503,7 +503,16 @@
   .cmp td{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-variant-numeric:tabular-nums;color:var(--text)}
   .cmp th:first-child,.cmp td:first-child{text-align:left;font-family:Inter,sans-serif;font-size:11px;color:var(--muted);width:25%}
   .cmp tr.dif td:not(:first-child){font-weight:800}.cmp td.mayor{color:#7a4600}
-  .paneles.solo{grid-template-columns:1fr}.paneles.solo .escena:nth-child(2){display:none}
+  .paneles.solo{grid-template-columns:1fr}.paneles.solo .real{display:none}
+  .paneles[data-plano="perfil"] .frente,.paneles[data-plano="frente"] .perfil{display:none}.paneles.solo[data-plano="dos"]{grid-template-columns:1fr 1fr}
+  .paneles:not(.solo)[data-plano="dos"]{grid-template-rows:1fr 1fr}.paneles:not(.solo)[data-plano="dos"] .escena{min-height:250px}
+  .paneles.solo[data-plano="dos"] .escenaBotones{flex-direction:column-reverse;align-items:flex-end}.paneles.solo[data-plano="dos"] .rotulo:has(+.escenaBotones){right:130px}
+  #frenteIdeal,#frenteReal{position:absolute;inset:0;width:100%;height:100%;display:block}.numFrente #cmGrid,.numFrente #cmNota{display:none}
+  #tablaFrente .valBox{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:24px;padding:0 6px;box-sizing:border-box;background:var(--surface2);border:1px solid var(--borde);border-radius:3px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}#tablaFrente .valBox.sinValor{color:var(--muted)}
+  .mecTop{flex-wrap:wrap}#tablaFrente,#colsFrente{display:none}.numFrente #tablaFrente{display:block}.numFrente #colsFrente{display:flex}.numFrente #tabla,.numFrente .cardTabla .capasLinea,.numFrente #colsCuerpo{display:none!important}
+  .tablaTop{display:flex;align-items:center;gap:10px;margin-bottom:4px}.tablaTop h3{flex:1;margin:0}.tablaTop .modo{flex:none;padding:2px}main .tablaTop .modo button{height:24px;padding:0 10px;font-size:11.5px}
+  #tablaFrente table{width:100%;border-collapse:collapse;table-layout:fixed}#tablaFrente th:first-child{width:34%;text-align:left}#tablaFrente td{border-top:1px solid var(--line);padding:6px 4px;text-align:center}#tablaFrente td:first-child{text-align:left;font-size:12px;font-weight:600;line-height:1.25}
+  .frenteResumen{display:flex;flex-wrap:wrap;gap:4px 18px;padding:9px 0 5px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.frenteResumen b{color:var(--text);margin-left:4px}.frenteNota{font-size:11px;line-height:1.4;color:var(--muted)}
   .mecTop{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex:none}.mecTop h3{flex:1;margin:0}.mecTop .modo{flex:none}
   @media(max-width:760px){.paneles{grid-template-columns:1fr}}
   #cmToggle{position:absolute;top:8px;right:8px;z-index:2;min-width:44px;min-height:32px;padding:4px 10px;border-radius:3px;
@@ -746,7 +755,7 @@
   @media(min-width:1221px) and (max-width:1450px){.colv{--n:10.5px}.colNombre{font-size:10.5px;letter-spacing:-.02em}.consola{gap:8px}.fuerzaBloque{gap:10px}.fuerzaLado{width:92px}}
   @media(max-width:640px){.consola{flex-direction:column;gap:14px}.fuerzaZona{border-left:0;border-top:1px solid var(--line);padding:10px 0 0;max-width:270px}.colNombre{font-size:9.5px;letter-spacing:-.03em}.colMax,.colMin{left:calc(50% + 12px);font-size:8px}.colRiel{width:16px}.fuerzaLado{flex:1;max-width:200px}main .consola input[type=number]{font-size:11px;max-width:38px}}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicq">
+<link rel="stylesheet" href="estilo.css?v=24dics">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
@@ -762,21 +771,30 @@
   <div class="col colIzq">
   <section class="card claro">
     <div class="mecTop"><h3>Mecanismo</h3>
+      <div class="modo" role="group" aria-label="Desde dónde se ve">
+        <button type="button" data-plano-vista="perfil">Perfil</button>
+        <button type="button" data-plano-vista="frente">Frente</button>
+        <button type="button" data-plano-vista="dos">Los dos</button></div>
       <div class="modo" role="group" aria-label="Qué se muestra">
         <button type="button" data-vista="ideal" aria-pressed="true" class="on">Solo ideal</button>
         <button type="button" data-vista="ambas" aria-pressed="false">Ideal y real</button></div></div>
     <div class="paneles solo" id="paneles">
-    <div class="escena"><canvas id="mecanismo"></canvas><span class="rotulo">Técnica ideal<small id="rotuloIdeal"></small></span><div class="escenaBotones"><button class="sec" id="medidasBase" type="button" title="Volver a las medidas con las que empezaste (la raya de cada columna)">Medidas iniciales</button><button id="cmToggle" type="button" aria-pressed="true" aria-label="Mostrar centro de masa" title="Mostrar u ocultar el centro de masa">CM</button></div></div>
-    <div class="escena"><canvas id="mecReal" aria-label="Mecanismo con la técnica medida en el video"></canvas><span class="rotulo">Técnica real<small id="rotuloReal"></small></span>
+    <div class="escena perfil"><canvas id="mecanismo"></canvas><span class="rotulo">Técnica ideal<small id="rotuloIdeal"></small></span><div class="escenaBotones"><button class="sec" id="medidasBase" type="button" title="Volver a las medidas con las que empezaste (la raya de cada columna)">Medidas iniciales</button><button id="cmToggle" type="button" aria-pressed="true" aria-label="Mostrar centro de masa" title="Mostrar u ocultar el centro de masa">CM</button></div></div>
+    <div class="escena perfil real"><canvas id="mecReal" aria-label="Mecanismo con la técnica medida en el video"></canvas><span class="rotulo">Técnica real<small id="rotuloReal"></small></span>
       <div class="vacio" id="realVacio"><p id="realAviso" role="status">El video se analiza en el Panel. Ahí presiona «Comparar con la ideal» y la técnica real aparece aquí.</p>
         <a class="irPanel" href="panel.html">Ir al Panel de análisis</a></div>
       </div>
+    <div class="escena frente"><canvas id="frenteIdeal" aria-label="Técnica ideal vista de frente"></canvas><span class="rotulo">Ideal de frente<small id="rotuloFrente"></small></span></div>
+    <div class="escena frente real"><canvas id="frenteReal" aria-label="Técnica medida en un video de frente"></canvas><span class="rotulo">Real de frente<small id="rotuloFrenteReal"></small></span>
+      <div class="vacio" id="frenteVacio"><p>Graba también de frente. En el Panel elige «Vista: de frente» y presiona «Comparar con la ideal».</p><a class="irPanel" href="panel.html">Ir al Panel de análisis</a></div>
+    </div>
     </div>
     <!-- Variables con columnas que se arrastran (variables.js) -->
     <div class="consola" id="consola" aria-label="Variables del mecanismo">
       <div class="medidasZona">
         <div class="consolaTop"><b>Variables · cm</b><small id="consolaNota" role="status"></small></div>
         <div class="columnas" id="colsCuerpo" role="group" aria-label="Medidas del cuerpo"></div>
+        <div class="columnas" id="colsFrente" role="group" aria-label="Medidas y posición de frente"></div>
       </div>
       <div class="fuerzaZona" role="group" aria-label="Fuerza">
         <div class="modo" id="bwW" role="group" aria-label="Peso del cuerpo o peso externo"><button type="button" data-bw="1" title="Solo el peso del cuerpo">BW</button><button type="button" data-bw="" title="Con peso externo">W</button></div>
@@ -789,6 +807,13 @@
           </div>
         </div>
       </div>
+    </div>
+    <div class="cmp" id="cmpFrente" hidden>
+      <div class="fila"><b>De frente</b><label class="campo">Repetición <select id="frenteRep" aria-label="Repetición del video de frente"></select></label>
+        <button id="frenteEnviar" type="button">Enviar contraste al Panel</button><button class="sec" id="frenteQuitar" type="button">Quitar</button></div>
+      <table><thead><tr><th>Apertura (°)</th><th>Brazo</th><th>Antebr.</th><th>Cadera</th><th>Rodilla</th><th>Tronco</th><th>Pelvis</th></tr></thead><tbody id="cmpFrenteCuerpo"></tbody></table>
+      <div class="eficacia"><div class="num"><b id="frReparto">—</b><span>Peso en cada lado, izq · der</span></div><div class="num"><b id="frKasr">—</b><span id="frKasrTxt">Rodillas entre tobillos</span></div><div class="num"><b id="frReps">—</b><span>Rodillas, primera a última</span></div></div>
+      <div class="cmNota" id="cmpFrenteNota"></div>
     </div>
     <div class="cmp" id="cmp" hidden>
       <div class="fila"><label class="campo">Repetición <select id="realRep" aria-label="Repetición del video"></select></label>
@@ -832,7 +857,7 @@
       <div class="estado" id="estadoPerfil"></div>
     </section>
     <section class="card claro cardTabla">
-      <h3>Tabla · <span class="formula">Mⱼ = Σ mₙ</span> · cuasiestático</h3>
+      <div class="tablaTop"><h3>Tabla · <span class="formula">Mⱼ = Σ mₙ</span> · cuasiestático</h3><div class="modo" role="group" aria-label="De qué vista son los números"><button type="button" data-numeros="perfil">Perfil</button><button type="button" data-numeros="frente">Frente</button></div></div>
       <table id="tabla">
         <colgroup>
           <col><col class="colVal">
@@ -845,6 +870,8 @@
         </tr></thead>
         <tbody id="tablaBody"></tbody>
       </table>
+      <div id="tablaFrente"><table><thead><tr><th>De frente</th><th>Izq. (°)</th><th>Der. (°)</th><th>Diferencia</th><th>M izq. N·m</th><th>M der. N·m</th></tr></thead><tbody id="tablaFrenteCuerpo"></tbody></table>
+        <div class="frenteResumen" id="frenteResumen"></div><div class="frenteNota" id="frenteNota"></div></div>
       <div class="capasLinea">
         <label>Fijación
           <select id="fijacion" aria-label="Fijación declarada">
@@ -956,15 +983,16 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dicq"></script>
-<script src="apoyos.js?v=24dicq"></script>
-<script src="movimientos.js?v=24dicq"></script>
-<script src="objetivo.js?v=24dicq"></script>
-<script src="biblioteca-movimientos.js?v=24dicq"></script>
-<script src="motor-movimientos.js?v=24dicq"></script>
-<script src="dibujo-movimientos.js?v=24dicq"></script>
-<script src="graficas.js?v=24dicq"></script>
-<script src="tecnica-ideal.js?v=24dicq"></script>
+<script src="perfil-atleta.js?v=24dics"></script>
+<script src="apoyos.js?v=24dics"></script>
+<script src="movimientos.js?v=24dics"></script>
+<script src="frente-base.js?v=24dics"></script>
+<script src="objetivo.js?v=24dics"></script>
+<script src="biblioteca-movimientos.js?v=24dics"></script>
+<script src="motor-movimientos.js?v=24dics"></script>
+<script src="dibujo-movimientos.js?v=24dics"></script>
+<script src="graficas.js?v=24dics"></script>
+<script src="tecnica-ideal.js?v=24dics"></script>
 <script>
 /* Los dos mecanismos se pintan en pantalla clara. */
 for (const id of ["mecanismo", "mecReal"]) GraficasHML.pantallaClara(document.getElementById(id));
@@ -1781,7 +1809,7 @@ function colocarRotulos(){
     const { q } = mejor; puestos.push(q); ctx.lineWidth = 3; ctx.strokeStyle = "#141517"; ctx.strokeText(r.t, q.x, q.y + 10); ctx.fillStyle = r.c; ctx.fillText(r.t, q.x, q.y + 10); });
   rotulos = [];
 }
-function dibujar(){ rotulos = []; estorbos = []; dibujarIdeal(); colocarRotulos(); if (window.TecnicaReal) TecnicaReal.dibujar(); }
+function dibujar(){ rotulos = []; estorbos = []; dibujarIdeal(); colocarRotulos(); if (window.TecnicaReal) TecnicaReal.dibujar(); if (window.FrentePantalla) FrentePantalla.dibujar(); }
 function dibujarIdeal(){
   const rect = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
@@ -3215,6 +3243,7 @@ function dibujarGraficaMj(){
   // Sin fuerza no hay momentos que graficar: se muestra la coordinación.
   const rapido = MotorHML.rapido(estadoMov.nombre), vistaGraf = graficaElegida || (vectorFuerza() && !rapido ? "mj" : "coord");
   document.querySelectorAll("[data-grafica]").forEach(b => b.classList.toggle("on", b.dataset.grafica === vistaGraf));
+  if (window.FrentePantalla && FrentePantalla.numeros() === "frente"){ FrentePantalla.grafica(cv, vistaGraf); return; }
   if (vistaGraf === "coord" && window.TecnicaReal){ TecnicaReal.dibujarCoordinacion(cv); return; }
   if (rapido){ GraficasHML.dibujar(cv, { titulo:"Momento articular", unidad:"N·m", mensaje:"Sin dato: gesto rápido, el momento estático no vale" }); return; }
   const serie = serieMj(), o = { titulo:"Momento articular · " + cargaDeclarada(), unidad:"N·m" };
@@ -3702,12 +3731,12 @@ function actualizar(){
   // Perfil, longitudes, carga u objetivo nuevos: la ideal se recalcula
   // aunque el ciclo esté en pausa; el ajuste manual se conserva encima.
   if (claveIdeal && claveIdeal !== TecnicaIdeal.clave()) aplicarPoseMovimiento();
-  sincronizarVector(); sincronizarComp(); sincronizarTabla(); sincronizarCapas(); sincronizarMovimientoUI(); sincronizarOptUI(); sincronizarCM(); if (window.VariablesHML) VariablesHML.sincronizar(); dibujar(); dibujarGraficaMj(); }
+  sincronizarVector(); sincronizarComp(); sincronizarTabla(); sincronizarCapas(); sincronizarMovimientoUI(); sincronizarOptUI(); sincronizarCM(); if (window.VariablesHML) VariablesHML.sincronizar(); if (window.FrentePantalla) FrentePantalla.sincronizar(); dibujar(); dibujarGraficaMj(); }
 window.addEventListener("resize", () => { dibujar(); dibujarGraficaMj(); });
 /* Al abrir la comparación el recuadro cambia de alto sin que cambie la
    ventana: se redibuja, porque si no el mecanismo sale estirado. */
 { let pedido = 0; const ojo = new ResizeObserver(() => { cancelAnimationFrame(pedido); pedido = requestAnimationFrame(() => window.dispatchEvent(new Event("resize"))); });
-  for (const id of ["mecanismo", "mecReal", "graficaMj"]) ojo.observe(document.getElementById(id)); }
+  for (const id of ["mecanismo", "mecReal", "frenteIdeal", "frenteReal", "graficaMj"]) ojo.observe(document.getElementById(id)); }
 
 /* ---------- Carga de perfil por código ----------
    La lógica vive en perfil-atleta.js, compartida con el Panel. */
@@ -3845,9 +3874,12 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="variables.js?v=24dicq"></script>
-<script src="lector-video.js?v=24dicq"></script>
-<script src="tecnica-real.js?v=24dicq"></script>
-<script src="ciclo-ideal.js?v=24dicq"></script>
+<script src="variables.js?v=24dics"></script>
+<script src="frente-ideal.js?v=24dics"></script>
+<script src="frente-pantalla.js?v=24dics"></script>
+<script src="lector-video.js?v=24dics"></script>
+<script src="tecnica-real.js?v=24dics"></script>
+<script src="frente-real.js?v=24dics"></script>
+<script src="ciclo-ideal.js?v=24dics"></script>
 </body>
 </html>

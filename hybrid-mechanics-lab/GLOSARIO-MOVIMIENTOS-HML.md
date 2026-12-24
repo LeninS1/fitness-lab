@@ -64,6 +64,22 @@ La carga entra al equilibrio y a los momentos, así que la postura ideal cambia 
 
 Cadencias, velocidades, largos de paso y de salto; carga supuesta cuando falta (50% del peso corporal; 45% en sled push, 35% en sled pull); flexión de columna sumada a la cadera (25° en salidas del suelo, 45° en remo, burpee, abdominales y bicicleta); umbrales de 0.15 g y 35°.
 
+## Vista de frente (24 Dic 2026, frente-base.js, frente-ideal.js, frente-real.js, frente-panel.js)
+
+El video es 2D y el cuerpo se mueve en 3D: de perfil se mide cuánto se flexiona; de frente, hacia dónde se van rodillas, cadera, tronco, brazos y peso.
+
+- **Técnica ideal de frente**: el mismo movimiento del perfil más la coordenada de lado, con cada eslabón de su largo real. No es otra técnica: cambiar una medida cambia las dos vistas.
+- **Apertura**: cuánto se sale un eslabón de su plano de perfil, asin(Δz / largo). Se usa en vez del ángulo que se ve en pantalla, que engaña cuando el muslo apunta a la cámara.
+- **Rodilla**: apertura de tibia menos la de fémur. + es hacia adentro (valgo). Con la pierna estirada es el ángulo de proyección frontal (FPPA).
+- **Rodillas entre tobillos (KASR)**: distancia entre rodillas entre la de tobillos. Debajo de la ideal, las rodillas se meten.
+- **Peso en cada lado**: del centro de masa entre los dos pies o las dos manos (equilibrio estático, Winter ec. 5.10).
+- **Momentos de frente**: cadera, − lo sostienen los abductores y + los aductores (Winter §7.4.3); rodilla, − empuja a varo y + a valgo. Cuasiestáticos.
+- **Izquierda y derecha** son las del atleta, también si se grabó de espaldas.
+
+Decisiones HML, sin fuente medida: separación de pies y manos y punta del pie por movimiento, editables en las columnas de «Frente»; empuje de lado del piso, el que menos carga cadera y rodilla con tope de la mitad de lo vertical; aviso desde 8° (el error entre sesiones ronda 4°).
+
+Queda sin dato: momentos con aceleración mayor a 0.3 g, al caer de lado sobre un pie, con trineo o cable, con la carga en una sola mano, o con manos y pies en el piso; inclinación del tronco si apunta a la cámara; reparto hombro-codo con barra, porque depende del empuje lateral.
+
 ## Fuera del plano de perfil, no incluidos
 
 Elevación lateral, Turkish get-up, Cossack, burpee lateral, rope climb, wall walk, giros. El balanceo de agarre ancho y los codos hacia afuera se ven solo proyectados.

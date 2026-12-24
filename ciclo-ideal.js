@@ -57,5 +57,17 @@ function pintar(g, W, H, t, caja, dp){
   P.slice(0, 6).forEach(p => { const c = X(p); g.beginPath(); g.arc(c.x, c.y, 4 * dp, 0, 7); g.fillStyle = "#141517"; g.fill(); g.strokeStyle = "#f2f3f4"; g.lineWidth = 1.6 * dp; g.stroke(); });
   g.restore(); return { X, esc };
 }
-window.CicloIdeal = { ciclo, pintar };
+/* La misma técnica vista de frente, en los cuadros de ciclo(). */
+function frente(d){
+  const S = FrenteIdeal.recorrer().S, N = S.length - 1, B = FrenteHML, t0 = estadoMov.t, l = FrenteIdeal.largos(), L = {}; for (const k in l) L[k] = l[k] * 100;
+  const ap = S.map(q => { estadoMov.t = q.t; return FrenteIdeal.apoyoDe(); }); estadoMov.t = t0;
+  const mez = (a, b, u) => a === null || b === null || a === undefined || b === undefined ? null : a + (b - a) * u, V = { ts:[], P:[], F:[], apoyo:[], L, espalda:false, motivo:FrenteIdeal.motivo().replace(/^Sin dato: /, "") };
+  for (const f of d.frames){ const x = f.fase * N, i = Math.min(N - 1, Math.floor(x)), u = x - i, a = S[i], b = S[i + 1], P = { L:{}, R:{} };
+    for (const s of B.LADOS) for (const n in a.P[s]) P[s][n] = { z:mez(a.P[s][n].z, b.P[s][n].z, u) * 100, y:mez(a.P[s][n].y, b.P[s][n].y, u) * 100 };
+    const A = a.F, C = b.F, F = A && C && ap[i] === ap[i + 1] ? { reparto:mez(A.reparto, C.reparto, u), sinMasa:A.sinMasa, R:(u < .5 ? A : C).R, L:{}, R_:{} } : null; if (F && !F.sinMasa) for (const s of ["L", "R_"]) for (const n in A[s]) F[s][n] = mez(A[s][n], C[s][n], u);
+    V.ts.push(f.t); V.P.push(P); V.F.push(F); V.apoyo.push(ap[u < .5 ? i : i + 1]); }
+  return V;
+}
+function pintarFrente(g, W, H, t, dp){ estadoMov.t = t; aplicarPoseMovimiento(); const L = { g, W, H, dp }; FrentePantalla.pintarCuerpo(L, FrentePantalla.encuadre(W, H, dp), FrenteIdeal.ahora(), false); }
+window.CicloIdeal = { ciclo, pintar, frente, pintarFrente };
 })();

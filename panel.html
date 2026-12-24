@@ -162,7 +162,7 @@
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:var(--borde);border-radius:3px}
   ::-webkit-scrollbar-track{background:transparent}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicq">
+<link rel="stylesheet" href="estilo.css?v=24dics">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
@@ -183,6 +183,9 @@
         <button class="sec" id="cargarDrive">Cargar desde Drive</button>
       </div>
       <div class="ajustes">
+        <div class="campo"><span id="planoTxt">Vista del video</span>
+          <select id="plano" aria-labelledby="planoTxt" title="De perfil se mide cuánto se flexiona; de frente, hacia dónde se van rodillas, cadera y peso">
+            <option value="auto">Automática</option><option value="perfil">De perfil</option><option value="frente">De frente o de espaldas</option></select></div>
         <div class="campo"><span id="distTxt">Distancia de la cámara</span>
           <select id="distancia" aria-labelledby="distTxt">
             <option value="">Sin dato</option><option value="2">2 m</option><option value="3">3 m</option><option value="4">4 m</option><option value="5">5 m</option><option value="6">6 m</option></select></div>
@@ -215,7 +218,7 @@
       <div class="escena" id="escena">
         <video id="v" playsinline loop muted></video>
         <canvas class="overlay" id="ov"></canvas>
-        <p id="sinVideo">Elige un video grabado de perfil</p>
+        <p id="sinVideo">Elige un video de perfil o de frente</p>
       </div>
       <canvas id="mecanismo" width="460" height="460" style="width:100%;height:100%;min-width:0;background:var(--pantalla);border:1px solid var(--line);border-radius:3px"></canvas>
       </div>
@@ -293,13 +296,15 @@
 <div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #b9cbdf;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=24dicq"></script>
-<script src="lector-video.js?v=24dicq"></script>
-<script src="apoyos.js?v=24dicq"></script>
-<script src="movimientos.js?v=24dicq"></script>
-<script src="biblioteca-movimientos.js?v=24dicq"></script>
-<script src="graficas.js?v=24dicq"></script>
-<script src="cinetica-hml.js?v=24dicq"></script>
+<script src="perfil-atleta.js?v=24dics"></script>
+<script src="lector-video.js?v=24dics"></script>
+<script src="apoyos.js?v=24dics"></script>
+<script src="movimientos.js?v=24dics"></script>
+<script src="biblioteca-movimientos.js?v=24dics"></script>
+<script src="graficas.js?v=24dics"></script>
+<script src="cinetica-hml.js?v=24dics"></script>
+<script src="frente-base.js?v=24dics"></script>
+<script src="frente-panel.js?v=24dics"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const video = $("v"); let v = video, ideal = null; // en modo ideal, v es un reproductor simulado
@@ -335,6 +340,25 @@ function escalaActual(){
 /* Cámara que sigue al atleta (24 Dic 2026): lo que se mueve en la imagen es la
    suma del atleta y la cámara. Los ángulos no cambian; el centro de masa, las
    fuerzas y todo lo que sale de ellos no se puede separar: sin dato. */
+/* ===== Vista de frente (24 Dic 2026) =====
+   La hace frente-panel.js con los dos lados del cuerpo. En automático, se
+   reconoce porque los hombros se ven anchos. */
+const vistaDe=q=>memoVista.get(q)??(memoVista.set(q,(FrenteHML.esDeFrente(q,(video.videoWidth||720)/(video.videoHeight||1280))||0)>=.5),memoVista.get(q)), memoVista=new WeakMap();
+const deFrente=()=>{ const p=$("plano").value; if(p!=="auto") return p==="frente"; const q=ideal?ideal.video.frames:frames; return !!(q&&q.length)&&vistaDe(q); };
+let analisisF=null, claveF="";
+function analisisFrente(){
+  if(!frames.length||analizando) return null;
+  const m=MovimientosHML[$("movimiento").value], masa=parseFloat($("masa").value), sexo=$("sexo").value, tibia=parseFloat($("tibia").value), S=$("soporte").value, esc=ideal?1:escalaActual().valor;
+  const k=[ideal?ideal.mov:"",frames.length,frames[0].t,masa,sexo,tibia,S,esc,cargaKg(),$("cargaEn").value,corteHz(),$("movimiento").value,camaraMovil(),perfilActual?.clave].join("|"); if(analisisF&&analisisF.frames===frames&&claveF===k) return analisisF.r;
+  claveF=k; let V,factor=1;
+  if(ideal) V=ideal.frente||(ideal.frente=ideal.motor.frente(ideal));
+  else{ const q=FrentePanel.largos(perfilActual,tibia); V=FrenteHML.deVideo(frames,aspecto(),q.L,corteHz()); if(!V){ analisisF={frames,r:null}; return null; }
+    V.apoyo=FrenteHML.apoyos(V,S==="manos"?"manos":S==="pies"?"pies":S==="pies,manos"?"manosPies":"sinPies"); factor=q.real?1:esc?V.unidad*esc*100:null; }
+  const r=FrentePanel.analizar(V,{factor,masa,sexo,F:cargaKg(),en:{hombros:"hom",cadera:"cad",manos:"mun"}[$("cargaEn").value],una:FrenteHML.UNA[$("movimiento").value]||"",dirigida:!!(m&&m.dirF)}); r.factor=factor;
+  if(camaraMovil()) r.corr=r.corr.map(()=>null);
+  analisisF={frames,r}; return r;
+}
+const pasosF=()=>$("apoyo").value==="alternado";
 const camaraMovil=()=>!ideal&&$("camara").value==="movil";
 const cargaPuesta=()=>Math.max(0,parseFloat($("carga").value)||0);
 const cargaKg=()=>ideal&&(ideal.dirigida||ideal.sinPeso)?0:cargaPuesta(); // en la ideal, el tiro del trineo o un movimiento sin peso no suman kilos
@@ -345,10 +369,11 @@ function controlCalidad(){
   const pct=x=>Math.round(100*x/n)+"%";
   const det=frames.filter(f=>Object.keys(f.pts).length).length;
   add(det>=.8*n?"ok":"falla","Cuerpo detectado en "+pct(det)+" de los cuadros");
-  const claves=["LEFT_SHOULDER","LEFT_HIP","LEFT_KNEE","LEFT_ANKLE","LEFT_FOOT_INDEX"];
+  const claves=["LEFT_SHOULDER","LEFT_HIP","LEFT_KNEE","LEFT_ANKLE","LEFT_FOOT_INDEX",...(deFrente()?["RIGHT_SHOULDER","RIGHT_HIP","RIGHT_KNEE","RIGHT_ANKLE"]:[])];
   const comp=frames.filter(f=>claves.every(k=>f.pts[k]&&f.pts[k][0]>.02&&f.pts[k][0]<.98&&f.pts[k][1]>.02&&f.pts[k][1]<.98)).length;
-  add(comp>=.8*n?"ok":"falla","Lado "+(ladoDerecho?"derecho":"izquierdo")+" visible y dentro del cuadro en "+pct(comp));
-  { // Un hueco en las gráficas es un punto que el video no dejó ver: cuál, cuándo y qué regla de grabación lo evita.
+  add(comp>=.8*n?"ok":"falla",(deFrente()?"Los dos lados, visibles":"Lado "+(ladoDerecho?"derecho":"izquierdo")+" visible")+" y dentro del cuadro en "+pct(comp));
+  const enFrente=deFrente(); if(enFrente){ const R=analisisFrente(); if(R) FrentePanel.calidad(add,frames,asp,R,tramoUtil(),escalaActual().valor); else add("falla","No se ven los dos lados del cuerpo: no se puede medir de frente"); }
+  else { // Un hueco en las gráficas es un punto que el video no dejó ver: cuál, cuándo y qué regla de grabación lo evita.
     const [i0,i1]=tramoUtil()||[0,n-1], N={SHOULDER:"hombro",ELBOW:"codo",WRIST:"muñeca",HIP:"cadera",KNEE:"rodilla",ANKLE:"tobillo"}, malos=[];
     for(const k in N){ const id="LEFT_"+k; let falta=0,peor=null,a=-1;
       for(let i=i0;i<=i1+1;i++){ const ve=i>i1||frames[i].pts[id];
@@ -360,16 +385,16 @@ function controlCalidad(){
       const q=(frames[a-1]||frames[b]||{pts:{}}).pts["LEFT_"+k], orilla=q&&(q[0]<.05||q[0]>.95||q[1]<.05||q[1]>.95);
       add(falta>.1?"falla":"aviso","No se ve "+N[k]+" en "+Math.max(1,Math.round(falta*100))+"% del movimiento (de "+frames[a].t.toFixed(1)+" a "+frames[Math.min(b,n-1)].t.toFixed(1)+" s): "+
         (orilla?"se sale del cuadro. Graba el cuerpo completo, con margen":"está tapado o borroso. Graba de perfil sin nada enfrente, con buena luz y ropa que contraste")); } }
-  const dos=frames.filter(f=>["HIP","KNEE","ANKLE"].every(k=>f.pts["LEFT_"+k]&&f.pts["RIGHT_"+k])).length;
-  add(dos>=.8*n?"ok":"sd",dos?"Ambas piernas visibles en "+pct(dos)+": la simetría sale solo de esos cuadros":"Lado derecho tapado: simetría sin dato");
+  if(!enFrente){ const dos=frames.filter(f=>["HIP","KNEE","ANKLE"].every(k=>f.pts["LEFT_"+k]&&f.pts["RIGHT_"+k])).length;
+  add(dos>=.8*n?"ok":"sd",dos?"Ambas piernas visibles en "+pct(dos)+": la simetría sale solo de esos cuadros":"Lado derecho tapado: simetría sin dato"); }
   { const a=apoyoVisto(), N={pies:"los pies",manos:"las manos",manosPies:"manos y pies"}, S=$("soporte").value;
-    if(a&&a.en&&$("tipoMov").value!=="desplazamiento") add(SOPORTE_DE[a.en]===S||(a.en==="pies"&&S==="pies,espalda")?"ok":"falla","En el video se queda fijo el apoyo de "+N[a.en]+
+    if(a&&a.en&&S!=="variable"&&$("tipoMov").value!=="desplazamiento") add(SOPORTE_DE[a.en]===S||(a.en==="pies"&&S==="pies,espalda")?"ok":"falla","En el video se queda fijo el apoyo de "+N[a.en]+
       (SOPORTE_DE[a.en]===S||(a.en==="pies"&&S==="pies,espalda")?"":": no coincide con «Se apoya en»")); }
-  if(frente()===null) add("aviso","No se ve hacia dónde mira el atleta: los signos de momento y FRS horizontal no son confiables");
-  const ancho=mediana(frames.map(f=>{const a=f.pts.LEFT_SHOULDER,b=f.pts.RIGHT_SHOULDER,c=f.pts.LEFT_HIP;
+  if(!enFrente&&frente()===null) add("aviso","No se ve hacia dónde mira el atleta: los signos de momento y FRS horizontal no son confiables");
+  if(!enFrente){ const ancho=mediana(frames.map(f=>{const a=f.pts.LEFT_SHOULDER,b=f.pts.RIGHT_SHOULDER,c=f.pts.LEFT_HIP;
     return a&&b&&c?Math.abs(a[0]-b[0])*asp/Math.hypot((a[0]-c[0])*asp,a[1]-c[1]):null;}));
   add(ancho===null?"sd":ancho<=.35?"ok":"aviso",ancho===null?"Perfil: sin dato, no se ven ambos hombros":
-    ancho<=.35?"Vista de perfil":"No parece perfil puro: los ángulos salen deformados");
+    ancho<=.35?"Vista de perfil":"No parece perfil puro: los ángulos salen deformados"); }
   const fps=fsVideo();
   add(fps>=50?"ok":fps>=28?"aviso":"falla",fps.toFixed(0)+" cuadros/s"+(fps>=50?"":fps>=28?": suficiente para gestos lentos, usa 60 en saltos":": menos de 30"));
   add(Math.min(W,Hh)>=1080?"ok":"aviso",W+"×"+Hh+(Math.min(W,Hh)>=1080?"":": se recomienda 1080p"));
@@ -391,10 +416,10 @@ function controlCalidad(){
   if(!rs) add("sd","Ruido de medida: el video es muy corto para estimarlo");
   else{ const mm=esc?rs.ruido*esc*1000:null;
     add(mm===null?"sd":mm<=10?"ok":"aviso","Ruido de los puntos: "+(mm===null?"sin escala":mm.toFixed(0)+" mm")+"; filtro de "+fc.toFixed(2).replace(/0$/,"")+" Hz en todas las gráficas"); }
-  { const c=coherencia(); if(c) add(c.acel>=.7?"ok":c.acel>=.4?"aviso":"falla",(c.acel>=.7?"Gráficas coherentes":"La aceleración trae ruido: léela solo como tendencia")+". Lo que se repite entre repeticiones en "+c.art.toLowerCase()+": ángulo "+c.ang100+"%, velocidad "+c.vel100+"%, aceleración "+c.acel100+"%");
+  if(!enFrente){ const c=coherencia(); if(c) add(c.acel>=.7?"ok":c.acel>=.4?"aviso":"falla",(c.acel>=.7?"Gráficas coherentes":"La aceleración trae ruido: léela solo como tendencia")+". Lo que se repite entre repeticiones en "+c.art.toLowerCase()+": ángulo "+c.ang100+"%, velocidad "+c.vel100+"%, aceleración "+c.acel100+"%");
     if(c?.flojas.length) add("sd","Se mueven poco o sin patrón: "+c.flojas.join(", ").toLowerCase()+". Su aceleración es sobre todo ruido; no la interpretes"); }
   if(fps<4*fc) add("aviso","Se necesitan al menos "+Math.ceil(4*fc)+" cuadros/s para filtrar a "+fc.toFixed(1)+" Hz");
-  const cin=calcularCinetica();
+  const cin=enFrente?null:calcularCinetica();
   if(cin?.faltaCarga) add("falla","No se ven los puntos donde se apoya la carga: cinética sin dato");
   if(cin&&cin.cpCuadros){ const x=cin.cpFuera/cin.cpCuadros;
     add(x<=.05?"ok":x<=.2?"aviso":"falla",x<=.05?"Equilibrio coherente: el centro de presión cae en el apoyo":
@@ -407,7 +432,7 @@ function controlCalidad(){
   return {estado,r};
 }
 function pintarCalidad(){
-  const el=$("calidad"); el.textContent=""; if(ideal){ calcularCinetica(); el.textContent=ideal.texto+(ideal.sinFuerzas?"Sin momentos ni fuerzas: "+ideal.sinFuerzas+".":!calculable()?"Para momentos y fuerzas "+faltaCinetica()+".":ideal.fuera>.05?"El equilibrio sale del apoyo en "+Math.round(ideal.fuera*100)+"% del gesto: toma los momentos como aproximados.":""); return; }
+  const el=$("calidad"); el.textContent=""; if(ideal&&deFrente()){ const R=analisisFrente(); el.textContent=ideal.texto+(R&&R.porque?"Sin momentos de frente: "+R.porque+".":""); return; } if(ideal){ calcularCinetica(); el.textContent=ideal.texto+(ideal.sinFuerzas?"Sin momentos ni fuerzas: "+ideal.sinFuerzas+".":!calculable()?"Para momentos y fuerzas "+faltaCinetica()+".":ideal.fuera>.05?"El equilibrio sale del apoyo en "+Math.round(ideal.fuera*100)+"% del gesto: toma los momentos como aproximados.":""); return; }
   const q=controlCalidad(); if(!q) return;
   const col={ok:"#12693a",aviso:"#7a4600",falla:"#b0183d",sd:"#38506b"}, pre={ok:"Bien",aviso:"Aviso",falla:"Falla",sd:"Sin dato"};
   const t=document.createElement("b"); t.textContent="Control de Calidad: "+q.estado;
@@ -554,14 +579,15 @@ $("procesar").addEventListener("click", async ()=>{
       leidos={a,b,...await LectorVideo.leer(v,{desde:a,hasta:b,estado:t=>{$("estado").textContent=t;},progreso:x=>{$("prog").value=x;}})};
     const {paso,medido}=leidos, cuadros=leidos.cuadros.filter(f=>f.t>=a-paso/2&&f.t<b);
     // El lado que da a la cámara es el que se mide; el otro queda tapado.
-    const derecho=LectorVideo.ladoVisible(cuadros)==="RIGHT_";
+    // De frente se miden los dos y no se intercambian.
+    const plF=$("plano").value, derecho=!(plF==="frente"||plF==="auto"&&vistaDe(cuadros))&&LectorVideo.ladoVisible(cuadros)==="RIGHT_";
     frames=derecho?LectorVideo.cambiarLado(cuadros):cuadros; pasoCuadro=paso; rotularLado(derecho);
     $("prog").hidden=true; v.currentTime=a;
     const conDet=frames.filter(f=>Object.keys(f.pts).length).length;
     window.__estadoHML=`${frames.length} cuadros analizados, detección en ${conDet}.`;
     $("estado").textContent=window.__estadoHML+` ${(1/paso).toFixed(1)} cuadros/s`+
       (medido?" medidos.":" supuestos: el navegador no permite medirlos; los tiempos y velocidades dependen de ese dato.");
-    analizando=false; $("estado").textContent+=sugerirMovimiento();
+    analizando=false; $("estado").textContent+=(deFrente()?" Vista de frente.":"")+sugerirMovimiento();
     dibujar(); grafica(); resumen();
   }catch(err){
     leidos=null; $("estado").textContent="Error al analizar: "+err.message+". Si el video es HEVC, conviértelo a H.264 y vuelve a subirlo.";
@@ -652,6 +678,7 @@ function dibujar(){
     ctx.strokeStyle="#141517"; ctx.lineWidth=1.2;
     ctx.beginPath(); ctx.arc(p[0],p[1],3,0,7); ctx.fill(); ctx.stroke();
   }
+  if(deFrente()){ lecturasFrente(f,P,ox,oy,dw,dh); return; }
   const nums=$("nums"); nums.innerHTML="";
   for(const nombre of activos("ang",ANGULOS)){
     const a=angulo(f.pts,ANGULOS[nombre].p);
@@ -734,6 +761,18 @@ function dibujar(){
     for(const k of ["SHOULDER","ELBOW","WRIST","HIP","KNEE","ANKLE"]) for(const l of ["LEFT_","RIGHT_"]){ const p=Q(l+k); if(!p) continue;
       g.beginPath();g.arc(p[0],p[1],3.4*dp,0,7);g.fillStyle="#141517";g.fill();g.strokeStyle="#f2f3f4";g.lineWidth=1.5*dp;g.stroke(); }
   } }
+}
+/* Lo mismo que dibujar(), pero con las medidas de frente. */
+function lecturasFrente(f,P){
+  const R=analisisFrente(), i=frames.indexOf(f), mc=$("mecanismo"); if(ideal) pintarIdeal(f);
+  if(!R){ for(const id of ["nums","numsCinetica","numsCinematica"]) $(id).innerHTML='<div class="num"><b>sin dato</b><span>No se ven los dos lados</span></div>'; return; }
+  const t=FrentePanel.lecturas(R,i); $("numsCinematica").innerHTML=t.cinematica; $("numsCinetica").innerHTML=t.cinetica; $("nums").innerHTML=t.angulos; $("medidas").textContent="";
+  if(ideal) return;
+  if($("verEtiquetas").checked){ ctx.font="600 11.5px Inter,sans-serif"; ctx.lineWidth=3; ctx.strokeStyle="rgba(0,0,0,.75)"; const pon=(t,p,c)=>{ if(!p) return; ctx.strokeText(t,p[0]+7,p[1]-7); ctx.fillStyle=c||"#fff"; ctx.fillText(t,p[0]+7,p[1]-7); };
+    for(const [s,l] of [["L","LEFT_"],["R","RIGHT_"]]) for(const [a,n] of [["rodilla","KNEE"],["cadera","HIP"],["hombro","ELBOW"]]){ const x=R.ang[a][s][i]; if(x!==null) pon((Math.round(x)||0)+"°",P(l+n)); }
+    const F=R.F[i]; if(F&&F.R) for(const [s,l] of [["L","LEFT_"],["R","RIGHT_"]]){ const m=F.R.mano[s]>F.R.pie[s], w=m?F.R.mano[s]:F.R.pie[s]; if(w>.01) pon(Math.round(w*100)+" %",P(l+(m?"WRIST":"HEEL")),"#5fd0dd"); } }
+  const g=mc.getContext("2d"), cj=mc.getBoundingClientRect(), dp=window.devicePixelRatio||1, W=Math.round(cj.width*dp), H=Math.round(cj.height*dp); if(!W||!H) return;
+  if(mc.width!==W||mc.height!==H){mc.width=W;mc.height=H;} g.clearRect(0,0,W,H); FrentePanel.mecanismo(g,W,H,R,i,dp);
 }
 /* Reps: el fondo es el punto de mayor flexión. Manda la cadera (< 90°);
    si no hay, rodilla y luego codo (press, dominada, lagartija). */
@@ -884,7 +923,7 @@ function rangoContraCapacidad(p){
       (m!==null&&m>cap[k]+5?" (supera lo medido: revisa la medida o la vista de perfil)":"");});
 }
 function resumen(){
-  if(!frames.length) return;
+  if(!frames.length) return; if(deFrente()) return resumenFrente();
   const {art,reps}=detectarReps(); window.__repsHML=reps;
   const rod=serie("Rodilla izq",true), cad=serie("Cadera izq",true), codo=serie("Codo izq",true);
   const pico=a=>{const x=a.filter(q=>q!==null).map(Math.abs);return x.length?Math.round(Math.max(...x))+"°/s":"sin dato";};
@@ -901,6 +940,14 @@ function resumen(){
   grafica(); $("aVectorial").hidden=$("verVeredicto").hidden=false;
   mostrarVeredicto({art,reps,porRep,rodilla:enGrados(romDe(rod)),cadera:enGrados(romDe(cad)),
     simRodilla:simetria("Rodilla"),simCadera:simetria("Cadera")});
+}
+function repsFrente(R){ const u=tramoUtil(); return FrentePanel.reps(R,pasosF()).filter(r=>!u||r.m>=u[0]&&r.m<=u[1]); }
+function resumenFrente(){
+  const R=analisisFrente(); if(!R){ $("estado").textContent="No se ven los dos lados del cuerpo: no se puede medir de frente. Si es de perfil, elígelo en «Vista del video»."; grafica(); return; }
+  const L=repsFrente(R), q=controlCalidad(), malas=q?q.r.filter(x=>x.nivel==="falla"||x.nivel==="aviso").map(x=>x.t):[]; window.__repsHML=L.map(r=>({t:frames[r.m].t,i:r.m})); grafica(); $("aVectorial").hidden=$("verVeredicto").hidden=false;
+  mostrarVeredicto({texto:FrentePanel.veredicto(R,L,{movimiento:$("movimiento").value?MovimientosHML[$("movimiento").value].nombre:"",alterna:pasosF(),pie:[
+    "Contexto: carga "+($("carga").value===""?"sin declarar":cargaKg()+" kg")+" · cámara "+($("distancia").value?$("distancia").value+" m":"sin dato")+(camaraMovil()?", en movimiento":", fija")+" · apoyo en "+$("soporte").selectedOptions[0].textContent.split(":")[0].toLowerCase()+".",
+    "Control de Calidad: "+(q?q.estado+(malas.length?" ("+malas.join("; ")+")":""):"sin dato")+"."]})});
 }
 const SYNC_URL_PANEL="https://script.google.com/macros/s/AKfycbxUxo52yWpfhycNwKl5d1ZDqwomUd5RdUFFh-ReHW5h0yNB8rvIeBHcYWPC3bT6UdhuKA/exec";
 let ultimoVeredicto=""; const decirVeredicto=t=>{ultimoVeredicto=t;$("veredictoTexto").textContent=t;};
@@ -925,8 +972,8 @@ function lecturaMecanica({art,reps}){
   return partes.length?["Lectura mecánica: "+partes.join("; ")+"."]:[];
 }
 async function mostrarVeredicto(d){
-  const rango=rangoContraCapacidad(perfilAnalisis), q=controlCalidad(), malas=q?q.r.filter(x=>x.nivel==="falla"||x.nivel==="aviso").map(x=>x.t):[];
-  const texto=[
+  const rango=d.texto?[]:rangoContraCapacidad(perfilAnalisis), q=d.texto?null:controlCalidad(), malas=q?q.r.filter(x=>x.nivel==="falla"||x.nivel==="aviso").map(x=>x.t):[];
+  const texto=d.texto||[
     ...($("movimiento").value?["Movimiento: "+MovimientosHML[$("movimiento").value].nombre+"."]:[]),
     "Reps detectadas: "+d.reps.length+(d.art?", contadas por "+d.art.toLowerCase():"")+", en "+frames.length+" cuadros analizados"+(recorte.a>.05||recorte.b<v.duration-.05?" (recorte de "+recorte.a.toFixed(1)+" a "+recorte.b.toFixed(1)+" s)":"")+"."+(tramoUtil()&&(tramoUtil()[0]||tramoUtil()[1]<frames.length-1)?" Se midió de "+frames[tramoUtil()[0]].t.toFixed(1)+" a "+frames[tramoUtil()[1]].t.toFixed(1)+" s, con el apoyo quieto.":""),
     ...d.porRep,
@@ -964,10 +1011,14 @@ $("verVeredicto").addEventListener("click",()=>{ $("veredictoTexto").textContent
    Análisis Vectorial, con la carga y el perfil. */
 /* Solo la simulación ideal: movimiento, carga y dónde nace el peso, sin video. */
 $("verIdeal").addEventListener("click",()=>{
-  const q=new URLSearchParams({ideal:$("movimiento").value,en:$("cargaEn").value}); if(cargaKg()>0) q.set("kg",cargaKg());
+  const q=new URLSearchParams({ideal:$("movimiento").value,en:$("cargaEn").value}); if(cargaKg()>0) q.set("kg",cargaKg()); if(deFrente()) q.set("plano","frente");
   v.pause(); const u="analisis-vectorial.html?"+q; if(!window.open(u,"_blank")) location.href=u;
 });
 $("aVectorial").addEventListener("click",()=>{
+  if(deFrente()){ const R=analisisFrente(); if(!R) return; if(perfilAnalisis&&perfilActual?.clave!==perfilAnalisis.clave){ $("estado").textContent="Este video se analizó con otro perfil. Vuelve a analizarlo antes de enviarlo."; return; }
+    idEnviado=String(Date.now()); limpiarContraste();
+    if(!PerfilAtleta.sesion.guardar("videoFrente",{id:idEnviado,clave:perfilActual?.clave||null,cargaKg:cargaKg()||null,masa:parseFloat($("masa").value)||null,sexo:$("sexo").value||null,mov:$("movimiento").value||null,cargaEn:$("cargaEn").value,soporte:$("soporte").value,...FrentePanel.paraVectorial(R.V,tramoUtil()||[0,frames.length-1],R.factor||1)})){ $("estado").textContent="El navegador no permite pasar datos entre páginas en este modo."; return; }
+    v.pause(); if(!window.open("analisis-vectorial.html?real=frente","_blank")) location.href="analisis-vectorial.html?real=frente"; return; }
   const serie=LectorVideo.mecanismo(frames,v.videoWidth,v.videoHeight,corteHz());
   if(perfilAnalisis&&perfilActual?.clave!==perfilAnalisis.clave){
     $("estado").textContent="Este video se analizó con otro perfil. Vuelve a analizarlo antes de enviarlo.";return;}
@@ -1043,7 +1094,9 @@ function calcularCinetica(){
   return cineticaCache=r;
 }
 function grafica(){
-  $("tituloGraficas").textContent="Análisis cinemático y cinético"+(ideal?" · técnica ideal":frames.length?" · lado "+(ladoDerecho?"derecho":"izquierdo"):"");
+  $("tituloGraficas").textContent="Análisis cinemático y cinético"+(ideal?" · técnica ideal"+(deFrente()?" de frente":""):frames.length&&deFrente()?" · de frente":frames.length?" · lado "+(ladoDerecho?"derecho":"izquierdo"):"");
+  $("ang").closest(".col").hidden=deFrente(); // esos ángulos solo se leen de perfil
+  if(deFrente()) return FrentePanel.SERIES.forEach((sd,i)=>graficaFrente(lienzos[i],sd,FrentePanel.VACIO[i]));
   SERIES_INDIVIDUALES.forEach((sd,i)=>graficaIndividual(lienzos[i],sd));
 }
 window.addEventListener("resize",()=>grafica());
@@ -1061,6 +1114,15 @@ function graficaIndividual(cv,sd){
   cv.lectura=GraficasHML.dibujar(cv,{...o,x0:ts[0],x1:ts[ts.length-1],cursor:sobre??v.currentTime,grados:sd.unidad==="°",
     dominio:sd.grupo==="Ángulos"?[0,180]:null,marcas:(window.__repsHML||[]).map(q=>q.t),fx:t=>t+" s",
     series:series.map(x=>({nombre:x.nombre.replace(/ (izq|der)$/,""),c:x.c,x:ts,y:x.vals.slice(util[0],util[1]+1)}))});
+}
+function graficaFrente(cv,sd,vacio){
+  const o={titulo:sd.titulo,unidad:sd.unidad==="°"?"grados":sd.unidad}, pinta=m=>{ cv.lectura=GraficasHML.dibujar(cv,{...o,mensaje:m}); };
+  if(!frames.length){ cv.lectura=GraficasHML.dibujar(cv,{...o,vacio}); return; }
+  const R=analisisFrente(); if(!R) return pinta("Sin dato: no se ven los dos lados"); const s=sd.series(R);
+  if(!s||sd.grupo==="Momento"&&R.porque) return pinta("Sin dato: "+(sd.grupo==="Momento"?R.porque:sd.falta)); if(!s.some(x=>x.vals.some(a=>a!==null&&isFinite(a)))) return pinta("Sin dato");
+  const u=tramoUtil()||[0,frames.length-1], ts=frames.slice(u[0],u[1]+1).map(f=>f.t), Y=s.map(x=>x.vals.slice(u[0],u[1]+1)), T=Y.flat().filter(a=>a!==null&&isFinite(a)), a=Math.min(...T), b=Math.max(...T), min={"°":20,"%":40,cm:10,"N·m":20,"":.5}[sd.unidad], m=(a+b)/2;
+  // Escala mínima: un temblor de 2° no debe verse como un gran movimiento.
+  cv.lectura=GraficasHML.dibujar(cv,{...o,x0:ts[0],x1:ts[ts.length-1],cursor:sobre??v.currentTime,grados:sd.unidad==="°",dominio:sd.grupo==="Reparto"?[0,100]:b-a<min?[m-min/2,m+min/2]:null,marcas:(window.__repsHML||[]).map(q=>q.t),fx:t=>t+" s",series:s.map((x,i)=>({nombre:x.nombre,c:x.c,x:ts,y:Y[i]}))});
 }
 const ESLABONES=[["Tronco","LEFT_HIP","LEFT_SHOULDER","#dcdfe2"],["Brazo","LEFT_SHOULDER","LEFT_ELBOW","#1aa6b7"],
 ["Antebrazo","LEFT_ELBOW","LEFT_WRIST","#5c80f2"],["Fémur","LEFT_HIP","LEFT_KNEE","#72b02f"],["Tibia","LEFT_KNEE","LEFT_ANKLE","#dc3d55"]];
@@ -1186,14 +1248,16 @@ function cerrarIdeal(){
 }
 function pintarIdeal(f){
   const mc=$("mecanismo"), cj=mc.getBoundingClientRect(), dp=window.devicePixelRatio||1, W=Math.round(cj.width*dp), H=Math.round(cj.height*dp); if(!W||!H) return;
-  if(mc.width!==W||mc.height!==H){mc.width=W;mc.height=H;} else if(ideal.pintado===f) return;
-  const g=mc.getContext("2d"); g.clearRect(0,0,W,H); ideal.motor.pintar(g,W,H,f.fase,ideal.caja,dp); ideal.pintado=f;
+  if(mc.width!==W||mc.height!==H){mc.width=W;mc.height=H;} else if(ideal.pintado===f&&ideal.pintadoF===deFrente()) return; ideal.pintadoF=deFrente();
+  const g=mc.getContext("2d"); g.clearRect(0,0,W,H); deFrente()?ideal.motor.pintarFrente(g,W,H,f.fase,dp):ideal.motor.pintar(g,W,H,f.fase,ideal.caja,dp); ideal.pintado=f;
 }
 function avanzarIdeal(ahora){
   if(!ideal) return; const dt=ideal.ultimo?Math.min(.1,(ahora-ideal.ultimo)/1000):0; ideal.ultimo=ahora;
   if(!v.paused) v.currentTime+=dt*v.playbackRate; if(v.currentTime>ideal.fin||v.currentTime<0) v.currentTime=0;
   const t=v.paused?"Reproducir":"Pausar"; if($("idealPausa").textContent!==t) $("idealPausa").textContent=t;
 }
+/* Cambiar la vista con un video ya analizado repite solo las cuentas. */
+$("plano").addEventListener("change",()=>{ if(!ideal&&leidos&&frames.length) $("procesar").click(); });
 $("reproducirIdeal").addEventListener("click",()=>reproducirIdeal(false));
 $("idealPausa").addEventListener("click",()=>{ v.paused?v.play():v.pause(); });
 $("idealCerrar").addEventListener("click",cerrarIdeal);
@@ -1235,7 +1299,7 @@ usarPerfil(null); enlacePerfil.restaurar();
 let ultimaFirma="";
 (function loop(ahora){ avanzarIdeal(ahora||0); dibujar();
   if(!analizando){
-    const firma=[ideal?ideal.mov:"",v.currentTime,sobre,ladoDerecho,frames.length,frames[0]?.t,$("masa").value,$("sexo").value,$("distancia").value,$("camara").value,$("tibia").value,$("tipoMov").value,$("apoyo").value,$("soporte").value,$("carga").value,$("cargaEn").value,$("filtro").value,
+    const firma=[ideal?ideal.mov:"",deFrente(),v.currentTime,sobre,ladoDerecho,frames.length,frames[0]?.t,$("masa").value,$("sexo").value,$("distancia").value,$("camara").value,$("tibia").value,$("tipoMov").value,$("apoyo").value,$("soporte").value,$("carga").value,$("cargaEn").value,$("filtro").value,
       $("filtrar").checked,(window.__repsHML||[]).length,activos("ang",ANGULOS).join()].join("|");
     if(firma!==ultimaFirma){ ultimaFirma=firma; pintarCalidad(); grafica(); }
   }

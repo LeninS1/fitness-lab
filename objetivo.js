@@ -23,8 +23,9 @@ const AISLA = { bicepsCurl:"codo", hammerCurl:"codo", overheadTriceps:"codo", tr
   hipThrust:"cadera", gluteBridge:"cadera", rdl:"cadera", goodMorning:"cadera", singleLegRdl:"cadera", bulgarianSquat:"cadera",
   bentRow:"hombro", pendlayRow:"hombro", dbRow:"hombro", seatedRow:"hombro", latPulldown:"hombro", benchPress:"hombro", dbBenchPress:"hombro", inclineBenchPress:"hombro", backExtension:"cadera" };
 const DE_FAMILIA = { sentadillas:"rodilla", desplantes:"cadera", traccion:"cadera", press:"hombro", cadera:"cadera", brazos:"codo", manos:"hombro", kb:"rodilla", core:"cadera" };
-/* Codos que se abren hacia los lados: de perfil ese giro no se ve y el reparto
-   entre hombro y codo saldría falso. */
+/* Codos que se abren hacia los lados: de perfil ese giro no se ve. De
+   frente sí, pero el reparto entre hombro y codo depende de cuánto se empuja la
+   barra de lado, y eso no lo da un video (PMC10458411): sigue sin dato. */
 const FUERA_DE_PLANO = ["benchPress", "dbBenchPress", "inclineBenchPress", "facePull", "latPulldown", "pullUp", "chestToBar", "strictBarMuscleUp", "strictRingMuscleUp", "hspu", "shoulderPress", "dbShoulderPress", "sotsPress"];
 const puesto = PerfilAtleta.sesion.leer("objetivos") || {};
 const mv = k => MOVIMIENTOS[k];
@@ -59,7 +60,7 @@ function reparto(){
 }
 const sinDato = a => { const m = movimientoActual(), b = Object.assign({}, a); if (m.tobilloSinDato) b.tobillo = null; if (m.hombroSinDato) b.hombro = null; return b; };
 /* Por qué no hay reparto, en palabras. */
-const motivo = k => fuerzaAnulada() ? "Sin dato en patrones." : MotorHML.rapido(k) ? "Sin dato en gestos rápidos." : FUERA_DE_PLANO.includes(k) ? "Sin dato: los codos se abren hacia los lados y de perfil no se mide."
+const motivo = k => fuerzaAnulada() ? "Sin dato en patrones." : MotorHML.rapido(k) ? "Sin dato en gestos rápidos." : FUERA_DE_PLANO.includes(k) ? "Sin dato: entre hombro y codo depende de cuánto empujas la barra de lado, y eso no se ve en video."
   : !(estado.masaKg > 0) ? "Sin dato: falta el peso del cuerpo." : mv(k).dirF && !(estado.F > 0) ? "Sin dato: falta la fuerza." : "Sin dato: aquí no hay recorrido, solo se sostiene.";
 window.ObjetivoHML = { comoRendimiento(fn){ rendir = true; try { return fn(); } finally { rendir = false; } }, motivo, fuera:k => FUERA_DE_PLANO.includes(k), ARTS, N, puede, modo, zona, aisla, vigente, poner, costo, repartir, reparto, firma:() => JSON.stringify(puesto) };
 })();

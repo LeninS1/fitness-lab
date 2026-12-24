@@ -238,3 +238,20 @@ ventaja mecánica y proporciones como antes.
 | Konrad, Bompa, Baar, Schumann, Feng | Texto completo, consulta dirigida | Sin impacto en el cálculo |
 | Robertson, Hamill, Oppenheim, guía CrossFit L1 | Solo las primeras ~80 págs. en esta pasada | Sin cambios; lo citado antes no se releyó |
 | Waldron, Kapandji, Hibbeler, Shigley | No accesibles en esta pasada (más de 10 MB) | Sin dato |
+
+## Plano frontal (24 Dic 2026)
+
+| Fuente | Qué se usó |
+|---|---|
+| Winter, 4.ª ed., ec. 5.10 y §7.4.3 | Equilibrio de lado a lado; papel de los abductores de cadera |
+| Neumann, 1.ª ed., p. 404 | Rango de cadera: abducción 40°, aducción 25° |
+| Knudson, p. 43 | Definición de valgo |
+| Ávila et al. | Anchuras de hombros y cadera, para revisar proporciones |
+| PMC4356512; Seidel 1995 | Distancia entre centros de cadera |
+| Escamilla 2001 | Anchos de postura en sentadilla |
+| PMC6050697 | La rodilla sigue la punta del pie en sentadilla |
+| PMC4275194 | Error del FPPA en 2D: 2.1° en la sesión, 3.8° entre sesiones |
+| PMC4890697 | KASR en 2D contra 3D |
+| PMC9718689 | Límite: el FPPA explica poco del valgo 3D en algunos gestos |
+| PMC10458411 | Dirección de la fuerza en bench según el agarre |
+| Noteboom 2024, *Front Physiol* | Anchos de agarre en bench; solo resumen, no el texto completo |
