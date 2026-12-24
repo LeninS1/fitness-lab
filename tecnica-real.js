@@ -332,15 +332,19 @@ $("realRep").addEventListener("change", () => { real.sel = +$("realRep").value; 
    velocidad. */
 const CARGAN = { pies:["tobillo","rodilla","cadera"], manos:["hombro","codo"], "pies,espalda":["rodilla","cadera"], "pies,manos":["hombro","codo"], pelvis:["cadera"] };
 function contraste(){
-  const firma = encuadre().firma.split("|").slice(0, -2).join("|") + estado.masaKg + estado.sexo + estado.F;
+  const firma = encuadre().firma.split("|").slice(0, -2).join("|") + estado.masaKg + estado.sexo + estado.F + ObjetivoHML.firma();
   if (real.contra && real.contra.firma === firma) return real.contra;
-  const c = real.contra = { firma, reps:[] }, tM = real.guia.tM, g = real.guia.art, cargan = CARGAN[(movimientoActual().resolver === "guion" ? MotorHML.soportes(MotorHML.estadoEn(estadoMov.nombre, tM)) : soportes()).join()] || CARGAN.pies;
+  const c = real.contra = { firma, reps:[], zona:ObjetivoHML.aisla(estadoMov.nombre) }, tM = real.guia.tM, g = real.guia.art, cargan = CARGAN[(movimientoActual().resolver === "guion" ? MotorHML.soportes(MotorHML.estadoEn(estadoMov.nombre, tM)) : soportes()).join()] || CARGAN.pies;
   const q = idealEn(tM), a0 = idealEn(0), medir = p => ({ a:angulos(p.pose, p.raiz), M:p.pose.every(x => x !== null) && pesoPropioMj() ? conPose(p.pose, p.raiz, momentosTotales) : null });
   const costo = M => { const x = M && cargan.map(n => Math.abs(M[ARTS.indexOf(n) + 1])); return !x || x.some(v => !isFinite(v)) || cargan.some(n => M[ARTS.indexOf(n) + 1] === null) ? null : Math.max(...x) + .1 * x.reduce((s, v) => s + v, 0); };
   const I = c.ideal = medir(q), inicio = angulos(a0.pose, a0.raiz)[g], rango = Math.abs(I.a[g] - inicio), cI = costo(I.M), sel = real.sel;
   c.cargan = cargan;
+  // Aislamiento: qué parte del trabajo hace la zona en cada repetición.
+  const reparte = fn => ObjetivoHML.repartir(Array.from({ length:ObjetivoHML.N + 1 }, (_, i) => medir(fn(i / ObjetivoHML.N))));
+  const reparteSi = c.zona && !ObjetivoHML.fuera(estadoMov.nombre);
+  if (reparteSi) c.ideal.R = reparte(idealEn);
   if (!rep().clip) real.reps.forEach((_, k) => { real.sel = k; const m = medir(medidaEn(tM)), m0 = angulos(medidaEn(0).pose, 0)[g], cR = costo(m.M);
-    c.reps.push({ a:m.a, M:m.M, eficacia:m.a[g] === null || m0 === null || !(rango > 5) ? null : Math.abs(m.a[g] - m0) / rango * 100, extra:movimientoActual().balistico || cR === null || !(cI > 1) ? null : (cR / cI - 1) * 100 }); });
+    c.reps.push({ a:m.a, M:m.M, R:reparteSi ? reparte(medidaEn) : null, eficacia:m.a[g] === null || m0 === null || !(rango > 5) ? null : Math.abs(m.a[g] - m0) / rango * 100, extra:movimientoActual().balistico || cR === null || !(cI > 1) ? null : (cR / cI - 1) * 100 }); });
   real.sel = sel;
   return c;
 }
@@ -349,8 +353,22 @@ const firmado = (x, u) => x === null ? "—" : (x > 0 ? "+" : x < 0 ? "−" : ""
 function pintarEficacia(){
   const c = contraste(), r = c.reps[real.sel], n = c.reps.length;
   $("efRango").textContent = !r || r.eficacia === null ? "—" : Math.round(r.eficacia) + "%";
+  const z = c.zona, parte = q => q && q.R && q.R[z] !== null ? Math.round(q.R[z] * 100) : null, pc = x => x === null ? "—" : x + "%";
+  $("efCostoTxt").textContent = z ? "Aislamiento · trabajo de " + z + (parte(c.ideal) === null ? "" : ", ideal " + pc(parte(c.ideal))) : "Eficiencia · esfuerzo contra la ideal";
+  if (z){ $("efCosto").textContent = pc(r ? parte(r) : null); $("efReps").textContent = n < 2 || parte(c.reps[0]) === null || parte(c.reps[n - 1]) === null ? "—" : pc(parte(c.reps[0])) + " → " + pc(parte(c.reps[n - 1])); return; }
   $("efCosto").textContent = !r ? "—" : firmado(r.extra, "%");
   $("efReps").textContent = n < 2 || c.reps[0].extra === null || c.reps[n - 1].extra === null ? "—" : firmado(c.reps[0].extra, "%") + " → " + firmado(c.reps[n - 1].extra, "%");
+}
+/* Aislamiento: gastar en la zona es lo que se busca; se avisa cuando el
+   trabajo se va a otra articulación o cuando la serie lo va repartiendo.
+   Diferencias de 8 puntos o más: decisión HML. */
+function textoAislamiento(c, L){
+  const z = c.zona, I = c.ideal.R, V = c.reps.map(r => r.R).filter(r => r && r[z] !== null), n = V.length, p = x => Math.round(x * 100); L.push("Objetivo: aislar " + z + ".");
+  if (!n || !I || I[z] === null) return void L.push(ObjetivoHML.fuera(estadoMov.nombre) ? "Aislamiento: sin dato; los codos se abren hacia los lados y de perfil no se mide." : "Aislamiento: sin dato; faltan masa, sexo, carga o ver alguna articulación.");
+  const m = a => prom(V.map(r => r[a])); L.push("Aislamiento: " + z + " hace " + p(m(z)) + "% del trabajo; en la ideal, " + p(I[z]) + "%" + (n > 1 ? "; de la primera a la última, " + p(V[0][z]) + "% a " + p(V[n - 1][z]) + "%" : "") + ".");
+  const d = ObjetivoHML.ARTS.filter(a => a !== z && m(a) !== null).map(a => [a, m(a) - (I[a] || 0)]).filter(q => q[1] >= .08).sort((a, b) => b[1] - a[1]);
+  if (d.length) L.push("Compensa con " + d.slice(0, 2).map(q => q[0] + " (+" + p(q[1]) + " puntos)").join(" y ") + ".");
+  if (n > 2 && V[0][z] - V[n - 1][z] >= .08) L.push("Conforme avanza la serie, la zona trabaja menos: el esfuerzo se va a otro lado.");
 }
 /* Texto que regresa al Panel: qué tan lejos queda de la ideal en todas las
    repeticiones y qué corregir, de mayor a menor diferencia. */
@@ -359,8 +377,8 @@ function textoContraste(){
   const ef = prom(c.reps.map(r => r.eficacia)), ex = prom(c.reps.map(r => r.extra)), L = ["Contraste con la técnica ideal · " + mov + " · " + n + (n === 1 ? " repetición" : " repeticiones") + "."];
   L.push("Ideal: " + TecnicaIdeal.nota(estadoMov.nombre) + ", con " + origenMedidas() + ".");
   if (ef !== null) L.push("Eficacia: logra " + Math.round(ef) + "% del recorrido de " + real.guia.art + " de la ideal.");
-  L.push(movimientoActual().balistico ? "Eficiencia: sin dato; en un gesto rápido el momento estático no la mide." : ex === null ? "Eficiencia: sin dato; faltan masa, sexo o carga." : "Eficiencia: en el punto clave el esfuerzo es " + firmado(ex, "%") + " contra la ideal" + (n > 1 ? "; de la primera a la última, " + firmado(c.reps[0].extra, "%") + " a " + firmado(c.reps[n - 1].extra, "%") : "") + ".");
-  if (ex !== null && ex < -5 && ef !== null && ef < 90) L.push("Cuesta menos porque recorre menos, no por mejor técnica.");
+  if (c.zona) textoAislamiento(c, L); else L.push(movimientoActual().balistico ? "Eficiencia: sin dato; en un gesto rápido el momento estático no la mide." : ex === null ? "Eficiencia: sin dato; faltan masa, sexo o carga." : "Eficiencia: en el punto clave el esfuerzo es " + firmado(ex, "%") + " contra la ideal" + (n > 1 ? "; de la primera a la última, " + firmado(c.reps[0].extra, "%") + " a " + firmado(c.reps[n - 1].extra, "%") : "") + ".");
+  if (!c.zona && ex !== null && ex < -5 && ef !== null && ef < 90) L.push("Cuesta menos porque recorre menos, no por mejor técnica.");
   const d = ARTS.filter(seJuzga).map(a => { const x = c.reps.map(r => r.a[a] === null || c.ideal.a[a] === null ? null : vuelta(r.a[a] - c.ideal.a[a])), m = prom(x), v = x.filter(q => q !== null);
     return { a, m, min:Math.min(...v), max:Math.max(...v), I:c.ideal.a[a] }; }).filter(x => x.m !== null && Math.abs(x.m) >= 8 && x.min * x.max > 0).sort((x, y) => Math.abs(y.m) - Math.abs(x.m)).slice(0, 3);
   L.push(d.length ? "Qué corregir (se repite en todas):" : "Ninguna articulación se aparta más de 8° de la ideal de forma constante.");

@@ -667,7 +667,7 @@
   main .eficacia .num b,main .colCentro>section:last-child .optBoxes .num b{display:block;background:none;border:0;padding:0;font-size:19px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
   main .colCentro>section:last-child .optBoxes .num b{font-size:15px}
   main .eficacia .num span,main .optBoxes .num span{margin-top:3px;font-size:11px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;white-space:normal;line-height:1.35}
-  main .colCentro>section:last-child .optGrid{grid-template-rows:auto auto 1fr;gap:8px}
+  main .colCentro>section:last-child .optGrid{grid-template-rows:auto auto auto auto 1fr;gap:8px}
   main .colCentro>section:last-child .optMejoras{line-height:1.6;font-size:12.5px}
   main .emgGrid{gap:0}
   main .emgFila{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0}
@@ -739,6 +739,10 @@
   .rm label{display:inline-flex;align-items:center;gap:5px}.rm small{display:block;margin-top:5px;font-size:11px;line-height:1.4;color:var(--muted)}
   main .rm input[type=number]{width:54px;height:28px;padding:0 5px;box-sizing:border-box;text-align:center;-moz-appearance:textfield;appearance:textfield}
   .vectorGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  main .metaModo{display:grid;grid-template-columns:1fr 1fr;height:32px;padding:2px;box-sizing:border-box}main .metaModo button,main #zonas button{padding:0 4px;height:auto;min-width:0}
+  main .metaModo button:disabled,main #zonas button:disabled{opacity:.45;cursor:not-allowed}main .optFila>.modo[hidden]{display:none}
+  .reparto>span{font-size:11.5px;color:var(--muted)}.repartoBarra{display:flex;gap:2px;height:12px;margin:5px 0 6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+  .repartoLista{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px;color:var(--text)}.repartoLista i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}.repartoLista .meta{font-weight:700}
   @media(min-width:1221px) and (max-width:1450px){.colv{--n:10.5px}.colNombre{font-size:10.5px;letter-spacing:-.02em}.consola{gap:8px}.fuerzaBloque{gap:10px}.fuerzaLado{width:92px}}
   @media(max-width:640px){.consola{flex-direction:column;gap:14px}.fuerzaZona{border-left:0;border-top:1px solid var(--line);padding:10px 0 0;max-width:270px}.colNombre{font-size:9.5px;letter-spacing:-.03em}.colMax,.colMin{left:calc(50% + 12px);font-size:8px}.colRiel{width:16px}.fuerzaLado{flex:1;max-width:200px}main .consola input[type=number]{font-size:11px;max-width:38px}}
 </style>
@@ -791,7 +795,7 @@
         <button id="realEnviar" type="button">Enviar contraste al Panel</button><button class="sec" id="realQuitar" type="button">Quitar</button></div>
       <table><thead><tr><th>Flexión (°)</th><th>Tobillo</th><th>Rodilla</th><th>Cadera</th><th>Hombro</th><th>Codo</th></tr></thead><tbody id="cmpCuerpo"></tbody></table>
       <div class="eficacia"><div class="num"><b id="efRango">—</b><span>Eficacia · recorrido logrado</span></div>
-        <div class="num"><b id="efCosto">—</b><span>Eficiencia · esfuerzo contra la ideal</span></div>
+        <div class="num"><b id="efCosto">—</b><span id="efCostoTxt">Eficiencia · esfuerzo contra la ideal</span></div>
         <div class="num"><b id="efReps">—</b><span>Primera a última repetición</span></div></div>
       <div class="cmNota" id="cmpNota"></div>
     </div>
@@ -853,8 +857,13 @@
     <section class="card">
       <h3>Técnica óptima</h3>
       <div class="optGrid">
+        <div class="modo metaModo" id="metaModo" role="group" aria-label="Qué busca la técnica">
+          <button type="button" data-meta="rendimiento" title="Cumplir el movimiento con el menor esfuerzo">Rendimiento</button>
+          <button type="button" data-meta="aislamiento" title="Que una zona haga la mayor parte del trabajo">Aislamiento</button>
+        </div>
         <div class="optFila">
-          <div class="modo" role="group" aria-label="Objetivo">
+          <div class="modo" id="zonas" role="group" aria-label="Zona que se quiere trabajar" hidden></div>
+          <div class="modo" id="protege" role="group" aria-label="Objetivo">
             <button type="button" data-objetivo="equilibrado" class="on" title="Reparto equilibrado">Equilibrado</button>
             <button type="button" data-objetivo="cadera" title="Proteger cadera">Cadera</button>
             <button type="button" data-objetivo="rodilla" title="Proteger rodilla">Rodilla</button>
@@ -863,6 +872,7 @@
           <button class="sec" id="optPoseActual" type="button" title="Usar pose actual como técnica actual">Pose actual</button>
           <button class="sec" id="optAplicar" type="button" disabled title="Aplicar pose óptima">Aplicar</button>
         </div>
+        <div class="reparto" id="reparto"><span id="repartoTitulo">Quién hace el trabajo</span><div class="repartoBarra" id="repartoBarra"></div><div class="repartoLista" id="repartoLista"></div></div>
         <div class="optBoxes">
           <div class="num"><b id="optEnvTronco">—</b><span>Envolvente tronco θ₃</span></div>
           <div class="num"><b id="optEnvRodilla">—</b><span>Envolvente rodilla θ₁</span></div>
@@ -946,14 +956,15 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dicp"></script>
-<script src="apoyos.js?v=24dicp"></script>
-<script src="movimientos.js?v=24dicp"></script>
-<script src="biblioteca-movimientos.js?v=24dicp"></script>
-<script src="motor-movimientos.js?v=24dicp"></script>
-<script src="dibujo-movimientos.js?v=24dicp"></script>
-<script src="graficas.js?v=24dicp"></script>
-<script src="tecnica-ideal.js?v=24dicp"></script>
+<script src="perfil-atleta.js?v=24dicq"></script>
+<script src="apoyos.js?v=24dicq"></script>
+<script src="movimientos.js?v=24dicq"></script>
+<script src="objetivo.js?v=24dicq"></script>
+<script src="biblioteca-movimientos.js?v=24dicq"></script>
+<script src="motor-movimientos.js?v=24dicq"></script>
+<script src="dibujo-movimientos.js?v=24dicq"></script>
+<script src="graficas.js?v=24dicq"></script>
+<script src="tecnica-ideal.js?v=24dicq"></script>
 <script>
 /* Los dos mecanismos se pintan en pantalla clara. */
 for (const id of ["mecanismo", "mecReal"]) GraficasHML.pantallaClara(document.getElementById(id));
@@ -3323,7 +3334,7 @@ let recorridoCM = { clave:"", cuerpo:[], total:[] };
 function calcularRecorridoCM(){
   const mov = estadoMov.nombre;
   const clave = JSON.stringify([mov, ESLABONES.map(e => [e.len, e.fijo ? e.phi : null]), estado.sexo,
-    estado.masaKg, estado.F, estado.modo, estado.capacidad, estado.mano, estadoOpt.objetivo, estado.origenes]);
+    estado.masaKg, estado.F, estado.modo, estado.capacidad, estado.mano, estadoOpt.objetivo, estado.origenes, ObjetivoHML.firma()]);
   // La mano libre gira con el antebrazo: su ángulo no debe invalidar.
   const firma = estado.mano.fijo ? clave : clave.replace(/"phi":[-\d.]+/, "");
   if (firma === recorridoCM.clave) return recorridoCM;
@@ -3483,6 +3494,8 @@ function momentosPose(patron, pose, ctx){
     puntoCarga:mov.puntoNombre || "agarre" };
 }
 function costoPose(objetivo, Mj){
+  if (objetivo.startsWith("aislar:")){ const z = objetivo.slice(7), otros = ObjetivoHML.ARTS.filter(n => n !== z && Mj[n] !== undefined && Mj[n] !== null && (Mj.tobillo === undefined || ["tobillo", "rodilla", "cadera"].includes(n)));
+    return ObjetivoHML.costo(Mj[z] || 0, otros.map(n => Mj[n])); }
   const a = Math.abs(Mj.tobillo), r = Math.abs(Mj.rodilla), c = Math.abs(Mj.cadera);
   if (objetivo === "cadera") return c + 0.25 * Math.max(a, r);
   if (objetivo === "rodilla") return r + 0.25 * Math.max(a, c);
@@ -3495,7 +3508,7 @@ const faseClave = n => TecnicaIdeal.momentoClave(n);
 function optimizarTecnica(patron, objetivo){
   patron = patron || estadoOpt.patron;
   if (objetivo) estadoOpt.objetivo = objetivo;
-  objetivo = estadoOpt.objetivo;
+  objetivo = ObjetivoHML.vigente(patron);
   if (MOVIMIENTOS[patron].resolver === "guion") return { patron, objetivo, sinSoporte:true, motor:MotorHML.explica(patron), mejor:null };
   if (TecnicaIdeal.tipo(patron) === "dips") return { patron, objetivo, sinSoporte:true, dips:TecnicaIdeal.optima(patron), mejor:null };
   if (!TecnicaIdeal.tipo(patron)) return { patron, objetivo, sinSoporte:true, mejor:null };
@@ -3591,7 +3604,21 @@ function sincronizarOptUI(){
     b.classList.toggle("on", b.dataset.opt === estadoOpt.patron));
   document.querySelectorAll("[data-objetivo]").forEach(b =>
     b.classList.toggle("on", b.dataset.objetivo === estadoOpt.objetivo));
+  const k = estadoMov.nombre, mo = ObjetivoHML.modo(k), libre = ObjetivoHML.puede(k), z = ObjetivoHML.zona(k), R = ObjetivoHML.reparto();
+  $("metaModo").querySelectorAll("button").forEach(b => { const on = b.dataset.meta === mo; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.disabled = !libre; });
+  $("metaModo").title = libre ? "" : "Este movimiento solo se juzga por rendimiento";
+  $("protege").hidden = mo === "aislamiento"; $("zonas").hidden = mo !== "aislamiento";
+  if (!$("zonas").children.length) $("zonas").innerHTML = ObjetivoHML.ARTS.map(n => '<button type="button" data-zona="' + n + '">' + n[0].toUpperCase() + n.slice(1) + "</button>").join("");
+  $("zonas").querySelectorAll("button").forEach(b => { const n = b.dataset.zona, on = n === z; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.disabled = !on && !!R && !(R[n] > .03); b.title = b.disabled ? "Aquí casi no trabaja" : ""; });
+  const vivos = R ? ObjetivoHML.ARTS.filter(n => R[n] >= .01).sort((a, b) => R[b] - R[a]) : [], firma = vivos.map(n => n + Math.round(R[n] * 100)).join() + mo + z + (R ? "" : ObjetivoHML.motivo(k));
+  if ($("reparto").dataset.firma !== firma){ $("reparto").dataset.firma = firma; const C = GraficasHML.COLOR, col = n => GraficasHML.sobreClaro(C[{ tobillo:"pie", rodilla:"tibia", cadera:"femur", hombro:"tronco", codo:"codo" }[n]]);
+    $("repartoBarra").innerHTML = vivos.map(n => '<i style="width:' + R[n] * 100 + "%;background:" + col(n) + '"></i>').join("");
+    $("repartoLista").innerHTML = R ? vivos.map(n => '<span class="' + (mo === "aislamiento" && n === z ? "meta" : "") + '"><i style="background:' + col(n) + '"></i>' + n[0].toUpperCase() + n.slice(1) + " " + Math.round(R[n] * 100) + " %</span>").join("")
+      : ObjetivoHML.motivo(k); }
 }
+$("metaModo").addEventListener("click", ev => { const b = ev.target.closest("[data-meta]"); if (b) cambiarMeta({ modo:b.dataset.meta }); });
+$("zonas").addEventListener("click", ev => { const b = ev.target.closest("[data-zona]"); if (b) cambiarMeta({ zona:b.dataset.zona }); });
+function cambiarMeta(x){ ObjetivoHML.poner(estadoMov.nombre, x); if (estadoOpt.resultado) pintarOptimizador(optimizarTecnica(estadoMov.nombre)); actualizar(); }
 function pintarOptimizador(res){
   estadoOpt.resultado = res;
   const ol = $("optMejoras"); ol.innerHTML = "";
@@ -3818,9 +3845,9 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="variables.js?v=24dicp"></script>
-<script src="lector-video.js?v=24dicp"></script>
-<script src="tecnica-real.js?v=24dicp"></script>
-<script src="ciclo-ideal.js?v=24dicp"></script>
+<script src="variables.js?v=24dicq"></script>
+<script src="lector-video.js?v=24dicq"></script>
+<script src="tecnica-real.js?v=24dicq"></script>
+<script src="ciclo-ideal.js?v=24dicq"></script>
 </body>
 </html>

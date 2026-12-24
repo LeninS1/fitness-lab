@@ -214,13 +214,18 @@ function evaluar(mov, c, p){
   const P = preparar(mov.guion(c, p), c); let total = P.gui.castigo || 0; if (total > 1e5) return total;
   for (const en of mov.busca.en){ const t = Number.isInteger(en) && P.ts.length > 2 ? P.ts[en] : en; // entero = clave del guion; fracción = fase
     const e = cruda(P, t), pts = cadena(c, e.tob, e.pose, e.fb), S = segmentos(pts, e), Q = cargasDe(mov, pts, S, c), M = momentos(pts, Q, e); if (!M) return Infinity;
-    const x = (mov.busca.art || [0, 1, 2]).map(j => Math.abs(M[j])), obj = estadoOpt.objetivo; let k;
-    if (!mov.busca.art && obj === "cadera") k = x[2] + .25 * Math.max(x[0], x[1]); else if (!mov.busca.art && obj === "rodilla") k = x[1] + .25 * Math.max(x[0], x[2]); else k = Math.max(...x) + (mov.busca.suma || .1) * x.reduce((a, b) => a + b, 0);
+    const x = (mov.busca.art || [0, 1, 2]).map(j => Math.abs(M[j])), obj = ObjetivoHML.vigente(estadoOpt.buscando), z = obj.startsWith("aislar:") ? ObjetivoHML.ARTS.indexOf(obj.slice(7)) : -1; let k;
+    if (z >= 0) k = .05 * Math.max(...x.filter((_, j) => (mov.busca.art || [0, 1, 2])[j] !== z)); // al aislar manda el reparto del trabajo (abajo); esto solo desempata
+    else if (!mov.busca.art && obj === "cadera") k = x[2] + .25 * Math.max(x[0], x[1]); else if (!mov.busca.art && obj === "rodilla") k = x[1] + .25 * Math.max(x[0], x[2]); else k = Math.max(...x) + (mov.busca.suma || .1) * x.reduce((a, b) => a + b, 0);
     // Rangos: cada grado de más cuesta; el equilibrio, también.
     k += 40 * exceso(e, mov);
     const b = base(e, pts); if (b && !mov.busca.sinEquilibrio){ let W = 0, m = 0; const o = { x:0, y:0 }; Q.forEach(q => { W -= q.fy; m -= cruz(q, o); }); const x0 = m / W, lejos = Math.max(b[0] + .02 - x0, x0 - b[1] + .02, 0); k += 25000 * lejos + 150 * Math.abs(x0 - (b[0] + b[1]) / 2); }
     total += k; }
-  return total;
+  // Aislar: en todo el ciclo, que la zona haga la mayor parte del trabajo.
+  const obj = ObjetivoHML.vigente(estadoOpt.buscando); if (!obj.startsWith("aislar:")) return total;
+  const S = [], n = 12;
+  for (let i = 0; i <= n; i++){ const e = cruda(P, Math.min(i / n, 1 - 1e-6)), pts = cadena(c, e.tob, e.pose, e.fb), M = momentos(pts, cargasDe(mov, pts, segmentos(pts, e), c), e); if (!M) return Infinity; S.push({ a:angulos(e), M:[0, ...M] }); }
+  const R = ObjetivoHML.repartir(S), parte = R && R[obj.slice(7)]; return total + 800 * (1 - (parte || 0));
 }
 function excesoDe(ang, mov){ let s = 0; for (const a in ang){ if (a === "tobillo" && mov.tobilloSinDato || a === "codo" && mov.codoFueraPlano) continue; const v = ang[a], m = a === "tobillo" ? (v >= 0 ? "dorsiflexion" : "flexion_plantar") : v >= 0 ? "flexion" : "extension";
     const cap = estado.capacidad[a + "_" + m], tope = (cap > 0 ? cap : RANGOS_NORKIN[a][m]) + (a === "cadera" && v >= 0 && mov.columna || 0); s += Math.max(0, Math.abs(v) - tope); } return s; }
@@ -229,20 +234,24 @@ const exceso = (e, mov) => excesoDe(angulos(e), mov);
 function optimos(nombre){
   const mov = MOVIMIENTOS[nombre], B = mov.busca; if (!B) return {};
   const k = "o" + clave(nombre); if (cache.has(k)) return cache.get(k);
-  const c = medidas(), p = {}, N = Object.keys(B.libres); N.forEach(n => { p[n] = B.libres[n][2]; });
+  const p = buscar(nombre, mov, B, medidas()); cache.set(k, p); return p;
+}
+function buscar(nombre, mov, B, c){
+  estadoOpt.buscando = nombre; const p = {}, N = Object.keys(B.libres); N.forEach(n => { p[n] = B.libres[n][2]; });
   // Nelder-Mead acotado: varios arranques y, desde el mejor, dos repasos cortos.
   // El costo tiene picos (gana la articulación más exigida); un solo intento puede quedarse a medias.
   const tob = topeTobillo(), R = N.map(n => n === "a" || n === "ra" ? [B.libres[n][0], Math.max(B.libres[n][1], B.libres[n][1] >= 16 ? tob : 0), B.libres[n][2]] : B.libres[n]), n = N.length, topa = v => v.map((x, i) => Math.max(R[i][0], Math.min(R[i][1], x)));
   let evals = 0; const f = v => { evals++; const q = {}; N.forEach((m, i) => { q[m] = v[i]; }); const z = evaluar(mov, c, q); return isFinite(z) ? z : 1e9; };
+  const aislar = ObjetivoHML.vigente(nombre).startsWith("aislar:"), base0 = aislar ? ObjetivoHML.comoRendimiento(() => { const x = buscar(nombre, mov, B, c); return N.map(m => x[m]); }) : null; estadoOpt.buscando = nombre;
   let gana = null;
-  for (const u of [0, .35, -.35, .7, -.7, "r", "r"]){ const repaso = u === "r", paso = repaso ? .06 : .18;
-    const v0 = repaso ? gana.v : topa(R.map((r, i) => r[2] + (i % 2 ? -u : u) * (r[1] - r[0]) * .5)); let S = [v0].concat(N.map((_, i) => topa(v0.map((x, j) => j === i ? x + (x > (R[i][0] + R[i][1]) / 2 ? -paso : paso) * (R[i][1] - R[i][0]) : x)))).map(v => ({ v, z:f(v) }));
+  for (const u of [...(aislar ? ["b"] : []), 0, .35, -.35, .7, -.7, "r", "r"]){ const repaso = u === "r", paso = repaso ? .06 : .18;
+    const v0 = u === "b" ? topa(base0) : repaso ? gana.v : topa(R.map((r, i) => r[2] + (i % 2 ? -u : u) * (r[1] - r[0]) * .5)); let S = [v0].concat(N.map((_, i) => topa(v0.map((x, j) => j === i ? x + (x > (R[i][0] + R[i][1]) / 2 ? -paso : paso) * (R[i][1] - R[i][0]) : x)))).map(v => ({ v, z:f(v) }));
     for (let it = 0; it < 70 * n; it++){ S.sort((a, b) => a.z - b.z); if (S[n].z - S[0].z < 1e-4 * (1 + Math.abs(S[0].z)) && it > 20) break;
       const cen = R.map((_, j) => S.slice(0, n).reduce((m, q) => m + q.v[j], 0) / n), va = w => { const v = topa(cen.map((x, j) => x + w * (S[n].v[j] - x))); return { v, z:f(v) }; };
       const r = va(-1); if (r.z < S[0].z){ const e = va(-2); S[n] = e.z < r.z ? e : r; } else if (r.z < S[n - 1].z) S[n] = r; else { const q = va(r.z < S[n].z ? -.5 : .5); if (q.z < Math.min(r.z, S[n].z)) S[n] = q; else S = S.map((q, i) => i ? (v => ({ v, z:f(v) }))(q.v.map((x, j) => (x + S[0].v[j]) / 2)) : q); } }
     S.sort((a, b) => a.z - b.z); if (!gana || S[0].z < gana.z) gana = S[0]; }
   N.forEach((m, i) => { p[m] = gana.v[i]; });
-  cache.set(k, p); p._evals = evals; return p;
+  p._evals = evals; return p;
 }
 /* En los gestos lentos el equilibrio no solo se cumple en el fondo: entre
    fase y fase el tronco se ajusta para que el CM (cuerpo y carga) pase de
@@ -292,7 +301,8 @@ function raizReal(nombre, t, pose, sube, pieA){
   return r;
 }
 function nota(nombre){ const m = MOVIMIENTOS[nombre], o = m.busca ? optimos(nombre) : {}, L = m.busca && m.busca.libres, f = L && (L.rm && L.rm[0] <= -97 ? o.rm : L.m && L.m[0] <= -97 ? o.m : null);
-  return m.busca ? "menor esfuerzo" + (m.arrastra && medidas().F > FRICCION * (medidas().masa || 75) ? " · con esa fuerza el pie resbalaría: se resuelve con tu peso corporal" : "") + (f !== null && f > -88 ? " · tus medidas no dejan bajar del paralelo sin perder equilibrio" : "") + (m.Fsup && !medidas().F ? " (supone " + Math.round(m.Fsup * 100) + "% de tu peso)" : "") : m.metodo || "por contactos"; }
+  const z = ObjetivoHML.aisla(nombre);
+  return m.busca ? (z ? "aísla " + z : "menor esfuerzo") + (m.arrastra && medidas().F > FRICCION * (medidas().masa || 75) ? " · con esa fuerza el pie resbalaría: se resuelve con tu peso corporal" : "") + (f !== null && f > -88 ? " · tus medidas no dejan bajar del paralelo sin perder equilibrio" : "") + (m.Fsup && !medidas().F ? " (supone " + Math.round(m.Fsup * 100) + "% de tu peso)" : "") : (m.metodo || "por contactos") + (z ? " · aísla " + z : ""); }
 /* ¿Vale el momento estático en t? Solo si el CM del conjunto casi no
    acelera (menos de 0.15 g) y el peso y las fuerzas se equilibran dentro
    del apoyo. Fuera de eso el número sería falso: sin dato. Umbral:
@@ -312,7 +322,7 @@ function estatico(nombre, t){
 /* Instante que define la técnica: el más exigente que se buscó, o medio ciclo. */
 function fase(nombre){ const B = MOVIMIENTOS[nombre].busca, P = listo(nombre); if (!B) return .5; const x = B.en[B.en.length - 1]; return Number.isInteger(x) && P.ts.length > 2 ? Math.min(.98, P.ts[x] + .001) : x; }
 function explica(nombre){ const m = MOVIMIENTOS[nombre], a = angulos(estadoEn(nombre, fase(nombre))), t = "rodilla " + Math.round(a.rodilla) + "°, cadera " + Math.round(a.cadera) + "°, hombro " + Math.round(a.hombro) + "°";
-  return m.busca ? "Técnica de menor esfuerzo para tus medidas, ya aplicada en «Técnica ideal». En la posición que más exige: " + t + "." : "Técnica " + nota(nombre) + ": aquí el momento estático no decide qué es más eficiente."; }
+  return m.busca ? (ObjetivoHML.aisla(nombre) ? "Técnica que más carga " + ObjetivoHML.zona(nombre) : "Técnica de menor esfuerzo") + " para tus medidas, ya aplicada en «Técnica ideal». En la posición que más exige: " + t + "." : "Técnica " + nota(nombre) + ": aquí el momento estático no decide qué es más eficiente."; }
 function topeTobillo(){ const k = estado.capacidad.tobillo_dorsiflexion; return k > 0 ? k : RANGOS_NORKIN.tobillo.dorsiflexion; }
 window.MotorHML = { FRICCION, agarra, evaluar, suelta, enRack, puntoCarga, rapido, estatico, topeTobillo, fase, explica, preparar, cruda, curva, curvaCiclo, repartoPies, ik:(dx, dy, a, b) => ikPierna(dx, dy, a, b), medidas, estadoEn, poseEn, puntos, segmentos, promedio, momentos, soportes, base, optimos, listo, raizReal, nota, angulos, excesoDe, cadena, tobDe, puntaDe, talonDe, piernaOtra, ikBrazo:brazoA, hombroDe, g0,
   duracion:n => listo(n).dur * 1000 };

@@ -46,6 +46,14 @@ La carga entra al equilibrio y a los momentos, así que la postura ideal cambia 
 - **Velocidad de subida por % del 1RM:** back squat (Sánchez-Medina et al. 2017, PMC6226068) y deadlift (JSSM 19(3) 2020, PMC7429441), de 40 a 100 %, a máxima intención, medidas en hombres entrenados. Fuera de eso, sin dato.
 - **Pendiente:** velocidad en los demás ejercicios y altura de la barra en halterofilia según el %.
 
+## Dos objetivos: rendimiento y aislamiento (24 Dic 2026, objetivo.js)
+
+- **Rendimiento:** cumplir el gesto con el menor esfuerzo. **Aislamiento:** que una zona haga la mayor parte del trabajo. El objetivo es de la intención: cada movimiento trae uno de inicio y se cambia en «Técnica óptima». Gestos rápidos, HYROX y halterofilia solo se juzgan por rendimiento.
+- **Reparto del trabajo:** Σ|M·Δθ| de cada articulación en el ciclo, entre el de todas (trabajo mecánico, Winter §6.0). Sostener no es trabajo: en un curl el codo hace más de 90 %. Es cuasiestático (decisión HML).
+- **Búsqueda al aislar:** la postura que da a la zona la mayor parte del trabajo, con el mismo equilibrio y rangos. Arranca también de la de menor esfuerzo, para no quedar peor que ella.
+- **Contraste al aislar:** parte del trabajo que hace la zona contra la ideal, a dónde se va el resto y si cae en la serie. Avisa desde 8 puntos (decisión HML).
+- **Zona = articulación, no músculo.** Sin dato donde los codos se abren hacia los lados (bench, press de hombro, face pull, jalón, dominadas): de perfil no se ve.
+
 ## Datos con fuente
 
 - Tirón de snatch: rodilla 71° al salir, 147° al fin del primer tirón, 135° en la transición, 170° en la extensión; .546, .115, .133, .235 y .324 s por fase. Hombres élite de 69 kg, JSSM 11(1) 2012, PMC3737845.

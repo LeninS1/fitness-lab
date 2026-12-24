@@ -31,7 +31,7 @@ const cache = new Map();
 /* Todo lo que cambia la respuesta. */
 function clave(){
   return JSON.stringify([ESLABONES.map(e => e.len), estado.capacidad, estado.masaKg, estado.sexo,
-    estado.modo === "peso" ? estado.F : null, estadoOpt.objetivo, estado.origenes]);
+    estado.modo === "peso" ? estado.F : null, estadoOpt.objetivo, estado.origenes, ObjetivoHML.firma()]);
 }
 function guardado(nombre, calcular){
   const k = nombre + clave();
@@ -81,7 +81,7 @@ function fondoSentadilla(nombre){ return guardado("s" + nombre, () => {
       const p3 = Math.min(troncoEnEquilibrio(nombre, p1, p2, 1, c.mediopie, c), capC + p2);
       const pose = [p1, p2, p3, ...brazos(p3, 1)]; if (poseViola(c.mov, pose)) continue;
       const r = evaluar(nombre, pose, c); if (r.comX < c.base[0] || r.comX > c.base[1]) continue;
-      lista.push({ pose, Mj:r.Mj, comX:r.comX, hipY:r.hipY, costo:costoPose(estadoOpt.objetivo, r.Mj) });
+      lista.push({ pose, Mj:r.Mj, comX:r.comX, hipY:r.hipY, costo:costoPose(ObjetivoHML.vigente(nombre), r.Mj) });
     }
     const m = elegir(lista, c); if (m) return Object.assign(m, { rango:prof, combinaciones:n });
   }
@@ -122,7 +122,7 @@ function salidaSuelo(nombre){ return guardado("d" + nombre, () => {
         // Hombro sobre la barra o apenas delante; nunca detrás: el brazo recto la separaría de la pierna.
         if (h.x < x - 0.01 || h.x > x + 0.10 || h.y < cad.y || poseViola(c.mov, pose)) continue;
         const r = evaluar(nombre, pose, c); if (r.comX < c.base[0] || r.comX > c.base[1]) continue;
-        lista.push({ pose, Mj:r.Mj, comX:r.comX, hipY:r.hipY, barraX:x, elevado:alto, costo:costoPose(estadoOpt.objetivo, r.Mj) });
+        lista.push({ pose, Mj:r.Mj, comX:r.comX, hipY:r.hipY, barraX:x, elevado:alto, costo:costoPose(ObjetivoHML.vigente(nombre), r.Mj) });
       }
     }
     const m = elegir(lista, c); if (m) return Object.assign(m, { combinaciones:n });
@@ -146,7 +146,7 @@ function fondoDips(nombre){ return guardado("p" + nombre, () => {
       const p4 = -90 * prof, p5 = antebrazoEnEquilibrio(nombre, th, p4, c); if (p5 === null) continue;
       const pose = [th, th, th, p4, p5]; if (poseViola(c.mov, pose)) continue;
       const r = evaluar(nombre, pose, c), H = Math.abs(r.Mj.hombro), K = Math.abs(r.Mj.codo);
-      lista.push({ pose, Mj:r.Mj, comX:r.comX, hipY:r.hipY, costo:Math.max(H, K) + 0.1 * (H + K) }); }
+      lista.push({ pose, Mj:r.Mj, comX:r.comX, hipY:r.hipY, costo:ObjetivoHML.aisla(nombre) ? costoPose(ObjetivoHML.vigente(nombre), { hombro:H, codo:K }) : Math.max(H, K) + 0.1 * (H + K) }); }
     if (lista.length){ lista.sort((a, b) => a.costo - b.costo); const banda = lista[0].costo * 0.05;
       return Object.assign({ banda, cerca:lista.filter(q => q.costo <= lista[0].costo + banda), candidatas:lista.length, rango:prof, combinaciones:n }, lista[0]); }
   }
@@ -164,10 +164,10 @@ const optima = nombre => tipo(nombre) === "sentadilla" ? fondoSentadilla(nombre)
 /* Una línea para el panel: cómo salió y qué tuvo que ceder. */
 function nota(nombre){
   if (MOVIMIENTOS[nombre].resolver === "guion") return MotorHML.nota(nombre);
-  const o = optima(nombre); if (!tipo(nombre)) return "por geometría";
+  const o = optima(nombre); if (!tipo(nombre)) return "por geometría" + (ObjetivoHML.aisla(nombre) ? " · aísla " + ObjetivoHML.zona(nombre) : "");
   if (!o) return "sin postura válida";
   const cede = o.rango < 0.995 ? "profundidad " + Math.round(o.rango * 100) + "%" : o.elevado > 0.005 ? "sale " + Math.round(o.elevado * 100) + " cm arriba del suelo" : "";
-  return "menor esfuerzo" + (cede ? " · " + cede : "");
+  return (ObjetivoHML.aisla(nombre) ? "aísla " + ObjetivoHML.zona(nombre) : "menor esfuerzo") + (cede ? " · " + cede : "");
 }
 window.TecnicaIdeal = { sentadilla, dips, fondoSentadilla, salidaSuelo, optima, tipo, nota, clave,
   momentoClave:nombre => MOVIMIENTOS[nombre] && MOVIMIENTOS[nombre].resolver === "guion" ? MotorHML.fase(nombre) : tipo(nombre) === "suelo" ? 0 : 0.5 };
