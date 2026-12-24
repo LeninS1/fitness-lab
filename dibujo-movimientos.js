@@ -4,7 +4,7 @@
    ideal y la real, con la misma escala. */
 (function(){
 "use strict";
-const GRIS = "#c9cdd1", TENUE = "rgba(199,210,224,.45)", ORO = "#f5c518";
+const GRIS = "#c9cdd1", TENUE = "rgba(199,210,224,.45)", ORO = "#dcdfe2";
 function pluma(g, X){
   const o = { linea(a, b, c, w){ a = X(a); b = X(b); g.strokeStyle = c || GRIS; g.lineWidth = w || 5; g.lineCap = "round"; g.setLineDash([]); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); },
     esc:X({ x:1, y:0 }).x - X({ x:0, y:0 }).x,

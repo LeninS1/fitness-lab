@@ -9,6 +9,7 @@
 :root{
   --bg:#a9c0da; --cabecera:#12315a; --pantalla:#eef3f9;
   --accent:#2662d4; --radius:3px;
+  --dorado:#c79a2e; --dorado-claro:#e2ba55;   /* la marca y los resultados; ningún dato lo usa */
 }
 :root,.card,.bloque{
   --surface:#c9d9ea; --surface2:#e6eef6; --line:#a9bfd6; --borde:#8ea9c6;
@@ -26,7 +27,7 @@ html h1,html h1 .hml{color:#fff;font-size:15.5px;font-weight:700;letter-spacing:
 html .dimensiones{background:none;border:0;border-radius:0;padding:0;gap:0;margin-left:0;align-self:stretch}
 html .dimensiones a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:0;font-size:13px;font-weight:500;color:#b9c9db;box-shadow:none}
 html .dimensiones a:hover{color:#fff;background:none}
-html .dimensiones a.activa{background:none;color:#fff;font-weight:600;box-shadow:inset 0 -3px 0 #fff}
+html .dimensiones a.activa{background:none;color:#fff;font-weight:600;box-shadow:inset 0 -3px 0 var(--dorado-claro)}
 /* Paneles */
 html .card{background:var(--surface);color:var(--text);border:0;box-shadow:none;border-radius:var(--radius)}
 html h3{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text)}
@@ -80,7 +81,7 @@ html main .modo button.on:hover{color:#fff}
 /* Colores de dato sobre bloque claro */
 html main .punto[style*="#dcdfe2"],html main .punto[style*="#e8eaec"]{background:#38495c!important}
 html main .punto[style*="#1aa6b7"]{background:#00899c!important}html main .punto[style*="#5c80f2"]{background:#3f62dc!important}
-html main .punto[style*="#cf8f0e"]{background:#bb7600!important}html main .punto[style*="#dc3d55"]{background:#c4204a!important}html main .punto[style*="#a78bfa"]{background:#6d4fd0!important}
+html main .punto[style*="#72b02f"]{background:#4f8a10!important}html main .punto[style*="#dc3d55"]{background:#c4204a!important}html main .punto[style*="#a78bfa"]{background:#6d4fd0!important}
 html main .aviso{color:#7a4600}
 html main .escena:has(>canvas:first-child){background:var(--pantalla);border-color:#b9cbdf}
 html main .rotulo{color:#12294a}html main .rotulo small{color:#435a73}
@@ -102,3 +103,14 @@ html .dimensiones a:focus-visible{outline-color:#fff;outline-offset:-3px}
 html ::placeholder{color:#546b85}
 /* Al comparar, las columnas de medidas no encogen los dos mecanismos */
 html main .paneles:not(.solo) .escena{min-height:clamp(300px,42vh,460px)}
+/* Dorado: firma los resultados (veredicto, gráficas, mecanismo) y la entrada del sitio */
+html .card.claro{box-shadow:inset 0 3px 0 var(--dorado)}
+html main #verVeredicto,html .acciones a:not(.sec){background:var(--dorado);color:#10233c;font-weight:700}
+html main #verVeredicto:hover:not(:disabled),html .acciones a:not(.sec):hover{background:var(--dorado-claro)}
+html #veredicto>div{border-top:4px solid var(--dorado)!important}
+html .apertura+.bloque{border-top:3px solid var(--dorado)}
+/* Mⱼ y su valor por kilo en el mismo recuadro; todos los recuadros de la tabla miden igual */
+html main .cardTabla{--cajaAlto:34px}
+html main .cardTabla td.v .valBox.conNota{flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;line-height:1.05}
+html main .cardTabla td.v .valBox.conNota.sinValor{align-items:center}
+html main .cardTabla td.v .valBox.conNota small{font-size:9px;font-weight:600;letter-spacing:0;color:var(--muted);white-space:nowrap}

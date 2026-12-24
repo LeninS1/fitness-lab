@@ -162,7 +162,7 @@
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:var(--borde);border-radius:3px}
   ::-webkit-scrollbar-track{background:transparent}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dico">
+<link rel="stylesheet" href="estilo.css?v=24dicp">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
@@ -293,13 +293,13 @@
 <div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #b9cbdf;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=24dico"></script>
-<script src="lector-video.js?v=24dico"></script>
-<script src="apoyos.js?v=24dico"></script>
-<script src="movimientos.js?v=24dico"></script>
-<script src="biblioteca-movimientos.js?v=24dico"></script>
-<script src="graficas.js?v=24dico"></script>
-<script src="cinetica-hml.js?v=24dico"></script>
+<script src="perfil-atleta.js?v=24dicp"></script>
+<script src="lector-video.js?v=24dicp"></script>
+<script src="apoyos.js?v=24dicp"></script>
+<script src="movimientos.js?v=24dicp"></script>
+<script src="biblioteca-movimientos.js?v=24dicp"></script>
+<script src="graficas.js?v=24dicp"></script>
+<script src="cinetica-hml.js?v=24dicp"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const video = $("v"); let v = video, ideal = null; // en modo ideal, v es un reproductor simulado
@@ -419,15 +419,15 @@ const SEGMENTOS = {
   "Tronco":      {c:"#dcdfe2", pares:[["LEFT_SHOULDER","RIGHT_SHOULDER"],["LEFT_SHOULDER","LEFT_HIP"],["RIGHT_SHOULDER","RIGHT_HIP"],["LEFT_HIP","RIGHT_HIP"]]},
   "Brazo":       {c:"#1aa6b7", pares:[["LEFT_SHOULDER","LEFT_ELBOW"],["RIGHT_SHOULDER","RIGHT_ELBOW"]]},
   "Antebrazo":   {c:"#5c80f2", pares:[["LEFT_ELBOW","LEFT_WRIST"],["RIGHT_ELBOW","RIGHT_WRIST"],["LEFT_WRIST","LEFT_INDEX"],["RIGHT_WRIST","RIGHT_INDEX"]]},
-  "Fémur":       {c:"#cf8f0e", pares:[["LEFT_HIP","LEFT_KNEE"],["RIGHT_HIP","RIGHT_KNEE"]]},
+  "Fémur":       {c:"#72b02f", pares:[["LEFT_HIP","LEFT_KNEE"],["RIGHT_HIP","RIGHT_KNEE"]]},
   "Tibia":       {c:"#dc3d55", pares:[["LEFT_KNEE","LEFT_ANKLE"],["RIGHT_KNEE","RIGHT_ANKLE"]]},
   "Pies":        {c:"#b36be0", pares:[["LEFT_ANKLE","LEFT_HEEL"],["RIGHT_ANKLE","RIGHT_HEEL"],["LEFT_HEEL","LEFT_FOOT_INDEX"],["RIGHT_HEEL","RIGHT_FOOT_INDEX"]]}
 };
 const ANGULOS = {
   "Rodilla izq": {c:"#dc3d55", p:["LEFT_HIP","LEFT_KNEE","LEFT_ANKLE"]},
   "Rodilla der": {c:"#e98a97", p:["RIGHT_HIP","RIGHT_KNEE","RIGHT_ANKLE"]},
-  "Cadera izq":  {c:"#cf8f0e", p:["LEFT_SHOULDER","LEFT_HIP","LEFT_KNEE"]},
-  "Cadera der":  {c:"#dfb765", p:["RIGHT_SHOULDER","RIGHT_HIP","RIGHT_KNEE"]},
+  "Cadera izq":  {c:"#72b02f", p:["LEFT_SHOULDER","LEFT_HIP","LEFT_KNEE"]},
+  "Cadera der":  {c:"#a5cf7a", p:["RIGHT_SHOULDER","RIGHT_HIP","RIGHT_KNEE"]},
   "Tobillo izq": {c:"#b36be0", p:["LEFT_KNEE","LEFT_ANKLE","LEFT_FOOT_INDEX"]},
   "Tobillo der": {c:"#cfa3ec", p:["RIGHT_KNEE","RIGHT_ANKLE","RIGHT_FOOT_INDEX"]},
   "Hombro izq":  {c:"#dcdfe2", p:["LEFT_HIP","LEFT_SHOULDER","LEFT_ELBOW"]},
@@ -648,7 +648,7 @@ function dibujar(){
     ctx.fillStyle = /NOSE|EYE|EAR|MOUTH/.test(n) ? "#2f9e6b"
       : n.includes("SHOULDER") ? "#dcdfe2" : n.includes("ELBOW") ? "#1aa6b7"
       : /WRIST|INDEX|THUMB|PINKY/.test(n) ? "#5c80f2"
-      : n.includes("HIP") ? "#cf8f0e" : n.includes("KNEE") ? "#dc3d55" : "#b36be0";
+      : n.includes("HIP") ? "#72b02f" : n.includes("KNEE") ? "#dc3d55" : "#b36be0";
     ctx.strokeStyle="#141517"; ctx.lineWidth=1.2;
     ctx.beginPath(); ctx.arc(p[0],p[1],3,0,7); ctx.fill(); ctx.stroke();
   }
@@ -669,7 +669,7 @@ function dibujar(){
         el.innerHTML=
         `<div class="num"><b style="color:#1aa6b7">${fmt(cin.frsY[idx],"N")}</b>FRS vertical est.</div>
          <div class="num"><b style="color:#dcdfe2">${fmt(cin.frsX[idx],"N")}</b>FRS horizontal</div>
-         <div class="num"><b style="color:#cf8f0e">${fmt(cin.cadera[idx],"N·m")}</b>Momento cadera</div>
+         <div class="num"><b style="color:#72b02f">${fmt(cin.cadera[idx],"N·m")}</b>Momento cadera</div>
          <div class="num"><b style="color:#dc3d55">${fmt(cin.rodilla[idx],"N·m")}</b>Momento rodilla</div>
          <div class="num"><b style="color:#b36be0">${fmt(cin.tobillo[idx],"N·m")}</b>Momento tobillo</div>
          <div class="num"><b>${fmt(cin.potCadera[idx],"W")}</b>Potencia cadera</div>
@@ -1062,7 +1062,7 @@ function graficaIndividual(cv,sd){
     series:series.map(x=>({nombre:x.nombre.replace(/ (izq|der)$/,""),c:x.c,x:ts,y:x.vals.slice(util[0],util[1]+1)}))});
 }
 const ESLABONES=[["Tronco","LEFT_HIP","LEFT_SHOULDER","#dcdfe2"],["Brazo","LEFT_SHOULDER","LEFT_ELBOW","#1aa6b7"],
-["Antebrazo","LEFT_ELBOW","LEFT_WRIST","#5c80f2"],["Fémur","LEFT_HIP","LEFT_KNEE","#cf8f0e"],["Tibia","LEFT_KNEE","LEFT_ANKLE","#dc3d55"]];
+["Antebrazo","LEFT_ELBOW","LEFT_WRIST","#5c80f2"],["Fémur","LEFT_HIP","LEFT_KNEE","#72b02f"],["Tibia","LEFT_KNEE","LEFT_ANKLE","#dc3d55"]];
 const dtVideo=()=>frames.length>1?frames[1].t-frames[0].t:.1;
 const derivarSerie=vals=>derivada(vals,dtVideo()), segundaSerie=vals=>segunda(vals,dtVideo());
 // Hombro y codo solo se calculan cuando el apoyo no son solo los pies
@@ -1073,7 +1073,7 @@ const VACIO=(()=>{ const C=GraficasHML.COLOR, par=(...n)=>n.map(x=>[x,C[x.toLowe
     Impulso:[["Impulso",C.a]],COM:[["Vel x",C.a],["Vel y",C.antebrazo],["Acel",C.b]]}; })();
 const SERIES_INDIVIDUALES=[
   {grupo:"Eslabones",titulo:"Inclinación de eslabones",unidad:"°",
-    series:()=>[["Tronco","#dcdfe2"],["Brazo","#1aa6b7"],["Antebrazo","#5c80f2"],["Fémur","#cf8f0e"],["Tibia","#dc3d55"]]
+    series:()=>[["Tronco","#dcdfe2"],["Brazo","#1aa6b7"],["Antebrazo","#5c80f2"],["Fémur","#72b02f"],["Tibia","#dc3d55"]]
       .map(([n,c])=>({nombre:n,c,vals:serieEslabon(ESLABONES.find(e=>e[0]===n))}))},
   {grupo:"Ángulos",titulo:"Ángulos articulares",unidad:"°",
     series:()=>Object.keys(ANGULOS).filter(n=>n.endsWith("izq"))
@@ -1086,15 +1086,15 @@ const SERIES_INDIVIDUALES=[
       .map(n=>({nombre:n,c:ANGULOS[n].c,vals:segundaSerie(serie(n))}))},
   {grupo:"Momento",titulo:"Momento neto por lado",unidad:"N·m",
     series:()=>{const c=calcularCinetica();return c?[
-      {nombre:"Cadera",c:"#cf8f0e",vals:c.cadera},{nombre:"Rodilla",c:"#dc3d55",vals:c.rodilla},
+      {nombre:"Cadera",c:"#72b02f",vals:c.cadera},{nombre:"Rodilla",c:"#dc3d55",vals:c.rodilla},
       {nombre:"Tobillo",c:"#b36be0",vals:c.tobillo},...brazosDe(c.hombro,c.codo)]:null;}},
   {grupo:"Potencia",titulo:"Potencia articular",unidad:"W",
     series:()=>{const c=calcularCinetica();return c?[
-      {nombre:"Cadera",c:"#cf8f0e",vals:c.potCadera},{nombre:"Rodilla",c:"#dc3d55",vals:c.potRodilla},
+      {nombre:"Cadera",c:"#72b02f",vals:c.potCadera},{nombre:"Rodilla",c:"#dc3d55",vals:c.potRodilla},
       {nombre:"Tobillo",c:"#b36be0",vals:c.potTobillo},...brazosDe(c.potHombro,c.potCodo)]:null;}},
   {grupo:"Fuerza",titulo:"Fuerza en el apoyo",unidad:"N",
     series:()=>{const c=calcularCinetica();return c?[
-      {nombre:"Vertical",c:"#1aa6b7",vals:c.frsY},{nombre:"Horizontal",c:"#cf8f0e",vals:c.frsX}]:null;}},
+      {nombre:"Vertical",c:"#1aa6b7",vals:c.frsY},{nombre:"Horizontal",c:"#72b02f",vals:c.frsX}]:null;}},
   {grupo:"Trabajo",titulo:"Trabajo acumulado",unidad:"J",
     series:()=>{const c=calcularCinetica();if(!c)return null; let g=0,a=0; const G=[],A=[];
       c.potCadera.forEach((_,i)=>{ const p=["potCadera","potRodilla","potTobillo","potHombro","potCodo"].filter(k=>c[k].some(x=>x!==null)).map(k=>c[k][i]); if(!p.length||p.some(x=>x===null)){G.push(null);A.push(null);return;}
@@ -1108,7 +1108,7 @@ const SERIES_INDIVIDUALES=[
   {grupo:"COM",titulo:"Movimiento del centro de masa",unidad:"m/s · m/s²",
     series:()=>{const c=calcularCinetica();return c?[
       {nombre:"Vel x",u:"m/s",c:"#1aa6b7",vals:c.velComX},{nombre:"Vel y",u:"m/s",c:"#5c80f2",vals:c.velComY},
-      {nombre:"Acel",u:"m/s²",c:"#cf8f0e",vals:c.acelCom}]:null;}},
+      {nombre:"Acel",u:"m/s²",c:"#72b02f",vals:c.acelCom}]:null;}},
 ];
 SERIES_INDIVIDUALES.forEach((serieDef,i)=>{
   const cv=document.createElement("canvas");

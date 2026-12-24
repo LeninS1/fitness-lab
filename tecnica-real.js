@@ -193,7 +193,7 @@ function dibujarReal(){
     if (c.base){ const ok = manda.x >= c.base[0] && manda.x <= c.base[1], col = ok ? "#22c55e" : "#ff5a5a", q = X(manda);
       linea({ x:X({ x:c.base[0], y:0 }).x, y:suelo + 4 }, { x:X({ x:c.base[1], y:0 }).x, y:suelo + 4 }, col, 4); linea(q, { x:q.x, y:suelo + 4 }, col, 1.5, [4, 4]); }
     if (c.colgado){ const a = X(c.colgado), q = X(manda); linea(a, { x:a.x, y:Math.max(a.y, q.y) + 30 }, "#22c55e", 1.5, [4, 4]); }
-    [[c.cuerpo, "#fff"], [c.total, "#f5c518"]].forEach(([p, col]) => { if (!p) return; const q = X(p);
+    [[c.cuerpo, "#fff"], [c.total, "#cf4f00"]].forEach(([p, col]) => { if (!p) return; const q = X(p);
       g.beginPath(); g.arc(q.x, q.y, 9, 0, 7); g.fillStyle = "#141517"; g.fill(); g.fillStyle = col;
       [0, 2].forEach(k => { g.beginPath(); g.moveTo(q.x, q.y); g.arc(q.x, q.y, 9, k * Math.PI / 2, (k + 1) * Math.PI / 2); g.fill(); });
       g.beginPath(); g.arc(q.x, q.y, 9, 0, 7); g.strokeStyle = col; g.lineWidth = 2; g.stroke(); });
@@ -204,7 +204,7 @@ function dibujarReal(){
     if (!art || aR[art] === null || aI[art] === null) continue;
     const d = Math.round(vuelta(aR[art] - aI[art])); if (Math.abs(d) < 5) continue;
     g.font = "600 11.5px Inter,sans-serif"; g.textAlign = "left"; g.lineWidth = 3.5; g.strokeStyle = "rgba(0,0,0,.9)";
-    const t = (d > 0 ? "+" : "−") + Math.abs(d) + "°"; g.strokeText(t, q.x + 10, q.y - 8); g.fillStyle = "#8a6200"; g.fillText(t, q.x + 10, q.y - 8); }
+    const t = (d > 0 ? "+" : "−") + Math.abs(d) + "°"; g.strokeText(t, q.x + 10, q.y - 8); g.fillStyle = "#7a4600"; g.fillText(t, q.x + 10, q.y - 8); }
   if (!completo){ g.font = "600 11px Inter,sans-serif"; g.textAlign = "center"; g.fillStyle = "#cfd3d7";
     g.fillText(hasta ? "Sin dato arriba de " + ["", "la rodilla", "la cadera", "el hombro", "el codo"][hasta] + " en este cuadro" : "Sin dato en este cuadro", W / 2, H - 10); }
   $("rotuloReal").textContent = (real.reps.length > 1 ? "Rep " + (real.sel + 1) + " · " : "") + m.seg.toFixed(2) + " s del video";

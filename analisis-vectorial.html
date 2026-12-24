@@ -738,7 +738,7 @@
   @media(min-width:1221px) and (max-width:1450px){.colv{--n:10.5px}.colNombre{font-size:10.5px;letter-spacing:-.02em}.consolaCuerpo{gap:8px}.fuerzaZona{gap:10px}.fuerzaLado{width:92px}}
   @media(max-width:640px){.consolaCuerpo{flex-direction:column;gap:14px}.fuerzaZona{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}.colNombre{font-size:9.5px;letter-spacing:-.03em}.colMax,.colMin{left:calc(50% + 12px);font-size:8px}.colRiel{width:16px}.fuerzaLado{flex:1;max-width:200px}main .consola input[type=number]{font-size:11px;max-width:38px}}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dico">
+<link rel="stylesheet" href="estilo.css?v=24dicp">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
@@ -940,14 +940,14 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dico"></script>
-<script src="apoyos.js?v=24dico"></script>
-<script src="movimientos.js?v=24dico"></script>
-<script src="biblioteca-movimientos.js?v=24dico"></script>
-<script src="motor-movimientos.js?v=24dico"></script>
-<script src="dibujo-movimientos.js?v=24dico"></script>
-<script src="graficas.js?v=24dico"></script>
-<script src="tecnica-ideal.js?v=24dico"></script>
+<script src="perfil-atleta.js?v=24dicp"></script>
+<script src="apoyos.js?v=24dicp"></script>
+<script src="movimientos.js?v=24dicp"></script>
+<script src="biblioteca-movimientos.js?v=24dicp"></script>
+<script src="motor-movimientos.js?v=24dicp"></script>
+<script src="dibujo-movimientos.js?v=24dicp"></script>
+<script src="graficas.js?v=24dicp"></script>
+<script src="tecnica-ideal.js?v=24dicp"></script>
 <script>
 /* Los dos mecanismos se pintan en pantalla clara. */
 for (const id of ["mecanismo", "mecReal"]) GraficasHML.pantallaClara(document.getElementById(id));
@@ -962,7 +962,7 @@ const SYNC_URL = "https://script.google.com/macros/s/AKfycbxUxo52yWpfhycNwKl5d1Z
 const ESLABONES = [
   {id:"L0", sub:"₀", nombre:"Pie",       color:"#e8eaec", len:24, phi:0,  fijo:true,  sentido:0,  distal:"tobillo"},
   {id:"L1", sub:"₁", nombre:"Tibia",     color:"#dc3d55", len:45, phi:0,  fijo:false, sentido:1,  distal:"rodilla"},
-  {id:"L2", sub:"₂", nombre:"Fémur",     color:"#cf8f0e", len:42, phi:0,  fijo:false, sentido:1,  distal:"cadera"},
+  {id:"L2", sub:"₂", nombre:"Fémur",     color:"#72b02f", len:42, phi:0,  fijo:false, sentido:1,  distal:"cadera"},
   {id:"L3", sub:"₃", nombre:"Tronco",    color:"#dcdfe2", len:55, phi:0,  fijo:false, sentido:1,  distal:"hombro"},
   {id:"L4", sub:"₄", nombre:"Brazo",     color:"#1aa6b7", len:30, phi:6,  fijo:false, sentido:-1, distal:"codo"},
   {id:"L5", sub:"₅", nombre:"Antebrazo", color:"#5c80f2", len:26, phi:10, fijo:false, sentido:-1, distal:"muñeca"}
@@ -1477,11 +1477,13 @@ tbody.appendChild(trL6);
 function fmt(v){ return v === null ? "—" : v.toFixed(2); }
 /* Valor en recuadro (23 Dic 2026): ningún guión suelto en la
    tabla; sin valor, el guión va dentro del recuadro. */
-function cajaValor(v){
+/* nota: segunda línea dentro del mismo recuadro (por kilo, «no aplica»…). */
+function cajaValor(v, nota, titulo){
   const sin = v === "—" || v === "sin dato";
   const larga = !sin && String(v).length > 6;
   return '<span class="valBox' + (sin ? " sinValor" : "") +
-    (larga ? " larga" : "") + '">' + v + "</span>";
+    (larga ? " larga" : "") + (nota ? " conNota" : "") + '"' + (titulo ? ' title="' + titulo + '"' : "") + ">" +
+    (nota ? "<span>" + v + "</span><small>" + nota + "</small>" : v) + "</span>";
 }
 function sincronizarTabla(){
   sincronizarModoLongitudes();
@@ -1512,9 +1514,8 @@ function sincronizarTabla(){
     }
     const proximalSinDato = apoyo && i >= 1 && i <= 4;
     if (sinDatoPatron.includes(i) || proximalSinDato){
-      celda.innerHTML = cajaValor("sin dato") +
-        '<span class="capa">' + (sinDatoPatron.includes(i)
-          ? "no aplica" : "apoyo externo · proximal") + '</span>';
+      celda.innerHTML = sinDatoPatron.includes(i) ? cajaValor("sin dato", "no aplica")
+        : cajaValor("sin dato", "apoyo externo", "apoyo externo · proximal");
       return;
     }
     const ext = MjExt ? MjExt[i] : null;
@@ -1524,10 +1525,10 @@ function sincronizarTabla(){
     const comparable = total !== null ? total
       : (ext !== null && ext !== undefined ? ext : pp);
     const norm = normalizado(comparable);
-    // Manda el total; debajo, cuánto es carga y cuánto es cuerpo.
-    celda.innerHTML = cajaValor(comparable === null || comparable === undefined ? "—" : fmt1(comparable)) +
-      '<span class="capa" title="' + (total !== null ? "carga " + fmt1(ext) + " + cuerpo " + fmt1(pp) + " N·m · " : "") + 'carga externa + peso del cuerpo (de Leva), entre la masa del atleta">' +
-        (total === null && (pp === null || pp === undefined) ? "—/kg" : norm === null ? "—/kg" : fmt(norm) + "/kg") + "</span>";
+    // Manda el total; en el mismo recuadro, por kilo de atleta.
+    celda.innerHTML = cajaValor(comparable === null || comparable === undefined ? "—" : fmt1(comparable),
+      norm === null || pp === null || pp === undefined ? "—/kg" : fmt(norm) + "/kg",
+      (total !== null ? "carga " + fmt1(ext) + " + cuerpo " + fmt1(pp) + " N·m · " : "") + "carga externa + peso del cuerpo (de Leva), entre la masa del atleta");
   };
   ESLABONES.forEach((e, i) => {
     const fila = $("fila-" + e.id);
@@ -1576,8 +1577,8 @@ function sincronizarTabla(){
   if (fuerzaAnulada()) pintarCapas(6);
   else if (declarada && puntoAplicacion().indice === 6) pintarCapas(6);
   else tbody.querySelector('[data-acum="6"]').innerHTML = declarada
-    ? cajaValor("—") + '<span class="capa">L₆ no aplica en ' + puntoAplicacion().nombre + '</span>'
-    : cajaValor("—") + '<span class="capa">sin declarar</span>';
+    ? cajaValor("—", "no aplica", "L₆ no aplica en " + puntoAplicacion().nombre)
+    : cajaValor("—", "sin declarar");
   const sem6 = tbody.querySelector('[data-sem="6"]');
   sem6.style.background = COLOR_SEM.sindato;
   sem6.title = "muñeca: sin dato sin medición directa con signo";
@@ -1758,7 +1759,7 @@ function colocarRotulos(){
       P.forEach(p => { if (p.x > q.x - 8 && p.x < q.x + w + 8 && p.y > q.y - 8 && p.y < q.y + h + 8) costo += 60; });
       S.forEach(([u, v]) => { for (let t = 0; t <= 1; t += .05){ const x = u.x + (v.x - u.x) * t, y = u.y + (v.y - u.y) * t; if (x > q.x - 5 && x < q.x + w + 5 && y > q.y - 4 && y < q.y + h + 4){ costo += 12; } } });
       if (!mejor || costo < mejor.costo) mejor = { costo, q }; }
-    const { q } = mejor; puestos.push(q); ctx.lineWidth = 3; ctx.strokeStyle = "#141517"; ctx.strokeText(r.t, q.x, q.y + 10); ctx.fillStyle = r.c === "#f5c518" ? "#8a6200" : r.c; ctx.fillText(r.t, q.x, q.y + 10); });
+    const { q } = mejor; puestos.push(q); ctx.lineWidth = 3; ctx.strokeStyle = "#141517"; ctx.strokeText(r.t, q.x, q.y + 10); ctx.fillStyle = r.c; ctx.fillText(r.t, q.x, q.y + 10); });
   rotulos = [];
 }
 function dibujar(){ rotulos = []; estorbos = []; dibujarIdeal(); colocarRotulos(); if (window.TecnicaReal) TecnicaReal.dibujar(); }
@@ -1927,7 +1928,7 @@ function dibujarIdeal(){
       const cS3 = X({ x:agarreP.x, y:agarreP.y - 0.07 });
       ctx.beginPath(); ctx.arc(cS3.x, cS3.y, 24, 0, Math.PI * 2);
       ctx.fillStyle = "rgba(245,197,24,.16)"; ctx.fill();
-      ctx.strokeStyle = "#f5c518"; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.strokeStyle = "#dcdfe2"; ctx.lineWidth = 2.5; ctx.stroke();
     }
   }
 
@@ -2122,7 +2123,7 @@ function dibujarIdeal(){
         ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
         ctx.setLineDash([]);
       };
-      cateto(aS, cS2, "#f5c518");
+      cateto(aS, cS2, "#cf4f00");
       cateto(cS2, bS, "#22d3ee");
       // Ángulo recto en la esquina, si ambos catetos se ven.
       const ua = { x:aS.x - cS2.x, y:aS.y - cS2.y }, ub = { x:bS.x - cS2.x, y:bS.y - cS2.y };
@@ -2156,7 +2157,7 @@ function dibujarIdeal(){
         ctx.fillStyle = color;
         ctx.fillText(texto, tx, ty);
       };
-      etiquetaCateto(aS, cS2, bS, "axial " + fmt1(cSel.axial) + " N" + porLado, "#f5c518", true);
+      etiquetaCateto(aS, cS2, bS, "axial " + fmt1(cSel.axial) + " N" + porLado, "#cf4f00", true);
       etiquetaCateto(cS2, bS, aS, "transversal " + fmt1(cSel.transversal) + " N" + porLado, "#22d3ee");
     }
   }
@@ -3362,7 +3363,7 @@ function dibujarCM(X, W){
     ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
     lista.forEach((q, i) => { const s = X(q); i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y); });
     ctx.stroke(); };
-  traza(ciclo.cuerpo, "rgba(255,255,255,.55)"); traza(ciclo.total, "rgba(245,197,24,.6)");
+  traza(ciclo.cuerpo, "rgba(255,255,255,.55)"); traza(ciclo.total, "rgba(207,79,0,.6)");
   // CM de cada segmento
   cm.segs.forEach(s => { const q = X(s.p);
     ctx.beginPath(); ctx.arc(q.x, q.y, 2.6, 0, Math.PI * 2);
@@ -3395,7 +3396,7 @@ function dibujarCM(X, W){
     ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, Math.PI * 2); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
     rotular(texto, q.x, q.y, color, 600); };
   marca(cm.cuerpo, "#ffffff", "CM cuerpo", !!cm.total && cm.total.y > cm.cuerpo.y);
-  if (cm.total) marca(cm.total, "#f5c518", "CM + carga", cm.total.y <= cm.cuerpo.y);
+  if (cm.total) marca(cm.total, "#cf4f00", "CM + carga", cm.total.y <= cm.cuerpo.y);
 }
 function sincronizarCM(){
   const cm = centroMasa();
@@ -3807,9 +3808,9 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="variables.js?v=24dico"></script>
-<script src="lector-video.js?v=24dico"></script>
-<script src="tecnica-real.js?v=24dico"></script>
-<script src="ciclo-ideal.js?v=24dico"></script>
+<script src="variables.js?v=24dicp"></script>
+<script src="lector-video.js?v=24dicp"></script>
+<script src="tecnica-real.js?v=24dicp"></script>
+<script src="ciclo-ideal.js?v=24dicp"></script>
 </body>
 </html>
