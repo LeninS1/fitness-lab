@@ -39,8 +39,11 @@
   .atleta .foto img{width:100%;height:100%;object-fit:cover;display:block}
   .atleta .nombre{font-weight:600;font-size:14px;line-height:1.3}
   .nota{color:var(--muted);font-size:13.5px;margin:20px 0 0;max-width:90ch}.nota b{color:var(--text);font-weight:600}
+  .banner{background:#12315a;border-top:1px solid #2b4c78;border-bottom:3px solid #c79a2e;display:flex;justify-content:center;padding:44px 24px}
+  .banner img{display:block;width:min(460px,72vw);height:auto}
   @media(max-width:1100px){.apertura{grid-template-columns:1fr;gap:26px}.bloque{grid-template-columns:1fr;gap:14px}.cuatro{grid-template-columns:repeat(2,minmax(0,1fr))}.atletas{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media(max-width:640px){h1{font-size:13px}header{gap:8px;padding:10px 12px}.dimensiones{order:3;flex:1 1 100%;margin-left:0}.dimensiones a{flex:1 1 auto;text-align:center;padding:6px 6px;font-size:12px}
+    .banner{padding:30px 16px}
     main{padding:0 16px 28px}.apertura{padding:24px 0}.dos,.tres,.cuatro{grid-template-columns:1fr;gap:18px}.atletas{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ejemplo{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="estilo.css?v=24dicu">
@@ -55,6 +58,7 @@
     <a href="analisis-vectorial.html">Análisis Vectorial</a>
   </nav>
 </header>
+<div class="banner"><img src="marca/logotipo-fondo-oscuro.svg" width="4877" height="1000" alt="Mechanics Lab"></div>
 <main>
   <section class="apertura">
     <div>
