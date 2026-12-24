@@ -162,7 +162,7 @@
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:var(--borde);border-radius:3px}
   ::-webkit-scrollbar-track{background:transparent}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicp">
+<link rel="stylesheet" href="estilo.css?v=24dicq">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
@@ -293,13 +293,13 @@
 <div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #b9cbdf;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=24dicp"></script>
-<script src="lector-video.js?v=24dicp"></script>
-<script src="apoyos.js?v=24dicp"></script>
-<script src="movimientos.js?v=24dicp"></script>
-<script src="biblioteca-movimientos.js?v=24dicp"></script>
-<script src="graficas.js?v=24dicp"></script>
-<script src="cinetica-hml.js?v=24dicp"></script>
+<script src="perfil-atleta.js?v=24dicq"></script>
+<script src="lector-video.js?v=24dicq"></script>
+<script src="apoyos.js?v=24dicq"></script>
+<script src="movimientos.js?v=24dicq"></script>
+<script src="biblioteca-movimientos.js?v=24dicq"></script>
+<script src="graficas.js?v=24dicq"></script>
+<script src="cinetica-hml.js?v=24dicq"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const video = $("v"); let v = video, ideal = null; // en modo ideal, v es un reproductor simulado
@@ -1203,14 +1203,17 @@ const velocidades=[1,0.5,0.25]; let vi=0;
 $("vel").addEventListener("click",()=>{vi=(vi+1)%3;v.playbackRate=velocidades[vi];$("vel").textContent="Velocidad "+velocidades[vi]+"×";});
 $("cuadro").addEventListener("click",()=>{v.pause();v.currentTime+=pasoCuadro;});
 /* ===== Perfil del atleta (perfil-atleta.js, compartido con Análisis
-   Vectorial). Manda el perfil; lo que falte se completa a mano aquí y no
-   se guarda. Cargar o cerrar limpia todo lo del atleta anterior. */
+   Vectorial). Con código, todo sale de la hoja del atleta; los campos a mano
+   son para analizar sin código y no se guardan. Cargar o cerrar limpia todo lo del atleta anterior. */
 function pintarPerfil(p){
   const val=(x,u)=>x>0?String(Math.round(x*10)/10)+" "+u:"—";
   const pon=(id,t)=>{$(id).textContent=t; $(id).title=t; $(id).style.color="";};
   pon("perfilNombre",p?p.nombre:"—"); pon("perfilMasa",val(p?.masaKg,"kg")); pon("perfilAltura",val(p?.alturaCm,"cm"));
   pon("perfilSexo",p?.sexo?p.sexo[0].toUpperCase()+p.sexo.slice(1):"—");
-  for(const id of ["L0","L1","L2","L3","L4","L5"]) pon("perfil"+id,val(p?.eslabonesCm[id],"cm"));
+  // Medido, tal cual; sin medir, el estimado por estatura con «≈» para no confundirlos.
+  for(const id of ["L0","L1","L2","L3","L4","L5"]){ const m=p?.eslabonesCm[id], e=p?.eslabonesEstimadosCm?.[id];
+    pon("perfil"+id,m>0||!(e>0)?val(m,"cm"):"≈"+val(e,"cm")); $("perfil"+id).classList.toggle("estimado",!(m>0)&&e>0);
+    if(!(m>0)&&e>0) $("perfil"+id).title="Estimado por la estatura; aún no está medido en la hoja del atleta"; }
   for(const id of ["tobillo_dorsiflexion","rodilla_flexion","cadera_flexion","codo_flexion","hombro_flexion"])
     pon("cap_"+id,val(p?.capacidadGrados[id],"°").replace(" °","°"));
 }
@@ -1218,8 +1221,8 @@ function usarPerfil(p){
   perfilActual=p; pintarPerfil(p);
   if(perfilAnalisis&&perfilAnalisis.clave!==p?.clave){$("verVeredicto").hidden=true;$("veredicto").hidden=true;} // no mostrar el veredicto de otro atleta
   $("masa").value=p?.masaKg??""; $("sexo").value=p?.sexo??""; $("tibia").value=p?.eslabonesCm.L1??"";
-  $("campoMasa").hidden=!!p?.masaKg; $("campoSexo").hidden=!!p?.sexo;
-  $("campoTibia").style.display=p?.eslabonesCm.L1>0?"none":""; $("completar").hidden=!!(p?.masaKg&&p?.sexo&&p?.eslabonesCm.L1>0); $("completar").style.display=$("completar").hidden?"none":"flex";
+  // Con código no se pide nada: todo sale de la hoja del atleta. Los campos son solo para analizar sin código.
+  $("completar").hidden=!!p; $("completar").style.display=p?"none":"flex";
   $("cerrarPerfil").hidden=!p; cineticaCache=null; refrescarIdeal();
 }
 const enlacePerfil=PerfilAtleta.conectar({formulario:$("formPerfil"),campo:$("codigo"),

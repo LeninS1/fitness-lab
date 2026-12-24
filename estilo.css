@@ -114,3 +114,8 @@ html main .cardTabla{--cajaAlto:34px}
 html main .cardTabla td.v .valBox.conNota{flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;line-height:1.05}
 html main .cardTabla td.v .valBox.conNota.sinValor{align-items:center}
 html main .cardTabla td.v .valBox.conNota small{font-size:9px;font-weight:600;letter-spacing:0;color:var(--muted);white-space:nowrap}
+html main .cardTabla td.v .valBox.conNota.sinValor{padding:0 1px}html main .cardTabla td.v .valBox.conNota.sinValor small{font-size:8.5px;letter-spacing:-.02em}
+@media(max-width:640px){html main .cardTabla td.v .valBox.conNota.sinValor small{font-size:7.6px;letter-spacing:-.03em}}
+html .nums .num b.estimado{color:var(--muted)!important;font-weight:500}
+html .nums .num b.estimado{font-size:12px;letter-spacing:-.01em;flex:none}html .nums .num:has(.estimado){gap:4px}
+@media(min-width:1221px) and (max-width:1450px){html main .cardTabla td.v .valBox.conNota.sinValor small{font-size:7.6px;letter-spacing:-.03em}}

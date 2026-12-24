@@ -114,9 +114,8 @@
   };
   function resumen(p){
     return [p.fuente,
-      p.faltan.length ? "Sin dato: " + p.faltan.join(", ") + "." : "",
-      Object.keys(p.eslabonesEstimadosCm || {}).length ? "En Análisis Vectorial se estiman por estatura hasta medirlos: " +
-        Object.keys(p.eslabonesEstimadosCm).map(id => NOMBRES[id] + " " + p.eslabonesEstimadosCm[id] + " cm").join(", ") + "." : "",
+      p.faltan.length ? "Sin medir en la hoja del atleta: " + p.faltan.join(", ") + "." : "",
+      Object.keys(p.eslabonesEstimadosCm || {}).length ? "Las longitudes que faltan se estiman por la estatura (≈) hasta medirlas." : "",
       p.avisos.join(". "), p.notas,
       p.completo ? "" : "El servidor aún no envía altura, sexo ni eslabones: falta redesplegar el Apps Script."
     ].filter(Boolean).join(" · ");
