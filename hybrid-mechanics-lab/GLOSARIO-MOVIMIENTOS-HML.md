@@ -19,6 +19,10 @@ En los olímpicos el menor esfuerzo fija solo la salida y la recepción; el tir�
 - Pie de apoyo: no resbala. Al avanzar, la vista sigue al cuerpo y las marcas del suelo pasan por debajo.
 - Correr: la fuerza vertical en apoyo es medio seno y compensa el peso de todo el paso; en el aire, caída libre. En vuelo sin contacto la única fuerza es el peso (Winter).
 - Trineo: el apoyo medio cae donde se equilibran peso y empuje.
+- Fuerza del implemento: nace en el contacto y va hacia donde sale la cuerda, la cadena o el cable (trineo, volante, polea). El dibujo y el cálculo usan el mismo punto. En el sled push la punta toca la mano, por donde entra la reacción.
+- Barra en el rack o en la nuca: la carga entra por el hombro. En zercher, por el codo.
+- Cuerda de regreso (sled pull, remo, SkiErg) o balón en el aire: sin fuerza en la mano.
+- Trineo del sled pull: dibujado a 2.3 m, o a 1.8 m de la mano al caminar. Decisión HML; más lejos, la cuerda va más horizontal.
 - Tobillo: si llega a su tope, el talón se levanta o la cadera va atrás.
 - Momentos en gestos rápidos: la gráfica dice «sin dato». La tabla solo da valor donde el CM acelera menos de 0.15 g y hay equilibrio.
 - Con video: cada cuadro se asigna a la fase de la ideal que más se le parece (más de 35° de diferencia media es otro gesto). El video mide una sola pierna; donde se usan las dos por separado no hay CM ni momentos de pierna reales.

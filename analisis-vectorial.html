@@ -138,7 +138,8 @@
   .movSelect{flex:1 1 140px;min-width:0;padding:5px 7px;border-radius:3px;
     border:1px solid var(--line);background:var(--surface2);color:var(--text);
     font:700 12px Inter,sans-serif}
-  .movBuscar{flex:1 1 84px}
+  main .cardMov .movGrid{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}main .cardMov .movGrid>*{flex:none}main .cardMov .movGrid>.graficaWrap{flex:1 1 auto;min-height:190px}main #varianteEje{align-self:flex-start}
+  main .movCampo{display:block;width:100%;min-width:0;flex:none;box-sizing:border-box;padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:#fff;font:500 13px Inter,sans-serif;text-overflow:ellipsis}
   .movFila{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
   .movFila .modo{flex-wrap:wrap;min-width:0}
   .movFila button{padding:6px 9px;font-size:12px}
@@ -821,23 +822,20 @@
     <section class="card cardMov">
       <h3>Movimiento</h3>
       <div class="movGrid">
-        <div class="movFila">
-          <div class="modo" role="group" aria-label="Carpeta de movimientos">
-            <button type="button" data-carpeta="patrones" class="on">Patrones de movimiento</button>
-            <button type="button" data-carpeta="complementarios">Movimientos complementarios</button>
-          </div>
-          <input class="movSelect movBuscar" id="movBuscar" type="search" placeholder="Buscar…" aria-label="Buscar movimiento por nombre">
-          <select class="movSelect" id="movSelect" aria-label="Movimiento"></select>
-          <button class="sec" id="movPlay" type="button" aria-pressed="false">▶ Reproducir</button>
-          <button class="sec" id="movReiniciar" type="button">Reiniciar</button>
-          <div class="modo" id="varianteEje" role="group" aria-label="Dirección frente al eje del cuerpo">
-            <button type="button" data-variante="paralelo" class="on">Paralelo al eje</button>
-            <button type="button" data-variante="perpendicular">Perpendicular</button>
-          </div>
+        <!-- Mismo campo que en el Panel: buscar por nombre o elegir por familia -->
+        <input class="movCampo" id="movBuscar" type="search" placeholder="Buscar por nombre…" aria-label="Buscar movimiento por nombre">
+        <select class="movCampo" id="movSelect" aria-label="Movimiento"></select>
+        <div class="modo" id="varianteEje" role="group" aria-label="Dirección frente al eje del cuerpo">
+          <button type="button" data-variante="paralelo" class="on">Paralelo al eje</button>
+          <button type="button" data-variante="perpendicular">Perpendicular</button>
         </div>
         <div class="apoyoLinea" id="apoyoLinea"></div>
         <div class="movFila">
+          <button class="sec" id="movPlay" type="button" aria-pressed="false">▶ Reproducir</button>
+          <button class="sec" id="movReiniciar" type="button">Reiniciar</button>
           <input id="movTiempo" type="range" min="0" max="1000" step="1" value="0" aria-label="Instante del ciclo">
+        </div>
+        <div class="movFila">
           <div class="modo" role="group" aria-label="Velocidad">
             <button type="button" data-vel="0.5">0.5×</button>
             <button type="button" data-vel="1" class="on">1×</button>
@@ -1033,6 +1031,7 @@ function vectorFuerzaCrudo(){
   if (estado.modo === "peso"){
     // En dips, dominadas y lagartijas el cuerpo ya es carga: sin kg extra, F = 0.
     if (estado.F === null){ const m = movimientoActual(); return m && m.cargaOpcional ? { x:0, y:0 } : null; }
+    if (estadoMotor() && MotorHML.suelta(estadoMov.nombre, estadoMov.t)) return { x:0, y:0 }; // balón en el aire o cuerda floja
     const d = direccionFuente(), mag = estado.F * G;
     return { x:d.x * mag, y:d.y * mag };
   }
@@ -1066,6 +1065,8 @@ function puntoAplicacion(){
   if (tipo === "tobillo")
     return { nombre:mov.puntoNombre || "tobillo", indice:1, punto:0, pagan, sinDato,
       etiqueta:(mov.puntoNombre || "tobillo") + " · L₆ no aplica" };
+  if (tipo === "codo") return { nombre:"codo", indice:4, punto:4, pagan, sinDato, etiqueta:"codo · L₆ no aplica" };
+  if (estadoMotor() && MotorHML.enRack(mov, puntos().pts)) return { nombre:"hombro", indice:3, punto:3, pagan, sinDato, etiqueta:"barra apoyada en el hombro" };
   if (manoDeclarada())
     return { nombre:"agarre",
       indice:6, punto:6, pagan, sinDato,
@@ -1991,7 +1992,14 @@ function dibujarIdeal(){
   const ROJO_VECTOR = "#ff2222";
   const aS = X(muneca);
   let fin, bS;
-  if (!Fv){
+  const sinCarga = estadoMotor() && MotorHML.suelta(estadoMov.nombre, estadoMov.t), empuja = estado.modo === "peso" && (movimientoActual() || {}).empuja;
+  if (sinCarga){ fin = muneca; bS = aS; }
+  else if (empuja){ // empuje: la reacción entra por el contacto, la punta toca la mano
+    const d = direccionFuente(), largo = Fv ? Math.hypot(Fv.x, Fv.y) * escF : 0.44 * k; fin = { x:muneca.x - d.x * largo, y:muneca.y - d.y * largo }; bS = X(fin);
+    ctx.strokeStyle = ROJO_VECTOR; ctx.lineWidth = 4; ctx.lineCap = "round"; if (!Fv) ctx.setLineDash([9, 6]);
+    ctx.beginPath(); ctx.moveTo(bS.x, bS.y); ctx.lineTo(aS.x, aS.y); ctx.stroke(); ctx.setLineDash([]); dibujarPunta(bS, aS, ROJO_VECTOR);
+    rotular(Fv ? "F = " + fmt1(estado.F) + " kg" : "F sin dato", bS.x, bS.y, "#ff6b6b", 700); }
+  else if (!Fv){
     // Sin F: flecha punteada en la dirección de la fuente del
     // patrón (peso Y-), sin magnitud.
     const dSinF = direccionFuente();
@@ -2002,8 +2010,7 @@ function dibujarIdeal(){
     ctx.beginPath(); ctx.moveTo(aS.x, aS.y); ctx.lineTo(bS.x, bS.y); ctx.stroke();
     ctx.setLineDash([]);
     dibujarPunta(aS, bS, ROJO_VECTOR);
-    ctx.font = "800 15px Inter,sans-serif"; ctx.textAlign = "left";
-    ctx.fillText("F sin dato", bS.x + 12, bS.y + 5);
+    rotular("F sin dato", bS.x, bS.y, "#ff6b6b", 700);
   } else {
     fin = { x: muneca.x + Fv.x * escF, y: muneca.y + Fv.y * escF };
     bS = X(fin);
@@ -2104,7 +2111,7 @@ function dibujarIdeal(){
   ctx.textAlign = "left";
   if (aplicacion.nombre !== "agarre")
     rotular("carga: " + aplicacion.nombre, aS.x, aS.y, "#ff6b6b", 600);
-  vista.puntaVector = { x:bS.x, y:bS.y }; vista.indiceCarga = aplicacion.punto;
+  vista.puntaVector = sinCarga || empuja ? null : { x:bS.x, y:bS.y }; vista.indiceCarga = aplicacion.punto;
   dibujarCM(X, W); // al final: el vector no debe tapar el CM
   vista.escF = escF; vista.k = k;
   vista.puntosPantalla = pts.map(p => { const s = X(p); return { nombre:p.nombre, x:s.x, y:s.y }; });
@@ -3015,28 +3022,11 @@ function sincronizarMovimientoUI(){
   const mov = MOVIMIENTOS[estadoMov.nombre];
   estadoMov.carpeta = mov.carpeta;
   estadoMov.familia = mov.familia || null;
-  document.querySelectorAll("button[data-carpeta]").forEach(b =>
-    b.classList.toggle("on", b.dataset.carpeta === estadoMov.carpeta));
   const sel = $("movSelect");
-  if (sel.dataset.carpetaActual !== estadoMov.carpeta){
-    const opcion = k =>
-      '<option value="' + k + '">' + MOVIMIENTOS[k].nombre + "</option>";
-    if (estadoMov.carpeta === "patrones"){
-      sel.innerHTML =
-        '<option value="empuje">Empuje</option>' +
-        '<option value="jalon">Jalón</option>' +
-        Object.keys(MOVIMIENTOS)
-          .filter(k => MOVIMIENTOS[k].carpeta === "patrones" &&
-            !MOVIMIENTOS[k].patronBase).map(opcion).join("");
-    } else {
-      sel.innerHTML = Object.keys(FAMILIAS).map(fam =>
-        '<optgroup label="' + FAMILIAS[fam] + '">' +
-        Object.keys(MOVIMIENTOS)
-          .filter(k => MOVIMIENTOS[k].carpeta === "complementarios" &&
-            MOVIMIENTOS[k].familia === fam).map(opcion).join("") +
-        "</optgroup>").join("");
-    }
-    sel.dataset.carpetaActual = estadoMov.carpeta;
+  if (!sel.options.length){ // una sola lista: las familias del Panel y, al final, los patrones
+    const opcion = k => '<option value="' + k + '">' + MOVIMIENTOS[k].nombre + "</option>", grupo = (titulo, ops) => '<optgroup label="' + titulo + '">' + ops + "</optgroup>", claves = Object.keys(MOVIMIENTOS);
+    sel.innerHTML = Object.keys(FAMILIAS).map(f => grupo(FAMILIAS[f], claves.filter(k => MOVIMIENTOS[k].carpeta === "complementarios" && MOVIMIENTOS[k].familia === f).map(opcion).join(""))).join("") +
+      grupo(CARPETAS.patrones, '<option value="empuje">Empuje</option><option value="jalon">Jalón</option>' + claves.filter(k => MOVIMIENTOS[k].carpeta === "patrones" && !MOVIMIENTOS[k].patronBase).map(opcion).join(""));
   }
   sel.value = mov.patronBase || estadoMov.nombre;
   const varEl = $("varianteEje");
@@ -3073,17 +3063,6 @@ function pasoMovimiento(ts){
   actualizar();
   if (estadoMov.reproduciendo) estadoMov.raf = requestAnimationFrame(pasoMovimiento);
 }
-document.querySelectorAll("button[data-carpeta]").forEach(b =>
-  b.addEventListener("click", () => {
-    const primera = Object.keys(MOVIMIENTOS)
-      .find(k => MOVIMIENTOS[k].carpeta === b.dataset.carpeta);
-    if (primera && MOVIMIENTOS[estadoMov.nombre].carpeta !== b.dataset.carpeta){
-      pausarMovimiento(); limpiarAjustesManuales();
-      estadoMov.nombre = primera; estadoMov.t = 0;
-      aplicarPoseMovimiento();
-    }
-    actualizar();
-  }));
 $("movSelect").addEventListener("change", () => {
   const v = $("movSelect").value;
   elegirMovimiento(v === "empuje" || v === "jalon" ? movimientoVariante(v, estadoMov.variantes[v]) : v);
@@ -3097,7 +3076,8 @@ function elegirMovimiento(clave){
 /* Buscar abarca las dos carpetas; al elegir, el movimiento se ve moverse. */
 BibliotecaHML.buscador($("movBuscar"), () => Object.keys(FAMILIAS).concat("patrones").flatMap(f => Object.keys(MOVIMIENTOS)
   .filter(k => (MOVIMIENTOS[k].familia || "patrones") === f).map(k => ({ clave:k, nombre:MOVIMIENTOS[k].nombre, familia:f === "patrones" ? CARPETAS.patrones : f, alias:MOVIMIENTOS[k].alias }))),
-  clave => { elegirMovimiento(clave); $("movPlay").click(); });
+  clave => { elegirMovimiento(clave); $("movPlay").click();
+    if (innerWidth <= 760) $("paneles").scrollIntoView({ block:"center", behavior:"smooth" }); }); // en el celular la figura queda arriba, fuera de vista
 document.querySelectorAll("[data-variante]").forEach(b =>
   b.addEventListener("click", () => {
     const mov = MOVIMIENTOS[estadoMov.nombre];
@@ -3243,7 +3223,7 @@ function centroMasa(){
   const cuerpo = promedioMasas(segs);
   let total = null, faltaMasa = false;
   const cargaKg = !fuerzaAnulada() && estado.modo === "peso" && estado.F > 0 &&
-    !(mov && mov.puntoTipo === "com") ? estado.F : 0; // air squat: F ya es el cuerpo
+    !(mov && (mov.puntoTipo === "com" || mov.dirF)) && !(motor && MotorHML.suelta(estadoMov.nombre, motor.t)) ? estado.F : 0; // la tensión de un cable no es una masa; // air squat: F ya es el cuerpo
   if (cargaKg){
     if (estado.masaKg > 0){
       const c = pts[puntoAplicacion().punto];
@@ -3412,7 +3392,7 @@ function puntosPose(pose){ // pose [θ₁..θ₅], origen tobillo
 function momentosPose(patron, pose, ctx){
   const pts = puntosPose(pose), mov = MOVIMIENTOS[patron];
   const masa = ctx ? ctx.masaKg : estado.masaKg, sexo = ctx ? ctx.sexo : estado.sexo;
-  const indiceCarga = mov.puntoTipo === "com" ? -1 : ({ hombro:3, cadera:2 })[origenCarga(mov)] || pts.length - 1;
+  const indiceCarga = mov.puntoTipo === "com" ? -1 : ({ hombro:3, cadera:2, codo:4 })[origenCarga(mov)] || pts.length - 1;
   const puntoCarga = pts[Math.max(0, indiceCarga)];
   const Fv = indiceCarga < 0 ? null : ctx ? (ctx.F > 0 ? { x:0, y:-ctx.F * G } : null) : vectorFuerzaCrudo();
   const conPesoPropio = !!(masa > 0 && sexo && DE_LEVA[sexo]);

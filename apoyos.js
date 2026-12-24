@@ -17,7 +17,7 @@ const LUGAR = { pies:0, pelvis:2, espalda:3, manos:5 };
 const TEXTO = { pies:"pies", pelvis:"pelvis", espalda:"espalda alta", manos:"manos" };
 const ORIGEN = {
   hombro:{ punto:3, texto:"Hombros" }, cadera:{ punto:2, texto:"Cadera" },
-  agarre:{ punto:5, texto:"Manos" } };
+  agarre:{ punto:5, texto:"Manos" }, codo:{ punto:4, texto:"Codos" } };
 const cruz = (c, o) => (c.p.x - o.x) * c.fy - (c.p.y - o.y) * c.fx + (c.mz || 0); // mz: inercia de giro, si la hay
 /* cargas: [{k, p:{x,y}, fx, fy}]. Devuelve momento total en 0..5. */
 function momentos(pts, cargas, soportes){

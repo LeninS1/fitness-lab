@@ -192,7 +192,19 @@ function base(e, pts){ const c = medidas();
 /* ---- Menor esfuerzo: parámetros libres del guion ---- */
 const cache = new Map();
 function clave(nombre){ return nombre + TecnicaIdeal.clave(); }
-function cargasDe(mov, pts, S, c){ const M = c.masa || 75, Q = S.map(s => ({ k:s.k, p:s.p, fx:0, fy:-s.m * M * g0 })), d = typeof mov.dirF === "function" ? mov.dirF(pts) : mov.dirF || [0, -1], F = c.F || (mov.Fsup ? mov.Fsup * M : 0), i = { hombro:3, cadera:2 }[origenCarga(mov)] || 5;
+/* Dónde toca la carga. Barra en el rack o en la nuca: descansa en el
+   hombro, no cuelga de la muñeca. */
+const enRack = (mov, P) => { if (mov.impl !== "barra") return false; const h = P[3], c = P[4], m = P[5]; if (Math.hypot(m.x - h.x, m.y - h.y) > .30 || m.y < h.y - .16 || m.y < c.y) return false;
+  return m.x < c.x - .03 && c.x > h.x && mov.familia !== "snatch" ? "frente" : c.x < h.x - .02 && m.x < h.x + .06 ? "nuca" : false; };
+const puntoCarga = (mov, P) => { const o = origenCarga(mov); return { hombro:3, cadera:2, codo:4 }[o] || (enRack(mov, P) ? 3 : P.length > 6 ? 6 : 5); };
+/* Instantes sin carga en la mano: balón en el aire o cuerda de regreso (se
+   acerca a su salida, va floja). */
+function suelta(nombre, t){
+  const mov = MOVIMIENTOS[nombre]; if (mov.resolver !== "guion") return false; const P = listo(nombre), o = P.gui.objeto; if (o) return t > P.ts[o.suelta] && t < P.ts[o.coge];
+  if (!mov.soloTiron) return false; const d = u => { const e = estadoEn(nombre, Math.max(0, Math.min(1, u))), q = cadena(P.c, e.tob, e.pose, e.fb), a = mov.cable(q); return Math.hypot(a.x - q[5].x, a.y - q[5].y); };
+  return d(t + .01) - d(t - .01) < -.02 * .02 * P.dur; // regresa a más de 2 cm/s
+}
+function cargasDe(mov, pts, S, c){ const M = c.masa || 75, Q = S.map(s => ({ k:s.k, p:s.p, fx:0, fy:-s.m * M * g0 })), d = typeof mov.dirF === "function" ? mov.dirF(pts) : mov.dirF || [0, -1], F = c.F || (mov.Fsup ? mov.Fsup * M : 0), i = puntoCarga(mov, pts);
   if (F && mov.puntoTipo !== "com") Q.push({ k:i, p:pts[i], fx:d[0] * F * g0, fy:d[1] * F * g0 }); return Q; }
 function evaluar(mov, c, p){
   const P = preparar(mov.guion(c, p), c); let total = P.gui.castigo || 0; if (total > 1e5) return total;
@@ -297,6 +309,6 @@ function fase(nombre){ const B = MOVIMIENTOS[nombre].busca, P = listo(nombre); i
 function explica(nombre){ const m = MOVIMIENTOS[nombre], a = angulos(estadoEn(nombre, fase(nombre))), t = "rodilla " + Math.round(a.rodilla) + "°, cadera " + Math.round(a.cadera) + "°, hombro " + Math.round(a.hombro) + "°";
   return m.busca ? "Técnica de menor esfuerzo para tus medidas, ya aplicada en «Técnica ideal». En la posición que más exige: " + t + "." : "Técnica " + nota(nombre) + ": aquí el momento estático no decide qué es más eficiente."; }
 function topeTobillo(){ const k = estado.capacidad.tobillo_dorsiflexion; return k > 0 ? k : RANGOS_NORKIN.tobillo.dorsiflexion; }
-window.MotorHML = { rapido, estatico, topeTobillo, fase, explica, preparar, cruda, curva, curvaCiclo, repartoPies, ik:(dx, dy, a, b) => ikPierna(dx, dy, a, b), medidas, estadoEn, poseEn, puntos, segmentos, promedio, momentos, soportes, base, optimos, listo, raizReal, nota, angulos, excesoDe, cadena, tobDe, puntaDe, talonDe, piernaOtra, ikBrazo:brazoA, hombroDe, g0,
+window.MotorHML = { suelta, enRack, puntoCarga, rapido, estatico, topeTobillo, fase, explica, preparar, cruda, curva, curvaCiclo, repartoPies, ik:(dx, dy, a, b) => ikPierna(dx, dy, a, b), medidas, estadoEn, poseEn, puntos, segmentos, promedio, momentos, soportes, base, optimos, listo, raizReal, nota, angulos, excesoDe, cadena, tobDe, puntaDe, talonDe, piernaOtra, ikBrazo:brazoA, hombroDe, g0,
   duracion:n => listo(n).dur * 1000 };
 })();
