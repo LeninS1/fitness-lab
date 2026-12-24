@@ -27,6 +27,16 @@ En los olímpicos el menor esfuerzo fija solo la salida y la recepción; el tir�
 - Momentos en gestos rápidos: la gráfica dice «sin dato». La tabla solo da valor donde el CM acelera menos de 0.15 g y hay equilibrio.
 - Con video: cada cuadro se asigna a la fase de la ideal que más se le parece (más de 35° de diferencia media es otro gesto). El video mide una sola pierna; donde se usan las dos por separado no hay CM ni momentos de pierna reales.
 
+## Cómo influye la carga (24 Dic 2026)
+
+La carga entra al equilibrio y a los momentos, así que la postura ideal cambia con ella en los movimientos marcados con *. No entra la fuerza del atleta (1RM) ni la velocidad: en los gestos rápidos los tiempos son fijos. Pendiente.
+
+- **Tracción en los trineos:** lo horizontal no puede pasar del peso corporal (fricción 1.0, decisión HML). Con más, la postura se resuelve con ese máximo y el rótulo lo dice.
+- **Rodilla suave en bisagras:** 15 a 25° en RDL, 15 a 30° en buenos días, remos y colgados con mancuerna (decisión HML). Sin ese marco, el menor esfuerzo convertía la bisagra en sentadilla con poco peso.
+- **Tobillo:** el tope es la dorsiflexión medida del atleta; si falta, 20° (AAOS).
+- **Límites que siguen siendo criterio, no cálculo:** cadera hasta el paralelo al salir del suelo, tronco sin irse hacia atrás en desplantes, manos entre 0.75 y 1.15 m en el sled push, inclinación máxima de 45° hacia atrás en el sled pull.
+- **Comprobación:** con 20, 60 y 120 kg, una búsqueda aleatoria de 2 400 posturas por caso no halló ninguna más de 3% mejor.
+
 ## Datos con fuente
 
 - Tirón de snatch: rodilla 71° al salir, 147° al fin del primer tirón, 135° en la transición, 170° en la extensión; .546, .115, .133, .235 y .324 s por fase. Hombres élite de 69 kg, JSSM 11(1) 2012, PMC3737845.
