@@ -1,27 +1,27 @@
 /* Mechanics Lab: aspecto común de Inicio, Panel y Análisis Vectorial
    (24 Dic 2026). Se carga al final y manda sobre los estilos de cada página.
 
-   Fondo azul. Dos clases de bloque: azul marino para lo que se ajusta o se
-   declara (.card) y blanco para los resultados (.card.claro). Gráficas y
-   mecanismos van en pantalla clara. El azul vivo marca acción y selección;
-   lo demás del color son datos: parte del cuerpo, semáforo y fuerza. */
+   Un solo conjunto en azules claros, por escalones: fondo, bloque (.card),
+   bloque de resultados (.card.claro), un tono arriba, y pantalla, la más
+   clara, para mecanismos y gráficas. El encabezado azul marino ancla la
+   página. El azul vivo marca acción y selección; lo demás del color son
+   datos: parte del cuerpo, semáforo y fuerza. */
 :root{
-  --bg:#1d4a80; --cabecera:#0c1e38; --pantalla:#f4f8fd;
-  --accent:#2f6fe4; --radius:3px;
+  --bg:#a9c0da; --cabecera:#12315a; --pantalla:#eef3f9;
+  --accent:#2662d4; --radius:3px;
 }
-:root,.card{
-  --surface:#12294a; --surface2:#0c1e38; --line:#2a4467; --borde:#3d5b83;
-  --boton:#24446d; --boton2:#2e5585; --elegido:#2f62a8;
-  --text:#fff; --muted:#b4c5d9; --faint:#b4c5d9;
+:root,.card,.bloque{
+  --surface:#c9d9ea; --surface2:#e6eef6; --line:#a9bfd6; --borde:#8ea9c6;
+  --boton:#a9c3de; --boton2:#98b6d6; --elegido:#1d4a80;
+  --text:#10233c; --muted:#38506b; --faint:#38506b;
 }
 .card.claro,.bloque{
-  --surface:#fff; --surface2:#f4f7fa; --line:#d9e1ea; --borde:#bccada;
-  --boton:#e3eaf2; --boton2:#d3deea; --elegido:#1d4a80;
-  --text:#14253b; --muted:#51606f; --faint:#51606f;
+  --surface:#dbe6f1; --surface2:#eef3f9; --line:#b9cbdf; --borde:#9db4cd;
+  --boton:#bcd0e5; --boton2:#a9c2dc;
 }
 html body{background:var(--bg)}
 html header{background:var(--cabecera);border:0;padding:0 14px;min-height:44px;gap:20px;flex-wrap:wrap}
-html h1,html h1 .hml{color:#fff;font-size:14px;font-weight:700;letter-spacing:.02em}
+html h1,html h1 .hml{color:#fff;font-size:15.5px;font-weight:700;letter-spacing:.01em}
 /* Navegación como pestañas del programa */
 html .dimensiones{background:none;border:0;border-radius:0;padding:0;gap:0;margin-left:0;align-self:stretch}
 html .dimensiones a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:0;font-size:13px;font-weight:500;color:#b9c9db;box-shadow:none}
@@ -35,7 +35,7 @@ html h3::after{display:none}
 html button,html a.irPanel{border-radius:var(--radius);font-weight:600}
 html button.sec{background:var(--boton);border-color:transparent;color:var(--text);font-weight:500}
 html button.sec:hover:not(:disabled){background:var(--boton2)}
-html button:not(.sec):not(.modo *):hover:not(:disabled){background:#4a86f0;filter:none}
+html button:not(.sec):not(.modo *):hover:not(:disabled){background:#1d52b8;filter:none}
 html .modo{background:var(--surface2);border-color:transparent}
 html .modo button{background:none;color:var(--muted);font-weight:500;border-radius:2px;box-shadow:none}
 html .modo button:hover{color:var(--text)}
@@ -44,7 +44,7 @@ html .modo button.on{background:var(--elegido);color:#fff;font-weight:600;box-sh
 html .campo{font-size:11.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);gap:4px}
 html input:not([type=range]):not([type=checkbox]),html select{border-color:var(--line)}
 html input:hover:not([type=range]):not(:disabled),html select:hover:not(:disabled){border-color:var(--borde)}
-html :is(button,input,select,a):focus-visible{outline:2px solid #96b9dc;outline-offset:1px}
+html :is(button,input,select,a):focus-visible{outline:2px solid #12315a;outline-offset:1px}
 @media(max-width:640px){
   html header{padding:8px 12px 0;gap:4px}
   html .dimensiones{flex:1 1 100%;order:3}
@@ -65,9 +65,9 @@ html th{text-transform:none!important;letter-spacing:0!important;font-weight:500
   html main .cardTabla .art .puntoSem{margin:0;flex:none;width:6px;height:6px}
   html main .movGrid .modo button{min-width:0;white-space:normal;line-height:1.2}
 }
-/* Marca: la cadena de eslabones con los colores del cuerpo */
+/* Marca: la M como mecanismo, cuatro eslabones y sus articulaciones */
 html h1{display:flex;align-items:center;gap:9px}
-html h1::before{content:"";width:22px;height:26px;flex:none;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 26' fill='none' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M9 24h8' stroke='%23b36be0'/%3E%3Cpath d='M9 23l5-8' stroke='%23dc3d55'/%3E%3Cpath d='M14 15L4 12' stroke='%23cf8f0e'/%3E%3Cpath d='M4 12l6-9' stroke='%23dcdfe2'/%3E%3Cpath d='M10 3l8 4' stroke='%231aa6b7'/%3E%3C/svg%3E")}
+html h1::before{content:"";width:27px;height:27px;flex:none;background:center/contain no-repeat url("marca/logo-m-fondo-oscuro.svg")}
 /* Lecturas del Panel: el color nombra la parte del cuerpo */
 html .nums .num{position:relative}
 html .nums .num[style*="--parte"]{padding-left:12px}
@@ -76,23 +76,29 @@ html #sinVideo{position:absolute;inset:0;margin:0;display:grid;place-items:cente
 html #sinVideo[hidden]{display:none}
 html main input[type=range]:not(.recorteBarra *){accent-color:var(--accent)}
 html input:not([type=range]):not([type=checkbox]),html select{color:var(--text)}
-html .claro .modo button.on:hover{color:#fff}
-/* Puntos de tronco y pie: en blanco no se verían claros */
-html .claro .punto[style*="#dcdfe2"],html .claro .punto[style*="#e8eaec"]{background:#38495c!important}
-html .claro .punto[style*="#1aa6b7"]{background:#00899c!important}html .claro .punto[style*="#5c80f2"]{background:#3f62dc!important}
-html .claro .punto[style*="#cf8f0e"]{background:#c47e00!important}html .claro .punto[style*="#dc3d55"]{background:#c4204a!important}
-html main .escena:has(>canvas:first-child){background:var(--pantalla);border-color:#c3d3e6}
-html main #cmToggle{background:#fff;border-color:var(--borde);color:var(--muted)}
-html main #cmToggle[aria-pressed="true"]{background:var(--elegido);border-color:var(--elegido);color:#fff}
-/* Inicio: apertura sobre azul y una hoja blanca con el contenido */
-html .apertura p{color:#d3e0ee}
-html .acciones a:not(.sec){background:#fff;color:#12294a}html .acciones a:not(.sec):hover{background:#dfe9f4}
-html .acciones a.sec{background:#12294a;border-color:#12294a;color:#fff}html .acciones a.sec:hover{background:#0c1e38}
+html main .modo button.on:hover{color:#fff}
+/* Colores de dato sobre bloque claro */
+html main .punto[style*="#dcdfe2"],html main .punto[style*="#e8eaec"]{background:#38495c!important}
+html main .punto[style*="#1aa6b7"]{background:#00899c!important}html main .punto[style*="#5c80f2"]{background:#3f62dc!important}
+html main .punto[style*="#cf8f0e"]{background:#bb7600!important}html main .punto[style*="#dc3d55"]{background:#c4204a!important}html main .punto[style*="#a78bfa"]{background:#6d4fd0!important}
+html main .aviso{color:#7a4600}
+html main .escena:has(>canvas:first-child){background:var(--pantalla);border-color:#b9cbdf}
+html main .rotulo{color:#12294a}html main .rotulo small{color:#435a73}
+html main #cmToggle{background:#f4f8fc;border-color:#9fb5cd;color:#435a73}
+html main #cmToggle[aria-pressed="true"]{background:#1d4a80;border-color:#1d4a80;color:#fff}
+/* Inicio */
+html .apertura h2{color:#10233c}html .apertura p{color:#24405f}
+html .acciones a:not(.sec):hover{background:#1d52b8}
+html .acciones a.sec{background:#12315a;border-color:#12315a;color:#fff}html .acciones a.sec:hover{background:#0c2343}
 html .ejemplo{background:var(--pantalla);border:0}
 html .bloque{background:var(--surface);color:var(--text);padding:26px 28px}
-html .bloque .t,html .bloque>h3{color:var(--text)}html a.herramienta:hover .t{color:var(--accent)}
-html .bloque .foto{background:#e3eaf2;color:#14253b;border-color:var(--borde)}
+html .bloque .t,html .bloque>h3{color:var(--text)}html a.herramienta:hover .t{text-decoration:underline;text-underline-offset:3px}
+html .bloque .foto{background:var(--boton);color:var(--text);border-color:var(--borde)}
 @media(max-width:640px){html .bloque{padding:20px 16px}}
 html main button.sec.on{color:var(--text);border:1px solid var(--muted);background:var(--boton)}
 /* Las cajas de la tabla nunca pasan del ancho de su columna */
 @media(min-width:1451px) and (max-width:1750px){html main .cardTabla td.v .valBox,html main .cardTabla td .valBox,html main .cardTabla table td input[type=number]{width:100%;max-width:60px;padding-left:3px;padding-right:4px}html main .cardTabla td:not(:first-child){padding-left:2px;padding-right:2px}html main .cardTabla td.v:last-child .valBox{font-size:12.5px}html main .cardTabla td.v:last-child .valBox.sinValor{font-size:9.5px;padding:0 1px}}
+html .dimensiones a:focus-visible{outline-color:#fff;outline-offset:-3px}
+html ::placeholder{color:#546b85}
+/* Al comparar, las columnas de medidas no encogen los dos mecanismos */
+html main .paneles:not(.solo) .escena{min-height:clamp(300px,42vh,460px)}

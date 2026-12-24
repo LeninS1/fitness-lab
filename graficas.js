@@ -8,12 +8,12 @@
 const COLOR = { tronco:"#dcdfe2", brazo:"#1aa6b7", antebrazo:"#5c80f2", femur:"#cf8f0e", tibia:"#dc3d55", pie:"#b36be0",
   hombro:"#dcdfe2", codo:"#1aa6b7", cadera:"#cf8f0e", rodilla:"#dc3d55", tobillo:"#b36be0",
   bien:"#2f9e6b", mal:"#dc3d55", a:"#1aa6b7", b:"#cf8f0e", neutro:"#dcdfe2" };
-const T = { fondo:"#f4f8fd", borde:"#c3d3e6", rejilla:"#dfe9f4", cero:"#8fa6c0", tinta:"#12294a", suave:"#4a6078", tenue:"#66798e" };
+const T = { fondo:"#eef3f9", borde:"#b9cbdf", rejilla:"#d8e3ef", cero:"#8aa3bf", tinta:"#10233c", suave:"#435a73", tenue:"#5c7087" };
 /* Las pantallas (gráficas y mecanismos) son claras. Cada color se declara una
    vez, en su tono para fondo oscuro (video, lecturas), y aquí se pasa al tono
    de la misma familia que se lee sobre claro. */
 const TINTA = { "#dcdfe2":"#38495c", "#e8eaec":"#38495c", "#ffffff":"#1c3452", "#fff":"#1c3452", "#f2f3f4":"#1c3452", "#cfd3d7":"#33475f", "#a3a9af":"#6b7d90",
-  "#c9cdd1":"#61768d", "#90979e":"#6b7d90", "#5a6168":"#7f93a8", "#141517":"#f4f8fd", "#1aa6b7":"#00899c", "#7fcad4":"#5fb0bb", "#5c80f2":"#3f62dc", "#cf8f0e":"#c47e00", "#dfb765":"#d0a05a",
+  "#c9cdd1":"#61768d", "#90979e":"#6b7d90", "#5a6168":"#7f93a8", "#141517":"#eef3f9", "#1aa6b7":"#00899c", "#7fcad4":"#5fb0bb", "#5c80f2":"#3f62dc", "#cf8f0e":"#bb7600", "#dfb765":"#d0a05a",
   "#dc3d55":"#c4204a", "#e98a97":"#e0808f", "#b36be0":"#9440cc", "#cfa3ec":"#bd8fdc", "#a78bfa":"#6d4fd0", "#2f9e6b":"#1f8757", "#22c55e":"#18a04a", "#f5c518":"#e3b000",
   "#ff2222":"#e01b24", "#ff5a5a":"#d92d3a", "#ff6b6b":"#c9202c", "#22d3ee":"#0a8fa8" };
 const TINTA_RGB = [[[199,210,224],[58,82,110],1.25], [[139,152,169],[70,104,146],1.3], [[230,235,242],[58,82,110],1], [[255,255,255],[28,52,82],1], [[0,0,0],[255,255,255],1], [[245,197,24],[138,98,0],1], [[255,90,90],[201,32,44],1], [[255,34,34],[224,27,36],1]];

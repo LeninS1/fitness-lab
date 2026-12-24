@@ -502,7 +502,7 @@
   .cmp th{font-size:10px;border-top:0;letter-spacing:.02em;text-transform:none}
   .cmp td{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-variant-numeric:tabular-nums;color:var(--text)}
   .cmp th:first-child,.cmp td:first-child{text-align:left;font-family:Inter,sans-serif;font-size:11px;color:var(--muted);width:25%}
-  .cmp tr.dif td:not(:first-child){font-weight:800}.cmp td.mayor{color:#8a6200}
+  .cmp tr.dif td:not(:first-child){font-weight:800}.cmp td.mayor{color:#7a4600}
   .paneles.solo{grid-template-columns:1fr}.paneles.solo .escena:nth-child(2){display:none}
   .mecTop{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex:none}.mecTop h3{flex:1;margin:0}.mecTop .modo{flex:none}
   @media(max-width:760px){.paneles{grid-template-columns:1fr}}
@@ -738,11 +738,12 @@
   @media(min-width:1221px) and (max-width:1450px){.colv{--n:10.5px}.colNombre{font-size:10.5px;letter-spacing:-.02em}.consolaCuerpo{gap:8px}.fuerzaZona{gap:10px}.fuerzaLado{width:92px}}
   @media(max-width:640px){.consolaCuerpo{flex-direction:column;gap:14px}.fuerzaZona{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}.colNombre{font-size:9.5px;letter-spacing:-.03em}.colMax,.colMin{left:calc(50% + 12px);font-size:8px}.colRiel{width:16px}.fuerzaLado{flex:1;max-width:200px}main .consola input[type=number]{font-size:11px;max-width:38px}}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicl">
+<link rel="stylesheet" href="estilo.css?v=24dicn">
+<link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
 <header>
-  <h1><span class="hml">MECHANICS LAB</span></h1>
+  <h1><span class="hml">Mechanics Lab</span></h1>
   <nav class="dimensiones" aria-label="Dimensiones">
     <a href="inicio.html">Inicio</a>
     <a href="panel.html">Panel de análisis</a>
@@ -939,14 +940,14 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dicl"></script>
-<script src="apoyos.js?v=24dicl"></script>
-<script src="movimientos.js?v=24dicl"></script>
-<script src="biblioteca-movimientos.js?v=24dicl"></script>
-<script src="motor-movimientos.js?v=24dicl"></script>
-<script src="dibujo-movimientos.js?v=24dicl"></script>
-<script src="graficas.js?v=24dicl"></script>
-<script src="tecnica-ideal.js?v=24dicl"></script>
+<script src="perfil-atleta.js?v=24dicn"></script>
+<script src="apoyos.js?v=24dicn"></script>
+<script src="movimientos.js?v=24dicn"></script>
+<script src="biblioteca-movimientos.js?v=24dicn"></script>
+<script src="motor-movimientos.js?v=24dicn"></script>
+<script src="dibujo-movimientos.js?v=24dicn"></script>
+<script src="graficas.js?v=24dicn"></script>
+<script src="tecnica-ideal.js?v=24dicn"></script>
 <script>
 /* Los dos mecanismos se pintan en pantalla clara. */
 for (const id of ["mecanismo", "mecReal"]) GraficasHML.pantallaClara(document.getElementById(id));
@@ -3413,7 +3414,7 @@ function sincronizarCM(){
   else {
     const margen = Math.min(manda.x - cm.base[0], cm.base[1] - manda.x);
     ap.textContent = margen >= 0 ? "dentro, a " + cms(margen) : "fuera por " + cms(-margen);
-    ap.style.color = margen >= 0 ? "#1f8757" : "#c4204a";
+    ap.style.color = margen >= 0 ? "#12693a" : "#b0183d";
   }
   const c = cambioCM;
   $("cmDelta").textContent = cm.cuerpo && c.inicio
@@ -3806,8 +3807,8 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="variables.js?v=24dicl"></script>
-<script src="lector-video.js?v=24dicl"></script>
-<script src="tecnica-real.js?v=24dicl"></script>
+<script src="variables.js?v=24dicn"></script>
+<script src="lector-video.js?v=24dicn"></script>
+<script src="tecnica-real.js?v=24dicn"></script>
 </body>
 </html>
