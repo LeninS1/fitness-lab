@@ -15,7 +15,7 @@
   .ajustes .ancho{grid-column:1/-1}
   .ajustes .par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .ajustes select,.ajustes input,#completar select,#completar input{display:block;width:100%;height:38px;margin:0;padding:0 11px;box-sizing:border-box;
-    border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif;text-overflow:ellipsis}
+    border-radius:3px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif;text-overflow:ellipsis}
   .ajustes button{height:38px;width:100%;margin:0;padding:0 11px;font-size:13px}
   #completar{display:flex;gap:8px;margin:10px 0}#completar .campo{flex:1 1 0}#completar .campo[hidden]{display:none}
   #completar select,#completar input{height:32px;padding:0 8px;font-size:12px}
@@ -35,9 +35,9 @@
 </style>
 <style>
 
-  :root{--bg:#0a0d12;--surface:#11161f;--surface2:#0d1219;--line:#1f2937;
-    --text:#ffffff;--muted:#c9d4e3;--faint:#aebccf;--accent:#f5c518;--cyan:#22d3ee;
-    --radius:8px;--shadow:none}
+  :root{--bg:#141517;--surface:#25282b;--surface2:#1b1d1f;--line:#363a3e;
+    --text:#ffffff;--muted:#cfd3d7;--faint:#b0b6bc;--accent:#e9ebed;--cyan:#22d3ee;
+    --radius:3px;--shadow:none}
   *{box-sizing:border-box}
   body{font-variant-numeric:tabular-nums}
   input,select,button,td,.valBox,.num b{font-variant-numeric:tabular-nums}
@@ -49,15 +49,15 @@
   h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.04em}
   h1 .hml{color:var(--accent)}
   .badge{font-size:10px;font-weight:800;letter-spacing:.16em;color:#111;
-    background:var(--accent);border-radius:8px;padding:3px 8px}
+    background:var(--accent);border-radius:3px;padding:3px 8px}
   /* Navegación de dimensiones (21 Dic 2026): header idéntico en
      todas las páginas del sitio; Inicio es la primera pestaña y
      cada dimensión es un enlace más en .dimensiones. */
   .dimensiones{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;
     justify-content:flex-end;background:var(--surface2);
-    border:1px solid var(--line);border-radius:8px;padding:3px}
+    border:1px solid var(--line);border-radius:3px;padding:3px}
   .dimensiones a{color:var(--muted);text-decoration:none;
-    font:700 12.5px Inter,sans-serif;padding:6px 12px;border-radius:8px;
+    font:700 12.5px Inter,sans-serif;padding:6px 12px;border-radius:3px;
     white-space:nowrap;transition:background .15s,color .15s}
   .dimensiones a:hover{color:var(--text)}
   .dimensiones a.activa{background:var(--accent);color:#111}
@@ -65,11 +65,11 @@
   .recorteFila span{flex:1}.recorteFila button{margin:0;padding:6px 10px;font-size:12px}
   .recorteBarra{position:relative;height:30px;margin:4px 0}
   .recorteBarra::before,.recorteBarra i{content:"";position:absolute;top:13px;height:4px;border-radius:2px;left:0;right:0;background:var(--line)}
-  .recorteBarra i{background:var(--accent,#f5c518)}
+  .recorteBarra i{background:var(--accent)}
   .recorteBarra input{position:absolute;inset:0;width:100%;height:30px;margin:0;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
   .recorteBarra input::-webkit-slider-runnable-track{background:none}.recorteBarra input::-moz-range-track{background:none}
-  .recorteBarra input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:14px;height:24px;border-radius:4px;background:var(--accent,#f5c518);border:2px solid #0a0d12;cursor:ew-resize}
-  .recorteBarra input::-moz-range-thumb{pointer-events:auto;width:12px;height:22px;border-radius:4px;background:#f5c518;border:2px solid #0a0d12;cursor:ew-resize}
+  .recorteBarra input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:14px;height:24px;border-radius:4px;background:var(--accent);border:2px solid #141517;cursor:ew-resize}
+  .recorteBarra input::-moz-range-thumb{pointer-events:auto;width:12px;height:22px;border-radius:4px;background:var(--accent);border:2px solid #141517;cursor:ew-resize}
   .recorteBarra input:focus-visible::-webkit-slider-thumb{outline:2px solid #fff}
   .sub{color:var(--muted);font-size:12.5px;line-height:1.55}
   main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:16px;
@@ -84,15 +84,15 @@
   h3{margin:0 0 12px;font-size:11px;font-weight:700;letter-spacing:.12em;
     text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
   h3::after{content:"";flex:1;height:1px;background:var(--line)}
-  .escena{position:relative;background:#000;border-radius:8px;overflow:hidden;
+  .escena{position:relative;background:#000;border-radius:3px;overflow:hidden;
     border:1px solid var(--line);height:46vh;min-height:340px;margin:0 auto;max-width:100%}
   video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
   canvas.overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   canvas.grafica{width:100%;box-sizing:border-box;height:calc((100vh - 170px)/3);min-height:220px;cursor:crosshair;touch-action:none;display:block;margin-bottom:10px}
-  button{background:var(--accent);color:#111;border:0;border-radius:8px;
+  button{background:var(--accent);color:#111;border:0;border-radius:3px;
     padding:10px 18px;font:700 13.5px Inter,sans-serif;cursor:pointer;
     margin:8px 8px 0 0;transition:background .15s,color .15s,border-color .15s}
-  button.sec{background:#182130;color:var(--text);border:1px solid var(--line);font-weight:600}
+  button.sec{background:#3a3f44;color:var(--text);border:1px solid var(--line);font-weight:600}
   /* Renglón Seleccionar archivo / Cargar desde Drive: dos botones
      secundarios en el mismo renglón, misma altura. Análisis
      Vectorial vive en la navegación del header (21 Dic 2026). */
@@ -102,10 +102,10 @@
   @media(max-width:1100px){.fila-carga button{font-size:12px;padding:10px 4px}}
   @media(max-width:480px){.fila-carga button{font-size:10.5px;padding:10px 2px}}
   input[type=file]{font-size:13px;color:var(--muted);max-width:100%}
-  input[type=url],input[type=number]{width:100%;padding:9px 11px;border-radius:8px;
+  input[type=url],input[type=number]{width:100%;padding:9px 11px;border-radius:3px;
     border:1px solid var(--line);background:var(--surface2);color:var(--text);
     font:500 13px Inter,sans-serif;font-variant-numeric:tabular-nums}
-  input:focus{outline:2px solid rgba(34,211,238,.55);outline-offset:1px;border-color:transparent}
+  input:focus{outline:2px solid rgba(150,185,220,.7);outline-offset:1px;border-color:transparent}
   input::placeholder{color:var(--faint)}
   .campo{display:grid;gap:3px;font-size:9px;font-weight:700;letter-spacing:.08em;
     text-transform:uppercase;color:var(--muted)}
@@ -120,48 +120,49 @@
   @media(max-width:640px){.controles{grid-template-columns:1fr}}
   label{display:flex;width:100%;box-sizing:border-box;overflow:hidden;font-size:8.5px;white-space:nowrap;box-sizing:border-box;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
     cursor:pointer;color:var(--muted);background:var(--surface2);
-    border:1px solid var(--line);border-radius:8px;padding:3px 6px;
+    border:1px solid var(--line);border-radius:3px;padding:3px 6px;
     transition:background .15s,color .15s,border-color .15s;user-select:none}
-  label:hover{color:var(--text);border-color:#2b3a4f}
-  label:has(input:checked){background:#17233a;border-color:#2f4a73;color:var(--text)}
+  label:hover{color:var(--text);border-color:#464b50}
+  label:has(input:checked){background:#33373b;border-color:#5a6168;color:var(--text)}
   label input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;
-    width:28px;height:16px;border-radius:8px;background:#26334a;position:relative;
+    width:28px;height:16px;border-radius:3px;background:#4a5056;position:relative;
     cursor:pointer;transition:background .15s;outline:none;margin:0}
   label input[type=checkbox]::after{content:"";position:absolute;top:2.5px;left:3px;
-    width:12px;height:12px;border-radius:50%;background:#c9d4e3;transition:all .15s}
-  label input[type=checkbox]:checked{background:#2f6fd0}
-  label input[type=checkbox]:checked::after{left:14px;background:#fff}
+    width:12px;height:12px;border-radius:50%;background:#cfd3d7;transition:all .15s}
+  label input[type=checkbox]:checked{background:#e9ebed}
+  label input[type=checkbox]:checked::after{left:14px;background:#1b1d1f}
   .modo{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface2);
-    border:1px solid var(--line);border-radius:8px;padding:4px;margin-bottom:12px}
+    border:1px solid var(--line);border-radius:3px;padding:4px;margin-bottom:12px}
   .modo label{flex:1;min-width:150px;justify-content:center;background:transparent;
-    border:0;border-radius:8px;padding:8px 10px;font-size:12.5px}
-  .modo label:has(input:checked){background:#1d2a42;color:#fff;
-    box-shadow:inset 0 0 0 1px #2f4a73}
+    border:0;border-radius:3px;padding:8px 10px;font-size:12.5px}
+  .modo label:has(input:checked){background:#4a5056;color:#fff;
+    box-shadow:inset 0 0 0 1px #5a6168}
   .modo input[type=radio]{position:absolute;opacity:0;pointer-events:none}
   .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
-  .num{background:transparent;border:0;border-radius:8px;
+  .num{background:transparent;border:0;border-radius:3px;
     padding:3px 4px;text-align:center;font-size:8.5px;white-space:nowrap;overflow:hidden;font-weight:600;
     letter-spacing:.04em;color:var(--muted);text-transform:uppercase;font-size:7.5px}
-  .num b{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:3px 4px;font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;
+  .num b{background:var(--surface2);border:1px solid var(--line);border-radius:3px;padding:3px 4px;font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;
     display:block;line-height:1.25;color:var(--text);text-transform:none;
     font-variant-numeric:tabular-nums}
   /* Lecturas como hoja de datos: nombre a la izquierda, valor a la derecha */
   .nums{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 18px}
   #numsCinematica,#numsCinetica,#nums{grid-template-columns:1fr!important}
   .nums .num{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:10px;
-    padding:4px 0;border-bottom:1px solid #18202c;border-radius:0;text-align:left;text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:500;color:#9aa8ba}
+    padding:4px 0;border-bottom:1px solid #33373b;border-radius:0;text-align:left;text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:500;color:#a3a9af}
   .nums .num b{overflow:hidden;text-overflow:ellipsis;background:none;border:0;padding:0;font-size:12.5px;font-weight:600;color:var(--text)!important}
   progress{width:100%;height:8px;accent-color:var(--accent);margin-top:10px}
   .aviso{color:#f5a623;font-size:12.5px;margin-top:8px}
   #resumen{margin-top:14px;line-height:1.7;font-size:13px;background:var(--surface2);
-    border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+    border:1px solid var(--line);border-radius:3px;padding:14px 16px}
   #resumen:empty{display:none}
   #resumen table{font-variant-numeric:tabular-nums}
   #resumen th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
   details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--text)}
-  ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#223047;border-radius:8px}
+  ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#464b50;border-radius:3px}
   ::-webkit-scrollbar-track{background:transparent}
 </style>
+<link rel="stylesheet" href="estilo.css?v=24dicc">
 </head>
 <body>
 <header>
@@ -174,15 +175,12 @@
 </header>
 <main>
   <section>
-    <div class="card" style="height:calc(100vh - 76px);overflow-y:auto;box-sizing:border-box">
+    <div class="card" style="height:calc(100vh - 56px);overflow-y:auto;box-sizing:border-box">
       <input type="file" id="archivo" accept="video/mp4,video/quicktime,video/*" hidden>
       <div class="fila-carga">
         <button class="sec" id="seleccionarArchivo">Seleccionar archivo</button>
         <button class="sec" id="cargarDrive">Cargar desde Drive</button>
-        <button class="sec" id="protocoloBtn" aria-expanded="false" aria-controls="protocoloPop">Cómo grabar</button>
       </div>
-      <div id="protocoloPop" class="sub" hidden style="margin-bottom:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);line-height:1.5">Cámara fija de 2 a 6 m, lente 1×, a la altura de la cadera, de perfil por cualquier lado,
-        cuerpo completo con margen, buena luz, 1080p a 60 cuadros/s. <a href="https://github.com/LeninS1/fitness-lab/blob/main/hybrid-mechanics-lab/PROTOCOLO-GRABACION-HML.md" target="_blank" rel="noopener" style="color:var(--accent,#f5c518)">Protocolo completo</a></div>
       <div class="ajustes">
         <div class="campo"><span id="distTxt">Distancia de la cámara</span>
           <select id="distancia" aria-labelledby="distTxt">
@@ -214,7 +212,7 @@
         <video id="v" controls playsinline loop muted></video>
         <canvas class="overlay" id="ov"></canvas>
       </div>
-      <canvas id="mecanismo" width="460" height="460" style="width:100%;height:100%;min-width:0;background:#0d121a;border:1px solid var(--line);border-radius:8px"></canvas>
+      <canvas id="mecanismo" width="460" height="460" style="width:100%;height:100%;min-width:0;background:#141517;border:1px solid var(--line);border-radius:3px"></canvas>
       </div>
       <div id="recorte" hidden>
         <div class="recorteFila"><span id="recorteTxt"></span><button class="sec" id="recorteTodo" type="button">Todo</button></div>
@@ -230,7 +228,7 @@
       <button class="sec" id="aVectorial" hidden title="Abre Análisis Vectorial con esta ejecución como técnica real">Comparar con la ideal</button>
       </div>
       <progress id="prog" value="0" max="1" hidden></progress>
-      <div class="sub" id="estado"></div>
+      <div class="sub" id="estado" style="margin-top:12px"></div>
       <div id="calidad" class="sub" style="margin-top:8px;line-height:1.55"></div>
     <div class="controles" style="margin-top:12px">
       <div class="col"><h3>Ángulos</h3><div id="ang"></div></div>
@@ -247,13 +245,13 @@
     </div>
   </section>
   <section>
-    <div id="tablero" style="display:grid;grid-template-columns:300px 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;height:calc(100vh - 76px)">
+    <div id="tablero" style="display:grid;grid-template-columns:300px 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;height:calc(100vh - 56px)">
     <div class="card" style="margin:0;overflow-y:auto;min-height:0">
       <h3>Cinemática</h3>
-      <div class="nums" id="numsCinematica" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#c9d4e3">—</b><span>COM x al tobillo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>COM y al suelo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Velocidad COM x</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Velocidad COM y</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Aceleración COM</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Vel. angular cadera</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Vel. angular rodilla</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Vel. angular tobillo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Acel. angular rodilla</span></div></div>
+      <div class="nums" id="numsCinematica" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#cfd3d7">—</b><span>COM x al tobillo</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>COM y al suelo</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Velocidad COM x</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Velocidad COM y</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Aceleración COM</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Vel. angular cadera</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Vel. angular rodilla</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Vel. angular tobillo</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Acel. angular rodilla</span></div></div>
       <h3 style="margin-top:14px">Cinética</h3>
-      <div class="nums" id="numsCinetica" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"><div class="num"><b style="color:#c9d4e3">—</b><span>FRS vertical est.</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>FRS horizontal</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Momento cadera</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Momento rodilla</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Momento tobillo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Potencia cadera</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Potencia rodilla</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Potencia tobillo</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Impulso vertical</span></div></div>
-      <div class="nums" id="nums" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#c9d4e3">—</b><span>Rodilla izq</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Cadera izq</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Tobillo izq</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Hombro izq</span></div><div class="num"><b style="color:#c9d4e3">—</b><span>Codo izq</span></div></div>
+      <div class="nums" id="numsCinetica" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"><div class="num"><b style="color:#cfd3d7">—</b><span>FRS vertical est.</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>FRS horizontal</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Momento cadera</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Momento rodilla</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Momento tobillo</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Potencia cadera</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Potencia rodilla</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Potencia tobillo</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Impulso vertical</span></div></div>
+      <div class="nums" id="nums" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:#cfd3d7">—</b><span>Rodilla izq</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Cadera izq</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Tobillo izq</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Hombro izq</span></div><div class="num"><b style="color:#cfd3d7">—</b><span>Codo izq</span></div></div>
 <div class="sub" id="medidas" style="margin-top:10px;font-variant-numeric:tabular-nums;min-height:18px">Altura estimada sin dato · medidas de eslabones sin dato</div>
     </div>
     <div class="card" style="margin:0;overflow-y:auto;min-height:0">
@@ -262,7 +260,7 @@
       </div>
       <form id="formPerfil" style="display:flex;gap:8px;align-items:end;margin-bottom:8px">
         <div class="campo" style="flex:0 0 88px"><span id="codigoTxt">Código</span>
-          <input id="codigo" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="····" aria-labelledby="codigoTxt" style="padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 12px Inter,sans-serif;width:100%;text-align:center;letter-spacing:.3em;box-sizing:border-box"></div>
+          <input id="codigo" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="····" aria-labelledby="codigoTxt" style="padding:7px 9px;border-radius:3px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 12px Inter,sans-serif;width:100%;text-align:center;letter-spacing:.3em;box-sizing:border-box"></div>
         <button id="cargarPerfil" type="submit" style="margin:0;padding:8px 10px;flex:1;font-size:12px">Cargar perfil</button>
         <button id="cerrarPerfil" type="button" class="sec" hidden style="margin:0;padding:8px 10px;font-size:12px">Cerrar</button>
       </form>
@@ -283,18 +281,18 @@
     </div>
   </section>
 <div id="veredicto" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:90;display:flex;align-items:center;justify-content:center">
-<div style="background:#101a29;border:1px solid #2a3d59;border-radius:8px;padding:22px;max-width:560px;width:92%;color:#ffffff">
+<div style="background:#25282b;border:1px solid #464b50;border-radius:3px;padding:22px;max-width:560px;width:92%;color:#ffffff">
 <h3 style="color:#fff;font-size:14px">Veredicto HML</h3><div id="veredictoTexto" style="white-space:pre-wrap;line-height:1.55;max-height:46vh;overflow-y:auto"></div>
-<div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #2a3d59;max-height:30vh;overflow-y:auto"></div>
+<div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #464b50;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=24dicb"></script>
-<script src="lector-video.js?v=24dicb"></script>
-<script src="apoyos.js?v=24dicb"></script>
-<script src="movimientos.js?v=24dicb"></script>
-<script src="biblioteca-movimientos.js?v=24dicb"></script>
-<script src="graficas.js?v=24dicb"></script>
-<script src="cinetica-hml.js?v=24dicb"></script>
+<script src="perfil-atleta.js?v=24dicc"></script>
+<script src="lector-video.js?v=24dicc"></script>
+<script src="apoyos.js?v=24dicc"></script>
+<script src="movimientos.js?v=24dicc"></script>
+<script src="biblioteca-movimientos.js?v=24dicc"></script>
+<script src="graficas.js?v=24dicc"></script>
+<script src="cinetica-hml.js?v=24dicc"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const v = $("v"), ov = $("ov"), ctx = ov.getContext("2d");
@@ -395,14 +393,14 @@ function controlCalidad(){
 }
 function pintarCalidad(){
   const el=$("calidad"), q=controlCalidad(); el.textContent=""; if(!q) return;
-  const col={ok:"#22c55e",aviso:"#f5a623",falla:"#ff5a5a",sd:"#c9d4e3"}, pre={ok:"Bien",aviso:"Aviso",falla:"Falla",sd:"Sin dato"};
+  const col={ok:"#22c55e",aviso:"#f5a623",falla:"#ff5a5a",sd:"#cfd3d7"}, pre={ok:"Bien",aviso:"Aviso",falla:"Falla",sd:"Sin dato"};
   const t=document.createElement("b"); t.textContent="Control de Calidad: "+q.estado;
   t.style.color=q.estado==="Apto"?col.ok:q.estado==="No comparable"?col.falla:col.aviso; el.appendChild(t);
   for(const x of q.r){ const d=document.createElement("div"), b=document.createElement("span");
     b.textContent=pre[x.nivel]+" · "; b.style.color=col[x.nivel]; d.append(b,x.t); el.appendChild(d); }
 }
 const SEGMENTOS = {
-  "Tronco":      {c:"#d5dde8", pares:[["LEFT_SHOULDER","RIGHT_SHOULDER"],["LEFT_SHOULDER","LEFT_HIP"],["RIGHT_SHOULDER","RIGHT_HIP"],["LEFT_HIP","RIGHT_HIP"]]},
+  "Tronco":      {c:"#dcdfe2", pares:[["LEFT_SHOULDER","RIGHT_SHOULDER"],["LEFT_SHOULDER","LEFT_HIP"],["RIGHT_SHOULDER","RIGHT_HIP"],["LEFT_HIP","RIGHT_HIP"]]},
   "Brazo":       {c:"#1aa6b7", pares:[["LEFT_SHOULDER","LEFT_ELBOW"],["RIGHT_SHOULDER","RIGHT_ELBOW"]]},
   "Antebrazo":   {c:"#5c80f2", pares:[["LEFT_ELBOW","LEFT_WRIST"],["RIGHT_ELBOW","RIGHT_WRIST"],["LEFT_WRIST","LEFT_INDEX"],["RIGHT_WRIST","RIGHT_INDEX"]]},
   "Fémur":       {c:"#cf8f0e", pares:[["LEFT_HIP","LEFT_KNEE"],["RIGHT_HIP","RIGHT_KNEE"]]},
@@ -416,8 +414,8 @@ const ANGULOS = {
   "Cadera der":  {c:"#dfb765", p:["RIGHT_SHOULDER","RIGHT_HIP","RIGHT_KNEE"]},
   "Tobillo izq": {c:"#b36be0", p:["LEFT_KNEE","LEFT_ANKLE","LEFT_FOOT_INDEX"]},
   "Tobillo der": {c:"#cfa3ec", p:["RIGHT_KNEE","RIGHT_ANKLE","RIGHT_FOOT_INDEX"]},
-  "Hombro izq":  {c:"#d5dde8", p:["LEFT_HIP","LEFT_SHOULDER","LEFT_ELBOW"]},
-  "Hombro der":  {c:"#9aa8ba", p:["RIGHT_HIP","RIGHT_SHOULDER","RIGHT_ELBOW"]},
+  "Hombro izq":  {c:"#dcdfe2", p:["LEFT_HIP","LEFT_SHOULDER","LEFT_ELBOW"]},
+  "Hombro der":  {c:"#a3a9af", p:["RIGHT_HIP","RIGHT_SHOULDER","RIGHT_ELBOW"]},
   "Codo izq":    {c:"#1aa6b7", p:["LEFT_SHOULDER","LEFT_ELBOW","LEFT_WRIST"]},
   "Codo der":    {c:"#7fcad4", p:["RIGHT_SHOULDER","RIGHT_ELBOW","RIGHT_WRIST"]}
 };
@@ -433,7 +431,6 @@ checks($("ang"), ANGULOS, ["Rodilla izq","Cadera izq","Tobillo izq","Hombro izq"
 const activos = (id,obj)=>[...document.querySelectorAll(`#${id} input:checked`)].map(i=>i.dataset.n);
 document.querySelectorAll("input[type=checkbox]").forEach(i=>i.addEventListener("change",()=>{dibujar();grafica();}));
 
-$("protocoloBtn").addEventListener("click",()=>{const c=$("protocoloPop").hidden=!$("protocoloPop").hidden;$("protocoloBtn").setAttribute("aria-expanded",String(!c));});
 $("seleccionarArchivo").addEventListener("click",()=>$("archivo").click());
 $("cargarDrive").addEventListener("click", async ()=>{
   const link=(prompt("Pega el link del video en Drive (compartido con link)")||"").trim();
@@ -611,10 +608,10 @@ function dibujar(){
     if(/NOSE|EYE|EAR|MOUTH|PINKY|THUMB|INDEX$/.test(n)&&!/FOOT/.test(n)) continue;
     const p=P(n);
     ctx.fillStyle = /NOSE|EYE|EAR|MOUTH/.test(n) ? "#2f9e6b"
-      : n.includes("SHOULDER") ? "#d5dde8" : n.includes("ELBOW") ? "#1aa6b7"
+      : n.includes("SHOULDER") ? "#dcdfe2" : n.includes("ELBOW") ? "#1aa6b7"
       : /WRIST|INDEX|THUMB|PINKY/.test(n) ? "#5c80f2"
       : n.includes("HIP") ? "#cf8f0e" : n.includes("KNEE") ? "#dc3d55" : "#b36be0";
-    ctx.strokeStyle="#0a0d12"; ctx.lineWidth=1.2;
+    ctx.strokeStyle="#141517"; ctx.lineWidth=1.2;
     ctx.beginPath(); ctx.arc(p[0],p[1],3,0,7); ctx.fill(); ctx.stroke();
   }
   const nums=$("nums"); nums.innerHTML="";
@@ -633,7 +630,7 @@ function dibujar(){
       else{ const fmt=(x,u)=>x===null||x===undefined?"sin dato":Math.round(x)+" "+u;
         el.innerHTML=
         `<div class="num"><b style="color:#1aa6b7">${fmt(cin.frsY[idx],"N")}</b>FRS vertical est.</div>
-         <div class="num"><b style="color:#d5dde8">${fmt(cin.frsX[idx],"N")}</b>FRS horizontal</div>
+         <div class="num"><b style="color:#dcdfe2">${fmt(cin.frsX[idx],"N")}</b>FRS horizontal</div>
          <div class="num"><b style="color:#cf8f0e">${fmt(cin.cadera[idx],"N·m")}</b>Momento cadera</div>
          <div class="num"><b style="color:#dc3d55">${fmt(cin.rodilla[idx],"N·m")}</b>Momento rodilla</div>
          <div class="num"><b style="color:#b36be0">${fmt(cin.tobillo[idx],"N·m")}</b>Momento tobillo</div>
@@ -641,7 +638,7 @@ function dibujar(){
          <div class="num"><b>${fmt(cin.potRodilla[idx],"W")}</b>Potencia rodilla</div>
          <div class="num"><b>${fmt(cin.potTobillo[idx],"W")}</b>Potencia tobillo</div>
          ${soportesVideo().join()==="pies"?`<div class="num"><b>${fmt(cin.soporte[idx],"N·m")}</b>Momento de soporte</div>`:
-         `<div class="num"><b style="color:#d5dde8">${fmt(cin.hombro[idx],"N·m")}</b>Momento hombro</div><div class="num"><b style="color:#1aa6b7">${fmt(cin.codo[idx],"N·m")}</b>Momento codo</div>`}
+         `<div class="num"><b style="color:#dcdfe2">${fmt(cin.hombro[idx],"N·m")}</b>Momento hombro</div><div class="num"><b style="color:#1aa6b7">${fmt(cin.codo[idx],"N·m")}</b>Momento codo</div>`}
          <div class="num"><b>${cin.cpX[idx]===null?"sin dato":(cin.cpX[idx]*100).toFixed(1)+" cm"}</b>Centro de presión</div>`;
         // La FRS nace en el centro de presión
         const cp=cin.cpImg[idx], pie=cp&&[ox+cp[0]*dw,oy+cp[1]*dh];
@@ -684,7 +681,7 @@ function dibujar(){
   { const mc=$("mecanismo"); if(mc){ const g=mc.getContext("2d"), cj=mc.getBoundingClientRect(), dp=window.devicePixelRatio||1, an=Math.round(cj.width*dp), al=Math.round(cj.height*dp);
     if(an&&al&&(mc.width!==an||mc.height!==al)){mc.width=an;mc.height=al;} // forma real del recuadro: antes salía aplastado
     g.clearRect(0,0,mc.width,mc.height);
-    g.strokeStyle="#3d5878";g.lineWidth=2;g.beginPath();g.moveTo(0,mc.height-24);g.lineTo(mc.width,mc.height-24);g.stroke();
+    g.strokeStyle="#5a6168";g.lineWidth=2;g.beginPath();g.moveTo(0,mc.height-24);g.lineTo(mc.width,mc.height-24);g.stroke();
     const em=Math.min(mc.width/vw,(mc.height-30)/vh), mx=(mc.width-vw*em)/2; // misma escala en x e y
     const Q=n=>f.pts[n]?[mx+f.pts[n][0]*vw*em,f.pts[n][1]*vh*em]:null;
     for(const nombre of Object.keys(SEGMENTOS)){
@@ -694,9 +691,9 @@ function dibujar(){
     }
     // Cabeza y articulaciones como en un diagrama de cuerpo libre
     const o1=Q("LEFT_EAR")||Q("RIGHT_EAR")||Q("NOSE"), h1=Q("LEFT_SHOULDER")||Q("RIGHT_SHOULDER");
-    if(o1&&h1){ const rad=Math.max(6,Math.hypot(o1[0]-h1[0],o1[1]-h1[1])*.45); g.strokeStyle="#d5dde8";g.lineWidth=2*dp;g.beginPath();g.arc(o1[0],o1[1],rad,0,7);g.stroke(); }
+    if(o1&&h1){ const rad=Math.max(6,Math.hypot(o1[0]-h1[0],o1[1]-h1[1])*.45); g.strokeStyle="#dcdfe2";g.lineWidth=2*dp;g.beginPath();g.arc(o1[0],o1[1],rad,0,7);g.stroke(); }
     for(const k of ["SHOULDER","ELBOW","WRIST","HIP","KNEE","ANKLE"]) for(const l of ["LEFT_","RIGHT_"]){ const p=Q(l+k); if(!p) continue;
-      g.beginPath();g.arc(p[0],p[1],3.4*dp,0,7);g.fillStyle="#0a0d12";g.fill();g.strokeStyle="#f1f5f9";g.lineWidth=1.5*dp;g.stroke(); }
+      g.beginPath();g.arc(p[0],p[1],3.4*dp,0,7);g.fillStyle="#141517";g.fill();g.strokeStyle="#f2f3f4";g.lineWidth=1.5*dp;g.stroke(); }
   } }
 }
 /* Reps: el fondo es el punto de mayor flexión. Manda la cadera (< 90°);
@@ -1009,15 +1006,15 @@ function graficaIndividual(cv,sd){
     dominio:sd.grupo==="Ángulos"?[0,180]:null,marcas:(window.__repsHML||[]).map(q=>q.t),fx:t=>t+" s",
     series:series.map(x=>({nombre:x.nombre.replace(/ (izq|der)$/,""),c:x.c,x:ts,y:x.vals.slice(util[0],util[1]+1)}))});
 }
-const ESLABONES=[["Tronco","LEFT_HIP","LEFT_SHOULDER","#d5dde8"],["Brazo","LEFT_SHOULDER","LEFT_ELBOW","#1aa6b7"],
+const ESLABONES=[["Tronco","LEFT_HIP","LEFT_SHOULDER","#dcdfe2"],["Brazo","LEFT_SHOULDER","LEFT_ELBOW","#1aa6b7"],
 ["Antebrazo","LEFT_ELBOW","LEFT_WRIST","#5c80f2"],["Fémur","LEFT_HIP","LEFT_KNEE","#cf8f0e"],["Tibia","LEFT_KNEE","LEFT_ANKLE","#dc3d55"]];
 const dtVideo=()=>frames.length>1?frames[1].t-frames[0].t:.1;
 const derivarSerie=vals=>derivada(vals,dtVideo()), segundaSerie=vals=>segunda(vals,dtVideo());
 // Hombro y codo solo se calculan cuando el apoyo no son solo los pies
-const brazosDe=(h,c)=>[["Hombro","#d5dde8",h],["Codo","#1aa6b7",c]].filter(([,,v])=>v.some(x=>x!==null)).map(([nombre,c,vals])=>({nombre,c,vals}));
+const brazosDe=(h,c)=>[["Hombro","#dcdfe2",h],["Codo","#1aa6b7",c]].filter(([,,v])=>v.some(x=>x!==null)).map(([nombre,c,vals])=>({nombre,c,vals}));
 const SERIES_INDIVIDUALES=[
   {grupo:"Eslabones",titulo:"Inclinación de eslabones",unidad:"°",
-    series:()=>[["Tronco","#d5dde8"],["Brazo","#1aa6b7"],["Antebrazo","#5c80f2"],["Fémur","#cf8f0e"],["Tibia","#dc3d55"]]
+    series:()=>[["Tronco","#dcdfe2"],["Brazo","#1aa6b7"],["Antebrazo","#5c80f2"],["Fémur","#cf8f0e"],["Tibia","#dc3d55"]]
       .map(([n,c])=>({nombre:n,c,vals:serieEslabon(ESLABONES.find(e=>e[0]===n))}))},
   {grupo:"Ángulos",titulo:"Ángulos articulares",unidad:"°",
     series:()=>Object.keys(ANGULOS).filter(n=>n.endsWith("izq"))
@@ -1084,7 +1081,7 @@ $("cuadro").addEventListener("click",()=>{v.pause();v.currentTime+=pasoCuadro;})
    se guarda. Cargar o cerrar limpia todo lo del atleta anterior. */
 function pintarPerfil(p){
   const val=(x,u)=>x>0?String(Math.round(x*10)/10)+" "+u:"—";
-  const pon=(id,t)=>{$(id).textContent=t; $(id).title=t; $(id).style.color=t==="—"?"#c9d4e3":"";};
+  const pon=(id,t)=>{$(id).textContent=t; $(id).title=t; $(id).style.color=t==="—"?"#cfd3d7":"";};
   pon("perfilNombre",p?p.nombre:"—"); pon("perfilMasa",val(p?.masaKg,"kg")); pon("perfilAltura",val(p?.alturaCm,"cm"));
   pon("perfilSexo",p?.sexo?p.sexo[0].toUpperCase()+p.sexo.slice(1):"—");
   for(const id of ["L0","L1","L2","L3","L4","L5"]) pon("perfil"+id,val(p?.eslabonesCm[id],"cm"));

@@ -167,11 +167,11 @@ function dibujarReal(){
   $("rotuloIdeal").textContent = mov.nombre.split(" · ")[0] + " · " + TecnicaIdeal.nota(estadoMov.nombre) + " · " + (estado.perfilCargado ? estado.origenLargos : "medidas de esquema");
   const dpr = window.devicePixelRatio || 1, caja = lienzo.getBoundingClientRect(), W = Math.max(50, caja.width), H = Math.max(50, caja.height);
   if (lienzo.width !== Math.round(W * dpr) || lienzo.height !== Math.round(H * dpr)){ lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr); }
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "#0d121a"; g.fillRect(0, 0, W, H);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "#141517"; g.fillRect(0, 0, W, H);
   if (!real.dato || !vista) return;
   const X = vista.X, linea = (a, b, color, ancho, guion) => { g.strokeStyle = color; g.lineWidth = ancho; g.lineCap = "round"; g.setLineDash(guion || []);
     g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]); };
-  const suelo = X({ x:0, y:0 }).y; linea({ x:6, y:suelo }, { x:W - 6, y:suelo }, "#8b98a9", 2);
+  const suelo = X({ x:0, y:0 }).y; linea({ x:6, y:suelo }, { x:W - 6, y:suelo }, "#90979e", 2);
   const eReal = m0 => m0.raiz && m0.raiz.guion ? m0.raiz : null;
   if (mov.resolver !== "guion" && movimientoActual().carpeta !== "patrones" || mov.dibujo === "barraFija") dibujarApoyoFijo(g, X, mov);
   // Silueta de la ideal, tenue, para ver la diferencia de un vistazo
@@ -194,18 +194,18 @@ function dibujarReal(){
       linea({ x:X({ x:c.base[0], y:0 }).x, y:suelo + 4 }, { x:X({ x:c.base[1], y:0 }).x, y:suelo + 4 }, col, 4); linea(q, { x:q.x, y:suelo + 4 }, col, 1.5, [4, 4]); }
     if (c.colgado){ const a = X(c.colgado), q = X(manda); linea(a, { x:a.x, y:Math.max(a.y, q.y) + 30 }, "#22c55e", 1.5, [4, 4]); }
     [[c.cuerpo, "#fff"], [c.total, "#f5c518"]].forEach(([p, col]) => { if (!p) return; const q = X(p);
-      g.beginPath(); g.arc(q.x, q.y, 9, 0, 7); g.fillStyle = "#05070a"; g.fill(); g.fillStyle = col;
+      g.beginPath(); g.arc(q.x, q.y, 9, 0, 7); g.fillStyle = "#141517"; g.fill(); g.fillStyle = col;
       [0, 2].forEach(k => { g.beginPath(); g.moveTo(q.x, q.y); g.arc(q.x, q.y, 9, k * Math.PI / 2, (k + 1) * Math.PI / 2); g.fill(); });
       g.beginPath(); g.arc(q.x, q.y, 9, 0, 7); g.strokeStyle = col; g.lineWidth = 2; g.stroke(); });
   }
   const aR = angulos(m.pose, m.raiz), q0 = ESLABONES.slice(1).map(e => e.phi), aI = angulos(q0, null);
   for (let i = 0; i <= hasta; i++){ const q = X(P.pts[i]), art = ARTS[i];
-    g.beginPath(); g.arc(q.x, q.y, 6, 0, 7); g.fillStyle = "#fff"; g.fill(); g.strokeStyle = "#05070a"; g.lineWidth = 2; g.stroke();
+    g.beginPath(); g.arc(q.x, q.y, 6, 0, 7); g.fillStyle = "#fff"; g.fill(); g.strokeStyle = "#141517"; g.lineWidth = 2; g.stroke();
     if (!art || aR[art] === null || aI[art] === null) continue;
     const d = Math.round(vuelta(aR[art] - aI[art])); if (Math.abs(d) < 5) continue;
     g.font = "600 11.5px Inter,sans-serif"; g.textAlign = "left"; g.lineWidth = 3.5; g.strokeStyle = "rgba(0,0,0,.9)";
     const t = (d > 0 ? "+" : "−") + Math.abs(d) + "°"; g.strokeText(t, q.x + 10, q.y - 8); g.fillStyle = "#f5c518"; g.fillText(t, q.x + 10, q.y - 8); }
-  if (!completo){ g.font = "600 11px Inter,sans-serif"; g.textAlign = "center"; g.fillStyle = "#c9d4e3";
+  if (!completo){ g.font = "600 11px Inter,sans-serif"; g.textAlign = "center"; g.fillStyle = "#cfd3d7";
     g.fillText(hasta ? "Sin dato arriba de " + ["", "la rodilla", "la cadera", "el hombro", "el codo"][hasta] + " en este cuadro" : "Sin dato en este cuadro", W / 2, H - 10); }
   $("rotuloReal").textContent = (real.reps.length > 1 ? "Rep " + (real.sel + 1) + " · " : "") + m.seg.toFixed(2) + " s del video";
   pintarTabla(aI, aR, m, completo);
@@ -224,7 +224,7 @@ function curvas(){
 function dibujarCoordinacion(cv){
   const c = curvas(), k = Math.round(estadoMov.t * 60), curva = (nombre, color, q) => { const p = q[k];
     return { nombre, c:color, x:q.map(a => a.rodilla), y:q.map(a => a.cadera), punto:p && [p.rodilla, p.cadera], lectura:p ? p.cadera : null, dec:0 }; };
-  const S = [curva("Ideal", "#d5dde8", c.ideal)]; if (c.real.length) S.push(curva("Real", "#f5c518", c.real));
+  const S = [curva("Ideal", "#dcdfe2", c.ideal)]; if (c.real.length) S.push(curva("Real", "#f5c518", c.real));
   const x = S.flatMap(s => s.x).filter(v => v !== null), m = Math.max(5, (Math.max(...x) - Math.min(...x)) * .05);
   GraficasHML.dibujar(cv, { titulo:"Coordinación cadera–rodilla", unidad:"cadera, °", libre:true, grados:true, x0:Math.min(...x) - m, x1:Math.max(...x) + m, ejeX:"Flexión de rodilla (°)", series:S });
 }

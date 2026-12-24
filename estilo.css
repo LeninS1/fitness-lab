@@ -1,0 +1,63 @@
+/* Mechanics Lab: aspecto común de Inicio, Panel y Análisis Vectorial
+   (24 Dic 2026). Se carga al final y manda sobre los estilos de cada página.
+
+   Referencia: software de ingeniería. Paneles acoplados que se distinguen
+   por tono, no por contorno; las pantallas de medición van hundidas y
+   oscuras; los controles son neutros. El color se reserva para los datos:
+   parte del cuerpo, semáforo y fuerza. */
+:root{
+  --bg:#1b1d1f;        /* mesa de trabajo y campos */
+  --surface:#25282b;   /* panel */
+  --surface2:#1b1d1f;
+  --pantalla:#141517;  /* gráficas, mecanismo y video */
+  --line:#363a3e;
+  --text:#f2f3f4; --muted:#a3a9af; --faint:#b0b6bc;
+  --accent:#e9ebed;    /* acción principal */
+  --radius:3px;
+}
+html body{background:var(--bg)}
+html header{background:var(--surface);border:0;padding:0 14px;min-height:44px;gap:20px;flex-wrap:wrap}
+html h1,html h1 .hml{color:#fff;font-size:14px;font-weight:700;letter-spacing:.02em}
+/* Navegación como pestañas del programa */
+html .dimensiones{background:none;border:0;border-radius:0;padding:0;gap:0;margin-left:0;align-self:stretch}
+html .dimensiones a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:0;font-size:13px;font-weight:500;color:var(--muted);box-shadow:none}
+html .dimensiones a:hover{color:#fff;background:none}
+html .dimensiones a.activa{background:none;color:#fff;font-weight:600;box-shadow:inset 0 -2px 0 #e9ebed}
+/* Paneles */
+html .card{background:var(--surface);border:0;box-shadow:none;border-radius:var(--radius)}
+html h3{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:#fff}
+html h3::after{display:none}
+/* Botones: uno principal por bloque, el resto tranquilos */
+html button,html a.irPanel{border-radius:var(--radius);font-weight:600}
+html button.sec{background:#3a3f44;border-color:transparent;color:#f2f3f4;font-weight:500}
+html button.sec:hover:not(:disabled){background:#474d53}
+html button:not(.sec):hover:not(:disabled){filter:none}
+html .modo{background:var(--bg);border-color:transparent}
+html .modo button{background:none;color:var(--muted);font-weight:500;border-radius:2px;box-shadow:none}
+html .modo button:hover{color:#fff}
+html .modo button.on{background:#4a5056;color:#fff;font-weight:600;box-shadow:none}
+/* Campos */
+html .campo{font-size:11.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);gap:4px}
+html input:not([type=range]):not([type=checkbox]),html select{border-color:var(--line)}
+html input:hover:not([type=range]):not(:disabled),html select:hover:not(:disabled){border-color:#5a6168}
+html :is(button,input,select,a):focus-visible{outline:2px solid #96b9dc;outline-offset:1px}
+@media(max-width:640px){
+  html header{padding:8px 12px 0;gap:4px}
+  html .dimensiones{flex:1 1 100%;order:3}
+  html .dimensiones a{flex:1 1 auto;justify-content:center;min-height:38px;padding:0 6px;font-size:12.5px}
+}
+/* Unidades y encabezados de tabla tal como se escriben: N·m, no N·M */
+html th{text-transform:none!important;letter-spacing:0!important;font-weight:500;color:var(--muted)}
+/* Celular: las cajas de la tabla caben en su columna (antes se encimaban) */
+@media(max-width:640px){
+  html .cardTabla{padding:10px 8px}
+  html main .cardTabla td:not(:first-child){padding-left:1px;padding-right:1px}
+  html main .cardTabla td:first-child{padding-left:0;padding-right:2px}
+  html main .cardTabla td.v .valBox,html main .cardTabla td.v .valBox.larga,html main .cardTabla td input{width:100%;min-width:0;max-width:100%;padding:0 3px;font-size:10px;letter-spacing:-.02em}
+  html main .cardTabla table td input[type=number]{width:100%!important;min-width:0!important;padding:0 4px!important;font-size:12px}
+  html main .cardTabla td.v:last-child .valBox.sinValor{font-size:9.5px;padding:0 1px}
+  html main .cardTabla td.v:last-child .valBox,html main .cardTabla td.v:last-child .valBox.larga{font-size:11px}
+  html main .cardTabla .art{display:flex;justify-content:flex-end;align-items:center;gap:2px;margin:0;padding:0;font-size:8.5px!important;letter-spacing:-.02em}
+  html main .cardTabla .art .puntoSem{margin:0;flex:none;width:6px;height:6px}
+  html main .movGrid .modo button{min-width:0;white-space:normal;line-height:1.2}
+}

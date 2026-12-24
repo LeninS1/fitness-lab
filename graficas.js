@@ -5,10 +5,10 @@
    las dos páginas; los números van siempre en tinta de texto. */
 (function(){
 "use strict";
-const COLOR = { tronco:"#d5dde8", brazo:"#1aa6b7", antebrazo:"#5c80f2", femur:"#cf8f0e", tibia:"#dc3d55", pie:"#b36be0",
-  hombro:"#d5dde8", codo:"#1aa6b7", cadera:"#cf8f0e", rodilla:"#dc3d55", tobillo:"#b36be0",
-  bien:"#2f9e6b", mal:"#dc3d55", a:"#1aa6b7", b:"#cf8f0e", neutro:"#d5dde8" };
-const T = { fondo:"#0d121a", borde:"#1f2937", rejilla:"#18202c", cero:"#3b485c", tinta:"#f1f5f9", suave:"#9aa8ba", tenue:"#718096" };
+const COLOR = { tronco:"#dcdfe2", brazo:"#1aa6b7", antebrazo:"#5c80f2", femur:"#cf8f0e", tibia:"#dc3d55", pie:"#b36be0",
+  hombro:"#dcdfe2", codo:"#1aa6b7", cadera:"#cf8f0e", rodilla:"#dc3d55", tobillo:"#b36be0",
+  bien:"#2f9e6b", mal:"#dc3d55", a:"#1aa6b7", b:"#cf8f0e", neutro:"#dcdfe2" };
+const T = { fondo:"#141517", borde:"#363a3e", rejilla:"#222528", cero:"#4b5157", tinta:"#f2f3f4", suave:"#a3a9af", tenue:"#858c93" };
 const F = "Inter,system-ui,sans-serif", hay = x => x !== null && x !== undefined && isFinite(x);
 /* Escala con pasos 1-2-2.5-5; en grados, 15-30-45-90. */
 function escala(min, max, n, grados){
@@ -26,7 +26,7 @@ function dibujar(cv, o){
   const g = cv.getContext("2d"), caja = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, W = Math.max(160, caja.width), H = Math.max(80, caja.height);
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.textBaseline = "alphabetic"; g.setLineDash([]);
-  g.fillStyle = T.fondo; g.beginPath(); g.roundRect(.5, .5, W - 1, H - 1, 6); g.fill(); g.strokeStyle = T.borde; g.lineWidth = 1; g.stroke();
+  g.fillStyle = T.fondo; g.beginPath(); g.roundRect(.5, .5, W - 1, H - 1, 2); g.fill(); g.strokeStyle = T.borde; g.lineWidth = 1; g.stroke();
   const M = 12, letra = (peso, t) => { g.font = peso + " " + t + "px " + F; }, ajustar = (peso, t, txt, ancho) => { letra(peso, t); const w = g.measureText(txt).width; if (w > ancho) letra(peso, t * ancho / w); };
   letra(500, 10.5); g.fillStyle = T.suave; g.textAlign = "right"; if (o.unidad) g.fillText(o.unidad, W - M, 20);
   const wU = o.unidad ? g.measureText(o.unidad).width + 10 : 0;
@@ -76,7 +76,7 @@ function dibujar(cv, o){
   return { P, R, valor:x => Math.max(o.x0, Math.min(o.x1, o.x0 + (x - P) / (R - P) * (o.x1 - o.x0))) };
 }
 /* Centro de masa: símbolo técnico de círculo en cuadrantes. */
-function simboloCM(g, x, y, r, c){ g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = "#0a0d12"; g.fill(); g.fillStyle = c;
+function simboloCM(g, x, y, r, c){ g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = "#141517"; g.fill(); g.fillStyle = c;
   [0, 2].forEach(k => { g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, k * Math.PI / 2, (k + 1) * Math.PI / 2); g.fill(); });
   g.beginPath(); g.arc(x, y, r, 0, 7); g.strokeStyle = c; g.lineWidth = 1.5; g.stroke(); g.restore(); }
 window.GraficasHML = { COLOR, dibujar, escala, numero, simboloCM };

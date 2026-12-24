@@ -4,13 +4,13 @@
    ideal y la real, con la misma escala. */
 (function(){
 "use strict";
-const GRIS = "#c7d2e0", TENUE = "rgba(199,210,224,.45)", ORO = "#f5c518";
+const GRIS = "#c9cdd1", TENUE = "rgba(199,210,224,.45)", ORO = "#f5c518";
 function pluma(g, X){
   const o = { linea(a, b, c, w){ a = X(a); b = X(b); g.strokeStyle = c || GRIS; g.lineWidth = w || 5; g.lineCap = "round"; g.setLineDash([]); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); },
     esc:X({ x:1, y:0 }).x - X({ x:0, y:0 }).x,
     circulo(p, r, c, w, lleno){ const q = X(p); g.beginPath(); g.arc(q.x, q.y, Math.max(2, r * o.esc), 0, Math.PI * 2); if (lleno){ g.fillStyle = lleno; g.fill(); } g.strokeStyle = c || GRIS; g.lineWidth = w || 3; g.stroke(); },
     caja(x0, y0, x1, y1, c, borde){ const a = X({ x:x0, y:y1 }), b = X({ x:x1, y:y0 }); g.fillStyle = c || "rgba(199,210,224,.16)"; g.fillRect(a.x, a.y, b.x - a.x, b.y - a.y); g.strokeStyle = borde || TENUE; g.lineWidth = 2; g.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y); },
-    texto(t, p, al){ const q = X(p); g.fillStyle = "#c9d4e3"; g.font = "600 11px Inter,sans-serif"; g.textAlign = al || "center"; g.fillText(t, q.x, q.y); } };
+    texto(t, p, al){ const q = X(p); g.fillStyle = "#cfd3d7"; g.font = "600 11px Inter,sans-serif"; g.textAlign = al || "center"; g.fillText(t, q.x, q.y); } };
   return o;
 }
 const lerp = (a, b, u) => ({ x:a.x + (b.x - a.x) * u, y:a.y + (b.y - a.y) * u });
@@ -29,7 +29,7 @@ function pie(g, X, pts, talon, punta, color){ const p = pluma(g, X); p.linea(tal
 function dir(a, b){ const d = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x:(b.x - a.x) / d, y:(b.y - a.y) / d }; }
 function implemento(g, X, pts, e, mov, W){
   const p = pluma(g, X), c = MotorHML.medidas(), G = MotorHML.listo(e.guion).gui, cam = e.cam || 0, m = pts[5], u = dir(pts[4], m), h = pts[3], cad = pts[2], punta = { x:m.x + u.x * .09, y:m.y + u.y * .09 }, tipo = mov.impl; if (!tipo) return;
-  const barra = (q, r) => { p.linea({ x:q.x - .05, y:q.y }, { x:q.x + .05, y:q.y }, GRIS, 5); p.circulo(q, r === undefined ? .225 : r, "#8b98a9", 3); p.circulo(q, .03, GRIS, 3, GRIS); };
+  const barra = (q, r) => { p.linea({ x:q.x - .05, y:q.y }, { x:q.x + .05, y:q.y }, GRIS, 5); p.circulo(q, r === undefined ? .225 : r, "#90979e", 3); p.circulo(q, .03, GRIS, 3, GRIS); };
   const mancuerna = q => { p.linea({ x:q.x - .10, y:q.y }, { x:q.x + .10, y:q.y }, GRIS, 4); [-.11, .11].forEach(d => p.linea({ x:q.x + d, y:q.y - .06 }, { x:q.x + d, y:q.y + .06 }, GRIS, 8)); };
   const pesa = q => { p.circulo({ x:q.x + u.x * .12, y:q.y + u.y * .12 }, .10, GRIS, 3, "rgba(199,210,224,.25)"); p.circulo({ x:q.x + u.x * .02, y:q.y + u.y * .02 }, .05, GRIS, 3); };
   const doblado = Math.abs(Math.hypot(m.x - h.x, m.y - h.y)) < .30 && m.y > h.y - .16; // en el rack la barra descansa en el hombro
