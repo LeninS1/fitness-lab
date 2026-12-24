@@ -3,8 +3,8 @@
 
    Referencia: software de ingeniería. Paneles acoplados que se distinguen
    por tono, no por contorno; las pantallas de medición van hundidas y
-   oscuras; los controles son neutros. El color se reserva para los datos:
-   parte del cuerpo, semáforo y fuerza. */
+   oscuras; el azul marca acción y
+   selección. Lo demás del color son datos: parte del cuerpo, semáforo y fuerza. */
 :root{
   --bg:#1b1d1f;        /* mesa de trabajo y campos */
   --surface:#25282b;   /* panel */
@@ -12,7 +12,7 @@
   --pantalla:#141517;  /* gráficas, mecanismo y video */
   --line:#363a3e;
   --text:#f2f3f4; --muted:#a3a9af; --faint:#b0b6bc;
-  --accent:#e9ebed;    /* acción principal */
+  --accent:#2f6fe4;    /* acción y selección; ningún dato usa este azul */
   --radius:3px;
 }
 html body{background:var(--bg)}
@@ -22,7 +22,7 @@ html h1,html h1 .hml{color:#fff;font-size:14px;font-weight:700;letter-spacing:.0
 html .dimensiones{background:none;border:0;border-radius:0;padding:0;gap:0;margin-left:0;align-self:stretch}
 html .dimensiones a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:0;font-size:13px;font-weight:500;color:var(--muted);box-shadow:none}
 html .dimensiones a:hover{color:#fff;background:none}
-html .dimensiones a.activa{background:none;color:#fff;font-weight:600;box-shadow:inset 0 -2px 0 #e9ebed}
+html .dimensiones a.activa{background:none;color:#fff;font-weight:600;box-shadow:inset 0 -3px 0 #4a86f0}
 /* Paneles */
 html .card{background:var(--surface);border:0;box-shadow:none;border-radius:var(--radius)}
 html h3{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:#fff}
@@ -31,11 +31,11 @@ html h3::after{display:none}
 html button,html a.irPanel{border-radius:var(--radius);font-weight:600}
 html button.sec{background:#3a3f44;border-color:transparent;color:#f2f3f4;font-weight:500}
 html button.sec:hover:not(:disabled){background:#474d53}
-html button:not(.sec):hover:not(:disabled){filter:none}
+html button:not(.sec):not(.modo *):hover:not(:disabled){background:#4a86f0;filter:none}
 html .modo{background:var(--bg);border-color:transparent}
 html .modo button{background:none;color:var(--muted);font-weight:500;border-radius:2px;box-shadow:none}
 html .modo button:hover{color:#fff}
-html .modo button.on{background:#4a5056;color:#fff;font-weight:600;box-shadow:none}
+html .modo button.on{background:#27508f;color:#fff;font-weight:600;box-shadow:none}
 /* Campos */
 html .campo{font-size:11.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);gap:4px}
 html input:not([type=range]):not([type=checkbox]),html select{border-color:var(--line)}
@@ -61,3 +61,13 @@ html th{text-transform:none!important;letter-spacing:0!important;font-weight:500
   html main .cardTabla .art .puntoSem{margin:0;flex:none;width:6px;height:6px}
   html main .movGrid .modo button{min-width:0;white-space:normal;line-height:1.2}
 }
+/* Marca: la cadena de eslabones con los colores del cuerpo */
+html h1{display:flex;align-items:center;gap:9px}
+html h1::before{content:"";width:22px;height:26px;flex:none;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 26' fill='none' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M9 24h8' stroke='%23b36be0'/%3E%3Cpath d='M9 23l5-8' stroke='%23dc3d55'/%3E%3Cpath d='M14 15L4 12' stroke='%23cf8f0e'/%3E%3Cpath d='M4 12l6-9' stroke='%23dcdfe2'/%3E%3Cpath d='M10 3l8 4' stroke='%231aa6b7'/%3E%3C/svg%3E")}
+/* Lecturas del Panel: el color nombra la parte del cuerpo */
+html .nums .num{position:relative}
+html .nums .num[style*="--parte"]{padding-left:12px}
+html .nums .num[style*="--parte"]::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:1px;background:var(--parte)}
+html #sinVideo{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:20px;text-align:center;font-size:13px;color:var(--muted);background:var(--pantalla);pointer-events:none}
+html #sinVideo[hidden]{display:none}
+html main input[type=range]:not(.recorteBarra *){accent-color:var(--accent)}

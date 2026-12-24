@@ -10,7 +10,7 @@
 <style>
 
   :root{--bg:#141517;--surface:#25282b;--surface2:#1b1d1f;--line:#363a3e;
-    --text:#e8eaec;--muted:#90979e;--faint:#6a7178;--accent:#e9ebed;--cyan:#22d3ee;
+    --text:#e8eaec;--muted:#90979e;--faint:#6a7178;--accent:#2f6fe4;--cyan:#22d3ee;
     --radius:3px;--shadow:none}
   *{box-sizing:border-box}
   body{font-variant-numeric:tabular-nums}
@@ -23,7 +23,7 @@
     border-bottom:1px solid var(--line);background:var(--bg)}
   h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.04em;white-space:nowrap}
   h1 .hml{color:var(--accent)}
-  button{background:var(--accent);color:#111;border:0;border-radius:3px;
+  button{background:var(--accent);color:#fff;border:0;border-radius:3px;
     padding:8px 14px;font:700 13px Inter,sans-serif;cursor:pointer;
     transition:background .15s,color .15s,border-color .15s;white-space:nowrap} button:disabled{opacity:.45;cursor:default}
   button.sec{background:#3a3f44;color:var(--text);border:1px solid var(--line);font-weight:600}
@@ -38,7 +38,7 @@
     font:700 12.5px Inter,sans-serif;padding:6px 12px;border-radius:3px;
     white-space:nowrap;transition:background .15s,color .15s}
   .dimensiones a:hover{color:var(--text)}
-  .dimensiones a.activa{background:var(--accent);color:#111}
+  .dimensiones a.activa{background:var(--accent);color:#fff}
   /* Tres columnas (21 Dic 2026): mecanismo solo a la izquierda a
      todo el alto, perfil+tabla+óptima centro, semáforo+movimiento
      +vector derecha; todo visible sin scroll en escritorio. */
@@ -139,7 +139,7 @@
     border:1px solid var(--line);background:var(--surface2);color:var(--text);
     font:700 12px Inter,sans-serif}
   main .cardMov .movGrid{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}main .cardMov .movGrid>*{flex:none}main .cardMov .movGrid>.graficaWrap{flex:1 1 auto;min-height:190px}main #varianteEje{align-self:flex-start}
-  main .movCampo{display:block;width:100%;min-width:0;flex:none;box-sizing:border-box;padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:#fff;font:500 13px Inter,sans-serif;text-overflow:ellipsis}
+  main .movCampo{display:block;width:100%;min-width:0;flex:none;box-sizing:border-box;padding:7px 11px;border-radius:3px;border:1px solid var(--line);background:var(--surface2);color:#fff;font:500 13px Inter,sans-serif;text-overflow:ellipsis}
   .movFila{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
   .movFila .modo{flex-wrap:wrap;min-width:0}
   .movFila button{padding:6px 9px;font-size:12px}
@@ -489,7 +489,7 @@
   .escena{position:relative}
   .paneles{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-height:0}
   #mecReal{position:absolute;inset:0;width:100%;height:100%;display:block}
-  .irPanel{display:inline-block;padding:9px 16px;border-radius:3px;background:var(--accent);color:#141517;font:700 13px Inter,sans-serif;text-decoration:none}
+  .irPanel{display:inline-block;padding:9px 16px;border-radius:3px;background:var(--accent);color:#fff;font:700 13px Inter,sans-serif;text-decoration:none}
   .eficacia{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
   .rotulo{position:absolute;top:9px;left:10px;right:60px;z-index:1;font:800 12.5px Inter,sans-serif;color:#fff;pointer-events:none}
   .rotulo small{display:block;font-weight:600;font-size:10.5px;color:var(--muted);line-height:1.35}
@@ -699,7 +699,7 @@
   @media(max-width:640px){main .movGrid>.movFila:first-child{grid-template-columns:repeat(2,minmax(0,1fr))}}
   main .movFila>.modo button,main .optFila>.modo button,main #cardVector .fila>.modo button{height:auto;padding-top:0;padding-bottom:0}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicd">
+<link rel="stylesheet" href="estilo.css?v=24dice">
 </head>
 <body>
 <header>
@@ -883,14 +883,14 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dicd"></script>
-<script src="apoyos.js?v=24dicd"></script>
-<script src="movimientos.js?v=24dicd"></script>
-<script src="biblioteca-movimientos.js?v=24dicd"></script>
-<script src="motor-movimientos.js?v=24dicd"></script>
-<script src="dibujo-movimientos.js?v=24dicd"></script>
-<script src="graficas.js?v=24dicd"></script>
-<script src="tecnica-ideal.js?v=24dicd"></script>
+<script src="perfil-atleta.js?v=24dice"></script>
+<script src="apoyos.js?v=24dice"></script>
+<script src="movimientos.js?v=24dice"></script>
+<script src="biblioteca-movimientos.js?v=24dice"></script>
+<script src="motor-movimientos.js?v=24dice"></script>
+<script src="dibujo-movimientos.js?v=24dice"></script>
+<script src="graficas.js?v=24dice"></script>
+<script src="tecnica-ideal.js?v=24dice"></script>
 <script>
 "use strict";
 const G = 9.81;
@@ -3740,7 +3740,7 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="lector-video.js?v=24dicd"></script>
-<script src="tecnica-real.js?v=24dicd"></script>
+<script src="lector-video.js?v=24dice"></script>
+<script src="tecnica-real.js?v=24dice"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@
 <style>
 
   :root{--bg:#141517;--surface:#25282b;--surface2:#1b1d1f;--line:#363a3e;
-    --text:#ffffff;--muted:#cfd3d7;--faint:#b0b6bc;--accent:#e9ebed;--cyan:#22d3ee;
+    --text:#ffffff;--muted:#cfd3d7;--faint:#b0b6bc;--accent:#2f6fe4;--cyan:#22d3ee;
     --radius:3px;--shadow:none}
   *{box-sizing:border-box}
   body{font-variant-numeric:tabular-nums}
@@ -60,7 +60,7 @@
     font:700 12.5px Inter,sans-serif;padding:6px 12px;border-radius:3px;
     white-space:nowrap;transition:background .15s,color .15s}
   .dimensiones a:hover{color:var(--text)}
-  .dimensiones a.activa{background:var(--accent);color:#111}
+  .dimensiones a.activa{background:var(--accent);color:#fff}
   #recorte{margin:10px 0}.recorteFila{display:flex;gap:8px;align-items:center;font:600 12px Inter,sans-serif}
   .recorteFila span{flex:1}.recorteFila button{margin:0;padding:6px 10px;font-size:12px}
   .recorteBarra{position:relative;height:30px;margin:4px 0}
@@ -89,7 +89,7 @@
   video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
   canvas.overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   canvas.grafica{width:100%;box-sizing:border-box;height:calc((100vh - 170px)/3);min-height:220px;cursor:crosshair;touch-action:none;display:block;margin-bottom:10px}
-  button{background:var(--accent);color:#111;border:0;border-radius:3px;
+  button{background:var(--accent);color:#fff;border:0;border-radius:3px;
     padding:10px 18px;font:700 13.5px Inter,sans-serif;cursor:pointer;
     margin:8px 8px 0 0;transition:background .15s,color .15s,border-color .15s}
   button.sec{background:#3a3f44;color:var(--text);border:1px solid var(--line);font-weight:600}
@@ -129,8 +129,8 @@
     cursor:pointer;transition:background .15s;outline:none;margin:0}
   label input[type=checkbox]::after{content:"";position:absolute;top:2.5px;left:3px;
     width:12px;height:12px;border-radius:50%;background:#cfd3d7;transition:all .15s}
-  label input[type=checkbox]:checked{background:#e9ebed}
-  label input[type=checkbox]:checked::after{left:14px;background:#1b1d1f}
+  label input[type=checkbox]:checked{background:var(--accent)}
+  label input[type=checkbox]:checked::after{left:14px;background:#fff}
   .modo{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface2);
     border:1px solid var(--line);border-radius:3px;padding:4px;margin-bottom:12px}
   .modo label{flex:1;min-width:150px;justify-content:center;background:transparent;
@@ -162,7 +162,7 @@
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#464b50;border-radius:3px}
   ::-webkit-scrollbar-track{background:transparent}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicd">
+<link rel="stylesheet" href="estilo.css?v=24dice">
 </head>
 <body>
 <header>
@@ -178,7 +178,7 @@
     <div class="card" style="height:calc(100vh - 56px);overflow-y:auto;box-sizing:border-box">
       <input type="file" id="archivo" accept="video/mp4,video/quicktime,video/*" hidden>
       <div class="fila-carga">
-        <button class="sec" id="seleccionarArchivo">Seleccionar archivo</button>
+        <button id="seleccionarArchivo">Seleccionar archivo</button>
         <button class="sec" id="cargarDrive">Cargar desde Drive</button>
       </div>
       <div class="ajustes">
@@ -209,8 +209,9 @@
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="escena" id="escena">
-        <video id="v" controls playsinline loop muted></video>
+        <video id="v" playsinline loop muted></video>
         <canvas class="overlay" id="ov"></canvas>
+        <p id="sinVideo">Elige un video grabado de perfil</p>
       </div>
       <canvas id="mecanismo" width="460" height="460" style="width:100%;height:100%;min-width:0;background:#141517;border:1px solid var(--line);border-radius:3px"></canvas>
       </div>
@@ -221,7 +222,7 @@
           <input type="range" id="recorteFin" min="0" max="1" step="0.1" aria-label="Fin del recorte"></div>
       </div>
       <div class="acciones">
-      <button id="procesar">Analizar video</button>
+      <button class="sec" id="procesar">Analizar video</button>
       <button class="sec" id="vel">Velocidad 1×</button>
       <button class="sec" id="cuadro">Cuadro siguiente</button>
       <button class="sec" id="verVeredicto" hidden>Ver veredicto</button>
@@ -286,13 +287,13 @@
 <div id="contraste" hidden style="white-space:pre-wrap;line-height:1.55;margin-top:12px;padding-top:12px;border-top:1px solid #464b50;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=24dicd"></script>
-<script src="lector-video.js?v=24dicd"></script>
-<script src="apoyos.js?v=24dicd"></script>
-<script src="movimientos.js?v=24dicd"></script>
-<script src="biblioteca-movimientos.js?v=24dicd"></script>
-<script src="graficas.js?v=24dicd"></script>
-<script src="cinetica-hml.js?v=24dicd"></script>
+<script src="perfil-atleta.js?v=24dice"></script>
+<script src="lector-video.js?v=24dice"></script>
+<script src="apoyos.js?v=24dice"></script>
+<script src="movimientos.js?v=24dice"></script>
+<script src="biblioteca-movimientos.js?v=24dice"></script>
+<script src="graficas.js?v=24dice"></script>
+<script src="cinetica-hml.js?v=24dice"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const v = $("v"), ov = $("ov"), ctx = ov.getContext("2d");
@@ -463,6 +464,8 @@ function ponerVideo(f,nombre){
   v.removeAttribute("src"); v.load();
   const mb=(f.size/1048576).toFixed(1);
   $("estado").textContent=`Cargando ${nombre} (${mb} MB, ${f.type||"tipo sin dato"})…`;
+  guiaHecha="";
+  v.controls=true; $("sinVideo").hidden=true; $("seleccionarArchivo").classList.add("sec"); $("procesar").classList.remove("sec");
   v.onloadedmetadata=()=>{
     { const esc=$("escena"); esc.style.aspectRatio=v.videoWidth+"/"+v.videoHeight;
       esc.style.width="min(100%, calc(46vh * "+(v.videoWidth/v.videoHeight)+"))"; }
@@ -547,6 +550,23 @@ $("procesar").addEventListener("click", async ()=>{
     leidos=null; $("estado").textContent="Error al analizar: "+err.message+". Si el video es HEVC, conviértelo a H.264 y vuelve a subirlo.";
   }finally{ analizando=false; $("procesar").disabled=false; $("prog").hidden=true; }
 });
+/* Antes de analizar: el cuerpo como cadena de eslabones, con el color que
+   cada parte lleva en las gráficas y en las lecturas. */
+let guiaHecha="";
+function guiaMecanismo(){
+  const mc=$("mecanismo"), cj=mc.getBoundingClientRect(), dp=window.devicePixelRatio||1, W=Math.round(cj.width*dp), H=Math.round(cj.height*dp), k=W+"x"+H;
+  if(!W||!H||k===guiaHecha&&mc.width===W&&mc.height===H) return; guiaHecha=k; mc.width=W; mc.height=H;
+  const g=mc.getContext("2d"), C=GraficasHML.COLOR, L=Math.min(H*.86,W*1.5), x0=W*.38, y0=H-(H-L)/2-L*.02, Q=(x,y)=>[x0+x*L,y0-y*L];
+  const tob=Q(0,.045),rod=Q(.105,.27),cad=Q(-.105,.42),hom=Q(.04,.71),cod=Q(.2,.6),mun=Q(.245,.76),pie=Q(.13,.012),cab=Q(.085,.83);
+  g.strokeStyle="#5a6168";g.lineWidth=dp;g.beginPath();g.moveTo(0,y0);g.lineTo(W,y0);g.stroke();
+  const e=[[tob,pie,C.pie,"Pie"],[tob,rod,C.tibia,"Tibia"],[rod,cad,C.femur,"Fémur"],[cad,hom,C.tronco,"Tronco"],[hom,cod,C.brazo,"Brazo"],[cod,mun,C.antebrazo,"Antebrazo"]];
+  g.lineCap="round"; for(const [a,b,c] of e){g.strokeStyle=c;g.lineWidth=5*dp;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();}
+  g.strokeStyle=C.tronco;g.lineWidth=2*dp;g.beginPath();g.arc(...cab,L*.05,0,7);g.stroke();
+  for(const p of [tob,rod,cad,hom,cod,mun]){g.beginPath();g.arc(...p,4*dp,0,7);g.fillStyle="#141517";g.fill();g.strokeStyle="#f2f3f4";g.lineWidth=1.6*dp;g.stroke();}
+  g.font="500 "+11*dp+"px Inter,system-ui,sans-serif";g.fillStyle="#cfd3d7";g.textBaseline="middle";
+  const lado={Tronco:-1,"Fémur":0,Tibia:1,Brazo:0,Antebrazo:0,Pie:1};
+  for(const [a,b,,t] of e){const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,l=lado[t];g.textAlign=l<0?"right":l?"left":"center";if(t==="Antebrazo"){g.fillText(t,Math.min(mun[0],W-34*dp),mun[1]-15*dp);continue;}g.fillText(t,x+l*12*dp,y+(l?0:16*dp)-(t==="Pie"?9*dp:0)+(t==="Fémur"?4*dp:0));}
+}
 function dibujar(){
   const W=v.clientWidth,H=v.clientHeight; if(!W) return;
   const caja=$("escena").getBoundingClientRect();
@@ -554,7 +574,7 @@ function dibujar(){
   const vw=v.videoWidth||W, vh=v.videoHeight||H, esc=Math.min(caja.width/vw,caja.height/vh), dw=vw*esc, dh=vh*esc;
   const ox=(caja.width-dw)/2, oy=(caja.height-dh)/2;
   v.style.opacity=$("soloMecanismo").checked?0:1;
-  const f=buscar(v.currentTime); if(!f) return;
+  const f=buscar(v.currentTime); if(!f){ if(!frames.length) guiaMecanismo(); return; }
   const P=n=>f.pts[n]?[ox+f.pts[n][0]*dw,oy+f.pts[n][1]*dh]:null;
   if($("verLineas").checked) for(const nombre of activos("seg",SEGMENTOS)){
     ctx.lineCap="round"; ctx.lineJoin="round";
@@ -701,6 +721,13 @@ function dibujar(){
 /* «izq» en el código es el lado medido; en pantalla se nombra el real. */
 let ladoDerecho=false;
 const lado=t=>!ladoDerecho?t:t.replace(/\b(izq|der)\b/g,x=>x==="izq"?"der":"izq");
+/* Cada lectura lleva el color de su parte del cuerpo; las del cuerpo entero, gris. */
+const PARTE=[[/tobillo|dorsiflex|^pie/i,"pie"],[/rodilla|tibia/i,"tibia"],[/cadera|fémur/i,"femur"],[/codo|^brazo/i,"codo"],[/antebrazo/i,"antebrazo"],[/hombro|tronco/i,"tronco"]];
+function colorearLecturas(){
+  for(const n of document.querySelectorAll(".nums .num")){ const t=(n.querySelector("span")||n.lastChild).textContent.trim(), p=PARTE.find(([r])=>r.test(t));
+    if(!n.querySelector("#perfilNombre,#perfilMasa,#perfilAltura,#perfilSexo")) n.style.setProperty("--parte",p&&!/^COM/.test(t)?GraficasHML.COLOR[p[1]]:"#5a6168"); }
+}
+new MutationObserver(colorearLecturas).observe(document.getElementById("tablero"),{childList:true,subtree:true}); colorearLecturas();
 function rotularLado(derecho){
   if(derecho===ladoDerecho) return;
   ladoDerecho=derecho;
@@ -996,7 +1023,7 @@ let sobre=null; // segundo bajo el puntero; si no hay, manda el video
 function graficaIndividual(cv,sd){
   const o={titulo:sd.titulo,unidad:sd.unidad==="°"?"grados":sd.unidad};
   const pinta=m=>{cv.lectura=GraficasHML.dibujar(cv,{...o,mensaje:m});};
-  if(!frames.length) return pinta("");
+  if(!frames.length){ cv.lectura=GraficasHML.dibujar(cv,{...o,vacio:VACIO[sd.grupo]}); return; }
   const series=sd.series();
   if(!series) return pinta("Sin dato: "+faltaCinetica());
   if(!series.some(x=>x.vals.some(a=>a!==null&&isFinite(a)))) return pinta(["Momento","Potencia","Trabajo"].includes(sd.grupo)&&!["simple","simetrico"].includes($("apoyo").value)
@@ -1012,6 +1039,10 @@ const dtVideo=()=>frames.length>1?frames[1].t-frames[0].t:.1;
 const derivarSerie=vals=>derivada(vals,dtVideo()), segundaSerie=vals=>segunda(vals,dtVideo());
 // Hombro y codo solo se calculan cuando el apoyo no son solo los pies
 const brazosDe=(h,c)=>[["Hombro","#dcdfe2",h],["Codo","#1aa6b7",c]].filter(([,,v])=>v.some(x=>x!==null)).map(([nombre,c,vals])=>({nombre,c,vals}));
+const VACIO=(()=>{ const C=GraficasHML.COLOR, par=(...n)=>n.map(x=>[x,C[x.toLowerCase().replace("é","e")]]), art=par("Rodilla","Cadera","Tobillo","Hombro","Codo"), mom=par("Cadera","Rodilla","Tobillo");
+  return {Eslabones:par("Tronco","Brazo","Antebrazo","Fémur","Tibia"),"Ángulos":art,Velocidad:art,"Aceleración":art,Momento:mom,Potencia:mom,
+    Fuerza:[["Vertical",C.a],["Horizontal",C.b]],Trabajo:[["Generado",C.bien],["Absorbido",C.mal]],Equilibrio:[["COM","#ffffff"],["Presión",C.a]],
+    Impulso:[["Impulso",C.a]],COM:[["Vel x",C.a],["Vel y",C.antebrazo],["Acel",C.b]]}; })();
 const SERIES_INDIVIDUALES=[
   {grupo:"Eslabones",titulo:"Inclinación de eslabones",unidad:"°",
     series:()=>[["Tronco","#dcdfe2"],["Brazo","#1aa6b7"],["Antebrazo","#5c80f2"],["Fémur","#cf8f0e"],["Tibia","#dc3d55"]]

@@ -32,6 +32,13 @@ function dibujar(cv, o){
   const wU = o.unidad ? g.measureText(o.unidad).width + 10 : 0;
   g.textAlign = "left"; g.fillStyle = T.tinta; ajustar(600, 12.5, o.titulo, W - 2 * M - wU); g.fillText(o.titulo, M, 20);
   const aviso = t => { g.textAlign = "center"; g.fillStyle = T.tenue; ajustar(500, 11.5, t, W - 2 * M); g.fillText(t, W / 2, H / 2 + 8); g.textAlign = "left"; return null; };
+  // Sin video: qué se va a medir y con qué color, sin inventar datos
+  if (o.vacio){ const n = o.vacio.length, col = Math.min(78, (W - 2 * M) / n), top = 82, b = H - 20;
+    letra(500, 10); const tn = Math.max(7.5, 10 * Math.min(1, (col - 5) / Math.max(...o.vacio.map(s => g.measureText(s[0]).width))));
+    o.vacio.forEach(([t, c], i) => { const x = M + i * col; g.strokeStyle = c; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, 32.5); g.lineTo(x + 14, 32.5); g.stroke();
+      letra(500, tn); g.fillStyle = T.suave; g.fillText(t, x, 46); g.fillStyle = T.tenue; letra(600, 12.5); g.fillText("—", x, 61); });
+    g.lineWidth = 1; for (let i = 0; i < 5; i++){ g.strokeStyle = i === 4 ? T.cero : T.rejilla; const v = Math.round(top + (b - top) * i / 4) + .5; g.beginPath(); g.moveTo(M, v); g.lineTo(W - M, v); g.stroke(); }
+    return null; }
   if (o.mensaje !== undefined) return o.mensaje ? aviso(o.mensaje) : null;
   const S = o.series, y = S.flatMap(s => s.y.filter(hay)); if (!y.length) return aviso("Sin dato");
   // Cabecera de lectura: color, nombre y valor en el cursor
