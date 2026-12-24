@@ -727,6 +727,7 @@
   #colsFuerza .colv{flex:0 0 50px}
   .fuerzaLado{display:flex;flex-direction:column;justify-content:space-between;width:104px;padding-top:18px}
   main #escalaF{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px}main #escalaF button{padding:0;height:26px;font-size:11.5px}
+  .fuerzaNo{width:160px;align-self:center;font-size:12px;line-height:1.4;color:var(--text)}.fuerzaNo p{margin:0 0 8px}.fuerzaNo button{white-space:normal;padding:7px 10px;font-size:12px}.fuerzaNo[hidden],.fuerzaLado[hidden],#colsFuerza[hidden]{display:none}
   .fuerzaNums{display:grid;gap:4px}.fuerzaNums label{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);white-space:nowrap}
   main .fuerzaNums input[type=number]{max-width:66px}
   .rm{margin-top:8px}.rmDatos{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;color:var(--muted)}.rmDatos b{color:var(--text);font-size:14px;margin-left:3px}
@@ -736,7 +737,7 @@
   @media(min-width:1221px) and (max-width:1450px){.colv{--n:10.5px}.colNombre{font-size:10.5px;letter-spacing:-.02em}.consolaCuerpo{gap:8px}.fuerzaZona{gap:10px}.fuerzaLado{width:92px}}
   @media(max-width:640px){.consolaCuerpo{flex-direction:column;gap:14px}.fuerzaZona{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}.colNombre{font-size:9.5px;letter-spacing:-.03em}.colMax,.colMin{left:calc(50% + 12px);font-size:8px}.colRiel{width:16px}.fuerzaLado{flex:1;max-width:200px}main .consola input[type=number]{font-size:11px;max-width:38px}}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dici">
+<link rel="stylesheet" href="estilo.css?v=24dicj">
 </head>
 <body>
 <header>
@@ -768,7 +769,8 @@
         <div class="columnas" id="colsCuerpo" role="group" aria-label="Medidas del cuerpo"></div>
         <div class="fuerzaZona" role="group" aria-label="Fuerza">
           <div class="columnas" id="colsFuerza"></div>
-          <div class="fuerzaLado">
+          <div class="fuerzaNo" id="fuerzaNo" hidden><p>Este patrón se muestra sin fuerza.</p><button type="button" id="conFuerza">Cambiar a back squat</button></div>
+          <div class="fuerzaLado" id="fuerzaLado">
             <div class="modo" id="escalaF" role="group" aria-label="Escala de la fuerza"></div>
             <div class="fuerzaNums" id="numPeso"><label><input id="fuerzaN" type="number" min="0" step="1" placeholder="sin dato">N</label><label><input id="fuerza" type="number" min="0" step="0.5" placeholder="sin dato">kg</label></div>
             <div class="fuerzaNums" id="numMaquina" hidden><label><input id="fx" type="number" step="1" placeholder="—">N Fx</label><label><input id="fy" type="number" step="1" placeholder="—">N Fy</label></div>
@@ -936,14 +938,14 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dici"></script>
-<script src="apoyos.js?v=24dici"></script>
-<script src="movimientos.js?v=24dici"></script>
-<script src="biblioteca-movimientos.js?v=24dici"></script>
-<script src="motor-movimientos.js?v=24dici"></script>
-<script src="dibujo-movimientos.js?v=24dici"></script>
-<script src="graficas.js?v=24dici"></script>
-<script src="tecnica-ideal.js?v=24dici"></script>
+<script src="perfil-atleta.js?v=24dicj"></script>
+<script src="apoyos.js?v=24dicj"></script>
+<script src="movimientos.js?v=24dicj"></script>
+<script src="biblioteca-movimientos.js?v=24dicj"></script>
+<script src="motor-movimientos.js?v=24dicj"></script>
+<script src="dibujo-movimientos.js?v=24dicj"></script>
+<script src="graficas.js?v=24dicj"></script>
+<script src="tecnica-ideal.js?v=24dicj"></script>
 <script>
 /* Los dos mecanismos se pintan en pantalla clara. */
 for (const id of ["mecanismo", "mecReal"]) GraficasHML.pantallaClara(document.getElementById(id));
@@ -2437,7 +2439,7 @@ MOVIMIENTOS.pushJerk.familia = "jerk";
 const FAMILIAS = BibliotecaHML.FAMILIAS;
 const CARPETAS = { patrones:"Patrones de movimiento",
   complementarios:"Movimientos complementarios" };
-const estadoMov = { nombre:"patEmpujeParalelo", carpeta:"patrones", familia:null, t:0, reproduciendo:false, velocidad:1,
+const estadoMov = { nombre:"backSquat", carpeta:"complementarios", familia:"sentadillas", t:0, reproduciendo:false, velocidad:1,
   bucle:true, raf:0, ultimo:0, duracion:4000, raizY:0,
   /* Ajuste manual (Lenin, 23 Dic 2026): desplazamiento por
      eslabón respecto a la pose del ciclo en el instante del
@@ -3780,8 +3782,8 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="variables.js?v=24dici"></script>
-<script src="lector-video.js?v=24dici"></script>
-<script src="tecnica-real.js?v=24dici"></script>
+<script src="variables.js?v=24dicj"></script>
+<script src="lector-video.js?v=24dicj"></script>
+<script src="tecnica-real.js?v=24dicj"></script>
 </body>
 </html>

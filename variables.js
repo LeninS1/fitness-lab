@@ -78,6 +78,8 @@ $("escalaF").addEventListener("click", ev => { const b = ev.target.closest("[dat
   if (!fuerzaAnulada()){ if (estado.modo === "peso"){ if (estado.F !== null) estado.F *= q; } else { estado.Fx = N(estado.Fx * q); estado.Fy = N(estado.Fy * q); } }
   actualizar(); });
 $("fuerzaN").addEventListener("input", () => { const v = parseFloat($("fuerzaN").value); estado.F = isNaN(v) || v < 0 ? null : v / G; actualizar(); });
+/* Salida rápida de un patrón: el back squat, que sí lleva carga. */
+$("conFuerza").addEventListener("click", () => elegirMovimiento("backSquat"));
 /* ---- 1RM estimado ---- */
 const LENTOS = ["sentadillas", "desplantes", "traccion", "press", "cadera"], OLIMPICOS = ["snatch", "clean", "jerk"], REPS_MAX = 10;
 /* Velocidad media de subida (m/s) por % del 1RM, de 40 a 100 de 5 en 5, a
@@ -125,6 +127,7 @@ function sincronizar(){
     if (mayor > escala * 1.0001) escala = ESCALAS.find(e => e >= mayor) || 1000; } // un valor escrito que no cabe sube la escala
   const peso = estado.modo === "peso", nada = fuerzaAnulada();
   $("colF").hidden = !peso; $("colFx").hidden = $("colFy").hidden = peso; $("numPeso").hidden = !peso; $("numMaquina").hidden = peso;
+  $("fuerzaNo").hidden = !nada; $("fuerzaLado").hidden = $("colsFuerza").hidden = nada;
   columnas.forEach(f => f());
   const poner = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
   ESLABONES.forEach((e, i) => { const n = zona.querySelector('[data-len="' + i + '"]'); if (document.activeElement !== n) n.value = e.len; });
@@ -133,7 +136,7 @@ function sincronizar(){
   poner("fuerzaN", peso && estado.F !== null ? f1(estado.F * G) : ""); $("fuerzaN").disabled = $("fuerza").disabled = nada || !peso; $("fx").disabled = $("fy").disabled = nada || peso;
   $("escalaF").querySelectorAll("button").forEach(b => { const on = +b.dataset.escala === escala; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
   $("medidasBase").disabled = !!candado() || !(movidas() || manoDeclarada() || estado.masaKg !== estado.masaBase);
-  $("consolaNota").textContent = candado() || (nada ? sinFuerza() : estado.F > 0 && peso && !(estado.masaKg > 0) ? "Sube también la columna «Cuerpo»: sin ese peso, la carga no cambia la postura en todos los movimientos." : "");
+  $("consolaNota").textContent = candado() || (!nada && estado.F > 0 && peso && !(estado.masaKg > 0) ? "Sube también la columna «Cuerpo»: sin ese peso, la carga no cambia la postura en todos los movimientos." : "");
   sincronizarRM();
 }
 window.VariablesHML = { sincronizar, movidas, duracion, estimar, subida, escala:() => escala };
