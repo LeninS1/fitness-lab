@@ -727,6 +727,7 @@
   #colsFuerza .colv{flex:0 0 50px}
   .fuerzaLado{display:flex;flex-direction:column;justify-content:space-between;width:104px;padding-top:18px}
   main #escalaF{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px}main #escalaF button{padding:0;height:26px;font-size:11.5px}
+  .consolaTop .modo{flex:none;padding:2px}.consolaTop .modo[hidden],.fuerzaNo button[hidden]{display:none}main .consolaTop .modo button{height:24px;min-width:40px;padding:0 10px}
   .fuerzaNo{width:160px;align-self:center;font-size:12px;line-height:1.4;color:var(--text)}.fuerzaNo p{margin:0 0 8px}.fuerzaNo button{white-space:normal;padding:7px 10px;font-size:12px}.fuerzaNo[hidden],.fuerzaLado[hidden],#colsFuerza[hidden]{display:none}
   .fuerzaNums{display:grid;gap:4px}.fuerzaNums label{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);white-space:nowrap}
   main .fuerzaNums input[type=number]{max-width:66px}
@@ -737,7 +738,7 @@
   @media(min-width:1221px) and (max-width:1450px){.colv{--n:10.5px}.colNombre{font-size:10.5px;letter-spacing:-.02em}.consolaCuerpo{gap:8px}.fuerzaZona{gap:10px}.fuerzaLado{width:92px}}
   @media(max-width:640px){.consolaCuerpo{flex-direction:column;gap:14px}.fuerzaZona{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}.colNombre{font-size:9.5px;letter-spacing:-.03em}.colMax,.colMin{left:calc(50% + 12px);font-size:8px}.colRiel{width:16px}.fuerzaLado{flex:1;max-width:200px}main .consola input[type=number]{font-size:11px;max-width:38px}}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dick">
+<link rel="stylesheet" href="estilo.css?v=24dicl">
 </head>
 <body>
 <header>
@@ -764,7 +765,7 @@
     </div>
     <!-- Variables con columnas que se arrastran (variables.js) -->
     <div class="consola" id="consola" aria-label="Variables del mecanismo">
-      <div class="consolaTop"><b>Variables · cm</b><small id="consolaNota" role="status"></small><button class="sec" id="medidasBase" type="button" title="Volver a las medidas con las que empezaste (la raya de cada columna)">Medidas iniciales</button></div>
+      <div class="consolaTop"><b>Variables · cm</b><small id="consolaNota" role="status"></small><div class="modo" id="bwW" role="group" aria-label="Peso del cuerpo o peso externo" hidden><button type="button" data-bw="1" title="Solo el peso del cuerpo">BW</button><button type="button" data-bw="" title="Con peso externo">W</button></div><button class="sec" id="medidasBase" type="button" title="Volver a las medidas con las que empezaste (la raya de cada columna)">Medidas iniciales</button></div>
       <div class="consolaCuerpo">
         <div class="columnas" id="colsCuerpo" role="group" aria-label="Medidas del cuerpo"></div>
         <div class="fuerzaZona" role="group" aria-label="Fuerza">
@@ -938,14 +939,14 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dick"></script>
-<script src="apoyos.js?v=24dick"></script>
-<script src="movimientos.js?v=24dick"></script>
-<script src="biblioteca-movimientos.js?v=24dick"></script>
-<script src="motor-movimientos.js?v=24dick"></script>
-<script src="dibujo-movimientos.js?v=24dick"></script>
-<script src="graficas.js?v=24dick"></script>
-<script src="tecnica-ideal.js?v=24dick"></script>
+<script src="perfil-atleta.js?v=24dicl"></script>
+<script src="apoyos.js?v=24dicl"></script>
+<script src="movimientos.js?v=24dicl"></script>
+<script src="biblioteca-movimientos.js?v=24dicl"></script>
+<script src="motor-movimientos.js?v=24dicl"></script>
+<script src="dibujo-movimientos.js?v=24dicl"></script>
+<script src="graficas.js?v=24dicl"></script>
+<script src="tecnica-ideal.js?v=24dicl"></script>
 <script>
 /* Los dos mecanismos se pintan en pantalla clara. */
 for (const id of ["mecanismo", "mecReal"]) GraficasHML.pantallaClara(document.getElementById(id));
@@ -966,6 +967,7 @@ const ESLABONES = [
   {id:"L5", sub:"₅", nombre:"Antebrazo", color:"#5c80f2", len:26, phi:10, fijo:false, sentido:-1, distal:"muñeca"}
 ];
 const estado = { F:null, modo:"peso", Fx:0, Fy:0, compEslabon:false, compSel:5,
+  conPeso:{}, caja:"carga", cajas:{},
   capacidad:{}, emg:{}, masaKg:null, sexo:null, fijacion:"muscular",
   /* Modo de longitudes (Lenin, 23 Dic 2026): sin perfil, simulación
      abierta y la tabla se edita; al cargar perfil por código las
@@ -1060,19 +1062,22 @@ function fuerzaAnulada(){
   const mov = movimientoActual();
   return !!(mov && mov.carpeta === "patrones");
 }
-/* Movimientos con el peso del cuerpo (Lenin, 24 Dic 2026): no llevan fuerza
-   externa y su bloque queda cerrado, igual que en los patrones. Excepción:
-   el lastre declarado en el Panel para ese mismo movimiento. */
+/* BW/W (Lenin, 24 Dic 2026): un dip o una lagartija se hacen con el peso del
+   cuerpo (BW) o con peso externo (W). Empiezan en BW, con la fuerza cerrada;
+   W la abre. El lastre declarado en el Panel entra en W. */
+const MAQUINA_BW = ["bici", "asiento"]; // su resistencia todavía no se calcula
+function admiteBW(){ const m = movimientoActual(); return !!(m && m.carpeta !== "patrones" && m.cargaOpcional && !MAQUINA_BW.includes(m.impl)); }
 function soloCuerpo(){
   const m = movimientoActual();
-  return !!(m && m.carpeta !== "patrones" && (m.cargaOpcional || m.puntoTipo === "com") && estado.cargaPanel !== estadoMov.nombre);
+  return !!(m && m.carpeta !== "patrones" && (m.cargaOpcional || m.puntoTipo === "com") && !(admiteBW() && estado.conPeso[estadoMov.nombre]));
 }
-/* La F puesta se guarda y vuelve al pasar a un movimiento con carga. En air
-   squat F es el propio cuerpo. */
+/* Cada movimiento con W guarda su propio peso; los que siempre llevan carga
+   comparten uno. En air squat F es el propio cuerpo. */
 function ajustarCarga(){
-  const bw = soloCuerpo();
-  if (bw && !estado.guardada) estado.guardada = { F:estado.F, modo:estado.modo };
-  else if (!bw && estado.guardada){ estado.F = estado.guardada.F; estado.modo = estado.guardada.modo; estado.guardada = null; }
+  const bw = soloCuerpo(), caja = bw ? "bw" : admiteBW() ? estadoMov.nombre : "carga";
+  if (caja !== estado.caja){
+    if (estado.caja !== "bw") estado.cajas[estado.caja] = { F:estado.F, modo:estado.modo };
+    const g = estado.cajas[caja] || { F:null, modo:"peso" }; estado.F = g.F; estado.modo = g.modo; estado.caja = caja; }
   if (bw){ estado.modo = "peso"; estado.F = movimientoActual().puntoTipo === "com" && estado.masaKg > 0 ? estado.masaKg : null; }
 }
 function direccionFuente(){
@@ -3801,8 +3806,8 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="variables.js?v=24dick"></script>
-<script src="lector-video.js?v=24dick"></script>
-<script src="tecnica-real.js?v=24dick"></script>
+<script src="variables.js?v=24dicl"></script>
+<script src="lector-video.js?v=24dicl"></script>
+<script src="tecnica-real.js?v=24dicl"></script>
 </body>
 </html>

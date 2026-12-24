@@ -291,8 +291,8 @@ function poner(serie, clave, extra){
   if (m){ pausarMovimiento(); limpiarAjustesManuales(); estadoMov.nombre = m; estadoMov.t = TecnicaIdeal.momentoClave(m);
     const mov = MOVIMIENTOS[m], o = { hombros:"hombro", cadera:"cadera", manos:"agarre" }[extra.cargaEn];
     if (mov.origenes && mov.origenes.includes(o)) (estado.origenes = estado.origenes || {})[mov.resolver + mov.nombre] = o; }
-  estado.cargaPanel = null;
-  if (extra.cargaKg > 0){ estado.guardada = null; estado.modo = "peso"; estado.F = extra.cargaKg; estado.cargaPanel = estadoMov.nombre; }
+  if (m) estado.conPeso[m] = extra.cargaKg > 0; // BW o W, según lo declarado en el Panel
+  ajustarCarga(); if (extra.cargaKg > 0){ estado.modo = "peso"; estado.F = extra.cargaKg; }
   mostrar(true); aplicarPoseMovimiento(); preparar();
   if (extra.t > 0 && real.reps.length > 1){ // la repetición que se estaba viendo
     const k = real.reps.findIndex(q => extra.t >= q.a && extra.t <= q.b); if (k >= 0){ real.sel = k; pintarReps(); } }
@@ -316,7 +316,6 @@ function quitar(){
   turno++;
   if (guardado){ real.dato = guardado.dato; guardado = null; }
   if (real.dato && real.dato.cargaKg && estado.F === real.dato.cargaKg) estado.F = null; // venía con el video
-  estado.cargaPanel = null;
   real.dato = null; real.cm = real.media = real.contra = null; $("rotuloReal").textContent = "";
   PerfilAtleta.sesion.borrar("video");
 }
@@ -391,11 +390,11 @@ window.TecnicaReal = {
 const pide = new URLSearchParams(location.search), soloMov = pide.get("ideal");
 const c = soloMov === null ? PerfilAtleta.sesion.leer("video") : null;
 if (soloMov !== null){
-  const kg = parseFloat(pide.get("kg")); if (kg > 0 && kg <= 500){ estado.guardada = null; estado.F = kg; estado.cargaPanel = soloMov; }
+  const kg = parseFloat(pide.get("kg")), hayKg = kg > 0 && kg <= 500;
   if (Object.prototype.hasOwnProperty.call(MOVIMIENTOS, soloMov)){
     const mov = MOVIMIENTOS[soloMov], o = { hombros:"hombro", cadera:"cadera", manos:"agarre" }[pide.get("en")];
     if (mov.origenes && mov.origenes.includes(o)) (estado.origenes = estado.origenes || {})[mov.resolver + mov.nombre] = o;
-    elegirMovimiento(soloMov); $("movPlay").click(); }
+    estado.conPeso[soloMov] = hayKg; elegirMovimiento(soloMov); if (hayKg && !soloCuerpo()){ estado.F = kg; actualizar(); } $("movPlay").click(); }
   else actualizar();
 } else if (c && (c.clave === null || c.clave === atleta) && Array.isArray(c.poses) && Array.isArray(c.ts) && Array.isArray(c.alto) && c.ts.length > 12 && c.poses.length === c.ts.length)
   poner({ ts:c.ts, poses:c.poses, alto:c.alto, mano:c.mano, pie:c.pie, lado:c.lado, frenteVisto:c.frenteVisto }, atleta,

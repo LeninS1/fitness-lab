@@ -67,9 +67,9 @@ zona.addEventListener("input", ev => { const t = ev.target, v = parseFloat(t.val
 zona.addEventListener("change", () => actualizar());
 $("medidasBase").addEventListener("click", () => { ESLABONES.forEach((e, i) => { e.len = estado.largosBase[i]; }); estado.mano.lenCm = null; estado.masaKg = estado.masaBase; actualizar(); });
 /* ---- Fuerza ---- */
-const MAQUINA = ["bici", "asiento"];
-const sinFuerza = () => fuerzaAnulada() ? "Este patrón se muestra sin fuerza." : !soloCuerpo() ? "" : MAQUINA.includes(movimientoActual().impl) ? "La resistencia de esta máquina todavía no se calcula."
-  : "Con el peso del cuerpo: no lleva fuerza externa. Su carga es la columna «Cuerpo kg».", N = v => +v.toFixed(3);
+const sinFuerza = () => fuerzaAnulada() ? "Este patrón se muestra sin fuerza." : !soloCuerpo() ? "" : MAQUINA_BW.includes(movimientoActual().impl) ? "La resistencia de esta máquina todavía no se calcula."
+  : admiteBW() ? "Con el peso del cuerpo. Presiona W para agregar peso externo."
+  : "Con el peso del cuerpo. Para agregar peso, elige goblet, front o back squat.", N = v => +v.toFixed(3);
 const rieles = $("colsFuerza");
 rieles.append(
   columna({ id:"colF", nombre:"F", aria:"Fuerza, de 0 a 10 por la escala", color:"#d92d20", min:0, max:10, paso:.1, leer:() => estado.F === null ? null : estado.F * G / escala, poner:v => { estado.F = v * escala / G; }, bloqueo:sinFuerza }),
@@ -80,6 +80,7 @@ $("escalaF").addEventListener("click", ev => { const b = ev.target.closest("[dat
   if (!fuerzaAnulada()){ if (estado.modo === "peso"){ if (estado.F !== null) estado.F *= q; } else { estado.Fx = N(estado.Fx * q); estado.Fy = N(estado.Fy * q); } }
   actualizar(); });
 $("fuerzaN").addEventListener("input", () => { const v = parseFloat($("fuerzaN").value); estado.F = isNaN(v) || v < 0 ? null : v / G; actualizar(); });
+$("bwW").addEventListener("click", ev => { const b = ev.target.closest("[data-bw]"); if (b){ estado.conPeso[estadoMov.nombre] = !b.dataset.bw; actualizar(); } });
 /* Salida rápida de un patrón: el back squat, que sí lleva carga. */
 $("conFuerza").addEventListener("click", () => elegirMovimiento("backSquat"));
 /* ---- 1RM estimado ---- */
@@ -129,7 +130,8 @@ function sincronizar(){
     if (mayor > escala * 1.0001) escala = ESCALAS.find(e => e >= mayor) || 1000; } // un valor escrito que no cabe sube la escala
   const peso = estado.modo === "peso", nada = fuerzaAnulada() || soloCuerpo();
   $("colF").hidden = !peso; $("colFx").hidden = $("colFy").hidden = peso; $("numPeso").hidden = !peso; $("numMaquina").hidden = peso;
-  $("fuerzaNo").hidden = !nada; $("fuerzaNoTexto").textContent = sinFuerza(); $("fuerzaLado").hidden = $("colsFuerza").hidden = nada;
+  $("fuerzaNo").hidden = !nada; $("fuerzaNoTexto").textContent = sinFuerza(); $("conFuerza").hidden = !fuerzaAnulada();
+  $("bwW").hidden = !admiteBW(); $("bwW").querySelectorAll("button").forEach(b => { const on = !!b.dataset.bw === soloCuerpo(); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); $("fuerzaLado").hidden = $("colsFuerza").hidden = nada;
   columnas.forEach(f => f());
   const poner = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
   ESLABONES.forEach((e, i) => { const n = zona.querySelector('[data-len="' + i + '"]'); if (document.activeElement !== n) n.value = e.len; });

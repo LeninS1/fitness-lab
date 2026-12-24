@@ -41,7 +41,7 @@ La carga entra al equilibrio y a los momentos, así que la postura ideal cambia 
 
 - **Columnas:** cada medida, el peso del cuerpo y la fuerza se arrastran. Los extremos de las medidas son los que acepta el perfil. La raya marca la medida inicial.
 - **Escala de F:** la columna va de 0 a 10; la escala (1:1, 1:10, 1:100, 1:1000) dice cuántos newtons vale cada unidad.
-- **Sin fuerza externa:** en patrones y en movimientos con el peso del cuerpo el bloque de F queda cerrado. La F puesta se guarda y vuelve al elegir un movimiento con carga. El lastre declarado en el Panel (dips o dominadas con peso) sí se respeta.
+- **BW/W:** los movimientos que de primera se hacen sin peso empiezan en BW, con el bloque de F cerrado; W lo abre y cada uno guarda su peso. El lastre declarado en el Panel los abre en W. Air squat (F es el cuerpo) y las máquinas sin resistencia calculada no llevan el botón.
 - **1RM estimado:** promedio de Epley, w(1 + r/30), y Brzycki, w/(1.0278 − 0.0278 r). Solo de 1 a 10 repeticiones. En halterofilia solo se acepta el máximo con 1 repetición (decisión HML).
 - **Velocidad de subida por % del 1RM:** back squat (Sánchez-Medina et al. 2017, PMC6226068) y deadlift (JSSM 19(3) 2020, PMC7429441), de 40 a 100 %, a máxima intención, medidas en hombres entrenados. Fuera de eso, sin dato.
 - **Pendiente:** velocidad en los demás ejercicios y altura de la barra en halterofilia según el %.
