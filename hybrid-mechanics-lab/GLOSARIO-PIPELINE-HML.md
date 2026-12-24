@@ -386,3 +386,11 @@ paso son decisiones del proyecto, no citas de libro.
 - **Errores frecuentes:** derivar sin filtrar, corte tan bajo que borra
   el impacto real, corte tan alto que deja el ruido, cambiar el corte
   entre sesiones y comparar, reportar aceleración pico de un solo cuadro.
+
+## Técnica ideal en el Panel (24 Dic 2026)
+
+«Reproducir ideal» mueve la técnica ideal en el Panel y llena las mismas gráficas, sin video. Análisis Vectorial, abierto oculto, calcula los cuadros (`ciclo-ideal.js`); el Panel les aplica las mismas fórmulas que a un video, con filtro fijo de 6 Hz.
+
+- El video analizado se guarda aparte y regresa con «Cerrar ideal». La ideal no genera veredicto ni se guarda en la hoja.
+- Sin momentos ni fuerzas (decisión HML): gestos rápidos, trineos y cables, y cuando la fuerza en el apoyo sale de 0.3 a 2.5 veces el peso. En esos casos quedan ángulos, velocidades y centro de masa.
+- Si el equilibrio sale del apoyo en más de 5 % del gesto, se avisa que los momentos son aproximados.
