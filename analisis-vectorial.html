@@ -737,7 +737,7 @@
   @media(min-width:1221px) and (max-width:1450px){.colv{--n:10.5px}.colNombre{font-size:10.5px;letter-spacing:-.02em}.consolaCuerpo{gap:8px}.fuerzaZona{gap:10px}.fuerzaLado{width:92px}}
   @media(max-width:640px){.consolaCuerpo{flex-direction:column;gap:14px}.fuerzaZona{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}.colNombre{font-size:9.5px;letter-spacing:-.03em}.colMax,.colMin{left:calc(50% + 12px);font-size:8px}.colRiel{width:16px}.fuerzaLado{flex:1;max-width:200px}main .consola input[type=number]{font-size:11px;max-width:38px}}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicj">
+<link rel="stylesheet" href="estilo.css?v=24dick">
 </head>
 <body>
 <header>
@@ -769,7 +769,7 @@
         <div class="columnas" id="colsCuerpo" role="group" aria-label="Medidas del cuerpo"></div>
         <div class="fuerzaZona" role="group" aria-label="Fuerza">
           <div class="columnas" id="colsFuerza"></div>
-          <div class="fuerzaNo" id="fuerzaNo" hidden><p>Este patrón se muestra sin fuerza.</p><button type="button" id="conFuerza">Cambiar a back squat</button></div>
+          <div class="fuerzaNo" id="fuerzaNo" hidden><p id="fuerzaNoTexto"></p><button type="button" id="conFuerza">Cambiar a back squat</button></div>
           <div class="fuerzaLado" id="fuerzaLado">
             <div class="modo" id="escalaF" role="group" aria-label="Escala de la fuerza"></div>
             <div class="fuerzaNums" id="numPeso"><label><input id="fuerzaN" type="number" min="0" step="1" placeholder="sin dato">N</label><label><input id="fuerza" type="number" min="0" step="0.5" placeholder="sin dato">kg</label></div>
@@ -938,14 +938,14 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dicj"></script>
-<script src="apoyos.js?v=24dicj"></script>
-<script src="movimientos.js?v=24dicj"></script>
-<script src="biblioteca-movimientos.js?v=24dicj"></script>
-<script src="motor-movimientos.js?v=24dicj"></script>
-<script src="dibujo-movimientos.js?v=24dicj"></script>
-<script src="graficas.js?v=24dicj"></script>
-<script src="tecnica-ideal.js?v=24dicj"></script>
+<script src="perfil-atleta.js?v=24dick"></script>
+<script src="apoyos.js?v=24dick"></script>
+<script src="movimientos.js?v=24dick"></script>
+<script src="biblioteca-movimientos.js?v=24dick"></script>
+<script src="motor-movimientos.js?v=24dick"></script>
+<script src="dibujo-movimientos.js?v=24dick"></script>
+<script src="graficas.js?v=24dick"></script>
+<script src="tecnica-ideal.js?v=24dick"></script>
 <script>
 /* Los dos mecanismos se pintan en pantalla clara. */
 for (const id of ["mecanismo", "mecReal"]) GraficasHML.pantallaClara(document.getElementById(id));
@@ -1059,6 +1059,21 @@ function movimientoActual(){
 function fuerzaAnulada(){
   const mov = movimientoActual();
   return !!(mov && mov.carpeta === "patrones");
+}
+/* Movimientos con el peso del cuerpo (Lenin, 24 Dic 2026): no llevan fuerza
+   externa y su bloque queda cerrado, igual que en los patrones. Excepción:
+   el lastre declarado en el Panel para ese mismo movimiento. */
+function soloCuerpo(){
+  const m = movimientoActual();
+  return !!(m && m.carpeta !== "patrones" && (m.cargaOpcional || m.puntoTipo === "com") && estado.cargaPanel !== estadoMov.nombre);
+}
+/* La F puesta se guarda y vuelve al pasar a un movimiento con carga. En air
+   squat F es el propio cuerpo. */
+function ajustarCarga(){
+  const bw = soloCuerpo();
+  if (bw && !estado.guardada) estado.guardada = { F:estado.F, modo:estado.modo };
+  else if (!bw && estado.guardada){ estado.F = estado.guardada.F; estado.modo = estado.guardada.modo; estado.guardada = null; }
+  if (bw){ estado.modo = "peso"; estado.F = movimientoActual().puntoTipo === "com" && estado.masaKg > 0 ? estado.masaKg : null; }
 }
 function direccionFuente(){
   // Dirección según la fuente declarada por el patrón: peso libre
@@ -1596,7 +1611,7 @@ function sincronizarVector(){
   // 2026): solo ejecución; la F capturada se conserva en estado
   // y el bloque vuelve en Movimientos complementarios. El alto
   // liberado lo toma la gráfica Mⱼ(t) (columna derecha 1fr).
-  if (fuerzaAnulada()){
+  if (fuerzaAnulada() || soloCuerpo()){
     $("cardVector").style.display = "none";
     return;
   }
@@ -2141,12 +2156,14 @@ function dibujarIdeal(){
   }
   // Anillo rojo en el punto de aplicación (muñeca), también agarre
   // de la punta cuando el vector es cero en Máquina.
+  if (!(soloCuerpo() && estado.F === null)){ // con el peso del cuerpo no hay contacto de carga que marcar
   ctx.beginPath(); ctx.arc(aS.x, aS.y, 9.5, 0, Math.PI * 2);
   ctx.strokeStyle = ROJO_VECTOR; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = ROJO_VECTOR; ctx.font = "800 11px Inter,sans-serif";
   ctx.textAlign = "left";
   if (aplicacion.nombre !== "agarre")
     rotular("carga: " + aplicacion.nombre, aS.x, aS.y, "#ff6b6b", 600);
+  }
   vista.puntaVector = sinCarga || empuja ? null : { x:bS.x, y:bS.y }; vista.indiceCarga = aplicacion.punto;
   dibujarCM(X, W); // al final: el vector no debe tapar el CM
   vista.escF = escF; vista.k = k;
@@ -3046,6 +3063,7 @@ function registrarAjusteManual(i, phiFinal){
 function limpiarAjustesManuales(){ estadoMov.offsets = [0,0,0,0,0,0]; }
 let claveIdeal = "";
 function aplicarPoseMovimiento(){
+  ajustarCarga();
   claveIdeal = TecnicaIdeal.clave();
   estadoMov.raizY = raizDeMovimiento(estadoMov.nombre, estadoMov.t);
   const pose = poseConAjusteEn(estadoMov.t);
@@ -3636,6 +3654,7 @@ $("optAplicar").addEventListener("click", () => {
 });
 
 function actualizar(){
+  ajustarCarga();
   // Perfil, longitudes, carga u objetivo nuevos: la ideal se recalcula
   // aunque el ciclo esté en pausa; el ajuste manual se conserva encima.
   if (claveIdeal && claveIdeal !== TecnicaIdeal.clave()) aplicarPoseMovimiento();
@@ -3782,8 +3801,8 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="variables.js?v=24dicj"></script>
-<script src="lector-video.js?v=24dicj"></script>
-<script src="tecnica-real.js?v=24dicj"></script>
+<script src="variables.js?v=24dick"></script>
+<script src="lector-video.js?v=24dick"></script>
+<script src="tecnica-real.js?v=24dick"></script>
 </body>
 </html>

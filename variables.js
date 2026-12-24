@@ -67,7 +67,9 @@ zona.addEventListener("input", ev => { const t = ev.target, v = parseFloat(t.val
 zona.addEventListener("change", () => actualizar());
 $("medidasBase").addEventListener("click", () => { ESLABONES.forEach((e, i) => { e.len = estado.largosBase[i]; }); estado.mano.lenCm = null; estado.masaKg = estado.masaBase; actualizar(); });
 /* ---- Fuerza ---- */
-const sinFuerza = () => fuerzaAnulada() ? "Los patrones se muestran sin fuerza. Elige un movimiento." : "", N = v => +v.toFixed(3);
+const MAQUINA = ["bici", "asiento"];
+const sinFuerza = () => fuerzaAnulada() ? "Este patrón se muestra sin fuerza." : !soloCuerpo() ? "" : MAQUINA.includes(movimientoActual().impl) ? "La resistencia de esta máquina todavía no se calcula."
+  : "Con el peso del cuerpo: no lleva fuerza externa. Su carga es la columna «Cuerpo kg».", N = v => +v.toFixed(3);
 const rieles = $("colsFuerza");
 rieles.append(
   columna({ id:"colF", nombre:"F", aria:"Fuerza, de 0 a 10 por la escala", color:"#d92d20", min:0, max:10, paso:.1, leer:() => estado.F === null ? null : estado.F * G / escala, poner:v => { estado.F = v * escala / G; }, bloqueo:sinFuerza }),
@@ -125,9 +127,9 @@ function movidas(){ return ESLABONES.some((e, i) => Math.abs(e.len - estado.larg
 function sincronizar(){
   if (!activa){ const mayor = (estado.modo === "peso" ? (estado.F || 0) * G : Math.max(Math.abs(estado.Fx), Math.abs(estado.Fy))) / 10;
     if (mayor > escala * 1.0001) escala = ESCALAS.find(e => e >= mayor) || 1000; } // un valor escrito que no cabe sube la escala
-  const peso = estado.modo === "peso", nada = fuerzaAnulada();
+  const peso = estado.modo === "peso", nada = fuerzaAnulada() || soloCuerpo();
   $("colF").hidden = !peso; $("colFx").hidden = $("colFy").hidden = peso; $("numPeso").hidden = !peso; $("numMaquina").hidden = peso;
-  $("fuerzaNo").hidden = !nada; $("fuerzaLado").hidden = $("colsFuerza").hidden = nada;
+  $("fuerzaNo").hidden = !nada; $("fuerzaNoTexto").textContent = sinFuerza(); $("fuerzaLado").hidden = $("colsFuerza").hidden = nada;
   columnas.forEach(f => f());
   const poner = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
   ESLABONES.forEach((e, i) => { const n = zona.querySelector('[data-len="' + i + '"]'); if (document.activeElement !== n) n.value = e.len; });
