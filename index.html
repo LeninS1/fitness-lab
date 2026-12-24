@@ -1051,6 +1051,23 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 #checkinForm .field label{margin-bottom:0}
 #checkinForm .metric-value-wrap{margin-top:0}
 #checkinForm textarea{min-height:48px}
+/* Corrección Lenin 24 Dic 2026: sin caja donde vive el valor y sin
+   bloques sobreencimados en Check-in. El input/select/textarea no
+   lleva fondo ni borde propio (solo el valor; subrayado al enfocar),
+   la etiqueta reserva el alto del icono de la esquina para que el
+   valor empiece debajo de él, y en los renglones de métricas la
+   etiqueta conserva un ancho mínimo mientras el valor largo envuelve
+   completo en vez de encimarse o cortarse a la derecha. */
+.field[data-has-value="true"] input,.field[data-has-value="true"] select,.field[data-has-value="true"] textarea,
+.field.readonly[data-has-value="true"] input{background:transparent;border-color:transparent}
+.field input:focus,.field select:focus,.field textarea:focus{border-bottom-color:var(--blue)}
+.field>label{min-height:30px;display:flex;align-items:center}
+.profile-field>span:first-child{min-height:30px;display:flex;align-items:center}
+.day-metrics-grid .profile-field.is-row>span:first-child{flex:1 0 110px;min-height:0}
+.day-metrics-grid .profile-field.is-row .pf-row{flex:0 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+.day-metrics-grid .profile-field .pf-row b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.day-metrics-grid .profile-field.is-row .pf-row b{text-align:right}
+.day-metrics-grid .profile-field .pf-row .pf-when{white-space:normal}
 #panel-checkin .scorebar{padding:14px}
 #panel-checkin .scorebar-track-zone{padding-top:26px}
 #panel-checkin .scorebar-scale{height:16px;margin-top:4px}
