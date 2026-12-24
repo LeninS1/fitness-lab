@@ -1068,6 +1068,26 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 .day-metrics-grid .profile-field .pf-row b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 .day-metrics-grid .profile-field.is-row .pf-row b{text-align:right}
 .day-metrics-grid .profile-field .pf-row .pf-when{white-space:normal}
+/* Bloques largos en Check-in (Lenin, 24 Dic 2026): todas las
+   métricas en un solo formato, bloque largo de todo el ancho y
+   poca altura como Body Battery / Score de sueño, en vez de
+   recuadros. El caso que lo destapó: VO2 máx sin dato caía en
+   recuadro de media columna y «sin dato» se partía en tres
+   renglones. Etiqueta a la izquierda, valor completo a la derecha
+   sin partir palabras, «i» y fecha/hora sin encimarse y barra de
+   color conservada. */
+.day-metrics-grid{grid-template-columns:1fr}
+.day-metrics-grid .profile-field,.day-metrics-grid .profile-field.is-row{grid-column:1/-1;min-height:44px;padding:8px 12px;display:flex;align-items:center;gap:10px}
+.day-metrics-grid .profile-field>span:first-child{flex:1 1 auto;min-width:0;min-height:0;margin:0;padding-right:0;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:none}
+.day-metrics-grid .profile-field .pf-row{flex:0 1 auto;min-width:0;align-items:baseline;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.day-metrics-grid .profile-field .pf-row b{font-size:16px;max-width:none;text-align:right;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none}
+.day-metrics-grid .profile-field .pf-row b.pending{white-space:nowrap}
+.day-metrics-grid .profile-field .pf-row .pf-when{flex:0 0 auto;margin-top:0;white-space:normal;overflow-wrap:normal;word-break:normal}
+.day-metrics-grid .profile-field>.metric-corner{display:none}
+.day-metrics-grid .profile-field.is-empty{grid-column:1/-1;padding:8px 12px}
+.day-metrics-grid .profile-field .metric-bar{height:3px}
+#checkinForm .field{min-width:0}
+#checkinForm .field label,#checkinForm .field input,#checkinForm .field select,#checkinForm .field textarea{overflow-wrap:normal;word-break:normal;hyphens:none}
 #panel-checkin .scorebar{padding:14px}
 #panel-checkin .scorebar-track-zone{padding-top:26px}
 #panel-checkin .scorebar-scale{height:16px;margin-top:4px}
@@ -5837,9 +5857,10 @@ function renderDayMetrics(){
   if(watchBrand(modeloReloj, current) === "coros"){
     cards.forEach(function(c){ if(c.metric === "readiness") c.label = "Recovery"; });
   }
-  /* Jerarquía (lote 2, 21 Dic 2026): Readiness, HRV, Sueño y FC en
-     tarjetas clave 2×2; el resto como renglones compactos y toda
-     métrica sin dato colapsa a renglón, nunca tarjeta vacía. */
+  /* Un solo formato (Lenin, 24 Dic 2026): todas las métricas en
+     bloque largo de todo el ancho y poca altura, también las
+     principales y las sin dato; nada de recuadros. Readiness, HRV,
+     Sueño y FC siguen primero en el orden. */
   var KEY_METRICS = { readiness:1, hrv:1, sleepHours:1, fc:1 };
   cards.forEach(function(c){
     c.hasValue = c.display !== "—" && !/^sin/i.test(String(c.display || ""));
@@ -5848,7 +5869,7 @@ function renderDayMetrics(){
   cards.sort(function(x, y){ return (y.isKey ? 1 : 0) - (x.isKey ? 1 : 0); });
   grid.innerHTML = cards.map(function(c, idx){
     var metaHtml = (c.hasValue && c.meta) ? '<span class="pf-when">' + esc(c.meta) + "</span>" : "";
-    var cls = "profile-field is-watch " + (c.isKey ? "is-key" : "is-row") + (c.hasValue ? "" : " is-empty");
+    var cls = "profile-field is-watch is-row" + (c.hasValue ? "" : " is-empty");
     var display = c.hasValue ? c.display : "sin dato";
     return '<div class="' + cls + '" data-metric="' + esc(c.metric) + '" data-info="' + esc(c.info || c.metric) + '" style="--d:' + (idx * 0.05) + 's"><span>' + esc(c.label) + '</span><div class="pf-row"><b class="' + (c.hasValue ? "" : "pending") + '">' + esc(display) + "</b>" + metaHtml + "</div></div>";
   }).join("");
