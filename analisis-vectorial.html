@@ -698,8 +698,45 @@
   @media(max-width:1450px){main .optFila{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}main .optFila>.modo{grid-column:1/-1}}
   @media(max-width:640px){main .movGrid>.movFila:first-child{grid-template-columns:repeat(2,minmax(0,1fr))}}
   main .movFila>.modo button,main .optFila>.modo button,main #cardVector .fila>.modo button{height:auto;padding-top:0;padding-bottom:0}
+
+  /* Variables: columnas que se arrastran */
+  .consola{flex:none;margin-top:8px;border-top:1px solid var(--line);padding-top:7px;--alto:104px}
+  .consolaTop{display:flex;align-items:center;gap:10px;min-height:28px}
+  .consolaTop b{font-size:13px;font-weight:600}.consolaTop small{flex:1;min-width:0;font-size:11px;line-height:1.35;color:var(--muted)}
+  .consolaTop button{padding:0 10px;height:28px;font-size:12px}
+  .consolaCuerpo{display:flex;gap:12px;margin-top:4px}
+  .columnas{display:flex;min-width:0}#colsCuerpo{flex:1}
+  .colv{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px}
+  .colv[hidden],.fuerzaNums[hidden],.rm[hidden]{display:none}
+  .colNombre{font-size:11px;line-height:1.2;color:var(--muted);white-space:nowrap}
+  .colRiel{position:relative;width:20px;height:var(--alto);background:#e3eaf2;border-radius:3px;cursor:ns-resize;touch-action:none}
+  .colRiel::before{content:"";position:absolute;inset:0 -9px}
+  .colRiel i{position:absolute;left:0;right:0;pointer-events:none}
+  .colLleno{background:var(--c);opacity:.85;border-radius:2px}
+  .colMarca{height:2px;margin:0 -5px -1px;background:var(--text)}
+  .colTope{height:8px;margin:0 -4px -4px;background:#fff;border:2px solid var(--c);border-radius:3px;box-sizing:border-box}
+  .colMax,.colMin{position:absolute;left:calc(50% + 17px);font-size:9.5px;line-height:1;color:var(--muted)}
+  .colMax{top:18px}.colMin{top:calc(var(--alto) + 14px)}
+  .colRiel:focus-visible{outline:2px solid #2f6fe4;outline-offset:5px}
+  .colv.sinValor .colTope{border-color:var(--borde)}
+  .colv.bloqueada .colRiel{cursor:not-allowed}.colv.bloqueada .colRiel i{opacity:.45}
+  main .consola input[type=number]{width:100%;max-width:46px;box-sizing:border-box;height:26px;padding:0 3px;text-align:center;font-size:12px;font-weight:600;background:var(--surface2);border:1px solid var(--line);border-radius:3px;-moz-appearance:textfield;appearance:textfield}
+  .consola input::-webkit-inner-spin-button,.rm input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .consola input.bloqueada,.consola input[readonly]{color:var(--muted);cursor:not-allowed}
+  .fuerzaZona{flex:none;display:flex;gap:14px;border-left:1px solid var(--line);padding-left:6px}
+  #colsFuerza .colv{flex:0 0 50px}
+  .fuerzaLado{display:flex;flex-direction:column;justify-content:space-between;width:104px;padding-top:18px}
+  main #escalaF{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px}main #escalaF button{padding:0;height:26px;font-size:11.5px}
+  .fuerzaNums{display:grid;gap:4px}.fuerzaNums label{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+  main .fuerzaNums input[type=number]{max-width:66px}
+  .rm{margin-top:8px}.rmDatos{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;color:var(--muted)}.rmDatos b{color:var(--text);font-size:14px;margin-left:3px}
+  .rm label{display:inline-flex;align-items:center;gap:5px}.rm small{display:block;margin-top:5px;font-size:11px;line-height:1.4;color:var(--muted)}
+  main .rm input[type=number]{width:54px;height:28px;padding:0 5px;box-sizing:border-box;text-align:center;-moz-appearance:textfield;appearance:textfield}
+  .vectorGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media(min-width:1221px) and (max-width:1450px){.colv{--n:10.5px}.colNombre{font-size:10.5px;letter-spacing:-.02em}.consolaCuerpo{gap:8px}.fuerzaZona{gap:10px}.fuerzaLado{width:92px}}
+  @media(max-width:640px){.consolaCuerpo{flex-direction:column;gap:14px}.fuerzaZona{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}.colNombre{font-size:9.5px;letter-spacing:-.03em}.colMax,.colMin{left:calc(50% + 12px);font-size:8px}.colRiel{width:16px}.fuerzaLado{flex:1;max-width:200px}main .consola input[type=number]{font-size:11px;max-width:38px}}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dich">
+<link rel="stylesheet" href="estilo.css?v=24dici">
 </head>
 <body>
 <header>
@@ -722,6 +759,21 @@
     <div class="escena"><canvas id="mecReal" aria-label="Mecanismo con la técnica medida en el video"></canvas><span class="rotulo">Técnica real<small id="rotuloReal"></small></span>
       <div class="vacio" id="realVacio"><p id="realAviso" role="status">El video se analiza en el Panel. Ahí presiona «Comparar con la ideal» y la técnica real aparece aquí.</p>
         <a class="irPanel" href="panel.html">Ir al Panel de análisis</a></div>
+      </div>
+    </div>
+    <!-- Variables con columnas que se arrastran (variables.js) -->
+    <div class="consola" id="consola" aria-label="Variables del mecanismo">
+      <div class="consolaTop"><b>Variables · cm</b><small id="consolaNota" role="status"></small><button class="sec" id="medidasBase" type="button" title="Volver a las medidas con las que empezaste (la raya de cada columna)">Medidas iniciales</button></div>
+      <div class="consolaCuerpo">
+        <div class="columnas" id="colsCuerpo" role="group" aria-label="Medidas del cuerpo"></div>
+        <div class="fuerzaZona" role="group" aria-label="Fuerza">
+          <div class="columnas" id="colsFuerza"></div>
+          <div class="fuerzaLado">
+            <div class="modo" id="escalaF" role="group" aria-label="Escala de la fuerza"></div>
+            <div class="fuerzaNums" id="numPeso"><label><input id="fuerzaN" type="number" min="0" step="1" placeholder="sin dato">N</label><label><input id="fuerza" type="number" min="0" step="0.5" placeholder="sin dato">kg</label></div>
+            <div class="fuerzaNums" id="numMaquina" hidden><label><input id="fx" type="number" step="1" placeholder="—">N Fx</label><label><input id="fy" type="number" step="1" placeholder="—">N Fy</label></div>
+          </div>
+        </div>
       </div>
     </div>
     <div class="cmp" id="cmp" hidden>
@@ -753,7 +805,7 @@
         </label>
         <button id="cargarPerfil" type="submit">Cargar perfil</button>
         <button id="simulacionAbierta" class="sec on" type="button"
-          aria-pressed="true" title="Editar las longitudes en la tabla">Simulación abierta</button>
+          aria-pressed="true" title="Mover las medidas en las columnas">Simulación abierta</button>
         <button id="cerrarPerfil" class="sec" type="button" hidden>Cerrar</button>
       </form>
 
@@ -769,12 +821,12 @@
       <h3>Tabla · <span class="formula">Mⱼ = Σ mₙ</span> · cuasiestático</h3>
       <table id="tabla">
         <colgroup>
-          <col><col class="colVal"><col class="colVal">
+          <col><col class="colVal">
           <col class="colVal"><col class="colVal">
           <col class="colVal"><col class="colVal">
         </colgroup>
         <thead><tr>
-          <th>Eslabón</th><th>Long. cm</th><th>θₙ (°)</th>
+          <th>Eslabón</th><th>θₙ (°)</th>
           <th>Axial (N)</th><th>Transv. (N)</th><th>mₙ (N·m)</th><th>Mⱼ (N·m)</th>
         </tr></thead>
         <tbody id="tablaBody"></tbody>
@@ -858,13 +910,14 @@
         <label class="campo">Nace en
           <select id="cargaOrigen" aria-label="Dónde nace el peso"></select>
         </label>
-        <label class="campo">F (kg)
-          <input id="fuerza" type="number" min="0" step="0.5" placeholder="sin dato">
-        </label>
+      </div>
+      <div class="rm" id="rmZona" hidden>
+        <div class="rmDatos"><label>Serie de <input id="rmPeso" type="number" min="0" step="0.5" placeholder="kg" aria-label="Peso de la serie en kg"> kg por</label>
+          <label><input id="rmReps" type="number" min="1" max="10" step="1" placeholder="1–10" aria-label="Repeticiones de la serie"> reps</label>
+          <span>1RM estimado <b id="rmValor">—</b></span><span>F es el <b id="rmPct">—</b></span></div>
+        <small id="rmNota" role="status"></small>
       </div>
       <div class="vectorGrid" id="vectorGrid">
-        <div class="num"><input id="fx" type="number" step="1" placeholder="—" aria-label="Fx en newtons" disabled><span>Fx (N)</span></div>
-        <div class="num"><input id="fy" type="number" step="1" placeholder="—" aria-label="Fy en newtons" disabled><span>Fy (N)</span></div>
         <div class="num"><b id="fMag">—</b><span>|F| (N)</span></div>
         <div class="num"><b id="fKg">—</b><span>Equiv. (kg)</span></div>
         <div class="num"><b id="fDir">—</b><span>Dirección vs X (°)</span></div>
@@ -883,14 +936,14 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dich"></script>
-<script src="apoyos.js?v=24dich"></script>
-<script src="movimientos.js?v=24dich"></script>
-<script src="biblioteca-movimientos.js?v=24dich"></script>
-<script src="motor-movimientos.js?v=24dich"></script>
-<script src="dibujo-movimientos.js?v=24dich"></script>
-<script src="graficas.js?v=24dich"></script>
-<script src="tecnica-ideal.js?v=24dich"></script>
+<script src="perfil-atleta.js?v=24dici"></script>
+<script src="apoyos.js?v=24dici"></script>
+<script src="movimientos.js?v=24dici"></script>
+<script src="biblioteca-movimientos.js?v=24dici"></script>
+<script src="motor-movimientos.js?v=24dici"></script>
+<script src="dibujo-movimientos.js?v=24dici"></script>
+<script src="graficas.js?v=24dici"></script>
+<script src="tecnica-ideal.js?v=24dici"></script>
 <script>
 /* Los dos mecanismos se pintan en pantalla clara. */
 for (const id of ["mecanismo", "mecReal"]) GraficasHML.pantallaClara(document.getElementById(id));
@@ -985,6 +1038,8 @@ function poseConTopes(pose){ // pose [θ₁..θ₅]
   return p;
 }
 
+/* Con qué medidas se dibuja: del atleta, de esquema o movidas a mano. */
+function origenMedidas(){ return window.VariablesHML && VariablesHML.movidas() ? "medidas simuladas" : estado.perfilCargado ? estado.origenLargos : "medidas de esquema"; }
 /* Una sola fuente de verdad del vector: componentes (Fx, Fy) en N.
    Peso: Fx=0, Fy=-F*g (solo simula peso, Y negativa).
    Máquina: Fx/Fy libres en el plano (fuerza de máquina/polea).
@@ -1372,7 +1427,6 @@ ESLABONES.forEach((e, i) => {
     '<td><span class="punto" style="background:' + e.color + '"></span>' +
       e.nombre + " · L" + e.sub + (i === 0 ? " firme" : "") +
       "</td>" +
-    '<td><input type="number" min="1" step="0.5" data-len="' + i + '" value="' + e.len + '" aria-label="Longitud ' + e.id + (e.id === "L5" ? " codo a muñeca" : "") + ' en cm"></td>' +
     (i === 0
       ? '<td class="v"><span class="valBox sinValor">—</span></td>'
       : '<td><input type="number" min="-220" max="330" step="1" data-phi="' + i + '" value="' + e.phi + '" aria-label="Ángulo ' + e.id + '"></td>') +
@@ -1390,7 +1444,6 @@ const trL6 = document.createElement("tr");
 trL6.id = "fila-L6";
 trL6.innerHTML =
   '<td><span class="punto" style="background:#a78bfa"></span>Mano · L₆</td>' +
-  '<td><input type="number" min="0" step="0.5" data-len6="1" placeholder="—" aria-label="Longitud L6 muñeca a agarre en cm"></td>' +
   '<td><input type="number" min="-220" max="330" step="1" data-phi6="1" aria-label="Ángulo L6"></td>' +
   '<td class="v" data-axial="6"><span class="valBox sinValor">—</span></td>' +
   '<td class="v" data-transv="6"><span class="valBox sinValor">—</span></td>' +
@@ -1456,8 +1509,6 @@ function sincronizarTabla(){
   ESLABONES.forEach((e, i) => {
     const fila = $("fila-" + e.id);
     fila.classList.toggle("es-fijo", e.fijo);
-    const lenIn = tbody.querySelector('[data-len="' + i + '"]');
-    if (document.activeElement !== lenIn) lenIn.value = e.len;
     if (i > 0){
       const phiIn = tbody.querySelector('[data-phi="' + i + '"]');
       if (document.activeElement !== phiIn) phiIn.value = Math.round(e.phi);
@@ -1488,9 +1539,6 @@ function sincronizarTabla(){
   const declarada = manoDeclarada();
   fila6.classList.toggle("sin-declarar", !declarada);
   fila6.classList.toggle("es-fijo", declarada && estado.mano.fijo);
-  const len6 = tbody.querySelector("[data-len6]");
-  if (document.activeElement !== len6)
-    len6.value = declarada ? estado.mano.lenCm : "";
   const phi6 = tbody.querySelector("[data-phi6]");
   if (document.activeElement !== phi6) phi6.value = Math.round(estado.mano.phi);
   phi6.disabled = !declarada || estado.mano.fijo;
@@ -1514,26 +1562,13 @@ function sincronizarTabla(){
 }
 tbody.addEventListener("input", ev => {
   const t = ev.target;
-  if (t.dataset.len !== undefined){
-    if (longitudesBloqueadas()){ t.value = ESLABONES[+t.dataset.len].len; return; }
-    const v = parseFloat(t.value);
-    if (v > 0) ESLABONES[+t.dataset.len].len = v;
-  } else if (t.dataset.phi !== undefined){
+  if (t.dataset.phi !== undefined){
     const i = +t.dataset.phi;
     pausarMovimiento();
     if (!ESLABONES[i].fijo){
       const v = parseFloat(t.value);
       if (!isNaN(v)){ ESLABONES[i].phi = limitarPhi(i, v);
         registrarAjusteManual(i, ESLABONES[i].phi); }
-    }
-  } else if (t.dataset.len6 !== undefined){
-    const v = parseFloat(t.value);
-    if (isNaN(v) || v <= 0){ estado.mano.lenCm = null; }
-    else {
-      if (!manoDeclarada()){ // al declarar, mano alineada al antebrazo
-        estado.mano.phi = ESLABONES[5].phi; estado.mano.offset = 0;
-      }
-      estado.mano.lenCm = v;
     }
   } else if (t.dataset.phi6 !== undefined){
     pausarMovimiento();
@@ -1569,12 +1604,9 @@ function sincronizarVector(){
   const enPeso = estado.modo === "peso";
   $("modoPeso").classList.toggle("on", enPeso);
   $("modoMaquina").classList.toggle("on", !enPeso);
-  $("fuerza").disabled = !enPeso;
   // Derivados Fx/Fy/|F|/equiv./dirección solo en Máquina: en Peso
   // son la misma F capturada y sobran.
   $("vectorGrid").style.display = enPeso ? "none" : "";
-  $("fx").disabled = enPeso;
-  $("fy").disabled = enPeso;
   { const m = movimientoActual(); $("fuerza").placeholder = m && m.cargaOpcional ? "0" : "sin dato"; }
   if (document.activeElement !== $("fuerza"))
     $("fuerza").value = enPeso
@@ -3059,7 +3091,7 @@ function pasoMovimiento(ts){
   const dt = estadoMov.ultimo ? ts - estadoMov.ultimo : 0;
   estadoMov.ultimo = ts;
   estadoMov.t += dt * estadoMov.velocidad /
-    ((window.TecnicaReal && TecnicaReal.duracion(estadoMov.t)) || (MOVIMIENTOS[estadoMov.nombre].resolver === "guion" ? MotorHML.duracion(estadoMov.nombre) : estadoMov.duracion)); // con video, a su ritmo real
+    ((window.TecnicaReal && TecnicaReal.duracion(estadoMov.t)) || (window.VariablesHML && VariablesHML.duracion(estadoMov.t)) || (MOVIMIENTOS[estadoMov.nombre].resolver === "guion" ? MotorHML.duracion(estadoMov.nombre) : estadoMov.duracion)); // con video, a su ritmo real
   if (estadoMov.t >= 1) estadoMov.t = estadoMov.t % 1; // bucle siempre
   aplicarPoseMovimiento();
   actualizar();
@@ -3605,7 +3637,7 @@ function actualizar(){
   // Perfil, longitudes, carga u objetivo nuevos: la ideal se recalcula
   // aunque el ciclo esté en pausa; el ajuste manual se conserva encima.
   if (claveIdeal && claveIdeal !== TecnicaIdeal.clave()) aplicarPoseMovimiento();
-  sincronizarVector(); sincronizarComp(); sincronizarTabla(); sincronizarCapas(); sincronizarMovimientoUI(); sincronizarOptUI(); sincronizarCM(); dibujar(); dibujarGraficaMj(); }
+  sincronizarVector(); sincronizarComp(); sincronizarTabla(); sincronizarCapas(); sincronizarMovimientoUI(); sincronizarOptUI(); sincronizarCM(); if (window.VariablesHML) VariablesHML.sincronizar(); dibujar(); dibujarGraficaMj(); }
 window.addEventListener("resize", () => { dibujar(); dibujarGraficaMj(); });
 /* Al abrir la comparación el recuadro cambia de alto sin que cambie la
    ventana: se redibuja, porque si no el mecanismo sale estirado. */
@@ -3635,6 +3667,7 @@ function pintarPerfil(perfil){
   $("perfilSexo").textContent = sexo ? sexo[0].toUpperCase() + sexo.slice(1) : "—";
 }
 const LEN_ESQUEMA = ESLABONES.map(e => e.len);
+estado.largosBase = LEN_ESQUEMA.slice(); estado.masaBase = null; // la raya de cada columna
 function aplicarPerfil(perfil){
   estado.capacidad = perfil.capacidadGrados || {};
   estado.masaKg = (perfil.masaKg > 0) ? perfil.masaKg : null;
@@ -3649,6 +3682,7 @@ function aplicarPerfil(perfil){
     const v = perfil.eslabonesCm[e.id] || estimados[e.id];
     e.len = v > 0 ? Math.round(v * 10) / 10 : LEN_ESQUEMA[i];
   });
+  estado.largosBase = ESLABONES.map(e => e.len); estado.masaBase = estado.masaKg;
   estado.perfilCargado = true;
   estado.simulacionAbierta = false;
   $("cerrarPerfil").hidden = false;
@@ -3746,7 +3780,8 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="lector-video.js?v=24dich"></script>
-<script src="tecnica-real.js?v=24dich"></script>
+<script src="variables.js?v=24dici"></script>
+<script src="lector-video.js?v=24dici"></script>
+<script src="tecnica-real.js?v=24dici"></script>
 </body>
 </html>

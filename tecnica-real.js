@@ -164,7 +164,7 @@ function encuadre(){
 function dibujarReal(){
   preparar();
   const mov = movimientoActual();
-  $("rotuloIdeal").textContent = mov.nombre.split(" · ")[0] + " · " + TecnicaIdeal.nota(estadoMov.nombre) + " · " + (estado.perfilCargado ? estado.origenLargos : "medidas de esquema");
+  $("rotuloIdeal").textContent = mov.nombre.split(" · ")[0] + " · " + TecnicaIdeal.nota(estadoMov.nombre) + " · " + origenMedidas();
   const dpr = window.devicePixelRatio || 1, caja = lienzo.getBoundingClientRect(), W = Math.max(50, caja.width), H = Math.max(50, caja.height);
   if (lienzo.width !== Math.round(W * dpr) || lienzo.height !== Math.round(H * dpr)){ lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr); }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "#141517"; g.fillRect(0, 0, W, H);
@@ -355,7 +355,7 @@ function pintarEficacia(){
 function textoContraste(){
   const c = contraste(), n = c.reps.length, mov = movimientoActual().nombre; if (!n) return null;
   const ef = prom(c.reps.map(r => r.eficacia)), ex = prom(c.reps.map(r => r.extra)), L = ["Contraste con la técnica ideal · " + mov + " · " + n + (n === 1 ? " repetición" : " repeticiones") + "."];
-  L.push("Ideal: " + TecnicaIdeal.nota(estadoMov.nombre) + ", con " + (estado.perfilCargado ? estado.origenLargos : "medidas de esquema") + ".");
+  L.push("Ideal: " + TecnicaIdeal.nota(estadoMov.nombre) + ", con " + origenMedidas() + ".");
   if (ef !== null) L.push("Eficacia: logra " + Math.round(ef) + "% del recorrido de " + real.guia.art + " de la ideal.");
   L.push(movimientoActual().balistico ? "Eficiencia: sin dato; en un gesto rápido el momento estático no la mide." : ex === null ? "Eficiencia: sin dato; faltan masa, sexo o carga." : "Eficiencia: en el punto clave el esfuerzo es " + firmado(ex, "%") + " contra la ideal" + (n > 1 ? "; de la primera a la última, " + firmado(c.reps[0].extra, "%") + " a " + firmado(c.reps[n - 1].extra, "%") : "") + ".");
   if (ex !== null && ex < -5 && ef !== null && ef < 90) L.push("Cuesta menos porque recorre menos, no por mejor técnica.");

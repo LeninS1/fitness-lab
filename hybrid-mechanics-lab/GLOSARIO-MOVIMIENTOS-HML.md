@@ -29,13 +29,21 @@ En los olímpicos el menor esfuerzo fija solo la salida y la recepción; el tir�
 
 ## Cómo influye la carga (24 Dic 2026)
 
-La carga entra al equilibrio y a los momentos, así que la postura ideal cambia con ella en los movimientos marcados con *. No entra la fuerza del atleta (1RM) ni la velocidad: en los gestos rápidos los tiempos son fijos. Pendiente.
+La carga entra al equilibrio y a los momentos, así que la postura ideal cambia con ella en los movimientos marcados con *. El % del 1RM solo cambia la velocidad de subida del back squat y el deadlift (abajo).
 
 - **Tracción en los trineos:** lo horizontal no puede pasar del peso corporal (fricción 1.0, decisión HML). Con más, la postura se resuelve con ese máximo y el rótulo lo dice.
 - **Rodilla suave en bisagras:** 15 a 25° en RDL, 15 a 30° en buenos días, remos y colgados con mancuerna (decisión HML). Sin ese marco, el menor esfuerzo convertía la bisagra en sentadilla con poco peso.
 - **Tobillo:** el tope es la dorsiflexión medida del atleta; si falta, 20° (AAOS).
 - **Límites que siguen siendo criterio, no cálculo:** cadera hasta el paralelo al salir del suelo, tronco sin irse hacia atrás en desplantes, manos entre 0.75 y 1.15 m en el sled push, inclinación máxima de 45° hacia atrás en el sled pull.
 - **Comprobación:** con 20, 60 y 120 kg, una búsqueda aleatoria de 2 400 posturas por caso no halló ninguna más de 3% mejor.
+
+## Columnas, 1RM y velocidad (24 Dic 2026, variables.js)
+
+- **Columnas:** cada medida, el peso del cuerpo y la fuerza se arrastran. Los extremos de las medidas son los que acepta el perfil. La raya marca la medida inicial.
+- **Escala de F:** la columna va de 0 a 10; la escala (1:1, 1:10, 1:100, 1:1000) dice cuántos newtons vale cada unidad.
+- **1RM estimado:** promedio de Epley, w(1 + r/30), y Brzycki, w/(1.0278 − 0.0278 r). Solo de 1 a 10 repeticiones. En halterofilia solo se acepta el máximo con 1 repetición (decisión HML).
+- **Velocidad de subida por % del 1RM:** back squat (Sánchez-Medina et al. 2017, PMC6226068) y deadlift (JSSM 19(3) 2020, PMC7429441), de 40 a 100 %, a máxima intención, medidas en hombres entrenados. Fuera de eso, sin dato.
+- **Pendiente:** velocidad en los demás ejercicios y altura de la barra en halterofilia según el %.
 
 ## Datos con fuente
 
