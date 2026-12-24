@@ -65,14 +65,33 @@ articulación quieta da una línea recta; una que no se ve la corta.
 
 ## Registro de contexto
 
-Cada análisis registra, cuando se conozca:
+Autorizado por Lenin, 24 Dic 2026. El atleta envía un registro con cada
+video: nombre, movimiento y variante, carga, repeticiones y serie, RPE
+(1-10), momento y descanso previo, ritmo, lado, cámara (distancia,
+altura, fija o en movimiento), calzado y superficie, accesorios,
+molestias, qué quiere revisar y autorización para publicar.
 
-- Atleta, movimiento, fecha.
-- Carga real (kg), superficie, calzado.
-- Momento de la sesión y fatiga acumulada.
-- Cámara: fija o móvil, plano, fps.
+- **No se le pide** sexo, estatura, peso ni medidas: salen de su hoja con
+  el código (`perfilVectorial`). El peso de la hoja debe estar al día.
+- **BW** = sin carga externa: en el Panel se captura 0 kg. Vacío significa
+  «sin declarar». BW con ayuda (banda o máquina) no se puede capturar: el
+  Panel no acepta carga negativa.
+- Mancuernas y kettlebells: total de las dos. Sled: trineo más discos.
+- RPE, descanso, calzado, accesorios y molestias no tienen campo en el
+  Panel; se quedan en el registro.
 
 Lo que no se conoce se deja «sin dato».
+
+### Archivo, envío y privacidad
+
+- Nombre: iniciales, movimiento y fecha, `LS_wbs_24dic`; `_2` si hay otro
+  del mismo movimiento ese día.
+- Carpeta de Drive: «Revisiones - Nombre del atleta», con el registro.
+- El atleta recibe lectura del video, puntos por trabajar y qué esperar en
+  cierto tiempo (varía).
+- Solo el coach Lenin ve los videos; el atleta puede eliminarlos en su
+  carpeta. Publicar el análisis exige un «sí» en el registro; sin
+  respuesta es «no».
 
 ## Control de Calidad
 
@@ -237,6 +256,13 @@ publica datos de su efecto en mediciones biomecánicas: sin dato.
   supone ese lente al calcular la escala por distancia.
 - De 5 a 20 repeticiones; diez suele bastar, porque no existe una
   repetición «representativa» (Bartlett, p. 53).
+- Por tipo de serie (Decisión HML, 24 Dic 2026): fuerza pesada y
+  halterofilia 1-5 repeticiones; técnica, carga ligera o BW 5-10;
+  isométricos 10-20 s; desplazamiento 3-5 pasadas, un video por pasada.
+  Con menos de 5 repeticiones la variabilidad entre reps se lee con
+  cautela.
+- Sin trípode: apoyo firme a H ÷ 2, celular derecho y nivelado, lejos de
+  donde caen las barras. Nunca en el piso apuntando hacia arriba.
 
 ## Fundamento y error de medición (Robertson et al. 2014, cap. 1)
 
