@@ -178,8 +178,11 @@ la misma dirección. Es complementaria a la toma fija, no la sustituye.
   atleta. Bartlett, p. 126, pide cámara sin paneo para medir en 2D, y
   p. 52 contempla cámaras que siguen el movimiento en análisis cualitativo.
 - Seguir girando desde un punto no sirve: se pierden los 90°.
-- **Límite actual:** el Panel no tiene un campo «cámara en movimiento» y
-  no lo detecta. Quien analiza debe ignorar esas gráficas.
+- **En el Panel:** elegir «Cámara: En movimiento». Se conservan ángulos,
+  velocidad y aceleración angular, ritmo y repeticiones; centro de masa,
+  equilibrio, impulso, fuerzas, momentos, potencia y trabajo quedan como
+  «No aplica». El Panel no detecta solo que la cámara se movió: hay que
+  declararlo.
 
 ### Estabilizador (DJI Osmo Mobile)
 
