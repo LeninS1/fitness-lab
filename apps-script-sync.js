@@ -70,7 +70,7 @@
 //   como intento secundario. El botón de la app dispara el workflow
 //   con action=triggerNutritionWorkflow, parecido a métricas.
 
-// Columnas Programa Base Dic 2026 (A:M): ... K Calentamiento, L Descanso, M Indicaciones
+// Columnas de cada pestaña «Programa Base …» (A:M): ... K Calentamiento, L Descanso, M Indicaciones
 // Columnas Control diario (A:AL; A:Q originales intactas, R:AL métricas del reloj ampliadas 7 Dic 2026):
 // Fecha, Sueño score, Sueño horas, FC reposo, HRV, Body Battery, Readiness, Carga aguda, Entrenamiento, Duración, RPE, Carga sesión, Energía, Dolor, Motivación, Observaciones, Ajuste
 
@@ -159,15 +159,107 @@ function todayTrainingFromRows_(rows, today) {
     objetivo: String(r[6] || '').trim()
   };
 }
+// ---- Programa completo del atleta (25 Dic 2026) ----
+// Antes se leía una sola pestaña fija, «Programa Base Dic 2026», y los
+// bloques siguientes (B2, B3, B4…) nunca llegaban a la app. Ahora se leen
+// todas las pestañas visibles cuyo nombre empiece con «Programa Base»:
+// basta crear la pestaña nueva en la hoja, sin tocar código.
+// Si una misma fecha está en dos pestañas manda la de más a la izquierda.
+var MESES_NUM_ = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, oct: 10, nov: 11, dic: 12 };
+function hojasPrograma_(ss) {
+  return ss.getSheets().filter(function(h) {
+    return /^\s*programa base/i.test(h.getName()) && !(h.isSheetHidden && h.isSheetHidden());
+  });
+}
+// «Viernes 1 Ene» + ciclo «Diciembre 2026» → 2027-01-01 (el año sale del ciclo).
+function fechaFila_(ciclo, dia) {
+  var m = normDia_(dia).match(/(\d{1,2})\s+(?:de\s+)?([a-z]{3})/);
+  var mes = m ? MESES_NUM_[m[2]] : 0;
+  if (!mes) return '';
+  var anio, mesCiclo;
+  if (ciclo instanceof Date) { anio = ciclo.getFullYear(); mesCiclo = ciclo.getMonth() + 1; }
+  else {
+    var c = normDia_(ciclo), y = c.match(/20\d{2}/);
+    if (!y) return '';
+    anio = Number(y[0]); mesCiclo = MESES_NUM_[c.slice(0, 3)] || mes;
+  }
+  if (mes - mesCiclo > 6) anio--; else if (mesCiclo - mes > 6) anio++;
+  return anio + '-' + ('0' + mes).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+}
+function filasPrograma_(ss) {
+  var header = null, filas = [], duenoFecha = {};
+  hojasPrograma_(ss).forEach(function(h) {
+    var rows = h.getDataRange().getValues();
+    if (!rows.length) return;
+    if (!header) header = rows[0];
+    for (var i = 1; i < rows.length; i++) {
+      var r = rows[i];
+      if (!r[0] || !r[2] || r[9] === 'Cancelado') continue;
+      if (!/^(lunes|martes|miercoles|jueves|viernes|sabado|domingo)/.test(normDia_(r[2]))) continue; // notas sueltas de la hoja
+      var fecha = fechaFila_(r[0], r[2]), nombre = h.getName();
+      if (fecha) {
+        if (duenoFecha[fecha] === undefined) duenoFecha[fecha] = nombre;
+        if (duenoFecha[fecha] !== nombre) continue;
+      }
+      filas.push({ r: r, header: rows[0], fecha: fecha });
+    }
+  });
+  resuelveSimuladores_(ss, filas);
+  return { header: header || [], filas: filas };
+}
+// Los sábados que dicen «Simulador según pestaña …» se llenan con los
+// octavos de esa pestaña (Fecha, Bloque, Octavos, Combinación, Estación
+// Pro, Notas), escritos igual que los simuladores de diciembre.
+var ESTACIONES_ = ['', '1,000 m SkiErg', '50 m Sled Push', '50 m Sled Pull', '80 m Burpee Broad Jump', '1,000 m RowErg', "200 m Farmer's Carry", '100 m Walking Lunges', '100 Wall Balls'];
+var SIN_CARGA_ = { 1: true, 4: true, 5: true };
+// Pestaña del programa donde vive ese día: ahí se guardan sus scores.
+function hojaDelDia_(ss, fecha, dia) {
+  var hojas = hojasPrograma_(ss), porDia = null;
+  for (var h = 0; h < hojas.length; h++) {
+    var rows = hojas[h].getDataRange().getValues();
+    for (var i = 1; i < rows.length; i++) {
+      if (!rows[i][2] || rows[i][9] === 'Cancelado') continue;
+      if (fecha && fechaFila_(rows[i][0], rows[i][2]) === fecha) return hojas[h];
+      if (!porDia && dia && normDia_(rows[i][2]) === normDia_(dia)) porDia = hojas[h];
+    }
+  }
+  return porDia;
+}
+function resuelveSimuladores_(ss, filas) {
+  var pendientes = filas.filter(function(f) { return f.fecha && /simulador seg[uú]n pesta/i.test(String(f.r[7] || '')); });
+  if (!pendientes.length) return;
+  var porFecha = {};
+  ss.getSheets().forEach(function(h) {
+    if (!/^\s*simuladores/i.test(h.getName())) return;
+    h.getDataRange().getValues().forEach(function(r) {
+      var f = r[0] instanceof Date ? Utilities.formatDate(r[0], ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd') : String(r[0] || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(f)) porFecha[f] = r;
+    });
+  });
+  pendientes.forEach(function(f) {
+    var s = porFecha[f.fecha];
+    var m = s && String(s[3] || '').match(/est\.?\s*([\d\s\-–]+)/i);
+    if (!m) return;
+    var pro = normDia_(s[4]).replace(/\s*pro$/, '').replace(/s$/, '');
+    var est = (m[1].match(/[1-8]/g) || []).map(Number);
+    var r = f.r.slice();
+    r[4] = 'Simulador HYROX ' + est.length + ' octavos';
+    r[7] = 'Workout:\n' + est.map(function(n) {
+      var esPro = pro && normDia_(ESTACIONES_[n]).indexOf(pro) >= 0;
+      return '- Est. ' + n + ': 1 km Run + ' + ESTACIONES_[n] + (SIN_CARGA_[n] ? '' : (esPro ? ' carga Pro' : ' carga Open'));
+    }).join('\n');
+    if (s[5]) r[12] = String(r[12] || '') + ' • ' + String(s[5]).trim();
+    f.r = r;
+  });
+}
 function getTodayTraining_(e) {
   var code = e.parameter.code || '';
   var athlete = athleteFromCode(code);
   if (!athlete) athlete = String(e.parameter.athlete || 'lenin').trim();
   if (!PROGRAM_FILES[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
   const ss = SpreadsheetApp.openById(PROGRAM_FILES[athlete]);
-  const sheet = ss.getSheetByName('Programa Base Dic 2026');
-  const rows = sheet.getDataRange().getValues();
-  return json({ ok: true, athlete: athlete, todayTraining: todayTrainingFromRows_(rows, todayPartsMx_()) });
+  const p = filasPrograma_(ss);
+  return json({ ok: true, athlete: athlete, todayTraining: todayTrainingFromRows_([p.header].concat(p.filas.map(function(f) { return f.r; })), todayPartsMx_()) });
 }
 function athleteFromCode(code) {
   if (!code) return null;
@@ -210,17 +302,14 @@ function doGet(e) {
   const id = PROGRAM_FILES[athlete];
   if (!id) return json({ ok: false, error: 'Atleta no conocido' });
   const ss = SpreadsheetApp.openById(id);
-  const sheet = ss.getSheetByName('Programa Base Dic 2026');
-  const rows = sheet.getDataRange().getValues();
-  const header = rows[0];
+  const p = filasPrograma_(ss);
+  const rows = [p.header].concat(p.filas.map(function(f) { return f.r; }));
   const sessions = [];
-  for (let i = 1; i < rows.length; i++) {
-    const r = rows[i];
-    if (!r[0] || !r[2]) continue;
-    if (r[9] === 'Cancelado') continue;
+  for (let i = 0; i < p.filas.length; i++) {
+    const r = p.filas[i].r, header = p.filas[i].header;
     const dayName = String(r[2]).split(' ')[0];
     sessions.push({
-      cycle: r[0], week: r[1], day: r[2], weekday: DAY_MAP[dayName] ?? null,
+      date: p.filas[i].fecha, cycle: r[0], week: r[1], day: r[2], weekday: DAY_MAP[dayName] ?? null,
       block: r[3], session: r[4], type: TYPE_MAP[r[5]] || null, type_label: r[5],
       goal: r[6], volume: r[7], intensity: r[8], status: r[9], warmup: r[10] || '',
       descanso: r[11] || '', indicaciones: r[12] || '',
@@ -232,7 +321,7 @@ function doGet(e) {
   // Entrenamiento de hoy (tarea 1): calculado en el servidor en
   // America/Mexico_City. null si hoy no hay fila programada.
   const todayTraining = todayTrainingFromRows_(rows, todayPartsMx_());
-  return json({ ok: true, athlete: athlete, header: header, sessions: sessions, todayTraining: todayTraining });
+  return json({ ok: true, athlete: athlete, header: p.header, sessions: sessions, todayTraining: todayTraining });
 }
 
 function doPost(e) {
@@ -383,7 +472,7 @@ function postSaveScores(body) {
   }
   try {
     var ssProg = SpreadsheetApp.openById(PROGRAM_FILES[athlete]);
-    var shProg = ssProg.getSheetByName('Programa Base Dic 2026');
+    var shProg = hojaDelDia_(ssProg, fecha, body.dia);
     if (shProg) {
       if (!String(shProg.getRange(1, 14).getValue() || '').trim()) shProg.getRange(1, 14).setValue('Resultados');
       var rowsProg = shProg.getDataRange().getValues();
@@ -437,8 +526,8 @@ function getScores_(e) {
   const fecha = String(e.parameter.fecha || '').trim();
   const dia = normDia_(e.parameter.dia || '');
   try {
-    const shP = SpreadsheetApp.openById(PROGRAM_FILES[athlete]).getSheetByName('Programa Base Dic 2026');
-    if (shP) { const rp = shP.getDataRange().getValues();
+    const hojas = hojasPrograma_(SpreadsheetApp.openById(PROGRAM_FILES[athlete]));
+    for (let k = 0; k < hojas.length; k++) { const shP = hojas[k]; const rp = shP.getDataRange().getValues();
       for (let i = 1; i < rp.length; i++) {
         const raw = String(rp[i][14] || '').trim(); if (!raw) continue;
         try { const j = JSON.parse(raw);

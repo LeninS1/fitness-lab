@@ -1242,9 +1242,23 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 .day.is-today{border-color:var(--yellow);box-shadow:0 0 0 2px color-mix(in srgb,var(--yellow) 45%,transparent)}
 .day.is-empty-day{opacity:.72;cursor:default}
 .day .today-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--yellow);color:var(--yellow-ink);font-size:11px;font-weight:800;letter-spacing:.04em;vertical-align:2px}
-#weekTrainList{max-height:308px;min-height:300px;overflow-y:auto;scroll-snap-type:y proximity;padding-right:2px}
-#weekTrainList .day{scroll-snap-align:start;min-height:92px}
-@media(max-width:560px){#weekTrainList{max-height:296px}#weekTrainList .day{min-height:88px}}
+/* 25 Dic 2026: los 7 días a la vista, repartidos en todo el alto libre
+   de la pantalla (--sem-alto lo mide ajustaSemana_). */
+#weekTrainList{grid-auto-rows:minmax(64px,1fr);min-height:var(--sem-alto,0)}
+#weekTrainList .day{min-height:64px;height:100%}
+#weekTrainList .day strong{-webkit-line-clamp:2;line-height:1.35}
+@media(max-height:760px) and (max-width:560px){#weekTrainList{gap:6px;grid-auto-rows:minmax(50px,1fr)}#weekTrainList .day{min-height:50px;padding:4px 12px}#weekTrainList .day .go{display:none}}
+#weekTrainList:empty,#weekList:empty,#monthList:empty{display:none}
+.prog-aviso{margin:0 0 12px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;color:var(--text);font-size:14px;line-height:1.45}
+.prog-aviso:last-child,.prog-aviso:has(+ :empty){margin-bottom:0}
+.prog-aviso[hidden]{display:none}
+.mes-antes{margin-top:18px}
+.mes-antes summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--blue);font-weight:700;font-size:14px}
+.dia-indica ul{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.5;color:var(--text)}
+.dia-indica li{position:relative;padding-left:16px;margin:0 0 6px}
+.dia-indica li:last-child{margin-bottom:0}
+.dia-indica li::before{content:"";position:absolute;left:1px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.dia-indica summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--blue);font-weight:700;font-size:13px}
 .cal-month{margin-bottom:22px}
 .cal-month:last-child{margin-bottom:0}
 .cal-title{font-family:var(--display);font-size:17px;font-weight:800;margin:0 0 10px;text-transform:capitalize}
@@ -1686,7 +1700,7 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
   <!-- PROGRAMA -->
   <section class="panel" id="panel-programa">
     <div class="card">
-      <p class="sub" id="syncStatus" role="status" style="margin-top:12px" hidden></p>
+      <p class="prog-aviso" id="syncStatus" role="status" hidden></p>
       <div class="week" id="weekList"></div>
     </div>
   </section>
@@ -1694,6 +1708,7 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
   <!-- SEMANA DE ENTRENAMIENTO: lunes a domingo de la semana actual -->
   <section class="panel" id="panel-semana-entreno">
     <div class="card">
+      <p class="prog-aviso" role="status" hidden></p>
       <div class="week" id="weekTrainList"></div>
     </div>
   </section>
@@ -1701,6 +1716,7 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
   <!-- MES DE ENTRENAMIENTO: todas las sesiones del mes -->
   <section class="panel" id="panel-mes">
     <div class="card">
+      <p class="prog-aviso" role="status" hidden></p>
       <div id="monthList"></div>
     </div>
   </section>
@@ -1723,6 +1739,10 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
       <div class="deck" id="d-deck">
       <section class="deck-block deck-block--descargas" id="d-descargas-block" data-block-type="descargas" data-crono="-1" aria-label="Para tu reloj">
         <div class="fit-list" id="d-descargas"></div>
+      </section>
+      <section class="deck-block dia-indica" id="d-indica-block" data-block-type="indicaciones" data-crono="0.5" data-no-num="true" hidden>
+        <div class="deck-head"><h3>Indicaciones de hoy</h3></div>
+        <div id="d-indica"></div>
       </section>
       <section class="deck-block deck-block--calentamiento" id="d-calentamiento-block" data-block-type="calentamiento" data-crono="1">
         <div class="deck-head"><span class="deck-num" aria-hidden="true">1</span><div><h3>Calentamiento</h3></div></div>
@@ -2916,6 +2936,7 @@ function normalizeExercise(item, fallbackFocus){
       intencion: String(item.intencion || "").trim(),
       banda: String(item.banda || "").trim(),
       opcional: !!item.opcional,
+      octavos: item.octavos || 0,
       video: String(item.video || item.videoDrive || item.drive || item.videoUrl || item.videoURL || item.enlaceVideo || item.linkVideo || "").trim()
     };
   }
@@ -3407,7 +3428,9 @@ function parseVolumenBlocks(volumen){
     var s = String(seg || "").trim();
     if(!s) return;
     if(/^skill\b[^:]*:/i.test(s) && /^skill(\s+opcional)?(\s*\([^)]*\))?\s*:/i.test(s)){ if(/opcional/i.test(s)) markOptional("skill", s); skillText = (skillText ? skillText + ", " : "") + s.replace(/^\s*skill(\s+opcional)?(\s*\([^)]*\))?\s*:\s*/i, "").trim(); }
-    else if(/^movilidad\s*:/i.test(s)) movilidadText = (movilidadText ? movilidadText + ", " : "") + s.replace(/^\s*movilidad\s*:\s*/i, "").trim();
+    else if(/^descanso(\s+total)?\.?$/i.test(s)) return; /* no es un ejercicio */
+    else if(/^(carrera\s+hyrox|estaciones\s+objetivo)\b/i.test(s)) workoutParts.push(s);
+    else if(/^movilidad(\s+suave)?(\s+opcional)?\s*:/i.test(s)) movilidadText = (movilidadText ? movilidadText + ", " : "") + s.replace(/^[^:]*:\s*/, "").trim();
     else if(/^potencia\s*:/i.test(s)) potenciaText = (potenciaText ? potenciaText + ", " : "") + s.replace(/^\s*potencia\s*:\s*/i, "").trim();
     else if(/^principal\s*:/i.test(s)) principalText = (principalText ? principalText + ", " : "") + s.replace(/^\s*principal\s*:\s*/i, "").trim();
     else if(/^accesorios\s*:/i.test(s)) accesoriosText = (accesoriosText ? accesoriosText + ", " : "") + s.replace(/^\s*accesorios\s*:\s*/i, "").trim();
@@ -3616,22 +3639,24 @@ function parseVolumenBlocks(volumen){
   function parseRunText(raw, focus){
     var s = String(raw || "").trim();
     if(!s) return null;
+    var entero = s;
     var zonaM = s.match(/\bZ\s*([1-5])\b/i) || s.match(/zona\s*([1-5])/i);
     /* Con varias zonas (intervalos 5 suave Z2 + 15 Z3 + 5 suave),
        la zona del stat es la mayor: es la que manda el estímulo. */
     var zonas = (s.match(/\bZ\s*[1-5]\b/gi) || []).map(function(z){ return parseInt(z.replace(/[^0-9]/g,""),10); });
     var zonaNum = zonas.length ? Math.max.apply(null, zonas) : (zonaM ? parseInt(zonaM[1],10) : 0);
     var zonaFC = zonaNum ? "Z" + zonaNum : "";
-    var setsM = s.match(/^(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(min|km|m)\b/i);
+    var setsM = s.match(/^(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?)\s*(min|km|m)\b/i);
     var setsOnlyM = s.match(/^(\d+)\s*sets?\b/i);
     var sets = setsM ? setsM[1] : (setsOnlyM ? setsOnlyM[1] : "1");
     var durM = s.match(/(\d+(?:[.,]\d+)?)\s*min\b/i);
     var distM = s.match(/(\d+(?:[.,]\d+)?)\s*(km|m)\b/i);
     var duracion = "", distancia = "";
-    if(setsM && /min/i.test(setsM[3])) duracion = (parseInt(setsM[1],10) * parseFloat(String(setsM[2]).replace(",","."))) + " min";
-    else if(setsM) distancia = setsM[2] + " " + setsM[3].toLowerCase() + " por set";
+    if(setsM && /[-–]/.test(setsM[2])){ if(/min/i.test(setsM[3])) duracion = setsM[2].replace(/\s/g, "") + " min"; else distancia = setsM[2] + " " + setsM[3].toLowerCase(); }
+    else if(setsM && /min/i.test(setsM[3])) duracion = (parseInt(setsM[1],10) * parseFloat(String(setsM[2]).replace(",","."))) + " min";
+    else if(setsM) distancia = setsM[2] + " " + setsM[3].toLowerCase() + (setsM[1] === "1" ? "" : " por set");
     else if(durM && !/:/.test(s)) duracion = durM[1] + " min";
-    else if(distM) distancia = distM[1] + " " + distM[2].toLowerCase();
+    else if(distM && !/\d\s*[-–]\s*\d+\s*(km|m)\b/i.test(s)) distancia = distM[1] + " " + distM[2].toLowerCase();
     var segNota = "";
     var colon = s.indexOf(":");
     if(colon >= 0){
@@ -3641,21 +3666,31 @@ function parseVolumenBlocks(volumen){
       var segCount = segNota.split(/,/).filter(function(x){ return /\d+\s*min/i.test(x); }).length;
       if(segCount > 1 && !setsOnlyM) sets = String(segCount);
     }
+    /* Lo que va tras la primera coma es el detalle del trabajo («5 intervalos
+       de 4 min con 2 min Z1»), no parte del nombre. */
+    var coma = colon < 0 ? s.indexOf(",") : -1;
+    if(coma > 0){
+      segNota = s.slice(coma + 1).replace(/intenci[oó]n\s+(zona\s*2|umbral|activaci[oó]n|intervalos(?:\s+alta\s+intensidad)?|comprometida)/gi, "")
+        .replace(/\bHRM\s*600\b|sin\s*banda/gi, "").replace(/\s+/g, " ").replace(/^[\s,.]+|[\s,.]+$/g, "");
+      s = s.slice(0, coma);
+    }
     var superficie = /corredora\s*mec[aá]nica/i.test(s) ? "Corredora mecánica"
       : (/cinta\s*el[eé]ctrica/i.test(s) ? "Cinta eléctrica"
       : (/\bpista\b/i.test(s) ? "Pista" : (/bike\s*erg/i.test(s) ? "Bike Erg" : "")));
     var intencion = /comprometid/i.test(s) ? "Comprometida"
+      : (/intenci[oó]n\s+umbral/i.test(s) ? "Umbral"
+      : (/intenci[oó]n\s+activaci/i.test(s) ? "Activación"
       : (/intervalo/i.test(s) ? "Intervalos alta intensidad"
-      : (zonaNum === 2 ? "Zona 2" : ""));
-    var banda = /sin\s*banda/i.test(s) ? "Sin banda" : (/hrm\s*600/i.test(s) ? "HRM 600" : "");
+      : (zonaNum === 2 ? "Zona 2" : ""))));
+    var banda = /sin\s*banda/i.test(entero) ? "Sin banda" : (/hrm\s*600/i.test(entero) ? "HRM 600" : "");
     var restM = s.match(/descanso\s+([^,;:]+)/i);
     var rest = restM ? restM[1].trim() : "";
     var name = (colon >= 0 ? s.slice(0, colon) : s)
-      .replace(/^\d+\s*[x×]\s*\d+(?:[.,]\d+)?\s*(min|km|m)\b/i, "")
+      .replace(/^\d+\s*[x×]\s*\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(min|km|m)\b/i, "")
       .replace(/^\d+\s*sets?\b/i, "")
-      .replace(/@\s*(cinta\s*el[eé]ctrica|corredora\s*mec[aá]nica|pista|zona\s*[1-5]|z[1-5])\b/gi, "")
+      .replace(/@\s*(cinta\s*el[eé]ctrica|corredora\s*mec[aá]nica|bike\s*erg|pista|zona\s*[1-5]|z[1-5])\b/gi, "")
       .replace(/\bZ\s*[1-5]\b/gi, "").replace(/zona\s*[1-5]/gi, "")
-      .replace(/intenci[oó]n\s+(zona\s*2|intervalos(?:\s+alta\s+intensidad)?|comprometida)/gi, "").replace(/\bintenci[oó]n\b/gi, "")
+      .replace(/intenci[oó]n\s+(zona\s*2|umbral|activaci[oó]n|intervalos(?:\s+alta\s+intensidad)?|comprometida)/gi, "").replace(/\bintenci[oó]n\b/gi, "")
       .replace(/\bHRM\s*600\b/gi, "").replace(/sin\s*banda/gi, "")
       .replace(/descanso\s+[^,;:]+/gi, "")
       .replace(/\d+(?:[.,]\d+)?\s*min\b/gi, "")
@@ -3666,6 +3701,7 @@ function parseVolumenBlocks(volumen){
     if(segNota) notaParts.push(segNota.replace(/\s*,\s*/g, " · ") + ".");
     if(superficie) notaParts.push("Superficie: " + superficie + ".");
     if(intencion) notaParts.push("Intención: " + intencion.toLowerCase() + ".");
+    if(!duracion && !distancia) notaParts.unshift("Falta en la hoja cuánto tiempo o cuántas series.");
     if(banda) notaParts.push("Banda: " + banda + ".");
     return { name: name, focus: focus, sets: sets, reps: duracion || distancia || "", rest: rest,
       nota: notaParts.join(" "), list: [], intensidad: "", video: "",
@@ -3695,6 +3731,16 @@ function parseVolumenBlocks(volumen){
        nombre, no en Reps. */
     if(/^prueba\b/i.test(workoutText)){
       out.workout = [{ name: workoutText, focus: "Workout", sets: "1 set", reps: "1 esfuerzo", rest: "", nota: "", list: [], intensidad: "", video: "" }];
+      applyOptional(); return out;
+    }
+    /* Lista con viñetas en la hoja (simuladores y combinados): un renglón
+       por estación o movimiento. */
+    var renglones = workoutText.split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean);
+    if(renglones.length > 1 && renglones.filter(function(x){ return /^[-•]/.test(x); }).length > 1){
+      var tituloW = /^[-•]/.test(renglones[0]) ? "" : renglones.shift().replace(/[:,\s]+$/, "");
+      var itemsW = renglones.map(function(x){ return x.replace(/^[-•]\s*/, ""); });
+      var octavos = itemsW.filter(function(x){ return /^est\.?\s*\d/i.test(x); }).length;
+      out.workout = [{ name: tituloW || (octavos ? "Simulador HYROX" : "Workout"), focus: "Workout", sets: octavos ? octavos + (octavos === 1 ? " octavo" : " octavos") : "1 bloque", reps: "", rest: "", nota: "", list: itemsW, octavos: octavos, intensidad: "", video: "" }];
       applyOptional(); return out;
     }
     /* Workout continuo de un solo movimiento (Lenin, 22 Dic 2026):
@@ -3877,6 +3923,10 @@ function dayDetail(d){
         list:["Min 1: Power Clean max reps @185-225 lb", "Min 2: 200 m carrera"] });
     }
   })();
+  /* En un simulador el RPE de la hoja es el del simulador: sin esto la
+     tarjeta decía 10 de 10 (deducido de «HYROX») con «RPE 8» escrito. */
+  var rpeHoja = String(det.intensidad || d.intensidad || "").match(/RPE\s*\d+(?:\s*[-–]\s*\d+)?/i);
+  if(rpeHoja) workout.forEach(function(ex){ if(ex.octavos && !ex.intensidad) ex.intensidad = rpeHoja[0]; });
   var known = {};
   principal.concat(accesorios).concat(workout).concat(potencia).concat(movilidad).forEach(function(ex){ known[String(ex.name || "").toLowerCase().trim()] = true; });
   fromVol.accesorios.forEach(function(ex){
@@ -4093,6 +4143,14 @@ function exerciseMinutes(ex, isWorkout){
   if(!ex) return 0;
   var nameReps = String(ex.name || "") + " " + String(ex.reps || "");
   var durMin = nameReps.match(/(\d+)\s*min/i);
+  var rango = String(ex.reps || "").match(/(\d+)\s*[-–]\s*(\d+)\s*min/i);
+  if(isWorkout && rango) return (+rango[1] + +rango[2]) / 2;
+  if(isWorkout && !durMin && (ex.list || []).length > 1){
+    /* Simulador: 1 km + estación, unos 10 min por octavo a ritmo de
+       entrenamiento. Otra lista sin tiempo: 3 min por renglón. */
+    var oct = ex.octavos || ex.list.filter(function(x){ return /^est\.?\s*\d/i.test(String(x)); }).length;
+    return oct ? oct * 10 : ex.list.length * 3;
+  }
   if(isWorkout && durMin) return parseFloat(durMin[1]);
   if(String(ex.reps || "").match(/(\d+)\s*[-–]\s*(\d+)\s*min/i)) return repsAvg(ex.reps);
   var sets = parseSetsNum(ex.sets);
@@ -4610,18 +4668,15 @@ function esHoy(d){
   var f = fechaSesion_(d), hoy = new Date();
   return !!f && f.getFullYear()===hoy.getFullYear() && f.getMonth()===hoy.getMonth() && f.getDate()===hoy.getDate();
 }
-function scrollSemanaHoy_(){
-  var panel = $("panel-semana-entreno");
-  if(!panel || !panel.classList.contains("active")) return;
-  var hoyCard = panel.querySelector(".day.is-today");
-  var lista = $("weekTrainList");
-  if(hoyCard && lista) requestAnimationFrame(function(){
-    /* Carrusel vertical: hoy queda arriba del contenedor y con
-       scroll se ven los días de antes y después, sin mover la
-       página entera. */
-    lista.scrollTop += hoyCard.getBoundingClientRect().top - lista.getBoundingClientRect().top;
-  });
+function ajustaSemana_(){
+  var panel = $("panel-semana-entreno"), lista = $("weekTrainList");
+  if(!panel || !lista || !panel.classList.contains("active")) return;
+  var tarjeta = lista.parentElement, arriba = lista.getBoundingClientRect().top + window.scrollY;
+  var bajo = parseFloat(getComputedStyle(tarjeta).paddingBottom) + 16;
+  lista.style.setProperty("--sem-alto", Math.max(0, Math.round(window.innerHeight - arriba - bajo)) + "px");
 }
+window.addEventListener("resize", function(){ requestAnimationFrame(ajustaSemana_); });
+function mesNum_(mk){ var p = mk.split("-"); return +p[0] * 12 + +p[1]; }
 function renderWeek(week){
   currentWeek = week || [];
   weekOwner_ = current; /* dueño de la semana cargada: la bandeja solo avisa con la semana del atleta en sesión */
@@ -4637,7 +4692,7 @@ function renderWeek(week){
   var hoyIdx = currentWeek.map(function(d,i){ return esHoy(d) ? i : -1; }).filter(function(i){ return i>=0; });
   $("weekList").innerHTML = hoyIdx.length
     ? hoyIdx.map(function(i){ return tarjeta(currentWeek[i], i); }).join("")
-    : '<p class="sub">Sin entrenamiento programado para hoy.</p>';
+    : (avisoPrograma_() ? "" : '<p class="sub">Sin entrenamiento programado para hoy.</p>');
   /* Mes: calendario común, retícula de 7 columnas con iniciales
      L M X J V S D. Un calendario por cada mes presente en los
      datos; día con sesión se marca y se puede tocar para abrir
@@ -4659,13 +4714,14 @@ function renderWeek(week){
       var mk = f.getFullYear() + "-" + f.getMonth();
       if(meses.indexOf(mk) < 0) meses.push(mk);
     });
-    meses.sort();
+    meses.sort(function(a, b){ return mesNum_(a) - mesNum_(b); });
     if(!meses.length){
       var h0 = new Date();
       meses = [h0.getFullYear() + "-" + h0.getMonth()];
     }
     var MESES_LARGO_ = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-    ml.innerHTML = meses.map(function(mk){
+    var hoyMes = new Date(), corte = hoyMes.getFullYear() * 12 + hoyMes.getMonth();
+    var pintaMes = function(mk){
       var partes = mk.split("-"), y = +partes[0], mo = +partes[1];
       var primero = new Date(y, mo, 1);
       var huecos = (primero.getDay()+6)%7;
@@ -4685,7 +4741,11 @@ function renderWeek(week){
         }
       }
       return '<div class="cal-month"><h3 class="cal-title">'+MESES_LARGO_[mo]+" "+y+'</h3><div class="cal-grid">'+celdas+'</div></div>';
-    }).join("");
+    };
+    /* El mes en curso siempre va arriba; los pasados quedan plegados al final. */
+    var antes = meses.filter(function(m){ return mesNum_(m) < corte; }), van = meses.filter(function(m){ return mesNum_(m) >= corte; });
+    ml.innerHTML = !currentWeek.length ? "" : van.map(pintaMes).join("")
+      + (antes.length ? '<details class="mes-antes"><summary>Meses anteriores</summary>' + antes.map(pintaMes).join("") + '</details>' : "");
   }
   /* Semana: lunes a domingo de la semana actual, poblada como Mes
      con la misma fecha resuelta. Los 7 días siempre presentes;
@@ -4715,9 +4775,11 @@ function renderWeek(week){
         tarjetasSem.push('<div class="day is-empty-day'+(esHoyDia ? " is-today" : "")+'"><div class="dow">'+DIAS_LARGO_[sIdx]+" "+fechaDia.getDate()+'</div><div><strong>Sin sesión programada'+(esHoyDia ? '<span class="today-badge">Hoy</span>' : "")+'</strong></div></div>');
       }
     }
-    wl.innerHTML = tarjetasSem.join("");
-    scrollSemanaHoy_();
+    /* Sin nada leído de la hoja no se pintan siete «sin sesión»: el aviso lo explica. */
+    wl.innerHTML = currentWeek.length ? tarjetasSem.join("") : "";
   }
+  pintaAvisoPrograma_();
+  ajustaSemana_();
   document.querySelectorAll("[data-day]").forEach(function(el){
     el.addEventListener("click", function(){ openDay(parseInt(el.getAttribute("data-day"), 10)); });
   });
@@ -4888,6 +4950,23 @@ function openDay(idx, skipPush){
      bloque desde sus keywords propias (ver inferIntensity). Si un
      bloque no trae ninguna keyword propia, no hay banner: queda
      sin dato y no hereda la intensidad del día. */
+  /* Indicaciones de la columna M de la hoja (25 Dic 2026): el script las
+     mandaba y la app no las mostraba en ningún lado. */
+  (function(){
+    var caja = $("d-indica-block"), hayTrabajo = ["calentamiento","movilidad","potencia","principal","accesorios","skill","workout","carrera","baseAerobica"].some(function(k){ return deckPresence[k]; });
+    var texto = String((d.detail && d.detail.instrucciones) || "");
+    /* Con viñetas en la hoja se respetan enteras («solo si hay gym; si no, descanso» es una sola idea). */
+    var lista = (/[•\n]/.test(texto) ? texto.split(/•|\n/).map(function(t){ return t.trim().replace(/\.$/, ""); }).filter(Boolean) : instrBullets(texto)).filter(function(t){ return !/^descanso( total)?$/i.test(t); });
+    if(!hayTrabajo && !lista.length) lista = [/descanso/i.test(String(d.title) + " " + det.volumen) ? "Hoy toca descanso. No hay trabajo programado." : "Tu coach todavía no detalla los ejercicios de este día."];
+    var li = function(t){ return "<li>" + esc(fmtW(t.charAt(0).toUpperCase() + t.slice(1))) + "</li>"; };
+    caja.hidden = !lista.length;
+    caja.querySelector("h3").textContent = esHoy(d) ? "Indicaciones de hoy" : "Indicaciones del día";
+    $("d-indica").innerHTML = "<ul>" + lista.slice(0, 3).map(li).join("") + "</ul>"
+      + (lista.length > 3 ? "<details><summary>Ver " + (lista.length - 3) + " más</summary><ul>" + lista.slice(3).map(li).join("") + "</ul></details>" : "");
+    deckPresence.video = hayTrabajo; $("d-video-block").style.display = hayTrabajo ? "" : "none";
+    if(!hayTrabajo) $("d-duracion").textContent = "—";
+    if(popBtn) popBtn.hidden = !hayTrabajo;
+  })();
   /* Calentamiento como sucesión numerada */
   var warmEl = $("d-calentamiento");
   if(det.calentamiento.length){
@@ -5059,13 +5138,14 @@ function openDay(idx, skipPush){
         + '<div class="ex-stat"><span>Z FC</span><b>'+esc(ex.zonaFC || "—")+(ex.intervaloFC ? '<small>'+esc(ex.intervaloFC)+'</small>' : '<small>sin dato</small>')+'</b></div>'
         + (ex.rest ? '<div class="ex-stat"><span>Descanso</span><b>'+esc(ex.rest)+'</b></div>' : '')
         + '</div>'
+      : (ex.octavos ? '<div class="ex-stats"><div class="ex-stat"><span>Octavos</span><b>'+esc(ex.octavos)+'</b></div></div>'
       : (isWorkoutCard && wList.length) || isPrueba
       ? '<div class="ex-stats"><div class="ex-stat"><span>Formato</span><b>'+esc(isPrueba ? (ex.sets || "1 set") : (ex.sets || "1 bloque"))+'</b></div><div class="ex-stat"><span>Reps</span><b>'+esc(fmtW(isPrueba ? (ex.reps || "1 esfuerzo") : (wDur || "—")))+'</b></div>' + (isNoRest ? '' : '<div class="ex-stat"><span>Descanso</span><b>'+esc(restInfo.value)+'</b></div>') + '</div>'
       : '<div class="ex-stats">'
       + '<div class="ex-stat"><span>Sets</span><b>'+esc(ex.sets || "—")+'</b></div>'
       + '<div class="ex-stat"><span>Reps</span><b>'+esc(fmtW(ex.reps || "—"))+'</b></div>'
       + (isNoRest ? '' : '<div class="ex-stat"><span>Descanso</span><b>'+esc(restInfo.value)+'</b></div>')
-      + '</div>';
+      + '</div>');
     return '<article class="excard '+(isPrueba ? 'is-prueba ' : '')+(isBaseAerobica ? 'is-base-aerobica ' : '')+(isCarrera ? 'is-carrera ' : '')+(isP ? 'is-principal' : (isW ? 'is-workout' : (tipo === "Movilidad" ? 'is-movilidad' : 'is-accessory')))+'" data-block-kind="'+((isWorkoutCard && wList.length) || isBaseAerobica ? "workout-lista" : "fuerza")+'">'
       + blockStatusHtml(key)
       + '<div class="excard-meta">'
@@ -6793,6 +6873,7 @@ function dayFechaISO_(d){
   if(m){ var y,mo,da; if(m[1].length===4){y=+m[1];mo=+m[2];da=+m[3];}else{da=+m[1];mo=+m[2];y=+m[3];}
     return y+"-"+String(mo).padStart(2,"0")+"-"+String(da).padStart(2,"0"); }
   var num = String(d.dow || "").match(/(\d{1,2})/);
+  var fs = fechaSesion_(d); if(fs) return localDateISO_(fs); /* «Viernes 1 Ene» abierto en diciembre es enero */
   if(num){ var hoy=new Date(); return hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0")+"-"+String(+num[1]).padStart(2,"0"); }
   return "";
 }
@@ -6802,7 +6883,7 @@ function cacheScoresLocal_(fecha, scores){
 }
 function applySavedScores_(scores){
   var byEj = {};
-  (scores || []).forEach(function(s){ if(s && s.ejercicio) byEj[String(s.ejercicio).trim()] = s; });
+  (scores || []).forEach(function(s){ if(s && s.ejercicio){ byEj[String(s.ejercicio).trim()] = s; byEj[String(s.ejercicio).replace(/^\d+x\d+-\s*/, "").trim()] = s; } }); /* «1x30- Carrera suave» se guardó así antes del 25 Dic */
   document.querySelectorAll("[data-block-score]").forEach(function(ta){
     var k = ta.getAttribute("data-block-score");
     var ej = k.split("|").slice(2).join("|");
@@ -7307,12 +7388,41 @@ function applyAthlete(){
   var pc = $("profileCard");
   if(pc) pc.hidden = !profileVisible;
   syncSessionBar();
-  renderWeek(a.week || TEMPLATE_WEEK);
+  /* 25 Dic 2026: aquí se repintaba SIEMPRE la semana de ejemplo, y como
+     applyAthlete también corre al cargar foto o nombre, borraba el
+     programa real recién leído de la hoja. Con la puerta activa el
+     programa solo lo pinta renderSyncData. */
+  if(!GATE_ENABLED) renderWeek(a.week || TEMPLATE_WEEK);
+  else if(weekOwner_ !== current) sinPrograma_("cargando");
   updateRow();
 }
 
 /* ===== Actualización automática del programa ===== */
-function setSyncStatus(msg){ var el = $("syncStatus"); if(el){ el.textContent = ""; el.hidden = true; } }
+function setSyncStatus(){ pintaAvisoPrograma_(); }
+/* Estado del programa del atleta en sesión: de dónde sale lo que se ve. */
+var programa_ = { estado:"", sessions:null, leido:0, sinRed:false, revisado:0 };
+function sinPrograma_(estado){
+  programa_ = { estado:estado, sessions:null, leido:0, sinRed:false, revisado:programa_.revisado };
+  renderWeek([]);
+  applyTodayTraining_(null);
+}
+function fechaCorta_(f){ return DIAS_SEMANA_ES_APP_[f.getDay()].toLowerCase() + " " + f.getDate() + " de " + f.toLocaleDateString("es-MX", { month:"long" }); }
+function avisoPrograma_(){
+  if(!GATE_ENABLED) return "";
+  if(programa_.estado === "cargando") return "Cargando tu programa…";
+  if(programa_.estado === "error") return "No se pudo leer tu programa. Revisa tu conexión; se vuelve a intentar solo.";
+  if(programa_.estado === "vacio") return "Tu coach todavía no carga tu programa.";
+  if(programa_.sinRed && programa_.leido) return "Sin conexión. Ves el programa guardado el " + fechaCorta_(new Date(programa_.leido)) + ".";
+  var ult = null;
+  (currentWeek || []).forEach(function(d){ var f = fechaSesion_(d); if(f && (!ult || f > ult)) ult = f; });
+  var hoy = new Date(); hoy.setHours(0,0,0,0);
+  if(ult && ult < hoy) return "Tu programa llegó hasta el " + fechaCorta_(ult) + ". Falta que tu coach cargue lo que sigue.";
+  return "";
+}
+function pintaAvisoPrograma_(){
+  var t = avisoPrograma_();
+  document.querySelectorAll(".prog-aviso").forEach(function(el){ el.textContent = t; el.hidden = !t; });
+}
 /* Aplica una lista de valores sueltos de Sheets (separados por ";"
    o saltos de línea) a un campo de cada ejercicio, en orden, solo
    donde ese ejercicio aún no trae el dato. Así el descanso, las
@@ -7390,7 +7500,7 @@ function mapProgramRow(r){
      propia de la Sheet, distinta de las indicaciones por ejercicio.
      El script de Apps Script la sube como Instrucciones /
      InstruccionesSesion y aquí se lee tal cual, sin reescribirla. */
-  var instrSesion = gc([COLUMN_MAP.instrucciones, "instrucciones", "InstruccionesSesion", "instruccionesSesion", "Briefing", "briefing", "InstruccionesDeLaSesion"]);
+  var instrSesion = gc([COLUMN_MAP.instrucciones, "instrucciones", "InstruccionesSesion", "instruccionesSesion", "Briefing", "briefing", "InstruccionesDeLaSesion", "indicaciones", "Indicaciones por bloque"]);
   /* La descripción de la tarjeta semanal es solo el objetivo, ya
      normalizado a una palabra de la lista cerrada: una frase como
      «Hipertrofia diciembre, pectoral superior» no se muestra tal
@@ -7633,6 +7743,7 @@ function deriveTodayTrainingFromWeek_(week){
   var label = todayLabelEs_(now);
   var weekday = DIAS_SEMANA_ES_APP_[now.getDay()];
   var byWeekday = null;
+  for(var j = 0; j < week.length; j++) if(esHoy(week[j])) return weekToTodayTraining_(week[j], now);
   for(var i = 0; i < week.length; i++){
     var d = week[i]; if(!d) continue;
     var dow = String(d.dow || "").trim();
@@ -7690,12 +7801,21 @@ function renderSyncData(data){
     rows = Object.keys(rows).map(function(k){ return rows[k]; });
   }
   var week = mergeDays((rows || []).map(mapProgramRow).filter(Boolean));
-  if(!week.length) return false;
+  if(!week.length){
+    /* La hoja respondió bien y está vacía: se dice, no se rellena. */
+    if(GATE_ENABLED && data && data.ok && Array.isArray(data.sessions) && !data.sessions.length){
+      sinPrograma_("vacio"); programa_.sessions = []; programa_.leido = Date.now(); refreshInbox(); return true;
+    }
+    return false;
+  }
+  programa_ = { estado:"listo", sessions:(data && data.sessions) || rows, leido:Date.now(), sinRed:false, revisado:programa_.revisado };
   renderWeek(week);
   refreshInbox();
-  /* Entrenamiento de hoy: del servidor si lo trae (todayTraining);
-     si no (script viejo desplegado), de la semana ya cargada. */
-  applyTodayTraining_((data && data.todayTraining) || deriveTodayTrainingFromWeek_(week));
+  /* Entrenamiento de hoy: sale de la semana cargada con la fecha de este
+     momento. El que manda el servidor vale solo si es de hoy (pasada la
+     medianoche quedaba el de ayer). */
+  var th = data && data.todayTraining;
+  applyTodayTraining_(deriveTodayTrainingFromWeek_(week) || (th && th.fecha === localDateISO_(new Date()) ? th : null));
   setSyncStatus("");
   return true;
 }
@@ -7713,35 +7833,70 @@ function syncProgram(){
     var d = lastSyncData; lastSyncData = null;
     if(renderSyncData(d)) return;
   }
-  if(!syncUrl){
-    renderWeek(a.week || TEMPLATE_WEEK);
-    applyTodayFromWeek_(a.week || TEMPLATE_WEEK);
-    setSyncStatus("");
-    return;
-  }
-  setSyncStatus("");
-  fetch(syncUrl + (syncUrl.indexOf("?") >= 0 ? "&" : "?") + "code=" + encodeURIComponent(sessionCode))
-    .then(function(res){ return res.text(); })
-    .then(function(text){
-      var r = parseSyncJson(text);
-      if(r.login){
-        renderWeek(a.week || TEMPLATE_WEEK);
-        applyTodayFromWeek_(a.week || TEMPLATE_WEEK);
-        setSyncStatus("");
-        return;
-      }
-      if(r.error || !renderSyncData(r.data)){
-        renderWeek(a.week || TEMPLATE_WEEK);
-        applyTodayFromWeek_(a.week || TEMPLATE_WEEK);
-        setSyncStatus("");
-      }
-    })
-    .catch(function(){
-      renderWeek(a.week || TEMPLATE_WEEK);
-      applyTodayFromWeek_(a.week || TEMPLATE_WEEK);
-      setSyncStatus("");
-    });
+  sinPrograma_(syncUrl ? "cargando" : "error");
+  refrescaPrograma_();
 }
+
+/* ===== Todo se actualiza solo (25 Dic 2026) =====
+   La hoja de Google es la única fuente. La app la vuelve a leer al
+   entrar, al regresar a ella, al recuperar la conexión, cada 15 min si
+   está a la vista y al cambiar el día. Si cambió algo, se repinta. */
+var REVISA_CADA_ = 15 * 60e3, refrescando_ = false, diaPintado_ = localDateISO_(new Date());
+function enSesion_(){ return GATE_ENABLED && !!sessionCode && !$("app").hidden; }
+function escribiendo_(){
+  var el = document.activeElement;
+  return !!(el && el.closest && el.closest("#panel-dia,#panel-checkin") && el.matches("textarea,input:not([type=button]):not([type=file])") && !el.readOnly);
+}
+function refrescaPrograma_(){
+  if(!GATE_ENABLED || !sessionCode || !syncUrl || refrescando_) return;
+  refrescando_ = true; programa_.revisado = Date.now();
+  var fin = function(){ refrescando_ = false; };
+  sesConfirmar_(current, sessionCode).then(fin, fin);
+}
+/* Vuelve a pintar el día abierto solo si su sesión cambió. */
+function repintaConDia_(pinta){
+  var panel = $("panel-dia"), abierto = panel && panel.classList.contains("active");
+  var antes = currentWeek[currentDayIdx], dow = currentDayDow, y = window.scrollY;
+  var tab = document.querySelector(".tab.active"), nombre = tab ? tab.dataset.tab : "";
+  pinta();
+  var idx = -1;
+  currentWeek.forEach(function(d, i){ if(idx < 0 && dow && d.dow === dow) idx = i; });
+  if(!abierto){ currentDayIdx = -1; return; }
+  if(idx < 0){ switchTab("semana-entreno", true); return; }
+  if(JSON.stringify(antes) === JSON.stringify(currentWeek[idx])){ currentDayIdx = idx; return; }
+  openDay(idx, true);
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab === nombre); });
+  window.scrollTo(0, y);
+}
+/* Cambio de día: a medianoche Hoy pasa al día nuevo y, si es lunes,
+   Semana pasa a la semana nueva. */
+function revisaDia_(){
+  var hoy = localDateISO_(new Date());
+  if(hoy === diaPintado_ || !enSesion_() || escribiendo_()) return;
+  diaPintado_ = hoy;
+  $("todayLabel").textContent = todayLabelEs_(new Date());
+  var tab = document.querySelector(".tab.active"), enHoy = tab && tab.dataset.tab === "programa";
+  camposDueno_ = null; camposDe_(current); /* el registro de ayer no se queda en el de hoy */
+  renderWeek(currentWeek);
+  if(programa_.estado === "listo") applyTodayFromWeek_(currentWeek); else applyTodayTraining_(null);
+  if(enHoy) switchTab("programa", true);
+  loadStreak(); refreshInbox(); syncSessionBar();
+  delete watchAutoLoaded_[current]; loadWatchMetricsAuto();
+  refrescaPrograma_();
+}
+function revisaTodo_(minimo){
+  if(!enSesion_()) return;
+  revisaDia_();
+  var falla = programa_.estado === "error" || programa_.sinRed;
+  if(Date.now() - programa_.revisado > (falla ? Math.min(minimo, 60e3) : minimo)) refrescaPrograma_();
+}
+setInterval(function(){ if(!document.hidden) revisaTodo_(REVISA_CADA_); }, 10e3);
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) revisaTodo_(60e3); });
+window.addEventListener("pageshow", function(ev){ if(ev.persisted) revisaTodo_(60e3); });
+window.addEventListener("online", function(){ revisaTodo_(0); });
+document.addEventListener("focusout", function(){ setTimeout(function(){
+  if(programaPendiente_ && !escribiendo_()){ var p = programaPendiente_; programaPendiente_ = null; aplicarPrograma_(p.athlete, p.data); }
+}, 300); });
 
 /* ===== Puerta de acceso ===== */
 function showGate(){
@@ -7799,6 +7954,8 @@ function lock(){
   sessionCode = null;
   lastSyncData = null;
   programaPendiente_ = null;
+  programa_ = { estado:"", sessions:null, leido:0, sinRed:false, revisado:0 };
+  currentDayIdx = -1; renderWeek([]); weekOwner_ = "";
   showGate();
 }
 
@@ -8657,7 +8814,7 @@ function switchTab(name, skipPush){
   }
   document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-"+name); });
   if(name === "semana"){ contrastePinta_(); loadWeekContrast(); }
-  if(name === "semana-entreno") scrollSemanaHoy_();
+  if(name === "semana-entreno") ajustaSemana_();
   if(name === "alimentacion") renderNutritionForAthlete();
   if(name === "bandeja") refreshInbox();
   if(name === "amigos") loadAmigosProfiles();
@@ -8900,16 +9057,21 @@ function sesGuardar_(athlete, code, data){
 var programaPendiente_ = null;
 function aplicarPrograma_(athlete, data){
   if(current !== athlete) return;
-  var dia = $("panel-dia");
-  if(dia && dia.classList.contains("active")){ programaPendiente_ = { athlete:athlete, data:data }; return; }
-  renderSyncData(data);
+  if(escribiendo_()){ programaPendiente_ = { athlete:athlete, data:data }; return; } /* se aplica al terminar de escribir */
+  repintaConDia_(function(){ renderSyncData(data); });
 }
 function aplicarPendiente_(){
   var p = programaPendiente_; programaPendiente_ = null;
-  if(p && p.athlete === current) renderSyncData(p.data);
+  if(p && p.athlete === current) repintaConDia_(function(){ renderSyncData(p.data); });
 }
 function sesConfirmar_(athlete, code){
-  fetch(syncUrl + (syncUrl.indexOf("?") >= 0 ? "&" : "?") + "code=" + encodeURIComponent(code))
+  programa_.revisado = Date.now();
+  var falla = function(){
+    if(current !== athlete || sessionCode !== code) return;
+    if(programa_.sessions) programa_.sinRed = true; else programa_.estado = "error";
+    renderWeek(currentWeek);
+  };
+  return fetch(syncUrl + (syncUrl.indexOf("?") >= 0 ? "&" : "?") + "code=" + encodeURIComponent(code))
     .then(function(res){ return res.text(); })
     .then(function(text){
       if(current !== athlete || sessionCode !== code) return;
@@ -8921,13 +9083,14 @@ function sesConfirmar_(athlete, code){
         $("gateError").textContent = "Tu código cambió. Escribe el nuevo.";
         return;
       }
-      if(r.login || r.error || !d || d.athlete !== athlete) return; /* sin respuesta útil: se sigue con lo guardado */
-      var s = sesLeer_(); if(!s || s.athlete !== athlete) return;
-      var cambio = JSON.stringify(s.data.sessions || null) !== JSON.stringify(d.sessions || null);
-      s.data = d; s.revisada = Date.now(); s.fallos = 0; sesEscribir_(s);
-      if(cambio) aplicarPrograma_(athlete, d);
+      if(r.login || r.error || !d || d.athlete !== athlete){ falla(); return; } /* sin respuesta útil: se sigue con lo guardado, y se dice */
+      var s = sesLeer_();
+      if(s && s.athlete === athlete){ s.data = d; s.revisada = Date.now(); s.fallos = 0; sesEscribir_(s); }
+      var cambio = !programa_.sessions || JSON.stringify(programa_.sessions) !== JSON.stringify(d.sessions || null);
+      programa_.leido = Date.now(); programa_.sinRed = false;
+      if(cambio) aplicarPrograma_(athlete, d); else pintaAvisoPrograma_();
     })
-    .catch(function(){ /* sin conexión: se sigue con lo guardado */ });
+    .catch(falla);
 }
 function sesPintarPuerta_(){
   var s = sesLeer_(), g = $("gate");
@@ -8977,6 +9140,7 @@ function enterWithCode(code, expectedAthlete){
       lastSyncData = Object.assign({}, ses.data); delete lastSyncData.todayTraining;
       $("gateError").textContent = "";
       unlock(ses.athlete, true);
+      programa_.leido = ses.revisada;
       sesConfirmar_(ses.athlete, code);
     }).catch(function(){ entrarServidor_(code, expectedAthlete); });
     return;
@@ -9352,9 +9516,8 @@ $("btnAdd").addEventListener("click", function(){
 (function init(){
   var now = new Date();
   setTodayDate_();
-  var days = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
-  var months = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
-  $("todayLabel").textContent = days[now.getDay()]+" "+now.getDate()+" "+months[now.getMonth()];
+  var days = DIAS_SEMANA_ES_APP_, months = MESES_CORTOS_APP_;
+  $("todayLabel").textContent = todayLabelEs_(now);
   var w = $("w-date"); if(w) w.textContent = "Check-in · "+days[now.getDay()]+" "+now.getDate()+" de "+months[now.getMonth()];
   if(typeof refreshCheckinMetrics === "function") refreshCheckinMetrics();
   renderEntries();

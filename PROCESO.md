@@ -6,7 +6,11 @@ Regla común a todas las skills: el glosario explica qué significa cada valor, 
 
 ## Fuentes de verdad
 
-- **Sesiones de Entrenamiento**: Google Sheets, un archivo por atleta, en Drive ENTORNO DE ENTRENAMIENTO / PROGRAMACION. La app lo lee vía Apps Script (`apps-script-sync.js`, que devuelve también descanso e indicaciones).
+- **Sesiones de Entrenamiento**: Google Sheets, un archivo por atleta, en Drive ENTORNO DE ENTRENAMIENTO / PROGRAMACION. La app lo lee vía Apps Script (`apps-script-sync.js`, que devuelve también descanso e indicaciones). Reglas del 25 Dic 2026:
+  - Se leen **todas las pestañas visibles que empiecen con «Programa Base»**; crear la pestaña del bloque siguiente basta para que llegue. Fecha repetida en dos pestañas: manda la de la izquierda. «Simulador según pestaña…» se llena con los octavos de la pestaña «Simuladores…».
+  - La app vuelve a leer la hoja al entrar, al regresar a ella, al recuperar conexión, cada 15 min a la vista y a medianoche (el lunes 00:00 Semana pasa a la semana nueva). No depende de un workflow del repo.
+  - Nunca se muestra una semana de ejemplo como si fuera el programa: si no hay, no se pudo leer o ya se acabó, se dice.
+  - La columna M (Indicaciones por bloque) se ve arriba del día, en «Indicaciones de hoy».
 - **Control cuantitativo**: `control-cuantitativo/` — metricas.csv, reporte_semanal.py, SKILL.md, README.md. Lee las métricas del reloj (Garmin/Coros) y los scores del atleta.
 - **Entorno de control**: `skills/hyrox_control_environment/SKILL.md` — cómo construir y poblar los archivos de control por atleta.
 - **Resultados y deducciones**: `docs/` — notas, simulador Garmin, TrueCoach Nov-Dic 2026.
