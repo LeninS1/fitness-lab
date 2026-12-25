@@ -128,7 +128,7 @@ a{min-height:44px;display:inline-flex;align-items:center}
 .inbox-item-dot{flex:0 0 auto;width:9px;height:9px;border-radius:999px;background:var(--yellow);margin-top:6px}
 .inbox-empty{padding:18px 4px;color:var(--muted);font-size:14.5px;line-height:1.6}
 .tab-short{display:none}
-@media(max-width:700px){.tabs{position:sticky;top:8px;z-index:60;scroll-snap-type:x proximity}.tab{flex:0 0 auto;text-align:center;padding:10px 13px;font-size:13px}.tab-long{display:none}.tab-short{display:inline}}
+@media(max-width:700px){.tabs{position:sticky;top:8px;z-index:60;overscroll-behavior-x:contain}.tab{flex:0 0 auto;text-align:center;padding:10px 13px;font-size:13px}.tab-long{display:none}.tab-short{display:inline}}
 
 
 /* Alimentación (14 Dic 2026): plan del nutriólogo, tras Contraste. */
@@ -359,6 +359,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .week-hint{color:var(--muted);font-size:13.5px;margin:0 0 12px;font-weight:600;line-height:1.55}
 
 /* Detalle del día */
+.backbtn[hidden]{display:none!important}
 .backbtn{margin-bottom:14px;position:sticky;top:12px;z-index:45;box-shadow:var(--shadow-sm)}
 @media(max-width:700px){.backbtn{top:76px}}
 .detail-head .dow-big{font-family:var(--display);font-size:15px;font-weight:800;color:var(--blue);line-height:1;letter-spacing:.06em;text-transform:uppercase;background:var(--blue-soft);display:inline-block;padding:7px 12px;border-radius:999px}
@@ -1434,6 +1435,8 @@ body{overflow-x:clip}
 section.panel{touch-action:pan-y pinch-zoom}
 section.panel.active{animation:none}
 section.panel.vecino{display:block;position:absolute;pointer-events:none}
+/* Mientras entra solo se calcula lo que se alcanza a ver. */
+section.panel.vecino:not(.corrido) .deck-block{content-visibility:auto;contain-intrinsic-size:auto 420px}
 .tabs{position:relative}
 @media(max-width:700px){.tabs{position:sticky}}
 .tab{z-index:1}
@@ -1858,7 +1861,7 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
               <div class="play-big" id="d-video-ph-icon" aria-hidden="true"></div>
               <strong id="d-video-ph-title"></strong>
             </div>
-            <iframe id="d-video-iframe" title="Video del ejercicio" hidden allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen playsinline></iframe>
+            <iframe id="d-video-iframe" loading="lazy" title="Video del ejercicio" hidden allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen playsinline></iframe>
           </div>
           <div class="video-meta">
             <div><strong id="d-video-title"></strong><span id="d-video-sub"></span></div>
@@ -4624,7 +4627,9 @@ if(window.InstruccionesFL) InstruccionesFL.cargar().then(function(n){
   /* Si el día ya estaba abierto, se pinta otra vez ya con indicaciones,
      sin interrumpir a quien está escribiendo su score. */
   var deck = $("d-deck"), foco = document.activeElement;
-  if(n && deck && deck.querySelector(".excard") && currentWeek[currentDayIdx] && !(foco && deck.contains(foco))) openDay(currentDayIdx, true);
+  if(n && deck && deck.querySelector(".excard") && currentWeek[currentDayIdx] && !(foco && deck.contains(foco))){
+    if($("panel-dia").classList.contains("active")) openDay(currentDayIdx, true, diaOrigen_); else preparaHoy_();
+  }
 });
 function instrBullets(text){
   var t = String(text == null ? "" : text).trim();
@@ -4720,6 +4725,8 @@ window.addEventListener("resize", function(){ requestAnimationFrame(ajustaSemana
 function mesNum_(mk){ var p = mk.split("-"); return +p[0] * 12 + +p[1]; }
 function renderWeek(week){
   currentWeek = week || [];
+  diaPintado_ = "";
+  if(window.requestIdleCallback) requestIdleCallback(preparaHoy_, { timeout: 2500 }); else setTimeout(preparaHoy_, 700);
   weekOwner_ = current; /* dueño de la semana cargada: la bandeja solo avisa con la semana del atleta en sesión */
   var tarjeta = function(d, i, esHoyDia){
     /* Color de la píldora por intensidad media de la sesión
@@ -4863,11 +4870,43 @@ function downloadFitFile(btn){
       restore();
     });
 }
-function openDay(idx, skipPush){
+/* Abre el día. `origen` es la pestaña desde donde se abrió: Hoy no lleva
+   «Volver» (no hay a dónde); desde Semana o Mes sí, y la pestaña marcada
+   sigue siendo esa. Si el día ya está pintado y no cambió, solo se
+   muestra: repintarlo a media transición era lo que trababa el swipe. */
+var diaPintado_ = "", diaOrigen_ = "programa";
+function openDay(idx, skipPush, origen){
   var d = currentWeek[idx];
   if(!d) return;
+  if(!origen){
+    var act = document.querySelector(".tab.active"), de = act ? act.dataset.tab : "";
+    origen = !skipPush && (de === "semana-entreno" || de === "mes") ? de : "programa";
+  }
+  diaOrigen_ = origen;
+  var firma = [current, idx, new Date().toDateString(), window.InstruccionesFL ? InstruccionesFL.entradas().length : 0, JSON.stringify(d)].join("|");
   currentDayDow = d.dow || "";
   currentDayIdx = idx;
+  if(firma !== diaPintado_){ pintaDia_(d, idx); diaPintado_ = firma; }
+  else loadSavedScores_();
+  $("btnBackProgram").hidden = origen === "programa";
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab === origen); });
+  document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id === "panel-dia"); });
+  if(!skipPush) pushRoute("#/dia/" + idx);
+}
+/* Deja listo el día de hoy en un momento libre, antes de que lo pidan. */
+function preparaHoy_(){
+  if($("app").hidden || $("panel-dia").classList.contains("active") || document.querySelector(".tabs.arrastra")) return;
+  var hoy = -1; (currentWeek || []).forEach(function(d, i){ if(hoy < 0 && esHoy(d)) hoy = i; });
+  if(hoy < 0) return;
+  var cur = document.querySelector("section.panel.active"), tab = document.querySelector(".tab.active");
+  if(!cur || !tab) return;
+  openDay(hoy, true);
+  $("panel-dia").classList.remove("active"); cur.classList.add("active");
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t === tab); });
+  /* Primer acomodo fuera de la vista: así no cae a media transición. */
+  var p = $("panel-dia"); p.style.visibility = "hidden"; p.classList.add("vecino"); p.offsetHeight; p.classList.remove("vecino"); p.style.visibility = "";
+}
+function pintaDia_(d, idx){
   var det = dayDetail(d);
   /* La píldora del detalle lleva el mismo color por intensidad
      media que la píldora del día en la semana. */
@@ -5473,9 +5512,6 @@ function openDay(idx, skipPush){
     $("d-video-sub").textContent = "";
   }
   updateCarCount();
-  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab==="programa"); });
-  document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-dia"); });
-  if(!skipPush) pushRoute("#/dia/" + idx);
 }
 function updateCarCount(){
   var slides = currentExercises.length;
@@ -7919,8 +7955,7 @@ function repintaConDia_(pinta){
   if(!abierto){ currentDayIdx = -1; return; }
   if(idx < 0){ switchTab("semana-entreno", true); return; }
   if(JSON.stringify(antes) === JSON.stringify(currentWeek[idx])){ currentDayIdx = idx; return; }
-  openDay(idx, true);
-  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab === nombre); });
+  openDay(idx, true, nombre || "programa");
   window.scrollTo(0, y);
 }
 /* Cambio de día: a medianoche Hoy pasa al día nuevo y, si es lunes,
@@ -8854,7 +8889,7 @@ function applyRoute(){
   if($("app").hidden) return; /* tras la puerta de código no se aplica ruta */
   var r = routeFromHash();
   if(!r){ replaceRoute("#/checkin"); switchTab("checkin", true); return; } /* ruta inicial en el historial: Atrás no sale de la app sin vista previa */
-  if(r.view === "dia") openDay(r.idx, true);
+  if(r.view === "dia") openDay(r.idx, true, diaOrigen_ === "mes" ? "mes" : "semana-entreno");
   else switchTab(r.view, true);
 }
 window.addEventListener("popstate", applyRoute);
@@ -8865,7 +8900,8 @@ function switchTab(name, skipPush){
   /* Fila de pestañas deslizable: la activa siempre queda a la vista. */
   var tabsBar = document.querySelector(".tabs"), activeTab = document.querySelector('.tab[data-tab="' + name + '"]');
   if(tabsBar && activeTab && tabsBar.scrollWidth > tabsBar.clientWidth){
-    tabsBar.scrollTo({ left: Math.max(0, activeTab.offsetLeft - 8), behavior: "smooth" });
+    var destino = Math.min(tabsBar.scrollWidth - tabsBar.clientWidth, Math.max(0, activeTab.offsetLeft - 8));
+    if(Math.abs(destino - tabsBar.scrollLeft) > 2) tabsBar.scrollTo({ left: destino, behavior: "smooth" });
   }
   document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-"+name); });
   if(name === "semana"){ contrastePinta_(); loadWeekContrast(); }
@@ -8881,7 +8917,6 @@ function switchTab(name, skipPush){
     (currentWeek || []).forEach(function(d,i){ if(idxHoy<0 && esHoy(d)) idxHoy = i; });
     if(idxHoy >= 0){
       openDay(idxHoy, true);
-      document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab==="programa"); });
     }
   }
   if(!skipPush) pushRoute("#/" + name);
@@ -8953,26 +8988,29 @@ document.querySelectorAll("[data-tab]").forEach(function(el){
     if(g.vec) limpia(g.vec);
     g.lado = lado; g.vec = null; g.btn2 = botones[g.idx + lado] || null;
     if(!g.btn2) return;
+    /* Medidas una sola vez por gesto: leerlas en cada cuadro obliga al
+       teléfono a recalcular la página entera mientras se arrastra. */
+    g.b2 = [g.btn2.offsetLeft, g.btn2.offsetWidth]; g.top = g.cur.offsetTop; g.left = g.cur.offsetLeft; g.altoCur = g.cur.offsetHeight;
     var p = panelDe(g.btn2.dataset.tab, g.cur);
     if(!p || p === g.cur){ return; }
     p.classList.add("vecino");
-    p.style.top = g.cur.offsetTop + "px"; p.style.left = g.cur.offsetLeft + "px"; p.style.width = g.w + "px"; p.style.willChange = "transform";
+    p.style.top = g.top + "px"; p.style.left = g.left + "px"; p.style.width = g.w + "px"; p.style.willChange = "transform";
     /* Si el vecino es más corto, la página subirá sola al cambiar: se
        coloca ya donde va a quedar, para que no brinque. */
     var alto = document.documentElement.clientHeight, y = window.scrollY;
-    var total = g.alto - g.cur.offsetHeight + p.offsetHeight;
-    g.offY = Math.max(0, y - Math.max(0, total - alto));
+    /* Solo hace falta medir al vecino si la página está recorrida. */
+    g.offY = y > 0 ? Math.max(0, y - Math.max(0, g.alto - g.altoCur + p.offsetHeight - alto)) : 0;
     p.classList.toggle("corrido", g.offY > 0);
     g.vec = p;
   }
   function pinta(dx){
     g.dx = dx;
-    var t = Math.min(1, Math.abs(dx) / g.paso), a = g.btn, b = g.btn2;
+    var t = Math.min(1, Math.abs(dx) / g.paso), a = g.b1, b = g.btn2 && g.b2;
     g.cur.style.transform = "translate3d(" + dx + "px,0,0)";
     if(g.vec) g.vec.style.transform = "translate3d(" + (dx + g.lado * g.paso) + "px," + g.offY + "px,0)";
     if(b){
-      ponPill(a.offsetLeft + (b.offsetLeft - a.offsetLeft) * t, a.offsetWidth + (b.offsetWidth - a.offsetWidth) * t);
-      var s1 = g.sl, s2 = Math.max(0, b.offsetLeft - 8); barra.scrollLeft = s1 + (s2 - s1) * t;
+      ponPill(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t);
+      if(g.slMax > 0) barra.scrollLeft = g.sl + (Math.min(g.slMax, Math.max(0, b[0] - 8)) - g.sl) * t;
     }
   }
   function mueve(dx){
@@ -9017,7 +9055,7 @@ document.querySelectorAll("[data-tab]").forEach(function(el){
       var cur = document.querySelector("section.panel.active"), b = activo();
       if(!cur || !b){ g = null; return; }
       g.on = true; g.cur = cur; g.btn = b; g.idx = botones.indexOf(b); g.lado = 0; g.vec = null; g.offY = 0;
-      g.w = cur.offsetWidth; g.paso = g.w + HUECO; g.sl = barra.scrollLeft; g.alto = document.documentElement.scrollHeight;
+      g.w = cur.offsetWidth; g.paso = g.w + HUECO; g.sl = barra.scrollLeft; g.slMax = barra.scrollWidth - barra.clientWidth; g.b1 = [b.offsetLeft, b.offsetWidth]; g.alto = document.documentElement.scrollHeight;
       g.x = t.clientX; dx = 0; cur.style.willChange = "transform";
       barra.classList.add("arrastra");
     }
@@ -9512,8 +9550,8 @@ if(btnRemovePhotoEl) btnRemovePhotoEl.addEventListener("click", function(){
 $("btnBackProgram").addEventListener("click", function(){
   var r = routeFromHash();
   if(r && r.view === "dia" && pushedRoute){ history.back(); return; }
-  switchTab("programa", true);
-  replaceRoute("#/programa");
+  switchTab(diaOrigen_, true);
+  replaceRoute("#/" + diaOrigen_);
 });
 (function(){
   var btn = $("d-duration-info-btn"), pop = $("d-duration-popover"), closeBtn = $("d-duration-close");
