@@ -19,7 +19,7 @@
    tanto se usa la ruta vigente: validar código y peso del plan. */
 (function(){
   "use strict";
-  const URL_SYNC = "https://script.google.com/macros/s/AKfycbxUxo52yWpfhycNwKl5d1ZDqwomUd5RdUFFh-ReHW5h0yNB8rvIeBHcYWPC3bT6UdhuKA/exec";
+  const URL_SYNC = "https://script.google.com/macros/s/AKfycbwQ2A8fWXuYQ7MF7IptD2lAboGyEgViRm8773OHwqc84KsQXrMwMSb4Q3hIQ4g68GAF-A/exec";
   const ESLABONES = ["L0","L1","L2","L3","L4","L5"];
   const NOMBRES = { L0:"pie", L1:"tibia", L2:"fémur", L3:"tronco", L4:"brazo", L5:"antebrazo" };
   const RANGO = { masaKg:[30,250], alturaCm:[120,230], L0:[15,40], L1:[25,60],
