@@ -70,6 +70,7 @@ def parse_nutrition_text(text, athlete=""):
     plan = {
         "fechaPlan": fecha_plan,
         "peso": grab(r"Peso\s*([\d.,]+\s*kg)"),
+        "altura": grab(r"(?:Altura|Estatura|Talla)\s*([\d.,]+\s*(?:cm|m)\b)"),
         "musculo": grab(r"Musculo\s*([\d.,]+%\s*/\s*[\d.,]+\s*kg)"),
         "grasa": grab(r"Grasa\s*([\d.,]+%\s*/\s*[\d.,]+\s*kg)"),
         "kcal": grab(r"([\d.,]+)\s*kcal\s*recomendado"),
@@ -146,6 +147,131 @@ def parse_nutrition_text(text, athlete=""):
     plan["parsed"] = bool(plan["kcal"] and plan["menus"])
     plan["partial"] = bool(plan["parsed"] and missing)
     return plan
+
+
+# ---- Menús con jerarquía (25 Dic 2026, orden de Lenin) ----
+# El texto plano parte los renglones y pone todo al mismo nivel. Aquí se
+# usa la POSICIÓN de cada palabra en la hoja:
+#   - Renglón partido: si la primera palabra ya no cabía en el renglón
+#     anterior, es la misma indicación y se une.
+#   - Título de grupo: termina en dos puntos («Omelette:», «Elegir una
+#     verdura:», «Tacos:»). No es ingrediente; lo que sigue va adentro.
+#   - El grupo cierra con otro título, con un renglón en blanco o, si
+#     sus elementos llevan guion, al terminar los guiones.
+# Cada elemento es un texto, o {"titulo": ..., "items": [...]}.
+# LECTURA sube cuando cambia la forma del plan: la app compara y pide
+# releer los que se guardaron con una lectura anterior.
+LECTURA = 2
+COMIDA = re.compile(
+    r"(?:pre\s*|post\s*)?(?:desayuno|almuerzo|colaci[oó]n|comida|merienda|cena|snack|refrigerio)(?:\s*\d)?\s*:?", re.I
+)
+FIN_MENUS = re.compile(r"MODELO DE 4 COMPONENTES|Somatocarta|creatina|proteína en polvo|^Evitar\s|agua al día", re.I)
+GUION = re.compile(r"^[-–—•·▪●*]\s*")
+NEXO_FINAL = re.compile(r"(?:^|\s)(?:o|u|y|e|de|del|con|en|a|al|la|el|para|sin|por)$", re.I)
+
+
+def _renglones(words):
+    filas = []
+    for w in sorted(words, key=lambda w: (w["bottom"], w["x0"])):
+        if filas and abs(filas[-1][0]["bottom"] - w["bottom"]) <= 3:
+            filas[-1].append(w)
+        else:
+            filas.append([w])
+    return [sorted(f, key=lambda w: w["x0"]) for f in filas]
+
+
+def parse_menus(pages):
+    """pages: [(borde derecho de la tabla, palabras con x0, x1, top, bottom)]"""
+    menus, cols, fin = [], [], False
+
+    def poner(c, ws, nueva_hoja):
+        texto = " ".join(w["text"] for w in ws)
+        if COMIDA.fullmatch(texto):
+            c.update(comida={"nombre": texto.strip(" :"), "items": []}, grupo=None, ult=None)
+            c["menu"]["comidas"].append(c["comida"])
+            return
+        if c["comida"] is None:
+            return
+        alto = ws[0]["bottom"] - ws[0]["top"]
+        ult = c["ult"]
+        guion = bool(GUION.match(texto))
+        blanco = bool(ult) and not nueva_hoja and ws[0]["bottom"] - ult["y"] > 1.6 * alto
+        if ult and not guion and not blanco and not ult["texto"].endswith(":"):
+            nexo = bool(NEXO_FINAL.search(ult["texto"]))
+            no_cabia = ult["x1"] + 0.2 * alto + ws[0]["x1"] - ws[0]["x0"] > c["der"]
+            if nexo or (no_cabia and not re.match(r"[\d½⅓⅔¼¾]", texto)):
+                ult["texto"] += " " + texto
+                ult["lista"][ult["i"]] = ult["texto"]
+                ult.update(x1=ws[-1]["x1"], y=ws[0]["bottom"])
+                return
+        texto = GUION.sub("", texto).strip()
+        if not texto:
+            return
+        g = c["grupo"]
+        if g and g["d"]["items"] and (blanco or (g["guion"] and not guion)):
+            g = c["grupo"] = None
+        lista = c["comida"]["items"]
+        if texto.endswith(":") and not guion:
+            d = {"titulo": texto[:-1].strip(), "items": []}
+            lista.append(d)
+            c["grupo"] = {"d": d, "guion": False}
+            c["ult"] = {"texto": texto, "x1": ws[-1]["x1"], "y": ws[0]["bottom"], "lista": None, "i": 0}
+            return
+        if g:
+            lista = g["d"]["items"]
+            g["guion"] = g["guion"] or guion
+        lista.append(texto)
+        c["ult"] = {"texto": texto, "x1": ws[-1]["x1"], "y": ws[0]["bottom"], "lista": lista, "i": len(lista) - 1}
+
+    for borde, words in pages:
+        vistas = set()
+        for fila in _renglones(words):
+            linea = " ".join(w["text"] for w in fila)
+            titulos = [i for i, w in enumerate(fila) if re.fullmatch(r"Men[uú]", w["text"], re.I)]
+            if titulos and titulos[0] == 0 and re.fullmatch(r"(?:Men[uú]\s*\w{0,2}\s*:?\s*)+", linea, re.I):
+                cols = []
+                for n, i in enumerate(titulos):
+                    j = titulos[n + 1] if n + 1 < len(titulos) else len(fila)
+                    menu = {"nombre": " ".join(w["text"] for w in fila[i:j]).strip(" :"), "comidas": []}
+                    menus.append(menu)
+                    cols.append({"x": fila[i]["x0"], "menu": menu, "comida": None, "grupo": None, "ult": None})
+                for n, c in enumerate(cols):
+                    margen = 6
+                    c["der"] = (cols[n + 1]["x"] - 2 * margen) if n + 1 < len(cols) else borde - margen
+                continue
+            if not cols or fin:
+                continue
+            if FIN_MENUS.search(linea) and all(c["comida"] for c in cols):
+                fin = True
+                continue
+            for n, c in enumerate(cols):
+                izq = c["x"] - 8 if n else -1
+                der = cols[n + 1]["x"] - 8 if n + 1 < len(cols) else 1e9
+                ws = [w for w in fila if izq <= w["x0"] < der]
+                if ws:
+                    poner(c, ws, n not in vistas)
+                    vistas.add(n)
+    for m in menus:
+        for comida in m["comidas"]:
+            # Un título sin nada adentro es una indicación suelta.
+            comida["items"] = [
+                i if isinstance(i, str) or i["items"] else i["titulo"] for i in comida["items"]
+            ]
+    return [m for m in menus if m["comidas"]]
+
+
+def read_menus(pdf_bytes):
+    import io
+    import pdfplumber
+
+    pages = []
+    with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+        for pg in pdf.pages:
+            words = pg.extract_words()
+            anchos = [r["x1"] for r in pg.rects + pg.lines if r["x1"] - r["x0"] > 50 and r["x1"] < pg.width * 0.98]
+            izq = min((w["x0"] for w in words), default=0)
+            pages.append((max(anchos) if anchos else pg.width - izq, words))
+    return parse_menus(pages)
 
 
 # ---- Nombre del nutriólogo (25 Dic 2026, orden de Lenin) ----
@@ -237,6 +363,13 @@ def ocr_pdf(pdf_bytes, pages=2):
 def read_plan(pdf_bytes, athlete="", file_name=""):
     text = extract_pdf_text(pdf_bytes)
     plan = parse_nutrition_text(text, athlete)
+    menus = read_menus(pdf_bytes)
+    if menus:
+        plan["menus"] = menus
+        plan["missing"] = [k for k in plan["missing"] if k not in ("menus", "menu2")]
+        plan["parsed"] = bool(plan["kcal"])
+        plan["partial"] = bool(plan["parsed"] and plan["missing"])
+    plan["lectura"] = LECTURA
     patient = f"{athlete} {os.path.splitext(file_name)[0]}"
     plan["nutriologo"] = find_nutritionist(text, patient) or find_nutritionist(ocr_pdf(pdf_bytes), patient)
     return plan
@@ -314,6 +447,37 @@ def self_test():
     lenin = parse_nutrition_text(sample.replace("19.9% / 18.6kg", "12.3% / 10.8kg"), "lenin")
     assert lenin["grasa"] == "9.7% / 8.6kg", lenin  # Lenin: InBody manda
     assert len(plan["menus"]) == 2, plan
+    # Jerarquía de menús: hoja simulada, 5 puntos por letra.
+    def hoja(filas):
+        ws = []
+        for n, y, col in ((n, y, col) for col in (0, 1) for n, (y, *_) in enumerate(filas)):
+            txt = filas[n][1 + col]
+            x = (90 if col == 0 else 310) + 5 * (len(txt) - len(txt.lstrip()))
+            for p in txt.split():
+                ws.append({"text": p, "x0": x, "x1": x + 5 * len(p), "top": y - 12, "bottom": y})
+                x += 5 * (len(p) + 1)
+        return ws
+
+    menus = parse_menus([(520, hoja([
+        (100, "Menú 1", "Menú 2"),
+        (113, "Desayuno", "Cena"),
+        (126, "Omelette:", "Tacos:"),
+        (139, "40gr de queso panela o 1 rebanada de", "4 tortillas"),
+        (152, "pechuga de pavo", "120gr de pollo"),
+        (165, "Elegir una verdura:", ""),
+        (178, "   - ½ taza de champiñones cocidos", "1 manzana"),
+        (191, "     rebanados", ""),
+        (204, "   - 1 jitomate", ""),
+        (217, "6 tortillas", ""),
+        (230, "5gr de creatina", ""),
+    ]))])
+    assert menus[0]["comidas"][0]["items"] == [
+        {"titulo": "Omelette", "items": ["40gr de queso panela o 1 rebanada de pechuga de pavo"]},
+        {"titulo": "Elegir una verdura", "items": ["½ taza de champiñones cocidos rebanados", "1 jitomate"]},
+        "6 tortillas",
+    ], menus
+    assert menus[1]["comidas"][0]["items"] == [
+        {"titulo": "Tacos", "items": ["4 tortillas", "120gr de pollo"]}, "1 manzana"], menus
     for texto, espera in (
         ("Luis Angel Villafranco\nAsesor nutricional   correo@x.com   5500000000", "Luis Angel Villafranco"),
         ("Plan de alimentación\nNutrióloga: María Fernanda López Ruiz\nCédula 1234567", "María Fernanda López Ruiz"),

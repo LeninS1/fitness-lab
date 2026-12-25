@@ -148,6 +148,15 @@ a{min-height:44px;display:inline-flex;align-items:center}
 .food-tips svg{width:36px;height:36px;padding:8px;box-sizing:border-box;border-radius:10px;background:var(--surface3);color:var(--ink);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .food-tips b{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 2px}
 .food-tips div>span{font-size:15px;line-height:1.5;color:var(--ink)}
+.food-macro svg{display:block;width:24px;height:24px;margin:2px auto 6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--ink)}
+.food-macro small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.food-comp[hidden]{display:none}
+.food-comp h3{margin:22px 0 10px}
+#foodCompGrid{margin-bottom:0}
+.food-meal ul .food-group{list-style:none;margin:10px 0 10px -18px}
+.food-meal ul .food-group:first-child{margin-top:0}
+.food-group>b{display:block;font-weight:700;color:var(--ink);margin-bottom:2px}
+.food-meal .food-group ul{margin:0;padding-left:18px}
 .food-avoid{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .food-avoid i{font-style:normal;font-size:13.5px;font-weight:600;padding:4px 10px;border-radius:8px;background:var(--surface3);color:var(--ink)}
 @media(max-width:700px){.food-menus{grid-template-columns:1fr}}
@@ -1832,7 +1841,10 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
       <div class="food-macros" id="foodMacros"></div>
       <p class="sub" id="foodNotes">Sin plan cargado todavía. Pulsa «Actualizar alimentación» para leer el PDF más reciente de tu subcarpeta Plan de alimentación.</p>
       <ul class="food-tips" id="foodTips" hidden></ul>
-      <p class="sub" id="foodComp" hidden></p>
+      <div class="food-comp" id="foodComp" hidden>
+        <h3 id="foodCompTitle">Composición corporal</h3>
+        <div class="food-macros" id="foodCompGrid"></div>
+      </div>
     </div>
     <div class="card" id="foodMenusCard" hidden>
       <div class="food-menus" id="foodMenus"></div>
@@ -6264,6 +6276,18 @@ var LENIN_NUTRITION_PLAN_ = {
     ]
   }
 };
+/* Iconos: Lucide (licencia ISC), salvo aguacate, cintura y los de
+   las indicaciones, que son propios. */
+var ICONOS_ALIMENTACION_ = {
+  energia: '<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/>',
+  carbohidratos: '<path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4"/><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/>',
+  proteina: '<path d="M16.4 13.7A6.5 6.5 0 1 0 6.28 6.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3"/><path d="m18.5 6 1.754 3.5a6.48 6.48 0 0 1-1.854 8.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5"/><circle cx="12.5" cy="8.5" r="2.5"/>',
+  grasas: '<path d="M12 2c-2.3 0-3.4 1.9-4 4.2C7.300 8.900 5 10.600 5 14.500a7 7 0 0 0 14 0c0-3.900-2.300-5.600-3-8.300C15.400 3.900 14.300 2 12 2z"/><circle cx="12" cy="14.800" r="2.800"/>',
+  peso: '<circle cx="12" cy="5" r="3"/><path d="M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z"/>',
+  altura: '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>',
+  musculo: '<path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1"/><path d="M15 14a5 5 0 0 0-7.584 2"/><path d="M9.964 6.825C8.019 7.977 9.5 13 8 15"/>',
+  grasa: '<path d="M6 3c0 4.500 2.500 5.500 2.500 9S5 16.500 5 21"/><path d="M18 3c0 4.500-2.500 5.500-2.500 9s3.500 4.500 3.500 9"/><path d="M8.500 12h7"/>'
+};
 function nutritionCacheKey_(athlete){ return "fitnessLab.nutrition." + athlete; }
 function fmtFechaPlan_(iso){
   var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -6281,7 +6305,7 @@ function clearNutritionPanel_(){
   if(tips){ tips.innerHTML = ""; tips.hidden = true; }
   if(macros) macros.innerHTML = "";
   if(notes){ notes.textContent = "Sin plan cargado todavía. Pulsa «Actualizar alimentación» para leer el PDF más reciente de tu subcarpeta Plan de alimentación."; notes.hidden = false; }
-  if(comp){ comp.textContent = ""; comp.hidden = true; }
+  if(comp){ $("foodCompGrid").innerHTML = ""; comp.hidden = true; }
   if(menus) menus.innerHTML = "";
   if(menusCard) menusCard.hidden = true;
   if(link){ link.removeAttribute("href"); link.hidden = true; }
@@ -6303,15 +6327,20 @@ function renderNutritionPlan(data){
     $("foodDate").textContent = plan.fechaPlan ? "Plan del " + fmtFechaPlan_(plan.fechaPlan) : "";
     head.hidden = false;
   }
-  function macro(label, value, unit){
-    return '<div class="food-macro"><span>' + esc(label) + '</span><b>' +
-      esc(value ? (value + " " + unit) : "sin dato") + '</b></div>';
+  /* Tarjeta con icono: la misma para macros y para composición. */
+  function tarjeta(icono, label, valor, extra){
+    return '<div class="food-macro"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONOS_ALIMENTACION_[icono] +
+      "</svg><span>" + esc(label) + "</span><b>" + esc(valor) + "</b>" +
+      (extra ? "<small>" + esc(extra) + "</small>" : "") + "</div>";
+  }
+  function macro(icono, label, value, unit){
+    return tarjeta(icono, label, value ? (value + " " + unit) : "sin dato");
   }
   macros.innerHTML =
-    macro("Energía", plan.kcal, "kcal") +
-    macro("Carbohidratos", plan.carbos, "g") +
-    macro("Proteína", plan.proteina, "g") +
-    macro("Grasas", plan.grasas, "g");
+    macro("energia", "Energía", plan.kcal, "kcal") +
+    macro("carbohidratos", "Carbohidratos", plan.carbos, "g") +
+    macro("proteina", "Proteína", plan.proteina, "g") +
+    macro("grasas", "Grasas", plan.grasas, "g");
   if(notes) notes.hidden = true;
   if(tips){
     var tip = function(trazo, titulo, cuerpo){
@@ -6329,12 +6358,17 @@ function renderNutritionPlan(data){
     tips.hidden = !n.length;
   }
   if(comp){
-    var c = [];
-    if(plan.peso) c.push(plan.peso);
-    if(plan.musculo) c.push("músculo " + plan.musculo);
-    if(plan.grasa) c.push("grasa " + plan.grasa);
-    comp.textContent = c.length
-      ? ((plan.compLabel || "Composición del plan") + ": " + c.join(" · ")) : "";
+    /* «52.3% / 46.2kg» o al revés: el kilo manda y el % acompaña. */
+    var conUnidad = function(t){ return String(t || "").trim().replace(/([\d.,])\s*(kg|cm|m|%)$/i, "$1 $2"); };
+    var c = [["peso", "Peso", plan.peso], ["altura", "Altura", plan.altura],
+             ["musculo", "Músculo", plan.musculo], ["grasa", "Grasa", plan.grasa]]
+      .filter(function(d){ return d[2]; })
+      .map(function(d){
+        var p = String(d[2]).split("/").sort(function(x, y){ return /%/.test(x) - /%/.test(y); });
+        return tarjeta(d[0], d[1], conUnidad(p[0]), p[1] ? conUnidad(p[1]) : "");
+      });
+    $("foodCompTitle").textContent = "Composición corporal" + (plan.compLabel ? " · " + plan.compLabel : "");
+    $("foodCompGrid").innerHTML = c.join("");
     comp.hidden = !c.length;
   }
   /* Lote 4 diseño: selector segmentado de menú (solo el elegido se
@@ -6359,7 +6393,11 @@ function renderNutritionPlan(data){
             (total ? '<span class="food-meal-total">' + esc(total) + "</span>" : "") +
             '<span class="food-meal-chevron" aria-hidden="true">▾</span></button>' +
             '<ul hidden>' +
-            (comida.items || []).map(function(it){ return "<li>" + esc(it) + "</li>"; }).join("") +
+            (comida.items || []).map(function(it){ if(!it || typeof it !== "object") return "<li>" + esc(it) + "</li>";
+              /* Grupo («Omelette», «Elegir una verdura»): título sin
+                 viñeta; las viñetas son solo de lo que lleva adentro. */
+              return '<li class="food-group"><b>' + esc(it.titulo || "") + "</b><ul>" +
+                (it.items || []).map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></li>"; }).join("") +
             "</ul></div>";
         }).join("") + "</div>";
     }).join("");
@@ -6393,9 +6431,10 @@ function renderNutritionPlan(data){
   }
   return true;
 }
-/* Un plan guardado antes del 25 Dic 2026 no trae el campo: el PDF
-   debe volver a leerse. Vacío = se buscó y no apareció. */
-function nutriologoLeido_(plan){ return !!plan && typeof plan.nutriologo === "string"; }
+/* `lectura` es la versión con que se leyó el PDF (LECTURA en
+   actualizar_alimentacion.py). Un plan guardado con una anterior no
+   trae nutriólogo o jerarquía de menús: el PDF debe releerse. */
+function planVigente_(plan){ return !!plan && typeof plan.nutriologo === "string" && Number(plan.lectura) >= 2; }
 var nutritionLoadInFlight_ = {};
 function loadDepositedNutrition_(athlete){
   /* Al entrar a Alimentación se lee el plan ya depositado por el
@@ -6417,8 +6456,8 @@ function loadDepositedNutrition_(athlete){
         data.athlete = athlete;
         try { localStorage.setItem(nutritionCacheKey_(athlete), JSON.stringify(data)); } catch(e){}
         var st = $("nutritionStatus");
-        if(st) st.textContent = nutriologoLeido_(data.plan) ? ""
-          : "Pulsa «Actualizar alimentación» para leer el nombre del nutriólogo en tu PDF.";
+        if(st) st.textContent = planVigente_(data.plan) ? ""
+          : "Pulsa «Actualizar alimentación» para volver a leer tu PDF con la versión nueva.";
       }
     })
     .catch(function(){ delete nutritionLoadInFlight_[athlete]; });
@@ -6483,7 +6522,7 @@ function updateNutrition(){
       }
       var link = $("foodPdfLink");
       if(link && data.file && data.file.url){ link.href = data.file.url; link.hidden = false; }
-      if(data.plan && renderNutritionPlan(data) && (nutriologoLeido_(data.plan) || !data.file)){
+      if(data.plan && renderNutritionPlan(data) && (planVigente_(data.plan) || !data.file)){
         data.athlete = athleteAtStart;
         try { localStorage.setItem(nutritionCacheKey_(athleteAtStart), JSON.stringify(data)); } catch(e){}
         finish(data.partial
@@ -6518,7 +6557,7 @@ function updateNutrition(){
               syncFetchJson(syncActionUrl("getNutritionPlan"))
                 .then(function(d2){
                   if(current !== athleteAtStart) return;
-                  if(d2 && nutriologoLeido_(d2.plan) && renderNutritionPlan(d2)){
+                  if(d2 && planVigente_(d2.plan) && renderNutritionPlan(d2)){
                     d2.athlete = athleteAtStart;
                     try { localStorage.setItem(nutritionCacheKey_(athleteAtStart), JSON.stringify(d2)); } catch(e){}
                     finish("Plan actualizado.");

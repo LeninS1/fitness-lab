@@ -21,6 +21,17 @@ Dueño único de las reglas del plan de alimentación en la app.
   membrete o firma) con lectura óptica. Se descarta el nombre del atleta.
 - Si no aparece, la app dice «sin dato».
 
+## Jerarquía de los menús
+
+- Se lee por la posición del texto en la hoja (`parse_menus`), no por
+  renglones sueltos. Un renglón partido se une con el anterior.
+- Lo que termina en dos puntos («Omelette:», «Elegir una verdura:»,
+  «Tacos:») es un **grupo**, no un ingrediente: se muestra como título
+  sin viñeta y sus elementos van adentro. El grupo cierra con otro
+  título, con un renglón en blanco o al terminar sus guiones.
+- Si cambia la forma del plan, se sube `LECTURA`; la app pide releer
+  los planes guardados con una lectura anterior.
+
 ## Composición corporal: manda la medición, no la estimación
 
 - El PDF trae peso, músculo y grasa por estimación (Drinkwater). Si el
