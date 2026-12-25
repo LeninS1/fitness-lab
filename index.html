@@ -1371,8 +1371,8 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
 /* Puerta (24 Dic 2026): paisaje a pantalla completa y panel de vidrio.
    El anillo avanza un cuarto por cada dígito. El campo es UNO solo,
    transparente sobre las cuatro casillas. */
-#gate{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr) 340px;gap:0 56px;padding:40px clamp(32px,6vw,96px) 56px;background:#0c1d40 url("marca/fondo-app-ancho.jpg") center 60%/cover no-repeat;color:#fff}
-#gate::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,16,40,.22) 0%,rgba(6,16,40,0) 40%,rgba(6,16,40,.46) 100%)}
+#gate{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr) 340px;gap:0 56px;padding:40px clamp(32px,6vw,96px) 56px;background:#0c1d40 url("marca/fondo-app-ancho.jpg") 100% 35%/cover no-repeat;color:#fff}
+#gate::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,16,40,.08) 0%,rgba(6,16,40,0) 40%,rgba(6,16,40,.28) 100%)}
 .gate-brand{grid-column:1/-1}.gate-brand .logo{height:44px}
 .gate-hola{align-self:end;margin:0;padding-bottom:6px}
 .gate-hola small{display:block;margin-bottom:14px;font-size:16px;font-weight:500;color:#dfe9fb}
@@ -1400,7 +1400,7 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
 #gate .gate-bio-btn{margin-top:8px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.26)}
 #gate .btn:focus-visible{outline:3px solid #e2ba55;outline-offset:3px}
 @media(max-width:900px){
-  #gate{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;padding:18px 14px 14px;background-image:url("marca/fondo-app-alto.jpg");background-position:center}
+  #gate{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;padding:18px 14px 14px;--luces:152px;background-image:url("marca/fondo-app-alto.jpg");background-position:center min(0px,max(100svh - 210vw,var(--luces) - 40vw))}
   .gate-brand,.gate-hola{padding-left:6px}
   .gate-brand .logo{height:36px}
   .gate-hola{align-self:start;padding-top:14px;padding-bottom:12px}
@@ -1411,8 +1411,26 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
   .gate-marks i{height:48px}
 }
 @media(max-width:900px){.gate-panel:has(.gate-bio-btn:not([hidden])) .gate-ring{width:62px;height:62px;margin-bottom:10px}.gate-panel:has(.gate-bio-btn:not([hidden])) .gate-ring img{height:30px}}
-@media(max-width:900px) and (min-aspect-ratio:1/2){#gate{background-position:center 32%}}
-@media(max-width:900px) and (max-height:700px){#gate{background-position:center 30%}.gate-hola{padding-top:8px;padding-bottom:8px}#gate:not(.con-sesion) .gate-ring{display:none}#gate.con-sesion .gate-top{margin-bottom:10px}#gate.con-sesion .gate-ring{flex-basis:48px;width:48px;height:48px}#gate.con-sesion .gate-ring img{height:23px}.gate-hola strong{font-size:28px}}
+/* --luces: altura de las lámparas, justo debajo del saludo; están al
+   40 % del ancho de la imagen, que mide 1000 x 2100. */
+@media(max-width:500px) and (max-height:780px){#gate:not(.con-sesion) .gate-ring{display:none}}
+@media(max-width:900px) and (max-height:700px){#gate{--luces:134px}.gate-hola{padding-top:8px;padding-bottom:8px}#gate:not(.con-sesion) .gate-ring{display:none}#gate.con-sesion .gate-top{margin-bottom:10px}#gate.con-sesion .gate-ring{flex-basis:48px;width:48px;height:48px}#gate.con-sesion .gate-ring img{height:23px}.gate-hola strong{font-size:28px}}
+@media(max-width:900px) and (max-height:600px){#gate{--luces:64px}.gate-hola{position:absolute;top:18px;right:20px;height:36px;padding:0;display:flex;align-items:center}.gate-hola small{display:none}.gate-hola strong{font-size:20px;font-weight:400;letter-spacing:-.02em}}
+/* Teléfono corto con sesión o huella: el nombre va en un renglón y los dos
+   botones van juntos, para que el panel no tape al atleta. */
+@media(max-width:500px) and (max-height:780px){
+  #gate.con-sesion .gate-ring{display:none}
+  #gate.con-sesion .gate-top{gap:10px;margin-bottom:10px}
+  .gate-foto{flex-basis:26px;width:26px;height:26px}
+  #gate.con-sesion .gate-quien{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .gate-quien b{font-size:16px}.gate-quien span{flex:none;margin:0;font-size:12.5px}
+  #gate .gate-panel:has(.gate-bio-btn:not([hidden])) .btn{display:flex;align-items:center;justify-content:center;width:calc(50% - 4px);height:46px;padding:0 8px;font-size:13.5px;line-height:1.2}
+  #gate .gate-panel .gate-bio-btn:not([hidden]){margin:-46px 0 0 calc(50% + 4px)}
+}
+@media(max-width:500px) and (max-height:600px){.gate-marks i{height:42px}.gate-error{margin:5px 0}}
+/* De pie, la imagen alta. Teléfono acostado: panel a la derecha. */
+@media(min-width:901px) and (max-aspect-ratio:1/1){#gate{background-image:url("marca/fondo-app-alto.jpg");background-size:cover;background-position:center min(0px,max(100svh - 210vw,110px - 40vw))}}
+@media(min-width:600px) and (max-width:900px) and (max-height:500px){#gate{background-image:url("marca/fondo-app-ancho.jpg");background-position:center 20%}.gate-hola{display:none}.gate-panel{max-width:270px;margin:0 0 0 auto}}
 /* Sesión guardada: quién entra, junto al anillo */
 .gate-quien{min-width:0;flex:1 1 auto}
 .gate-quien b{display:block;font-size:19px;font-weight:400;letter-spacing:-.02em;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
