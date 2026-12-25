@@ -5,6 +5,7 @@
 //   GET  ?action=updateMetrics&athlete=lenin[&code=...]  -> {ok:true, metrics:{...}} (última fila del control del atleta)
 //   GET  ?action=profiles[&code=...]                     -> {profiles:{lenin:{name,photo}, ...}}
 //   POST {action:"saveProfile", athlete, code, name, photo} -> {ok:true} (hoja "Perfiles" del archivo de Accesos)
+//   POST {action:"saveCheckin", code, entry?, contraste?} -> {ok:true, checkin, contraste} (check-in al control del día; respuestas a la pestaña «Contraste»; ver GLOSARIO-CONTRASTE.md)
 //   POST {action:"perfilAtleta", code} -> {ok:true, perfil:{...}} (datos personales de «Perfil y objetivos»; ver GLOSARIO-PERFIL.md)
 //   POST {action:"depositMetrics", token, athlete, ...}  -> {ok:true} (para el workflow de Garmin: anexa/actualiza la fila de la fecha en el control)
 //   POST {action:"saveScores", athlete, code, fecha, dia, scores:[{dia,bloque,ejercicio,score,estado}]} -> {ok:true, saved:true} (botón «Entrenamiento finalizado»: una fila por día en el control del atleta, detalle por bloque en Observaciones P; ver GLOSARIO-FINALIZAR-ENTRENAMIENTO.md)
@@ -223,7 +224,9 @@ function doGet(e) {
       block: r[3], session: r[4], type: TYPE_MAP[r[5]] || null, type_label: r[5],
       goal: r[6], volume: r[7], intensity: r[8], status: r[9], warmup: r[10] || '',
       descanso: r[11] || '', indicaciones: r[12] || '',
-      IndicacionesAccesorios: r[13] || '', IndicacionesSkill: r[14] || ''
+      // N y O hoy son «Resultados» y «ScoresJSON»: solo valen si el encabezado dice indicaciones.
+      IndicacionesAccesorios: /indicaciones/i.test(String(header[13] || '')) ? (r[13] || '') : '',
+      IndicacionesSkill: /indicaciones/i.test(String(header[14] || '')) ? (r[14] || '') : ''
     });
   }
   // Entrenamiento de hoy (tarea 1): calculado en el servidor en
@@ -408,7 +411,8 @@ function postSaveScores(body) {
   for (let i = 1; i < rows.length; i++) {
     const cell = rows[i][0] instanceof Date ? Utilities.formatDate(rows[i][0], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(rows[i][0] || '').trim();
     if (cell === fecha) {
-      sheet.getRange(i + 1, 16).setValue(detalle);
+      const nota = String(rows[i][15] || '').match(/^Nota: [^|]*/); // la nota del atleta no se pierde
+      sheet.getRange(i + 1, 16).setValue((nota ? nota[0].trim() + ' | ' : '') + detalle);
       return json({ ok: true, saved: true, athlete: athlete, row: i + 1, scores: conScore.length });
     }
   }
@@ -1525,24 +1529,72 @@ function postPerfilAtleta_(body) {
 // las columnas del check-in (I:Q) y ajuste (Q) sin pisar métricas del
 // reloj. Hasta redesplegar, la app guarda el check-in por atleta en el
 // dispositivo y la carga propia se calcula desde ahí.
+// Check-in y Contraste (25 Dic 2026). El check-in va a la fila del día del
+// control (solo se escribe lo que trae valor, nada se borra). Las respuestas
+// de Contraste van a la pestaña «Contraste» del mismo control, una fila por
+// día; si la pestaña no existe, se crea. Exige el código del atleta.
+var CONTRASTE_COLS_ = [['Fecha', 'fecha'], ['Hora', 'hora'], ['Sesión', 'sesion'], ['Puntuación', 'puntuacion'], ['Veredicto', 'veredicto'],
+  ['Ajuste sugerido', 'ajuste'], ['Salud', 'salud'], ['Energía (1-10)', 'energia'], ['Comida', 'comida'], ['Plan de ayer', 'plan'],
+  ['Hidratación', 'agua'], ['Estrés', 'estres'], ['Dolor muscular', 'agujetas'], ['Dónde duele el músculo', 'zonasMusculo'],
+  ['Molestia (0-10)', 'dolor'], ['Dónde está la molestia', 'zonasDolor'], ['Tiempo disponible', 'tiempo'], ['Horas de sueño', 'sueno'],
+  ['Cómo salió', 'salio'], ['Observaciones', 'obs']];
+function fechaCelda_(v, tz) { return v instanceof Date ? Utilities.formatDate(v, tz, 'yyyy-MM-dd') : String(v || '').trim().slice(0, 10); }
+function conValor_(v) { return v !== undefined && v !== null && String(v).trim() !== ''; }
+// Un texto que empieza con =, +, - o @ se guarda como texto, nunca como fórmula.
+function celdaSegura_(v) { return typeof v === 'number' ? v : String(v).slice(0, 900).replace(/^([=+\-@])/, "'$1"); }
 function postSaveCheckin_(body) {
-  const athlete = String(body.athlete || '').trim();
-  const code = body.code || '';
-  if (code) { const c = checkedAthlete(code); if (!c || c !== athlete) return json({ ok: false, error: 'Código no válido para este atleta' }); }
+  const athlete = checkedAthlete(String(body.code || ''));
+  if (!athlete || (body.athlete && String(body.athlete).trim() !== athlete)) return json({ ok: false, error: 'Código no válido para este atleta' });
   if (!CONTROL_FILES[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
-  const e = body.entry || {};
-  const fecha = String(e.fecha || '').trim();
-  if (!fecha) return json({ ok: false, error: 'Sin fecha' });
-  const sheet = SpreadsheetApp.openById(CONTROL_FILES[athlete]).getSheetByName(ATHLETE_NAMES[athlete]);
+  const e = body.entry || null, c = body.contraste || null;
+  const fecha = String((e && e.fecha) || (c && c.fecha) || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return json({ ok: false, error: 'Sin fecha' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const ss = SpreadsheetApp.openById(CONTROL_FILES[athlete]), tz = ss.getSpreadsheetTimeZone();
+    if (e) guardaCheckin_(ss.getSheetByName(ATHLETE_NAMES[athlete]), e, fecha, tz);
+    if (c) guardaContraste_(ss, c, fecha, tz);
+    SpreadsheetApp.flush();
+    return json({ ok: true, saved: true, athlete: athlete, checkin: !!e, contraste: !!c });
+  } finally { lock.releaseLock(); }
+}
+function guardaCheckin_(sheet, e, fecha, tz) {
   const rows = sheet.getDataRange().getValues();
-  const vals = [e.tipo || '', e.dur || '', e.rpe || '', e.carga || '', e.energia || '', e.dolor || '', e.motiv || '', e.obs || '', e.ajuste || ''];
-  for (let i = 1; i < rows.length; i++) {
-    const cell = rows[i][0] instanceof Date ? Utilities.formatDate(rows[i][0], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(rows[i][0] || '').trim();
-    if (cell === fecha) { sheet.getRange(i + 1, 9, 1, 9).setValues([vals]); return json({ ok: true, saved: true, athlete: athlete, row: i + 1 }); }
+  // La app usa 1 a 10; el encabezado decía 1 a 5.
+  [13, 15].forEach(function(k) { const t = String((rows[0] || [])[k - 1] || ''); if (/\(1-5\)/.test(t)) sheet.getRange(1, k).setValue(t.replace('(1-5)', '(1-10)')); });
+  let fila = -1;
+  for (let i = 1; i < rows.length && fila < 0; i++) if (fechaCelda_(rows[i][0], tz) === fecha) fila = i;
+  const vals = [e.tipo, e.dur, e.rpe, e.carga, e.energia, e.dolor, e.motiv, '', e.ajuste];
+  // Observaciones (P) también guarda los scores del día: la nota se suma, no los borra.
+  const antes = fila > 0 ? String(rows[fila][15] || '') : '';
+  if (conValor_(e.obs)) vals[7] = 'Nota: ' + String(e.obs).replace(/\s*\|\s*/g, ' / ') + (antes.replace(/^Nota: [^|]*(\| )?/, '') ? ' | ' + antes.replace(/^Nota: [^|]*(\| )?/, '') : '');
+  if (fila < 0) {
+    const row = new Array(17).fill('');
+    row[0] = fecha;
+    vals.forEach(function(v, j) { if (conValor_(v)) row[8 + j] = celdaSegura_(v); });
+    sheet.appendRow(row);
+    return;
   }
-  const row = new Array(17).fill('');
-  row[0] = fecha;
-  for (let j = 0; j < vals.length; j++) row[8 + j] = vals[j];
-  sheet.appendRow(row);
-  return json({ ok: true, saved: true, athlete: athlete, row: sheet.getLastRow() });
+  const nueva = vals.map(function(v, j) { return conValor_(v) ? celdaSegura_(v) : (rows[fila][8 + j] === undefined ? '' : rows[fila][8 + j]); });
+  sheet.getRange(fila + 1, 9, 1, 9).setValues([nueva]);
+}
+function guardaContraste_(ss, c, fecha, tz) {
+  let sheet = ss.getSheetByName('Contraste');
+  if (!sheet) {
+    sheet = ss.insertSheet('Contraste');
+    sheet.getRange(1, 1, 1, CONTRASTE_COLS_.length).setValues([CONTRASTE_COLS_.map(function(k) { return k[0]; })]).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  const rows = sheet.getDataRange().getValues(), cab = rows[0].map(String);
+  let fila = -1;
+  for (let i = 1; i < rows.length; i++) if (fechaCelda_(rows[i][0], tz) === fecha) fila = i;
+  const vieja = fila > 0 ? rows[fila] : new Array(cab.length).fill('');
+  // Por nombre de columna: se pueden mover o agregar columnas en la hoja.
+  CONTRASTE_COLS_.forEach(function(k) {
+    const j = cab.indexOf(k[0]);
+    if (j >= 0 && c[k[1]] !== undefined && c[k[1]] !== null) vieja[j] = celdaSegura_(c[k[1]]);
+  });
+  vieja[cab.indexOf('Fecha')] = fecha;
+  if (fila > 0) sheet.getRange(fila + 1, 1, 1, vieja.length).setValues([vieja]); else sheet.appendRow(vieja);
 }

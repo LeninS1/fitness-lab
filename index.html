@@ -1447,7 +1447,7 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
 .logo{display:block;width:auto;height:34px}
 #widget .w-title .logo{height:30px}
 </style>
-<link rel="stylesheet" href="contraste.css?v=25dic">
+<link rel="stylesheet" href="contraste.css?v=25dicb">
 </head>
 <body>
 
@@ -1837,8 +1837,8 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
 
 </div>
 
-<script src="contraste-motor.js?v=25dic"></script>
-<script src="contraste-vista.js?v=25dic"></script>
+<script src="contraste-motor.js?v=25dicb"></script>
+<script src="contraste-vista.js?v=25dicb"></script>
 <script>
 var ATHLETES = {
   lenin: {
@@ -9247,8 +9247,11 @@ $("btnAdd").addEventListener("click", function(){
   var e = updateRow();
   entries.push(e); renderEntries();
   saveCheckinEntry_(e); /* veredicto/ajuste + RPE/duración persisten por atleta */
-  $("copyStatus").textContent = "✓ Guardado.";
-  $("copyStatus").className = "status ok";
+  var st = $("copyStatus"), deQuien = current;
+  st.textContent = "✓ Guardado. Enviando a tu coach…"; st.className = "status ok";
+  contrasteEnvia_({ entry: e }).then(function(ok){
+    if(current === deQuien) st.textContent = ok ? "✓ Guardado. Tu coach ya lo puede ver." : "✓ Guardado en este dispositivo. Se enviará a tu coach la próxima vez que entres.";
+  });
 });
 
 /* Init */

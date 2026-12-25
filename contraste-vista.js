@@ -48,6 +48,36 @@ function arma(){
     sesion: sesionDe(diaDe(0)), manana: sesionDe(diaDe(1)) };
 }
 
+/* ---------- Envío a las hojas del coach ----------
+   Lo que no se pudo enviar queda pendiente en este dispositivo y sale la
+   próxima vez que entra ese mismo atleta. */
+function cola(a, q){ var k = clave(a) + ".pendiente"; try{ if(q === undefined) return JSON.parse(localStorage.getItem(k) || "{}") || {}; if(Object.keys(q).length) localStorage.setItem(k, JSON.stringify(q)); else localStorage.removeItem(k); }catch(e){} return q || {}; }
+function dicho(q, v){ var o = q.o.filter(function(x){ return String(x[0]) === String(v); })[0]; return o ? o[1] : v; }
+function hojaDe(R, c){
+  var m = c.manual, h = new Date(), z = function(k){ return (m[k] || []).map(function(x){ return Contraste.ZONAS[x] || x; }).join(", "); }, o = { fecha: c.fecha, sesion: c.sesion ? c.sesion.titulo : "", puntuacion: R.estado.score, veredicto: R.titulo, ajuste: Contraste.resumen(R), zonasMusculo: z("zonasMusculo"), zonasDolor: z("zonasDolor") };
+  o.hora = String(h.getHours()).padStart(2, "0") + ":" + String(h.getMinutes()).padStart(2, "0");
+  P.forEach(function(q){ if(m[q.k] !== undefined) o[q.k] = q.campo ? m[q.k] : dicho(q, m[q.k]); });
+  if(c.hoy.suenoH !== undefined) o.sueno = c.hoy.suenoH;
+  return o;
+}
+function envia(dato){
+  var a = current, code = sessionCode || "", q = cola(a);
+  if(dato){ var f = (dato.entry || dato.contraste).fecha, p = q[f] || {}; if(dato.entry) p.entry = dato.entry; if(dato.contraste) p.contraste = Object.assign(p.contraste || {}, dato.contraste); p.v = Date.now(); q[f] = p; cola(a, q); }
+  if(!syncUrl || !code) return Promise.resolve(false);
+  return Object.keys(q).sort().reduce(function(pr, f){
+    return pr.then(function(ok){
+      var p = q[f];
+      return syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "saveCheckin", athlete: a, code: code, entry: p.entry, contraste: p.contraste }) }).then(function(r){
+        /* Un script viejo contesta ok sin guardar Contraste: no cuenta. */
+        if(!r || r.ok !== true || (p.contraste && r.contraste !== true)) return false;
+        var n = cola(a); if(n[f] && n[f].v === p.v){ delete n[f]; cola(a, n); } return ok;
+      }).catch(function(){ return false; });
+    });
+  }, Promise.resolve(true));
+}
+window.contrasteEnvia_ = envia;
+function enviaContraste(mas){ var c = arma(), R = Contraste.analiza(c); return envia({ contraste: Object.assign(hojaDe(R, c), mas || {}) }); }
+
 /* ---------- Preguntas ---------- */
 var P = [
   { k: "salud", t: "¿Cómo está tu salud?", o: [["bien", "Bien"], ["resfriado", "Resfriado ligero"], ["fiebre", "Fiebre o cuerpo cortado"], ["alarma", "Dolor de pecho, mareo o falta de aire"]], largo: 1 },
@@ -70,7 +100,7 @@ function pregunta(q){
 }
 function formulario(){
   var sin = campo("f-sueno-h") === undefined || datos().manual.suenoPropio;
-  return '<div class="card ct-form"><h2>¿Cómo llegas hoy?</h2><p class="sub">Lo que tu reloj no sabe. Toma menos de un minuto.</p><div class="ct-qs">' + P.map(pregunta).join("") +
+  return '<div class="card ct-form"><h2>¿Cómo llegas hoy?</h2><p class="sub">Lo que tu reloj no sabe. Toma menos de un minuto y tu coach verá tus respuestas.</p><div class="ct-qs">' + P.map(pregunta).join("") +
     (sin ? '<div class="ct-q"><p id="ct-sueno">¿Cuántas horas dormiste?</p><input class="ct-num" id="ctSueno" type="number" inputmode="decimal" min="0" max="16" step="0.5" aria-labelledby="ct-sueno" value="' + esc(datos().manual.suenoPropio || "") + '"></div>' : "") +
     '</div><button type="button" class="btn btn-blue ct-ir" id="ctAnaliza">Analizar mi entrenamiento</button></div>';
 }
@@ -116,7 +146,7 @@ function refresca(){ var h = $("contrasteHoy"); if(h && !h.contains(document.act
 document.addEventListener("click", function(ev){
   var b = ev.target.closest && ev.target.closest("#contrasteHoy button"); if(!b) return;
   var d = datos(), y = null;
-  if(b.dataset.salio){ var sl = salidas(); sl[localDateISO_(new Date())] = b.dataset.salio; try{ localStorage.setItem(clave(current) + ".salidas", JSON.stringify(sl)); }catch(e){} b.parentNode.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); return; }
+  if(b.dataset.salio){ var sl = salidas(); sl[localDateISO_(new Date())] = b.dataset.salio; envia({ contraste: { fecha: localDateISO_(new Date()), salio: b.textContent } }); try{ localStorage.setItem(clave(current) + ".salidas", JSON.stringify(sl)); }catch(e){} b.parentNode.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); return; }
   if(b.dataset.q){
     var q = P.filter(function(x){ return x.k === b.dataset.q; })[0], v = q.o.filter(function(o){ return String(o[0]) === b.dataset.v; })[0][0];
     d.manual[q.k] = v; if(q.campo){ $(q.campo).value = v; refreshCheckinMetrics(); }
@@ -131,7 +161,7 @@ document.addEventListener("click", function(ev){
   }
   if(b.id === "ctAnaliza"){
     var s = $("ctSueno"), h = s ? parseFloat(s.value) : NaN; if(h > 0 && h <= 16){ d.manual.suenoPropio = h; $("f-sueno-h").value = h; refreshCheckinMetrics(); }
-    d.listo = true; cambia = false; guarda(d); updateRow(); pinta(); window.scrollTo({ top: Math.max(0, $("contrasteHoy").getBoundingClientRect().top + scrollY - 130), behavior: "smooth" });
+    d.listo = true; cambia = false; guarda(d); updateRow(); pinta(); enviaContraste(); window.scrollTo({ top: Math.max(0, $("contrasteHoy").getBoundingClientRect().top + scrollY - 130), behavior: "smooth" });
   }
   if(b.id === "ctCambia"){ cambia = true; pinta(); window.scrollTo({ top: Math.max(0, document.querySelector(".ct-form").getBoundingClientRect().top + scrollY - 90), behavior: "smooth" }); }
   if(b.id === "ctVerSesion") switchTab("programa");
@@ -166,5 +196,5 @@ window.contrasteEstado_ = function(){
   var R = Contraste.analiza(c); return { estado: R.estado, ajuste: Contraste.resumen(R) };
 };
 /* Las respuestas de hoy vuelven al formulario al abrir la app. */
-window.contrasteRepone_ = function(){ var m = datos().manual; if(m.energia !== undefined && campo("f-energia") === undefined) $("f-energia").value = m.energia; if(m.dolor !== undefined && campo("f-dolor") === undefined) $("f-dolor").value = m.dolor; if(m.suenoPropio && campo("f-sueno-h") === undefined) $("f-sueno-h").value = m.suenoPropio; cambia = false; };
+window.contrasteRepone_ = function(){ var m = datos().manual; if(m.energia !== undefined && campo("f-energia") === undefined) $("f-energia").value = m.energia; if(m.dolor !== undefined && campo("f-dolor") === undefined) $("f-dolor").value = m.dolor; if(m.suenoPropio && campo("f-sueno-h") === undefined) $("f-sueno-h").value = m.suenoPropio; cambia = false; var a = current; setTimeout(function(){ if(current === a && sessionCode) envia(); }, 4000); };
 })();

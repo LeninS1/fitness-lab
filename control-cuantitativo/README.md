@@ -172,12 +172,7 @@ Probar: `python3 leer_metricas_garmin.py --self-test`.
 - Workflow «Actualizar metricas Garmin»: diario 07:00
   America/Mexico_City genera estatus del día; domingo 18:00
   America/Mexico_City genera contraste semanal sin releer Garmin.
-  Copias listas en `workflows-preparados/`; la integración de
-  GitHub usada por Muse no tiene permiso `workflows` (403 al
-  crear tree/contents en `.github/workflows/`), así que activar
-  esos dos cron requiere copiarlas a `.github/workflows/` con
-  una cuenta con ese permiso. Mientras, la app arma diario y
-  dominical desde datos cargados del atleta.
+  Activos en `.github/workflows/` desde el 25 Dic 2026.
 - La app lee ese archivo solo en sesión de Lenin y lo enriquece
   con sesión de hoy, check-in y scores/splits/quiebres locales.
   Otros atletas arman diario/semanal desde sus propios datos.

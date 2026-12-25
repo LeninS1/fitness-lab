@@ -49,7 +49,16 @@ Aprende de la persona: al terminar, el atleta dice si le salió más fácil, igu
 
 La última palabra es del coach. Los pesos y puntos de corte (`PESO`, `EFECTO`, niveles) son criterio propio, apoyado en las fuentes; hay que afinarlos con los registros de los atletas.
 
-## 4. Ninguna regla es ley
+## 4. Qué llega al coach
+
+Con el código del atleta, `saveCheckin` guarda en su archivo de control:
+
+- **Fila del día:** entrenamiento, duración, RPE, carga, energía, dolor, motivación, observaciones y ajuste. Solo escribe lo que trae valor.
+- **Pestaña «Contraste»:** sesión, puntuación, ajuste sugerido, respuestas y cómo salió. Una fila por día; se crea sola.
+
+Sin conexión, queda en el celular y se envía la próxima vez que entra ese atleta.
+
+## 5. Ninguna regla es ley
 
 Una regla se cambia cuando hay mejor evidencia o cuando los registros de los atletas la contradicen. Cambios del 25 dic 2026:
 
@@ -64,7 +73,7 @@ Una regla se cambia cuando hay mejor evidencia o cuando los registros de los atl
 
 La Bandeja usa este mismo motor (`generar_estatus_bandeja.py`). Pendiente de alinear: las hojas, `GLOSARIO-BLOQUES.md`, `GLOSARIO-PROTOCOLO-PROGRAMACION-CICLO.md` y `reporte_semanal.py` todavía usan los números anteriores.
 
-## 5. Fuentes
+## 6. Fuentes
 
 - Sueño por tipo de esfuerzo: Craven et al. 2022, Sports Medicine. Técnica −20.9 %, fuerza-resistencia −9.9 %, potencia −6.3 %, intervalos −6.2 %, resistencia −5.6 %, fuerza −2.9 %; empeora con las horas despierto.
 - HRV contra el rango propio: Vesterinen et al. 2016, Med Sci Sports Exerc.
