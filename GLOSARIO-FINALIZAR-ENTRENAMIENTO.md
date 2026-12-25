@@ -94,3 +94,24 @@ que no les corresponden ni se inventa una columna nueva sin avisar.
   se da por hecho.
 - Los videos quedan fuera del cierre: finalizar no depende de haber
   visto un video, y ver un video no finaliza el entrenamiento.
+
+## Sin señal
+
+Regla (25 Dic 2026): ningún score se pierde por falta de internet.
+
+- Cada score se guarda primero en el celular y de ahí se envía a la
+  tabla. Sin señal queda "por enviar" y la app lo dice arriba, en todas
+  las pestañas.
+- Sale solo al volver la señal con la app abierta, al regresar a la app
+  o la próxima vez que ese atleta entre en ese celular. Con la app
+  cerrada no sale nada: el código del atleta no se guarda para eso.
+- El ✓ sigue significando una sola cosa: la tabla confirmó. "Guardado en
+  este celular" no lleva ✓.
+- Si otro celular registró algo de ese día mientras tanto, se juntan los
+  dos: gana lo que el atleta tocó en este; lo demás se respeta.
+- Imágenes y videos suben después de los scores y nunca los detienen.
+  Máximo 35 MB por archivo. Tras 4 intentos fallidos la app deja de
+  gastar datos y espera a que el atleta toque "Enviar ahora" o "Quitar".
+- Un día enviado tarde va a su propio renglón, el de su fecha.
+- Cerrar sesión no borra lo que falta por enviar; otro atleta que entre
+  en ese celular no lo ve ni lo envía.

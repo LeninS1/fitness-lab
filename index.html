@@ -1299,6 +1299,13 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 .prog-aviso{margin:0 0 12px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;color:var(--text);font-size:14px;line-height:1.45}
 .prog-aviso:last-child,.prog-aviso:has(+ :empty){margin-bottom:0}
 .prog-aviso[hidden]{display:none}
+.envio-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0;padding:10px 10px 10px 14px;border:1px solid var(--filo);border-radius:16px;background:rgba(15,34,74,.78);color:var(--text);font-size:14px;line-height:1.4}
+.envio-aviso[hidden]{display:none}
+.envio-aviso span{flex:1 1 180px}
+.envio-aviso span:has(+ button:not([hidden])){flex-basis:100%}
+.envio-aviso button{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.envio-aviso button[hidden]{display:none}
+.envio-aviso button:disabled{opacity:.6;cursor:wait}
 .mes-antes{margin-top:18px}
 .mes-antes summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--blue);font-weight:700;font-size:14px}
 .dia-indica ul{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.5;color:var(--text)}
@@ -1642,6 +1649,9 @@ section.panel.vecino:not(.corrido) .deck-block{content-visibility:auto;contain-i
       <p class="instala" id="instalaAyuda" hidden>Para instalarla en tu iPhone: en Safari toca Compartir y elige «Agregar a inicio».</p>
     </div>
   </div>
+
+  <!-- Scores guardados en este celular que aún no llegan a la hoja -->
+  <div class="envio-aviso" id="envioAviso" role="status" hidden><span id="envioTexto"></span><button type="button" id="envioQuitar" hidden>Quitar</button><button type="button" id="envioBoton">Enviar ahora</button></div>
 
   <nav class="tabs" aria-label="Secciones">
     <span class="tab-pill" aria-hidden="true"></span>
@@ -4350,6 +4360,7 @@ function renderBlockFileZone(zone){
   rm.type = "button"; rm.textContent = "Quitar";
   rm.addEventListener("click", function(){
     if(entry.url) URL.revokeObjectURL(entry.url);
+    sacaArchivo_(entry);
     delete blockFiles[key];
     renderBlockFileZone(zone);
   });
@@ -5143,8 +5154,7 @@ function pintaDia_(d, idx){
     ta.addEventListener("input", function(){
       var k = ta.getAttribute("data-block-score");
       blockScores[k] = ta.value;
-      var _f = dayFechaISO_(currentWeek[currentDayIdx]);
-      if(_f) cacheScoresLocal_(_f, collectTodayScores());
+      anotaScores_(k);
       scheduleScoresAutosave_();
       /* Con score escrito, la palomita aparece en vivo; si lo borra,
          el bloque vuelve a quedar sin registrar hasta que lo registre. */
@@ -5168,8 +5178,7 @@ function pintaDia_(d, idx){
       window.__blockSplits = window.__blockSplits || {};
       window.__blockSplits[k] = window.__blockSplits[k] || {};
       window.__blockSplits[k][inp.getAttribute("data-block-split")] = inp.value;
-      var _f = dayFechaISO_(currentWeek[currentDayIdx]);
-      if(_f) cacheScoresLocal_(_f, collectTodayScores());
+      anotaScores_(k);
       scheduleScoresAutosave_();
     });
   });
@@ -5210,6 +5219,7 @@ function pintaDia_(d, idx){
       var key = inp.getAttribute("data-block-file-input");
       var prev = blockFiles[key];
       if(prev && prev.url) URL.revokeObjectURL(prev.url);
+      if(prev) sacaArchivo_(prev);
       blockFiles[key] = { blob: f, name: f.name, type: f.type || "", size: f.size, url: URL.createObjectURL(f) };
       renderAllBlockFiles();
       inp.value = "";
@@ -6660,26 +6670,39 @@ function dayFechaISO_(d){
   if(num){ var hoy=new Date(); return hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0")+"-"+String(+num[1]).padStart(2,"0"); }
   return "";
 }
-function scoresCacheKey_(fecha){ return "fitnesslab-scores-"+current+"-"+fecha; }
-function cacheScoresLocal_(fecha, scores){
-  try { localStorage.setItem(scoresCacheKey_(fecha), JSON.stringify({athlete:current, fecha:fecha, scores:scores})); } catch(e){}
+function scoresCacheKey_(fecha, a){ return "fitnesslab-scores-"+(a || current)+"-"+fecha; }
+function scoresDelDia_(fecha, a){
+  a = a || current;
+  try { var c = JSON.parse(localStorage.getItem(scoresCacheKey_(fecha, a)) || "null");
+    return c && c.athlete === a && c.fecha === fecha ? c : null; } catch(e){ return null; }
 }
-function applySavedScores_(scores){
+/* links: archivos de ese día que ya están en Drive; van en cada
+   envío, porque la hoja se reescribe completa. */
+function cacheScoresLocal_(fecha, scores, a, links){
+  a = a || current;
+  var c = scoresDelDia_(fecha, a);
+  try { localStorage.setItem(scoresCacheKey_(fecha, a), JSON.stringify({athlete:a, fecha:fecha, scores:scores, links:links || (c && c.links) || []})); } catch(e){}
+}
+/* tocados: lo que el atleta acaba de escribir (o borrar) y aún no
+   llega a la hoja; lo guardado antes no lo pisa. hoja: en lo demás
+   vale lo que dice la hoja, aunque aquí hubiera una copia vieja. */
+function applySavedScores_(scores, tocados, hoja){
   var byEj = {};
   (scores || []).forEach(function(s){ if(s && s.ejercicio){ byEj[String(s.ejercicio).trim()] = s; byEj[String(s.ejercicio).replace(/^\d+x\d+-\s*/, "").trim()] = s; } }); /* «1x30- Carrera suave» se guardó así antes del 25 Dic */
   document.querySelectorAll("[data-block-score]").forEach(function(ta){
     var k = ta.getAttribute("data-block-score");
     var ej = k.split("|").slice(2).join("|");
     var s = byEj[ej.trim()];
-    if(!s) return;
-    if(String(ta.value || "").trim() && String(ta.value).trim() !== String(s.score || "").trim()) return; // no pisar lo recién escrito
+    if(!s || (tocados && tocados[ej.trim()])) return;
+    var manda = hoja && tieneScore_(s);
+    if(!manda && String(ta.value || "").trim() && String(ta.value).trim() !== String(s.score || "").trim()) return; // no pisar lo recién escrito
     ta.value = s.score || "";
     blockScores[k] = ta.value;
     window.__blockSplits = window.__blockSplits || {};
     window.__blockSplits[k] = { splits: s.splits || "", splitPostTrineo: s.splitPostTrineo || "", quiebres: s.quiebres || "" };
     document.querySelectorAll('[data-block-key="'+CSS.escape(k)+'"]').forEach(function(inp){
       var f = inp.getAttribute("data-block-split");
-      if(!String(inp.value||"").trim()) inp.value = window.__blockSplits[k][f] || "";
+      if(manda || !String(inp.value||"").trim()) inp.value = window.__blockSplits[k][f] || "";
     });
     if(String(ta.value).trim()) delete blockStatus[k];
     else if(s.estado === "sin score") blockStatus[k] = "missed";
@@ -6690,16 +6713,22 @@ function loadSavedScores_(){
   var d = currentWeek[currentDayIdx]; if(!d) return;
   var fecha = dayFechaISO_(d); if(!fecha) return;
   var athleteAtStart = current, idxAtStart = currentDayIdx;
-  try { var c = JSON.parse(localStorage.getItem(scoresCacheKey_(fecha)) || "null");
-    if(c && c.athlete === athleteAtStart && c.fecha === fecha) applySavedScores_(c.scores); } catch(e){}
+  var c = scoresDelDia_(fecha); if(c) applySavedScores_(c.scores);
+  delete envio_.hechos[current + "|" + fecha]; envio_.pesados = ""; /* el cierre arranca limpio en cada día que se abre */
+  pintaEnvio_();
   if(!syncUrl) return;
+  var mandados = envio_.mandados;
   syncFetchJson(syncActionUrl("getScores") + "&fecha=" + encodeURIComponent(fecha) + "&dia=" + encodeURIComponent(currentDayDow || ""))
     .then(function(data){
       if(current !== athleteAtStart || currentDayIdx !== idxAtStart) return;
-      if(!data || data.ok !== true || data.athlete !== athleteAtStart || !data.scores || !data.scores.length) return;
-      applySavedScores_(data.scores);
-      cacheScoresLocal_(fecha, data.scores);
-    }).catch(function(){ /* servidor viejo sin getScores: queda la caché local */ });
+      if(!data || data.ok !== true || data.athlete !== athleteAtStart) return;
+      if(envio_.mandados !== mandados) return; /* mientras tanto se envió algo: esta lectura ya es vieja */
+      var d = porEnviar_(athleteAtStart)[fecha];
+      if(data.scores && data.scores.length) applySavedScores_(data.scores, d && d.tocados, data.source === "programa-json");
+      if(d) return; /* hay algo sin enviar: el envío junta las dos partes */
+      envio_.leidas[athleteAtStart + "|" + fecha] = Date.now();
+      if(data.scores && data.scores.length) cacheScoresLocal_(fecha, data.scores);
+    }).catch(function(){ /* sin red o servidor viejo: queda lo guardado en este celular */ });
 }
 /* ===== «Entrenamiento finalizado»: registro de scores del día =====
    Glosario del botón: es el CIERRE del entrenamiento, no un bloque
@@ -6744,31 +6773,274 @@ function collectTodayScores(){
   return out;
 }
 
-/* Autoguardado de scores (16 Dic 2026): escribir un score lo
-   guarda solo en Sheets, sin depender de marcar «Entrenamiento
-   finalizado». Antes el único envío era ese botón: si Lenin
-   ponía scores y no lo pulsaba, se perdían al recargar. */
+/* ===== Scores: primero al celular, luego a la hoja (25 Dic 2026) =====
+   Cada score que se escribe queda guardado en este celular al
+   instante y de ahí se envía a Sheets. Sin señal no se pierde nada:
+   se queda «por enviar» y sale solo al volver la red, al regresar a
+   la app o la próxima vez que ese atleta entre en este celular.
+   - fitnessLab.porEnviar.<atleta> = {fecha: {dia, scores, tocados,
+     v, listo, cierre, archivos}}. v cambia con cada tecla; listo es
+     la v que la hoja ya confirmó. El día se borra de ahí solo cuando
+     la hoja confirmó todo: no hay ✓ sin confirmación.
+   - Lo que no se haya leído de la hoja se lee antes de escribir y se
+     junta: gana lo que el atleta tocó aquí; lo demás se respeta. Así
+     un celular que estuvo sin señal no borra lo capturado en otro.
+   - Imágenes y videos se guardan en IndexedDB al pulsar
+     «Entrenamiento finalizado» y suben después de los scores: un
+     video pesado nunca detiene los números. Tras 4 intentos fallidos
+     ya no gasta datos solo; espera a que el atleta toque el botón.
+   - Un envío a la vez. Un código que ya no vale detiene los envíos:
+     repetirlo bloquearía la entrada de todos.
+   - El código nunca se guarda aquí: se usa el de la sesión abierta. */
 var scoresSaveTimer_ = null;
+var ENVIO_ESPERA_ = 60e3, ARCHIVO_ESPERA_ = 300e3, ARCHIVO_MAX_ = 35 * 1048576, ARCHIVO_INTENTOS_ = 4, LEIDA_VALE_ = 600e3;
+var envio_ = { activo:null, otra:false, fallos:0, proximo:0, alto:false, leidas:{}, hechos:{}, mandados:0 };
+var porEnviarMem_ = {}, archivosMem_ = {}; /* solo si el celular no deja guardar */
+
+function fechaAbierta_(){ return dayFechaISO_(currentWeek[currentDayIdx]) || localDateISO_(new Date()); }
+function tieneScore_(s){ return !!s && ["score", "splits", "splitPostTrineo", "quiebres"].some(function(c){ return !!String(s[c] || "").trim(); }); }
+function ejercicioLlave_(e){ return String(e || "").replace(/^\d+x\d+-\s*/, "").trim(); }
+function porEnviar_(a){
+  if(porEnviarMem_[a]) return porEnviarMem_[a];
+  try{ var p = JSON.parse(localStorage.getItem("fitnessLab.porEnviar." + a) || "null"); return p && p.athlete === a && p.dias || {}; }catch(e){ return {}; }
+}
+function guardaPorEnviar_(a, dias){
+  try{
+    if(Object.keys(dias).length) localStorage.setItem("fitnessLab.porEnviar." + a, JSON.stringify({ athlete:a, dias:dias }));
+    else localStorage.removeItem("fitnessLab.porEnviar." + a);
+    delete porEnviarMem_[a];
+  }catch(e){ porEnviarMem_[a] = dias; }
+}
+/* Anota lo que hay en pantalla del día abierto. k: bloque que se tocó. */
+function anotaScores_(k, cierre){
+  var fecha = fechaAbierta_(), scores = collectTodayScores();
+  cacheScoresLocal_(fecha, scores);
+  var dias = porEnviar_(current), d = dias[fecha];
+  if(!scores.some(tieneScore_)){
+    if(d && !(d.archivos || []).length){ delete dias[fecha]; guardaPorEnviar_(current, dias); }
+    pintaEnvio_();
+    return fecha;
+  }
+  if(!d) d = dias[fecha] = { tocados:{}, archivos:[] };
+  d.dia = currentDayDow || ""; d.scores = scores; d.v = Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+  if(k) d.tocados[String(k).split("|").slice(2).join("|").trim()] = 1;
+  if(cierre) d.cierre = scores.filter(function(s){ return !!s.score; }).length;
+  guardaPorEnviar_(current, dias);
+  pintaEnvio_();
+  return fecha;
+}
+/* Escribir un score lo manda solo, sin depender del botón de cierre. */
 function scheduleScoresAutosave_(){
   if(scoresSaveTimer_) clearTimeout(scoresSaveTimer_);
-  scoresSaveTimer_ = setTimeout(function(){
-    var scores = collectTodayScores();
-    if(!scores.some(function(x){ return !!String(x.score||"").trim() || !!String(x.splits||"").trim() || !!String(x.splitPostTrineo||"").trim() || !!String(x.quiebres||"").trim(); })) return;
-    var fecha = dayFechaISO_(currentWeek[currentDayIdx]) || localDateISO_(new Date());
-    var athleteAtStart = current;
-    if(!syncUrl) return;
-    syncFetchJson(syncUrl, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body: JSON.stringify({ action:"saveScores", athlete:athleteAtStart, code:sessionCode||"", fecha:fecha, dia:currentDayDow||"", scores:scores, adjuntos:[] }) })
-      .then(function(data){
-        if(data && data.ok === true){
-          cacheScoresLocal_(fecha, scores);
-          var st = $("finishStatus");
-          if(st && current === athleteAtStart){ st.textContent = "✓ Scores guardados automáticamente."; st.className = "finish-status ok"; }
-        }
-      }).catch(function(){ /* queda la caché local; al finalizar se reintenta */ });
-  }, 1500);
+  scoresSaveTimer_ = setTimeout(function(){ scoresSaveTimer_ = null; enviaPendientes_(true); }, 1500);
 }
-function finishWorkout(){
+
+/* --- Archivos --- */
+function archivosOp_(modo, hace){
+  return new Promise(function(si, no){
+    var r = indexedDB.open("fitnessLab", 1);
+    r.onupgradeneeded = function(){ r.result.createObjectStore("archivos"); };
+    r.onerror = function(){ no(r.error); };
+    r.onsuccess = function(){
+      var db = r.result, t = db.transaction("archivos", modo), q = hace(t.objectStore("archivos"));
+      t.oncomplete = function(){ db.close(); si(q.result); };
+      t.onabort = t.onerror = function(){ db.close(); no(t.error); };
+    };
+  });
+}
+async function guardaArchivo_(id, blob){
+  try{
+    var b = await new Response(blob).arrayBuffer(); /* Safari falla al guardar un File tal cual */
+    await archivosOp_("readwrite", function(o){ return o.put(b, id); });
+    return true;
+  }catch(e){ archivosMem_[id] = blob; return false; }
+}
+async function leeArchivo_(id){
+  var b = archivosMem_[id];
+  if(!b){ var guardado = await archivosOp_("readonly", function(o){ return o.get(id); }); if(!guardado) return ""; b = new Blob([guardado]); }
+  return new Promise(function(si, no){
+    var l = new FileReader();
+    l.onload = function(){ si(String(l.result || "").split(",")[1] || ""); };
+    l.onerror = function(){ no(l.error); };
+    l.readAsDataURL(b);
+  });
+}
+function borraArchivo_(id){
+  delete archivosMem_[id];
+  return archivosOp_("readwrite", function(o){ return o.delete(id); }).catch(function(){});
+}
+/* Quita de los pendientes un archivo que aún no sube. */
+function sacaArchivos_(a, cual){
+  var dias = porEnviar_(a), fuera = [];
+  Object.keys(dias).forEach(function(f){
+    dias[f].archivos = (dias[f].archivos || []).filter(function(x){ var va = cual(x); if(va) fuera.push(x.id); return !va; });
+    if(!dias[f].archivos.length && dias[f].listo === dias[f].v) delete dias[f];
+  });
+  if(!fuera.length) return;
+  guardaPorEnviar_(a, dias);
+  fuera.forEach(borraArchivo_);
+  pintaEnvio_();
+}
+function sacaArchivo_(entry){ if(entry && entry.id) sacaArchivos_(current, function(x){ return x.id === entry.id; }); }
+
+/* --- Envío --- */
+function pideServidor_(url, cuerpo, espera){
+  var corte = window.AbortController ? new AbortController() : null, o = {};
+  var reloj = setTimeout(function(){ if(corte) corte.abort(); }, espera);
+  if(corte) o.signal = corte.signal;
+  if(cuerpo){ o.method = "POST"; o.headers = { "Content-Type":"text/plain;charset=utf-8" }; o.body = JSON.stringify(cuerpo); }
+  return syncFetchJson(url, o).then(function(d){ clearTimeout(reloj); return d; }, function(e){ clearTimeout(reloj); throw e; });
+}
+function rechazo_(r){ var e = new Error(String(r && r.error || "sin confirmar")); e.servidor = r || {}; return e; }
+/* Lo tocado en este celular gana; en lo demás manda la hoja. */
+function juntaScores_(d, r){
+  var hoja = {}, aqui = {}, exacta = r.source === "programa-json"; /* la otra fuente es texto de Observaciones */
+  (r.scores || []).forEach(function(s){ if(tieneScore_(s)) hoja[ejercicioLlave_(s.ejercicio)] = s; });
+  var scores = d.scores.map(function(s){
+    var k = ejercicioLlave_(s.ejercicio), h = hoja[k]; aqui[k] = true;
+    if(!h || d.tocados[String(s.ejercicio || "").trim()] || (!exacta && tieneScore_(s))) return s;
+    return Object.assign({}, s, { score:h.score || "", splits:h.splits || "", splitPostTrineo:h.splitPostTrineo || "", quiebres:h.quiebres || "", estado:"registrado" });
+  });
+  /* Un score de un ejercicio que ya no está en pantalla (cambió el programa) tampoco se borra. */
+  if(exacta) Object.keys(hoja).forEach(function(k){ if(!aqui[k]) scores.push(hoja[k]); });
+  return scores;
+}
+async function enviaScores_(a, code, fecha){
+  var d = porEnviar_(a)[fecha]; if(!d || d.listo === d.v) return;
+  var clave = a + "|" + fecha, v = d.v, scores = d.scores;
+  if(!(Date.now() - envio_.leidas[clave] < LEIDA_VALE_)){
+    var r = await pideServidor_(syncUrl + (syncUrl.indexOf("?") >= 0 ? "&" : "?") + "action=getScores&athlete=" + encodeURIComponent(a) + "&code=" + encodeURIComponent(code)
+      + "&fecha=" + encodeURIComponent(fecha) + "&dia=" + encodeURIComponent(d.dia), null, ENVIO_ESPERA_);
+    if(!r || r.ok !== true || r.athlete !== a) throw rechazo_(r);
+    scores = juntaScores_(d, r);
+  }
+  var c = scoresDelDia_(fecha, a), links = c && c.links || [];
+  var g = await pideServidor_(syncUrl, { action:"saveScores", athlete:a, code:code, fecha:fecha, dia:d.dia, scores:scores, adjuntos:links }, ENVIO_ESPERA_);
+  if(!g || g.ok !== true) throw rechazo_(g);
+  var dias = porEnviar_(a), x = dias[fecha];
+  if(x && x.v !== v){ delete envio_.leidas[clave]; return; } /* siguió escribiendo: va otra vez, leyendo antes */
+  if(x){ x.listo = v; x.scores = scores; guardaPorEnviar_(a, dias); }
+  envio_.mandados++;
+  cacheScoresLocal_(fecha, scores, a, links);
+  if(current === a && sessionCode === code){
+    envio_.leidas[clave] = Date.now();
+    envio_.hechos[clave] = { cierre:d.cierre || 0 };
+    if(fecha === fechaAbierta_()) applySavedScores_(scores, d.tocados, true);
+    if(d.cierre) loadStreak();
+  }
+}
+async function enviaArchivos_(a, code, fecha){
+  var lista = (porEnviar_(a)[fecha] || {}).archivos || [];
+  for(var i = 0; i < lista.length; i++){
+    var f = lista[i], u = null; if(f.n >= ARCHIVO_INTENTOS_) continue;
+    try{
+      var b64 = await leeArchivo_(f.id);
+      if(!b64){ sacaArchivos_(a, function(x){ return x.id === f.id; }); continue; } /* el celular ya lo borró */
+      u = await pideServidor_(syncUrl, { action:"uploadAttachment", athlete:a, code:code, fecha:fecha, dia:(porEnviar_(a)[fecha] || {}).dia || "", ejercicio:f.ejercicio, nombre:f.nombre, tipo:f.tipo, base64:b64 }, ARCHIVO_ESPERA_);
+      if(!u || !u.url) throw rechazo_(u);
+    }catch(e){
+      if(navigator.onLine !== false && !(e.servidor && (e.servidor.bloqueado || /digo no v/i.test(e.message)))){
+        var dd = porEnviar_(a), y = dd[fecha] && dd[fecha].archivos.filter(function(x){ return x.id === f.id; })[0];
+        if(y){ y.n = (y.n || 0) + 1; guardaPorEnviar_(a, dd); }
+      }
+      throw e;
+    }
+    var c = scoresDelDia_(fecha, a) || { scores:[], links:[] }, dias = porEnviar_(a), d = dias[fecha];
+    cacheScoresLocal_(fecha, c.scores, a, (c.links || []).concat({ ejercicio:f.ejercicio, url:u.url }));
+    if(d){ d.archivos = d.archivos.filter(function(x){ return x.id !== f.id; }); d.listo = ""; guardaPorEnviar_(a, dias); } /* la hoja vuelve a escribirse con el link */
+    borraArchivo_(f.id);
+  }
+}
+async function enviaTodo_(a, code){
+  for(;; a = current, code = sessionCode){
+    envio_.otra = false;
+    var bien = true;
+    if(!code || envio_.alto || navigator.onLine === false) break;
+    var fechas = Object.keys(porEnviar_(a)).sort();
+    try{
+      for(var i = 0; i < fechas.length; i++){
+        await enviaScores_(a, code, fechas[i]);
+        pintaEnvio_();
+        await enviaArchivos_(a, code, fechas[i]);
+        await enviaScores_(a, code, fechas[i]);
+        var dias = porEnviar_(a), d = dias[fechas[i]];
+        if(d && d.listo === d.v && !(d.archivos || []).length){ delete dias[fechas[i]]; guardaPorEnviar_(a, dias); }
+      }
+    }catch(e){
+      bien = false;
+      Object.keys(porEnviar_(a)).forEach(function(f){ delete envio_.leidas[a + "|" + f]; });
+      if(e && e.servidor && /digo no v/i.test(e.message) && sessionCode === code){ envio_.alto = true; revisaTodo_(0); } /* la entrada avisa que el código cambió */
+    }
+    envio_.fallos = bien ? 0 : envio_.fallos + 1;
+    envio_.proximo = bien ? 0 : Date.now() + Math.min(600e3, 20e3 * Math.pow(2, envio_.fallos - 1));
+    if(!envio_.otra) break;
+  }
+}
+/* ya: sin esperar el turno del reintento. */
+function enviaPendientes_(ya){
+  if(envio_.activo){ if(ya) envio_.otra = true; return envio_.activo; }
+  if(navigator.onLine === false) envio_.leidas = {}; /* al volver la red, la hoja pudo cambiar */
+  if(!sessionCode || !syncUrl || envio_.alto || navigator.onLine === false || (!ya && Date.now() < envio_.proximo) || !faltaEnviar_(current)){ pintaEnvio_(); return Promise.resolve(); }
+  /* La app instalada y una pestaña abierta comparten pendientes: solo una envía. */
+  var a = current, code = sessionCode, envia = function(){ return enviaTodo_(a, code); }; /* de quien pide el envío, aunque salga enseguida */
+  var turno = navigator.locks && navigator.locks.request ? navigator.locks.request("fitnessLab-envio", envia) : envia();
+  envio_.activo = turno.catch(function(){}).then(function(){ envio_.activo = null; pintaEnvio_(); });
+  pintaEnvio_();
+  return envio_.activo;
+}
+function faltaEnviar_(a){
+  var dias = porEnviar_(a);
+  return Object.keys(dias).some(function(f){ return dias[f].listo !== dias[f].v || (dias[f].archivos || []).some(function(x){ return !(x.n >= ARCHIVO_INTENTOS_); }); });
+}
+
+/* --- Lo que ve el atleta --- */
+function pintaEnvio_(){
+  var caja = $("envioAviso"); if(!caja) return;
+  var dentro = !!sessionCode && !!current, dias = dentro ? porEnviar_(current) : {}, n = 0, archivos = [];
+  Object.keys(dias).forEach(function(f){ if(dias[f].listo !== dias[f].v) n++; archivos = archivos.concat(dias[f].archivos || []); });
+  var sinRed = navigator.onLine === false, mal = sinRed || envio_.fallos > 0;
+  var atorados = archivos.filter(function(x){ return x.n >= ARCHIVO_INTENTOS_; });
+  var fragil = !!porEnviarMem_[current] || archivos.some(function(x){ return !!archivosMem_[x.id]; });
+  var luego = function(uno){ return sinRed ? (uno ? " Se envía solo" : " Se envían solos") + " cuando vuelva la señal." : " Aún no llega a tu tabla: se vuelve a intentar solo."; };
+  var t = "";
+  if((n || archivos.length) && (mal || atorados.length)){
+    if(!n && atorados.length === archivos.length) t = "No se pudo subir " + atorados.map(function(x){ return "«" + x.nombre + "» (" + fmtFileSize(x.bytes) + ")"; }).join(", ") + ". Intenta con mejor señal.";
+    else{
+      var partes = [];
+      if(n) partes.push(n === 1 ? "1 entrenamiento" : n + " entrenamientos");
+      if(archivos.length) partes.push(archivos.length === 1 ? "1 archivo" : archivos.length + " archivos");
+      var uno = n + archivos.length === 1;
+      t = partes.join(" y ") + (uno ? " guardado en este celular." : " guardados en este celular.") + luego(uno);
+    }
+    if(fragil) t += " No cierres la app: este celular no dejó guardar la copia.";
+  }
+  caja.hidden = !t; if($("envioTexto").textContent !== t) $("envioTexto").textContent = t;
+  var b = $("envioBoton"); b.hidden = sinRed; b.disabled = !!envio_.activo; b.textContent = envio_.activo ? "Enviando…" : "Enviar ahora";
+  $("envioQuitar").hidden = !(t && atorados.length && !envio_.activo);
+  if(mal && n && navigator.storage && navigator.storage.persist && !envio_.pedido){ envio_.pedido = true; navigator.storage.persist().catch(function(){}); }
+
+  /* Bajo «Entrenamiento finalizado», lo del día abierto. */
+  var st = $("finishStatus"), fecha = dentro && fechaAbierta_(); if(!st || !fecha) return;
+  var d = dias[fecha], h = envio_.hechos[current + "|" + fecha], m = "", ok = false;
+  if(d && d.listo !== d.v) m = "Guardado en este celular." + (mal ? "" : " Enviando a tu tabla…");
+  else if(h || d){
+    var cierre = h ? h.cierre : d.cierre, faltan = d ? (d.archivos || []).length : 0;
+    ok = true;
+    m = cierre ? "✓ Entrenamiento finalizado: " + cierre + (cierre === 1 ? " score guardado" : " scores guardados") + " en tu tabla." : "✓ Scores guardados automáticamente.";
+    if(faltan) m += faltan === 1 ? " Falta subir 1 archivo." : " Falta subir " + faltan + " archivos.";
+  }
+  if(m && envio_.pesados) m += " " + envio_.pesados;
+  if(m && m !== st.textContent){ st.textContent = m; st.className = "finish-status" + (ok ? " ok" : ""); }
+}
+$("envioBoton").addEventListener("click", function(){
+  var dias = porEnviar_(current);
+  Object.keys(dias).forEach(function(f){ (dias[f].archivos || []).forEach(function(x){ x.n = 0; }); });
+  guardaPorEnviar_(current, dias);
+  enviaPendientes_(true);
+});
+$("envioQuitar").addEventListener("click", function(){ sacaArchivos_(current, function(x){ return x.n >= ARCHIVO_INTENTOS_; }); });
+
+async function finishWorkout(){
   var btn = $("btnFinishWorkout");
   var st = $("finishStatus");
   if(!btn || btn.disabled) return;
@@ -6776,65 +7048,41 @@ function finishWorkout(){
   /* Bloques vacíos al cerrar = registrados sin score (tacha). */
   scores.forEach(function(s){
     var k = s.dia + "|" + s.bloque + "|" + s.ejercicio;
-    if(!s.score && blockStatus[k] !== "missed"){ blockStatus[k] = "missed"; refreshBlockStatus(k); s.estado = "sin score"; }
+    if(!s.score && blockStatus[k] !== "missed"){ blockStatus[k] = "missed"; refreshBlockStatus(k); }
   });
-  var withScore = scores.filter(function(s){ return !!s.score; });
-  if(!withScore.length){
+  if(!scores.some(function(s){ return !!s.score; })){
     if(st){ st.textContent = "Aún no hay scores en los bloques de hoy. Escribe al menos un score y vuelve a pulsar el botón."; st.className = "finish-status"; }
     return;
   }
-  var original = "Entrenamiento finalizado";
   btn.disabled = true;
   btn.classList.add("is-saving");
   btn.textContent = "Guardando scores…";
-  if(st){ st.textContent = "Guardando los scores de hoy en tu tabla…"; st.className = "finish-status"; }
-  function finish(msg, ok){
-    btn.disabled = false;
-    btn.classList.remove("is-saving");
-    btn.textContent = original;
-    if(st){ st.textContent = msg; st.className = "finish-status" + (ok ? " ok" : ""); }
+  var a = current, fecha = anotaScores_("", true), dia = currentDayDow || "", pesados = [], nuevos = [];
+  /* Adjuntos del día: NO van a Sheets, van a Drive, carpeta «videos
+     atletas» / carpeta del atleta (action=uploadAttachment). El link
+     devuelto se anexa al resultado en la columna Resultados. */
+  var lista = Object.keys(blockFiles).map(function(k){ return { k:k, f:blockFiles[k] }; }).filter(function(x){ return x.f && x.f.blob && !x.f.id; });
+  for(var i = 0; i < lista.length; i++){
+    var f = lista[i].f;
+    if(f.size > ARCHIVO_MAX_){ pesados.push("«" + f.name + "» pesa " + fmtFileSize(f.size) + " y no se subió: el máximo es 35 MB."); continue; }
+    f.id = a + "-" + Date.now() + "-" + i + "-" + Math.random().toString(36).slice(2, 8);
+    await guardaArchivo_(f.id, f.blob);
+    nuevos.push({ id:f.id, ejercicio:lista[i].k.split("|").slice(2).join("|"), nombre:f.name, tipo:f.type || "application/octet-stream", bytes:f.size, n:0 });
   }
-  if(!syncUrl){ finish("No hay conexión para guardar los scores en tu tabla. Inténtalo más tarde.", false); return; }
-  var fechaHoy = dayFechaISO_(currentWeek[currentDayIdx]) || localDateISO_(new Date());
-  /* Adjuntos del día: NO van a Sheets, van a Drive, carpeta
-     «videos atletas» / carpeta del atleta (Apps Script
-     action=uploadAttachment). El link devuelto se anexa al
-     resultado que se deposita en la columna Resultados. */
-  var adjuntos = Object.keys(blockFiles).map(function(k){
-    return { key: k, entry: blockFiles[k] };
-  }).filter(function(a){ return a.entry && a.entry.blob; });
-  function subirAdjunto(a){
-    return new Promise(function(resolve){
-      var reader = new FileReader();
-      reader.onload = function(){
-        var dataUrl = String(reader.result || "");
-        var base64 = dataUrl.indexOf(",") >= 0 ? dataUrl.split(",")[1] : "";
-        var parts = String(a.key).split("|");
-        syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "uploadAttachment", athlete: current, code: sessionCode || "",
-            fecha: fechaHoy, dia: currentDayDow || "", ejercicio: parts.slice(2).join("|") || "",
-            nombre: a.entry.name, tipo: a.entry.type || "application/octet-stream", base64: base64 }) })
-          .then(function(data){ resolve(data && data.url ? { ejercicio: parts.slice(2).join("|") || "", url: data.url } : null); })
-          .catch(function(){ resolve(null); });
-      };
-      reader.onerror = function(){ resolve(null); };
-      reader.readAsDataURL(a.entry.blob);
-    });
+  if(nuevos.length){
+    var dias = porEnviar_(a);
+    if(!dias[fecha]) dias[fecha] = { tocados:{}, archivos:[], dia:dia, scores:scores, v:"1", listo:"1" }; /* los scores ya llegaron mientras tanto */
+    dias[fecha].archivos = (dias[fecha].archivos || []).concat(nuevos);
+    guardaPorEnviar_(a, dias);
   }
-  Promise.all(adjuntos.map(subirAdjunto)).then(function(subidos){
-    var links = subidos.filter(Boolean);
-    var payload = { action: "saveScores", athlete: current, code: sessionCode || "", fecha: fechaHoy, dia: currentDayDow || "", scores: scores, adjuntos: links };
-    return syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-  })
-    .then(function(data){
-      var ok = data && (data.ok === true || data.saved === true || data.status === "ok");
-      if(ok){ cacheScoresLocal_(fechaHoy, scores); loadStreak(); }
-      if(ok) finish("✓ Entrenamiento finalizado: " + withScore.length + (withScore.length === 1 ? " score guardado" : " scores guardados") + " en tu tabla.", true);
-      else finish("El servidor no confirmó el guardado de los scores. Pulsa el botón otra vez para reintentar.", false);
-    })
-    .catch(function(){
-      finish("No se pudieron guardar los scores en tu tabla. Revisa tu conexión e inténtalo de nuevo.", false);
-    });
+  envio_.pesados = pesados.join(" ");
+  pintaEnvio_();
+  /* Con señal mala no se queda esperando: ya está guardado. */
+  await Promise.race([enviaPendientes_(true), new Promise(function(si){ setTimeout(si, 12e3); })]);
+  btn.disabled = false;
+  btn.classList.remove("is-saving");
+  btn.textContent = "Entrenamiento finalizado";
+  pintaEnvio_();
 }
 /* ===== Persistencia del perfil entre dispositivos =====
    Persistencia de foto de perfil (21 Dic 2026). El nombre y la foto
@@ -7672,10 +7920,11 @@ function revisaTodo_(minimo){
   var falla = programa_.estado === "error" || programa_.sinRed;
   if(Date.now() - programa_.revisado > (falla ? Math.min(minimo, 60e3) : minimo)) refrescaPrograma_();
 }
-setInterval(function(){ if(!document.hidden) revisaTodo_(REVISA_CADA_); }, 10e3);
-document.addEventListener("visibilitychange", function(){ if(!document.hidden) revisaTodo_(60e3); });
+setInterval(function(){ if(!document.hidden){ revisaTodo_(REVISA_CADA_); enviaPendientes_(); } }, 10e3);
+document.addEventListener("visibilitychange", function(){ if(!document.hidden){ revisaTodo_(60e3); enviaPendientes_(true); } });
 window.addEventListener("pageshow", function(ev){ if(ev.persisted) revisaTodo_(60e3); });
-window.addEventListener("online", function(){ revisaTodo_(0); });
+window.addEventListener("online", function(){ revisaTodo_(0); enviaPendientes_(true); });
+window.addEventListener("offline", function(){ enviaPendientes_(); }); /* solo actualiza el aviso */
 document.addEventListener("focusout", function(){ setTimeout(function(){
   if(programaPendiente_ && !escribiendo_()){ var p = programaPendiente_; programaPendiente_ = null; aplicarPrograma_(p.athlete, p.data); }
 }, 300); });
@@ -7727,9 +7976,15 @@ function unlock(key, openProfile){
   refreshInbox();
   if(typeof refreshBioToggle_ === "function") refreshBioToggle_();
   switchTab("checkin", true);
+  /* Lo que quedó sin enviar la vez pasada, después de lo que se ve primero. */
+  pintaEnvio_();
+  setTimeout(function(){ if(current === key) enviaPendientes_(true); }, 1500);
 }
 function lock(){
   if(!GATE_ENABLED) return; // puerta desactivada temporalmente: no hay nada que bloquear
+  if(scoresSaveTimer_){ clearTimeout(scoresSaveTimer_); scoresSaveTimer_ = null; enviaPendientes_(true); } /* lo último que escribió */
+  /* Lo escrito en pantalla es de quien sale: el siguiente no lo ve ni lo guarda como suyo. */
+  blockScores = {}; blockStatus = {}; blockFiles = {}; window.__blockSplits = {}; envio_.leidas = {}; envio_.alto = false; envio_.fallos = envio_.proximo = 0;
   if(typeof clearNutritionPanel_ === "function") clearNutritionPanel_();
   clearInbox_(); /* ningún aviso del atleta que sale queda en pantalla */
   olvidaPerfil_(current);
@@ -8863,6 +9118,7 @@ function sesConfirmar_(athlete, code){
       if(d && d.ok === false && /digo no v/i.test(String(d.error || ""))){
         sesOlvidar_();
         var b = bioStored_(); if(b && b.athlete === athlete){ try{ localStorage.removeItem(BIO_KEY); }catch(e){} }
+        envio_.alto = true; /* nada sale con un código que ya no vale */
         lock();
         $("gateError").textContent = "Tu código cambió. Escribe el nuevo.";
         return;
@@ -8895,7 +9151,10 @@ function cerrarSesion_(){
   if(window.caches) caches.keys().then(function(n){ n.filter(function(x){ return x.indexOf("fitness-lab-") === 0; }).forEach(function(x){
     caches.open(x).then(function(c){ c.keys().then(function(k){ k.forEach(function(r){ if(r.url.indexOf("/control-cuantitativo/") > 0) c.delete(r); }); }); });
   }); }).catch(function(){});
+  enviaPendientes_(true);
   lock();
+  var avisa = function(){ if(!$("gate").hidden && Object.keys(porEnviar_(quien)).length) $("gateError").textContent = "Quedaron scores sin enviar en este celular. Se envían cuando vuelvas a entrar."; };
+  if(navigator.onLine === false) avisa(); else setTimeout(avisa, 6e3);
 }
 
 /* Events */
