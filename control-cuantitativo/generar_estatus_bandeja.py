@@ -18,6 +18,7 @@ import argparse
 import csv
 import json
 import statistics
+import subprocess
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -74,22 +75,35 @@ def leer_ultimas(path=ULTIMAS_PATH):
         return {}
 
 
-def veredicto_diario(m):
-    """Reglas ya definidas en app/glosarios; sin dato no se fuerza."""
-    rdy, bb, sueno = m.get("readiness"), m.get("body_battery_manana"), m.get("sueno_h")
-    if (rdy is not None and rdy < 40) or (bb is not None and bb < 50):
-        return ("Recortar 30-40% la sesión de hoy",
-                "Bajar carga: movilidad / técnica suave / descanso")
-    if (sueno is not None and sueno < 6) or (bb is not None and bb < 25):
-        return ("Zona roja: bajar carga hoy",
-                "Bajar carga: movilidad / técnica suave / descanso")
-    senales = [rdy, bb]
-    if any(v is not None and v < 65 for v in senales) or (sueno is not None and sueno < 7):
-        return ("Entrenar con ajuste",
-                "-20-30% volumen/intensidad, RPE máx 7")
-    if rdy is None and bb is None and sueno is None:
-        return ("Sin dato de recuperacion", "Ajustar por check-in del día")
-    return ("Sesión completa", "Sin ajuste según métricas de hoy")
+MOTOR = Path(__file__).resolve().parent.parent / "contraste-motor.js"
+
+
+def _fila(r):
+    c = {"suenoH": "sueno_h", "suenoS": "sueno_score", "hrv": "hrv_ms", "fc": "fc_reposo",
+         "bb": "body_battery_manana", "read": "readiness", "hrvSem": "hrv_semanal",
+         "hrvBajo": "hrv_baseline_bajo", "hrvAlto": "hrv_baseline_alto",
+         "aguda": "carga_aguda_7d", "cronica": "carga_cronica_28d", "acwr": "acwr"}
+    d = {k: num(r.get(v)) for k, v in c.items()}
+    return {k: v for k, v in d.items() if v is not None}
+
+
+def estados(dias, rows):
+    """Califica cada día con contraste-motor.js, el mismo de la app: un solo criterio."""
+    hist = [dict(_fila(r), fecha=r["fecha"].strip()) for r in rows]
+    entrada = [{"fecha": f, "hoy": _fila(m), "historial": hist, "manual": {}} for f, m in dias]
+    js = ("const C=require(process.argv[1]);let t='';process.stdin.on('data',d=>t+=d)"
+          ".on('end',()=>console.log(JSON.stringify(JSON.parse(t).map(c=>{const e=C.estado(c),r=C.rangoHrv(c);"
+          "return{score:e.score,nivel:e.nivel,titulo:e.titulo,texto:e.texto,hrvBajo:r&&r.bajo}}))))")
+    out = subprocess.run(["node", "-e", js, str(MOTOR)], input=json.dumps(entrada),
+                         capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+
+def veredicto_diario(fecha, m, rows):
+    e = estados([(fecha, m)], rows)[0]
+    if e["score"] is None:
+        return ("Sin dato de recuperacion", "Responde en Contraste para ver tu ajuste")
+    return (f"{e['titulo']} ({e['score']} de 100). {e['texto'].rstrip('.')}", "abre Contraste para ver el de tu sesión de hoy")
 
 
 def estatus_diario(fecha, rows, ultimas):
@@ -113,7 +127,7 @@ def estatus_diario(fecha, rows, ultimas):
         m["acwr"] = round(m["carga_aguda_7d"] / m["carga_cronica_28d"], 2)
     if all(v is None for v in m.values()):
         return None
-    veredicto, ajuste = veredicto_diario(m)
+    veredicto, ajuste = veredicto_diario(fecha.isoformat(), fuente, rows)
     partes = []
     if m["readiness"] is not None:
         partes.append(f"Readiness {m['readiness']}")
@@ -173,17 +187,21 @@ def contraste_semanal(fecha, rows, ultimas):
     diaria = estatus_diario(fecha, rows, ultimas) or {}
     m = diaria.get("metricas") or {}
     acwr = m.get("acwr")
-    rdy_bajos = sum(1 for v in col("readiness") if v is not None and v < 50)
-    if (acwr is not None and acwr > 1.5) or rdy_bajos >= 2:
-        decision = "Recortar: bajar volumen/intensidad la semana siguiente"
-    elif acwr is not None and acwr > 1.3:
-        decision = "Mantener y vigilar: carga alta, no subir otra variable"
-    elif acwr is not None and acwr < 0.8 and rdy_bajos == 0:
-        decision = "Subir volumen gradual: hay margen de carga"
-    elif semana:
-        decision = "Mantener o progresar una variable si scores y escalón salieron"
-    else:
+    # Contra lo propio (GLOSARIO-CONTRASTE.md). La carga aguda/crónica es contexto, no decide.
+    dias = [(r["fecha"].strip(), r) for r in semana]
+    es = [e for e in estados(dias, rows) if e["score"] is not None] if dias else []
+    rojos = sum(1 for e in es if e["nivel"] == "rojo")
+    bajo = next((e["hrvBajo"] for e in reversed(es) if e["hrvBajo"]), None)
+    hrv_baja = bajo is not None and promedios["hrv_ms"] is not None and promedios["hrv_ms"] < bajo
+    if not es:
         decision = "Sin dato suficiente: no decidir sobre suposiciones"
+    elif rojos >= 2 or hrv_baja:
+        decision = "Recortar volumen la semana siguiente: " + (
+            "tu HRV promedio está debajo de tu rango" if hrv_baja else f"{rojos} días para recuperar")
+    elif acwr is not None and acwr > 1.5:
+        decision = "Mantener y vigilar: la carga subió mucho frente a lo acostumbrado"
+    else:
+        decision = "Mantener o progresar una variable si los scores salieron"
     partes = [f"{len(semana)} día(s) con metricas"]
     etiquetas = [("readiness", "Readiness prom"), ("hrv_ms", "HRV prom"),
                  ("sueno_h", "Sueño prom"), ("fc_reposo", "FC reposo prom"),
@@ -271,7 +289,12 @@ def self_test():
     assert out["diarios"][0]["metricas"]["acwr"] == 0.75
     assert "aguda 293" in out["diarios"][0]["resumen"]
     assert out["semanales"][0]["días_con_dato"] == 2
-    assert "Subir volumen" in out["semanales"][0]["decision"]
+    assert "progresar una variable" in out["semanales"][0]["decision"]
+    assert "de 100" in out["diarios"][0]["veredicto"]
+    malo = [dict(rows[0], fecha=f"2026-12-{d:02d}", hrv_ms="95", fc_reposo="44", readiness="75", sueno_h="7.6")
+            for d in range(5, 20)] + [dict(rows[0], fecha=f"2026-12-{d}", hrv_ms="70", fc_reposo="52",
+            readiness="30", sueno_h="5") for d in (20, 21, 22)]
+    assert "Recortar" in contraste_semanal(date(2026, 12, 22), malo, {})["decision"]
     vacio = generar(date(2026, 12, 22), "ambos", [], {}, {})
     assert vacio["diarios"] == [] and vacio["semanales"] == []
     viejo = {"atleta": "lenin", "diarios": [{"fecha": "2026-11-20"}], "semanales": []}

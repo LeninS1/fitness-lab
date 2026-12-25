@@ -107,6 +107,11 @@ Frontera: BANNERS es dueño de la presentación del banner; los rangos de RPE po
 - Pisos de referencia Bloque 1 Lenin: base aeróbica/Z2 opcional
   superior a 70; skill técnico de baja fatiga superior a 60. El
   piso lo prescribe Sheets, nunca lo inventa la app.
+- Cambio del 25 Dic 2026: el piso es referencia, no ley. Contraste
+  decide el opcional por lo que cuesta el bloque y cómo llega el
+  atleta: la Z2 corta y suave cabe aunque el readiness sea bajo; el
+  skill se quita si la recuperación viene mal. Si la hoja y la app
+  difieren, la app lo dice. Ver `GLOSARIO-CONTRASTE.md`.
 - Ejemplos: viernes base aeróbica opcional, martes skill opcional,
   domingo Z2 corta opcional (Semana 1 Bloque 1, 14–20 Dic 2026).
 

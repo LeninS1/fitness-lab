@@ -62,7 +62,7 @@ Una regla se cambia cuando hay mejor evidencia o cuando los registros de los atl
 | Aguda/crónica de 0.8 a 1.3 como zona segura | Solo contexto | No hay evidencia para usarla así | Bueno |
 | Pesos y cortes de color | Siguen | No hay estudio que los fije | Criterio propio |
 
-Pendiente de alinear: `GLOSARIO-BANNERS.md`, `GLOSARIO-CONTRASTE-SEMANAL.md`, los avisos de la Bandeja y las hojas todavía usan los números anteriores.
+La Bandeja usa este mismo motor (`generar_estatus_bandeja.py`). Pendiente de alinear: las hojas, `GLOSARIO-BLOQUES.md`, `GLOSARIO-PROTOCOLO-PROGRAMACION-CICLO.md` y `reporte_semanal.py` todavía usan los números anteriores.
 
 ## 5. Fuentes
 

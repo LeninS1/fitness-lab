@@ -84,9 +84,10 @@ Del contraste sale el ajuste, nunca la repetición automática:
   ~80 a mediados de enero; si a mediados de enero solo van 62, el
   avance de 2 reps en un mes es foco rojo y se investiga causa
   (dosis, recuperación, técnica, nutrición) antes de seguir igual.
-- **Reglas de recorte**: readiness <50 dos días seguidos, HRV
-  desbalanceada fuera de baseline, o reps que caen con la misma
-  carga → recortar volumen/intensidad la semana siguiente y decirlo.
+- **Reglas de recorte** (25 Dic 2026, ver `GLOSARIO-CONTRASTE.md`):
+  tendencia mala contra lo propio del atleta: dos días o más en rojo
+  en Contraste, HRV promedio de la semana debajo de su rango,
+  o reps que caen con la misma carga → recortar volumen/intensidad la semana siguiente y decirlo.
   Un día suelto malo no recorta la semana; la tendencia de 7 días sí.
 - **Subir intensidad** solo con contraste cumplido y recuperación
   sana: más carga, más volumen o más velocidad, una variable a la
@@ -128,6 +129,9 @@ Semana 1 tras extracción de muelas, 6 días sin entrenar, readiness
 Al cerrar esa semana, el contraste decide si la semana 2 sube a
 volumen completo con el +20%, se mantiene en reactivación o recorta,
 según reps, tiempos y tendencia del reloj, no según el calendario.
+
+> Los pisos de readiness (50, 60, 70) de estos ejemplos son los que se
+> usaban antes del 25 Dic 2026. Se conservan como historial.
 
 ## Declaración aprobada: Semana 1 Bloque 1, 14–20 Dic 2026
 
