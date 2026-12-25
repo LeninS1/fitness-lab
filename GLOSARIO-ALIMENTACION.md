@@ -29,8 +29,9 @@ Dueño único de las reglas del plan de alimentación en la app.
   «Tacos:») es un **grupo**, no un ingrediente: se muestra como título
   sin viñeta y sus elementos van adentro. El grupo cierra con otro
   título, con un renglón en blanco o al terminar sus guiones.
-- Si cambia la forma del plan, se sube `LECTURA`; la app pide releer
-  los planes guardados con una lectura anterior.
+- Si cambia la forma del plan, se sube `LECTURA` (y `LECTURA_PLAN_` en
+  la app). Al abrir Alimentación, la app relee sola un PDF nuevo o un
+  plan guardado con una lectura anterior.
 
 ## Composición corporal: manda la medición, no la estimación
 

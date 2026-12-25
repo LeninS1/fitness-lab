@@ -6434,31 +6434,43 @@ function renderNutritionPlan(data){
 /* `lectura` es la versión con que se leyó el PDF (LECTURA en
    actualizar_alimentacion.py). Un plan guardado con una anterior no
    trae nutriólogo o jerarquía de menús: el PDF debe releerse. */
-function planVigente_(plan){ return !!plan && typeof plan.nutriologo === "string" && Number(plan.lectura) >= 2; }
+var LECTURA_PLAN_ = 2;
+function planVigente_(plan){ return !!plan && typeof plan.nutriologo === "string" && Number(plan.lectura) >= LECTURA_PLAN_; }
 var nutritionLoadInFlight_ = {};
+var nutritionUpdating_ = ""; /* atleta cuya actualización está en curso */
 function loadDepositedNutrition_(athlete){
   /* Al entrar a Alimentación se lee el plan ya depositado por el
      workflow, sin tener que pulsar «Actualizar alimentación» de
      nuevo (14 Dic 2026: el plan de Temo ya estaba depositado y la
      app seguía en «Sin plan cargado» porque al entrar solo miraba
-     la caché local). Solo LEE: si no hay depósito que corresponda
-     al PDF más reciente, no dispara el workflow ni borra lo que ya
-     se ve (caché o plan inicial de Lenin); eso lo hace el botón. */
+     la caché local). Si el PDF es nuevo o el plan se leyó con una
+     versión anterior, se relee SOLO (25 Dic 2026, orden de Lenin:
+     nada manual), una vez por PDF y versión para no repetir la
+     corrida si falla; mientras, se sigue viendo lo que ya había. */
   if(!syncUrl || nutritionLoadInFlight_[athlete]) return;
   nutritionLoadInFlight_[athlete] = true;
   syncFetchJson(syncActionUrl("getNutritionPlan"))
     .then(function(data){
       delete nutritionLoadInFlight_[athlete];
       if(current !== athlete) return; /* cambió de atleta: no plasmar ni cachear */
-      if(!data || data.ok === false || !data.plan) return;
+      if(!data || data.ok === false) return;
       if(data.athlete && data.athlete !== athlete) return;
-      if(renderNutritionPlan(data)){
+      var releer = false;
+      if(data.file && !planVigente_(data.plan)){
+        var marca = [data.file.name, data.file.updated, LECTURA_PLAN_].join("|");
+        try {
+          releer = localStorage.getItem("fitnessLab.nutritionRelectura." + athlete) !== marca;
+          if(releer) localStorage.setItem("fitnessLab.nutritionRelectura." + athlete, marca);
+        } catch(e){ releer = false; }
+      }
+      if(data.plan && renderNutritionPlan(data)){
         data.athlete = athlete;
         try { localStorage.setItem(nutritionCacheKey_(athlete), JSON.stringify(data)); } catch(e){}
         var st = $("nutritionStatus");
         if(st) st.textContent = planVigente_(data.plan) ? ""
           : "Pulsa «Actualizar alimentación» para volver a leer tu PDF con la versión nueva.";
       }
+      if(releer) updateNutrition();
     })
     .catch(function(){ delete nutritionLoadInFlight_[athlete]; });
 }
@@ -6469,6 +6481,13 @@ function renderNutritionForAthlete(){
   /* Primero se limpia SIEMPRE: al cambiar de atleta no queda ni
      un resto del plan anterior en pantalla. */
   clearNutritionPanel_();
+  /* Si la actualización en curso era de otro atleta, el botón vuelve
+     a quedar libre para este. */
+  if(nutritionUpdating_ && nutritionUpdating_ !== current){
+    var ub = $("btnUpdateNutrition");
+    if(ub){ ub.disabled = false; ub.classList.remove("is-updating"); ub.textContent = "Actualizar alimentación"; }
+    nutritionUpdating_ = "";
+  }
   var shown = false;
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem(nutritionCacheKey_(current)) || "null"); } catch(e){}
@@ -6496,11 +6515,13 @@ function updateNutrition(){
   if(!btn || btn.disabled) return;
   var original = "Actualizar alimentación";
   btn.disabled = true;
+  nutritionUpdating_ = current;
   btn.classList.add("is-updating");
   btn.textContent = "Actualizando alimentación…";
   function setStatus(msg){ if(st){ st.textContent = msg; st.className = "profile-metrics-status updating"; } }
   function finish(msg){
     btn.disabled = false;
+    nutritionUpdating_ = "";
     btn.classList.remove("is-updating");
     btn.textContent = original;
     if(st){ st.textContent = msg; st.className = "profile-metrics-status"; }
