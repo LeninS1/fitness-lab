@@ -57,6 +57,7 @@ function hojaDe(R, c){
   var m = c.manual, h = new Date(), z = function(k){ return (m[k] || []).map(function(x){ return Contraste.ZONAS[x] || x; }).join(", "); }, o = { fecha: c.fecha, sesion: c.sesion ? c.sesion.titulo : "", puntuacion: R.estado.score, veredicto: R.titulo, ajuste: Contraste.resumen(R), zonasMusculo: z("zonasMusculo"), zonasDolor: z("zonasDolor") };
   o.hora = String(h.getHours()).padStart(2, "0") + ":" + String(h.getMinutes()).padStart(2, "0");
   P.forEach(function(q){ if(m[q.k] !== undefined) o[q.k] = q.campo ? m[q.k] : dicho(q, m[q.k]); });
+  if(o.agua && m.sed) o.agua += m.sed === "si" ? ", con sed" : ", sin sed";
   if(c.hoy.suenoH !== undefined) o.sueno = c.hoy.suenoH;
   return o;
 }
@@ -80,11 +81,12 @@ function enviaContraste(mas){ var c = arma(), R = Contraste.analiza(c); return e
 
 /* ---------- Preguntas ---------- */
 var P = [
-  { k: "salud", t: "¿Cómo está tu salud?", o: [["bien", "Bien"], ["resfriado", "Resfriado ligero"], ["fiebre", "Fiebre o cuerpo cortado"], ["alarma", "Dolor de pecho, mareo o falta de aire"]], largo: 1 },
+  { k: "salud", t: "¿Cómo está tu salud?", o: [["bien", "Bien"], ["resfriado", "Resfriado de nariz o garganta"], ["fiebre", "Fiebre, cuerpo cortado o tos de pecho"], ["alarma", "Dolor de pecho, mareo o falta de aire"]], largo: 1 },
   { k: "energia", t: "¿Cuánta energía tienes?", o: [[3, "Poca"], [5, "Regular"], [7, "Buena"], [9, "Mucha"]], campo: "f-energia" },
   { k: "comida", t: "¿Qué comiste en las últimas 4 horas?", o: [["nada", "Nada"], ["ligero", "Algo ligero"], ["completo", "Comida completa"]] },
-  { k: "plan", t: "¿Ayer seguiste tu plan de alimentación?", o: [["no", "No"], ["medias", "A medias"], ["si", "Sí"]] },
-  { k: "agua", t: "¿De qué color es tu orina?", o: [["clara", "Clara"], ["amarilla", "Amarilla"], ["oscura", "Oscura"]] },
+  { k: "plan", t: "Ayer, ¿comiste todo lo de tu plan?", o: [["no", "Mucho menos"], ["medias", "Un poco menos"], ["si", "Completo"]] },
+  { k: "agua", t: "¿De qué color es tu orina?", o: [["clara", "Amarillo claro"], ["amarilla", "Amarilla"], ["oscura", "Amarillo oscuro"], ["cafe", "Café o rojiza"]], tono: { clara: "#f8f0a4", amarilla: "#f0d23c", oscura: "#c58a12", cafe: "#7b3a1c" }, largo: 1,
+    nota: "Amarilla es normal. Fíjate en el chorro: el agua de la taza la aclara, y algunas vitaminas la pintan más.", extra: { k: "sed", si: "oscura", t: "¿También tienes sed?", o: [["si", "Sí"], ["no", "No"]] } },
   { k: "estres", t: "¿Cuánto estrés traes hoy?", o: [["bajo", "Bajo"], ["medio", "Medio"], ["alto", "Alto"]] },
   { k: "agujetas", t: "¿Tienes dolor muscular por entrenar?", o: [["nada", "No"], ["ligero", "Ligero"], ["fuerte", "Fuerte"]], zonas: "zonasMusculo", z: ["pierna", "espalda", "empuje", "brazos", "core"], sin: "nada" },
   { k: "dolor", t: "¿Tienes alguna molestia o lesión?", o: [[0, "No"], [2, "Leve"], [4, "Media"], [7, "Fuerte"]], campo: "f-dolor", zonas: "zonasDolor", z: ["hombro", "codo", "lumbar", "cadera", "rodilla", "tobillo"], sin: 0 },
@@ -95,7 +97,8 @@ function valor(q){ var v = datos().manual[q.k]; if(q.campo && campo(q.campo) !==
 function chips(q, z){ return '<div class="ct-zonas" role="group" aria-label="¿Dónde?"><span>¿Dónde?</span>' + q.z.map(function(k){ var n = Contraste.ZONAS[k]; return '<button type="button" data-zona="' + k + '" data-de="' + q.zonas + '" aria-pressed="' + (z.indexOf(k) >= 0) + '">' + n.charAt(0).toUpperCase() + n.slice(1) + "</button>"; }).join("") + "</div>"; }
 function pregunta(q){
   var v = valor(q);
-  return '<div class="ct-q' + (q.largo ? " largo" : "") + '"><p id="ct-' + q.k + '">' + q.t + '</p><div class="ct-op" role="group" aria-labelledby="ct-' + q.k + '" style="--n:' + q.o.length + '">' + q.o.map(function(o){ return '<button type="button" data-q="' + q.k + '" data-v="' + o[0] + '" aria-pressed="' + (String(v) === String(o[0])) + '">' + o[1] + "</button>"; }).join("") + "</div>" +
+  return '<div class="ct-q' + (q.largo ? " largo" : "") + '"><p id="ct-' + q.k + '">' + q.t + '</p><div class="ct-op" role="group" aria-labelledby="ct-' + q.k + '" style="--n:' + q.o.length + '">' + q.o.map(function(o){ return '<button type="button" data-q="' + q.k + '" data-v="' + o[0] + '" aria-pressed="' + (String(v) === String(o[0])) + '">' + (q.tono ? '<i style="background:' + q.tono[o[0]] + '"></i>' : "") + o[1] + "</button>"; }).join("") + "</div>" + (q.nota ? '<p class="ct-nota">' + q.nota + "</p>" : "") +
+    (q.extra && v === q.extra.si ? '<div class="ct-zonas" role="group" aria-label="' + q.extra.t + '"><span>' + q.extra.t + "</span>" + q.extra.o.map(function(o){ return '<button type="button" data-extra="' + q.extra.k + '" data-v="' + o[0] + '" aria-pressed="' + (datos().manual[q.extra.k] === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div>" : "") +
     (q.zonas && v !== undefined && String(v) !== String(q.sin) ? chips(q, datos().manual[q.zonas] || []) : "") + "</div>";
 }
 function formulario(){
@@ -151,9 +154,14 @@ document.addEventListener("click", function(ev){
     var q = P.filter(function(x){ return x.k === b.dataset.q; })[0], v = q.o.filter(function(o){ return String(o[0]) === b.dataset.v; })[0][0];
     d.manual[q.k] = v; if(q.campo){ $(q.campo).value = v; refreshCheckinMetrics(); }
     if(q.zonas && String(v) === String(q.sin)) delete d.manual[q.zonas];
+    if(q.extra && v !== q.extra.si) delete d.manual[q.extra.k];
     guarda(d); y = '[data-q="' + q.k + '"][data-v="' + v + '"]';
     var caja = b.closest(".ct-q"); caja.outerHTML = pregunta(q); updateRow(); var f = document.querySelector("#contrasteHoy " + y); if(f) f.focus({ preventScroll: true });
     return;
+  }
+  if(b.dataset.extra){
+    d.manual[b.dataset.extra] = b.dataset.v; guarda(d); updateRow();
+    b.parentNode.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); return;
   }
   if(b.dataset.zona){
     var z = d.manual[b.dataset.de] || []; z = z.indexOf(b.dataset.zona) >= 0 ? z.filter(function(k){ return k !== b.dataset.zona; }) : z.concat(b.dataset.zona);
