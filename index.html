@@ -1417,7 +1417,7 @@ section.panel.vecino:not(.corrido) .deck-block{content-visibility:auto;contain-i
 /* Puerta (24 Dic 2026): paisaje a pantalla completa y panel de vidrio.
    El anillo avanza un cuarto por cada dígito. El campo es UNO solo,
    transparente sobre las cuatro casillas. */
-#gate{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr) 340px;gap:0 56px;padding:40px clamp(32px,6vw,96px) 56px;background:#0c1d40 url("marca/fondo-app-ancho.jpg") 100% 35%/cover no-repeat;color:#fff}
+#gate{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr) 340px;gap:0 56px;padding:40px clamp(32px,6vw,96px) 56px;background:#0c1d40 url("marca/fondo-app-ancho.jpg?v=2") 100% 35%/cover no-repeat;color:#fff}
 #gate::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,16,40,.08) 0%,rgba(6,16,40,0) 40%,rgba(6,16,40,.28) 100%)}
 .gate-brand{grid-column:1/-1}.gate-brand .logo{height:44px}
 .gate-hola{align-self:end;margin:0;padding-bottom:6px}
@@ -1446,7 +1446,7 @@ section.panel.vecino:not(.corrido) .deck-block{content-visibility:auto;contain-i
 #gate .gate-bio-btn{margin-top:8px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.26)}
 #gate .btn:focus-visible{outline:3px solid #e2ba55;outline-offset:3px}
 @media(max-width:900px){
-  #gate{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;padding:18px 14px 14px;--luces:152px;background-image:url("marca/fondo-app-alto.jpg");background-position:center min(0px,max(100svh - 210vw,var(--luces) - 40vw))}
+  #gate{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;padding:18px 14px 14px;--luces:152px;background-image:url("marca/fondo-app-alto.jpg?v=2");background-position:center min(0px,max(100svh - 210vw,var(--luces) - 40vw))}
   .gate-brand,.gate-hola{padding-left:6px}
   .gate-brand .logo{height:36px}
   .gate-hola{align-self:start;padding-top:14px;padding-bottom:12px}
@@ -1476,12 +1476,12 @@ section.panel.vecino:not(.corrido) .deck-block{content-visibility:auto;contain-i
 @media(max-width:500px) and (max-height:600px){.gate-marks i{height:42px}.gate-error{margin:5px 0}}
 /* Misma imagen en varias versiones: en cada tamaño de ventana solo están
    apagadas las lámparas que quedarían detrás del logotipo. */
-@media(min-width:1500px) and (max-aspect-ratio:19/10){#gate{background-image:url("marca/fondo-app-pantalla.jpg")}}
-@media(min-width:901px) and (max-width:1499px){#gate{background-image:url("marca/fondo-app-laptop.jpg")}}
-@media(min-width:901px) and (max-aspect-ratio:31/20){#gate{background-image:url("marca/fondo-app-tableta.jpg")}}
+@media(min-width:1500px) and (max-aspect-ratio:19/10){#gate{background-image:url("marca/fondo-app-pantalla.jpg?v=2")}}
+@media(min-width:901px) and (max-width:1499px){#gate{background-image:url("marca/fondo-app-laptop.jpg?v=2")}}
+@media(min-width:901px) and (max-aspect-ratio:31/20){#gate{background-image:url("marca/fondo-app-tableta.jpg?v=2")}}
 /* De pie, la imagen alta. Teléfono acostado: panel a la derecha. */
-@media(min-width:901px) and (max-aspect-ratio:1/1){#gate{background-image:url("marca/fondo-app-alto.jpg");background-size:cover;background-position:center min(0px,max(100svh - 210vw,110px - 40vw))}}
-@media(min-width:600px) and (max-width:900px) and (max-height:500px){#gate{background-image:url("marca/fondo-app-acostado.jpg");background-position:center 20%}.gate-hola{display:none}.gate-panel{max-width:270px;margin:0 0 0 auto}}
+@media(min-width:901px) and (max-aspect-ratio:1/1){#gate{background-image:url("marca/fondo-app-alto.jpg?v=2");background-size:cover;background-position:center min(0px,max(100svh - 210vw,110px - 40vw))}}
+@media(min-width:600px) and (max-width:900px) and (max-height:500px){#gate{background-image:url("marca/fondo-app-acostado.jpg?v=2");background-position:center 20%}.gate-hola{display:none}.gate-panel{max-width:270px;margin:0 0 0 auto}}
 /* Sesión guardada: quién entra, junto al anillo */
 .gate-quien{min-width:0;flex:1 1 auto}
 .gate-quien b{display:block;font-size:19px;font-weight:400;letter-spacing:-.02em;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
