@@ -164,7 +164,21 @@
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:var(--borde);border-radius:3px}
   ::-webkit-scrollbar-track{background:transparent}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicx">
+<style>
+  /* Ficha de la simulación: de dónde sale lo que se ve */
+  html #infoIdeal{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;margin:0;border:0;border-radius:50%;background:var(--elegido);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3}
+  html #infoIdeal[hidden]{display:none}
+  html #infoIdeal::before{content:"";position:absolute;inset:-7px;border-radius:50%} /* área de toque de 44 px */
+  html #infoIdeal.aviso::after{content:"";position:absolute;top:-2px;right:-2px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:#e08a00;border:2px solid var(--pantalla)}
+  #infoIdealHoja{position:absolute;top:48px;right:10px;width:min(340px,calc(100% - 20px));max-height:calc(100% - 58px);overflow-y:auto;box-sizing:border-box;padding:14px 16px;background:#fff;color:var(--text);border:1px solid var(--borde);border-radius:3px;box-shadow:0 6px 20px rgba(16,35,60,.22);font-size:12.5px;line-height:1.45;z-index:4}
+  #infoIdealHoja[hidden]{display:none}
+  #infoIdealHoja b.t{display:block;font-size:13.5px;font-weight:600;margin-bottom:8px}
+  #infoIdealHoja dl{display:grid;grid-template-columns:max-content 1fr;gap:5px 12px;margin:0}
+  #infoIdealHoja dt{color:var(--muted)} #infoIdealHoja dd{margin:0}
+  #infoIdealHoja p{margin:10px 0 0;padding-top:9px;border-top:1px solid var(--line)}
+  #infoIdealHoja p.av{color:#7a4600}
+</style>
+<link rel="stylesheet" href="estilo.css?v=24dicy">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
@@ -216,13 +230,15 @@
             <option value="auto" title="Según el movimiento">Automático</option><option value="6">6 Hz, fijo</option></select></div>
         <div class="campo ancho"><div class="par"><button id="reproducirIdeal" type="button" title="Se mueve aquí y llena las gráficas; no necesita video">Reproducir ideal</button><button class="sec" id="verIdeal" type="button" title="Abre la técnica ideal en Análisis Vectorial">Análisis Vectorial</button></div></div>
       </div>
-      <div id="visor" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div id="visor" style="position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="escena" id="escena">
         <video id="v" playsinline loop muted></video>
         <canvas class="overlay" id="ov"></canvas>
         <p id="sinVideo">Elige un video de perfil o de frente</p>
       </div>
       <canvas id="mecanismo" width="460" height="460" style="width:100%;height:100%;min-width:0;background:var(--pantalla);border:1px solid var(--line);border-radius:3px"></canvas>
+      <button id="infoIdeal" type="button" hidden aria-expanded="false" aria-controls="infoIdealHoja" aria-label="Sobre esta simulación" title="Sobre esta simulación"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="6.4" r="1.6" fill="currentColor"/><path d="M12 10.8v7.4" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+      <div id="infoIdealHoja" role="dialog" aria-label="Sobre esta simulación" hidden></div>
       </div>
       <div id="recorte" hidden>
         <div class="recorteFila"><span id="recorteTxt"></span><button class="sec" id="recorteTodo" type="button">Todo</button></div>
@@ -299,15 +315,15 @@
 <div id="contraste" hidden style="line-height:1.5;font-size:13px;margin-top:12px;padding-top:12px;border-top:1px solid #b9cbdf;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=24dicx"></script>
-<script src="lector-video.js?v=24dicx"></script>
-<script src="apoyos.js?v=24dicx"></script>
-<script src="movimientos.js?v=24dicx"></script>
-<script src="biblioteca-movimientos.js?v=24dicx"></script>
-<script src="graficas.js?v=24dicx"></script>
-<script src="cinetica-hml.js?v=24dicx"></script>
-<script src="frente-base.js?v=24dicx"></script>
-<script src="frente-panel.js?v=24dicx"></script>
+<script src="perfil-atleta.js?v=24dicy"></script>
+<script src="lector-video.js?v=24dicy"></script>
+<script src="apoyos.js?v=24dicy"></script>
+<script src="movimientos.js?v=24dicy"></script>
+<script src="biblioteca-movimientos.js?v=24dicy"></script>
+<script src="graficas.js?v=24dicy"></script>
+<script src="cinetica-hml.js?v=24dicy"></script>
+<script src="frente-base.js?v=24dicy"></script>
+<script src="frente-panel.js?v=24dicy"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const video = $("v"); let v = video, ideal = null; // en modo ideal, v es un reproductor simulado
@@ -435,7 +451,7 @@ function controlCalidad(){
   return {estado,r};
 }
 function pintarCalidad(){
-  const el=$("calidad"); el.textContent=""; if(ideal&&deFrente()){ const R=analisisFrente(); el.textContent=ideal.texto+(R&&R.porque?"Sin momentos de frente: "+R.porque+".":""); return; } if(ideal){ calcularCinetica(); el.textContent=ideal.texto+(ideal.sinFuerzas?"Sin momentos ni fuerzas: "+ideal.sinFuerzas+".":!calculable()?"Para momentos y fuerzas "+faltaCinetica()+".":ideal.fuera>.05?"El equilibrio sale del apoyo en "+Math.round(ideal.fuera*100)+"% del gesto: toma los momentos como aproximados.":""); return; }
+  const el=$("calidad"); el.textContent=""; if(ideal){ fichaIdeal(); return; }
   const q=controlCalidad(); if(!q) return;
   const col={ok:"#12693a",aviso:"#7a4600",falla:"#b0183d",sd:"#38506b"}, pre={ok:"Bien",aviso:"Aviso",falla:"Falla",sd:"Sin dato"};
   const t=document.createElement("b"); t.textContent="Control de Calidad: "+q.estado;
@@ -1289,10 +1305,9 @@ async function reproducirIdeal(seguir){
     const pausado=igual&&v.paused, fase=igual?v.currentTime/antes.dur%1:0;
     ideal=Object.assign(d,{mov,motor,video:antes?antes.video:videoGuardado,ultimo:0});
     const n=d.frames.length, i0=d.frames.findIndex(f=>f.t>=0), i1=n-1-[...d.frames].reverse().findIndex(f=>f.t<=d.fin); ideal.tramo=[i0,i1];
-    ideal.texto=d.nombre+": "+d.nota+", con "+d.medidas+(d.F>0?" y "+Math.round(d.F*10)/10+" kg":d.sinPeso?", con el peso del cuerpo":", sin carga declarada")+". Es una simulación, no una medición. ";
     v={currentTime:fase*d.dur,paused:pausado,playbackRate:velocidades[vi],duration:d.fin,videoWidth:1000,videoHeight:1000,clientWidth:1,clientHeight:1,style:{},src:"",play(){this.paused=false;},pause(){this.paused=true;}};
     frames=d.frames; pasoCuadro=1/60; cineticaCache=null; rotularLado(false); window.__repsHML=d.marcas.map(t=>({t}));
-    vistaIdeal(true); $("estado").textContent="Técnica ideal de "+d.nombre+", "+d.dur.toFixed(1)+" s por repetición.";
+    vistaIdeal(true); $("estado").textContent="";
     if(!igual) { const c=$("visor").closest(".card"), y=$("visor").getBoundingClientRect().top-c.getBoundingClientRect().top-60; innerWidth>760&&c.scrollHeight>c.clientHeight?c.scrollBy({top:y,behavior:"smooth"}):$("visor").scrollIntoView({block:"center",behavior:"smooth"}); }
     dibujar(); pintarCalidad(); grafica();
   }catch(e){ if(turno===pedidoIdeal) $("estado").textContent="No se pudo reproducir la técnica ideal: "+e.message+"."; }
@@ -1300,7 +1315,31 @@ async function reproducirIdeal(seguir){
 const calculable=()=>parseFloat($("masa").value)>0&&!!$("sexo").value;
 let videoGuardado=null;
 function guardarVideo(){ videoGuardado={frames,pasoCuadro,ladoDerecho,reps:window.__repsHML,estado:$("estado").textContent,campos:CAMPOS_VIDEO.map(id=>$(id).value),ocultos:["recorte","verVeredicto","aVectorial"].map(id=>$(id).hidden)}; }
+/* Ficha de la simulación: qué técnica es, con qué cuerpo y qué peso se armó y
+   qué tan en serio tomar los números. Vive tras el botón «i»; un punto ámbar
+   en el botón avisa cuando falta algo o hay que leerlos con reserva. */
+let firmaFicha="";
+function fichaIdeal(){
+  const f=deFrente(), R=f?analisisFrente():(calcularCinetica(),null), av=[], n=x=>Math.round(x*10)/10+" kg";
+  const objetivo=ideal.nota.replace(/\s*\(supone[^)]*\)/,"").replace(/^por geometría/,"la postura que permiten las medidas del cuerpo").split(" · "), supone=(ideal.nota.match(/\(supone ([^)]*)\)/)||[])[1];
+  const peso=ideal.F>0?n(ideal.F):ideal.sinPeso?"solo el del cuerpo":"sin declarar";
+  if(!(ideal.F>0)&&!ideal.sinPeso) av.push(supone?"Falta la carga. La postura se buscó como si cargaras "+supone+", pero las fuerzas se calculan sin ella. Escribe los kg en «Carga externa».":"Falta la carga: las fuerzas son solo las del cuerpo. Escribe los kg en «Carga externa».");
+  if(f){ if(R&&R.porque) av.push("Sin momentos de frente: "+R.porque+"."); }
+  else if(ideal.sinFuerzas) av.push("Sin momentos ni fuerzas: "+ideal.sinFuerzas+".");
+  else if(!calculable()) av.push("Para momentos y fuerzas, "+faltaCinetica()+".");
+  else if(ideal.fuera>.05) av.push("En "+Math.round(ideal.fuera*100)+"% del movimiento el equilibrio cae fuera del apoyo: ahí los momentos son aproximados.");
+  const k=JSON.stringify([ideal.mov,ideal.nota,ideal.medidas,ideal.dur,peso,av]); if(k===firmaFicha) return; firmaFicha=k;
+  const h=$("infoIdealHoja"), nodo=(t,x,c)=>{ const e=document.createElement(t); e.textContent=x; if(c) e.className=c; return e; }, dl=document.createElement("dl"); h.textContent="";
+  for(const [a,b] of [["Busca",objetivo.join(", ")],["Cuerpo",ideal.medidas.replace(/^./,x=>x.toUpperCase())],["Peso",peso[0].toUpperCase()+peso.slice(1)],["Ritmo",ideal.dur.toFixed(1)+" s por repetición"]]) dl.append(nodo("dt",a),nodo("dd",b[0].toUpperCase()+b.slice(1)));
+  h.append(nodo("b","Técnica ideal: "+ideal.nombre,"t"),dl,...av.map(t=>nodo("p",t,"av")),nodo("p","Es una simulación con estos datos, no una medición tuya."));
+  const b=$("infoIdeal"), t=av.length?"Sobre esta simulación: hay un aviso":"Sobre esta simulación"; b.classList.toggle("aviso",!!av.length); b.title=t; b.setAttribute("aria-label",t);
+}
+const abrirFicha=si=>{ $("infoIdealHoja").hidden=!si; $("infoIdeal").setAttribute("aria-expanded",si); };
+$("infoIdeal").addEventListener("click",()=>abrirFicha($("infoIdealHoja").hidden));
+document.addEventListener("pointerdown",e=>{ if(!$("infoIdealHoja").hidden&&!e.target.closest("#infoIdeal,#infoIdealHoja")) abrirFicha(false); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("infoIdealHoja").hidden){ abrirFicha(false); $("infoIdeal").focus(); } });
 function vistaIdeal(si){
+  $("infoIdeal").hidden=!si; if(!si) abrirFicha(false);
   $("escena").style.display=si?"none":""; $("mecanismo").style.gridColumn=si?"1/-1":""; $("mecanismo").style.height=si?"min(46vh,460px)":"100%";
   $("reproducirIdeal").classList.toggle("sec",si);
   $("idealPausa").hidden=$("idealCerrar").hidden=!si; $("procesar").hidden=si; $("idealPausa").textContent=v.paused?"Reproducir":"Pausar";
