@@ -1955,10 +1955,13 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
 <script src="contraste-motor.js?v=25dicb"></script>
 <script src="contraste-vista.js?v=25dicb"></script>
 <script>
+/* `nivel` decide cómo se le explican los movimientos (instrucciones.js).
+   Lo fijó Lenin el 25 Dic 2026; si la hoja trae «Nivel», manda la hoja.
+   Sin valor no se inventa: esos atletas leen el texto Intermedio. */
 var ATHLETES = {
   lenin: {
     name: "Lenin Santana", short: "Lenin", ini: "LS", role: "Atleta",
-    profile: { disciplina:"HYROX · Atleta híbrido", peso:"", estatura:"", edad:"", sexo:"", fechaNacimiento:"", categoriaHyrox:"", anosEntrenando:"", objetivo:"", fcMax:"", modeloReloj:"", fcReposo:"43 ppm", fcReposoAt:"6 dic · 6:42", vo2:"Sin estimación aún", vo2At:"", altitud:"2,150 m", altitudLugar:"Ciudad de México", foco:"Diciembre 2026 · Hipertrofia" },
+    profile: { nivel:"Avanzado", disciplina:"HYROX · Atleta híbrido", peso:"", estatura:"", edad:"", sexo:"", fechaNacimiento:"", categoriaHyrox:"", anosEntrenando:"", objetivo:"", fcMax:"", modeloReloj:"", fcReposo:"43 ppm", fcReposoAt:"6 dic · 6:42", vo2:"Sin estimación aún", vo2At:"", altitud:"2,150 m", altitudLugar:"Ciudad de México", foco:"Diciembre 2026 · Hipertrofia" },
     week: [
       {dow:"Lunes", cls:"gym", title:"Gym — Pecho + deltoide anterior + core/oblicuos", desc:"Principal: bench press. Accesorios: pectoral, deltoide anterior y trabajo de core / oblicuos.", tags:[],
        detail:{objetivo:"hipertrofia", volumen:"", intensidad:"",
@@ -2070,7 +2073,7 @@ var ATHLETES = {
   },
   temo: {
     name: "Temo Girón", short: "Temo", ini: "TG", role: "Atleta",
-    profile: { disciplina:"HYROX", peso:"", estatura:"", edad:"", sexo:"", fechaNacimiento:"", categoriaHyrox:"", anosEntrenando:"", objetivo:"", fcMax:"", modeloReloj:"", fcReposo:"", vo2:"", altitud:"", foco:"Sesiones de Entrenamiento · Diciembre 2026" },
+    profile: { nivel:"Intermedio-avanzado", disciplina:"HYROX", peso:"", estatura:"", edad:"", sexo:"", fechaNacimiento:"", categoriaHyrox:"", anosEntrenando:"", objetivo:"", fcMax:"", modeloReloj:"", fcReposo:"", vo2:"", altitud:"", foco:"Sesiones de Entrenamiento · Diciembre 2026" },
     week: null
   },
   ricardo: {
@@ -7417,7 +7420,7 @@ function loadPerfilHoja_(){
   function pinta(estado){ a.perfilEstado = estado; if(sigue()) renderProfile(); }
   pinta("cargando");
   return pide("perfilAtleta").then(function(d){
-    if(d && d.ok && d.perfil){ if(sigue()) Object.keys(d.perfil).forEach(function(k){ a.profile[k] = d.perfil[k] == null ? "" : d.perfil[k]; }); return true; }
+    if(d && d.ok && d.perfil){ if(sigue()) Object.keys(d.perfil).forEach(function(k){ if(k === "nivel" && !/[a-z]/i.test(String(d.perfil[k] || "").replace(/sin dato/i, ""))) return; a.profile[k] = d.perfil[k] == null ? "" : d.perfil[k]; }); return true; }
     return pide("perfilVectorial").then(function(v){
       if(!v || !v.ok || !v.perfil) throw new Error("perfil");
       if(sigue()){ a.profile.peso = v.perfil.masaKg || ""; a.profile.estatura = v.perfil.alturaCm || ""; a.profile.sexo = v.perfil.sexo || ""; }

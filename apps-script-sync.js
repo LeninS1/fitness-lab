@@ -1583,9 +1583,9 @@ var CAMPOS_PERFIL_ = [
 ];
 // Lo que la app ya mostraba escrito en su código: pasa a la hoja al crear el renglón.
 var PERFIL_INICIAL_ = {
-  lenin: { disciplina: 'HYROX · Atleta híbrido', foco: 'Diciembre 2026 · Hipertrofia' },
+  lenin: { nivel: 'Avanzado', disciplina: 'HYROX · Atleta híbrido', foco: 'Diciembre 2026 · Hipertrofia' },
   sebastian: { disciplina: 'HYROX' },
-  temo: { disciplina: 'HYROX' },
+  temo: { nivel: 'Intermedio-avanzado', disciplina: 'HYROX' },
   ricardo: { disciplina: 'HYROX' },
   marc: { disciplina: 'Gym' }
 };

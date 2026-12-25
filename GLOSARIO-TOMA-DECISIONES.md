@@ -116,9 +116,9 @@ sesiones ya escritas.
 
 | Atleta | Categoría de nivel de instrucción | Días de entrenamiento | Activación de rep válida como control |
 |---|---|---|---|
-| Lenin | sin dato | sin dato | sin dato |
+| Lenin | Avanzado (Lenin, 25 Dic 2026) | sin dato | sin dato |
 | Sebastián Santana | sin dato | sin dato | sin dato |
-| Temo Girón | sin dato | sin dato | sin dato |
+| Temo Girón | Intermedio-avanzado (Lenin, 25 Dic 2026) | sin dato | sin dato |
 | Ricardo Madrid | sin dato | sin dato | sin dato |
 | Marc Faucon | sin dato | sin dato | sin dato |
 
