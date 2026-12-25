@@ -136,7 +136,20 @@ a{min-height:44px;display:inline-flex;align-items:center}
 .food-menus{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .food-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 6px}
 .food-toolbar .profile-metrics-status{flex:1 1 220px}
-.food-pdf-link{font-size:13px;font-weight:800}
+.food-pdf-link{text-decoration:none}
+.food-pdf-link[hidden],.food-head[hidden],.food-tips[hidden],.food-toolbar .profile-metrics-status:empty{display:none}
+@media(max-width:480px){.food-toolbar .btn{flex:1 1 auto;justify-content:center;padding-left:10px;padding-right:10px;gap:6px}.food-toolbar{gap:8px}}
+.food-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px;margin:0 0 14px}
+.food-head p{margin:0;font-size:16px;font-weight:700;color:var(--ink)}
+.food-head p span{color:var(--muted);font-weight:600}
+.food-head time{font-size:13px;font-weight:600;color:var(--muted)}
+.food-tips{list-style:none;margin:16px 0;padding:0;display:grid;gap:8px}
+.food-tips li{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.food-tips svg{width:36px;height:36px;padding:8px;box-sizing:border-box;border-radius:10px;background:var(--surface3);color:var(--ink);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.food-tips b{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 2px}
+.food-tips div>span{font-size:15px;line-height:1.5;color:var(--ink)}
+.food-avoid{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.food-avoid i{font-style:normal;font-size:13.5px;font-weight:600;padding:4px 10px;border-radius:8px;background:var(--surface3);color:var(--ink)}
 @media(max-width:700px){.food-menus{grid-template-columns:1fr}}
 
 section.panel{display:none}
@@ -1807,14 +1820,18 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
        en su cuenta) o este estado vacío. -->
   <section class="panel" id="panel-alimentacion">
     <div class="card">
-      <p class="sub" id="foodSub">Plan de Luis Angel Villafranco</p>
+      <div class="food-head" id="foodHead" hidden>
+        <p><span>Nutriólogo:</span> <strong id="foodNutri"></strong></p>
+        <time id="foodDate"></time>
+      </div>
       <div class="food-toolbar">
         <button class="btn btn-ghost profile-metrics-btn" id="btnUpdateNutrition" type="button">Actualizar alimentación</button>
-        <a class="food-pdf-link" id="foodPdfLink" href="#" target="_blank" rel="noopener" hidden>Ver PDF del plan</a>
+        <a class="btn btn-ghost profile-metrics-btn food-pdf-link" id="foodPdfLink" href="#" target="_blank" rel="noopener" hidden>Ver PDF del plan</a>
         <span class="profile-metrics-status" id="nutritionStatus" role="status" aria-live="polite"></span>
       </div>
       <div class="food-macros" id="foodMacros"></div>
       <p class="sub" id="foodNotes">Sin plan cargado todavía. Pulsa «Actualizar alimentación» para leer el PDF más reciente de tu subcarpeta Plan de alimentación.</p>
+      <ul class="food-tips" id="foodTips" hidden></ul>
       <p class="sub" id="foodComp" hidden></p>
     </div>
     <div class="card" id="foodMenusCard" hidden>
@@ -6185,7 +6202,7 @@ function applyWatchMetrics(m){
    llama al Apps Script (action=getNutritionPlan, con el código del
    atleta) y el script busca el PDF más reciente en la subcarpeta
    «Plan de alimentación» DE ESE atleta, lo convierte a texto y lo
-   parsea con el formato fijo de Luis Angel Villafranco. Aquí solo
+   parsea, incluido el nombre de su nutriólogo. Aquí solo
    se plasma lo que devuelva, en el mismo formato de siempre
    (macros, notas, composición, Menú 1 y Menú 2), y se guarda en
    caché por atleta. Si el script desplegado aún no trae la acción
@@ -6256,11 +6273,12 @@ function fmtFechaPlan_(iso){
 }
 function clearNutritionPanel_(){
   /* Estado vacío honesto: ningún resto del atleta anterior. */
-  var sub = $("foodSub"), macros = $("foodMacros"), notes = $("foodNotes"),
+  var head = $("foodHead"), tips = $("foodTips"), macros = $("foodMacros"), notes = $("foodNotes"),
       comp = $("foodComp"), menus = $("foodMenus"),
       menusCard = $("foodMenusCard"), link = $("foodPdfLink"),
       st = $("nutritionStatus");
-  if(sub) sub.textContent = "Plan de Luis Angel Villafranco";
+  if(head) head.hidden = true;
+  if(tips){ tips.innerHTML = ""; tips.hidden = true; }
   if(macros) macros.innerHTML = "";
   if(notes){ notes.textContent = "Sin plan cargado todavía. Pulsa «Actualizar alimentación» para leer el PDF más reciente de tu subcarpeta Plan de alimentación."; notes.hidden = false; }
   if(comp){ comp.textContent = ""; comp.hidden = true; }
@@ -6274,12 +6292,17 @@ function renderNutritionPlan(data){
   if(!plan) return false;
   /* Aislamiento duro: un plan de otro atleta jamás se plasma. */
   if(data.athlete && data.athlete !== current) return false;
-  var sub = $("foodSub"), macros = $("foodMacros"), notes = $("foodNotes"),
+  var head = $("foodHead"), tips = $("foodTips"), macros = $("foodMacros"), notes = $("foodNotes"),
       comp = $("foodComp"), menus = $("foodMenus"), link = $("foodPdfLink");
   if(!macros || !menus) return false;
-  if(sub) sub.textContent = "Plan de Luis Angel Villafranco" +
-    (plan.fechaPlan ? " · " + fmtFechaPlan_(plan.fechaPlan) : "") +
-    (data.file && data.file.name ? " · " + data.file.name : "");
+  /* El nombre del nutriólogo lo detecta el proceso que lee el PDF de
+     cada atleta (find_nutritionist en actualizar_alimentacion.py).
+     Aquí nunca va escrito: si no se detectó, se dice «sin dato». */
+  if(head){
+    $("foodNutri").textContent = plan.nutriologo || "sin dato";
+    $("foodDate").textContent = plan.fechaPlan ? "Plan del " + fmtFechaPlan_(plan.fechaPlan) : "";
+    head.hidden = false;
+  }
   function macro(label, value, unit){
     return '<div class="food-macro"><span>' + esc(label) + '</span><b>' +
       esc(value ? (value + " " + unit) : "sin dato") + '</b></div>';
@@ -6289,13 +6312,21 @@ function renderNutritionPlan(data){
     macro("Carbohidratos", plan.carbos, "g") +
     macro("Proteína", plan.proteina, "g") +
     macro("Grasas", plan.grasas, "g");
-  if(notes){
+  if(notes) notes.hidden = true;
+  if(tips){
+    var tip = function(trazo, titulo, cuerpo){
+      return '<li><svg viewBox="0 0 24 24" aria-hidden="true">' + trazo + '</svg><div><b>' + titulo + '</b>' + cuerpo + '</div></li>';
+    };
     var n = [];
-    if(plan.agua) n.push("Agua: " + plan.agua + " L al día mínimo.");
-    if(plan.suplementos) n.push(plan.suplementos);
-    if(plan.evitar) n.push("Evitar: " + plan.evitar + ".");
-    notes.innerHTML = n.map(esc).join("<br>");
-    notes.hidden = !n.length;
+    if(plan.agua) n.push(tip('<path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/>', "Agua",
+      "<span>" + esc(plan.agua) + " L al día como mínimo</span>"));
+    if(plan.suplementos) n.push(tip('<path d="M7 9h10v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM8 3h8v6H8zM7 14h10"/>', "Suplementos",
+      "<span>" + esc(plan.suplementos) + "</span>"));
+    if(plan.evitar) n.push(tip('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>', "Evitar",
+      '<div class="food-avoid">' + String(plan.evitar).split(/\s*,\s*/).filter(Boolean)
+        .map(function(x){ return "<i>" + esc(x) + "</i>"; }).join("") + "</div>"));
+    tips.innerHTML = n.join("");
+    tips.hidden = !n.length;
   }
   if(comp){
     var c = [];
@@ -6362,6 +6393,9 @@ function renderNutritionPlan(data){
   }
   return true;
 }
+/* Un plan guardado antes del 25 Dic 2026 no trae el campo: el PDF
+   debe volver a leerse. Vacío = se buscó y no apareció. */
+function nutriologoLeido_(plan){ return !!plan && typeof plan.nutriologo === "string"; }
 var nutritionLoadInFlight_ = {};
 function loadDepositedNutrition_(athlete){
   /* Al entrar a Alimentación se lee el plan ya depositado por el
@@ -6383,9 +6417,8 @@ function loadDepositedNutrition_(athlete){
         data.athlete = athlete;
         try { localStorage.setItem(nutritionCacheKey_(athlete), JSON.stringify(data)); } catch(e){}
         var st = $("nutritionStatus");
-        if(st) st.textContent = "Plan actualizado desde " +
-          (data.file ? data.file.name : "el PDF") +
-          (data.file && data.file.updated ? " (" + data.file.updated + ")" : "") + ".";
+        if(st) st.textContent = nutriologoLeido_(data.plan) ? ""
+          : "Pulsa «Actualizar alimentación» para leer el nombre del nutriólogo en tu PDF.";
       }
     })
     .catch(function(){ delete nutritionLoadInFlight_[athlete]; });
@@ -6450,15 +6483,12 @@ function updateNutrition(){
       }
       var link = $("foodPdfLink");
       if(link && data.file && data.file.url){ link.href = data.file.url; link.hidden = false; }
-      if(data.plan && renderNutritionPlan(data)){
+      if(data.plan && renderNutritionPlan(data) && (nutriologoLeido_(data.plan) || !data.file)){
         data.athlete = athleteAtStart;
         try { localStorage.setItem(nutritionCacheKey_(athleteAtStart), JSON.stringify(data)); } catch(e){}
         finish(data.partial
-          ? "Plan actualizado desde " + (data.file ? data.file.name : "el PDF") +
-            (data.file && data.file.updated ? " (" + data.file.updated + ")" : "") +
-            ", con datos faltantes: " + ((data.plan.missing || []).join(", ") || "revisar el PDF") + "."
-          : "Plan actualizado desde " + (data.file ? data.file.name : "el PDF") +
-            (data.file && data.file.updated ? " (" + data.file.updated + ")" : "") + ".");
+          ? "Plan actualizado, con datos faltantes: " + ((data.plan.missing || []).join(", ") || "revisar el PDF") + "."
+          : "Plan actualizado.");
         return;
       }
       if(data.file){
@@ -6466,7 +6496,7 @@ function updateNutrition(){
            aun con manifiesto correcto (14 Dic 2026). Ruta robusta:
            disparar el workflow que baja el PDF, lo parsea en Python
            y deposita el plan; aquí se espera y se vuelve a leer. */
-        setStatus("Se encontró " + data.file.name + ". Procesándolo…");
+        setStatus("Leyendo tu PDF…");
         var payload = { action: "triggerNutritionWorkflow", athlete: athleteAtStart, code: sessionCode || "" };
         syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
           .then(function(trig){
@@ -6488,11 +6518,10 @@ function updateNutrition(){
               syncFetchJson(syncActionUrl("getNutritionPlan"))
                 .then(function(d2){
                   if(current !== athleteAtStart) return;
-                  if(d2 && d2.plan && renderNutritionPlan(d2)){
+                  if(d2 && nutriologoLeido_(d2.plan) && renderNutritionPlan(d2)){
                     d2.athlete = athleteAtStart;
                     try { localStorage.setItem(nutritionCacheKey_(athleteAtStart), JSON.stringify(d2)); } catch(e){}
-                    finish("Plan actualizado desde " + (d2.file ? d2.file.name : data.file.name) +
-                      (d2.file && d2.file.updated ? " (" + d2.file.updated + ")" : "") + ".");
+                    finish("Plan actualizado.");
                     return;
                   }
                   if(tries >= 18){

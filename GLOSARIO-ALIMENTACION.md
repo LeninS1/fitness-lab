@@ -5,11 +5,21 @@ Dueño único de las reglas del plan de alimentación en la app.
 ## Fuente y depósito
 
 - Cada atleta tiene su subcarpeta «Plan de alimentación» en Drive; el
-  PDF más reciente de Villafranco se parsea
+  PDF más reciente se parsea
   (`alimentacion/actualizar_alimentacion.py`, espejo
   `parseNutritionText_` en `apps-script-sync.js`) y se deposita como
   JSON en la pestaña «Alimentación» de su Sheet de control. La app lee
   el depósito; aislamiento por atleta estricto.
+
+## Nombre del nutriólogo
+
+- Sale del PDF de cada atleta, nunca escrito a mano en la app. Lo busca
+  `find_nutritionist` a partir del cargo (nutriólogo, nutricionista,
+  dietista, asesor nutricional, L.N., Lic. en Nutrición): el nombre está
+  en esa línea o en la de junto.
+- Primero en el texto; si no está, en la imagen de la página (pie,
+  membrete o firma) con lectura óptica. Se descarta el nombre del atleta.
+- Si no aparece, la app dice «sin dato».
 
 ## Composición corporal: manda la medición, no la estimación
 

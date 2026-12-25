@@ -9,7 +9,8 @@ Ruta (14 Dic 2026, tras el 403 de conversión PDF->Doc en Apps Script):
   2. Extrae el texto aquí con pypdf (extraction_mode="layout", conserva
      las dos columnas Menú 1 / Menú 2) y parsea el formato fijo de
      Luis Angel Villafranco, mismo parser que parseNutritionText_ en
-     apps-script-sync.js.
+     apps-script-sync.js. El nombre del nutriólogo se busca en cada
+     PDF, en el texto y, si no está, en la imagen (pie o membrete).
   3. Deposita el plan parseado de vuelta al Apps Script
      (action=depositNutritionPlan, mismo token), que lo guarda en la
      pestaña «Alimentación» del control del atleta. La app lo lee con
@@ -30,7 +31,10 @@ import base64
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
+import unicodedata
 import urllib.request
 
 MEALS = ["Desayuno", "Colación", "Comida", "Cena"]
@@ -144,6 +148,100 @@ def parse_nutrition_text(text, athlete=""):
     return plan
 
 
+# ---- Nombre del nutriólogo (25 Dic 2026, orden de Lenin) ----
+# Nunca va escrito a mano: se busca en cada PDF, sea de quien sea. La
+# pista es el cargo; el nombre está en esa línea o en la de junto. Si
+# no aparece, queda vacío y la app dice «sin dato».
+CARGO = re.compile(
+    r"\b(?:nutri[oó]log[oa]|nutricionista|dietista|diet[oó]log[oa]|"
+    r"(?:asesor[a]?|especialista|consultor[a]?|coach|lic(?:enciad[oa])?\.?|maestr[oa]|dr[a]?\.?)"
+    r"\s+(?:en\s+|de\s+)?nutrici(?:[oó]n|onal))(?:\s+(?:cl[ií]nic[oa]|deportiv[oa]))?(?:\s*[-/]\s*(?:nutri[oó]loga|dietista))?",
+    re.I,
+)
+SIGLAS = re.compile(r"\b(?:L\.?\s?N\.?(?:\s?[CD]\.?)?|M\.?N\.?C\.?|N\.?C\.)(?=\s|:|$)")
+TITULO = re.compile(
+    r"^(?:(?:elabor[oó]|elaborado\s+por|realiz[oó]|atendi[oó]|por|nombre|"
+    r"lic(?:enciad[oa])?|l\.?\s?n\.?(?:\s?[cd]\.?)?|m\.?n\.?c\.?|dr[a]?|mtr[oa]|mta|ing|esp)\b[.:]*\s*)+",
+    re.I,
+)
+NEXO = {"de", "del", "la", "las", "los", "y"}
+NO_NOMBRE = set(
+    "plan alimentacion nutricion nutricional menu desayuno colacion comida cena paciente "
+    "fecha peso altura edad cedula profesional tel telefono correo consultorio clinica "
+    "universidad instituto facebook instagram whatsapp cita citas salud deportiva clinica "
+    "certificado certificada especialidad evaluacion campeon tu mi".split()
+)
+
+
+def _llano(t):
+    t = unicodedata.normalize("NFD", t or "")
+    return "".join(c for c in t if unicodedata.category(c) != "Mn").lower()
+
+
+def _como_nombre(t, paciente):
+    """Devuelve t limpio si parece nombre de persona; si no, vacío."""
+    t = re.split(r"\S+@\S+|https?:|www\.|\d|[|•·,;()]|\s{3,}", (t or "").strip(" :.-–—_"))[0]
+    t = re.sub(r"\s+", " ", TITULO.sub("", t.strip())).strip(" :.-–—_")
+    p = t.split()
+    if not 2 <= len(p) <= 6:
+        return ""
+    fuertes = [w for w in p if _llano(w) not in NEXO]
+    if len(fuertes) < 2 or not all(re.fullmatch(r"[A-ZÁÉÍÓÚÜÑ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ'’.-]*", w) for w in fuertes):
+        return ""
+    if any(_llano(w).strip(".") in NO_NOMBRE for w in fuertes):
+        return ""
+    if len({_llano(w) for w in fuertes} & paciente) >= 2:
+        return ""  # es el atleta, no quien hizo el plan
+    return t.title().replace(" De ", " de ").replace(" Del ", " del ").replace(" La ", " la ") if t.isupper() else t
+
+
+def find_nutritionist(text, patient=""):
+    lineas = [l.strip() for l in (text or "").replace("\r", "").split("\n") if l.strip()]
+    paciente = {w for w in re.findall(r"[a-z]{3,}", _llano(patient))}
+    for l in lineas[:3]:  # el encabezado trae al atleta junto a la fecha
+        if re.search(r"\d{1,2}/\d{1,2}/\d{2,4}", l) and not CARGO.search(l):
+            paciente |= set(re.findall(r"[a-z]{3,}", _llano(l)))
+    for l in lineas:
+        m = re.match(r"(?:paciente|nombre del paciente)\s*:?\s*(.+)", l, re.I)
+        if m:
+            paciente |= set(re.findall(r"[a-z]{3,}", _llano(m.group(1))))
+    for patron in (CARGO, SIGLAS):
+        for i, l in enumerate(lineas):
+            m = patron.search(l)
+            if not m:
+                continue
+            for c in (l[m.end():], l[: m.start()], lineas[i - 1] if i else "", lineas[i + 1] if i + 1 < len(lineas) else ""):
+                n = _como_nombre(c, paciente)
+                if n:
+                    return n
+    return ""
+
+
+def ocr_pdf(pdf_bytes, pages=2):
+    """Texto de lo que en el PDF es imagen (membrete, pie, firma)."""
+    with tempfile.TemporaryDirectory() as d:
+        ruta = os.path.join(d, "p.pdf")
+        with open(ruta, "wb") as fh:
+            fh.write(pdf_bytes)
+        try:
+            subprocess.run(["pdftoppm", "-r", "200", "-l", str(pages), "-png", ruta, os.path.join(d, "h")], check=True, capture_output=True, timeout=120)
+            return "\n".join(
+                subprocess.run(["tesseract", os.path.join(d, f), "-", "-l", "spa", "--psm", "11"], check=True, capture_output=True, text=True, timeout=120).stdout
+                for f in sorted(os.listdir(d)) if f.endswith(".png")
+            )
+        except (OSError, subprocess.SubprocessError) as err:
+            print(f"Aviso: no se pudo leer la imagen del PDF ({err}).", file=sys.stderr)
+            return ""
+
+
+def read_plan(pdf_bytes, athlete="", file_name=""):
+    text = extract_pdf_text(pdf_bytes)
+    plan = parse_nutrition_text(text, athlete)
+    patient = f"{athlete} {os.path.splitext(file_name)[0]}"
+    plan["nutriologo"] = find_nutritionist(text, patient) or find_nutritionist(ocr_pdf(pdf_bytes), patient)
+    return plan
+
+
 def extract_pdf_text(pdf_bytes):
     from pypdf import PdfReader
     import io
@@ -172,7 +270,7 @@ def run_workflow(athlete, token, base_url):
     if not got.get("ok") or not got.get("base64"):
         raise SystemExit(f"No se obtuvo el PDF: {got.get('error') or got}")
     pdf_bytes = base64.b64decode(got["base64"])
-    plan = parse_nutrition_text(extract_pdf_text(pdf_bytes), athlete)
+    plan = read_plan(pdf_bytes, athlete, got["file"].get("name", ""))
     if not plan["parsed"]:
         raise SystemExit(
             f"Se leyó {got['file']['name']} pero no se reconoció el formato "
@@ -194,7 +292,7 @@ def run_workflow(athlete, token, base_url):
         f"Plan de {athlete} depositado desde {got['file']['name']} "
         f"({got['file'].get('updated', '')}): {plan['kcal']} kcal, "
         f"CH {plan['carbos']} P {plan['proteina']} L {plan['grasas']}, "
-        f"{len(plan['menus'])} menús, faltantes: {plan['missing'] or 'ninguno'}"
+        f"nutriólogo: {plan['nutriologo'] or 'sin dato'}, {len(plan['menus'])} menús, faltantes: {plan['missing'] or 'ninguno'}"
     )
 
 
@@ -216,6 +314,17 @@ def self_test():
     lenin = parse_nutrition_text(sample.replace("19.9% / 18.6kg", "12.3% / 10.8kg"), "lenin")
     assert lenin["grasa"] == "9.7% / 8.6kg", lenin  # Lenin: InBody manda
     assert len(plan["menus"]) == 2, plan
+    for texto, espera in (
+        ("Luis Angel Villafranco\nAsesor nutricional   correo@x.com   5500000000", "Luis Angel Villafranco"),
+        ("Plan de alimentación\nNutrióloga: María Fernanda López Ruiz\nCédula 1234567", "María Fernanda López Ruiz"),
+        ("L.N. Jorge Pérez de la Torre\nTel. 5511112222", "Jorge Pérez de la Torre"),
+        ("Lic. en Nutrición ANA SOFÍA GÓMEZ", "Ana Sofía Gómez"),
+        ("Dra. Laura Méndez Solís\nNutrióloga clínica", "Laura Méndez Solís"),
+        ("Temo Ruiz Lara 05/12/26\nNutriólogo\nPeso 80kg", ""),
+        ("Paciente: Ana Ruiz Lara\nNutricionista", ""),
+        ("NUTRICION DE CAMPEON\nDesayuno\n3 huevos", ""),
+    ):
+        assert find_nutritionist(texto) == espera, (texto, find_nutritionist(texto))
     print("self-test ok")
 
 
@@ -229,7 +338,7 @@ def main():
         return
     if args.pdf:
         with open(args.pdf, "rb") as fh:
-            plan = parse_nutrition_text(extract_pdf_text(fh.read()))
+            plan = read_plan(fh.read(), "", os.path.basename(args.pdf))
         print(json.dumps(plan, ensure_ascii=False, indent=2))
         if not plan["parsed"]:
             sys.exit(1)

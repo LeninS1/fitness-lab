@@ -47,6 +47,9 @@ jobs:
       - name: Instalar pypdf
         run: pip install pypdf
 
+      - name: Instalar lector de imagen (nombre del nutriólogo)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-spa poppler-utils
+
       - name: Verificar parser (sin red)
         run: python3 alimentacion/actualizar_alimentacion.py --self-test
 

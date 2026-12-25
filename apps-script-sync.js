@@ -1262,18 +1262,18 @@ function perfilDesdeLaf_(athlete) {
   if (deposited && deposited.plan && deposited.file &&
       deposited.file.name === info.name && deposited.file.updated === info.updated) {
     return { plan: deposited.plan,
-      fuente: 'PDF LAF Villafranco' + (deposited.plan.fechaPlan ? ' ' + deposited.plan.fechaPlan : '') };
+      fuente: 'PDF del nutriólogo' + (deposited.plan.fechaPlan ? ' ' + deposited.plan.fechaPlan : '') };
   }
   try {
     var plan = parseNutritionText_(extractPdfText_(file), athlete);
     if (plan && (plan.peso || plan.altura)) {
       return { plan: plan,
-        fuente: 'PDF LAF Villafranco' + (plan.fechaPlan ? ' ' + plan.fechaPlan : '') };
+        fuente: 'PDF del nutriólogo' + (plan.fechaPlan ? ' ' + plan.fechaPlan : '') };
     }
   } catch (e2) { /* extracción no disponible: cae al depósito */ }
   if (deposited && deposited.plan && deposited.plan.peso) {
     return { plan: deposited.plan,
-      fuente: 'PDF LAF Villafranco (depósito' +
+      fuente: 'PDF del nutriólogo (depósito' +
         (deposited.plan.fechaPlan ? ' ' + deposited.plan.fechaPlan : '') + ')' };
   }
   return null;
@@ -1386,7 +1386,7 @@ function leerPerfilVectorial_(athlete) {
     if (candidatos.masaKg) { perfil.masaKg = candidatos.masaKg.valor; fuentes.push('masa: ' + candidatos.masaKg.fuente); }
     if (candidatos.alturaCm) { perfil.alturaCm = candidatos.alturaCm.valor; fuentes.push('altura: ' + candidatos.alturaCm.fuente); }
     if (candidatos.sexo) { perfil.sexo = candidatos.sexo.valor; fuentes.push('sexo: ' + candidatos.sexo.fuente); }
-    if (perfil.composicion) fuentes.push('composición: ' + (laf ? laf.fuente : 'PDF LAF'));
+    if (perfil.composicion) fuentes.push('composición: ' + (laf ? laf.fuente : 'PDF del nutriólogo'));
     ['L0','L1','L2','L3','L4','L5'].forEach(function(id) {
       if (candidatos[id]) {
         perfil.eslabonesCm[id] = candidatos[id].valor;
