@@ -23,6 +23,7 @@
 const g0 = 9.81, GR = 180 / Math.PI;
 const LEVA = { hombre:{ pie:[.0137, .4415], tibia:[.0433, .4459], femur:[.1416, .4095], tronco:[.4346, .4310], brazo:[.0271, .5772], ante:[.0162, .4574], mano:[.0061, .79], cabeza:[.0694, .4058] },
   mujer:{ pie:[.0129, .4014], tibia:[.0481, .4416], femur:[.1478, .3612], tronco:[.4257, .3782], brazo:[.0255, .5754], ante:[.0138, .4559], mano:[.0056, .7474], cabeza:[.0668, .4873] } };
+for (const s in LEVA) LEVA[s].antebrazo = LEVA[s].ante;
 /* Rangos pasivos: cadera, Neumann p. 404; hombro, AAOS. */
 const RANGO = { cadera:[-25, 40], hombro:[-30, 180] };
 const LADOS = ["L", "R"], SG = { L:1, R:-1 }, NOMBRE = { L:"izquierda", R:"derecha" };

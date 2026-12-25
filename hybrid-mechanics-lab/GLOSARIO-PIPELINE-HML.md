@@ -419,3 +419,21 @@ paso son decisiones del proyecto, no citas de libro.
 - La unidad sale del eslabón que mejor se ve de frente contra la medida del atleta. Sin medidas ni distancia hay ángulos, pero no centímetros ni momentos.
 - El video de perfil y el de frente son dos grabaciones: se leen juntos, no se funden en un solo 3D.
 - Prueba: la ideal convertida en video simulado y vuelta a medir da la misma ideal (menos de 2° sin ruido).
+
+## Quién hace qué: Panel y Análisis Vectorial (24 Dic 2026, idea de Lenin)
+
+Regla: **el Panel mide; Análisis Vectorial decide la técnica ideal y compara.** Ningún número del video se calcula en los dos lados.
+
+| Proceso | Dónde | El otro |
+|---|---|---|
+| Leer el video, filtrar, Control de Calidad | Panel | No recibe videos |
+| Contar repeticiones | Panel, con el patrón del movimiento elegido | Las recibe |
+| Ángulos, velocidades, N·m, potencia, trabajo, peso en cada lado | Panel | Solo muestra cuánto se apartan de la ideal |
+| Diferencias entre lados y cambios en la serie | Panel | No los repite |
+| Gráficas, también las de la técnica ideal | Panel | Solo ideal contra real y coordinación |
+| Técnica ideal, medidas, objetivo, optimización | Análisis Vectorial | La pide y la reproduce |
+| Contraste y qué corregir | Análisis Vectorial | Lo recibe junto al veredicto |
+
+**Se repite a propósito**, para que cada página funcione sola: código del atleta, movimiento, carga y dónde nace. Lo elegido en una abre igual en la otra.
+
+**Conteo:** antes cada página contaba por su cuenta. En la prueba con 3 repeticiones el Panel daba 5 en snatch, 2 en deadlift y 0 en dips. Sin movimiento elegido se cuentan los fondos de cadera, rodilla o codo.

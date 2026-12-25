@@ -755,7 +755,7 @@
   @media(min-width:1221px) and (max-width:1450px){.colv{--n:10.5px}.colNombre{font-size:10.5px;letter-spacing:-.02em}.consola{gap:8px}.fuerzaBloque{gap:10px}.fuerzaLado{width:92px}}
   @media(max-width:640px){.consola{flex-direction:column;gap:14px}.fuerzaZona{border-left:0;border-top:1px solid var(--line);padding:10px 0 0;max-width:270px}.colNombre{font-size:9.5px;letter-spacing:-.03em}.colMax,.colMin{left:calc(50% + 12px);font-size:8px}.colRiel{width:16px}.fuerzaLado{flex:1;max-width:200px}main .consola input[type=number]{font-size:11px;max-width:38px}}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicw">
+<link rel="stylesheet" href="estilo.css?v=24dicx">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
@@ -812,7 +812,7 @@
       <div class="fila"><b>De frente</b><label class="campo">Repetición <select id="frenteRep" aria-label="Repetición del video de frente"></select></label>
         <button id="frenteEnviar" type="button">Enviar contraste al Panel</button><button class="sec" id="frenteQuitar" type="button">Quitar</button></div>
       <table><thead><tr><th>Apertura (°)</th><th>Brazo</th><th>Antebr.</th><th>Cadera</th><th>Rodilla</th><th>Tronco</th><th>Pelvis</th></tr></thead><tbody id="cmpFrenteCuerpo"></tbody></table>
-      <div class="eficacia"><div class="num"><b id="frReparto">—</b><span>Peso en cada lado, izq · der</span></div><div class="num"><b id="frKasr">—</b><span id="frKasrTxt">Rodillas entre tobillos</span></div><div class="num"><b id="frReps">—</b><span>Rodillas, primera a última</span></div></div>
+      <div class="eficacia"><div class="num"><b id="frKasr">—</b><span id="frKasrTxt">Rodillas entre tobillos</span></div><div class="num"><b id="frPies">—</b><span id="frPiesTxt">Entre pies</span></div><div class="num"><b id="frManos">—</b><span id="frManosTxt">Entre manos</span></div></div>
       <div class="cmNota" id="cmpFrenteNota"></div>
     </div>
     <div class="cmp" id="cmp" hidden>
@@ -940,9 +940,10 @@
             <button type="button" data-vel="1" class="on">1×</button>
           </div>
           <div class="modo" role="group" aria-label="Gráfica">
-            <button type="button" data-grafica="mj">Momentos</button>
+            <button type="button" data-grafica="guia">Flexión</button>
             <button type="button" data-grafica="coord" title="Coordinación entre cadera y rodilla">Cadera–rodilla</button>
           </div>
+          <button class="sec" id="graficasPanel" type="button" title="Momentos, velocidades, potencia y centro de masa de la técnica ideal, con las medidas del atleta">Gráficas en el Panel</button>
         </div>
         <div class="graficaWrap"><canvas id="graficaMj" aria-label="Gráfica del ciclo"></canvas></div>
       </div>
@@ -983,16 +984,16 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dicw"></script>
-<script src="apoyos.js?v=24dicw"></script>
-<script src="movimientos.js?v=24dicw"></script>
-<script src="frente-base.js?v=24dicw"></script>
-<script src="objetivo.js?v=24dicw"></script>
-<script src="biblioteca-movimientos.js?v=24dicw"></script>
-<script src="motor-movimientos.js?v=24dicw"></script>
-<script src="dibujo-movimientos.js?v=24dicw"></script>
-<script src="graficas.js?v=24dicw"></script>
-<script src="tecnica-ideal.js?v=24dicw"></script>
+<script src="perfil-atleta.js?v=24dicx"></script>
+<script src="apoyos.js?v=24dicx"></script>
+<script src="movimientos.js?v=24dicx"></script>
+<script src="frente-base.js?v=24dicx"></script>
+<script src="objetivo.js?v=24dicx"></script>
+<script src="biblioteca-movimientos.js?v=24dicx"></script>
+<script src="motor-movimientos.js?v=24dicx"></script>
+<script src="dibujo-movimientos.js?v=24dicx"></script>
+<script src="graficas.js?v=24dicx"></script>
+<script src="tecnica-ideal.js?v=24dicx"></script>
 <script>
 /* Los dos mecanismos se pintan en pantalla clara. */
 for (const id of ["mecanismo", "mecReal"]) GraficasHML.pantallaClara(document.getElementById(id));
@@ -3209,47 +3210,16 @@ $("movTiempo").addEventListener("input", () => {
   estadoMov.t = +$("movTiempo").value / 1000;
   aplicarPoseMovimiento(); actualizar();
 });
-/* Mⱼ(t) del ciclo: muestreo de la misma pose interpolada con las
-   longitudes y el vector vigentes; eslabón fijo conserva su θ. */
-function serieMj(){
-  if (fuerzaAnulada() || !vectorFuerza()) return null;
-  const guardado = ESLABONES.map(e => e.phi);
-  const guardado6 = estado.mano.phi;
-  const guardadoT = estadoMov.t, guardadaRaiz = estadoMov.raizY;
-  const serie = ARTICULACIONES.map(() => []);
-  for (let k = 0; k <= 100; k++){
-    const pose = poseConAjusteEn(k / 100);
-    ESLABONES.forEach((e, i) => { if (i > 0 && !e.fijo) e.phi = limitarPhi(i, pose[i - 1],
-      [0].concat(pose)); });
-    if (manoDeclarada() && !estado.mano.fijo)
-      estado.mano.phi = clampPhi(ESLABONES[5].phi + estado.mano.offset);
-    estadoMov.t = k / 100; // fase del patrón (wall ball)
-    estadoMov.raizY = raizDeMovimiento(estadoMov.nombre, k / 100);
-    const Mj = momentosTotales();
-    ARTICULACIONES.forEach((art, j) => serie[j].push(Mj[j + 1]));
-  }
-  ESLABONES.forEach((e, i) => { e.phi = guardado[i]; });
-  estado.mano.phi = guardado6;
-  estadoMov.t = guardadoT; estadoMov.raizY = guardadaRaiz;
-  return serie;
-}
-let graficaElegida = null;
+/* Aquí solo va lo que compara ideal y real. Momentos, velocidades, potencia y
+   lo demás se grafican en el Panel, también para la técnica ideal. */
+let graficaElegida = "guia";
 document.querySelectorAll("[data-grafica]").forEach(b => b.addEventListener("click", () => {
   graficaElegida = b.dataset.grafica; dibujarGraficaMj(); }));
 function dibujarGraficaMj(){
   const cv = $("graficaMj");
-  // Sin fuerza no hay momentos que graficar: se muestra la coordinación.
-  const rapido = MotorHML.rapido(estadoMov.nombre), vistaGraf = graficaElegida || (vectorFuerza() && !rapido ? "mj" : "coord");
-  document.querySelectorAll("[data-grafica]").forEach(b => b.classList.toggle("on", b.dataset.grafica === vistaGraf));
-  if (window.FrentePantalla && FrentePantalla.numeros() === "frente"){ FrentePantalla.grafica(cv, vistaGraf); return; }
-  if (vistaGraf === "coord" && window.TecnicaReal){ TecnicaReal.dibujarCoordinacion(cv); return; }
-  if (rapido){ GraficasHML.dibujar(cv, { titulo:"Momento articular", unidad:"N·m", mensaje:"Sin dato: gesto rápido, el momento estático no vale" }); return; }
-  const serie = serieMj(), o = { titulo:"Momento articular · " + cargaDeclarada(), unidad:"N·m" };
-  if (serie && soloCuerpo() && !pesoPropioMj()){ GraficasHML.dibujar(cv, { ...o, titulo:"Momento articular", mensaje:"Sin dato: falta el peso del cuerpo" }); return; }
-  if (!serie){ GraficasHML.dibujar(cv, { ...o, titulo:"Momento articular", mensaje:fuerzaAnulada() ? "Sin dato: patrón sin fuerza" : "Sin dato: falta la carga" }); return; }
-  const apoyoGraf = estado.fijacion === "apoyo", sinDatoGraf = puntoAplicacion().sinDato, x = serie[0].map((_, k) => k);
-  GraficasHML.dibujar(cv, { ...o, x0:0, x1:100, cursor:estadoMov.t * 100, fx:v => v + "%", ejeX:"Ciclo del movimiento", series:ARTICULACIONES.map((art, j) =>
-    sinDatoGraf.includes(j + 1) || (apoyoGraf && art !== "codo") ? null : { nombre:art[0].toUpperCase() + art.slice(1), c:COLOR_MJ[art], x, y:serie[j] }).filter(Boolean) });
+  document.querySelectorAll("[data-grafica]").forEach(b => b.classList.toggle("on", b.dataset.grafica === graficaElegida));
+  if (window.FrentePantalla && FrentePantalla.numeros() === "frente"){ FrentePantalla.grafica(cv, graficaElegida); return; }
+  if (window.TecnicaReal) graficaElegida === "coord" ? TecnicaReal.dibujarCoordinacion(cv) : TecnicaReal.dibujarGuia(cv);
 }
 
 /* ---------- Optimizador de técnica ----------
@@ -3263,14 +3233,7 @@ function dibujarGraficaMj(){
    muñeca, en fracción de muñeca-nudillo (MET3), que es donde agarra.
    Cabeza: CM sobre el hombro, en largos de tronco (CERV sobre MIDS + CM
    sobre CERV, misma tabla); antes 12 cm fijos, la mitad de lo real. */
-const DE_LEVA = {
-  hombre:{ pie:[0.0137,0.4415], tibia:[0.0433,0.4459], femur:[0.1416,0.4095], tronco:[0.4346,0.4310],
-    brazo:[0.0271,0.5772], antebrazo:[0.0162,0.4574], mano:[0.0061,0.7900],
-    cabeza:[0.0694,0.4058] },
-  mujer:{ pie:[0.0129,0.4014], tibia:[0.0481,0.4416], femur:[0.1478,0.3612], tronco:[0.4257,0.3782],
-    brazo:[0.0255,0.5754], antebrazo:[0.0138,0.4559], mano:[0.0056,0.7474],
-    cabeza:[0.0668,0.4873] }
-};
+const DE_LEVA = FrenteHML.LEVA; // una sola tabla para las dos vistas
 const estadoOpt = { patron:"frontSquat", objetivo:"equilibrado",
   resultado:null, poseActual:null, fuenteActual:"" };
 { const g = PerfilAtleta.sesion.leer("protege"); if (["equilibrado", "cadera", "rodilla"].includes(g)) estadoOpt.objetivo = g; }
@@ -3822,7 +3785,7 @@ window.HMLVectorial = {
     estadoMov.familia = MOVIMIENTOS[nombre].familia || null;
     estadoMov.t = Math.max(0, Math.min(1, t)); aplicarPoseMovimiento(); actualizar();
     return poseMovimiento(nombre, estadoMov.t); },
-  serieMj, momentosTotales, origenCarga, poseMovimiento, limitarPhi, poseConTopes, puntoAplicacion,
+  momentosTotales, origenCarga, poseMovimiento, limitarPhi, poseConTopes, puntoAplicacion,
   MOVIMIENTOS, FAMILIAS, movimientoActual, direccionFuente,
   optimizarTecnica, momentosPose, contribuciones, pesoPropioMj,
   manoDeclarada, normalizado, cargaDeclarada,
@@ -3868,12 +3831,12 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="variables.js?v=24dicw"></script>
-<script src="frente-ideal.js?v=24dicw"></script>
-<script src="frente-pantalla.js?v=24dicw"></script>
-<script src="lector-video.js?v=24dicw"></script>
-<script src="tecnica-real.js?v=24dicw"></script>
-<script src="frente-real.js?v=24dicw"></script>
-<script src="ciclo-ideal.js?v=24dicw"></script>
+<script src="variables.js?v=24dicx"></script>
+<script src="frente-ideal.js?v=24dicx"></script>
+<script src="frente-pantalla.js?v=24dicx"></script>
+<script src="lector-video.js?v=24dicx"></script>
+<script src="tecnica-real.js?v=24dicx"></script>
+<script src="frente-real.js?v=24dicx"></script>
+<script src="ciclo-ideal.js?v=24dicx"></script>
 </body>
 </html>

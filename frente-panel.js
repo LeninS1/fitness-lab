@@ -74,7 +74,8 @@ function calidad(add, frames, asp, R, tramo, escala){
 }
 /* ---- Envío a Análisis Vectorial ---- */
 const ORDEN = ["hom", "cod", "mun", "cad", "rod", "tob", "talon", "punta"], plano = (V, k) => V.P.map(p => B.LADOS.flatMap(s => ORDEN.flatMap(n => p[s][n] ? [Math.round(p[s][n].z * k * 10) / 10, Math.round(p[s][n].y * k * 10) / 10] : [null, null])));
-const paraVectorial = (V, [i0, i1], k) => { const L = {}; for (const q in V.L) L[q] = V.L[q] * k; return { ts:V.ts.slice(i0, i1 + 1), P:plano(V, k).slice(i0, i1 + 1), L, apoyo:V.apoyo.slice(i0, i1 + 1), espalda:V.espalda }; };
+const r3 = x => x === null || x === undefined ? null : Math.round(x * 1e3) / 1e3, fuerza = (f, k) => f && f.cm && f.R ? [r3(f.cm.z * k), r3(f.cm.y * k), r3(f.R.pie.L), r3(f.R.pie.R), r3(f.R.mano.L), r3(f.R.mano.R), r3(f.reparto)] : null;
+const paraVectorial = (R, [i0, i1], k, reps) => { const V = R.V; const L = {}; for (const q in V.L) L[q] = V.L[q] * k; return { ts:V.ts.slice(i0, i1 + 1), P:plano(V, k).slice(i0, i1 + 1), L, F:R.F.slice(i0, i1 + 1).map(f => fuerza(f, 100)), reps:reps.map(r => ({ a:Math.max(0, r.a - i0), m:r.m - i0, b:Math.min(i1, r.b) - i0 })), espalda:V.espalda }; };
 /* Sobre el video y en el mecanismo */
 function mecanismo(g, W, H, R, i, dp){
   const P = R.P[i]; let z = .4, y0 = Infinity, y1 = -Infinity, z0 = 0; const T = R.caja || (R.caja = (() => { const q = R.P.flatMap(p => B.LADOS.flatMap(s => ORDEN.map(n => p[s][n]).filter(Boolean))); return q.length ? { a:B.cuantil(q.map(p => p.z), .005), b:B.cuantil(q.map(p => p.z), .995), c:B.cuantil(q.map(p => p.y), .01), d:B.cuantil(q.map(p => p.y), .995) } : null; })()); if (!T) return;

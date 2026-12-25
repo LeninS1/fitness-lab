@@ -6,8 +6,8 @@
 "use strict";
 const FS = 60, LADO = 3, ORILLA = .3; // cuadros/s, metros que cubre la imagen, s de margen para el filtro
 /* o: {mov, kg, en, perfil, masa, sexo, tibia} */
-function ciclo(o){
-  const mov = MOVIMIENTOS[o.mov]; if (!mov) return null;
+function poner(o){
+  const mov = MOVIMIENTOS[o.mov];
   pausarMovimiento(); limpiarAjustesManuales();
   if (o.perfil) aplicarPerfil(o.perfil); else aplicarManual(o);
   if (o.masa > 0) estado.masaKg = o.masa; if (o.sexo) estado.sexo = o.sexo;
@@ -15,6 +15,11 @@ function ciclo(o){
   if (mov.origenes && mov.origenes.includes(sitio)) (estado.origenes = estado.origenes || {})[mov.resolver + mov.nombre] = sitio;
   estado.conPeso[o.mov] = o.kg > 0; elegirMovimiento(o.mov);
   if (!soloCuerpo()){ estado.modo = "peso"; estado.F = o.kg > 0 ? o.kg : null; } actualizar();
+}
+/* Repeticiones de un video, con el patrón de ese movimiento. */
+function contar(o, serie, extra){ if (!MOVIMIENTOS[o.mov]) return null; poner(o); return TecnicaReal.contar(serie, extra); }
+function ciclo(o){
+  const mov = MOVIMIENTOS[o.mov]; if (!mov) return null; poner(o);
   const guion = mov.resolver === "guion", base = guion ? MotorHML.duracion(o.mov) : estadoMov.duracion, N = 600, T = [0];
   for (let k = 0; k < N; k++) T.push(T[k] + (VariablesHML.duracion((k + .5) / N) || base) / N / 1000);
   const dur = T[N], avance = guion ? (MotorHML.estadoEn(o.mov, 1).cam || 0) - (MotorHML.estadoEn(o.mov, 0).cam || 0) : 0;
@@ -68,5 +73,5 @@ function frente(d){
   return V;
 }
 function pintarFrente(g, W, H, t, dp){ estadoMov.t = t; aplicarPoseMovimiento(); const L = { g, W, H, dp }; FrentePantalla.pintarCuerpo(L, FrentePantalla.encuadre(W, H, dp), FrenteIdeal.ahora(), false); }
-window.CicloIdeal = { ciclo, pintar, frente, pintarFrente };
+window.CicloIdeal = { contar, ciclo, pintar, frente, pintarFrente };
 })();

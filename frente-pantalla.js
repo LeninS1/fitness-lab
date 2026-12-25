@@ -12,7 +12,7 @@ function ver(p, guardar){ plano = p; if (p !== "dos") numeros = p; if (guardar) 
 function colocar(){ $("paneles").dataset.plano = plano; (plano === "frente" ? $("frenteIdeal") : $("mecanismo")).parentNode.append(document.querySelector(".escenaBotones"));
   document.querySelectorAll("[data-plano-vista]").forEach(b => { const on = b.dataset.planoVista === plano; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
   document.querySelectorAll("[data-numeros]").forEach(b => { const on = b.dataset.numeros === numeros; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); document.body.classList.toggle("numFrente", numeros === "frente");
-  document.querySelector('[data-grafica="coord"]').textContent = numeros === "frente" ? "Ángulos" : "Cadera–rodilla"; }
+  }
 document.querySelectorAll("[data-plano-vista]").forEach(b => b.addEventListener("click", () => ver(b.dataset.planoVista, true)));
 document.querySelectorAll("[data-numeros]").forEach(b => b.addEventListener("click", () => { numeros = b.dataset.numeros; if (plano !== "dos") plano = numeros; colocar(); actualizar(); }));
 /* ---- Dibujo ---- */
@@ -71,13 +71,13 @@ COLS.forEach(([k, nombre, min, max, paso, color, leer, poner, base, bloqueo, ari
 zona.addEventListener("input", ev => { const c = COLS.find(q => q[0] === ev.target.dataset.frente), v = parseFloat(ev.target.value); if (!c || c[9] && c[9]() || !isFinite(v) || v < 0) return; c[7](v); actualizar(); });
 const movido = () => f.caderas !== null || f.hombros !== null || !!f.puesto[estadoMov.nombre];
 $("medidasBase").addEventListener("click", () => { f.caderas = f.hombros = null; delete f.puesto[estadoMov.nombre]; actualizar(); });
-/* ---- Gráfica ---- */
+/* ---- Gráfica: ideal contra real. Las demás curvas están en el Panel ---- */
+const deBrazos = () => ["manos", "manosPies", "sinPies"].includes(I.apoyoDe()), pares = () => deBrazos() ? [["hombro", "Brazo"], ["codo", "Antebrazo"]] : [["rodilla", "Rodilla"], ["cadera", "Cadera"]];
 function grafica(cv, vista){
-  const S = I.recorrer().S, x = S.map(q => q.t * 100), o = { x0:0, x1:100, cursor:estadoMov.t * 100, fx:v => v + "%", ejeX:"Ciclo del movimiento" }, C4 = [["cadera", "Cadera"], ["rodilla", "Rodilla"], ["hombro", "Hombro"], ["codo", "Codo"]], simetrico = S.every(q => ["cadera", "rodilla"].every(a => Math.abs((q.a.L[a] || 0) - (q.a.R[a] || 0)) < 1) && (!q.F || q.F.reparto === null || Math.abs(q.F.reparto - .5) < .02));
-  const series = val => (simetrico ? C4.map(([a, n]) => ({ nombre:n, c:K[a], x, y:S.map(q => val(q, "L", a)) })) : [["cadera", "L", "Cad. izq", K.cadera], ["cadera", "R", "Cad. der", "#dfb765"], ["rodilla", "L", "Rod. izq", K.rodilla], ["rodilla", "R", "Rod. der", "#e98a97"]].map(([a, k, n, c]) => ({ nombre:n, c, x, y:S.map(q => val(q, k, a)) })));
-  if (vista === "coord") return GraficasHML.dibujar(cv, { ...o, titulo:"Aperturas de frente" + (simetrico ? ", cada lado" : ""), unidad:"grados", series:series((q, k, a) => q.a[k][a]) });
-  if (!S.some(q => q.F && !q.F.sinMasa)) return GraficasHML.dibujar(cv, { titulo:"Momento de frente", unidad:"N·m", mensaje:I.motivo() });
-  GraficasHML.dibujar(cv, { ...o, titulo:"Momento de frente" + (simetrico ? ", por lado" : ""), unidad:"N·m", series:series((q, k, a) => q.F && !q.F.sinMasa ? q.F[k === "L" ? "L" : "R_"][a] : null) });
+  const p = pares(), [art, nombre] = p[vista === "coord" ? 1 : 0]; p.forEach(([, n], i) => { document.querySelector('[data-grafica="' + (i ? "coord" : "guia") + '"]').textContent = n; });
+  const S = I.recorrer().S, x = S.map(q => q.t * 100), r = window.FrenteReal && FrenteReal.curva(art), igual = S.every(q => Math.abs((q.a.L[art] || 0) - (q.a.R[art] || 0)) < 1), s = igual ? [{ nombre:"Ideal", c:"#8aa3bf", x, y:S.map(q => q.a.L[art]) }] : [{ nombre:"Ideal izq", c:"#8aa3bf", x, y:S.map(q => q.a.L[art]) }, { nombre:"Ideal der", c:"#b9c9db", x, y:S.map(q => q.a.R[art]) }];
+  if (r) s.push({ nombre:"Real izq", c:"#12315a", x, y:r.L }, { nombre:"Real der", c:K[art], x, y:r.R });
+  GraficasHML.dibujar(cv, { x0:0, x1:100, cursor:estadoMov.t * 100, fx:v => v + "%", ejeX:"Ciclo del movimiento", titulo:nombre + (art === "rodilla" ? ", + hacia adentro" : ", apertura") + (r ? ": ideal y real" : ": ideal"), unidad:"grados", series:s });
 }
 function sincronizar(){
   if (window.FrenteReal) FrenteReal.sincronizar(); if (numeros === "frente") tabla(I.ahora()); COLS.forEach(c => { const n = zona.querySelector('[data-frente="' + c[0] + '"]'), v = c[6](); if (document.activeElement !== n) n.value = v === null ? "" : Math.round(v * 10) / 10; n.readOnly = !!(c[9] && c[9]()); });
