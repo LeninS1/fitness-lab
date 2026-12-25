@@ -1447,6 +1447,7 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
 .logo{display:block;width:auto;height:34px}
 #widget .w-title .logo{height:30px}
 </style>
+<link rel="stylesheet" href="contraste.css?v=25dic">
 </head>
 <body>
 
@@ -1611,11 +1612,11 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
           <div class="scorebar-track" id="semTrack" role="progressbar" aria-label="Puntuación del día, de 0 a 100" aria-valuemin="0" aria-valuemax="100">
             <div class="scorebar-marker empty" id="semMarker" style="left:0%"></div>
           </div>
-          <div class="scorebar-scale" aria-hidden="true"><span style="left:0%">0</span><span style="left:25%">25</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:100%">100</span></div>
+          <div class="scorebar-scale" aria-hidden="true"><span style="left:0%">0</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:100%">100</span></div>
         </div>
       </div>
       <div class="actions">
-        <button class="btn btn-yellow" id="btnCalc" type="button">Calcular mi puntuación</button>
+        <button class="btn btn-blue ct-ver-ajuste" id="btnCalc" type="button">Ver qué ajustar hoy</button>
       </div>
     </div>
 
@@ -1636,9 +1637,9 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
 
     <div class="card" id="registroCard" hidden>
       <h2>Tu registro de hoy</h2>
-      <pre class="rowbox" id="rowPreview"></pre>
+      <dl class="reg-filas" id="rowPreview"></dl>
       <div class="actions">
-        <button class="btn btn-yellow" id="btnAdd" type="button">Guardar</button>
+        <button class="btn btn-blue" id="btnAdd" type="button">Guardar mi registro</button>
       </div>
       <div class="status" id="copyStatus" role="status" aria-live="polite"></div>
     </div>
@@ -1771,15 +1772,13 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
 
   <!-- SEMANA -->
   <section class="panel" id="panel-semana">
-    <div class="card" id="weekSemaphoreCard">
-      <h2>Semáforo semanal</h2>
-      <p class="sub" id="weekUpdated">Cargando datos de la semana…</p>
-      <div id="weekSemaphore"></div>
-    </div>
+    <!-- Lo pinta contraste-vista.js con lo que decide contraste-motor.js -->
+    <div id="contrasteHoy"></div>
     <div class="card is-empty-hidden" id="weekTrendCard">
-      <h2>Tendencia · últimos 7 días</h2>
-      <div class="trend-wrap"><div id="weekTrend"></div></div>
-      <p class="sub" id="weekTrendNote"></p>
+      <h2>Tus últimos 7 días</h2>
+      <p class="sub" id="weekUpdated"></p>
+      <div class="ct-ms" id="weekMinis"></div>
+      <details class="ct-tabla"><summary>Ver los números</summary><div class="trend-wrap"><div id="weekTrend"></div></div></details>
     </div>
   </section>
 
@@ -1838,6 +1837,8 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
 
 </div>
 
+<script src="contraste-motor.js?v=25dic"></script>
+<script src="contraste-vista.js?v=25dic"></script>
 <script>
 var ATHLETES = {
   lenin: {
@@ -5462,6 +5463,15 @@ function loadStreak(){
     })
     .catch(function(){ /* sin servidor nuevo, queda la caché o el estado sin dato honesto */ });
 }
+/* El check-in de un atleta nunca pasa a otro en el mismo dispositivo. */
+var camposDueno_ = "";
+function camposDe_(key){
+  if(camposDueno_ !== key) ["f-sueno-h","f-sueno-s","f-fc","f-hrv","f-bb","f-read","f-dur","f-rpe","f-energia","f-dolor","f-motiv","f-carga","f-obs"].forEach(function(id){ if($(id)) $(id).value = ""; });
+  camposDueno_ = key;
+  contrasteRepone_();
+  /* Historial propio: se pide después de entrar, para no frenar la app. */
+  setTimeout(function(){ if(current === key && !$("app").hidden) loadWeekContrast(); }, 1200);
+}
 function selectAthlete(key){
   if(!ATHLETES[key]) return;
   if(key === current){
@@ -5471,6 +5481,7 @@ function selectAthlete(key){
     return;
   }
   current = key;
+  camposDe_(key);
   entries = [];
   blockScores = {};
   blockStatus = {};
@@ -6160,6 +6171,7 @@ function applyWatchMetrics(m){
   if(typeof refreshCheckinMetrics === "function") refreshCheckinMetrics();
   if(typeof renderDayMetrics === "function") renderDayMetrics();
   if(typeof updateRow === "function") updateRow();
+  contrasteRefresca_();
   return applied;
 }
 
@@ -7565,6 +7577,7 @@ function applyTodayTraining_(tt){
   }
   sel.disabled = true;
   if(typeof updateRow === "function"){ try{ updateRow(); }catch(e){} }
+  contrasteRefresca_();
 }
 function applyTodayFromWeek_(week){
   applyTodayTraining_(deriveTodayTrainingFromWeek_(week));
@@ -7657,6 +7670,7 @@ function showGate(){
 }
 function unlock(key, openProfile){
   current = key;
+  camposDe_(key);
   /* Al entrar, el perfil empieza CERRADO aunque el código sea el
      acceso de ese atleta: debajo del bloque del nombre van directo
      las pestañas, y el perfil se abre al tocar el bloque del nombre. */
@@ -7894,57 +7908,27 @@ function decorateCheckinMetrics(){
 var PROFILE_METRIC_ICONS = {disciplina:"disciplina",peso:"peso",estatura:"estatura",edad:"edad",fc:"fc",fcReposo:"fc",vo2:"vo2",altitud:"altitud",foco:"foco",sexo:"sexo",fechaNacimiento:"calendar",categoriaHyrox:"categoriaHyrox",anosEntrenando:"anosEntrenando",objetivo:"objetivo",fcMax:"fc",modeloReloj:"modeloReloj"};
 decorateCheckinMetrics();
 
+/* Un solo criterio para Check-in y Contraste: contraste-motor.js. */
 function computeSemaphore(){
-  var read = num("f-read"), sleepH = num("f-sueno-h"), sleepS = num("f-sueno-s"),
-      dolor = num("f-dolor"), energia = num("f-energia"), bb = num("f-bb");
   var box = $("semaforo"), title = $("semTitle"), text = $("semText"),
-      scoreEl = $("semScore"), marker = $("semMarker"), bubble = $("semBubble"), track = $("semTrack");
+      scoreEl = $("semScore"), marker = $("semMarker"), track = $("semTrack");
+  var C = window.contrasteEstado_ ? window.contrasteEstado_() : null, e = C && C.estado;
   box.className = "scorebar";
-  if(read===null && sleepH===null && sleepS===null && dolor===null && energia===null && bb===null){
-    title.textContent = "";
-    if(text) text.textContent = "";
-    if(scoreEl) scoreEl.innerHTML = "—<small> / 100</small>";
-    if(marker){ marker.classList.add("empty"); marker.style.left = "0%"; }
-    if(bubble){ bubble.classList.add("empty"); bubble.style.left = "0%"; }
-    if(track) track.removeAttribute("aria-valuenow");
+  if(!e || e.score === null){
+    title.textContent = "Sin métricas todavía";
+    text.textContent = "Actualiza tus métricas o responde en Contraste para ver tu puntuación.";
+    scoreEl.innerHTML = "—<small>de 100</small>";
+    marker.classList.add("empty"); marker.style.left = "0%";
+    track.removeAttribute("aria-valuenow");
     return {level:"", label:"", ajuste:"", score:null};
   }
-  /* Puntuación 0–100: promedio ponderado de lo disponible.
-     Readiness manda (es el índice del reloj), luego score de sueño y
-     Body Battery; las horas de sueño se mapean a 100 con 8.5 h.
-     Energía y dolor entran como percepción (dolor invertido). */
-  var parts = [];
-  function clamp100(v){ return Math.max(0, Math.min(100, v)); }
-  if(read!==null) parts.push([clamp100(read), 3]);
-  if(sleepS!==null) parts.push([clamp100(sleepS), 2]);
-  if(bb!==null) parts.push([clamp100(bb), 2]);
-  if(sleepH!==null) parts.push([clamp100(sleepH/8.5*100), 2]);
-  if(energia!==null) parts.push([clamp100(energia*10), 1.5]);
-  if(dolor!==null) parts.push([clamp100((10-dolor)*10), 1.5]);
-  var wSum = parts.reduce(function(s,p){ return s+p[1]; }, 0);
-  var score = Math.round(parts.reduce(function(s,p){ return s+p[0]*p[1]; }, 0) / wSum);
-  var red = (read!==null && read<40) || (sleepH!==null && sleepH<6) || (dolor!==null && dolor>=7) || (bb!==null && bb<25);
-  /* Señales duras de rojo: la puntuación no puede quedar arriba de la zona roja. */
-  if(red) score = Math.min(score, 32);
-  var level = score < 40 ? "red" : (score < 65 ? "amber" : "green");
-  var bubbleLeft = Math.max(5, Math.min(95, score));
-  if(scoreEl) scoreEl.innerHTML = score + "<small> / 100</small>";
-  if(marker){ marker.classList.remove("empty"); marker.style.left = score + "%"; }
-  if(bubble){ bubble.classList.remove("empty"); bubble.style.left = bubbleLeft + "%"; bubble.textContent = String(score); }
-  if(track) track.setAttribute("aria-valuenow", String(score));
-  if(level==="red"){
-    box.classList.add("red");
-    title.textContent = "Zona roja — bajar carga hoy"; if(text) text.textContent = "Ajuste de hoy: bajar carga, movilidad / técnica suave / descanso.";
-    return {level:"red", label:"Rojo · "+score+"/100", ajuste:"Bajar carga: movilidad / técnica suave / descanso", score:score};
-  }
-  if(level==="amber"){
-    box.classList.add("amber");
-    title.textContent = "Zona amarilla — entrenar con ajuste"; if(text) text.textContent = "Ajuste de hoy: −20–30% volumen/intensidad, RPE máx 7.";
-    return {level:"amber", label:"Amarillo · "+score+"/100", ajuste:"Entrenar con ajuste: −20–30% volumen/intensidad, RPE máx 7", score:score};
-  }
-  box.classList.add("green");
-  title.textContent = "Zona verde — sesión completa"; if(text) text.textContent = "Ajuste de hoy: sin ajuste, sesión completa.";
-  return {level:"green", label:"Verde · "+score+"/100", ajuste:"Sin ajuste: sesión completa según Sesiones de Entrenamiento", score:score};
+  var level = {verde:"green", ambar:"amber", rojo:"red"}[e.nivel];
+  box.classList.add(level);
+  title.textContent = e.titulo; text.textContent = e.texto;
+  scoreEl.innerHTML = e.score + "<small>de 100</small>";
+  marker.classList.remove("empty"); marker.style.left = Math.max(1.5, Math.min(98.5, e.score)) + "%";
+  track.setAttribute("aria-valuenow", String(e.score));
+  return {level:level, label:e.titulo + " · " + e.score + "/100", ajuste:C.ajuste || (e.titulo + " (" + e.score + "/100)"), score:e.score};
 }
 
 function buildEntry(){
@@ -7969,7 +7953,10 @@ function rowArray(e){
 }
 function updateRow(){
   var e = buildEntry();
-  var rp = $("rowPreview"); if(rp) rp.textContent = rowArray(e).join("\t");
+  var rp = $("rowPreview");
+  if(rp) rp.innerHTML = [["Entrenamiento", e.tipo], ["Sueño", e.suenoH, " h"], ["Score de sueño", e.suenoS], ["FC en reposo", e.fc, " ppm"], ["HRV", e.hrv, " ms"], ["Body Battery", e.bb], [watchBrand("", current) === "coros" ? "Recovery" : "Readiness", e.read], ["Energía", e.energia, " de 10"], ["Molestia", e.dolor, " de 10"], ["Motivación", e.motiv, " de 10"], ["Duración", e.dur, " min"], ["RPE", e.rpe], ["Carga", e.carga], ["Observaciones", e.obs, "", 1], ["Ajuste de hoy", e.ajuste, "", 1]]
+    .filter(function(f){ return String(f[1] == null ? "" : f[1]).trim() !== ""; })
+    .map(function(f){ return '<div' + (f[3] ? ' class="ancho"' : "") + '><dt>' + f[0] + "</dt><dd>" + esc(f[1]) + (f[2] || "") + "</dd></div>"; }).join("");
   /* Tu registro de hoy: si la fila tiene valor se muestra; solo
      cuando la fila está vacía se reemplaza por Actualizaciones.
      Nunca se muestran ambos a la vez. Valor = cualquier celda
@@ -8049,77 +8036,22 @@ function fmtFechaCorta(iso){
 function avgNums(vals){ var v = vals.filter(function(x){ return x != null; }); if(!v.length) return null; return Math.round(v.reduce(function(a,b){ return a+b; }, 0) / v.length * 10) / 10; }
 function toneDot(tone){ var cls = tone === "bad" ? "red" : tone === "warn" ? "amber" : (tone === "good" || tone === "excellent") ? "green" : "grey"; return '<span class="sem-dot ' + cls + '" aria-hidden="true"></span>'; }
 function renderWeekContrast(rows, garminTraining){
-  var sem = $("weekSemaphore"), upd = $("weekUpdated"),
-      trend = $("weekTrend"), tnote = $("weekTrendNote");
-  var semCard = $("weekSemaphoreCard"), trendCard = $("weekTrendCard");
-  if(!rows.length){
-    if(upd) upd.textContent = "Todavía no hay días con dato.";
-    if(sem) sem.innerHTML = '<p class="week-empty-action">Guarda tu check-in y aquí verás tu semana.</p>';
-    if(trend) trend.innerHTML = "";
-    if(tnote) tnote.textContent = "";
-    if(semCard) semCard.classList.add("is-empty-compact");
-    if(trendCard) trendCard.classList.add("is-empty-hidden");
-    return;
-  }
-  if(semCard) semCard.classList.remove("is-empty-compact");
-  if(trendCard) trendCard.classList.remove("is-empty-hidden");
+  var upd = $("weekUpdated"), trend = $("weekTrend"), minis = $("weekMinis"), card = $("weekTrendCard");
   rows.sort(function(a,b){ return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; });
-  var w7 = rows.slice(-7), last = rows[rows.length - 1];
-  if(upd) upd.textContent = "Hasta " + fmtFechaCorta(last.fecha) + " · " + rows.length + " día(s) con dato en total.";
-  function col(key){ return w7.map(function(r){ return weekNum(r[key]); }); }
-  var rdy = weekNum(last.readiness), bb = weekNum(last.body_battery_manana),
-      hrv = weekNum(last.hrv_ms), suenoH = weekNum(last.sueno_h), suenoScore = weekNum(last.sueno_score),
-      hrvSem = weekNum(last.hrv_semanal);
-  function val(v, suffix){ return v == null ? "sin dato" : (String(v) + (suffix || "")); }
-  function semRow(label, text, tone){ return '<div class="kv"><span>' + toneDot(tone) + esc(label) + '</span><b>' + esc(text) + '</b></div>'; }
-  var evRdy = evaluateMetric("readiness", rdy), evHrv = evaluateMetric("hrv", hrv),
-      evSueno = evaluateMetric("sleepHours", suenoH), evBb = evaluateMetric("bb", bb);
-  var html = "";
-  var esCoros = (typeof watchBrand === "function" && watchBrand("", current) === "coros");
-  html += semRow(esCoros ? "Recovery hoy" : "Readiness hoy", val(rdy), evRdy.tone);
-  html += semRow("HRV anoche", val(hrv, " ms") + (hrvSem != null ? " · semanal " + hrvSem + " ms" : ""), evHrv.tone);
-  html += semRow("Sueño anoche", suenoH == null ? "sin dato" : suenoH + " h" + (suenoScore != null ? " · score " + suenoScore : ""), evSueno.tone);
-  if(!esCoros) html += semRow("Body Battery mañana", val(bb), evBb.tone);
-  var ts = garminTraining || {};
-  var tsText = trainingStatusLoadText_(
-    ts.estado_entrenamiento || last.estado_entrenamiento || last.estadoEntrenamiento,
-    ts.carga_aguda_7d != null ? ts.carga_aguda_7d : (last.carga_aguda_7d || last.carga_aguda),
-    ts.carga_cronica_28d != null ? ts.carga_cronica_28d : (last.carga_cronica_28d || last.carga_cronica),
-    ts.acwr != null ? ts.acwr : last.acwr);
-  if(isPresentMetricValue(tsText)){
-    var acwrNum = weekNum(ts.acwr != null ? ts.acwr : last.acwr);
-    var tsTone = acwrNum == null ? "neutral" : (acwrNum >= 0.8 && acwrNum <= 1.3 ? "good" : (acwrNum > 1.5 ? "bad" : "warn"));
-    html += semRow("Estado de entrenamiento / Carga aguda", tsText, tsTone);
-  }
-  if(sem) sem.innerHTML = html;
-  /* Veredicto de hoy: regla del skill (Readiness <40 o Body Battery
-     <50 → recortar 30–40%); si no, el peor tono de las 4 señales. */
-  var verdict, vcls;
-  if((rdy != null && rdy < 40) || (bb != null && bb < 50)){ verdict = "Recortar 30–40% la sesión de hoy."; vcls = "red"; }
-  else if([evRdy.tone, evHrv.tone, evSueno.tone, evBb.tone].indexOf("bad") >= 0 || [evRdy.tone, evHrv.tone, evSueno.tone, evBb.tone].indexOf("warn") >= 0){ verdict = "Atención: al menos una señal viene baja; valora bajar la intensidad hoy."; vcls = "amber"; }
-  else { verdict = "Verde: entrenar según lo programado."; vcls = "green"; }
-  if(sem) sem.innerHTML += '<div class="sem-verdict ' + vcls + '">' + esc(verdict) + '</div>';
-  /* Tendencia: una fila por día, punto de color con el tono de la app. */
-  function cell(metric, v, fmt, cls){ if(v == null) return '<td class="' + (cls || "") + '">—</td>'; var ev = evaluateMetric(metric, v); return '<td class="' + (cls || "") + '">' + toneDot(ev.tone) + esc(fmt(v)) + "</td>"; }
-  var t = '<table class="trend-table"><thead><tr><th>Fecha</th><th>FC</th><th>HRV</th><th>Sueño</th>' + (esCoros ? '' : '<th>BB</th>') + '<th>' + (esCoros ? 'Recovery' : 'Readiness') + '</th><th class="col-estres">Estrés</th></tr></thead><tbody>';
-  w7.forEach(function(r){
-    t += "<tr><td>" + esc(fmtFechaCorta(r.fecha)) + "</td>"
-      + cell("fc", weekNum(r.fc_reposo), function(v){ return Math.round(v); })
-      + cell("hrv", weekNum(r.hrv_ms), function(v){ return Math.round(v); })
-      + cell("sleepHours", weekNum(r.sueno_h), function(v){ return v + " h"; })
-      + (esCoros ? "" : cell("bb", weekNum(r.body_battery_manana), function(v){ return Math.round(v); }))
-      + cell("readiness", weekNum(r.readiness), function(v){ return Math.round(v); })
-      + cell("stress", weekNum(r.estres_promedio), function(v){ return Math.round(v); }, "col-estres")
-      + "</tr>";
-  });
-  function avgCell(v, cls){ return '<td class="' + (cls || "") + '">' + (v == null ? "—" : esc(String(v))) + "</td>"; }
-  t += '</tbody><tfoot><tr><td>Promedio</td>'
-    + avgCell(avgNums(col("fc_reposo"))) + avgCell(avgNums(col("hrv_ms")))
-    + avgCell(avgNums(col("sueno_h"))) + (esCoros ? "" : avgCell(avgNums(col("body_battery_manana"))))
-    + avgCell(avgNums(col("readiness"))) + avgCell(avgNums(col("estres_promedio")), "col-estres")
-    + "</tr></tfoot></table>";
-  if(trend) trend.innerHTML = t;
-  renderCargaPropia_(); if(tnote) tnote.textContent = "Promedios de los " + w7.length + " día(s) con dato. Los puntos usan los mismos umbrales de «Métricas del día»; donde no hay dato, «—».";
+  /* Contraste guarda el historial (rangos propios) y devuelve las gráficas. */
+  minis.innerHTML = window.contrasteTendencia_ ? window.contrasteTendencia_(rows, garminTraining) : "";
+  card.classList.toggle("is-empty-hidden", !rows.length || !minis.innerHTML);
+  if(!rows.length){ trend.innerHTML = ""; upd.textContent = ""; return; }
+  var w7 = rows.filter(function(r, i){ return !rows[i+1] || rows[i+1].fecha !== r.fecha; }).slice(-7), last = w7[w7.length - 1];
+  upd.textContent = "Hasta el " + fmtFechaCorta(last.fecha) + ". La franja clara es lo normal para ti.";
+  var esCoros = watchBrand("", current) === "coros";
+  var cols = [["FC","fc_reposo",0],["HRV","hrv_ms",0],["Sueño","sueno_h",1],["BB","body_battery_manana",0],[esCoros ? "Recovery" : "Readiness","readiness",0],["Estrés","estres_promedio",0]]
+    .filter(function(c){ return !(esCoros && c[1] === "body_battery_manana"); });
+  function cls(c){ return c[1] === "estres_promedio" ? ' class="col-estres"' : ""; }
+  function txt(v, c){ return v == null ? "—" : v.toFixed(c[2]); }
+  trend.innerHTML = '<table class="trend-table"><thead><tr><th>Fecha</th>' + cols.map(function(c){ return "<th" + cls(c) + ">" + c[0] + "</th>"; }).join("") + "</tr></thead><tbody>" +
+    w7.map(function(r){ return "<tr><td>" + esc(fmtFechaCorta(r.fecha)) + "</td>" + cols.map(function(c){ return "<td" + cls(c) + ">" + txt(weekNum(r[c[1]]), c) + "</td>"; }).join("") + "</tr>"; }).join("") +
+    "</tbody><tfoot><tr><td>Promedio</td>" + cols.map(function(c){ return "<td" + cls(c) + ">" + txt(avgNums(w7.map(function(r){ return weekNum(r[c[1]]); })), c) + "</td>"; }).join("") + "</tr></tfoot></table>";
 }
 function loadWeekContrast(force){
   /* Aislamiento por atleta (Lenin, 20 Dic 2026): metricas.csv es
@@ -8208,17 +8140,6 @@ function cargaPropia_(athlete){
   var spanDias = (t - new Date(list[0].fecha + "T12:00:00").getTime()) / 864e5;
   return { aguda: aguda, cronica: cronica, ratio: (cronica > 0 && spanDias >= 14) ? Math.round(aguda / cronica * 100) / 100 : null, dias: list.length };
 }
-function renderCargaPropia_(){
-  var host = $("weekSemaphore"); if(!host) return;
-  var old = document.getElementById("cargaPropiaRow"); if(old) old.remove();
-  var c = cargaPropia_(current);
-  if(!c) return; /* sin RPE/duración registrados: sin dato, no se imprime */
-  var div = document.createElement("div");
-  div.className = "kv"; div.id = "cargaPropiaRow";
-  div.innerHTML = "<span>Carga Fitness Lab (RPE×min)</span><b>7 días " + c.aguda + " · 28 días/sem " + c.cronica + (c.ratio !== null ? " · ratio " + c.ratio : "") + "</b>";
-  host.appendChild(div);
-}
-
 /* ===== Bandeja de entrada (20 Dic 2026) ===== =====
    Avisos del sistema por atleta: métricas nuevas, sesión de hoy y
    plan de alimentación. Reglas:
@@ -8641,7 +8562,7 @@ function switchTab(name, skipPush){
     tabsBar.scrollTo({ left: Math.max(0, activeTab.offsetLeft - 8), behavior: "smooth" });
   }
   document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-"+name); });
-  if(name === "semana") loadWeekContrast();
+  if(name === "semana"){ contrastePinta_(); loadWeekContrast(); }
   if(name === "semana-entreno") scrollSemanaHoy_();
   if(name === "alimentacion") renderNutritionForAthlete();
   if(name === "bandeja") refreshInbox();
@@ -9273,7 +9194,7 @@ $("d-carousel").addEventListener("scroll", updateCarCount);
   $(id).addEventListener("input", updateRow);
   $(id).addEventListener("change", updateRow);
 });
-$("btnCalc").addEventListener("click", function(){ computeSemaphore(); updateRow(); });
+$("btnCalc").addEventListener("click", function(){ switchTab("semana"); scrollTo(0, 0); });
 function fallbackCopy(text){
   var ta = document.createElement("textarea");
   ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";

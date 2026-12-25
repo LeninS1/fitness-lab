@@ -1,0 +1,385 @@
+/* Contraste (25 Dic 2026): cruza cómo llega el atleta hoy con el
+   entrenamiento que le toca hoy y propone ajustes por bloque.
+   Reglas, umbrales y fuentes: GLOSARIO-CONTRASTE.md.
+   Sin DOM y sin red: entra un objeto, sale otro. Dato que falta no se
+   inventa: no suma, no resta y se avisa. */
+(function(g){
+"use strict";
+var esNum = function(v){ return typeof v === "number" && isFinite(v); };
+var r1 = function(v){ return Math.round(v * 10) / 10; };
+function media(a){ return a.reduce(function(s, v){ return s + v; }, 0) / a.length; }
+function desv(a){ var m = media(a); return Math.sqrt(a.reduce(function(s, v){ return s + (v - m) * (v - m); }, 0) / Math.max(1, a.length - 1)); }
+function sinAcentos(s){ return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+var MIN_DIAS = 7;
+
+/* ---------- 1. Lo tuyo: cada quien se compara consigo mismo ---------- */
+function base(historial, fecha, campo){
+  var v = (historial || []).filter(function(f){ return f.fecha < fecha && esNum(f[campo]); }).slice(-28).map(function(f){ return f[campo]; });
+  return { n: v.length, listo: v.length >= MIN_DIAS, media: v.length ? media(v) : null, de: v.length > 1 ? desv(v) : null };
+}
+function rangoHrv(ctx){
+  var h = ctx.hoy || {};
+  if(esNum(h.hrvBajo) && esNum(h.hrvAlto)) return { bajo: h.hrvBajo, alto: h.hrvAlto, origen: "reloj" };
+  var b = base(ctx.historial, ctx.fecha, "hrv");
+  if(!b.listo) return null;
+  var a = Math.max(b.de, b.media * .05);
+  return { bajo: Math.round(b.media - a), alto: Math.round(b.media + a), origen: "propio" };
+}
+
+/* ---------- 2. Señales: gravedad de 0 (bien) a 3 (muy mal) ---------- */
+var PESO = { salud: 14, dolor: 5, sueno: 9, hrv: 8, fc: 5, reloj: 5, energia: 6, comida: 5, agua: 3, agujetas: 4, estres: 3, carga: 4 };
+function senales(ctx){
+  var h = ctx.hoy || {}, m = ctx.manual || {}, S = [], b;
+  function mas(clave, grupo, nombre, valor, ref, grav, porque){ S.push({ clave: clave, grupo: grupo, nombre: nombre, valor: valor, ref: ref || "", grav: grav, porque: porque || "" }); }
+  if(esNum(h.suenoH)){
+    b = base(ctx.historial, ctx.fecha, "suenoH");
+    var s = h.suenoH, gs = s < 5 ? 3 : s <= 6 ? 2 : s < 7 ? 1 : 0;
+    if(b.listo && gs === 1 && s >= 6.5 && s >= b.media - .3) gs = 0;
+    if(b.listo && gs < 1 && s < b.media - 1.5) gs = 1;
+    if(esNum(h.suenoS) && h.suenoS < 60) gs = Math.max(gs, 1);
+    var prev = (ctx.historial || []).filter(function(f){ return f.fecha < ctx.fecha && esNum(f.suenoH); }).slice(-2).map(function(f){ return f.suenoH; });
+    if(prev.length === 2 && media(prev.concat(s)) < 6.3) gs = Math.min(3, gs + .5);
+    mas("sueno", "Descanso", "Sueño", r1(s) + " h", b.listo ? "lo tuyo: " + r1(b.media) + " h" : "", gs, "dormiste " + r1(s) + " h");
+  }
+  if(esNum(h.hrv)){
+    var rg = rangoHrv(ctx);
+    if(rg){
+      var gh = h.hrv >= rg.bajo ? 0 : h.hrv >= rg.bajo * .9 ? 1.5 : 2.5;
+      if(esNum(h.hrvSem) && h.hrvSem < rg.bajo) gh = Math.min(3, gh + .5 + (gh ? 0 : 1));
+      mas("hrv", "Descanso", "HRV", Math.round(h.hrv) + " ms", "tu rango: " + Math.round(rg.bajo) + " a " + Math.round(rg.alto), gh, "tu HRV está debajo de tu rango");
+    } else mas("hrv", "Descanso", "HRV", Math.round(h.hrv) + " ms", "aprendiendo tu rango", null);
+  }
+  if(esNum(h.fc)){
+    b = base(ctx.historial, ctx.fecha, "fc");
+    if(b.listo){
+      var d = h.fc - b.media;
+      mas("fc", "Descanso", "FC en reposo", Math.round(h.fc) + " ppm", "lo tuyo: " + Math.round(b.media), d >= 7 ? 3 : d >= 5 ? 2 : d >= 3 ? 1 : 0, "tu FC en reposo está " + Math.round(d) + " latidos arriba de lo tuyo");
+    } else mas("fc", "Descanso", "FC en reposo", Math.round(h.fc) + " ppm", "aprendiendo lo tuyo", null);
+  }
+  var coros = h.marca === "coros", nr = coros ? "Recovery" : "Readiness";
+  var gr = esNum(h.read) ? (h.read < 40 ? 2.5 : h.read < 50 ? 1.5 : h.read < 65 ? 1 : 0) : null;
+  var gb = esNum(h.bb) ? (h.bb < 50 ? 2.5 : h.bb < 65 ? 1 : 0) : null;
+  if(gr !== null) mas("read", "Descanso", nr, String(Math.round(h.read)), "de 100", gr, "tu " + nr + " está en " + Math.round(h.read));
+  if(gb !== null) mas("bb", "Descanso", "Body Battery", String(Math.round(h.bb)), "de 100, al despertar", gb, "tu Body Battery amaneció en " + Math.round(h.bb));
+  if(esNum(h.acwr)) mas("carga", "Carga", "Carga de 7 días", esNum(h.aguda) ? String(Math.round(h.aguda)) : r1(h.acwr) + " veces lo tuyo", esNum(h.cronica) ? "lo tuyo: " + Math.round(h.cronica) : "", h.acwr > 1.5 ? 2 : h.acwr > 1.3 ? 1 : 0, "tu carga de esta semana subió mucho frente a lo que acostumbras");
+  if(esNum(m.energia)) mas("energia", "Tú", "Energía", m.energia + " de 10", "", m.energia <= 3 ? 2.5 : m.energia <= 5 ? 1.2 : 0, "te sientes con poca energía");
+  if(m.comida || m.plan){
+    var gc = { nada: 2, ligero: 1, completo: 0 }[m.comida] || 0, gp = { no: 1.5, medias: .5, si: 0 }[m.plan] || 0;
+    mas("comida", "Tú", "Comida", { nada: "Sin comer", ligero: "Algo ligero", completo: "Comida completa" }[m.comida] || "Sin dato de hoy", { no: "ayer no seguiste tu plan", medias: "ayer, tu plan a medias", si: "ayer, tu plan completo" }[m.plan] || "", Math.min(3, gc + gp * .7), m.comida === "nada" ? "vas a entrenar sin haber comido" : m.plan === "no" ? "ayer no completaste tu alimentación" : "comiste poco antes de entrenar");
+  }
+  if(m.agua) mas("agua", "Tú", "Hidratación", { clara: "Orina clara", amarilla: "Orina amarilla", oscura: "Orina oscura" }[m.agua], "", { clara: 0, amarilla: .7, oscura: 2 }[m.agua], "te falta tomar agua");
+  if(m.agujetas) mas("agujetas", "Tú", "Dolor muscular", { nada: "Nada", ligero: "Ligero", fuerte: "Fuerte" }[m.agujetas], nombres(m.zonasMusculo), { nada: 0, ligero: 1, fuerte: 2.5 }[m.agujetas], "tienes dolor muscular " + ({ ligero: "ligero", fuerte: "fuerte" }[m.agujetas] || "") + de(m.zonasMusculo));
+  if(esNum(m.dolor)) mas("dolor", "Tú", "Molestia o lesión", m.dolor === 0 ? "Ninguna" : m.dolor + " de 10", nombres(m.zonasDolor), m.dolor >= 6 ? 3 : m.dolor >= 3 ? 1.5 : m.dolor ? .5 : 0, "tienes una molestia de " + m.dolor + " de 10" + de(m.zonasDolor));
+  if(m.estres) mas("estres", "Tú", "Estrés del día", { bajo: "Bajo", medio: "Medio", alto: "Alto" }[m.estres], "", { bajo: 0, medio: .5, alto: 2 }[m.estres], "traes mucho estrés");
+  if(m.salud) mas("salud", "Tú", "Salud", { bien: "Bien", resfriado: "Resfriado ligero", fiebre: "Fiebre o cuerpo cortado", alarma: "Señal de alarma" }[m.salud], "", { bien: 0, resfriado: 1.5, fiebre: 3, alarma: 3 }[m.salud], { resfriado: "tienes un resfriado ligero", fiebre: "tienes fiebre o el cuerpo cortado", alarma: "tienes una señal de alarma" }[m.salud]);
+  return S;
+}
+var ZONAS = { pierna: "pierna", espalda: "espalda", empuje: "pecho y hombro", brazos: "brazos", core: "abdomen", hombro: "hombro", codo: "codo o muñeca", lumbar: "espalda baja", cadera: "cadera", rodilla: "rodilla", tobillo: "tobillo o pie" };
+function lista(a){ return a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + (/^h?i/.test(sinAcentos(a[a.length - 1])) ? " e " : " y ") + a[a.length - 1]; }
+function nombres(z){ return lista((z || []).map(function(k){ return ZONAS[k] || k; })); }
+function de(z){ return z && z.length ? " en " + nombres(z) : ""; }
+
+/* ---------- 3. Puntuación del día (0 a 100), la misma en Check-in ---------- */
+function estado(ctx){
+  var S = senales(ctx), v = {}, usadas = 0, resta = 0;
+  S.forEach(function(s){ if(s.grav !== null){ v[s.clave] = s.grav; usadas++; } });
+  if(!usadas) return { score: null, nivel: "", titulo: "", texto: "", senales: S };
+  /* Readiness y Body Battery ya resumen sueño y HRV: cuentan como una sola. */
+  if("read" in v || "bb" in v) v.reloj = Math.max(v.read || 0, v.bb || 0);
+  Object.keys(PESO).forEach(function(k){ if(v[k]) resta += v[k] * PESO[k] * (k === "reloj" && !("sueno" in v) && !("hrv" in v) ? 2 : 1); });
+  var score = Math.max(5, Math.round(100 - resta));
+  if(v.reloj >= 2.5) score = Math.min(score, 60);
+  if(v.salud >= 3) score = Math.min(score, 20);
+  if(v.dolor >= 3) score = Math.min(score, 70);
+  var nivel = score >= 75 ? "verde" : score >= 50 ? "ambar" : "rojo";
+  return { score: score, nivel: nivel, senales: S, grav: v,
+    titulo: { verde: "Listo para entrenar", ambar: "Entrena con ajustes", rojo: "Día para recuperar" }[nivel],
+    texto: frase(S) };
+}
+function peso(s){ var k = s.clave === "read" || s.clave === "bb" ? "reloj" : s.clave; return (s.grav || 0) * (PESO[k] || 0); }
+function orden(S){ return S.filter(function(s){ return s.grav > .6; }).sort(function(a, b){ return peso(b) - peso(a); }); }
+function frase(S){
+  var o = orden(S), reloj = false;
+  o = o.filter(function(s){ if(s.clave !== "read" && s.clave !== "bb") return true; if(reloj) return false; return reloj = true; }).slice(0, 2);
+  return o.length ? "Lo que más pesa: " + lista(o.map(function(s){ return s.porque; })) + "." : "Tus señales están dentro de lo normal para ti.";
+}
+
+/* ---------- 4. Qué carga cada ejercicio ---------- */
+var CARGA = [
+  [/leg raise|core|pallof|plank|crunch|copenhagen|hollow|sit ?up|abdom/, ["core"]],
+  [/calf|tibial|pantorrilla/, ["pierna", "tobillo"]],
+  [/nordic|femoral|leg curl/, ["pierna", "rodilla"]],
+  [/jefferson|good morning|hiperext/, ["espalda", "lumbar"]],
+  [/deadlift|peso muerto|\brdl\b/, ["pierna", "espalda", "lumbar", "cadera"]],
+  [/hip thrust|puente|glute/, ["pierna", "cadera"]],
+  [/clean|snatch|jerk|arranque|envion|cargada|devil|thruster/, ["pierna", "espalda", "hombro", "codo", "lumbar", "cadera", "rodilla"]],
+  [/wall ?ball/, ["pierna", "empuje", "hombro", "rodilla", "cadera"]],
+  [/overhead squat/, ["pierna", "hombro", "rodilla", "cadera", "lumbar"]],
+  [/chest pass/, ["empuje", "hombro", "codo"]],
+  [/squat|sentadilla|bulgar|lunge|desplante|leg press|step ?up|prensa/, ["pierna", "rodilla", "cadera"]],
+  [/sled push/, ["pierna", "rodilla", "tobillo"]],
+  [/sled pull/, ["pierna", "espalda", "lumbar"]],
+  [/burpee/, ["pierna", "empuje", "hombro", "rodilla", "tobillo"]],
+  [/ski/, ["espalda", "hombro", "codo", "lumbar"]],
+  [/row ?erg|remo erg|ergometro/, ["espalda", "pierna", "lumbar"]],
+  [/farmer/, ["espalda", "brazos", "codo", "lumbar"]],
+  [/bike|bici/, ["pierna", "rodilla"]],
+  [/\brun\b|carrera|correr|trote|cinta/, ["pierna", "rodilla", "tobillo", "cadera"]],
+  [/tricep|curl|pushdown/, ["brazos", "codo"]],
+  [/hspu|handstand|\bhsw\b|push press|strict press|lateral raise|shoulder|hombro/, ["empuje", "hombro", "codo"]],
+  [/bench|chest fly|cable fly|\bfly\b|push ?up|\bdips?\b|fondos|\bpress\b|pecho plano/, ["empuje", "hombro", "codo"]],
+  [/row|remo|pull|jalon|\blat\b|face|rear delt|encogimiento|shrug|hang|dorsal/, ["espalda", "hombro", "codo"]]
+];
+function zonasDe(n){ n = sinAcentos(n); for(var i = 0; i < CARGA.length; i++) if(CARGA[i][0].test(n)) return CARGA[i][1]; return []; }
+function toca(n, z){ var c = zonasDe(n); return (z || []).some(function(k){ return c.indexOf(k) >= 0; }); }
+
+/* ---------- 5. Cuánto le pega cada señal a cada tipo de bloque ----------
+   Dormir poco pega más a la técnica y al esfuerzo largo que a la fuerza;
+   la HRV baja, sobre todo a lo intenso; comer poco, a lo que gasta más. */
+var EFECTO = {
+  skill:      { sueno: 1,   hrv: .3, fc: .3, reloj: .5, energia: .6, comida: .2, agua: .3, estres: .6, carga: .2 },
+  potencia:   { sueno: .7,  hrv: .4, fc: .4, reloj: .6, energia: .7, comida: .3, agua: .4, estres: .4, carga: .3 },
+  principal:  { sueno: .35, hrv: .4, fc: .4, reloj: .5, energia: .5, comida: .2, agua: .25, estres: .3, carga: .4 },
+  accesorios: { sueno: .5,  hrv: .6, fc: .5, reloj: .6, energia: .6, comida: .6, agua: .4, estres: .3, carga: 1 },
+  workout:    { sueno: .75, hrv: .9, fc: .9, reloj: .8, energia: .8, comida: .9, agua: .8, estres: .4, carga: .8 },
+  simulador:  { sueno: .8,  hrv: 1,  fc: 1,  reloj: .9, energia: .9, comida: 1.1, agua: 1, estres: .5, carga: .9 },
+  calidad:    { sueno: .7,  hrv: 1,  fc: 1,  reloj: .8, energia: .7, comida: .9, agua: .8, estres: .4, carga: .8 },
+  suave:      { sueno: .25, hrv: .25, fc: .3, reloj: .3, energia: .3, comida: .35, agua: .4, estres: .1, carga: .4 },
+  movilidad:  {}
+};
+var NIVEL = ["Como está", "Con ajuste", "Recortado", "Cambiado"];
+var NOMBRE = { movilidad: "Movilidad", potencia: "Potencia", skill: "Skill", principal: "Principal", accesorios: "Accesorios", workout: "Workout", carrera: "Carrera", baseAerobica: "Base aeróbica" };
+
+function limpia(s){ return String(s || "").replace(/\\n/g, "\n"); }
+function estaciones(b){
+  var t = limpia(b.ejercicios.map(function(e){ return e.name + "\n" + (e.list || []).join("\n"); }).join("\n"));
+  return t.split("\n").map(function(l){ return l.replace(/^[-•\s]+/, "").trim(); }).filter(function(l){ return /^est\.?\s*\d/i.test(l); })
+    .map(function(l){ var m = l.match(/^est\.?\s*(\d+)\s*:?\s*(.*)$/i), p = m[2].split("+"); return { n: +m[1], texto: (p[1] || p[0]).trim() }; });
+}
+function tipoDe(b, sesion){
+  if(b.clave === "workout") return estaciones(b).length >= 2 || (/simulador/i.test(sesion.titulo || "") && b.ejercicios.length) ? "simulador" : "workout";
+  if(b.clave === "carrera") return /z[345]\b|interval|umbral|tempo|series|calidad|fartlek/i.test(textoDe(b)) ? "calidad" : "suave";
+  if(b.clave === "baseAerobica") return "suave";
+  return b.clave;
+}
+function textoDe(b){ return b.ejercicios.map(function(e){ return [e.name, e.reps, e.nota, (e.list || []).join(" ")].join(" "); }).join(" "); }
+function rpeDe(t){ var m = String(t || "").match(/rpe\s*(\d+(?:[.,]\d)?)(?:\s*[-–a]\s*(\d+(?:[.,]\d)?))?/i); return m ? parseFloat((m[2] || m[1]).replace(",", ".")) : null; }
+function demanda(tipo, b, sesion){
+  var rpe = rpeDe(b.intensidad) || rpeDe(sesion.intensidad);
+  if(tipo === "simulador") return .9 + .06 * (estaciones(b).length || 4);
+  if(tipo === "suave") return minutos(b, tipo) >= 60 ? 1.1 : .8;
+  return rpe >= 8 ? 1.12 : rpe && rpe <= 6 ? .9 : 1;
+}
+function minutos(b, tipo){ return tipo === "simulador" ? 9 * (estaciones(b).length || 4) : Math.round(b.min || 0); }
+
+/* La prioridad del día se protege: primero se recorta lo demás. */
+function prioridad(B, sesion){
+  var o = sinAcentos(sesion.objetivo), tengo = function(k){ return B.some(function(b){ return b.clave === k; }); };
+  var pide = /resist|simul|acondic|test/.test(o) ? ["workout", "carrera", "principal"] : /tecnic/.test(o) ? ["skill", "principal"] : /potenc|veloc/.test(o) ? ["potencia", "principal"] : ["principal", "workout", "carrera"];
+  return pide.filter(tengo)[0] || (B[0] && B[0].clave) || "";
+}
+
+/* ---------- 6. Ajuste concreto, con los números de la sesión ---------- */
+function nSets(e){ var m = String(e.sets || "").match(/\d+/); return m ? +m[0] : 0; }
+function dosis(e, s){ var n = limpia(e.name).split("\n")[0].replace(/^[-•\s]+/, "").replace(/^\d+x\d+-\s*/, ""); s = s || nSets(e); return (s && e.reps && !/min/i.test(e.reps) ? s + "×" + e.reps + " " : "") + n; }
+function plural(n, uno, varios){ return n + " " + (n === 1 ? uno : varios); }
+function aprox(e){ return /aproximaci/i.test(e.name); }
+function prescribe(b, tipo, nv, info){
+  var E = b.ejercicios, rpe = info.rpe, tope = rpe ? "RPE máximo " + Math.max(4, Math.ceil(rpe) - 1) : "deja 3 repeticiones de reserva";
+  var quita = info.quita, quedan = E.filter(function(e){ return quita.indexOf(e) < 0; }), e = quedan.filter(function(x){ return !aprox(x); })[0] || quedan[0];
+  if(!quedan.length) return { hoy: "No se hace hoy", nota: info.prioridad ? "Pídele a tu coach un cambio que no cargue " + nombres(info.zonaDolor) + "." : "" };
+  var s, min = minutos(b, tipo), mm = function(f){ return Math.max(10, Math.round((min >= 15 ? min : 35) * f / 5) * 5) + " min"; };
+  if(tipo === "movilidad") return { hoy: "Completa", nota: info.peor >= 3 ? "Hoy es lo que más te conviene: hazla sin prisa." : "" };
+  if(tipo === "potencia"){
+    s = nSets(e);
+    if(nv === 0) return { hoy: "Completa", nota: "" };
+    if(nv === 3) return { hoy: "No se hace hoy", nota: "Sin velocidad no hay potencia. Se retoma en la próxima sesión." };
+    return { hoy: dosis(e, nv === 1 ? Math.max(2, s - 1) : Math.max(2, Math.round(s / 2))), nota: (nv === 2 ? "Con carga ligera. " : "") + "Descansa completo y termina si baja la velocidad." };
+  }
+  if(tipo === "skill"){
+    if(nv === 0) return { hoy: "Completo", nota: "" };
+    if(nv === 3) return { hoy: "No se hace hoy", nota: "Cansado se aprende mal y sube el riesgo de caída." };
+    return { hoy: nv === 1 ? "La mitad del tiempo" : "Solo la progresión más fácil", nota: "Hazlo primero, en fresco y con apoyo." };
+  }
+  if(tipo === "principal"){
+    s = nSets(e);
+    if(nv === 0) return { hoy: dosis(e), nota: "" };
+    if(nv === 1) return { hoy: dosis(e, s > 3 ? s - 1 : s), nota: s > 3 ? "Misma carga: se quita volumen, no peso." : "Mismas series, " + tope + "." };
+    if(nv === 2) return { hoy: dosis(e, Math.max(2, Math.round(s * .6))), nota: tope + "." };
+    return { hoy: dosis(e, 2), nota: "Ligero y solo por técnica, RPE 5." };
+  }
+  if(tipo === "accesorios"){
+    if(nv === 3) return { hoy: "No se hacen hoy", nota: "Es lo primero que se puede dejar sin perder el objetivo del día." };
+    var deja = nv === 2 ? quedan.slice(0, Math.max(1, Math.ceil(quedan.length * .6))) : quedan;
+    var menos = nv >= 1 && deja.some(function(x){ return nSets(x) > 2; });
+    var fuera = quedan.length - deja.length;
+    if(nv === 0) return { hoy: E.length === deja.length ? "Completos" : plural(deja.length, "ejercicio", "ejercicios"), nota: "" };
+    return { hoy: (menos ? "1 serie menos en cada uno" : "RPE máximo 7") + (fuera ? ", y solo los primeros " + deja.length : ""), nota: fuera ? "Quedan: " + lista(deja.map(function(x){ return x.name; })) + "." : "Mismas cargas." };
+  }
+  if(tipo === "simulador"){
+    var est = estaciones(b), n = est.length;
+    if(!n) return { hoy: ["Completo", "Completo, " + tope, "60 % del volumen, " + tope, "20 a 30 min en Z2"][nv], nota: nv === 3 ? "El simulador se mueve de día: acuérdalo con tu coach." : "" };
+    if(nv === 0) return { hoy: plural(n, "octavo", "octavos") + ", completo", nota: "" };
+    if(nv === 1) return { hoy: plural(n, "octavo", "octavos") + ", " + tope, nota: "Empieza las primeras carreras controlado; hoy no busques marca." };
+    if(nv === 3) return { hoy: "20 a 30 min en Z2, sin simulador", nota: "Así no te daría una medición útil. Muévelo de día: acuérdalo con tu coach." };
+    var m = Math.max(2, Math.ceil(n * .6)), z = info.zonas;
+    var o = est.map(function(x, i){ return { x: x, p: (toca(x.texto, z) ? 100 : 0) + i }; }).sort(function(a, c){ return a.p - c.p; }).slice(0, m).map(function(q){ return q.x; }).sort(function(a, c){ return a.n - c.n; });
+    return { hoy: m + " de " + n + " octavos, " + tope, nota: "Quedan las estaciones " + lista(o.map(function(x){ return String(x.n); })) + ": " + lista(o.map(function(x){ return x.texto.replace(/\s*carga\s+open.*$/i, ""); })) + "." };
+  }
+  if(tipo === "workout"){
+    var t = limpia(e.name).split("\n")[0], dur = (t + " " + (e.reps || "")).match(/(\d+)\s*min/i) || (t + " " + (e.reps || "")).match(/cap\s*(\d+)/i);
+    if(nv === 0) return { hoy: "Completo", nota: "" };
+    if(nv === 1) return { hoy: "Completo, " + tope, nota: "Ritmo que puedas sostener hasta el final; hoy no busques marca." };
+    if(nv === 2) return { hoy: dur ? Math.max(6, Math.round(dur[1] * .65)) + " min en vez de " + dur[1] : "60 % de las rondas", nota: tope + "." };
+    return { hoy: "15 a 20 min en Z2, en bici o remo", nota: "Cambia el esfuerzo fuerte por circulación." };
+  }
+  if(tipo === "calidad"){
+    if(nv === 0) return { hoy: "Completa", nota: "" };
+    if(nv === 1) return { hoy: "20 % menos de tiempo en la parte fuerte", nota: "Misma intensidad; termina si no sostienes el ritmo." };
+    if(nv === 2) return { hoy: mm(.8) + " en Z2", nota: "La parte fuerte pasa a otro día, cuando te recuperes." };
+    return { hoy: "15 a 20 min muy suave, o nada", nota: "" };
+  }
+  if(nv === 0) return { hoy: "Completa", nota: "" };
+  if(nv === 1) return { hoy: "Completa, en Z2 baja", nota: "Tienes que poder platicar todo el tiempo." };
+  return { hoy: mm(nv === 2 ? .7 : .5) + " muy suave", nota: "" };
+}
+
+/* ---------- 7. Contraste completo ---------- */
+var FACTOR = [1, .85, .65, .25];
+function analiza(ctx){
+  var E = estado(ctx), v = E.grav || {}, m = ctx.manual || {}, h = ctx.hoy || {}, ses = ctx.sesion, S = E.senales || [];
+  var out = { estado: E, senales: S, bloques: [], antes: [], faltan: faltan(ctx), manana: "", titulo: "", texto: E.texto, sesion: ses ? ses.titulo : "", alerta: "" };
+  if(m.salud === "alarma"){
+    out.titulo = "Hoy no entrenes"; out.nivel = "rojo";
+    out.alerta = "Dolor en el pecho, mareo o falta de aire sin esfuerzo necesitan atención médica. Si lo sientes ahora, llama a emergencias.";
+    out.texto = "Avísale a tu coach y no retomes hasta que te revise un médico."; return out;
+  }
+  if(m.salud === "fiebre"){
+    out.titulo = "Hoy descansa"; out.nivel = "rojo";
+    out.texto = "Con fiebre o el cuerpo cortado no se entrena, ni suave. Toma líquidos, duerme y vuelve con una sesión ligera cuando lleves un día sin síntomas. Si no mejoras, consulta a un médico."; return out;
+  }
+  var B = ses ? ses.bloques.filter(function(b){ return b.ejercicios && b.ejercicios.length; }) : [];
+  if(!B.length || /descanso total/i.test(ses.titulo || "")){
+    out.nivel = E.nivel; out.titulo = ses ? "Hoy toca descanso" : "Hoy no tienes sesión programada";
+    out.texto = E.nivel === "verde" ? "Llegas bien. Usa el día para dormir y comer completo." : E.texto + " El descanso es justo lo que necesitas."; out.antes = antes(ctx, [], v); return out;
+  }
+  var pr = prioridad(B, ses), zMus = v.agujetas ? m.zonasMusculo || [] : [], zDol = v.dolor ? m.zonasDolor || [] : [];
+  var man = ctx.manana && ctx.manana.bloques ? ctx.manana.bloques.map(function(b){ return tipoDe(b, ctx.manana); }) : [];
+  var fuerteManana = man.indexOf("simulador") >= 0 ? "simulador" : man.indexOf("workout") >= 0 ? "workout" : man.indexOf("calidad") >= 0 ? "carrera de calidad" : "";
+  B.forEach(function(b){
+    var tipo = tipoDe(b, ses), w = EFECTO[tipo] || EFECTO.accesorios, porque = [], s = 0, dem = demanda(tipo, b, ses), aporta = [];
+    Object.keys(w).forEach(function(k){ if(v[k]){ var a = v[k] * w[k]; s += a; aporta.push([k, a]); } });
+    s *= dem; if(m.salud === "resfriado") s += { simulador: 4.2, workout: 3.6, calidad: 4.2, potencia: 1, principal: 1, accesorios: 1.6 }[tipo] || 0;
+    if(b.clave === pr) s -= .35;
+    var nv = tipo === "movilidad" ? 0 : s < 1.3 ? 0 : s < 3.2 ? 1 : s < 5.5 ? 2 : 3;
+    /* Regla de Lenin: Readiness < 40 o Body Battery < 50 → recortar. */
+    if(v.reloj >= 2.5) nv = Math.max(nv, { simulador: 2, workout: 2, calidad: 2, accesorios: 2, potencia: 1, principal: 1, skill: 1 }[tipo] || 0);
+    /* HRV debajo del rango propio: lo intenso pasa a suave. */
+    if(v.hrv >= 1.5 && tipo === "calidad") nv = Math.max(nv, 2);
+    /* Zonas: solo se toca lo que carga esa zona. */
+    var quita = [], cuida = [], dolidos = [];
+    if(tipo !== "simulador") b.ejercicios.forEach(function(e){
+      var n = e.name + " " + (e.list || []).join(" ") + (b.clave === "carrera" && !/bike|bici|erg/i.test(textoDe(b)) ? " carrera" : "");
+      if(tipo !== "movilidad" && toca(n, zDol)){ if(v.dolor >= 3) quita.push(e); else if(v.dolor >= 1.5) cuida.push(e); }
+      else if(tipo !== "movilidad" && toca(n, zMus)) dolidos.push(e);
+    });
+    else {
+      var est = estaciones(b), choca = est.filter(function(x){ return toca(x.texto, zDol); }), corre = toca("carrera", zDol);
+      if(v.dolor >= 3 && (corre || choca.length > est.length / 2)){ nv = 3; porque.push("la molestia" + de(zDol)); }
+      else if(v.dolor >= 1.5 && (corre || choca.length)){ nv = Math.max(nv, 2); porque.push("la molestia" + de(zDol)); }
+      if(v.agujetas >= 2.5 && (toca("carrera", zMus) || est.some(function(x){ return toca(x.texto, zMus); }))){ nv = Math.max(nv, 2); porque.push("el dolor muscular" + de(zMus)); }
+    }
+    if(dolidos.length && v.agujetas >= 2.5 && dolidos.length >= b.ejercicios.length / 2){ nv = Math.max(nv, tipo === "accesorios" ? 2 : 1); porque.push("el dolor muscular" + de(zMus)); }
+    if(quita.length) porque.push("la molestia" + de(zDol));
+    if(cuida.length){ nv = Math.max(nv, 1); if(!quita.length) porque.push("la molestia" + de(zDol)); }
+    /* Mañana hay algo fuerte: hoy no se gasta de más en lo secundario. */
+    if(fuerteManana && b.clave !== pr && tipo === "accesorios" && nv === 0 && E.nivel !== "verde"){ nv = 1; porque.push("mañana toca " + fuerteManana); }
+    aporta.sort(function(a, c){ return c[1] - a[1]; });
+    aporta.slice(0, 2).forEach(function(a){ if(nv && a[1] >= .45) porque.push({ sueno: "el sueño", hrv: "la HRV", fc: "la FC en reposo", reloj: (h.marca === "coros" ? "tu Recovery" : "tu Readiness"), energia: "la energía", comida: "la comida", agua: "la hidratación", estres: "el estrés", carga: "la carga de la semana" }[a[0]]); });
+    if(m.salud === "resfriado" && nv) porque.unshift("el resfriado");
+    var info = { prioridad: b.clave === pr, zonaDolor: zDol, rpe: rpeDe(b.intensidad) || rpeDe(ses.intensidad), quita: quita, peor: E.nivel === "rojo" ? 3 : E.nivel === "ambar" ? 2 : 0, zonas: zDol.concat(zMus) };
+    var P = prescribe(b, tipo, nv, info), notas = P.nota ? [P.nota] : [];
+    if(quita.length && quita.length < b.ejercicios.length) notas.push("Quita hoy: " + lista(quita.map(function(e){ return e.name; })) + ".");
+    cuida = cuida.filter(function(e){ return !aprox(e); });
+    if(cuida.length){
+      var para = " Si la molestia pasa de 5 de 10, para.";
+      if(tipo === "calidad" || tipo === "suave") P = { hoy: "Cámbiala por bici, o la mitad del tiempo en Z2", nota: "" }, notas = [para.trim()];
+      else if(tipo === "potencia" || tipo === "principal") P = { hoy: P.hoy + ", con la mitad de la carga", nota: "" }, notas = ["También puedes usar una variante sin dolor." + para];
+      else if(tipo === "workout") notas.push("Cambia el movimiento que cargue " + nombres(zDol) + " por uno sin dolor." + para);
+      else notas = notas.filter(function(x){ return x !== "Mismas cargas."; }), notas.push("Con la mitad de la carga: " + lista(cuida.map(function(e){ return e.name; })) + "." + para);
+    }
+    if(quita.length === b.ejercicios.length) nv = 3; else if(quita.length) nv = Math.max(nv, 1);
+    /* Bloques opcionales: manda el piso de Readiness que puso el coach. */
+    var op = b.ejercicios.filter(function(e){ return e.opcional; })[0], quitado = false;
+    if(op){
+      var mp = String(op.nota || "").match(/superior a\s*(\d+)/i), piso = mp ? +mp[1] : null;
+      var va = piso !== null && esNum(h.read) ? h.read > piso : E.score !== null && E.score >= 75;
+      if(!va){ nv = 3; P = { hoy: "No se hace hoy", nota: "" }; quitado = true; porque = [];
+        notas = [piso !== null && esNum(h.read) ? "Es opcional y pide " + (h.marca === "coros" ? "Recovery" : "Readiness") + " arriba de " + piso + "; tienes " + Math.round(h.read) + "." : "Es opcional y hoy no llegas con margen."]; }
+    }
+    out.bloques.push({ clave: b.clave, tipo: tipo, nombre: tipo === "simulador" ? "Simulador" : NOMBRE[b.clave] || b.nombre, prioridad: b.clave === pr, opcional: !!op, nv: nv, etiqueta: quitado || /^No se hace/.test(P.hoy) ? "Hoy no" : NIVEL[nv], programado: programado(b, tipo), hoy: P.hoy, notas: notas, porque: porque.filter(function(x, i, a){ return a.indexOf(x) === i; }).slice(0, 3), min: minutos(b, tipo), fuera: quitado || /^No se hace/.test(P.hoy) });
+  });
+  out.bloques.sort(function(a, b){ return (b.tipo === "simulador") - (a.tipo === "simulador"); });
+  tiempo(out, m, ses);
+  var P0 = out.bloques.filter(function(b){ return b.prioridad; })[0], act = out.bloques.filter(function(b){ return b.tipo !== "movilidad" && !b.opcional; });
+  var peor = Math.max.apply(null, act.map(function(b){ return b.nv; }).concat(0)), np = P0 ? P0.nv : peor;
+  out.nivel = np >= 3 ? "rojo" : peor >= 1 ? "ambar" : "verde";
+  out.titulo = np >= 3 ? "Hoy cambia la parte fuerte" : np === 2 ? "Haz la sesión recortada" : peor >= 2 ? "Cuida lo principal y recorta lo demás" : peor === 1 ? "Haz la sesión con ajustes ligeros" : "Haz la sesión completa";
+  if(np === 0 && peor === 0 && E.nivel === "ambar") out.texto = E.texto + " Esta sesión lo aguanta sin cambios.";
+  if(out.bloques.some(function(b){ return b.porque[0] === "el tiempo que tienes"; })) out.texto += " Va ordenada para que quepa en " + m.tiempo + " min.";
+  if(fuerteManana) out.manana = "Mañana toca " + (fuerteManana === "simulador" ? "simulador" : fuerteManana) + (ctx.manana.titulo && fuerteManana === "simulador" ? " (" + ctx.manana.titulo.replace(/^simulador\s*/i, "") + ")" : "") + ": " + (E.nivel === "verde" ? "cena completo y duerme bien." : "hoy no agregues trabajo extra, cena completo y duerme temprano.");
+  out.antes = antes(ctx, out.bloques, v);
+  return out;
+}
+function programado(b, tipo){
+  var E = b.ejercicios;
+  if(tipo === "simulador"){ var n = estaciones(b); return n.length ? plural(n.length, "octavo", "octavos") + ": estaciones " + lista(n.map(function(x){ return String(x.n); })) : "Simulador"; }
+  if(tipo === "workout") return limpia(E[0].name).split("\n")[0].trim();
+  if(E.length === 1) return dosis(E[0]) + (/min/i.test(E[0].reps || "") ? ", " + E[0].reps : "");
+  var p = E.filter(function(e){ return !aprox(e); }); if(tipo === "potencia" || tipo === "principal") return lista(p.slice(0, 2).map(function(e){ return dosis(e); })) + (p.length > 2 ? " y más" : "");
+  return plural(E.length, "ejercicio", "ejercicios");
+}
+/* Tiempo disponible: entra primero la prioridad; lo que no cabe, sale. */
+function tiempo(out, m, ses){
+  if(!esNum(m.tiempo)) return;
+  var cal = Math.round(ses.minCalentamiento || 8), libre = m.tiempo - cal, dur = function(b){ return b.fuera ? 0 : b.min * FACTOR[b.nv] + 2; };
+  if(out.bloques.reduce(function(s, b){ return s + dur(b); }, 0) <= libre + 5) return;
+  var va = { potencia: 1, skill: 2, principal: 3, simulador: 3, workout: 4, calidad: 4, accesorios: 5, suave: 6, movilidad: 7 };
+  out.bloques.slice().sort(function(a, b){ return (b.prioridad - a.prioridad) || va[a.tipo] - va[b.tipo]; }).forEach(function(b){
+    if(b.fuera) return; var d = dur(b);
+    if(d <= libre){ libre -= d; return; }
+    if(b.tipo === "movilidad"){ b.hoy = "Solo 5 min, dentro del calentamiento"; b.nv = 2; b.etiqueta = NIVEL[2]; b.notas = []; b.porque = ["el tiempo que tienes"]; return; }
+    if((b.prioridad || ["accesorios", "suave"].indexOf(b.tipo) >= 0) && libre >= 10){ b.hoy = "Solo " + Math.floor(libre / 5) * 5 + " min" + (b.tipo === "accesorios" ? ": los primeros ejercicios" : ""); b.nv = Math.max(b.nv, 2); b.etiqueta = NIVEL[b.nv]; b.notas = []; libre = 0; }
+    else { b.hoy = "No se hace hoy"; b.nv = 3; b.etiqueta = "Hoy no"; b.fuera = true; b.notas = []; }
+    b.porque = ["el tiempo que tienes"];
+  });
+}
+function antes(ctx, B, v){
+  var m = ctx.manual || {}, t = [], fuerte = B.some(function(b){ return ["simulador", "workout", "calidad"].indexOf(b.tipo) >= 0 && b.nv < 3; }), kg = ctx.pesoKg;
+  if(m.comida === "nada" || m.comida === "ligero" && fuerte) t.push(esNum(kg) && kg > 35 && kg < 200 ? "Come algo con carbohidratos 1 a 2 horas antes: cerca de " + Math.round(kg / 5) * 5 + " g, como pan, arroz, avena o plátano." : "Come algo con carbohidratos 1 a 2 horas antes: pan, arroz, avena o plátano.");
+  if(v.agua >= 1) t.push("Toma unos 500 ml de agua en las 2 horas antes; que la orina se vea clara.");
+  if(v.sueno >= 2 && B.length) t.push("Entrena lo más temprano que puedas: el efecto de dormir poco crece con las horas despierto. Alarga el calentamiento 5 min.");
+  if(v.sueno >= 2) t.push("Si puedes, toma una siesta de 20 a 30 min.");
+  if(v.dolor >= 3) t.push("Una molestia de 6 o más no se entrena. Si sigue mañana, que la revise un fisioterapeuta o un médico.");
+  if(v.estres >= 2) t.push("Empieza con 3 min de respiración lenta por la nariz.");
+  return t;
+}
+function faltan(ctx){
+  var h = ctx.hoy || {}, m = ctx.manual || {}, f = [];
+  if(!esNum(h.suenoH)) f.push("horas de sueño");
+  if(!esNum(h.hrv)) f.push("HRV"); else if(!rangoHrv(ctx)) f.push("7 días de HRV para saber tu rango");
+  if(!esNum(h.fc)) f.push("FC en reposo"); else if(!base(ctx.historial, ctx.fecha, "fc").listo) f.push("7 días de FC en reposo");
+  if(!esNum(h.read)) f.push(h.marca === "coros" ? "Recovery" : "Readiness");
+  if(!esNum(h.acwr)) f.push("carga de la semana");
+  if(!m.salud) f.push("tus respuestas");
+  return f;
+}
+/* Una línea para el registro del día («Ajuste aplicado»). */
+function resumen(R){
+  if(!R || !R.titulo) return "";
+  var b = R.bloques.filter(function(x){ return x.nv > 0; }).map(function(x){ return x.nombre + ": " + x.hoy; });
+  return R.titulo + (b.length ? ". " + b.join("; ") : "") + ".";
+}
+var API = { estado: estado, analiza: analiza, resumen: resumen, base: base, rangoHrv: rangoHrv, zonasDe: zonasDe, ZONAS: ZONAS };
+if(typeof module !== "undefined" && module.exports) module.exports = API; else g.Contraste = API;
+})(typeof window !== "undefined" ? window : this);

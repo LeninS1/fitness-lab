@@ -14,5 +14,7 @@ Cuando Lenin pida el contraste semanal (o cada domingo), Muse:
 4. Fuentes manuales, sin API: Garmin se anota/exporta a mano, Coros
    exporta FIT/TCX por correo, TrueCoach se anota a mano.
    Sesion sin anotar en TrueCoach NO significa sesion saltada.
+   El ajuste por sesión lo decide la pestaña Contraste de la app con
+   estas mismas reglas; ver `GLOSARIO-CONTRASTE.md`.
 5. Nunca inventar datos faltantes: reportar "sin dato".
    Ajuste diario con Garmin de la manana anterior, nunca plan fijo absoluto.
