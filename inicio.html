@@ -20,31 +20,37 @@
   .dimensiones a:hover{color:#fff}.dimensiones a.activa{background:var(--accent);color:#fff}
   a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   main{max-width:1680px;margin:0 auto;padding:0 32px 40px}
-  .apertura{display:grid;grid-template-columns:minmax(340px,5fr) 8fr;gap:48px;align-items:center;padding:36px 0 32px}
-  .apertura h2{margin:0;font-size:clamp(30px,3vw,46px);line-height:1.08;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
-  .apertura p{margin:18px 0 0;font-size:16px;line-height:1.6;color:var(--muted);max-width:52ch}
-  .acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
-  .acciones a{padding:11px 18px;border-radius:3px;font-weight:700;font-size:14px;text-decoration:none;background:var(--accent);color:#fff}
-  .acciones a.sec{background:var(--boton);color:var(--text);border:1px solid var(--borde);font-weight:600}.acciones a.sec:hover{border-color:var(--borde)}
-  .ejemplo{background:var(--pantalla);border:1px solid var(--line);border-radius:3px;padding:10px;min-width:0}.ejemplo{display:grid;grid-template-columns:500fr 370fr}.ejemplo svg{display:block;width:100%;height:auto}
-  .bloque{border-top:1px solid var(--line);padding:24px 0;display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px}
-  .bloque>h3{margin:0;font-size:14px;font-weight:600;color:var(--text)}
-  .columnas{display:grid;gap:28px 40px}.dos{grid-template-columns:repeat(2,minmax(0,1fr))}.tres{grid-template-columns:repeat(3,minmax(0,1fr))}.cuatro{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .t{font-weight:600;font-size:15px;color:var(--text)}.d{color:var(--muted);font-size:13.5px;margin-top:4px;max-width:62ch}
-  a.herramienta{color:inherit;text-decoration:none;display:block}a.herramienta .t{font-size:18px}a.herramienta:hover .t{color:var(--accent)}
-  dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:12px 0 0;font-size:13px}dt{color:var(--muted)}dd{margin:0;color:var(--text)}
-  .atletas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
-  .atleta{display:flex;align-items:center;gap:12px;min-width:0}
-  .atleta .foto{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:1px solid var(--borde);background:var(--surface);color:var(--text);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:14px;font-weight:600}
-  .atleta .foto img{width:100%;height:100%;object-fit:cover;display:block}
-  .atleta .nombre{font-weight:600;font-size:14px;line-height:1.3}
-  .nota{color:var(--muted);font-size:13.5px;margin:20px 0 0;max-width:90ch}.nota b{color:var(--text);font-weight:600}
-  .banner{background:#12315a;border-top:1px solid #2b4c78;border-bottom:3px solid #c79a2e;display:flex;justify-content:center;padding:44px 24px}
-  .banner img{display:block;width:min(440px,76vw);height:auto}
-  @media(max-width:1100px){.apertura{grid-template-columns:1fr;gap:26px}.bloque{grid-template-columns:1fr;gap:14px}.cuatro{grid-template-columns:repeat(2,minmax(0,1fr))}.atletas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  /* Primera pantalla completa: el nombre, los tres iconos y el ejemplo
+     entero caben sin bajar. El ejemplo se mide contra el alto de la ventana. */
+  html body .banner{padding:8px 24px 20px;display:flex;justify-content:center;background:none;border:0}
+  .banner img{display:block;height:clamp(112px,24.5svh,230px);width:auto;max-width:86vw;object-fit:contain}
+  .apertura{display:grid;grid-template-columns:minmax(300px,1fr) auto;gap:48px;align-items:center;padding:0 0 36px}
+  .apertura h2{margin:0;font-size:clamp(32px,3.4vw,54px);line-height:1.06;letter-spacing:-.025em;text-wrap:balance}
+  .apertura p{margin:16px 0 0;font-size:18px;line-height:1.5;max-width:34ch}
+  .acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+  .acciones a{padding:12px 20px;font-weight:700;font-size:14.5px;text-decoration:none}
+  .ejemplo{background:var(--pantalla);min-width:0;display:grid;grid-template-columns:500fr 370fr;
+    width:min(62vw,1040px,calc((100svh - 286px) * 1.72));min-width:min(560px,100%)}
+  .ejemplo svg{display:block;width:100%;height:auto}
+  .seccion{padding:0 0 40px}
+  .seccion>h3{margin:0 0 16px;font-size:26px;font-weight:600;letter-spacing:-.02em;color:#fff}
+  .usos{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .uso{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);color:#fff;text-decoration:none;background:rgba(11,38,82,.62);border:1px solid rgba(255,255,255,.16);border-radius:22px;overflow:hidden;transition:border-color .15s,background .15s}
+  .uso:hover{border-color:rgba(255,255,255,.45);background:rgba(11,38,82,.8)}
+  .uso>svg{display:block;width:100%;height:100%;min-height:230px;background:#0f2f63}
+  .uso>div{padding:26px 26px 24px;display:flex;flex-direction:column}
+  .uso h4{margin:0;font-size:22px;font-weight:600;letter-spacing:-.015em}
+  .uso p{margin:8px 0 18px;font-size:15.5px;line-height:1.5;color:#d5e3f6}
+  .uso span{margin-top:auto;font-weight:700;font-size:14.5px;color:#f0cf7c}
+  .pasos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .pasos li{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+  .pasos svg{width:64px;height:64px;padding:15px;box-sizing:border-box;border-radius:18px;background:rgba(11,38,82,.62);border:1px solid rgba(255,255,255,.16);fill:none;stroke:#f0cf7c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .pasos b{display:block;font-size:18px;font-weight:600;color:#fff}
+  .pasos div{font-size:15px;line-height:1.45;color:#e3edfa}
+  @media(max-width:1100px){.apertura{grid-template-columns:1fr;gap:26px;text-align:left}.ejemplo{width:100%;min-width:0}.usos{grid-template-columns:1fr}.pasos{grid-template-columns:1fr}}
   @media(max-width:640px){h1{font-size:13px}header{gap:8px;padding:10px 12px}.dimensiones{order:3;flex:1 1 100%;margin-left:0}.dimensiones a{flex:1 1 auto;text-align:center;padding:6px 6px;font-size:12px}
-    .banner{padding:30px 16px}
-    main{padding:0 16px 28px}.apertura{padding:24px 0}.dos,.tres,.cuatro{grid-template-columns:1fr;gap:18px}.atletas{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ejemplo{grid-template-columns:1fr}}
+    html body .banner{padding:18px 16px 22px}main{padding:0 16px 20px}.uso{grid-template-columns:1fr}.uso>svg{min-height:0;aspect-ratio:360/290}.uso>div{padding:20px}
+    .ejemplo{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="estilo.css?v=24diczd">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
@@ -58,91 +64,33 @@
     <a href="analisis-vectorial.html">Análisis Vectorial</a>
   </nav>
 </header>
-<div class="banner"><img src="marca/logotipo-tres-iconos-fondo-oscuro.svg" width="1200" height="584" alt="Mechanics Lab"></div>
+<div class="banner"><img src="marca/logotipo-tres-iconos-fondo-oscuro.svg" width="1650" height="554" alt="Mechanics Lab"></div>
 <main>
   <section class="apertura">
     <div>
       <h2>El cuerpo como mecanismo, medido y calculado</h2>
-      <p>Mechanics Lab mide el movimiento en video, lo convierte en una cadena de eslabones y calcula el momento que cada articulación paga contra la carga.</p>
+      <p>Sube un video y ve cuánto trabaja cada articulación en cada repetición.</p>
       <div class="acciones"><a href="panel.html">Analizar un video</a><a class="sec" href="analisis-vectorial.html">Abrir Análisis Vectorial</a></div>
     </div>
     <div class="ejemplo"><svg viewBox="30 30 500 480" role="img" aria-label="Ejemplo del modelo: front squat con 80 kg; en el fondo, tobillo 23, rodilla 140 y cadera −152 newton metro por lado" font-family="Inter,system-ui,sans-serif"><line x1="40.0" y1="40.0" x2="40.0" y2="486.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="80.0" y1="40.0" x2="80.0" y2="486.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="120.0" y1="40.0" x2="120.0" y2="486.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="160.0" y1="40.0" x2="160.0" y2="486.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="200.0" y1="40.0" x2="200.0" y2="486.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="240.0" y1="40.0" x2="240.0" y2="486.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="280.0" y1="40.0" x2="280.0" y2="486.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="320.0" y1="40.0" x2="320.0" y2="486.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="360.0" y1="40.0" x2="360.0" y2="486.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="400.0" y1="40.0" x2="400.0" y2="486.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="440.0" y1="40.0" x2="440.0" y2="486.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="480.0" y1="40.0" x2="480.0" y2="486.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="520.0" y1="40.0" x2="520.0" y2="486.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="40.0" y1="486.0" x2="520.0" y2="486.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="40.0" y1="446.0" x2="520.0" y2="446.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="40.0" y1="406.0" x2="520.0" y2="406.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="40.0" y1="366.0" x2="520.0" y2="366.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="40.0" y1="326.0" x2="520.0" y2="326.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="40.0" y1="286.0" x2="520.0" y2="286.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="40.0" y1="246.0" x2="520.0" y2="246.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="40.0" y1="206.0" x2="520.0" y2="206.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="40.0" y1="166.0" x2="520.0" y2="166.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="40.0" y1="126.0" x2="520.0" y2="126.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="40.0" y1="86.0" x2="520.0" y2="86.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="40.0" y1="46.0" x2="520.0" y2="46.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><line x1="40.0" y1="486.0" x2="520.0" y2="486.0" stroke="#a9bdd6" stroke-width="1.5" stroke-linecap="round" /><line x1="52.0" y1="486.0" x2="44.0" y2="494.0" stroke="#6f8bb0" stroke-width="1" stroke-linecap="round" /><line x1="89.0" y1="486.0" x2="81.0" y2="494.0" stroke="#6f8bb0" stroke-width="1" stroke-linecap="round" /><line x1="126.0" y1="486.0" x2="118.0" y2="494.0" stroke="#6f8bb0" stroke-width="1" stroke-linecap="round" /><line x1="163.0" y1="486.0" x2="155.0" y2="494.0" stroke="#6f8bb0" stroke-width="1" stroke-linecap="round" /><line x1="200.0" y1="486.0" x2="192.0" y2="494.0" stroke="#6f8bb0" stroke-width="1" stroke-linecap="round" /><line x1="237.0" y1="486.0" x2="229.0" y2="494.0" stroke="#6f8bb0" stroke-width="1" stroke-linecap="round" /><line x1="274.0" y1="486.0" x2="266.0" y2="494.0" stroke="#6f8bb0" stroke-width="1" stroke-linecap="round" /><line x1="311.0" y1="486.0" x2="303.0" y2="494.0" stroke="#6f8bb0" stroke-width="1" stroke-linecap="round" /><line x1="348.0" y1="486.0" x2="340.0" y2="494.0" stroke="#6f8bb0" stroke-width="1" stroke-linecap="round" /><line x1="385.0" y1="486.0" x2="377.0" y2="494.0" stroke="#6f8bb0" stroke-width="1" stroke-linecap="round" /><line x1="422.0" y1="486.0" x2="414.0" y2="494.0" stroke="#6f8bb0" stroke-width="1" stroke-linecap="round" /><line x1="459.0" y1="486.0" x2="451.0" y2="494.0" stroke="#6f8bb0" stroke-width="1" stroke-linecap="round" /><line x1="496.0" y1="486.0" x2="488.0" y2="494.0" stroke="#6f8bb0" stroke-width="1" stroke-linecap="round" /><line x1="300.0" y1="465.4" x2="300.0" y2="348.4" stroke="#ff7688" stroke-width="5" stroke-linecap="round" opacity="0.16"/><line x1="300.0" y1="348.4" x2="300.0" y2="239.2" stroke="#8fd14f" stroke-width="5" stroke-linecap="round" opacity="0.16"/><line x1="300.0" y1="239.2" x2="300.0" y2="96.2" stroke="#dfe7f1" stroke-width="5" stroke-linecap="round" opacity="0.16"/><line x1="300.0" y1="96.2" x2="376.8" y2="82.7" stroke="#2ec4d6" stroke-width="5" stroke-linecap="round" opacity="0.16"/><line x1="376.8" y1="82.7" x2="315.5" y2="54.1" stroke="#86a2ff" stroke-width="5" stroke-linecap="round" opacity="0.16"/><line x1="300.0" y1="465.4" x2="320.3" y2="350.2" stroke="#ff7688" stroke-width="5" stroke-linecap="round" opacity="0.3"/><line x1="320.3" y1="350.2" x2="241.8" y2="274.3" stroke="#8fd14f" stroke-width="5" stroke-linecap="round" opacity="0.3"/><line x1="241.8" y1="274.3" x2="304.5" y2="145.8" stroke="#dfe7f1" stroke-width="5" stroke-linecap="round" opacity="0.3"/><line x1="304.5" y1="145.8" x2="377.6" y2="118.6" stroke="#2ec4d6" stroke-width="5" stroke-linecap="round" opacity="0.3"/><line x1="377.6" y1="118.6" x2="312.1" y2="101.6" stroke="#86a2ff" stroke-width="5" stroke-linecap="round" opacity="0.3"/><polyline fill="none" stroke="#ff9d57" stroke-width="1.5" stroke-dasharray="2 4" points="302.2,151.7 302.1,151.7 301.9,151.8 301.6,152.3 301.2,153.6 300.7,156.1 300.1,160.0 299.5,165.7 298.8,173.3 298.1,182.5 297.4,193.0 296.7,204.3 296.0,215.9 295.3,227.2 294.6,237.7 294.1,247.1 293.6,255.1 293.1,261.5 292.8,266.2 292.6,269.2 292.6,270.2"/><path d="M293 463C288 470 281 476 281 484Q281 486 284 486H341Q344 486 343.5 482C342 476 330 474 322 470C314 466 310 460 307 456Z" fill="#c98bf2"/><line x1="300.0" y1="465.4" x2="340.0" y2="355.5" stroke="#ff7688" stroke-width="8" stroke-linecap="round" /><line x1="340.0" y1="355.5" x2="230.9" y2="359.3" stroke="#8fd14f" stroke-width="8" stroke-linecap="round" /><line x1="230.9" y1="359.3" x2="298.0" y2="233.0" stroke="#dfe7f1" stroke-width="8" stroke-linecap="round" /><line x1="298.0" y1="233.0" x2="370.7" y2="204.8" stroke="#2ec4d6" stroke-width="8" stroke-linecap="round" /><line x1="370.7" y1="204.8" x2="305.1" y2="188.7" stroke="#86a2ff" stroke-width="8" stroke-linecap="round" /><circle cx="298.0" cy="233.0" r="21" fill="none" stroke="#8197b4" stroke-width="3"/><path d="M298.0 233.0V311.0" stroke="#ff6060" stroke-width="3"/><path d="M291.0 307.0h14l-7 15z" fill="#ff6060"/><text x="314.0" y="295.0" fill="#ff6b6b" font-size="14" font-weight="600" text-anchor="start">F = 785 N</text><circle cx="300.0" cy="465.4" r="6" fill="#14376b" stroke="#f3f7fc" stroke-width="2"/><circle cx="340.0" cy="355.5" r="6" fill="#14376b" stroke="#f3f7fc" stroke-width="2"/><circle cx="230.9" cy="359.3" r="6" fill="#14376b" stroke="#f3f7fc" stroke-width="2"/><circle cx="298.0" cy="233.0" r="6" fill="#14376b" stroke="#f3f7fc" stroke-width="2"/><circle cx="370.7" cy="204.8" r="6" fill="#14376b" stroke="#f3f7fc" stroke-width="2"/><circle cx="305.1" cy="188.7" r="6" fill="#14376b" stroke="#f3f7fc" stroke-width="2"/><circle cx="292.6" cy="270.2" r="10" fill="#14376b" stroke="#ff9d57" stroke-width="2"/><path d="M292.6 270.2v-10a10 10 0 0 1 10 10zM292.6 270.2v10a10 10 0 0 1-10-10z" fill="#ff9d57"/><line x1="292.6" y1="282.2" x2="292.6" y2="486.0" stroke="#3ddc7f" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 4"/><line x1="281.3" y1="489.6" x2="343.7" y2="489.6" stroke="#3ddc7f" stroke-width="3" stroke-linecap="round" /><text x="214.9" y="345.3" fill="#a9bdd6" font-size="13" font-weight="500" text-anchor="end">cadera</text><text x="214.9" y="365.3" fill="#f3f7fc" font-size="16" font-weight="600" text-anchor="end">−152 N·m</text><text x="356.0" y="347.5" fill="#a9bdd6" font-size="13" font-weight="500" text-anchor="start">rodilla</text><text x="356.0" y="367.5" fill="#f3f7fc" font-size="16" font-weight="600" text-anchor="start">140 N·m</text><text x="334.0" y="453.4" fill="#a9bdd6" font-size="13" font-weight="500" text-anchor="start">tobillo</text><text x="334.0" y="473.4" fill="#f3f7fc" font-size="16" font-weight="600" text-anchor="start">23 N·m</text></svg><svg viewBox="530 30 370 480" aria-hidden="true" font-family="Inter,system-ui,sans-serif"><line x1="580.0" y1="410.0" x2="880.0" y2="410.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><text x="572.0" y="414.0" fill="#a9bdd6" font-size="12" font-weight="500" text-anchor="end">−200</text><line x1="580.0" y1="335.0" x2="880.0" y2="335.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><text x="572.0" y="339.0" fill="#a9bdd6" font-size="12" font-weight="500" text-anchor="end">−100</text><line x1="580.0" y1="260.0" x2="880.0" y2="260.0" stroke="#6f8bb0" stroke-width="1" stroke-linecap="round" /><text x="572.0" y="264.0" fill="#a9bdd6" font-size="12" font-weight="500" text-anchor="end">0</text><line x1="580.0" y1="185.0" x2="880.0" y2="185.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><text x="572.0" y="189.0" fill="#a9bdd6" font-size="12" font-weight="500" text-anchor="end">100</text><line x1="580.0" y1="110.0" x2="880.0" y2="110.0" stroke="#24497f" stroke-width="1" stroke-linecap="round" /><text x="572.0" y="114.0" fill="#a9bdd6" font-size="12" font-weight="500" text-anchor="end">200</text><polyline fill="none" stroke="#c98bf2" stroke-width="2.2" stroke-linejoin="round" points="580.0,264.7 585.0,264.7 590.0,264.4 595.0,264.1 600.0,263.7 605.0,263.1 610.0,262.5 615.0,261.7 620.0,260.9 625.0,260.0 630.0,259.1 635.0,258.1 640.0,257.0 645.0,256.0 650.0,254.9 655.0,253.8 660.0,252.7 665.0,251.6 670.0,250.6 675.0,249.5 680.0,248.5 685.0,247.6 690.0,246.7 695.0,245.9 700.0,245.1 705.0,244.5 710.0,243.9 715.0,243.5 720.0,243.1 725.0,242.9 730.0,242.9 735.0,242.9 740.0,243.1 745.0,243.5 750.0,243.9 755.0,244.5 760.0,245.1 765.0,245.9 770.0,246.7 775.0,247.6 780.0,248.5 785.0,249.5 790.0,250.6 795.0,251.6 800.0,252.7 805.0,253.8 810.0,254.9 815.0,256.0 820.0,257.0 825.0,258.1 830.0,259.1 835.0,260.0 840.0,260.9 845.0,261.7 850.0,262.5 855.0,263.1 860.0,263.7 865.0,264.1 870.0,264.4 875.0,264.7 880.0,264.7"/><polyline fill="none" stroke="#ff7688" stroke-width="2.2" stroke-linejoin="round" points="580.0,264.7 585.0,264.4 590.0,263.3 595.0,261.6 600.0,259.3 605.0,256.5 610.0,253.2 615.0,249.4 620.0,245.2 625.0,240.7 630.0,235.9 635.0,230.9 640.0,225.6 645.0,220.3 650.0,214.8 655.0,209.3 660.0,203.9 665.0,198.4 670.0,193.1 675.0,188.0 680.0,183.0 685.0,178.3 690.0,174.0 695.0,169.9 700.0,166.3 705.0,163.2 710.0,160.4 715.0,158.2 720.0,156.6 725.0,155.6 730.0,155.3 735.0,155.6 740.0,156.6 745.0,158.2 750.0,160.4 755.0,163.2 760.0,166.3 765.0,169.9 770.0,174.0 775.0,178.3 780.0,183.0 785.0,188.0 790.0,193.1 795.0,198.4 800.0,203.9 805.0,209.3 810.0,214.8 815.0,220.3 820.0,225.6 825.0,230.9 830.0,235.9 835.0,240.7 840.0,245.2 845.0,249.4 850.0,253.2 855.0,256.5 860.0,259.3 865.0,261.6 870.0,263.3 875.0,264.4 880.0,264.7"/><polyline fill="none" stroke="#8fd14f" stroke-width="2.2" stroke-linejoin="round" points="580.0,264.7 585.0,265.5 590.0,267.8 595.0,271.4 600.0,276.4 605.0,282.4 610.0,289.5 615.0,297.4 620.0,306.0 625.0,315.1 630.0,324.4 635.0,333.7 640.0,342.8 645.0,351.5 650.0,359.5 655.0,366.7 660.0,372.9 665.0,378.0 670.0,381.9 675.0,384.6 680.0,386.1 685.0,386.6 690.0,386.2 695.0,384.9 700.0,383.2 705.0,381.2 710.0,379.0 715.0,377.0 720.0,375.4 725.0,374.3 730.0,373.9 735.0,374.3 740.0,375.4 745.0,377.0 750.0,379.0 755.0,381.2 760.0,383.2 765.0,384.9 770.0,386.2 775.0,386.6 780.0,386.1 785.0,384.6 790.0,381.9 795.0,378.0 800.0,372.9 805.0,366.7 810.0,359.5 815.0,351.5 820.0,342.8 825.0,333.7 830.0,324.4 835.0,315.1 840.0,306.0 845.0,297.4 850.0,289.5 855.0,282.4 860.0,276.4 865.0,271.4 870.0,267.8 875.0,265.5 880.0,264.7"/><line x1="730.0" y1="110.0" x2="730.0" y2="410.0" stroke="#f3f7fc" stroke-width="1" stroke-linecap="round" opacity=".6"/><circle cx="730.0" cy="242.9" r="4.5" fill="#c98bf2" stroke="#14376b" stroke-width="2"/><circle cx="730.0" cy="155.3" r="4.5" fill="#ff7688" stroke="#14376b" stroke-width="2"/><circle cx="730.0" cy="373.9" r="4.5" fill="#8fd14f" stroke="#14376b" stroke-width="2"/><line x1="580.0" y1="72.0" x2="596.0" y2="72.0" stroke="#c98bf2" stroke-width="3" stroke-linecap="round" /><text x="602.0" y="77.0" fill="#dfe7f1" font-size="13" font-weight="500" text-anchor="start">Tobillo</text><line x1="668.0" y1="72.0" x2="684.0" y2="72.0" stroke="#ff7688" stroke-width="3" stroke-linecap="round" /><text x="690.0" y="77.0" fill="#dfe7f1" font-size="13" font-weight="500" text-anchor="start">Rodilla</text><line x1="756.0" y1="72.0" x2="772.0" y2="72.0" stroke="#8fd14f" stroke-width="3" stroke-linecap="round" /><text x="778.0" y="77.0" fill="#dfe7f1" font-size="13" font-weight="500" text-anchor="start">Cadera</text><text x="580.0" y="50.0" fill="#f3f7fc" font-size="14" font-weight="600" text-anchor="start">Momento articular por lado, N·m</text><text x="580.0" y="432.0" fill="#a9bdd6" font-size="12" font-weight="500" text-anchor="start">De pie</text><text x="730.0" y="432.0" fill="#a9bdd6" font-size="12" font-weight="500" text-anchor="middle">Fondo</text><text x="880.0" y="432.0" fill="#a9bdd6" font-size="12" font-weight="500" text-anchor="end">De pie</text><text x="580.0" y="472.0" fill="#dfe7f1" font-size="13" font-weight="500" text-anchor="start">Front squat · barra de 80 kg · atleta de 80 kg</text><text x="580.0" y="492.0" fill="#a9bdd6" font-size="12.5" font-weight="500" text-anchor="start">Ejemplo calculado por el modelo</text></svg></div>
   </section>
 
-  <section class="bloque">
-    <h3>Herramientas</h3>
-    <div class="columnas dos">
-      <a class="herramienta" href="panel.html">
-        <div class="t">Panel de análisis</div>
-        <div class="d">El movimiento real: detección de postura en el navegador, mecanismo sobre el video y gráficas por repetición.</div>
-        <dl><dt>Entra</dt><dd>video de perfil o de frente</dd><dt>Sale</dt><dd>ángulos, velocidades, momentos, potencia y repeticiones</dd></dl>
-      </a>
-      <a class="herramienta" href="analisis-vectorial.html">
-        <div class="t">Análisis Vectorial</div>
-        <div class="d">La técnica ideal para las medidas del atleta contra la técnica real de su video, articulación por articulación.</div>
-        <dl><dt>Entra</dt><dd>perfil, movimiento, carga y video</dd><dt>Sale</dt><dd>diferencias de técnica, Mⱼ, centro de masa y semáforo de rango</dd></dl>
-      </a>
+  <section class="seccion">
+    <h3>¿Qué quieres saber?</h3>
+    <div class="usos">
+      <a class="uso" href="panel.html"><svg viewBox="0 0 360 290" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="28" y="22" width="150" height="246" rx="14" fill="#173f7d"/><path d="M46 250H160" stroke="#7f9cc6" stroke-width="2"/><line x1="102" y1="238" x2="126" y2="176" stroke="#ff7a8a" stroke-width="9" stroke-linecap="round" opacity="1"/><line x1="126" y1="176" x2="66" y2="172" stroke="#8fd14f" stroke-width="9" stroke-linecap="round" opacity="1"/><line x1="66" y1="172" x2="104" y2="100" stroke="#e8eef6" stroke-width="9" stroke-linecap="round" opacity="1"/><line x1="104" y1="100" x2="144" y2="88" stroke="#2cc3d3" stroke-width="9" stroke-linecap="round" opacity="1"/><line x1="144" y1="88" x2="108" y2="76" stroke="#7f9bff" stroke-width="9" stroke-linecap="round" opacity="1"/><circle cx="102" cy="238" r="6" fill="#0f2f63" stroke="#fff" stroke-width="2.4"/><circle cx="126" cy="176" r="6" fill="#0f2f63" stroke="#fff" stroke-width="2.4"/><circle cx="66" cy="172" r="6" fill="#0f2f63" stroke="#fff" stroke-width="2.4"/><circle cx="104" cy="100" r="6" fill="#0f2f63" stroke="#fff" stroke-width="2.4"/><circle cx="144" cy="88" r="6" fill="#0f2f63" stroke="#fff" stroke-width="2.4"/><circle cx="108" cy="76" r="6" fill="#0f2f63" stroke="#fff" stroke-width="2.4"/><path d="M206 84h124M206 154h124M206 224h124" stroke="#28508f" stroke-width="1.5"/><path d="M206 112c16 0 14-44 31-44s15 44 31 44 14-44 31-44 15 44 31 44" fill="none" stroke="#ff7a8a" stroke-width="3.5" stroke-linecap="round"/><path d="M206 176c16 0 14 46 31 46s15-46 31-46 14 46 31 46 15-46 31-46" fill="none" stroke="#8fd14f" stroke-width="3.5" stroke-linecap="round"/><path d="M284 52v190" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><circle cx="284" cy="90" r="5" fill="#ff7a8a"/><circle cx="284" cy="199" r="5" fill="#8fd14f"/></svg><div><h4>Cómo te estás moviendo</h4><p>El Panel de análisis mide tu video: ángulos, velocidad y esfuerzo de cada articulación, repetición por repetición.</p><span>Abrir el Panel →</span></div></a>
+      <a class="uso" href="analisis-vectorial.html"><svg viewBox="0 0 360 290" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M40 252H320" stroke="#7f9cc6" stroke-width="2"/><line x1="190" y1="240" x2="226" y2="166" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity="0.34"/><line x1="226" y1="166" x2="146" y2="160" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity="0.34"/><line x1="146" y1="160" x2="186" y2="66" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity="0.34"/><line x1="186" y1="66" x2="234" y2="52" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity="0.34"/><line x1="234" y1="52" x2="192" y2="36" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity="0.34"/><line x1="190" y1="240" x2="212" y2="164" stroke="#ff7a8a" stroke-width="9" stroke-linecap="round" opacity="1"/><line x1="212" y1="164" x2="130" y2="150" stroke="#8fd14f" stroke-width="9" stroke-linecap="round" opacity="1"/><line x1="130" y1="150" x2="204" y2="76" stroke="#e8eef6" stroke-width="9" stroke-linecap="round" opacity="1"/><line x1="204" y1="76" x2="252" y2="72" stroke="#2cc3d3" stroke-width="9" stroke-linecap="round" opacity="1"/><line x1="252" y1="72" x2="212" y2="50" stroke="#7f9bff" stroke-width="9" stroke-linecap="round" opacity="1"/><circle cx="190" cy="240" r="6" fill="#0f2f63" stroke="#fff" stroke-width="2.4"/><circle cx="212" cy="164" r="6" fill="#0f2f63" stroke="#fff" stroke-width="2.4"/><circle cx="130" cy="150" r="6" fill="#0f2f63" stroke="#fff" stroke-width="2.4"/><circle cx="204" cy="76" r="6" fill="#0f2f63" stroke="#fff" stroke-width="2.4"/><circle cx="252" cy="72" r="6" fill="#0f2f63" stroke="#fff" stroke-width="2.4"/><circle cx="212" cy="50" r="6" fill="#0f2f63" stroke="#fff" stroke-width="2.4"/><g font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="600"><path d="M40 40h22" stroke="#fff" stroke-opacity=".4" stroke-width="8" stroke-linecap="round"/><text x="76" y="45" fill="#d5e3f6">ideal</text><path d="M40 66h22" stroke="#8fd14f" stroke-width="8" stroke-linecap="round"/><text x="76" y="71" fill="#fff">tú</text></g></svg><div><h4>Cómo deberías moverte</h4><p>Análisis Vectorial busca la técnica ideal para tus medidas y tu carga, y la compara con la tuya.</p><span>Abrir Análisis Vectorial →</span></div></a>
     </div>
   </section>
 
-  <section class="bloque">
-    <h3>Atletas</h3>
-    <div class="atletas" id="atletas">
-      <div class="atleta" data-atleta="lenin"><div class="foto">LS</div><div class="nombre">Lenin Santana</div></div>
-      <div class="atleta" data-atleta="sebastian"><div class="foto">SS</div><div class="nombre">Sebastián Santana</div></div>
-      <div class="atleta" data-atleta="temo"><div class="foto">TG</div><div class="nombre">Temo Girón</div></div>
-      <div class="atleta" data-atleta="ricardo"><div class="foto">RM</div><div class="nombre">Ricardo Madrid</div></div>
-      <div class="atleta" data-atleta="marc"><div class="foto">MF</div><div class="nombre">Marc Faucon</div></div>
-    </div>
-  </section>
-
-  <section class="bloque">
-    <h3>El modelo, en tres capas</h3>
-    <div>
-      <div class="columnas tres">
-        <div><div class="t">1. Ángulo contra el vector</div><div class="d">En peso libre el vector va en Y negativa; el atleta crea el eje inclinado al posicionar sus eslabones contra ese vector.</div></div>
-        <div><div class="t">2. Recorrido y dirección</div><div class="d">Cada eslabón recorre una trayectoria para desplazar el cuerpo externo; la dirección del recorrido define qué se está peleando.</div></div>
-        <div><div class="t">3. Fijos frente a móviles</div><div class="d">No siempre trabajan todos los eslabones: cuáles se fijan y cuáles se mueven cambia el reparto del momento.</div></div>
-      </div>
-      <p class="nota">El ángulo solo <b>no nombra al músculo protagonista</b>: falta el brazo interno <b>r(θ)</b> y, para afirmarlo medido, <b>EMG</b>. Sin eso, el candidato se etiqueta probable por mecanismo, no medido.</p>
-    </div>
-  </section>
-
-  <section class="bloque">
-    <h3>Reglas del laboratorio</h3>
-    <div class="columnas cuatro">
-      <div><div class="t">Apoyo y origen del peso</div><div class="d">El cuerpo se apoya en pies, manos, espalda o pelvis; el peso nace en hombros, cadera o manos. La carga la pagan las articulaciones entre ambos.</div></div>
-      <div><div class="t">Mⱼ acumulado oficial</div><div class="d">El momento articular es Mⱼ = Σ mₙ de los eslabones distales; mₙ solo es la contribución de un eslabón.</div></div>
-      <div><div class="t">Norkin marco, capacidad límite</div><div class="d">El rango normativo Norkin/AAOS es marco de plausibilidad; el límite duro es la capacidad medida del atleta.</div></div>
-      <div><div class="t">Sin dato no se inventa</div><div class="d">Lo que no se midió se declara «sin dato»: ni valores, ni citas, ni estados se rellenan.</div></div>
-    </div>
+  <section class="seccion">
+    <h3>Cómo se usa</h3>
+    <ol class="pasos">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 13 5.200 3.500a.5.5 0 0 0 .8-.4V7.900a.5.5 0 0 0-.8-.4L16 10.500"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg><div><b>Graba</b>De perfil o de frente, con el cuerpo completo y la cámara quieta.</div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0-12L7 8m5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><div><b>Súbelo</b>Pon tus medidas y la carga. El video se analiza en tu navegador.</div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.500 2.800 2.800L16 9.500"/></svg><div><b>Corrige</b>Ve qué articulación carga de más y en qué momento de la repetición.</div></li>
+    </ol>
   </section>
 </main>
-<script>
-/* Fotos de perfil: misma ruta que lee la app (acción profiles del
-   Apps Script desplegado), sin códigos de atleta en la página. Solo
-   se usa la foto; sin foto o si el endpoint falla, quedan las
-   iniciales preimpresas y ningún mensaje de sistema. */
-(function(){
-  var SYNC_URL = "https://script.google.com/macros/s/AKfycbwQ2A8fWXuYQ7MF7IptD2lAboGyEgViRm8773OHwqc84KsQXrMwMSb4Q3hIQ4g68GAF-A/exec";
-  fetch(SYNC_URL + "?action=profiles")
-    .then(function(r){ return r.json(); })
-    .then(function(data){
-      var bag = data && (data.profiles || data.perfiles || null);
-      if(!bag || typeof bag !== "object") return;
-      document.querySelectorAll("#atletas .atleta").forEach(function(card){
-        var row = bag[card.getAttribute("data-atleta")];
-        var photo = row ? String(row.photo || row.foto || "").trim() : "";
-        if(!photo || (photo.indexOf("data:image") !== 0 && photo.indexOf("https://") !== 0)) return;
-        var box = card.querySelector(".foto");
-        var img = document.createElement("img");
-        img.alt = "";
-        img.onload = function(){ box.textContent = ""; box.appendChild(img); };
-        img.src = photo;
-      });
-    })
-    .catch(function(){ /* iniciales, sin mensaje */ });
-})();
-</script>
 </body>
 </html>
