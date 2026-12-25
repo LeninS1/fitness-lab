@@ -13,7 +13,7 @@
 # .github/workflows/actualizar-alimentacion.yml en la repo.
 # Secrets necesarios (Settings > Secrets and variables > Actions):
 #   METRICS_TOKEN: el mismo token de Propiedades del script.
-#   APPS_SCRIPT_URL: la URL /exec vigente del Apps Script.
+# El enlace del Apps Script va abajo, igual al de index.html.
 name: Actualizar alimentacion
 
 on:
@@ -57,5 +57,6 @@ jobs:
         env:
           ATHLETE: ${{ inputs.athlete }}
           METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
-          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+          # No es secreto: es el mismo enlace publico que usa index.html
+          APPS_SCRIPT_URL: https://script.google.com/macros/s/AKfycbwQ2A8fWXuYQ7MF7IptD2lAboGyEgViRm8773OHwqc84KsQXrMwMSb4Q3hIQ4g68GAF-A/exec
         run: python3 alimentacion/actualizar_alimentacion.py

@@ -25,6 +25,13 @@
 <link rel="icon" type="image/svg+xml" href="marca/icono-app-pestana.svg?v=2">
 <link rel="icon" type="image/png" sizes="512x512" href="marca/icono-app-512.png?v=2">
 <link rel="apple-touch-icon" href="marca/icono-app-180.png?v=2">
+<!-- Instalable en el celular (25 Dic 2026): ver manifest.webmanifest y sw.js -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c1d40">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fitness Lab">
 <title>Fitness Lab Compartida</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1504,6 +1511,19 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
 #gate.con-sesion .gate-ring{flex:0 0 66px;width:66px;height:66px;margin:0}
 #gate.con-sesion .gate-ring img{height:32px}
 @media(prefers-reduced-motion:reduce){.gate-ring .paso,.gate-marks i,.gate-marks i::after{transition:none}}
+/* Instalada en iPhone (25 Dic 2026): la app ocupa toda la pantalla, así que se
+   baja lo que mide la barra de estado. En el navegador esa medida es 0. */
+:root{--arriba:env(safe-area-inset-top,0px);--abajo:env(safe-area-inset-bottom,0px)}
+.topbar{padding-top:var(--arriba)}
+#gate{padding-top:calc(40px + var(--arriba));padding-bottom:calc(56px + var(--abajo))}
+@media(max-width:900px){
+  #gate{padding-top:calc(18px + var(--arriba));padding-bottom:calc(14px + var(--abajo));background-color:#102442;background-position:center min(var(--arriba),max(100svh - 210vw,var(--luces) + var(--arriba) - 40vw))}
+}
+@media(max-width:900px) and (max-height:600px){.gate-hola{top:calc(18px + var(--arriba))}}
+@media(min-width:600px) and (max-width:900px) and (max-height:500px){#gate{background-position:center 20%}}
+@media(max-width:700px){.tabs{top:calc(8px + var(--arriba))}}
+.instala{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+.instala[hidden]{display:none}
 /* Logotipo (24 Dic 2026): el mecanismo con lámpara y matraz (25 Dic 2026) y el nombre, de la marca de
    Mechanics Lab. */
 .logo{display:block;width:auto;height:34px}
@@ -1593,10 +1613,12 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
     <div class="pf-equipo">
       <h3>Este dispositivo</h3>
       <div class="bio-actions">
+        <button type="button" class="btn btn-ghost" id="btnInstalar" hidden>Instalar la app</button>
         <button type="button" class="btn btn-ghost" id="btnBioToggle" hidden>Activar huella / Face ID</button>
         <button type="button" class="btn btn-ghost" id="btnCerrarSesion">Cerrar sesión</button>
         <span class="status" id="bioStatus" role="status" aria-live="polite"></span>
       </div>
+      <p class="instala" id="instalaAyuda" hidden>Para instalarla en tu iPhone: en Safari toca Compartir y elige «Agregar a inicio».</p>
     </div>
   </div>
 
@@ -9131,7 +9153,7 @@ function sesPintarPuerta_(){
   var p = readProfileCache_(s.athlete) || {}, b = bioStored_();
   $("gateNombre").textContent = p.name || ATHLETES[s.athlete].name;
   $("gateAyuda").textContent = b && b.athlete === s.athlete ? "Confirma con tu huella o tu código" : "Confirma con tu código";
-  if(p.photo){ $("gateFoto").src = p.photo; $("gateFoto").hidden = false; }
+  if(p.photo){ $("gateFoto").onerror = function(){ this.hidden = true; }; $("gateFoto").src = p.photo; $("gateFoto").hidden = false; }
 }
 function cerrarSesion_(){
   var quien = current;
@@ -9139,6 +9161,9 @@ function cerrarSesion_(){
   var b = bioStored_(); if(b && b.athlete === quien) bioDeactivate_();
   /* Lo que vino del servidor se borra; tus check-ins locales se conservan. */
   [watchMetricsCacheKey_(quien), nutritionCacheKey_(quien), streakCacheKey_(quien)].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+  if(window.caches) caches.keys().then(function(n){ n.filter(function(x){ return x.indexOf("fitness-lab-") === 0; }).forEach(function(x){
+    caches.open(x).then(function(c){ c.keys().then(function(k){ k.forEach(function(r){ if(r.url.indexOf("/control-cuantitativo/") > 0) c.delete(r); }); }); });
+  }); }).catch(function(){});
   lock();
 }
 
@@ -9190,6 +9215,7 @@ function entrarServidor_(code, expectedAthlete){
         $("gateError").textContent = "Código no válido. Inténtalo de nuevo.";
         return;
       }
+      if(r.data && r.data.bloqueado){ $("gateError").textContent = r.data.error; return; }
       var key = r.data && r.data.athlete;
       if(r.error || !key || !ATHLETES[key] || (expectedAthlete && key !== expectedAthlete)){
         $("gateError").textContent = "Código no válido. Inténtalo de nuevo.";
@@ -9412,6 +9438,31 @@ $("checkinForm").addEventListener("keydown", function(ev){
 });
 $("btnLock") && $("btnLock").addEventListener("click", lock);
 $("btnCerrarSesion").addEventListener("click", cerrarSesion_);
+
+/* ===== Instalar en el celular (25 Dic 2026) =====
+   Android y computadora: el navegador avisa cuándo se puede y el botón
+   abre su ventana. iPhone no deja abrirla desde la página: se explica
+   dónde está. Ya instalada, no aparece nada. */
+(function(){
+  var aviso = null, btn = $("btnInstalar");
+  var instalada = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  $("instalaAyuda").hidden = !(iphone && !instalada);
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); aviso = e; btn.hidden = false; });
+  window.addEventListener("appinstalled", function(){ aviso = null; btn.hidden = true; });
+  btn.addEventListener("click", function(){
+    if(!aviso) return;
+    aviso.prompt();
+    aviso.userChoice.then(function(){ aviso = null; btn.hidden = true; });
+  });
+  if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").then(function(){ return navigator.serviceWorker.ready; }).then(function(reg){
+      var usados = performance.getEntriesByType("resource").map(function(x){ return x.name; }).filter(function(u){
+        return /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u) || (u.indexOf(location.origin) === 0 && /\.(js|css|svg|png|jpg|woff2?)(\?|$)/.test(u)); });
+      if(reg.active) reg.active.postMessage({ guarda: usados });
+    }).catch(function(){ /* sin esto la app funciona igual, solo que con conexión */ });
+  });
+})();
 var btnCloseProfileEl = $("btnCloseProfile");
 if(btnCloseProfileEl) btnCloseProfileEl.addEventListener("click", hideProfile);
 var sessionBarBtnEl = $("sessionBarBtn");

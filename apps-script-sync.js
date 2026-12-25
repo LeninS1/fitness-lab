@@ -9,8 +9,9 @@
 //   POST {action:"perfilAtleta", code} -> {ok:true, perfil:{...}} (datos personales de «Perfil y objetivos»; ver GLOSARIO-PERFIL.md)
 //   POST {action:"depositMetrics", token, athlete, ...}  -> {ok:true} (para el workflow de Garmin: anexa/actualiza la fila de la fecha en el control)
 //   POST {action:"saveScores", athlete, code, fecha, dia, scores:[{dia,bloque,ejercicio,score,estado}]} -> {ok:true, saved:true} (botón «Entrenamiento finalizado»: una fila por día en el control del atleta, detalle por bloque en Observaciones P; ver GLOSARIO-FINALIZAR-ENTRENAMIENTO.md)
-// Seguridad: si llega code, se valida contra Accesos y debe coincidir con el atleta pedido.
-// Sin code se sirve igual SOLO porque la puerta está desactivada temporalmente; al reactivarla, exigir código siempre.
+// Seguridad (25 Dic 2026): ningún dato de un atleta sale ni entra sin código válido, y el código
+// debe ser del atleta pedido (ver «Puerta»). Los procesos automáticos usan METRICS_TOKEN.
+// Sin código solo quedan la búsqueda de videos y las fotos de la portada de Mechanics Lab.
 // depositMetrics exige el token guardado en Propiedades del script (METRICS_TOKEN), nunca en la repo ni en Sheets.
 //
 // Actualización 7 Dic 2026 — el botón «Actualizar métricas» de la app ya NO
@@ -261,8 +262,55 @@ function getTodayTraining_(e) {
   const p = filasPrograma_(ss);
   return json({ ok: true, athlete: athlete, todayTraining: todayTrainingFromRows_([p.header].concat(p.filas.map(function(f) { return f.r; })), todayPartsMx_()) });
 }
+// ---- Puerta (25 Dic 2026) ----
+// Un código de 4 dígitos se adivina probando si no hay límite: tras 5 fallos
+// en 15 minutos (Lenin, 25 Dic 2026), o 20 en 6 horas, no se valida ninguno hasta que pase el tiempo.
+// Quien ya tenga su sesión guardada sigue viendo la app mientras tanto.
+var AVISO_INTENTOS_ = 'Demasiados intentos. Espera unos minutos y vuelve a probar.';
+var TOPES_FALLOS_ = [{ k: 'fallos15m', max: 5, seg: 900 }, { k: 'fallos6h', max: 20, seg: 21600 }];
+var CODIGO_VISTO_ = {}; // una sola lectura de Accesos por petición
+function intentosAgotados_() {
+  var c = CacheService.getScriptCache();
+  return TOPES_FALLOS_.some(function(t) { return Number(c.get(t.k) || 0) >= t.max; });
+}
+function cuentaFallo_() {
+  var lock = LockService.getScriptLock(), mio = lock.tryLock(3000);
+  try {
+    var c = CacheService.getScriptCache();
+    TOPES_FALLOS_.forEach(function(t) { c.put(t.k, String(Number(c.get(t.k) || 0) + 1), t.seg); });
+  } finally { if (mio) lock.releaseLock(); }
+}
+var SIN_CODIGO_ = ['ytSearch', 'profiles'];
+var CON_TOKEN_ = ['nutritionPdf', 'depositMetrics', 'depositNutritionPlan', 'depositVerdict'];
+var VALIDA_SOLA_ = ['perfilVectorial', 'perfilAtleta', 'saveCheckin']; // responden su propio mensaje
+// null = puede pasar; si no, el error que se devuelve. Deja en p.athlete al dueño del código.
+function puerta_(action, p) {
+  if (SIN_CODIGO_.indexOf(action) >= 0 || VALIDA_SOLA_.indexOf(action) >= 0) return null;
+  if (CON_TOKEN_.indexOf(action) >= 0) return nutritionTokenOk_(p.token) ? null : { ok: false, error: 'Token no válido' };
+  var dueno = athleteFromCode(p.code);
+  if (!dueno) return { ok: false, error: 'Código no válido' };
+  var pedido = String(p.athlete || '').trim();
+  if (pedido && pedido !== dueno) return { ok: false, error: 'Código no válido para este atleta' };
+  p.athlete = dueno;
+  return null;
+}
+function conPuerta_(fn) {
+  try { return fn(); }
+  catch (err) {
+    if (err && err.message === AVISO_INTENTOS_) return json({ ok: false, bloqueado: true, error: AVISO_INTENTOS_ });
+    throw err;
+  }
+}
 function athleteFromCode(code) {
-  if (!code) return null;
+  code = String(code || '').trim();
+  if (!/^\d{4,8}$/.test(code)) return null;
+  if (CODIGO_VISTO_.hasOwnProperty(code)) return CODIGO_VISTO_[code];
+  if (intentosAgotados_()) throw new Error(AVISO_INTENTOS_);
+  var atleta = buscaCodigo_(code);
+  if (!atleta) cuentaFallo_();
+  return (CODIGO_VISTO_[code] = atleta);
+}
+function buscaCodigo_(code) {
   const ss = SpreadsheetApp.openById(ACCESOS_ID);
   const rows = ss.getSheetByName('Accesos').getDataRange().getValues();
   for (let i = 1; i < rows.length; i++) {
@@ -277,15 +325,17 @@ function athleteFromCode(code) {
   }
   return null;
 }
-// Valida el código si viene; si no viene, permite (puerta desactivada temporalmente).
-// Devuelve el atleta del código o null; el llamador decide.
+// Devuelve el atleta del código o null.
 function checkedAthlete(code) {
   if (!code) return null;
   return athleteFromCode(code);
 }
 
-function doGet(e) {
+function doGet(e) { return conPuerta_(function() { return atiendeGet_(e); }); }
+function atiendeGet_(e) {
   const action = (e.parameter.action || '').trim();
+  const alto = puerta_(action, e.parameter);
+  if (alto) return json(alto);
   if (action === 'profiles') return getProfiles(e);
   if (action === 'updateMetrics') return getUpdateMetrics(e);
   if (action === 'metricsHistory') return getMetricsHistory(e);
@@ -324,9 +374,12 @@ function doGet(e) {
   return json({ ok: true, athlete: athlete, header: p.header, sessions: sessions, todayTraining: todayTraining });
 }
 
-function doPost(e) {
+function doPost(e) { return conPuerta_(function() { return atiendePost_(e); }); }
+function atiendePost_(e) {
   const body = JSON.parse(e.postData.contents);
   const action = (body.action || '').trim();
+  const alto = puerta_(action, body);
+  if (alto) return json(alto);
   if (action === 'saveProfile') return postSaveProfile(body);
   if (action === 'saveScores') return postSaveScores(body);
   if (action === 'saveCheckin') return postSaveCheckin_(body);
@@ -388,6 +441,7 @@ function photoToStore_(athlete, photo) {
   return file.getUrl();
 }
 function getProfiles(e) {
+  // Sin código (portada pública de Mechanics Lab) solo sale la foto, nunca el nombre.
   const code = e.parameter.code || '';
   if (code && !checkedAthlete(code)) return json({ ok: false, error: 'Código no válido' });
   const sheet = perfilesSheet_();
@@ -396,7 +450,7 @@ function getProfiles(e) {
   for (let i = 1; i < rows.length; i++) {
     const key = String(rows[i][0] || '').trim();
     if (!key) continue;
-    profiles[key] = { name: String(rows[i][1] || ''), photo: String(rows[i][2] || '') };
+    profiles[key] = code ? { name: String(rows[i][1] || ''), photo: String(rows[i][2] || '') } : { photo: String(rows[i][2] || '') };
   }
   return json({ ok: true, profiles: profiles });
 }
