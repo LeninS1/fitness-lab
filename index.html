@@ -662,12 +662,36 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 /* Video de YouTube del movimiento, debajo de las indicaciones en la
    misma tarjeta (Lenin, 20 Dic 2026): miniatura con play; al tocarla
    se incrusta el reproductor ahí mismo, sin salir de la app. */
-.ex-video{margin-top:10px}
+/* Video al costado (25 Dic 2026): miniatura a la izquierda, datos a la
+   derecha. Se mide la TARJETA, no la pantalla: angosta = miniatura
+   junto al nombre; muy angosta (mitad y mitad en celular) = arriba.
+   Al reproducir se abre a lo ancho; al cerrar vuelve al costado. */
+.excard{container-type:inline-size}
+.ex-main.has-video{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 14px}
+.ex-main.has-video>*{margin:0;min-width:0}
+.ex-main.has-video>.ex-head{order:-1}
+.excard-banners:empty{display:none}
+@container (min-width:215px){
+  .ex-main.has-video:not(.is-playing){grid-template-columns:104px minmax(0,1fr)}
+  .ex-main.has-video:not(.is-playing)>.ex-head{order:0;align-self:center}
+  .ex-main.has-video:not(.is-playing)>.ex-instr,.ex-main.has-video:not(.is-playing)>.ex-stats{grid-column:1/-1}
+}
+@container (min-width:540px){
+  .ex-main.has-video:not(.is-playing){grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:18px}
+  .ex-main.has-video:not(.is-playing)>.ex-video{grid-row:1/span 3;align-self:start}
+  .ex-main.has-video:not(.is-playing)>.ex-head{align-self:start}
+  .ex-main.has-video:not(.is-playing)>.ex-instr,.ex-main.has-video:not(.is-playing)>.ex-stats{grid-column:2}
+  .ex-main.has-video:not(.is-playing)>.ex-stats{align-self:end;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+  .excards .ex-main.has-video:not(.is-playing)>.ex-stats>.ex-stat{grid-column:auto}
+  .ex-main.has-video .excard-meta{min-height:0}
+}
+.ex-main.is-playing>.ex-video{width:100%;max-width:640px;justify-self:center}
+.ex-video-close{display:block;margin:8px auto 0;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .ex-video-btn{position:relative;display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#050a18;cursor:pointer;aspect-ratio:16/9}
 .ex-video-btn img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
 .ex-video-play{position:absolute;inset:0;display:grid;place-items:center}
-.ex-video-play::before{content:"";width:52px;height:52px;border-radius:50%;background:rgba(5,10,24,.72);border:1px solid rgba(255,255,255,.35)}
-.ex-video-play::after{content:"";position:absolute;margin-left:4px;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.ex-video-play::before{content:"";width:40px;height:40px;border-radius:50%;background:rgba(5,10,24,.72);border:1px solid rgba(255,255,255,.35)}
+.ex-video-play::after{content:"";position:absolute;margin-left:3px;border-left:12px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
 .ex-video iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;display:block;background:#050a18}
 .ex-instr-text{margin:0;padding:0;list-style:none;font-size:13.5px;line-height:1.5;font-weight:600;color:var(--muted)}
 .ex-instr:not(.is-expanded) .ex-instr-text{max-height:47px;overflow:hidden}
@@ -1154,7 +1178,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 /* Lote 3 · Hoy: banners en encabezado, video con tope, reloj outline, finalizado sticky */
 .deck-head{align-items:center;flex-wrap:wrap}
 .deck-banners{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
-.ex-video{max-width:560px;margin-left:auto;margin-right:auto}
 .video-stage{max-width:560px;margin-left:auto;margin-right:auto}
 .fit-dl{flex:0 1 auto;background:transparent;color:var(--ink);border:1px solid var(--blue);box-shadow:none;min-height:44px;padding:9px 16px;font-size:14px}
 .fit-dl:hover{background:color-mix(in srgb,var(--blue) 14%,transparent)}
@@ -1173,8 +1196,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   .ex-carousel>.excard{flex:none;width:auto;max-width:none;margin:0;padding:14px}
   .ex-carousel-nav{display:none}
   .deck-block--principal .excards{grid-template-columns:1fr}
-  .ex-video{max-width:400px}
-  .deck-block--principal .ex-video{max-width:420px}
   .video-stage{max-width:460px}
   .slide{flex-basis:260px;max-width:260px;border-radius:16px}
   .warmup-list{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
@@ -5148,7 +5169,9 @@ function openDay(idx, skipPush){
       + '</div>');
     return '<article class="excard '+(isPrueba ? 'is-prueba ' : '')+(isBaseAerobica ? 'is-base-aerobica ' : '')+(isCarrera ? 'is-carrera ' : '')+(isP ? 'is-principal' : (isW ? 'is-workout' : (tipo === "Movilidad" ? 'is-movilidad' : 'is-accessory')))+'" data-block-kind="'+((isWorkoutCard && wList.length) || isBaseAerobica ? "workout-lista" : "fuerza")+'">'
       + blockStatusHtml(key)
-      + '<div class="excard-meta">'
+      + '<div class="ex-main'+(videoHtml ? ' has-video' : '')+'">'
+      + videoHtml
+      + '<div class="ex-head"><div class="excard-meta">'
       + '<div class="excard-banners">'
       + blockBanner
       + tecnicaBanner
@@ -5160,10 +5183,9 @@ function openDay(idx, skipPush){
       + (focusTxt ? '<span class="ex-focus">'+esc(focusTxt)+'</span>' : '')
       + '</div>'
       + '<div class="excard-top"><div><h4>'+esc(fmtW(stripRpeText(String(ex.name || "").replace(/\s*\bopcional\b\s*/i, " ").replace(/\s+/g, " ").trim()).text))+'</h4></div>'
-      + '</div>'
+      + '</div></div>'
       + instrHtml
-      + videoHtml
-      + statsHtml + listHtml + toggle + collapsible + '</article>';
+      + statsHtml + '</div>' + listHtml + toggle + collapsible + '</article>';
   }
   /* Presentación de subbloques (Lenin 14 Dic 2026), regla final:
      más de 2 ejercicios = carrusel horizontal, una tarjeta
@@ -5342,7 +5364,16 @@ function openDay(idx, skipPush){
       var id = btn.getAttribute("data-yt-video");
       var wrap = btn.parentNode;
       if(!id || !wrap) return;
-      wrap.innerHTML = '<iframe src="'+ytEmbedUrl(id)+'&autoplay=1" title="Video del movimiento" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen playsinline></iframe>';
+      wrap.innerHTML = '<iframe src="'+ytEmbedUrl(id)+'&autoplay=1" title="Video del movimiento" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen playsinline></iframe>'
+        + '<button type="button" class="ex-video-close">Cerrar video</button>';
+      var main = wrap.closest(".ex-main");
+      if(main) main.classList.add("is-playing");
+      wrap.querySelector(".ex-video-close").addEventListener("click", function(){
+        wrap.innerHTML = "";
+        wrap.appendChild(btn);
+        if(main) main.classList.remove("is-playing");
+        btn.focus();
+      });
     });
   });
   loadSavedScores_();
