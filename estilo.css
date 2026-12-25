@@ -280,3 +280,9 @@ html #completar select{padding:0 2px 0 6px;letter-spacing:-.02em}
 html main input[type=range]:not(.recorteBarra *){accent-color:#7db8ff}
 @media(min-width:1221px) and (max-width:1450px){html .card{padding:14px 12px}html main .cardTabla tbody td:first-child{font-size:11.5px;letter-spacing:-.02em}html #tablaFrente th{letter-spacing:-.03em!important}}
 @media(max-width:640px){html main .cmp td:first-child{white-space:normal;letter-spacing:-.02em;line-height:1.25}}
+
+/* Bloques sin barra de desplazamiento a la vista (25 Dic 2026): se
+   mueven igual con rueda, trackpad, dedo o teclado. La barra de la
+   página completa sí se conserva. */
+html body *{scrollbar-width:none}
+html body ::-webkit-scrollbar{width:0;height:0}
