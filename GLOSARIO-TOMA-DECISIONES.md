@@ -103,6 +103,7 @@ Bloque», ver decisión 6).
 | 11 | **Llaves limpias sin dosis**, con **alias** para filas viejas de Sheets (p. ej. Knee Push Ups, Bike Erg: la dosis/zona no es parte del nombre). | Llaves de entrada y resolución de nombres desde Sheets. | 12 Dic 2026 | Cada variante con dosis sería una llave distinta y la misma técnica se fragmentaría en entradas repetidas. |
 | 12 | **Reglas permanentes**: buscar la skill/glosario existente antes de crear uno nuevo; **avisar antes** si una estructura nueva se contrapone a la existente (la repo obedece una lógica única, **sin antinomias**); la bibliografía del Drive (Craig / Hall / Tözeren) es **biomecánica, no programación**, y no se inventan citas. **Matiz Lenin, 14 Dic 2026:** la bibliografía **no necesita mencionar HYROX** ni interesa un libro de HYROX: Wall Ball Shot se entiende como thruster y Walking Lunges como desplantes de toda la vida; se adaptan los movimientos generales a los estándares HYROX aplicando los principios generales, sin exigir cita de estación. | Toda creación o cambio de estructura en la repo. | 11–12 Dic 2026; matiz 14 Dic 2026 | Se duplicarían skills, convivirían lógicas contradictorias y se citaría bibliografía para lo que no cubre, o se descartaría bibliografía general válida por no nombrar la estación. |
 | 13 | **Interpretación de resultados contra trayectoria**: toda progresión/objetivo de estación registra **desde dónde se parte** (estado actual por simulador/evaluación, ej. 80/100, 150/200), **dónde va y hacia dónde va**, con trayectoria esperada fechada. Los objetivos de León (100 wall balls unbroken, 200 m farmer unbroken, lunges sin step) **no se buscan ahora**: se mide el avance en cada evaluación/simulador. **Foco rojo** si el avance es mínimo contra la trayectoria (ej. 50 Push Press unbroken @DB 35 lb → ~60 fin de mes → ~80 mediados de enero; foco rojo si a mediados de enero solo van 62, +2 reps en un mes): se presenta a Lenin con contexto, opciones y recomendación, no se sigue programando la misma dosis. Nunca programar siempre la misma dosis sin progresión. | Programación de workouts/objetivos de estación y lectura de evaluaciones/simuladores. | 14 Dic 2026 | Los resultados se leerían como números sueltos sin saber si son avance o estancamiento, y la dosis se repetiría sin progresar. |
+| 14 | **Más ejercicios con indicaciones, ninguna genérica**, y el nivel lo **detecta el sistema** por atleta y por movimiento (perfil, años entrenando, complejidad del movimiento). La tarjeta lleva el título «INSTRUCCIONES:». Reemplaza la regla de que un bloque estándar conocido no lleva texto. | Tarjetas de ejercicio de todos los atletas. | 25 Dic 2026 | Nueve de cada diez tarjetas saldrían sin indicación. |
 
 ## Pendientes esperando registro
 
@@ -125,10 +126,9 @@ Qué bloquea cada pendiente:
 
 - **Categoría de nivel de instrucción** (Primerizo / Principiante /
   Intermedio / Avanzado / Elite, ver `GLOSARIO-INSTRUCCIONES.md`):
-  sin ella **no hay selección automática del nivel de instrucción**
-  por atleta. El default Intermedio que hoy usa instrucciones es
-  provisional y declarado, no una decisión registrada (ver «Regla
-  clave»). Ojo con la palabra: esta categoría **no es** la
+  desde la decisión 14 el nivel se detecta con lo que haya en el perfil;
+  sin ningún dato usa Intermedio. Escribir «Nivel» en «Perfil y
+  objetivos» lo afina. Ojo con la palabra: esta categoría **no es** la
   «Categoría HYROX» del perfil (la de competencia, p. ej. Open Men
   Solo, en `GLOSARIO-PERFIL.md`); son dos datos distintos con el
   mismo nombre, y decidir una no decide la otra.

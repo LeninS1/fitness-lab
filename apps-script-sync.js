@@ -1574,6 +1574,7 @@ var CAMPOS_PERFIL_ = [
   { k: 'estatura', campo: 'Altura', re: /^(altura|estatura)/, uso: 'En cm' },
   { k: 'disciplina', campo: 'Disciplina', re: /^disciplina/, uso: 'Encabezado del perfil' },
   { k: 'categoriaHyrox', campo: 'Categoría HYROX', re: /^categoria/, uso: 'Ej. Open Men Solo' },
+  { k: 'nivel', campo: 'Nivel', re: /^nivel( de entrenamiento)?$/, uso: 'Primerizo, Principiante, Intermedio, Avanzado o Elite. Decide cómo se le explican los movimientos' },
   { k: 'anosEntrenando', campo: 'Años entrenando', re: /^anos entrenando/, uso: 'Años en total' },
   { k: 'objetivo', campo: 'Objetivo principal', re: /^objetivo( principal| declarado| \d+)?$/, uso: 'Qué quiere lograr el atleta' },
   { k: 'foco', campo: 'Foco del ciclo', re: /^foco/, uso: 'En qué se enfoca este ciclo' },

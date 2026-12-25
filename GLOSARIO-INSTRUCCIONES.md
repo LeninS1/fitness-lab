@@ -21,8 +21,10 @@ del movimiento**, dentro de su tarjeta, y solo cuando ese movimiento
 las lleva. Es un bloque **dinámico**: hay movimientos con instrucciones
 y movimientos sin instrucciones, y eso es normal.
 
-En la app se muestran recortadas a **dos renglones**, con «Leer más»
-(flecha hacia abajo) si hay más texto, para que no se vean abrumadoras.
+En la app llevan el título **INSTRUCCIONES:** en mayúsculas y debajo las
+viñetas (Lenin, 25 Dic 2026). En computadora se ven completas; en
+celular, las 2 primeras y «Leer más». Nunca se corta una viñeta a media
+línea.
 
 El orden de la sesión es Calentamiento general (5 min, separado de
 la movilidad; Lenin, 14 Dic 2026) → Movilidad por zona del día →
@@ -128,7 +130,8 @@ momento puntual.
 | Ejecución específica (tempo, rango, pausa, carga `@`) | Sí. Lo específico es justo lo que hay que escribir. |
 | Formato con pasos (EMOM por minutos, intervalos, simulador) | Sí. Cada paso en su renglón, nunca en una sola línea corrida. |
 | Regla de parada o de escala ("si...", "hasta...") | Sí. La condición es parte de la instrucción. |
-| Movimiento estándar que el atleta ya conoce, con series, reps y descanso completos | No. Series, reps y descanso ya dicen todo; añadir texto es rellenar. |
+| Movimiento estándar (Bench Press, Lateral Raise…) | Sí, si tiene entrada en el glosario (Lenin, 25 Dic 2026: más ejercicios con indicaciones, pero no genéricas). Lo que dice es propio de ese movimiento. |
+| Movimiento sin entrada en el glosario | No. Se queda sin texto; no se rellena con algo general. |
 | Bloque de descanso o de vuelta a la calma | No, salvo una indicación concreta (por ejemplo, duración). |
 
 Lectura de la tabla: las instrucciones cubren lo que el atleta no puede
@@ -137,11 +140,49 @@ todo, el movimiento no lleva instrucciones y no se inventa texto para
 rellenar. Un movimiento sin instrucciones no es un hueco: es una
 decisión.
 
+## Cómo se arma la tarjeta (25 Dic 2026)
+
+Lo ejecuta `instrucciones.js`, que lee los `GLOSARIO-MOVIMIENTOS-*.md`
+cada vez que se abre la app. No hay textos copiados en el código.
+
+**Orden de las viñetas**, sin repetir ideas:
+
+1. Lo que el entrenador escribió en la hoja para ese ejercicio.
+2. Lo que «Indicaciones por bloque» del día diga de ese movimiento
+   («Jefferson Curl ligero, cadera fija» va en su tarjeta). La viñeta
+   debe empezar con el nombre del movimiento.
+3. El tempo `(X3X1)` en palabras.
+4. «Del entrenador» en el glosario: texto que Lenin dictó.
+5. El nivel del atleta para ese movimiento.
+6. El error más común con su corrección: «Si la barra se aleja del
+   cuerpo, baja la carga». Siempre cabe.
+
+**Cuántas:** 3; hasta 4 si el movimiento es técnico; 2 si es simple y el
+atleta es Avanzado o Elite.
+
+**Qué nivel:** se detecta por atleta y por movimiento.
+
+| Dato que hay | Nivel |
+|---|---|
+| «Nivel» en «Perfil y objetivos» | Ese. Si es un rango («Intermedio/avanzado»), el bajo en movimientos técnicos y el alto en los demás. |
+| Solo «Años entrenando» | <0.5 Primerizo, <1.5 Principiante, <4 Intermedio, <8 Avanzado, 8+ Elite; un nivel menos en movimientos técnicos. Cortes propuestos, a revisar con Lenin. |
+| Nada | Intermedio. |
+
+**Aproximación:** usa como máximo el nivel Principiante, porque ahí se
+repasa la técnica; la serie de trabajo lleva el suyo.
+
+**Con tempo prescrito** no se muestran viñetas del glosario que digan
+otros segundos.
+
+**Después, con video:** cada error del glosario está escrito como se ve.
+Cuando Mechanics Lab detecte cuál comete el atleta, la tarjeta podrá
+elegir esa corrección en lugar de la más común. Hoy eso no existe.
+
 ## Niveles de instrucción (regla 9 Dic 2026)
 
-Cada movimiento del glosario completo (`GLOSARIO-MOVIMIENTOS.md`,
-46 movimientos de Lenin, Temo y Marc, Programa Base Dic 2026) trae
-sus instrucciones en **5 niveles**:
+Cada movimiento de los `GLOSARIO-MOVIMIENTOS-<FAMILIA>.md` trae sus
+instrucciones en **5 niveles** (dos niveles vecinos pueden compartir
+texto):
 
 1. **Primerizo** — nunca lo ha hecho: qué es, paso a paso básico, seguridad.
 2. **Principiante** — ya lo conoce: técnica básica, errores comunes.
@@ -149,113 +190,21 @@ sus instrucciones en **5 niveles**:
 4. **Avanzado** — ejecución pulida: control, carga, progresión.
 5. **Elite** — ejecución de competencia: detalle fino, eficiencia.
 
-La skill `instrucciones_hyrox`, al insertar el bloque de
-instrucciones en la app, elige el nivel según la **categoría
-asignada al atleta en su perfil** (Primerizo / Principiante /
-Intermedio / Avanzado / Elite). Si el atleta no tiene categoría
-asignada, usa **Intermedio** como default y lo dice. La categoría es
-del atleta, no del movimiento: el mismo movimiento se explica distinto
-a un primerizo que a un elite. Cada nivel lleva 1–3 viñetas cortas,
+El nivel se detecta como dice la tabla de arriba: el mismo movimiento
+se explica distinto a un primerizo que a un elite, y al mismo atleta se
+le habla distinto en un Power Clean que en un curl. Cada nivel lleva 1–3 viñetas cortas,
 sin inventar datos del atleta, solo técnica del movimiento.
 
-## Proceso retroalimentativo: instrucciones base por ejercicio
+## Proceso retroalimentativo
 
-Este glosario va acumulando, **a grandes rasgos**, las instrucciones de
-los ejercicios ya trabajados. Cada vez que se trabaja un ejercicio, sus
-instrucciones base se meten aquí, para que la skill las tenga como
-referencia al razonar.
+Las instrucciones base que se guardaban aquí por ejercicio pasaron a la
+entrada de cada movimiento, bajo **Del entrenador** (25 Dic 2026). Cuando
+Lenin dicte o corrija una indicación, se escribe ahí y la app la muestra
+sin tocar código. Las de Chest Fly y Strict Press («controla el peso»,
+«rango completo») se retiraron por genéricas: servían para cualquier
+ejercicio.
 
-**Regla clave: la skill NO copia y pega estas instrucciones tal cual.**
-Son la base para razonar, no un texto fijo. La skill lee la base, lee
-el movimiento y (cuando exista) el perfil del atleta, y razona qué
-instrucciones dar en ese momento, con qué forma y con qué detalle.
-Si la base dice algo que ya no aplica, se razona y se cambia; si el
-atleta ya domina el movimiento, las instrucciones se acortan o se
-quitan.
-
-### Ejercicios con instrucciones base guardadas
-
-#### Chest Fly 3x12 (accesorio, lunes, Lenin — guardado 7 Dic 2026)
-
-Base desde Sheets, columna Indicaciones del lunes (M2), reescrita en
-viñetas cortas:
-
-- Controla el peso en todo el recorrido.
-- Baja con calma y sube con control.
-- Completa el rango completo en cada repetición.
-- Mantén la tensión en el músculo, sin rebotes ni impulsos.
-
-#### Strict Press 3x8 (accesorio, lunes, Lenin — guardado 7 Dic 2026)
-
-Base desde Sheets, columna Indicaciones del lunes (M2), reescrita en
-viñetas cortas (misma base del bloque de accesorios del lunes):
-
-- Controla el peso en todo el recorrido.
-- Baja con calma y sube con control.
-- Completa el rango completo en cada repetición.
-- Mantén la tensión en el músculo, sin rebotes ni impulsos.
-
-Nota: en Sheets el lunes es una fila por día, no una por accesorio, así
-que Chest Fly y Strict Press comparten la celda M2 del lunes 7 Dic.
-Cuando se trabaje cada ejercicio por separado, sus bases se afinan
-aquí por separado.
-
-#### Seated banded tibial curl 3x15 (accesorio, miércoles, Temo — guardado 8 Dic 2026)
-
-Base razonada con Lenin (8 Dic 2026), posición corregida por él:
-sentado en L, 90° en la cadera, rodillas extendidas (no rodilla a
-90°). Viñetas escritas en Sheets, columna IndicacionesAccesorios del
-miércoles (N4), 4.ª posición:
-
-- Sentado en L, piernas extendidas y tronco erguido a 90° en la cadera, banda anclada al frente y pasada por el empeine.
-- Levanta la punta del pie hacia la espinilla en 2 s y baja en 3 s sin soltar la tensión.
-- Rango completo en cada repetición, talón apoyado y rodillas extendidas y quietas.
-
-#### Práctica de handstand hold 10-15 min (Skill, miércoles, Temo — guardado 8 Dic 2026)
-
-Base desde Sheets, columna IndicacionesSkill del miércoles (O4), instrucción de Lenin (8 Dic 2026): progresión en pared antes de practicar sin pared.
-
-- Inicia en la pared y ve despegando poco a poco una pierna y luego las dos.
-- Después practica el hold sin pared.
-
-#### Remo en polea al abdomen 3x12 (accesorio, miércoles, Marc Faucon — guardado 9 Dic 2026)
-
-Base desde Sheets, columna Indicaciones del miércoles (M3), instrucción de Lenin (9 Dic 2026). Ejercicio nuevo en el glosario, como pidió Lenin.
-
-- Agarre cerrado.
-
-#### Remo en polea alta al pecho 3x12 (accesorio, miércoles, Marc Faucon — guardado 9 Dic 2026)
-
-Base desde Sheets, columna Indicaciones del miércoles (M3), instrucción de Lenin (9 Dic 2026).
-
-- Codos hacia adelante, estirar en la medida en que se sienta la espalda y no los brazos.
-
-#### Leg raises en diagonal acostado 3x12/12 (accesorio, lunes, Marc Faucon — guardado 9 Dic 2026)
-
-Base desde Sheets, columna Indicaciones del lunes (M2), instrucción de Lenin (9 Dic 2026).
-
-- Levantar las piernas con la fuerza del abdomen, los pies van a la altura de las rodillas y el regreso es lento y consciente.
-
-#### Jefferson curl (accesorio, miércoles, Marc Faucon — guardado 9 Dic 2026)
-
-Base desde Sheets, columna Indicaciones del miércoles (M3), instrucción de Lenin (9 Dic 2026). Vale para los dos: el 2x sin peso y el 3x @KB/DB ligera.
-
-- Movimiento muy lento y controlado, manteniendo cadera fija; en el que usa peso, usar un peso que no provoque hacer fuerza con la espalda alta o brazos.
-
-#### Knee Push Ups 4x6 (50X1) @Sobre Paralelas/KB (Movilidad, jueves, Temo — guardado 9 Dic 2026 como (5X1X), notación traducida al estándar 14 Dic 2026 sin cambiar la ejecución; corregido 9 Dic 2026: NO es Skill, es Movilidad)
-
-Movimiento nuevo en el glosario, razonado con Lenin (9 Dic 2026). Movilidad de técnica y control, no fuerza principal: se practica fresco antes del Bench Press, no al fallo.
-
-- **Tempo (50X1):** excéntrica en 5 s (bajada lenta y controlada), pausa abajo 0 (sin pausa en el fondo), concéntrica X (subida explosiva), pausa arriba 1 s en extensión. Se escribió (5X1X) el 9 Dic 2026, antes del estándar de 4 posiciones del 14 Dic; misma ejecución. Si se pone solo «4x6», se pierde lo que busca Lenin: el control excéntrico.
-- **Posición @Sobre Paralelas/KB:** manos sobre paralelas o KB, rodillas en el piso. Las manos elevadas quitan carga, dan más rango para bajar el pecho y dejan practicar el patrón de empuje sin que el peso del cuerpo lo rompa.
-- **Por qué es Movilidad y va antes del principal:** es práctica del patrón, no trabajo al fallo; va fresco, antes del Bench Press, no cansado después. Va al inicio del día, en el bloque de Movilidad (orden 2 del cronograma), no en el bloque Skill (orden 5).
-- **Progresión:** del handstand hold del miércoles (empuje vertical) a este empuje en horizontal con control.
-
-Instrucción para la app:
-
-- Bajada en 5 s, subida explosiva, pausa de 1 s arriba. Manos sobre paralelas o KB, rodillas en el piso. Control total, sin rebotes, sin ir al fallo.
-
-## Perfil del atleta (archivo pendiente, aún no existe)
+## Perfil del atleta (lo que falta)
 
 La skill, cuando el archivo exista, debe leer el **perfil del atleta**
 antes de decidir si escribe instrucciones y cuáles. Ese archivo **aún
@@ -324,10 +273,11 @@ manda la más específica del bloque.
 3. **Ejecución específica** → lleva instrucciones
    - "tempo", "pausa", "rango", "controlado", "sin rebotar", "fondo"
    - Ejemplo: "3x6 con pausa de 2 seg en el fondo" → la pausa va escrita.
-4. **Bloque estándar conocido** → no lleva instrucciones
+4. **Bloque estándar conocido** → lleva las de su entrada en el glosario
    - "principal", "Bench Press", "Back Squat", "Barbell Row", "3x6",
      "3x12", con series, reps y descanso completos
-   - Ejemplo: "Bench Press 3x6" con descanso 2–3 min → sin texto extra.
+   - Ejemplo: "Bench Press 3x6" → sus viñetas de colocación y el error
+     más común; nada que sirva igual para otro ejercicio.
 5. **Residuo interno** → no va en la app, se reporta al entrenador
    - Razones ("porque...", "para que..."), etiquetas de lógica,
      mensajes de sistema, textos de ejemplo

@@ -29,10 +29,26 @@ una sola viñeta, aunque el movimiento parezca conocido o el atleta
 sea avanzado; el rango en Skill es 2–3 viñetas.
 En Sheets (columna IndicacionesSkill) las viñetas de un ejercicio
 van en una sola línea separadas por «•»; el «;» y el salto de
-línea separan ejercicios en la app, no viñetas. Mientras el Apps
-Script desplegado no transmita las columnas N/O, el mismo texto
-debe vivir también en `INSTRUCCIONES_BASE` de `index.html` o no
-se verá en la app aunque esté en la Sheet.
+línea separan ejercicios en la app, no viñetas.
+
+## Cómo trabaja esta skill (25 Dic 2026)
+
+- **Quién arma la tarjeta:** `instrucciones.js`, con el orden, el número
+  de viñetas y el nivel que define `GLOSARIO-INSTRUCCIONES.md` («Cómo se
+  arma la tarjeta»). La app lee los glosarios directo; no hay copias.
+- **Qué hace esta skill:** que cada movimiento programado tenga una
+  entrada buena. Al programar o al cambiar un programa:
+  1. `node skills/instrucciones_hyrox/revisar.js "Nombre como en Sheets"`
+     muestra las viñetas que saldrían, o «SIN ENTRADA».
+  2. Sin entrada → escribirla en su familia con el molde de
+     `GLOSARIO-MOVIMIENTOS.md`, o agregar el alias si ya existe con otro
+     nombre.
+  3. Correr `revisar.js` sin nombres: valida molde, alias repetidos y
+     viñetas genéricas. Debe dar 0 fallas.
+- **Nada genérico:** si la viñeta sirve igual para otro ejercicio, no va.
+  Cada una dice una posición, un punto del recorrido, un tiempo o algo
+  que se ve o se siente en ese movimiento.
+- Donde el texto de abajo contradiga esto, manda esta sección.
 
 ## Qué debe decir y qué no
 
@@ -79,9 +95,8 @@ bloque):
   indicaciones/tips/correcciones (Lenin, 20 Dic 2026), aunque el
   movimiento parezca conocido. Esta señal manda sobre la de bloque
   estándar conocido.
-- Bloque estándar conocido ("Bench Press", "Back Squat", "3x6",
-  "3x12") con series, reps y descanso completos → **no lleva**
-  instrucciones; no rellenar. Los números ya lo dicen todo.
+- Bloque estándar conocido ("Bench Press", "Back Squat") → **sí**, las de
+  su entrada (Lenin, 25 Dic 2026). Sin entrada, no se rellena.
 - Residuo interno (razones, etiquetas de lógica, mensajes de
   sistema, textos de ejemplo) → no va en la app; se reporta al
   entrenador qué se quitó.
@@ -102,19 +117,11 @@ no del movimiento: el mismo movimiento se explica distinto a un
 primerizo que a un elite. Dentro del nivel elegido, las viñetas son
 1–3, cortas, en imperativo, solo técnica.
 
-**Dónde vive cada entrada (estándar 11–12 Dic 2026):** los
-movimientos se organizan por **familia según su función**, un archivo
-por familia (`GLOSARIO-MOVIMIENTOS-SKILL.md`, `-HALTEROFILIA`,
-`-FUERZA`, `-ACCESORIOS`, `-MOVILIDAD`, `-ACTIVACION-CORE`, `-HYROX`,
-`-SALTOS`); `GLOSARIO-MOVIMIENTOS.md` es el índice y el estándar de
-entrada. Las pruebas no se instruyen en niveles: su protocolo vive en
-`GLOSARIO-PRUEBAS.md`. Mientras Lenin revisa la reestructuración
-(Fase 4), las 46 entradas actuales siguen en
-`GLOSARIO-MOVIMIENTOS.md` con el formato anterior; al buscar un
-movimiento se revisa primero su archivo de familia y, si la entrada
-aún no migró, el índice. La llave es el nombre exacto de Sheets sin
-dosis; las filas viejas con dosis en el nombre se resuelven por la
-lista de alias del índice.
+**Dónde vive cada entrada:** un archivo por familia
+(`GLOSARIO-MOVIMIENTOS-SKILL.md`, `-HALTEROFILIA`, `-FUERZA`,
+`-ACCESORIOS`, `-MOVILIDAD`, `-ACTIVACION-CORE`, `-HYROX`, `-SALTOS`).
+`GLOSARIO-MOVIMIENTOS.md` es el índice y el estándar. La llave es el
+nombre de Sheets sin dosis; las otras formas de escribirlo van en Alias.
 
 De la entrada nueva, esta skill usa: los bullets del nivel elegido,
 los **errores comunes jerarquizados** (la instrucción apunta primero
@@ -200,9 +207,8 @@ conociera el movimiento estándar y solo lo específico pidiera texto.
 - **EMOM 20 min, Min 1 Power Clean max reps @185-225 lb, Min 2 200 m carrera**
   (Temo, lunes, workout): formato con pasos → **sí, lista por renglón**:
   "- Min 1: Power Clean max reps @185-225 lb" / "- Min 2: 200 m carrera".
-- **Bench Press 3x6** (Lenin, lunes, principal; ejemplo de diciembre
-  2026, fase hipertrofia): bloque estándar conocido, series, reps y
-  descanso completos → **sin instrucciones**.
+- **Bench Press 3x6**: estándar → colocación y el error más común de su
+  entrada en `GLOSARIO-MOVIMIENTOS-FUERZA.md`.
 - **Movimiento poco conocido de calentamiento** (superíndice formal):
   → **sí, 2–3 renglones** con ilustración, sin la razón por la que va
   en el calentamiento.
@@ -226,7 +232,7 @@ conociera el movimiento estándar y solo lo específico pidiera texto.
   viñeta: mínimo 2 viñetas siempre (Lenin, 20 Dic 2026).
 - No inventar instrucciones si el movimiento no trae señal de necesitarlas
   ni dato en Sheets.
-- No rellenar un movimiento estándar con texto para que "no se vea vacío".
+- No rellenar con texto general un movimiento sin entrada: se escribe la entrada.
 - No publicar residuos internos: razones, etiquetas de lógica, mensajes
   de sistema o textos de ejemplo.
 - No reescribir las palabras del entrenador: el glosario razona si el

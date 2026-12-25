@@ -357,10 +357,9 @@ Aplicar la tabla del glosario. Por bloque:
   rellena los ejercicios sin descanso propio.
 - Columna M: instrucción de la sesión, no por ejercicio.
 - Columna N: indicaciones por accesorio, en orden, separadas
-  por `;`. Columna O: indicaciones del Skill. N y O solo llegan a
-  la app tras el redespliegue del Apps Script; mientras tanto, la
-  indicación por ejercicio vive en `INSTRUCCIONES_BASE` en
-  `index.html`.
+  por `;`. Columna O: indicaciones del Skill. Si vienen
+  vacías, la tarjeta usa la entrada del movimiento en su glosario de
+  familia (`instrucciones.js`).
 
 ### Paso 4 — Retroalimentación: guardar en el glosario
 

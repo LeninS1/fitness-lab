@@ -21,16 +21,9 @@ vuelo, donde el aterrizaje manda sobre la altura. Estándar general e
   reactividad completa. Se sube de nivel cuando el aterrizaje es
   limpio, no cuando se salta más alto.
 
-## Movimientos asignados (mapa 12 Dic 2026)
+# Entradas (0)
 
-Oficiales: ninguno todavía. El archivo existe completo desde ya: la
-estructura sigue a la función, no al conteo.
+Las lee la app directo de aquí (`instrucciones.js`). Cambiar un texto en
+este archivo lo cambia en la tarjeta del atleta.
 
-Del borrador de Instagram, pendientes de revisión (2): Salto a cajón
-a dos pies, Salto a una pierna.
-
-## Estado
-
-Archivo creado el 12 Dic 2026 con introducción y molde. Los
-movimientos del borrador entran solo tras la revisión de Lenin
-movimiento a movimiento (Fase 4).
+Ninguna todavía. Los 2 saltos del borrador siguen pendientes de revisión.

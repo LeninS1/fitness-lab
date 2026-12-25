@@ -625,10 +625,9 @@ reemplaza al % en el mismo stat.
 - **Columna N (IndicacionesAccesorios)**: indicaciones por
   accesorio, en orden, separadas por `;`.
 - **Columna O (IndicacionesSkill)**: indicaciones del Skill.
-  Las columnas N y O solo llegan a la app tras el redespliegue del
-  Apps Script; mientras tanto, la indicación por ejercicio vive en
-  `INSTRUCCIONES_BASE` en `index.html` (ver
-  `GLOSARIO-INSTRUCCIONES.md`).
+  Si N u O vienen vacías, la tarjeta usa la entrada del movimiento
+  en su `GLOSARIO-MOVIMIENTOS-<FAMILIA>.md` (ver
+  `GLOSARIO-INSTRUCCIONES.md`, «Cómo se arma la tarjeta»).
 
 ## Cómo se articulan los valores en el sitio web / app
 

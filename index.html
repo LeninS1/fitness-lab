@@ -625,8 +625,8 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .ex-carousel::-webkit-scrollbar{display:none}
 .ex-carousel>.excard{flex:0 0 100%;width:100%;max-width:100%;margin:0 auto;scroll-snap-align:center;scroll-snap-stop:always}
 .ex-carousel-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px;text-align:center}
-.ex-carousel-dots{display:flex;gap:2px;align-items:center;justify-content:center}
-.ex-carousel-dot{width:44px;height:44px;min-height:44px;padding:0;border:none;background:none;cursor:pointer;display:grid;place-items:center}
+.ex-carousel-dots{display:flex;flex:0 1 auto;min-width:0;gap:2px;align-items:center;justify-content:center}
+.ex-carousel-dot{flex:0 1 44px;min-width:0;width:44px;height:44px;min-height:44px;padding:0;border:none;background:none;cursor:pointer;display:grid;place-items:center}
 .ex-carousel-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line)}
 .ex-carousel-dot.is-on::before{background:var(--yellow);width:22px;border-radius:999px;box-shadow:0 0 0 3px color-mix(in srgb,var(--yellow) 25%,transparent)}
 .ex-carousel-count{font-weight:800;font-size:13px;color:var(--yellow);min-width:44px;text-align:center}
@@ -666,31 +666,42 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
    ven solo DOS renglones y, si hay más, un «Leer más» con flecha
    hacia abajo despliega el resto. */
 .ex-instr{margin-top:7px}
+.ex-instr-t{display:block;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px}
 /* Video de YouTube del movimiento, debajo de las indicaciones en la
    misma tarjeta (Lenin, 20 Dic 2026): miniatura con play; al tocarla
    se incrusta el reproductor ahí mismo, sin salir de la app. */
-/* Video al costado (25 Dic 2026): miniatura a la izquierda, datos a la
-   derecha. Se mide la TARJETA, no la pantalla: angosta = miniatura
-   junto al nombre; muy angosta (mitad y mitad en celular) = arriba.
-   Al reproducir se abre a lo ancho; al cerrar vuelve al costado. */
-.excard{container-type:inline-size}
-.ex-main.has-video{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 14px}
-.ex-main.has-video>*{margin:0;min-width:0}
-.ex-main.has-video>.ex-head{order:-1}
+/* Tarjetas del mismo tamaño, con o sin video (25 Dic 2026): la rejilla
+   iguala el alto y sets/reps y la flecha quedan siempre abajo. Si una se
+   despliega, solo crece su renglón.
+   Video al costado: se mide la TARJETA, no la pantalla. Angosta =
+   miniatura junto al nombre; muy angosta (mitad y mitad en celular) =
+   arriba. Al reproducir se abre a lo ancho; al cerrar vuelve. */
+.excard{container-type:inline-size;display:flex;flex-direction:column}
+.ex-main{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:min-content;align-content:start;gap:8px 12px}
+.ex-main>*{margin:0!important;min-width:0}
+.ex-main>.excard-meta{order:-3;min-height:28px;padding-right:36px}
+.ex-main>.excard-meta.is-empty{display:none}
+.ex-main>.excard-meta.is-empty~.excard-top{padding-right:36px;min-height:28px;align-items:center}
+.ex-main>.excard-top{order:-2}
+.ex-main>.ex-video{order:-1}
+.ex-main>.excard-top h4{margin:0;overflow-wrap:break-word}
+.excard>.ex-stats{margin-top:12px}
 .excard-banners:empty{display:none}
-@container (min-width:215px){
-  .ex-main.has-video:not(.is-playing){grid-template-columns:104px minmax(0,1fr)}
-  .ex-main.has-video:not(.is-playing)>.ex-head{order:0;align-self:center}
-  .ex-main.has-video:not(.is-playing)>.ex-instr,.ex-main.has-video:not(.is-playing)>.ex-stats{grid-column:1/-1}
+@container (min-width:300px){
+  .excards .excard>.ex-stats{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}
+  .excards .excard>.ex-stats>.ex-stat{grid-column:auto!important}
+}
+@container (max-width:259px){.excards .ex-main.has-video>.excard-top h4{font-size:15.5px;line-height:1.2}}
+@container (min-width:190px){
+  .ex-main.has-video:not(.is-playing){grid-template-columns:clamp(76px,36cqw,96px) minmax(0,1fr)}
+  .ex-main.has-video:not(.is-playing)>*{grid-column:1/-1}
+  .ex-main.has-video:not(.is-playing)>.ex-video{grid-column:1;order:-2}
+  .ex-main.has-video:not(.is-playing)>.excard-top{grid-column:2;order:-1;align-self:center}
 }
 @container (min-width:540px){
-  .ex-main.has-video:not(.is-playing){grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:18px}
-  .ex-main.has-video:not(.is-playing)>.ex-video{grid-row:1/span 3;align-self:start}
-  .ex-main.has-video:not(.is-playing)>.ex-head{align-self:start}
-  .ex-main.has-video:not(.is-playing)>.ex-instr,.ex-main.has-video:not(.is-playing)>.ex-stats{grid-column:2}
-  .ex-main.has-video:not(.is-playing)>.ex-stats{align-self:end;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
-  .excards .ex-main.has-video:not(.is-playing)>.ex-stats>.ex-stat{grid-column:auto}
-  .ex-main.has-video .excard-meta{min-height:0}
+  .ex-main.has-video:not(.is-playing){grid-template-columns:232px minmax(0,1fr);column-gap:18px}
+  .ex-main.has-video:not(.is-playing)>*{grid-column:2;order:0;align-self:start}
+  .ex-main.has-video:not(.is-playing)>.ex-video{grid-column:1;grid-row:1/span 6}
 }
 .ex-main.is-playing>.ex-video{width:100%;max-width:640px;justify-self:center}
 .ex-video-close{display:block;margin:8px auto 0;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
@@ -701,7 +712,12 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .ex-video-play::after{content:"";position:absolute;margin-left:3px;border-left:12px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
 .ex-video iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;display:block;background:#050a18}
 .ex-instr-text{margin:0;padding:0;list-style:none;font-size:13.5px;line-height:1.5;font-weight:600;color:var(--muted)}
-.ex-instr:not(.is-expanded) .ex-instr-text{max-height:47px;overflow:hidden}
+/* Viñetas completas, nunca a media línea: en computadora se ven todas
+   (hasta 4) y en celular las 2 primeras; el resto con «Leer más». */
+.ex-instr:not(.is-expanded) .ex-instr-text li:nth-child(n+5){display:none}
+@media(max-width:699px){.ex-instr:not(.is-expanded) .ex-instr-text li:nth-child(n+3),.excards.is-pair .ex-instr:not(.is-expanded) .ex-instr-text li:nth-child(n+2){display:none}
+  .excards.is-pair .ex-main>.excard-meta.is-empty{display:flex}
+  .excards.is-pair .ex-main>.excard-meta.is-empty~.excard-top{padding-right:0;min-height:0}}
 .ex-instr.is-expanded .ex-instr-text{max-height:none;overflow:visible}
 .ex-instr-text li{position:relative;padding-left:15px;margin:0 0 2px}
 .ex-instr-text li:last-child{margin-bottom:0}
@@ -1197,12 +1213,13 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 @media(min-width:1024px){
   .wrap{max-width:1180px}
   .topbar-in{max-width:1180px}
-  .excards{grid-template-columns:1fr 1fr;align-items:start}
+  .excards{grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch}
+  .excards:has(.ex-more-toggle[aria-expanded="true"],.ex-instr.is-expanded,.is-playing),.ex-carousel:has(.ex-more-toggle[aria-expanded="true"],.ex-instr.is-expanded,.is-playing){grid-auto-rows:auto}
   .excards.is-carousel{display:block}
-  .ex-carousel{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;overflow:visible;padding:0;align-items:start}
+  .ex-carousel{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-auto-rows:1fr;gap:12px;overflow:visible;padding:0;align-items:stretch}
   .ex-carousel>.excard{flex:none;width:auto;max-width:none;margin:0;padding:14px}
   .ex-carousel-nav{display:none}
-  .deck-block--principal .excards{grid-template-columns:1fr}
+  .deck-block--principal .excards:not(.is-pair){grid-template-columns:1fr}
   .video-stage{max-width:460px}
   .slide{flex-basis:260px;max-width:260px;border-radius:16px}
   .warmup-list{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
@@ -1934,6 +1951,7 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
 
 </div>
 
+<script src="instrucciones.js?v=25dicc"></script>
 <script src="contraste-motor.js?v=25dicb"></script>
 <script src="contraste-vista.js?v=25dicb"></script>
 <script>
@@ -2839,7 +2857,7 @@ function stripRpeText(v){
 function cleanDoseReps(v){
   var s = String(v == null ? "" : v).trim();
   if(!s) return "";
-  if(/^\d+\s*min$/i.test(s) || /^CAP\s+\d+\s*min$/i.test(s)) return s;
+  if(/^\d+(\s*[-–]\s*\d+)?\s*(min|m|mts|seg)$/i.test(s) || /^CAP\s+\d+\s*min$/i.test(s)) return s;
   var m = s.match(/^(\d+(?:\s*[-–]\s*\d+)?(?:\s*\/\s*\d+(?:\s*[-–]\s*\d+)?)?(?:\s*\/\s*lado)?(?:\s+por lado)?)/i);
   if(!m) return s;
   return m[1].replace(/\s+/g, "");
@@ -2884,7 +2902,7 @@ function parseExerciseString(str){
      ("4x12 Chest Fly", unilateral "4x12/12 Patada de glúteo en
      polea", "2x30/30 seg Estiramiento dorsal"). Tempo entre
      paréntesis y @ después del nombre quedan como nota. */
-  var lead = t.replace(/^[-•]\s*/, "").match(/^(\d+)\s*[x×]\s*([0-9]+(?:\s*[-–]\s*[0-9]+)?(?:\s*\/\s*[0-9]+(?:\s*[-–]\s*[0-9]+)?)?(?:\s*seg)?)\s+(.+)$/i);
+  var lead = t.replace(/^[-•]\s*/, "").match(/^(\d+)\s*[x×]\s*([0-9]+(?:\s*[-–]\s*[0-9]+)?(?:\s*\/\s*[0-9]+(?:\s*[-–]\s*[0-9]+)?)?(?:\s*(?:seg|mts|m))?)\s+(.+)$/i);
   if(lead){
     ex.sets = lead[1];
     ex.reps = lead[2].replace(/\s+/g, " ").replace(/\s*\/\s*/g, "/");
@@ -3568,7 +3586,6 @@ function parseVolumenBlocks(volumen){
       e.focus = focus;
       e.sets = cleanDoseSets(e.sets);
       e.reps = cleanDoseReps(e.reps);
-      if(e.nota && /^\([^)]+\)$/.test(e.nota) && notaBase(e.name)) e.nota = "";
     });
     return list;
   }
@@ -3608,7 +3625,7 @@ function parseVolumenBlocks(volumen){
        El tempo (5X1X) y la colocación (@Sobre Paralelas/KB) NUNCA
        van en REPS: van en la instrucción del movimiento, debajo del
        nombre. La nota queda vacía para que la instrucción llegue de
-       INSTRUCCIONES_BASE / notaBase (que para Knee Push Ups ya dice
+       el glosario / notaBase (que para Knee Push Ups ya dice
        el tempo en palabras y la colocación); solo si el movimiento
        no tiene base se deja una nota mínima con tempo/colocación,
        para no perder el dato. Sin dosis, como antes: duración
@@ -3640,7 +3657,7 @@ function parseVolumenBlocks(volumen){
        Lenin, 9 Dic 2026). El tempo (5X1X) y la colocación
        (@Sobre Paralelas/KB) NUNCA van en REPS: van en la
        instrucción del movimiento, debajo del nombre. La nota queda
-       vacía para que la instrucción llegue de INSTRUCCIONES_BASE /
+       vacía para que la instrucción llegue de el glosario /
        notaBase (que para Knee Push Ups ya dice el tempo en palabras
        y la colocación); solo si el movimiento no tiene base se deja
        una nota mínima con tempo/colocación, para no perder el dato.
@@ -4581,15 +4598,14 @@ function renderAllBlockFiles(){
   document.querySelectorAll("[data-block-file-zone]").forEach(function(zone){ renderBlockFileZone(zone); });
 }
 /* «Leer más» de las instrucciones: el botón solo aparece si el texto
-   recortado a dos renglones realmente desborda (hay más texto del
-   que se ve). Si cabe en dos renglones, no hay botón ni flecha. */
+   deja viñetas sin mostrar. Si se ven todas, no hay botón ni flecha. */
 function fitInstrToggles(){
   document.querySelectorAll(".ex-instr").forEach(function(box){
     if(box.classList.contains("is-expanded")) return;
     var txt = box.querySelector(".ex-instr-text");
     var btn = box.querySelector("[data-instr-toggle]");
     if(!txt || !btn) return;
-    btn.hidden = !(txt.scrollHeight > txt.clientHeight + 2);
+    btn.hidden = !Array.prototype.some.call(txt.children, function(li){ return getComputedStyle(li).display === "none"; });
   });
 }
 /* Instrucciones del movimiento en VIÑETAS cortas y concretas:
@@ -4597,37 +4613,16 @@ function fitInstrToggles(){
    breves — por ";" , saltos de línea o "•" si ya viene así, y si
    viene como párrafo corrido, por frases (". "). Cada frase es
    una viñeta; nunca se muestra como texto plano corrido. */
-/* Glosario de movimientos en código (fuente de verdad:
-   GLOSARIO-INSTRUCCIONES.md, "Ejercicios con instrucciones base
-   guardadas"). Por qué existe aquí: el script desplegado de Apps
-   Script solo manda las columnas A–M de la Sheet, así que las
-   indicaciones por ejercicio de las columnas N (IndicacionesAccesorios)
-   y O (IndicacionesSkill) no llegan a la app hasta el redespliegue.
-   Mientras tanto, la tarjeta consulta esta base cuando Sheets no trae
-   indicación para el movimiento. La indicación de Sheets manda siempre
-   que exista; la base solo rellena el hueco, nunca la pisa. El texto
-   de cada entrada es el mismo aprobado en la Sheet / el glosario. */
-var INSTRUCCIONES_BASE = {
-  "seated banded tibial curl": "Sentado en L, piernas extendidas y tronco erguido a 90° en la cadera, banda anclada al frente y pasada por el empeine. Levanta la punta del pie hacia la espinilla en 2 s y baja en 3 s sin soltar la tensión. Rango completo en cada repetición, talón apoyado y rodillas extendidas y quietas.",
-  "practica de handstand hold": "Inicia en la pared y ve despegando poco a poco una pierna y luego las dos. Después practica el hold sin pared.",
-  "remo en polea al abdomen": "Agarre cerrado.",
-  "remo en polea alta al pecho": "Codos hacia adelante, estirar en la medida en que se sienta la espalda y no los brazos.",
-  "leg raises en diagonal acostado": "Levantar las piernas con la fuerza del abdomen, los pies van a la altura de las rodillas y el regreso es lento y consciente.",
-  "jefferson curl": "Movimiento muy lento y controlado, manteniendo cadera fija; en el que usa peso, usar un peso que no provoque hacer fuerza con la espalda alta o brazos.",
-  "knee push ups": "Bajada en 5 s, subida explosiva, pausa de 1 s arriba. Manos sobre paralelas o KB, rodillas en el piso. Control total, sin rebotes, sin ir al fallo.",
-  "hang muscle snatch": "Barra pegada al cuerpo y codos altos y afuera al tirar; Recibe con brazos bloqueados y pies firmes, sin dar pasos; Si la barra se aleja del cuerpo, baja la carga.",
-  "hang muscle clean": "Tira con codos altos y la barra cerca del cuerpo; Recibe en rack con codos arriba, sin golpear la clavícula; Pies firmes en la recepción, sin caminar para salvar la barra.",
-  "hang power snatch": "Desde el colgado, empuja el piso y extiende la cadera antes de tirar con los brazos; Recibe en sentadilla parcial con brazos bloqueados y pies firmes; Si recibes con brazos flexionados, baja la carga.",
-  "hang power clean": "Desde el colgado, empuja el piso y extiende la cadera antes de tirar con los brazos; Recibe en rack con codos arriba y pies firmes, sin pasos de corrección; Si la barra se aleja o cae sobre la clavícula, baja la carga."
-};
-function notaBase(name){
-  var k = String(name || "").toLowerCase()
-    .replace(/[áàäâ]/g, "a").replace(/[éèëê]/g, "e").replace(/[íìïî]/g, "i")
-    .replace(/[óòöô]/g, "o").replace(/[úùüû]/g, "u").replace(/ñ/g, "n")
-    .replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "")
-    .replace(/\s+liger[oa]$/, "");
-  return INSTRUCCIONES_BASE[k] || "";
-}
+/* Los textos viven en los GLOSARIO-MOVIMIENTOS-<FAMILIA>.md y los lee
+   instrucciones.js (25 Dic 2026); aquí ya no hay copias. notaBase dice
+   si Lenin dictó texto para ese movimiento. */
+function notaBase(name){ return window.InstruccionesFL ? InstruccionesFL.delEntrenador(name) : ""; }
+if(window.InstruccionesFL) InstruccionesFL.cargar().then(function(n){
+  /* Si el día ya estaba abierto, se pinta otra vez ya con indicaciones,
+     sin interrumpir a quien está escribiendo su score. */
+  var deck = $("d-deck"), foco = document.activeElement;
+  if(n && deck && deck.querySelector(".excard") && currentWeek[currentDayIdx] && !(foco && deck.contains(foco))) openDay(currentDayIdx, true);
+});
 function instrBullets(text){
   var t = String(text == null ? "" : text).trim();
   if(!t) return [];
@@ -5040,8 +5035,8 @@ function openDay(idx, skipPush){
   }
   /* Tarjeta por ejercicio: nombre, grupo, sets, reps, descanso y,
      solo si el movimiento las lleva, su indicación propia: primero
-     la de Sheets, y si no trae, la del glosario de movimientos
-     (INSTRUCCIONES_BASE). Sin indicación en ningún lado, no se
+     la de Sheets y luego la del glosario de movimientos
+     (instrucciones.js). Sin indicación en ningún lado, no se
      muestra ningún bloque de indicaciones. */
   var cardSeq = 0;
   function exCard(ex, tipo, opts){
@@ -5087,7 +5082,7 @@ function openDay(idx, skipPush){
        Para un workout sin Min, la nota se corta por "·" o "|" en
        renglones cuando trae varios movimientos. */
     var wList = (ex.list && ex.list.length) ? ex.list.slice() : [];
-    var notaText = ex.nota || notaBase(ex.name) || "";
+    var notaText = ex.nota || "";
     if(!wList.length && notaText){
       var fromNota = extractMinList(notaText);
       if(fromNota && fromNota.items.length){ wList = fromNota.items; notaText = fromNota.title || ""; }
@@ -5145,10 +5140,12 @@ function openDay(idx, skipPush){
        «Leer más» aparece solo si el texto no cabe (ver
        fitInstrToggles). */
     var instrId = sid + "-instr";
-    var bullets = instrBullets(notaText);
+    var bullets = (isW || isWorkoutCard || isSuperset || !window.InstruccionesFL) ? instrBullets(notaText)
+      : InstruccionesFL.componer({ nombre: ex.name, nota: notaText, dia: (d.detail && d.detail.instrucciones) || "",
+          perfil: (ATHLETES[current] || {}).profile }).vinetas;
     var cardYtId = (typeof ytVideoId === "function") ? (ytVideoId(ex.name) || (typeof ytAutoId === "function" ? ytAutoId(ex.name) : "")) : "";
     var videoHtml = cardYtId ? '<div class="ex-video"><button type="button" class="ex-video-btn" data-yt-video="'+esc(cardYtId)+'" aria-label="Ver video del movimiento"><img loading="lazy" src="'+esc(ytThumbUrl(cardYtId))+'" alt=""><span class="ex-video-play"></span></button></div>' : '';
-    var instrHtml = bullets.length ? '<div class="ex-instr" id="'+instrId+'"><ul class="ex-instr-text">'
+    var instrHtml = bullets.length ? '<div class="ex-instr" id="'+instrId+'"><b class="ex-instr-t">INSTRUCCIONES:</b><ul class="ex-instr-text">'
       + bullets.map(function(b){ return '<li>'+esc(fmtW(b))+'</li>'; }).join("") + '</ul>'
       + '<button type="button" class="ex-instr-toggle" data-instr-toggle="'+instrId+'" aria-expanded="false" aria-controls="'+instrId+'" hidden>Leer más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>' : '';
     /* Descanso ACTUALIZADO en cada render con la tabla de demanda
@@ -5193,7 +5190,7 @@ function openDay(idx, skipPush){
       + blockStatusHtml(key)
       + '<div class="ex-main'+(videoHtml ? ' has-video' : '')+'">'
       + videoHtml
-      + '<div class="ex-head"><div class="excard-meta">'
+      + '<div class="excard-meta'+((blockBanner + tecnicaBanner + movilidadBanner + carreraBanner + baseAerobicaBanner + opcionalBanner + focusTxt) ? '' : ' is-empty')+'">'
       + '<div class="excard-banners">'
       + blockBanner
       + tecnicaBanner
@@ -5205,9 +5202,9 @@ function openDay(idx, skipPush){
       + (focusTxt ? '<span class="ex-focus">'+esc(focusTxt)+'</span>' : '')
       + '</div>'
       + '<div class="excard-top"><div><h4>'+esc(fmtW(stripRpeText(String(ex.name || "").replace(/\s*\bopcional\b\s*/i, " ").replace(/\s+/g, " ").trim()).text))+'</h4></div>'
-      + '</div></div>'
+      + '</div>'
       + instrHtml
-      + statsHtml + '</div>' + listHtml + toggle + collapsible + '</article>';
+      + '</div>' + statsHtml + listHtml + toggle + collapsible + '</article>';
   }
   /* Presentación de subbloques (Lenin 14 Dic 2026), regla final:
      más de 2 ejercicios = carrusel horizontal, una tarjeta
@@ -5242,6 +5239,8 @@ function openDay(idx, skipPush){
     });
     el.classList.remove("is-carousel");
     el.classList.toggle("is-pair", cards.length === 2);
+    /* Renglones completos: 4 = 2×2, 6 = 3×2, 8 = 4×2. */
+    el.style.setProperty("--cols", cards.length === 4 ? 2 : cards.length > 6 ? 4 : Math.min(cards.length, 3));
     if(cards.length <= 2){
       el.innerHTML = cards.join("");
       return;
