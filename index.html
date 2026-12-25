@@ -1261,11 +1261,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 .bio-actions .btn[hidden]{display:none}
 
 /* Swipe horizontal entre bloques (23 Dic 2026): transición según dirección */
-section.panel.swipe-from-right{animation:swipeFromRight .28s ease both}
-section.panel.swipe-from-left{animation:swipeFromLeft .28s ease both}
-@keyframes swipeFromRight{from{opacity:.35;transform:translateX(42px)}to{opacity:1;transform:translateX(0)}}
-@keyframes swipeFromLeft{from{opacity:.35;transform:translateX(-42px)}to{opacity:1;transform:translateX(0)}}
-@media(prefers-reduced-motion:reduce){section.panel.swipe-from-right,section.panel.swipe-from-left{animation:none}}
 /* ===== Estilo de la app (24 Dic 2026) =====
    Mismo lenguaje que la pantalla de inicio: noche de pista al fondo,
    bloques de vidrio, letra delgada, blanco para la acción principal y
@@ -1335,6 +1330,28 @@ pre.rowbox{background:rgba(5,14,36,.55);border-color:var(--filo);color:#dfe9fb}
 .day-metrics-grid .profile-field.is-row>span:first-child{line-height:1.25}
 .objetivo-banner .ob-label,.intensity-banner .ib-label,.dow-big,.deck-fase,.deck-kind,.grid-divider span{text-transform:none;letter-spacing:0}
 
+/* Deslizar entre pestañas: el bloque sigue al dedo y el vecino entra
+   pegado a él; la pastilla blanca viaja de una pestaña a otra. */
+body{overflow-x:clip}
+.wrap{position:relative}
+section.panel{touch-action:pan-y pinch-zoom}
+section.panel.active{animation:none}
+section.panel.vecino{display:block;position:absolute;pointer-events:none}
+.tabs{position:relative}
+@media(max-width:700px){.tabs{position:sticky}}
+.tab{z-index:1}
+.tab.active{background:transparent}
+.tab-pill{position:absolute;top:3px;left:0;width:0;border-radius:12px;background:#fff;pointer-events:none;transition:transform .3s cubic-bezier(.22,.9,.3,1),width .3s cubic-bezier(.22,.9,.3,1)}
+.tab-pill{z-index:2;overflow:hidden}
+.tab-pill>div{position:absolute;top:0;bottom:0;left:0;transition:transform .3s cubic-bezier(.22,.9,.3,1)}
+.tab-copia{position:absolute;top:0;bottom:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#0f2a57;font-weight:600;font-size:13.5px;white-space:nowrap}
+@media(max-width:700px){.tab-copia{font-size:13px}}
+.tab-copia .tab-badge{background:#0f2a57;color:#fff}
+.tabs.arrastra .tab-pill,.tabs.arrastra .tab-pill>div{transition:none}
+.tab.active{color:var(--muted)}
+.vecino.corrido .backbtn{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.tab-pill,.tab-pill>div{transition:none}}
+
 /* Puerta (24 Dic 2026): paisaje a pantalla completa y panel de vidrio.
    El anillo avanza un cuarto por cada dígito. El campo es UNO solo,
    transparente sobre las cuatro casillas. */
@@ -1379,7 +1396,17 @@ pre.rowbox{background:rgba(5,14,36,.55);border-color:var(--filo);color:#dfe9fb}
 }
 @media(max-width:900px){.gate-panel:has(.gate-bio-btn:not([hidden])) .gate-ring{width:62px;height:62px;margin-bottom:10px}.gate-panel:has(.gate-bio-btn:not([hidden])) .gate-ring img{height:30px}}
 @media(max-width:900px) and (min-aspect-ratio:1/2){#gate{background-position:center 32%}}
-@media(max-width:900px) and (max-height:700px){#gate{background-position:center 30%}.gate-hola{padding-top:8px;padding-bottom:8px}.gate-ring{display:none}.gate-hola strong{font-size:28px}}
+@media(max-width:900px) and (max-height:700px){#gate{background-position:center 30%}.gate-hola{padding-top:8px;padding-bottom:8px}#gate:not(.con-sesion) .gate-ring{display:none}#gate.con-sesion .gate-top{margin-bottom:10px}#gate.con-sesion .gate-ring{flex-basis:48px;width:48px;height:48px}#gate.con-sesion .gate-ring img{height:23px}.gate-hola strong{font-size:28px}}
+/* Sesión guardada: quién entra, junto al anillo */
+.gate-quien{min-width:0;flex:1 1 auto}
+.gate-quien b{display:block;font-size:19px;font-weight:400;letter-spacing:-.02em;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gate-quien span{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:#c6d8f6}
+.gate-foto{flex:0 0 46px;width:46px;height:46px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.4)}
+.gate-foto[hidden],.gate-quien[hidden]{display:none}
+.gate-top{display:block}
+#gate.con-sesion .gate-top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+#gate.con-sesion .gate-ring{flex:0 0 66px;width:66px;height:66px;margin:0}
+#gate.con-sesion .gate-ring img{height:32px}
 @media(prefers-reduced-motion:reduce){.gate-ring .paso,.gate-marks i,.gate-marks i::after{transition:none}}
 /* Logotipo (24 Dic 2026): el mecanismo con el nombre, de la marca de
    Mechanics Lab. */
@@ -1404,7 +1431,11 @@ pre.rowbox{background:rgba(5,14,36,.55);border-color:var(--filo);color:#dfe9fb}
   <div class="gate-brand"><img class="logo" src="marca/logotipo-fitness-lab-fondo-oscuro.svg" alt="Fitness Lab"></div>
   <div class="gate-hola"><small id="gateFecha"></small><strong id="gateSaludo">Hola.</strong></div>
   <div class="gate-panel">
+    <div class="gate-top">
     <div class="gate-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="pista" cx="60" cy="60" r="54" pathLength="100" transform="rotate(-82.8 60 60)"/><circle class="pista" cx="60" cy="60" r="54" pathLength="100" transform="rotate(7.2 60 60)"/><circle class="pista" cx="60" cy="60" r="54" pathLength="100" transform="rotate(97.2 60 60)"/><circle class="pista" cx="60" cy="60" r="54" pathLength="100" transform="rotate(187.2 60 60)"/><circle class="paso p1" cx="60" cy="60" r="54" pathLength="100" transform="rotate(-82.8 60 60)"/><circle class="paso p2" cx="60" cy="60" r="54" pathLength="100" transform="rotate(7.2 60 60)"/><circle class="paso p3" cx="60" cy="60" r="54" pathLength="100" transform="rotate(97.2 60 60)"/><circle class="paso p4" cx="60" cy="60" r="54" pathLength="100" transform="rotate(187.2 60 60)"/></svg><img src="marca/mecanismo-fondo-oscuro.svg" alt=""></div>
+    <div class="gate-quien" id="gateQuien" hidden><b id="gateNombre"></b><span id="gateAyuda"></span></div>
+    <img class="gate-foto" id="gateFoto" alt="" hidden>
+    </div>
     <form id="gateForm">
       <div class="gate-code">
         <div class="gate-marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1471,6 +1502,7 @@ pre.rowbox{background:rgba(5,14,36,.55);border-color:var(--filo);color:#dfe9fb}
       </div>
       <div class="bio-actions">
         <button type="button" class="btn btn-ghost" id="btnBioToggle" hidden>Activar huella / Face ID</button>
+        <button type="button" class="btn btn-ghost" id="btnCerrarSesion">Cerrar sesión en este dispositivo</button>
         <span class="status" id="bioStatus" role="status" aria-live="polite"></span>
       </div>
     </div>
@@ -1478,6 +1510,7 @@ pre.rowbox{background:rgba(5,14,36,.55);border-color:var(--filo);color:#dfe9fb}
   </div>
 
   <nav class="tabs" aria-label="Secciones">
+    <span class="tab-pill" aria-hidden="true"></span>
     <button class="tab active" data-tab="checkin">Check-in</button>
     <button class="tab" data-tab="programa">Hoy</button>
     <button class="tab" data-tab="semana-entreno">Semana</button>
@@ -7600,6 +7633,7 @@ function showGate(){
   var codeInput = $("gateCode");
   if(codeInput){ try{ codeInput.focus({ preventScroll: true }); }catch(e){} }
   if(typeof refreshBioGate_ === "function") refreshBioGate_();
+  sesPintarPuerta_();
 }
 function unlock(key, openProfile){
   current = key;
@@ -7634,6 +7668,7 @@ function lock(){
   clearInbox_(); /* ningún aviso del atleta que sale queda en pantalla */
   sessionCode = null;
   lastSyncData = null;
+  programaPendiente_ = null;
   showGate();
 }
 
@@ -8591,6 +8626,7 @@ function applyRoute(){
 window.addEventListener("popstate", applyRoute);
 window.addEventListener("hashchange", applyRoute);
 function switchTab(name, skipPush){
+  aplicarPendiente_();
   document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab===name); });
   /* Fila de pestañas deslizable: la activa siempre queda a la vista. */
   var tabsBar = document.querySelector(".tabs"), activeTab = document.querySelector('.tab[data-tab="' + name + '"]');
@@ -8620,66 +8656,161 @@ document.querySelectorAll("[data-tab]").forEach(function(el){
   el.addEventListener("click", function(){ switchTab(el.dataset.tab); });
 });
 
-/* Swipe horizontal entre bloques, tipo Instagram (23 Dic 2026):
-   izquierda = siguiente bloque, derecha = anterior, en orden de
-   pestañas y con la pestaña activa sincronizada por switchTab.
-   Solo con desplazamiento horizontal dominante y umbral claro;
-   no secuestra sliders, inputs, pestañas, carruseles internos,
-   gráficas ni ningún contenedor con scroll horizontal propio.
-   El scroll vertical (Semana incluida) queda intacto: un gesto
-   vertical dominante nunca cambia de bloque. */
-(function swipeBloques(){
-  var startX = 0, startY = 0, startT = 0, tracking = false, suppressClickUntil = 0;
-  function gestoInterno(target){
-    if(!target || !target.closest) return true;
-    if(target.closest("input,textarea,select,[contenteditable],.tabs,.ex-carousel,.carousel,.trend-wrap,canvas,video,iframe,.duration-popover")) return true;
-    var el = target;
-    while(el && el !== document.body){
+/* Deslizar entre pestañas (24 Dic 2026): el bloque sigue al dedo, el
+   vecino entra pegado y la pastilla viaja con él. Al soltar decide la
+   distancia o la velocidad; si no alcanza, regresa solo. En la primera
+   y la última hay resistencia. No secuestra sliders, inputs, carruseles
+   ni nada con scroll horizontal propio, y un gesto vertical nunca
+   cambia de pestaña. */
+(function deslizarBloques(){
+  var wrap = document.querySelector("main.wrap"), barra = document.querySelector(".tabs"), pill = barra.querySelector(".tab-pill");
+  var quieto = window.matchMedia("(prefers-reduced-motion:reduce)");
+  var botones = Array.prototype.slice.call(barra.querySelectorAll(".tab[data-tab]"));
+  var HUECO = 20, g = null, noClick = 0, ocupado = false;
+  function activo(){ return barra.querySelector(".tab.active"); }
+  /* La pastilla lleva dentro una copia oscura de los rótulos, corrida al
+     revés: el texto cambia de color justo donde ella lo cubre. */
+  var copias = document.createElement("div"), firma = "";
+  pill.appendChild(copias);
+  function copiar(){
+    var f = botones.map(function(b){ return b.offsetLeft + ":" + b.offsetWidth + ":" + b.innerHTML + (b.querySelector(".tab-badge[hidden]") ? "h" : ""); }).join("|");
+    if(f === firma) return;
+    firma = f; copias.innerHTML = "";
+    botones.forEach(function(b){
+      var s = document.createElement("span"); s.className = "tab-copia"; s.innerHTML = b.innerHTML;
+      s.querySelectorAll("[id]").forEach(function(x){ x.removeAttribute("id"); });
+      s.style.left = b.offsetLeft + "px"; s.style.width = b.offsetWidth + "px"; s.style.font = getComputedStyle(b).font;
+      copias.appendChild(s);
+    });
+  }
+  function ponPill(x, w){ pill.style.width = w + "px"; pill.style.transform = "translateX(" + x + "px)"; copias.style.transform = "translateX(" + (-x) + "px)"; }
+  function pillEn(){ var b = activo(); if(b && b.offsetWidth && !(g && g.on)){ copiar(); pill.style.top = b.offsetTop + "px"; pill.style.height = b.offsetHeight + "px"; ponPill(b.offsetLeft, b.offsetWidth); } }
+  new MutationObserver(pillEn).observe(barra, { subtree:true, attributes:true, attributeFilter:["class"], childList:true, characterData:true });
+  if(window.ResizeObserver) new ResizeObserver(pillEn).observe(barra);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(pillEn);
+
+  function gestoInterno(el){
+    if(!el || !el.closest) return true;
+    if(el.closest("input,textarea,select,[contenteditable],.tabs,.ex-carousel,.carousel,.trend-wrap,canvas,video,iframe,.duration-popover")) return true;
+    if(!el.closest("section.panel")) return true;
+    for(; el && el !== document.body; el = el.parentElement){
       if(el.scrollWidth > el.clientWidth + 4){
         var ox = getComputedStyle(el).overflowX;
         if(ox === "auto" || ox === "scroll") return true;
       }
-      el = el.parentElement;
     }
     return false;
   }
-  document.addEventListener("touchstart", function(ev){
-    tracking = false;
-    if($("app").hidden || ev.touches.length !== 1) return;
-    if(gestoInterno(ev.target)) return;
-    startX = ev.touches[0].clientX;
-    startY = ev.touches[0].clientY;
-    startT = Date.now();
-    tracking = true;
-  }, {passive:true});
-  document.addEventListener("touchend", function(ev){
-    if(!tracking) return;
-    tracking = false;
-    if(Date.now() - startT > 800) return;
-    var t = ev.changedTouches[0];
-    var dx = t.clientX - startX, dy = t.clientY - startY;
-    if(Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
-    var tabs = Array.prototype.map.call(document.querySelectorAll(".tab[data-tab]"), function(el){ return el.dataset.tab; });
-    var activa = document.querySelector(".tab.active");
-    var panelActivo = document.querySelector("section.panel.active");
-    /* Hoy se muestra como detalle del día (panel-dia) con la pestaña
-       programa activa: el swipe también sale de ahí. */
-    if(!activa || !panelActivo || (panelActivo.id !== "panel-" + activa.dataset.tab && panelActivo.id !== "panel-dia")) return;
-    var idx = tabs.indexOf(activa.dataset.tab);
-    var destino = idx + (dx < 0 ? 1 : -1);
-    if(destino < 0 || destino >= tabs.length) return;
-    suppressClickUntil = Date.now() + 400;
-    switchTab(tabs[destino]);
-    var nuevo = $("panel-" + tabs[destino]);
-    if(nuevo){
-      nuevo.classList.remove("swipe-from-right", "swipe-from-left");
-      void nuevo.offsetWidth;
-      nuevo.classList.add(dx < 0 ? "swipe-from-right" : "swipe-from-left");
+  /* Panel que se verá en esa pestaña; Hoy se muestra como panel-dia. */
+  function panelDe(nombre, cur){
+    if(nombre !== "programa") return $("panel-" + nombre);
+    var hoy = -1; (currentWeek || []).forEach(function(d, i){ if(hoy < 0 && esHoy(d)) hoy = i; });
+    if(hoy < 0) return $("panel-programa");
+    if(cur.id !== "panel-dia" && currentDayIdx !== hoy){
+      var b = activo(); openDay(hoy, true);
+      $("panel-dia").classList.remove("active"); cur.classList.add("active");
+      botones.forEach(function(x){ x.classList.toggle("active", x === b); });
     }
-  }, {passive:true});
+    return $("panel-dia");
+  }
+  function limpia(p){ if(!p) return; p.classList.remove("vecino", "corrido"); p.style.cssText = ""; }
+  function vecino(lado){
+    if(g.lado === lado) return;
+    if(g.vec) limpia(g.vec);
+    g.lado = lado; g.vec = null; g.btn2 = botones[g.idx + lado] || null;
+    if(!g.btn2) return;
+    var p = panelDe(g.btn2.dataset.tab, g.cur);
+    if(!p || p === g.cur){ return; }
+    p.classList.add("vecino");
+    p.style.top = g.cur.offsetTop + "px"; p.style.left = g.cur.offsetLeft + "px"; p.style.width = g.w + "px"; p.style.willChange = "transform";
+    /* Si el vecino es más corto, la página subirá sola al cambiar: se
+       coloca ya donde va a quedar, para que no brinque. */
+    var alto = document.documentElement.clientHeight, y = window.scrollY;
+    var total = g.alto - g.cur.offsetHeight + p.offsetHeight;
+    g.offY = Math.max(0, y - Math.max(0, total - alto));
+    p.classList.toggle("corrido", g.offY > 0);
+    g.vec = p;
+  }
+  function pinta(dx){
+    g.dx = dx;
+    var t = Math.min(1, Math.abs(dx) / g.paso), a = g.btn, b = g.btn2;
+    g.cur.style.transform = "translate3d(" + dx + "px,0,0)";
+    if(g.vec) g.vec.style.transform = "translate3d(" + (dx + g.lado * g.paso) + "px," + g.offY + "px,0)";
+    if(b){
+      ponPill(a.offsetLeft + (b.offsetLeft - a.offsetLeft) * t, a.offsetWidth + (b.offsetWidth - a.offsetWidth) * t);
+      var s1 = g.sl, s2 = Math.max(0, b.offsetLeft - 8); barra.scrollLeft = s1 + (s2 - s1) * t;
+    }
+  }
+  function mueve(dx){
+    if(dx) vecino(dx < 0 ? 1 : -1);
+    pinta(g.btn2 ? dx : dx * .28); /* resistencia en los extremos */
+  }
+  function termina(cambia){
+    var s = g, nombre = cambia && s.btn2 ? s.btn2.dataset.tab : null;
+    limpia(s.cur); limpia(s.vec); s.on = false; g = null; ocupado = false;
+    if(nombre) switchTab(nombre);
+    barra.classList.remove("arrastra");
+    pillEn();
+  }
+  function suelta(cambia, vel){
+    var desde = g.dx, hasta = cambia ? -g.lado * g.paso : 0, dist = Math.abs(hasta - desde);
+    var ms = quieto.matches ? 0 : Math.max(150, Math.min(320, dist / Math.max(.9, Math.abs(vel)) )), t0 = null;
+    ocupado = true;
+    if(!ms || dist < 1){ termina(cambia); return; }
+    var este = g;
+    requestAnimationFrame(function paso(ts){
+      if(g !== este) return;
+      if(t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+      pinta(desde + (hasta - desde) * e);
+      if(k < 1) requestAnimationFrame(paso); else termina(cambia);
+    });
+  }
+  document.addEventListener("touchstart", function(ev){
+    if(ocupado) return;
+    if(g){ if(g.on) suelta(false, 0); else g = null; return; }
+    if($("app").hidden || ev.touches.length !== 1 || gestoInterno(ev.target)) return;
+    var t = ev.touches[0], w = window.innerWidth;
+    if(t.clientX < 14 || t.clientX > w - 14) return; /* orilla: gesto Atrás del teléfono */
+    g = { x:t.clientX, y:t.clientY, on:false, dx:0, h:[[ev.timeStamp, t.clientX]] };
+  }, { passive:true });
+  document.addEventListener("touchmove", function(ev){
+    if(!g || ocupado) return;
+    var t = ev.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+    if(!g.on){
+      if(Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)){ g = null; return; }
+      if(Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      var cur = document.querySelector("section.panel.active"), b = activo();
+      if(!cur || !b){ g = null; return; }
+      g.on = true; g.cur = cur; g.btn = b; g.idx = botones.indexOf(b); g.lado = 0; g.vec = null; g.offY = 0;
+      g.w = cur.offsetWidth; g.paso = g.w + HUECO; g.sl = barra.scrollLeft; g.alto = document.documentElement.scrollHeight;
+      g.x = t.clientX; dx = 0; cur.style.willChange = "transform";
+      barra.classList.add("arrastra");
+    }
+    g.h.push([ev.timeStamp, t.clientX]); if(g.h.length > 6) g.h.shift();
+    mueve(dx);
+  }, { passive:true });
+  function fin(ev){
+    if(!g || ocupado) return;
+    if(!g.on){ g = null; return; }
+    noClick = Date.now() + 350;
+    var h = g.h, a = h[0], z = h[h.length - 1], vel = z[0] > a[0] && ev.timeStamp - z[0] < 90 ? (z[1] - a[1]) / (z[0] - a[0]) : 0;
+    var va = ev.type === "touchend" && !!g.btn2 && (Math.abs(g.dx) > g.w * .33 || (Math.abs(vel) > .35 && vel * g.dx > 0 && Math.abs(g.dx) > 18));
+    suelta(va, vel);
+  }
+  document.addEventListener("touchend", fin, { passive:true });
+  document.addEventListener("touchcancel", fin, { passive:true });
   document.addEventListener("click", function(ev){
-    if(Date.now() < suppressClickUntil){ ev.preventDefault(); ev.stopPropagation(); }
+    if(Date.now() < noClick){ ev.preventDefault(); ev.stopPropagation(); }
   }, true);
+  /* Tocar una pestaña: el bloque entra desde el lado que le toca. */
+  var antes = -1;
+  barra.addEventListener("click", function(){ antes = botones.indexOf(activo()); }, true);
+  barra.addEventListener("click", function(){
+    var i = botones.indexOf(activo()), p = document.querySelector("section.panel.active");
+    if(quieto.matches || i === antes || antes < 0 || !p || !p.animate) return;
+    p.animate([{ opacity:.15, transform:"translateX(" + (i > antes ? 56 : -56) + "px)" }, { opacity:1, transform:"none" }], { duration:280, easing:"cubic-bezier(.22,.9,.3,1)" });
+  });
 })();
 
 /* Puerta, un solo campo de código (revertido 23 Dic 2026): las
@@ -8706,6 +8837,95 @@ document.querySelectorAll("[data-tab]").forEach(function(el){
   });
 })();
 
+/* ===== Sesión guardada en este dispositivo (24 Dic 2026) =====
+   Antes, cada entrada (código o huella) esperaba a que el Apps Script
+   buscara el código en la hoja y leyera el programa. Ahora, tras una
+   entrada correcta, el dispositivo guarda quién es y su último
+   programa. La siguiente vez el código se comprueba aquí mismo, se
+   abre al instante y el servidor confirma y actualiza por detrás.
+   - El código no se guarda: solo una huella derivada (PBKDF2 + sal).
+     Límite declarado: con 4 dígitos, quien tenga el teléfono
+     desbloqueado y conocimientos técnicos podría deducirlo.
+   - Si el servidor dice que el código ya no vale, se borra y se cierra.
+   - 5 códigos equivocados seguidos o 30 días sin confirmar con el
+     servidor: se borra y vuelve a pedir validación completa. */
+var SES_KEY = "fitnessLab.sesion", SES_DIAS = 30, SES_FALLOS = 5;
+function sesLeer_(){
+  try{
+    var s = JSON.parse(localStorage.getItem(SES_KEY) || "null");
+    if(!s || !ATHLETES[s.athlete] || !s.sal || !s.huella || !s.data) return null;
+    if(!(Date.now() - s.revisada < SES_DIAS * 864e5)){ sesOlvidar_(); return null; }
+    return s;
+  }catch(e){ return null; }
+}
+function sesEscribir_(s){ try{ localStorage.setItem(SES_KEY, JSON.stringify(s)); }catch(e){} }
+function sesOlvidar_(){ try{ localStorage.removeItem(SES_KEY); }catch(e){} }
+function sesHuella_(code, sal){
+  if(!window.crypto || !crypto.subtle) return Promise.reject(new Error("sin crypto"));
+  return crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveBits"])
+    .then(function(k){ return crypto.subtle.deriveBits({ name:"PBKDF2", hash:"SHA-256", salt:sal, iterations:150000 }, k, 256); })
+    .then(bioB64_);
+}
+function sesGuardar_(athlete, code, data){
+  var sal = bioRandom_(16);
+  return sesHuella_(code, sal).then(function(h){
+    if(current !== athlete || sessionCode !== code) return; /* ya salió */
+    sesEscribir_({ athlete:athlete, sal:bioB64_(sal.buffer), huella:h, data:data, revisada:Date.now(), fallos:0 });
+  }).catch(function(){});
+}
+/* Programa nuevo que llegó mientras el atleta está dentro de un día:
+   se aplica al cambiar de pestaña, para no borrarle lo que escribe. */
+var programaPendiente_ = null;
+function aplicarPrograma_(athlete, data){
+  if(current !== athlete) return;
+  var dia = $("panel-dia");
+  if(dia && dia.classList.contains("active")){ programaPendiente_ = { athlete:athlete, data:data }; return; }
+  renderSyncData(data);
+}
+function aplicarPendiente_(){
+  var p = programaPendiente_; programaPendiente_ = null;
+  if(p && p.athlete === current) renderSyncData(p.data);
+}
+function sesConfirmar_(athlete, code){
+  fetch(syncUrl + (syncUrl.indexOf("?") >= 0 ? "&" : "?") + "code=" + encodeURIComponent(code))
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      if(current !== athlete || sessionCode !== code) return;
+      var r = parseSyncJson(text), d = r.data;
+      if(d && d.ok === false && /digo no v/i.test(String(d.error || ""))){
+        sesOlvidar_();
+        var b = bioStored_(); if(b && b.athlete === athlete){ try{ localStorage.removeItem(BIO_KEY); }catch(e){} }
+        lock();
+        $("gateError").textContent = "Tu código cambió. Escribe el nuevo.";
+        return;
+      }
+      if(r.login || r.error || !d || d.athlete !== athlete) return; /* sin respuesta útil: se sigue con lo guardado */
+      var s = sesLeer_(); if(!s || s.athlete !== athlete) return;
+      var cambio = JSON.stringify(s.data.sessions || null) !== JSON.stringify(d.sessions || null);
+      s.data = d; s.revisada = Date.now(); s.fallos = 0; sesEscribir_(s);
+      if(cambio) aplicarPrograma_(athlete, d);
+    })
+    .catch(function(){ /* sin conexión: se sigue con lo guardado */ });
+}
+function sesPintarPuerta_(){
+  var s = sesLeer_(), g = $("gate");
+  g.classList.toggle("con-sesion", !!s);
+  $("gateQuien").hidden = !s; $("gateFoto").hidden = true;
+  if(!s) return;
+  var p = readProfileCache_(s.athlete) || {}, b = bioStored_();
+  $("gateNombre").textContent = p.name || ATHLETES[s.athlete].name;
+  $("gateAyuda").textContent = b && b.athlete === s.athlete ? "Confirma con tu huella o tu código" : "Confirma con tu código";
+  if(p.photo){ $("gateFoto").src = p.photo; $("gateFoto").hidden = false; }
+}
+function cerrarSesion_(){
+  var quien = current;
+  sesOlvidar_();
+  var b = bioStored_(); if(b && b.athlete === quien) bioDeactivate_();
+  /* Lo que vino del servidor se borra; tus check-ins locales se conservan. */
+  [watchMetricsCacheKey_(quien), nutritionCacheKey_(quien), streakCacheKey_(quien)].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+  lock();
+}
+
 /* Events */
 /* Validación contra servidor, compartida por código tecleado y por
    huella/Face ID. expectedAthlete: si la biometría era de otro
@@ -8720,6 +8940,28 @@ function enterWithCode(code, expectedAthlete){
     $("gateError").textContent = "Falta configurar la URL del Apps Script (SYNC_URL) para validar tu código.";
     return;
   }
+  var ses = sesLeer_();
+  if(ses && (!expectedAthlete || expectedAthlete === ses.athlete)){
+    sesHuella_(code, bioUnb64_(ses.sal)).then(function(h){
+      if(h !== ses.huella){
+        ses.fallos = (ses.fallos || 0) + 1;
+        if(ses.fallos >= SES_FALLOS) sesOlvidar_(); else sesEscribir_(ses);
+        entrarServidor_(code, expectedAthlete); /* puede ser otro atleta */
+        return;
+      }
+      ses.fallos = 0; sesEscribir_(ses);
+      sessionCode = code;
+      /* todayTraining se guardó otro día: se deriva de la semana. */
+      lastSyncData = Object.assign({}, ses.data); delete lastSyncData.todayTraining;
+      $("gateError").textContent = "";
+      unlock(ses.athlete, true);
+      sesConfirmar_(ses.athlete, code);
+    }).catch(function(){ entrarServidor_(code, expectedAthlete); });
+    return;
+  }
+  entrarServidor_(code, expectedAthlete);
+}
+function entrarServidor_(code, expectedAthlete){
   /* El Apps Script valida el código y devuelve solo el perfil de ese
      atleta; la página no guarda ninguna lista de códigos. */
   $("gateError").textContent = "Validando tu código…";
@@ -8740,6 +8982,7 @@ function enterWithCode(code, expectedAthlete){
       lastSyncData = r.data;
       $("gateError").textContent = "";
       unlock(key, true);
+      sesGuardar_(key, code, r.data);
     })
     .catch(function(){
       $("gateError").textContent = "Sin respuesta. Revisa tu conexión.";
@@ -8951,6 +9194,7 @@ $("checkinForm").addEventListener("keydown", function(ev){
   updateRow();
 });
 $("btnLock") && $("btnLock").addEventListener("click", lock);
+$("btnCerrarSesion").addEventListener("click", cerrarSesion_);
 var btnCloseProfileEl = $("btnCloseProfile");
 if(btnCloseProfileEl) btnCloseProfileEl.addEventListener("click", hideProfile);
 var sessionBarBtnEl = $("sessionBarBtn");
