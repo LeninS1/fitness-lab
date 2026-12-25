@@ -1,0 +1,46 @@
+# Metricas COROS de Temo, aisladas del workflow de Lenin.
+# Run 61 (22 Dic 2026) fallo en "Leer Coros de Temo" despues de que
+# Garmin de Lenin ya se habia guardado y depositado. Separarlo evita
+# que ese fallo tumbe el estatus diario de Lenin; el fallo de COROS
+# sigue visible aqui, sin continue-on-error que lo oculte.
+name: Actualizar metricas COROS Temo
+
+on:
+  schedule:
+    # Diario 07:10 America/Mexico_City = 13:10 UTC (UTC-6, sin DST)
+    - cron: "10 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: actualizar-metricas-coros-temo
+  cancel-in-progress: false
+
+jobs:
+  actualizar-metricas-temo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install -r control-cuantitativo/requirements.txt
+
+      - name: Leer Coros de Temo
+        env:
+          TEMO_COROS_ACCESS_TOKEN: ${{ secrets.TEMO_COROS_ACCESS_TOKEN }}
+          TZ: America/Mexico_City
+        run: python3 control-cuantitativo/leer_metricas_coros_mcp.py
+
+      - name: Depositar metricas de Temo en Sheets
+        env:
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
+        run: python3 control-cuantitativo/depositar_en_sheets.py --atleta temo --json control-cuantitativo/ultimas-metricas-temo.json
