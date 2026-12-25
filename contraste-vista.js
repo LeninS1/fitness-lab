@@ -10,6 +10,12 @@ function guarda(d){ try{ localStorage.setItem(clave(current), JSON.stringify(d))
 var mem = null, memDe = "";
 function datos(){ var hoy = localDateISO_(new Date()); if(!mem || memDe !== current || mem.fecha !== hoy){ mem = lee(); memDe = current; } return mem; }
 
+/* Cómo le salieron las sesiones: afina los ajustes de esa persona. */
+function salidas(){ try{ var d = JSON.parse(localStorage.getItem(clave(current) + ".salidas") || "{}"); return d && typeof d === "object" ? d : {}; }catch(e){ return {}; } }
+function comoSalio(){
+  var v = salidas()[localDateISO_(new Date())], O = [["facil", "Más fácil"], ["igual", "Como esperaba"], ["dificil", "Más difícil"]];
+  return '<div class="card ct-salio"><h2>Al terminar</h2><p class="sub">¿Cómo te salió la sesión? Con tus respuestas, los siguientes ajustes se acercan más a ti.</p><div class="ct-op" role="group" aria-label="¿Cómo te salió la sesión?" style="--n:3">' + O.map(function(o){ return '<button type="button" data-salio="' + o[0] + '" aria-pressed="' + (v === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
+}
 function sesionDe(d){
   if(!d) return null;
   var t = dayDetail(d), B = [];
@@ -34,7 +40,7 @@ function arma(){
   var m = {}, r = datos().manual; Object.keys(r).forEach(function(k){ m[k] = r[k]; });
   if(campo("f-energia") !== undefined) m.energia = campo("f-energia");
   if(campo("f-dolor") !== undefined) m.dolor = campo("f-dolor");
-  return { fecha: hoy, historial: hist[current] || [], manual: m, pesoKg: n((a.profile || {}).peso),
+  var sl = salidas(); return { fecha: hoy, resultados: Object.keys(sl).sort().filter(function(k){ return k < hoy; }).map(function(k){ return sl[k]; }), historial: hist[current] || [], manual: m, pesoKg: n((a.profile || {}).peso),
     hoy: { suenoH: campo("f-sueno-h"), suenoS: campo("f-sueno-s"), hrv: campo("f-hrv"), fc: campo("f-fc"), read: campo("f-read"),
       bb: fila.bb !== undefined ? fila.bb : campo("f-bb"),
       hrvSem: n(x.hrvWeekly), hrvBajo: n(x.hrvBaselineLow), hrvAlto: n(x.hrvBaselineHigh),
@@ -79,7 +85,7 @@ function veredicto(R){
   return '<div class="card ct-ver' + (R.alerta ? " alerta" : "") + '">' + arco(R.estado) + '<div class="ct-dice">' + (R.sesion ? '<p class="ct-ses">' + esc(R.sesion) + "</p>" : "") + "<h2>" + esc(R.titulo) + "</h2>" + (R.alerta ? '<p class="ct-alerta" role="alert">' + esc(R.alerta) + "</p>" : "") + "<p>" + esc(R.texto) + "</p></div></div>";
 }
 function bloque(b){
-  var ig = b.nv === 0 && !b.notas.length, hoy = b.nv === 0 ? "Igual a lo programado" : b.hoy;
+  var ig = b.nv === 0 && !b.notas.length, hoy = b.nv === 0 && !b.opcional ? "Igual a lo programado" : b.hoy;
   return '<li class="ct-b n' + (b.fuera ? 4 : b.nv) + '"><div class="ct-bq"><b>' + esc(b.nombre) + "</b>" + (b.prioridad ? "<i>Prioridad de hoy</i>" : b.opcional ? "<i>Opcional</i>" : "") + '</div><div class="ct-bp"><small>Programado</small><span>' + esc(b.programado) + '</span></div><div class="ct-bh"><small>Hoy</small><strong>' + esc(hoy) + "</strong>" + b.notas.map(function(n){ return "<p>" + esc(n) + "</p>"; }).join("") + (b.porque.length ? '<p class="pq">Por ' + esc(b.porque.length > 1 ? b.porque.slice(0, -1).join(", ") + " y " + b.porque[b.porque.length - 1] : b.porque[0]) + "</p>" : "") + '</div><span class="ct-et">' + esc(b.etiqueta) + "</span></li>";
 }
 function senal(s){
@@ -90,7 +96,7 @@ function razones(R, corto){
   var g = { Descanso: "Tu descanso", Carga: "Tu carga", "Tú": "Lo que respondiste" };
   var grupos = Object.keys(g).map(function(k){ var S = R.senales.filter(function(s){ return s.grupo === k; }); return S.length ? '<div class="ct-g"><h3>' + g[k] + "</h3><dl>" + S.map(senal).join("") + "</dl></div>" : ""; }).join("");
   var f = R.faltan.filter(function(x){ return !(corto && x === "tus respuestas"); });
-  return '<div class="card ct-raz"><h2>' + (corto ? "Lo que ya sabemos" : "En qué se basa") + "</h2>" + (grupos ? '<div class="ct-gs">' + grupos + "</div>" : '<p class="sub">Todavía no hay métricas de hoy.</p>') + '<p class="ct-pie">Tu sueño, HRV, FC y carga se comparan con lo que es normal para ti.' + (f.length ? " Falta: " + esc(f.join(", ")) + "." : "") + "</p></div>";
+  return '<div class="card ct-raz"><h2>' + (corto ? "Lo que ya sabemos" : "En qué se basa") + "</h2>" + (grupos ? '<div class="ct-gs">' + grupos + "</div>" : '<p class="sub">Todavía no hay métricas de hoy.</p>') + '<p class="ct-pie">Tus métricas se comparan con lo que es normal para ti.' + (f.length ? " Falta: " + esc(f.join(", ")) + "." : "") + "</p></div>";
 }
 function pinta(){
   var host = $("contrasteHoy"); if(!host || !window.Contraste) return;
@@ -102,7 +108,7 @@ function pinta(){
   host.innerHTML = veredicto(R) +
     (R.bloques.length ? '<div class="card ct-ses-b"><h2>Tu entrenamiento de hoy</h2><ul class="ct-bs">' + R.bloques.map(bloque).join("") + '</ul><button type="button" class="btn btn-ghost" id="ctVerSesion">Ver la sesión completa</button></div>' : "") +
     (R.antes.length || R.manana ? '<div class="card ct-antes"><h2>' + (R.bloques.length ? "Antes de entrenar" : "Para recuperarte") + "</h2>" + (R.antes.length ? "<ul>" + R.antes.map(function(a){ return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>" : "") + (R.manana ? '<p class="ct-man">' + esc(R.manana) + "</p>" : "") + "</div>" : "") +
-    razones(R) + '<div class="ct-cambia"><button type="button" class="btn btn-ghost" id="ctCambia">Cambiar mis respuestas</button><p>Es una sugerencia para hoy. La última palabra es de tu coach.</p></div>';
+    (R.bloques.length ? comoSalio() : "") + razones(R) + '<div class="ct-cambia"><button type="button" class="btn btn-ghost" id="ctCambia">Cambiar mis respuestas</button><p>Es una sugerencia para hoy. La última palabra es de tu coach.</p></div>';
 }
 /* Llegó un dato nuevo: se repinta, salvo que el atleta esté escribiendo. */
 function refresca(){ var h = $("contrasteHoy"); if(h && !h.contains(document.activeElement)) pinta(); }
@@ -110,6 +116,7 @@ function refresca(){ var h = $("contrasteHoy"); if(h && !h.contains(document.act
 document.addEventListener("click", function(ev){
   var b = ev.target.closest && ev.target.closest("#contrasteHoy button"); if(!b) return;
   var d = datos(), y = null;
+  if(b.dataset.salio){ var sl = salidas(); sl[localDateISO_(new Date())] = b.dataset.salio; try{ localStorage.setItem(clave(current) + ".salidas", JSON.stringify(sl)); }catch(e){} b.parentNode.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); return; }
   if(b.dataset.q){
     var q = P.filter(function(x){ return x.k === b.dataset.q; })[0], v = q.o.filter(function(o){ return String(o[0]) === b.dataset.v; })[0][0];
     d.manual[q.k] = v; if(q.campo){ $(q.campo).value = v; refreshCheckinMetrics(); }

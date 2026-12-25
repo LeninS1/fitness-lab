@@ -11,6 +11,11 @@ function media(a){ return a.reduce(function(s, v){ return s + v; }, 0) / a.lengt
 function desv(a){ var m = media(a); return Math.sqrt(a.reduce(function(s, v){ return s + (v - m) * (v - m); }, 0) / Math.max(1, a.length - 1)); }
 function sinAcentos(s){ return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
 var MIN_DIAS = 7;
+/* Cuánto se aleja hoy de lo normal de la persona, en desviaciones.
+   Ningún corte es ley: valor, fuente y grado de respaldo de cada regla
+   están en GLOSARIO-CONTRASTE.md, y se cambian aquí. */
+function lejos(b, v, minDe){ return (v - b.media) / Math.max(b.de || 0, minDe); }
+function porZ(z){ return z >= 2 ? 2.2 : z >= 1.5 ? 1.5 : z >= 1 ? 1 : 0; }
 
 /* ---------- 1. Lo tuyo: cada quien se compara consigo mismo ---------- */
 function base(historial, fecha, campo){
@@ -27,7 +32,9 @@ function rangoHrv(ctx){
 }
 
 /* ---------- 2. Señales: gravedad de 0 (bien) a 3 (muy mal) ---------- */
-var PESO = { salud: 14, dolor: 5, sueno: 9, hrv: 8, fc: 5, reloj: 5, energia: 6, comida: 5, agua: 3, agujetas: 4, estres: 3, carga: 4 };
+/* Lo que siente el atleta pesa tanto como el reloj (Saw 2016); el índice de
+   la marca pesa poco, porque repite sueño y HRV con fórmula no publicada. */
+var PESO = { salud: 14, dolor: 5, sueno: 9, hrv: 8, fc: 5, reloj: 3, energia: 8, comida: 5, agua: 3, agujetas: 4, estres: 3, carga: 2 };
 function senales(ctx){
   var h = ctx.hoy || {}, m = ctx.manual || {}, S = [], b;
   function mas(clave, grupo, nombre, valor, ref, grav, porque){ S.push({ clave: clave, grupo: grupo, nombre: nombre, valor: valor, ref: ref || "", grav: grav, porque: porque || "" }); }
@@ -52,16 +59,20 @@ function senales(ctx){
   if(esNum(h.fc)){
     b = base(ctx.historial, ctx.fecha, "fc");
     if(b.listo){
-      var d = h.fc - b.media;
-      mas("fc", "Descanso", "FC en reposo", Math.round(h.fc) + " ppm", "lo tuyo: " + Math.round(b.media), d >= 7 ? 3 : d >= 5 ? 2 : d >= 3 ? 1 : 0, "tu FC en reposo está " + Math.round(d) + " latidos arriba de lo tuyo");
+      var d = h.fc - b.media, zf = lejos(b, h.fc, 2), ay = (ctx.historial || []).filter(function(f){ return f.fecha < ctx.fecha && esNum(f.fc); }).pop();
+      /* Un solo día alto es ruido común; dos o tres seguidos ya dicen algo. */
+      var sigue = ay && lejos(b, ay.fc, 2) >= 1;
+      mas("fc", "Descanso", "FC en reposo", Math.round(h.fc) + " ppm", "lo tuyo: " + Math.round(b.media), sigue ? porZ(zf) + (zf >= 1 ? .5 : 0) : Math.min(1, porZ(zf)), "tu FC en reposo está " + Math.round(d) + " latidos arriba de lo tuyo");
     } else mas("fc", "Descanso", "FC en reposo", Math.round(h.fc) + " ppm", "aprendiendo lo tuyo", null);
   }
   var coros = h.marca === "coros", nr = coros ? "Recovery" : "Readiness";
-  var gr = esNum(h.read) ? (h.read < 40 ? 2.5 : h.read < 50 ? 1.5 : h.read < 65 ? 1 : 0) : null;
-  var gb = esNum(h.bb) ? (h.bb < 50 ? 2.5 : h.bb < 65 ? 1 : 0) : null;
-  if(gr !== null) mas("read", "Descanso", nr, String(Math.round(h.read)), "de 100", gr, "tu " + nr + " está en " + Math.round(h.read));
-  if(gb !== null) mas("bb", "Descanso", "Body Battery", String(Math.round(h.bb)), "de 100, al despertar", gb, "tu Body Battery amaneció en " + Math.round(h.bb));
-  if(esNum(h.acwr)) mas("carga", "Carga", "Carga de 7 días", esNum(h.aguda) ? String(Math.round(h.aguda)) : r1(h.acwr) + " veces lo tuyo", esNum(h.cronica) ? "lo tuyo: " + Math.round(h.cronica) : "", h.acwr > 1.5 ? 2 : h.acwr > 1.3 ? 1 : 0, "tu carga de esta semana subió mucho frente a lo que acostumbras");
+  /* Contra lo tuyo; el número suelto solo se usa mientras no hay historial. */
+  var br = base(ctx.historial, ctx.fecha, "read"), bb = base(ctx.historial, ctx.fecha, "bb");
+  function indice(b, v){ return !esNum(v) ? null : b.listo ? porZ(-lejos(b, v, 6)) : v < 40 ? 1.5 : v < 60 ? 1 : 0; }
+  var gr = indice(br, h.read), gb = indice(bb, h.bb);
+  if(gr !== null) mas("read", "Descanso", nr, String(Math.round(h.read)), br.listo ? "lo tuyo: " + Math.round(br.media) : "de 100", gr, "tu " + nr + (br.listo ? " está debajo de lo tuyo" : " está en " + Math.round(h.read)));
+  if(gb !== null) mas("bb", "Descanso", "Body Battery", String(Math.round(h.bb)), bb.listo ? "lo tuyo: " + Math.round(bb.media) : "de 100, al despertar", gb, "tu Body Battery amaneció en " + Math.round(h.bb));
+  if(esNum(h.acwr)) mas("carga", "Carga", "Carga de 7 días", esNum(h.aguda) ? String(Math.round(h.aguda)) : r1(h.acwr) + " veces lo tuyo", esNum(h.cronica) ? "lo tuyo: " + Math.round(h.cronica) : "", h.acwr > 1.5 ? 1 : 0, "tu carga de esta semana subió mucho frente a lo que acostumbras");
   if(esNum(m.energia)) mas("energia", "Tú", "Energía", m.energia + " de 10", "", m.energia <= 3 ? 2.5 : m.energia <= 5 ? 1.2 : 0, "te sientes con poca energía");
   if(m.comida || m.plan){
     var gc = { nada: 2, ligero: 1, completo: 0 }[m.comida] || 0, gp = { no: 1.5, medias: .5, si: 0 }[m.plan] || 0;
@@ -86,9 +97,8 @@ function estado(ctx){
   if(!usadas) return { score: null, nivel: "", titulo: "", texto: "", senales: S };
   /* Readiness y Body Battery ya resumen sueño y HRV: cuentan como una sola. */
   if("read" in v || "bb" in v) v.reloj = Math.max(v.read || 0, v.bb || 0);
-  Object.keys(PESO).forEach(function(k){ if(v[k]) resta += v[k] * PESO[k] * (k === "reloj" && !("sueno" in v) && !("hrv" in v) ? 2 : 1); });
+  Object.keys(PESO).forEach(function(k){ if(v[k]) resta += v[k] * PESO[k] * (k === "reloj" && !("sueno" in v) && !("hrv" in v) ? 3 : 1); });
   var score = Math.max(5, Math.round(100 - resta));
-  if(v.reloj >= 2.5) score = Math.min(score, 60);
   if(v.salud >= 3) score = Math.min(score, 20);
   if(v.dolor >= 3) score = Math.min(score, 70);
   var nivel = score >= 75 ? "verde" : score >= 50 ? "ambar" : "rojo";
@@ -244,6 +254,13 @@ function prescribe(b, tipo, nv, info){
   return { hoy: mm(nv === 2 ? .7 : .5) + " muy suave", nota: "" };
 }
 
+/* Aprende de la persona: si las sesiones ajustadas le salen más fáciles de lo
+   esperado, ajusta menos; si le salen más difíciles, ajusta más. */
+function sensible(ctx){
+  var r = (ctx.resultados || []).slice(-10); if(r.length < 3) return 1;
+  return Math.max(.75, Math.min(1.3, 1 + .06 * r.reduce(function(s, x){ return s + (x === "dificil" ? 1 : x === "facil" ? -1 : 0); }, 0)));
+}
+
 /* ---------- 7. Contraste completo ---------- */
 var FACTOR = [1, .85, .65, .25];
 function analiza(ctx){
@@ -268,12 +285,12 @@ function analiza(ctx){
   var fuerteManana = man.indexOf("simulador") >= 0 ? "simulador" : man.indexOf("workout") >= 0 ? "workout" : man.indexOf("calidad") >= 0 ? "carrera de calidad" : "";
   B.forEach(function(b){
     var tipo = tipoDe(b, ses), w = EFECTO[tipo] || EFECTO.accesorios, porque = [], s = 0, dem = demanda(tipo, b, ses), aporta = [];
-    Object.keys(w).forEach(function(k){ if(v[k]){ var a = v[k] * w[k]; s += a; aporta.push([k, a]); } });
-    s *= dem; if(m.salud === "resfriado") s += { simulador: 4.2, workout: 3.6, calidad: 4.2, potencia: 1, principal: 1, accesorios: 1.6 }[tipo] || 0;
+    Object.keys(w).forEach(function(k){ if(v[k]){ var a = v[k] * w[k] * (k === "reloj" && ("sueno" in v || "hrv" in v) ? .5 : 1); s += a; aporta.push([k, a]); } });
+    s *= dem * sensible(ctx); if(m.salud === "resfriado") s += { simulador: 4.2, workout: 3.6, calidad: 4.2, potencia: 1, principal: 1, accesorios: 1.6 }[tipo] || 0;
     if(b.clave === pr) s -= .35;
     var nv = tipo === "movilidad" ? 0 : s < 1.3 ? 0 : s < 3.2 ? 1 : s < 5.5 ? 2 : 3;
-    /* Regla de Lenin: Readiness < 40 o Body Battery < 50 → recortar. */
-    if(v.reloj >= 2.5) nv = Math.max(nv, { simulador: 2, workout: 2, calidad: 2, accesorios: 2, potencia: 1, principal: 1, skill: 1 }[tipo] || 0);
+    /* El reloj solo no recorta: hace falta que otra señal diga lo mismo. */
+    if(v.reloj >= 2 && ((v.hrv || 0) >= 1.5 || (v.sueno || 0) >= 2 || (v.energia || 0) >= 2)) nv = Math.max(nv, { simulador: 2, workout: 2, calidad: 2, accesorios: 2 }[tipo] || 1);
     /* HRV debajo del rango propio: lo intenso pasa a suave. */
     if(v.hrv >= 1.5 && tipo === "calidad") nv = Math.max(nv, 2);
     /* Zonas: solo se toca lo que carga esa zona. */
@@ -309,17 +326,26 @@ function analiza(ctx){
       else notas = notas.filter(function(x){ return x !== "Mismas cargas."; }), notas.push("Con la mitad de la carga: " + lista(cuida.map(function(e){ return e.name; })) + "." + para);
     }
     if(quita.length === b.ejercicios.length) nv = 3; else if(quita.length) nv = Math.max(nv, 1);
-    /* Bloques opcionales: manda el piso de Readiness que puso el coach. */
+    /* Opcionales: se decide por lo que cuesta el bloque y cómo llega el
+       atleta. El piso escrito en la hoja es referencia, no ley. */
     var op = b.ejercicios.filter(function(e){ return e.opcional; })[0], quitado = false;
     if(op){
-      var mp = String(op.nota || "").match(/superior a\s*(\d+)/i), piso = mp ? +mp[1] : null;
-      var va = piso !== null && esNum(h.read) ? h.read > piso : E.score !== null && E.score >= 75;
-      if(!va){ nv = 3; P = { hoy: "No se hace hoy", nota: "" }; quitado = true; porque = [];
-        notas = [piso !== null && esNum(h.read) ? "Es opcional y pide " + (h.marca === "coros" ? "Recovery" : "Readiness") + " arriba de " + piso + "; tienes " + Math.round(h.read) + "." : "Es opcional y hoy no llegas con margen."]; }
+      var mp = String(op.nota || "").match(/superior a\s*(\d+)/i), piso = mp ? +mp[1] : null, suave = tipo === "suave";
+      var va = suave ? nv < 3 && !(v.dolor >= 3 && quita.length) && (v.salud || 0) < 1.5 : nv < 2;
+      if(!va){ nv = 3; P = { hoy: "No se hace hoy", nota: "" }; quitado = true; notas = ["Es opcional y hoy cuesta más de lo que aporta."]; }
+      else if(suave && !cuida.length){
+        var corto = fuerteManana || E.nivel !== "verde", mn = minutos(b, tipo), tope2 = Math.min(mn, corto ? 20 : mn);
+        P.hoy = tope2 < mn ? "Sí, " + tope2 + " min muy suave" : corto ? "Sí, " + mn + " min muy suave" : "Sí, completa";
+        notas = [corto ? "A este ritmo casi no cansa. Que puedas platicar todo el tiempo; si te cuesta, termina." : "Que puedas platicar todo el tiempo."];
+        if(corto){ nv = Math.max(nv, 1); if(!porque.length && fuerteManana) porque.push("lo que toca mañana"); }
+      }
+      if(piso !== null && esNum(h.read) && va !== (h.read > piso)) notas.push("La hoja pide " + (h.marca === "coros" ? "Recovery" : "Readiness") + " de " + piso + ", pero ese número solo no decide.");
     }
     out.bloques.push({ clave: b.clave, tipo: tipo, nombre: tipo === "simulador" ? "Simulador" : NOMBRE[b.clave] || b.nombre, prioridad: b.clave === pr, opcional: !!op, nv: nv, etiqueta: quitado || /^No se hace/.test(P.hoy) ? "Hoy no" : NIVEL[nv], programado: programado(b, tipo), hoy: P.hoy, notas: notas, porque: porque.filter(function(x, i, a){ return a.indexOf(x) === i; }).slice(0, 3), min: minutos(b, tipo), fuera: quitado || /^No se hace/.test(P.hoy) });
   });
   out.bloques.sort(function(a, b){ return (b.tipo === "simulador") - (a.tipo === "simulador"); });
+  /* Si lo fuerte ya se cambió por Z2, la base aeróbica sería repetirlo. */
+  if(out.bloques.some(function(b){ return b.nv === 3 && !b.fuera && /Z2/.test(b.hoy); })) out.bloques.forEach(function(b){ if(b.clave === "baseAerobica"){ b.nv = 3; b.fuera = true; b.etiqueta = "Hoy no"; b.hoy = "No se hace hoy"; b.notas = ["Ya la cubre el Z2 de esta sesión."]; b.porque = []; } });
   tiempo(out, m, ses);
   var P0 = out.bloques.filter(function(b){ return b.prioridad; })[0], act = out.bloques.filter(function(b){ return b.tipo !== "movilidad" && !b.opcional; });
   var peor = Math.max.apply(null, act.map(function(b){ return b.nv; }).concat(0)), np = P0 ? P0.nv : peor;
@@ -327,7 +353,7 @@ function analiza(ctx){
   out.titulo = np >= 3 ? "Hoy cambia la parte fuerte" : np === 2 ? "Haz la sesión recortada" : peor >= 2 ? "Cuida lo principal y recorta lo demás" : peor === 1 ? "Haz la sesión con ajustes ligeros" : "Haz la sesión completa";
   if(np === 0 && peor === 0 && E.nivel === "ambar") out.texto = E.texto + " Esta sesión lo aguanta sin cambios.";
   if(out.bloques.some(function(b){ return b.porque[0] === "el tiempo que tienes"; })) out.texto += " Va ordenada para que quepa en " + m.tiempo + " min.";
-  if(fuerteManana) out.manana = "Mañana toca " + (fuerteManana === "simulador" ? "simulador" : fuerteManana) + (ctx.manana.titulo && fuerteManana === "simulador" ? " (" + ctx.manana.titulo.replace(/^simulador\s*/i, "") + ")" : "") + ": " + (E.nivel === "verde" ? "cena completo y duerme bien." : "hoy no agregues trabajo extra, cena completo y duerme temprano.");
+  if(fuerteManana) out.manana = "Mañana toca " + (fuerteManana === "simulador" ? "simulador" : fuerteManana) + (ctx.manana.titulo && fuerteManana === "simulador" ? " (" + ctx.manana.titulo.replace(/^simulador\s*/i, "") + ")" : "") + ": " + (E.nivel === "verde" ? "cena completo y duerme bien." : "hoy no agregues nada fuerte, cena completo y duerme temprano.");
   out.antes = antes(ctx, out.bloques, v);
   return out;
 }
@@ -380,6 +406,6 @@ function resumen(R){
   var b = R.bloques.filter(function(x){ return x.nv > 0; }).map(function(x){ return x.nombre + ": " + x.hoy; });
   return R.titulo + (b.length ? ". " + b.join("; ") : "") + ".";
 }
-var API = { estado: estado, analiza: analiza, resumen: resumen, base: base, rangoHrv: rangoHrv, zonasDe: zonasDe, ZONAS: ZONAS };
+var API = { sensible: sensible, estado: estado, analiza: analiza, resumen: resumen, base: base, rangoHrv: rangoHrv, zonasDe: zonasDe, ZONAS: ZONAS };
 if(typeof module !== "undefined" && module.exports) module.exports = API; else g.Contraste = API;
 })(typeof window !== "undefined" ? window : this);
