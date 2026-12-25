@@ -22,7 +22,9 @@
       }
     })();
   </script>
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/svg+xml" href="marca/icono.svg">
+<link rel="icon" type="image/png" sizes="512x512" href="marca/icono-app-512.png">
+<link rel="apple-touch-icon" href="marca/icono-app-180.png">
 <title>Fitness Lab Compartida</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1280,13 +1282,18 @@ section.panel.swipe-from-left{animation:swipeFromLeft .28s ease both}
 @keyframes swipeFromRight{from{opacity:.35;transform:translateX(42px)}to{opacity:1;transform:translateX(0)}}
 @keyframes swipeFromLeft{from{opacity:.35;transform:translateX(-42px)}to{opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){section.panel.swipe-from-right,section.panel.swipe-from-left{animation:none}}
+/* Logotipo (24 Dic 2026): la M articulada con el nombre, igual que en
+   Mechanics Lab. */
+.logo{display:block;width:auto;height:34px}
+.gate-brand .logo{height:auto;width:min(270px,100%)}
+#widget .w-title .logo{height:30px}
 </style>
 </head>
 <body>
 
 <!-- WIDGET -->
 <section id="widget" aria-label="Fitness Lab">
-  <div class="w-title">Fitness <span>Lab</span></div>
+  <div class="w-title"><img class="logo" src="marca/logotipo-fitness-lab-fondo-oscuro.svg" alt="Fitness Lab"></div>
   <p id="w-date">Check-in de hoy</p>
   <p class="w-desc">Sesiones de Entrenamiento · Diciembre 2026</p>
 </section>
@@ -1297,7 +1304,7 @@ section.panel.swipe-from-left{animation:swipeFromLeft .28s ease both}
      activarlos al publicar en GitHub Pages. No borrar. -->
 <section id="gate" aria-label="Acceso con código" hidden>
   <div class="gate-card">
-    <div class="gate-brand">Fitness <span>Lab</span></div>
+    <div class="gate-brand"><img class="logo" src="marca/logotipo-fitness-lab-fondo-oscuro.svg" alt="Fitness Lab"></div>
     <p class="gate-sub">Control de entrenamiento</p>
     <button type="button" class="btn btn-yellow gate-bio-btn" id="gateBioBtn" hidden>Entrar con huella / Face ID</button>
     <form id="gateForm">
@@ -1314,7 +1321,7 @@ section.panel.swipe-from-left{animation:swipeFromLeft .28s ease both}
 <header class="topbar">
   <div class="topbar-in">
     <div class="brand">
-      <h1>Fitness <span>Lab</span></h1>
+      <h1><img class="logo" src="marca/logotipo-fitness-lab-fondo-oscuro.svg" alt="Fitness Lab"></h1>
     </div>
     <div class="datebox"><strong id="todayLabel">Hoy</strong></div>
   </div>
