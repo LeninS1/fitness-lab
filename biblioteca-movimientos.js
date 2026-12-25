@@ -174,56 +174,121 @@ const buscaSent = { libres:fondoLibre(), en:[2] };
 const balonPecho = [-12, 128];
 M("wallBall", "Wall balls · lanzamiento a pared", "hyrox", "wallball balon pared pelota medicinal lanzamiento", { impl:"balonPared", apoyo:"pies firmes · cadera bajo la rodilla · balón a 3.00 m (2.70 mujeres)", busca:{ libres:fondoLibre(15, -94, 12), en:[2] },
   guion:(c, p) => { const br = balonPecho, z = tr => [br[0] - tr * .3, br[1] - tr * .3], solt = { pie:{ a:20 }, pier:[10, 7], tr:1, br:[158, 168] }, h = 1.02 * c.cuerpo + c.brazo * .93, meta = c.mujer ? 2.70 : 3.00, sub = Math.max(.25, meta - h), t1 = Math.sqrt(2 * sub / 9.81), F = fondo(p);
-    const g = { equilibra:true, castigo:falta(p, -96), claves:[{ s:0, ...PIE, br:z(0), ap:"pies" }, { s:.72, ...F, br:z(p.t) }, { s:.08, ...F, br:z(p.t) }, { s:.46, pier:[10, -14], tr:3, br:[30, 150] }, { s:.14, ...solt }, { s:.18, pie:{ a:0 }, ...PIE, br:[160, 170] }, { s:Math.max(.2, 2 * t1 - .40), ...PIE, br:[140, 162] }, { s:.22, pier:[4, -10], tr:2, br:[70, 150] }, { s:.20, ...PIE, br:z(0) }] };
+    const g = { equilibra:true, castigo:falta(p, -96), claves:(() => { const X = .24, f = (s, k, y, mas) => { const h = hom(c, k); return { s, pie:{ a:0 }, ...k, bar:{ x:X, y:h.y + y }, pega:true, ...mas }; }, sb = { pie:{ a:20 }, pier:[4, 0], tr:1 }, arr = c.brazo * .86; return [f(0, PIE, -.06, { ap:"pies" }), f(.72, F, -.04), f(.08, F, -.04), f(.46, { pier:[10, -14], tr:3 }, .10), f(.14, sb, arr), f(.18, PIE, arr), f(Math.max(.2, 2 * t1 - .40), PIE, arr), f(.22, { pier:[4, -10], tr:2 }, .20), f(.20, PIE, -.06)]; })() };
     g.objeto = { suelta:4, coge:7, t1, meta }; return g; } });
 /* ================= Halterofilia =================
-   Un generador para todas las variantes: dónde empieza la barra, cómo se
-   recibe y qué levantamiento es. */
+   Rehecho el 24 Dic 2026. Antes se escribían los ángulos del cuerpo y la
+   barra quedaba donde cayera: se iba de 24 a 50 cm hacia los lados. Ahora
+   manda la barra: su trayectoria es casi vertical y el cuerpo se resuelve
+   para llevarla pegada, con los brazos rectos hasta la extensión.
+
+   Trayectoria, en cm desde la vertical de salida (+ al frente). Medido en
+   levantadores de élite: 3.6 hacia el cuerpo en el primer tirón y 2.3 al
+   frente en el segundo (PMC3737845, 69 kg, hombres); 7 atrás, regreso de 6 y
+   recepción 12 atrás (PMC6628121, 61 levantadores); en clean, 2 a 3 en el
+   tirón y 7 a 17 en la recepción; en power clean, 6 atrás (Kipp y Meinerz).
+   Aquí: −4.5 al pasar la rodilla, −5 en la posición de potencia, −0.5 en la
+   extensión y −5.5 al recibir, que deja la barra sobre el mediopié.
+   Ángulos y tiempos del tirón: PMC3737845. */
 const agarreAncho = c => Math.max(.70, Math.min(.95, (c.l3 + .02) / c.brazo)); // snatch: la barra queda en el pliegue de la cadera
-const rodY = c => c.hT + c.l1, SUELO_Y = .225 + MU;
-const altura = { suelo:() => SUELO_Y, bajo:c => rodY(c) - .11 + MU, hang:c => rodY(c) + .09 + MU };
+const rodY = c => c.hT + c.l1, DISCO = .225, SUELO_Y = DISCO + MU;
+const VIA = { rodilla:-.045, potencia:-.05, extension:-.005, cima:-.04, recibe:-.055 };
+const mezcla = (a, b, u) => a + (b - a) * u, raya = (c, h, b, A) => h.y - Math.sqrt(Math.max(0, A * A - (b - h.x) * (b - h.x)));
+/* Cuerpo en un instante del tirón: rodilla K (interna), tibia p1 o, si se da
+   hueco, la que deja la cadera a esa distancia de la barra; tronco tr. Con el
+   brazo recto sale la altura de la barra. */
+function cuerpoTiron(c, fb, q, xb){
+  const t = MM().tobDe(c, { x:.7 * c.l0, y:0, a:q.a || 0 }), A = (c.l4 + c.l5) * fb * .999 + .09, cad = p1 => ({ x:t.x + c.l1 * sen(p1) + c.l2 * sen(p1 - 180 + q.K), y:t.y + c.l1 * cs(p1) + c.l2 * cs(p1 - 180 + q.K) }); let p1 = q.p1;
+  if (q.hueco !== undefined){ let lo = -25, hi = MM().topeTobillo() - 1 + (q.a || 0); for (let i = 0; i < 30; i++){ const m = (lo + hi) / 2; cad(m).x < xb - q.hueco ? lo = m : hi = m; } p1 = lo; }
+  const h = cad(p1), hm = { x:h.x + c.l3 * sen(q.tr), y:h.y + c.l3 * cs(q.tr) };
+  return { a:q.a || 0, K:q.K, p1, tr:q.tr, cad:h, hom:hm, bar:{ x:xb, y:raya(c, hm, xb, A) }, rod:{ x:t.x + c.l1 * sen(p1), y:t.y + c.l1 * cs(p1) }, A };
+}
+/* Las cuatro posiciones del tirón para estas medidas y lo que hay entre ellas. */
+function tiron(c, fb, y0, x0, hueco){
+  const H = hueco || .10;
+  x0 = x0 || .10; const tope = MM().topeTobillo() - 1, en = (q, xb) => cuerpoTiron(c, fb, q, xb);
+  // Salida: la barra en el suelo; rodilla lo más cerca de 71° y hombro apenas delante.
+  let s0 = null, peor = Infinity;
+  for (let K = 60; K <= 125; K += 2.5) for (let p1 = 4; p1 <= tope; p1 += 2){ let lo = 5, hi = 88; for (let i = 0; i < 24; i++){ const m = (lo + hi) / 2; en({ K, p1, tr:m }, x0).bar.y > y0 ? lo = m : hi = m; } const q = en({ K, p1, tr:lo }, x0), canilla = (y0 - c.hT) * Math.tan(p1 * Math.PI / 180), d = q.hom.x - x0;
+    const z = Math.abs(K - 71) + .8 * Math.abs(p1 - 16) + 4000 * Math.abs(q.bar.y - y0) + 900 * Math.max(0, .01 - d, d - .09) + 900 * Math.max(0, canilla + .035 - x0) + 3 * Math.max(0, lo - 68) + 3 * Math.max(0, lo - p1 + 180 - K - 142) + 200 * Math.max(0, q.rod.y - .02 - q.cad.y); if (z < peor){ peor = z; s0 = { K, p1, tr:lo, a:0 }; } }
+  const s1 = { K:147, p1:0, tr:44, a:0 }, x1 = x0 + VIA.rodilla, x2 = x0 + VIA.potencia, x3 = x0 + VIA.extension;
+  const p2 = en({ K:135, hueco:H, tr:14, a:0 }, x2), p3 = en({ K:170, hueco:H, tr:-12, a:30 }, x3), s2 = { K:135, p1:p2.p1, tr:14, a:0 }, s3 = { K:170, p1:p3.p1, tr:-12, a:30 };
+  const lerp = (a, b, u, v) => ({ K:mezcla(a.K, b.K, u), p1:mezcla(a.p1, b.p1, v === undefined ? u : v), tr:mezcla(a.tr, b.tr, u), a:mezcla(a.a, b.a, u) });
+  // u: 0-1 suelo a rodilla extendida, 1-2 transición, 2-3 extensión.
+  const pose = u => u <= 1 ? en(lerp(s0, s1, u, Math.pow(u, .8)), mezcla(x0, x1, Math.sin(u * Math.PI / 2))) : u <= 2 ? en(lerp(s1, s2, u - 1), mezcla(x1, x2, u - 1)) : en({ ...lerp(s2, s3, u - 2), a:30 * Math.pow(u - 2, 1.6) }, mezcla(x2, x3, (u - 2) * (u - 2) * (5 - 2 * u + 2)));
+  const aAltura = y => { let lo = 0, hi = 1; for (let i = 0; i < 24; i++){ const m = (lo + hi) / 2; pose(m).bar.y < y ? lo = m : hi = m; } return lo; };
+  return { x0, pose, aAltura };
+}
+const claveTiron = (q, s) => ({ s, pie:{ a:q.a }, pier:[q.p1, q.p1 - 180 + q.K], tr:q.tr, bar:q.bar, pega:true });
+/* Tramo del tirón de u0 a u1 en n pasos; e deforma el tiempo. */
+const sube = (T, u0, u1, seg, n, e) => Array.from({ length:n }, (_, i) => claveTiron(T.pose(mezcla(u0, u1, Math.pow((i + 1) / n, e || 1))), seg / n));
+const RB = .17, deRack = h => ({ x:h.x + .07, y:h.y + .04 }), deNuca = h => ({ x:h.x - .04, y:h.y + .05 });
+const arribaDe = (c, h, x, fb) => ({ x, y:h.y + Math.sqrt(Math.max(.01, Math.pow(c.brazo * fb * .998 + .09, 2) - (x - h.x) * (x - h.x))) });
+/* Dónde empieza cada variante, medido en la barra. */
+const altura = { suelo:() => DISCO, bajo:c => rodY(c) - .11, hang:c => rodY(c) + .09 };
 function halt(o){ return (c, p) => {
-  const sn = o.tipo === "snatch", fb = sn ? agarreAncho(c) : 1, K = [], brF = tr => sn ? arriba(tr) : rack(tr), alto = !!altura[o.ini];
-  const barra = .095, parado = { pier:[1, -2], tr:-1, recto:true, barCad:barra, fija:true, ap:"pies" }, ini = alto ? alSuelo(c, p.a, p.m, altura[o.ini](c), fb) : null, sep = o.rec === "split", dos = sep ? { otra:enPie(c) } : {};
-  const pot = { pie:{ a:0 }, pier:[17, -28], tr:8, recto:true, barCad:barra + .015, fija:true }, ext = { pie:{ a:32 }, pier:[9, -1], tr:-9, recto:true, barCad:barra + .015, fija:true };
-  let gan = ini ? ini.mal : 0; if (o.ini !== "suelo" && ini) gan += 25 * Math.max(0, p.m + (o.ini === "bajo" ? 48 : 34)) * 0 + 40 * Math.abs(p.m + (o.ini === "bajo" ? 50 : 36)); 
-  if (o.ini === "suelo"){ const r = alSuelo(c, 3, -33, rodY(c) + .03 + MU, fb); K.push({ s:0, ...ini.k, ap:"pies", ...dos }, { s:.25, ...ini.k }, { s:.546, ...r.k }, { s:.13, ...pot }); }
-  else { K.push({ s:0, ...parado, ...dos }, { s:.2, ...parado }); if (ini) K.push({ s:.75, ...ini.k }, { s:.12, ...ini.k }, { s:.30, ...pot }); else K.push({ s:.32, ...pot }); }
-  K.push({ s:.14, ...ext, ...(sep ? { otra:{ ...enPie(c), a:32 } } : {}) }); const iExt = K.length - 1; if (RECS[o.rec] && o.rec !== "muscle") K[iExt].ap = "manos";
-  if (o.rec === "tiron"){ K.push({ s:.16, ...ext }, { s:.3, pie:{ a:0 }, ...parado }); }
-  else if (o.rec === "jalon"){ const h = c.cuerpo, ym = sn ? h - .10 : h - .20; K.push({ s:.20, pie:{ a:34 }, pier:[9, 0], tr:-5, mano:{ x:.12, y:ym }, fija:true }, { s:.10, pie:{ a:30 }, pier:[8, 0], tr:-5, mano:{ x:.12, y:ym }, fija:true }, { s:.35, pie:{ a:0 }, ...parado }); }
+  const sn = o.tipo === "snatch", fb = sn ? agarreAncho(c) : 1, bal = !!o.balon, y0 = bal ? RB : DISCO, H = bal ? .17 : .10, enHombro = bal ? h => ({ x:h.x + .14, y:h.y - .08 }) : deRack, T = tiron(c, fb, y0, 0, H), x0 = T.x0, K = [], sep = o.rec === "split", dos = sep ? { otra:enPie(c) } : {}, xr = x0 + VIA.recibe;
+  const dep = { pier:[1, -2], tr:-1 }, hd = hom(c, dep), Ab = c.brazo * fb * .999 + .09, parado = { pie:{ a:0 }, ...dep, bar:{ x:hd.cad.x + H, y:raya(c, hd, hd.cad.x + H, Ab) }, pega:true, ap:"pies" };
+  let gan = 0; const pot = T.pose(2);
+  if (o.ini === "suelo") K.push({ ...claveTiron(T.pose(0), 0), ap:"pies", ...dos }, claveTiron(T.pose(0), .25), ...sube(T, 0, 1, .546, 6, .75));
+  else { K.push({ s:0, ...parado, ...dos }, { s:.2, ...parado });
+    if (o.ini !== "alto"){ const u = T.aAltura(altura[o.ini](c)); K.push(claveTiron(T.pose(1), .45), claveTiron(T.pose((1 + u) / 2), .2), claveTiron(T.pose(u), .2), claveTiron(T.pose(u), .12), ...sube(T, u, 1, o.ini === "bajo" ? .34 : .26, 3, .75)); } }
+  if (o.ini === "alto") K.push(claveTiron(pot, .32)); else K.push(...sube(T, 1, 2, .125, 2));
+  K.push(...sube(T, 2, 3, .14, 3)); const iExt = K.length - 1, ext = T.pose(3), cadE = ext.cad; if (sep) K[iExt].otra = { ...enPie(c), a:30 };
+  if (RECS[o.rec]) K[iExt].ap = o.rec === "muscle" ? "pies" : "manos";
+  const bar = (dx, y) => ({ x:x0 + dx, y }), plano = { pie:{ ...enPie(c), a:0 } };
+  if (o.rec === "tiron") K.push({ ...claveTiron(ext, .10), bar:{ x:ext.bar.x, y:ext.bar.y + .03 } }, { s:.35, ...parado });
+  else if (o.rec === "jalon"){ const ym = ext.hom.y - (sn ? .10 : .20); K.push({ ...claveTiron(ext, .12), tr:-8, bar:bar(0, mezcla(ext.bar.y, ym, .6)), fb:fb * .85 }, { ...claveTiron(ext, .12), tr:-8, bar:bar(0, ym), fb:fb * .75 }, { ...claveTiron(ext, .10), tr:-8, bar:bar(0, ym), fb:fb * .75 }, { s:.25, ...parado, pie:{ a:8 }, bar:{ x:x0 + .01, y:mezcla(ym, parado.bar.y, .6) } }, { s:.2, ...parado }); }
   else {
-    const med = o.rec === "muscle" ? { pie:{ a:18 }, pier:[6, 2], tr:-4 } : { pie:{ a:14, y:.025 }, pier:[14, -26], tr:4, ap:"manos" };
-    const rec = o.rec === "squat" ? fondo({ a:p.ra, m:p.rm, t:p.rt }) : o.rec === "power" ? { pier:[p.ra, p.rm], tr:p.rt } : o.rec === "muscle" ? PIE : null;
-    const hm = { pier:med.pier, tr:med.tr }, hh = hom(c, hm), yM = hh.y - (sn ? .06 : .16);
-    if (sep){ const S = split(c, .80); K[iExt].ap = "manos"; med.otra = { x:.7 * c.l0 - .12, y:.03, a:30 }; K.push({ s:.12, ...med, pie:{ x:.7 * c.l0 + .1, y:.03, a:6 }, mano:{ x:hh.x + .13, y:yM }, fija:sn }, { s:.20, ...S, br:brF(S.tr), ap:"pies", libre:!sn }, { s:.35, ...S, br:brF(S.tr) }, ...recupera(c, S, brF(0))); }
-    else { K.push({ s:.16, ...med, mano:{ x:hh.x + .13, y:yM }, fija:sn });
-      if (o.rec === "muscle") K.push({ s:.45, pie:{ a:0 }, ...PIE, br:brF(0), ap:"pies", fija:sn });
-      else { const u = o.rec === "squat" ? .62 : .75, at = { pier:[rec.pier[0] * .9, rec.pier[1] * u], tr:rec.tr * .8 }; K.push({ s:.21, pie:{ a:0, y:0 }, ...at, br:brF(at.tr), ap:"pies", fija:sn }, { s:o.rec === "squat" ? .30 : .16, ...rec, br:brF(rec.tr) }, { s:o.rec === "squat" ? .22 : .12, ...rec, br:brF(rec.tr) }, { s:o.rec === "squat" ? 1.0 : .55, ...PIE, br:brF(0) }); gan += o.rec === "squat" ? Math.max(0, p.rm + 95) * 30 : 60 * Math.abs(p.rm + 38); } }
-    K.push({ s:.45, ...PIE, br:brF(0), ...(sep ? { otra:enPie(c) } : {}) });
+    const S = sep ? split(c, .80) : null, rec = sep ? S : o.rec === "squat" ? fondo({ a:p.ra, m:p.rm, t:p.rt }) : o.rec === "power" ? { pier:[p.ra, p.rm], tr:p.rt } : { pier:[0, 0], tr:0 }, h = sep ? { cad:S.cad, x:S.cad.x + c.l3 * sen(S.tr), y:S.cad.y + c.l3 * cs(S.tr) } : hom(c, rec);
+    // Recepción: la barra sobre el mediopié; en clean, sobre los hombros.
+    const fin = sn ? arribaDe(c, h, xr, fb) : enHombro(h), cae = { squat:.13, power:.05, split:.07, muscle:0 }[o.rec], cima = { x:sn ? x0 + VIA.cima : fin.x + .015, y:fin.y + cae }, alza = cima.y - ext.bar.y, yb = u => ext.bar.y + alza * (1 - Math.pow(1 - u, 1.7)), t = o.rec === "muscle" ? .40 : Math.max(.24, Math.min(.34, alza / 1.75)), brF = tr => sn || bal ? { pega:true } : { br:rack(tr) };
+    // El hombro se queda detrás de la barra hasta que pasa la cara; luego entra debajo.
+    const cad1 = { x:h.cad.x, y:h.cad.y + cae }, paso = (u, tr, atras) => { const y = mezcla(cadE.y, cad1.y, Math.pow(u, 1.5)), xb = mezcla(ext.bar.x, cima.x, u); return { cad:{ x:xb - atras - c.l3 * sen(tr), y }, pier:undefined, tr, bar:{ x:xb, y:yb(u) }, pega:true }; };
+    const aire = (u, a, y) => sep ? { pie:{ x:mezcla(.7 * c.l0, S.pie.x, u), y, a:a * .4 }, otra:{ x:mezcla(.7 * c.l0, S.otra.x, u), y, a:mezcla(30, S.otra.a, u) } } : { pie:{ ...enPie(c), a, y:o.rec === "muscle" ? 0 : y } };
+    const giro = o.rec === "muscle" ? 0 : rec.tr;
+    K.push({ s:t * .36, ...paso(.36, -7, .13), ...aire(.36, 22, .015), fb:fb * .8 }, { s:t * .32, ...paso(.68, sn ? 2 : -3, sn ? .13 : .10), ...aire(.68, 8, .02), ...(sn || bal || o.rec === "muscle" ? {} : { pega:false, br:[-5, 160] }), fb:fb * .72 });
+    if (o.rec === "muscle") K.push({ s:t * .32 + .12, ...plano, ...PIE, bar:cima, ...(sn ? { pega:true } : brF(0)), ap:"pies" });
+    else K.push({ s:t * .32, ...(sep ? { pie:S.pie, otra:S.otra } : plano), cad:cad1, pier:undefined, tr:giro, bar:cima, ...(sn ? { pega:true } : brF(giro)), ap:"pies" }, { s:cae * 1.6 + .06, ...rec, pie:sep ? S.pie : plano.pie, bar:fin, ...(sn ? { pega:true } : brF(rec.tr)) }, { s:o.rec === "squat" ? .22 : .14, ...rec, pie:sep ? S.pie : plano.pie, bar:fin, ...(sn ? { pega:true } : brF(rec.tr)) });
+    const h0 = hom(c, PIE), alto = sn ? arribaDe(c, h0, xr, fb) : enHombro(h0);
+    if (sep) K.push(...conBarra(c, recupera(c, S, sn ? [0, 0] : rack(0)), sn, xr, fb));
+    if (o.sigue){ const q = { pier:[8, -8], tr:2 }, b = deRack(hom(c, q)), fz = arribaDe(c, h0, .045, 1); K.push({ s:.75, ...plano, ...q, bar:b, br:rack(2) }, { s:.17, ...plano, ...PIE, tr:-3, bar:{ x:b.x, y:mezcla(b.y, fz.y, .55) }, pega:true, fb:.9 }, { s:.17, ...plano, ...PIE, bar:fz, pega:true, fb:1 }, { s:.35, ...plano, ...PIE, bar:fz, pega:true }); }
+    else K.push({ s:sep ? .1 : o.rec === "squat" ? 1.0 : o.rec === "power" ? .55 : .1, ...plano, ...PIE, bar:alto, ...(sn ? { pega:true } : brF(0)), ap:"pies" }, { s:.45, ...plano, ...PIE, bar:alto, ...(sn ? { pega:true } : brF(0)), ...(sep ? { otra:enPie(c) } : {}) });
+    if (!sep && o.rec !== "muscle"){ const d = h.x - (sn ? xr : bal ? x0 - .14 : xr - .07); gan += 3500 * Math.max(0, Math.abs(d) - (sn ? .03 : .02)) + 120 * Math.max(0, p.rt - p.rm - 143); gan += o.rec === "squat" ? Math.max(0, p.rm + 100) * 30 : 60 * Math.abs(p.rm + 38); }
     if (o.jerk) K.push(...jerk(c, o.jerk, p));
     // Regreso de la barra: baja pegada al cuerpo.
-    const cima = o.jerk || sn; K.push({ s:.45, pier:[5, -12], tr:2, mano:{ x:.16, y:c.cuerpo - .16 }, ap:"pies" }, { s:.35, ...parado });
+    const pecho = hom(c, { pier:[6, -12], tr:2 }); K.push({ s:.45, ...plano, pier:[6, -12], tr:2, bar:{ x:pecho.x + .14, y:pecho.y - .06 }, pega:true, fb:fb * .85, ap:"pies" }, { s:.35, ...parado });
   }
-  if (o.ini === "suelo") K.push({ s:.75, ...ini.k }, { s:.35, ...ini.k }); else K.push({ s:.35, ...parado });
+  if (o.ini === "suelo") K.push(claveTiron(T.pose(1), .4), claveTiron(T.pose(.5), .25), claveTiron(T.pose(0), .25), claveTiron(T.pose(0), .35)); else K.push({ s:.35, ...parado });
   return { castigo:gan, claves:K, fb, dos:sep || o.jerk === "split", en:iExt }; }; }
+/* Misma barra mientras los pies se juntan después de la tijera. */
+const conBarra = (c, K, arribaFijo, x, fb) => K.map(k => { const cad = k.cad || hom(c, k).cad, h = { x:cad.x + c.l3 * sen(k.tr || 0), y:cad.y + c.l3 * cs(k.tr || 0) }, q = { ...k, bar:arribaFijo ? arribaDe(c, h, x, fb) : null }; if (!arribaFijo){ const tr = gr(Math.asin(Math.max(-.4, Math.min(.4, (.02 - cad.x) / c.l3)))), z = { x:cad.x + c.l3 * sen(tr), y:cad.y + c.l3 * cs(tr) }; q.tr = tr; q.br = rack(tr); q.bar = deRack(z); } if (arribaFijo){ q.pega = true; delete q.br; } return q; });
 /* Desplante de split: pie delantero plano, trasero en la punta. */
 function split(c, prof){ const d = c.pierna, ad = .36 * d, at = .56 * d, y = c.hT + d * prof; return { pie:{ x:.7 * c.l0 + ad, y:0, a:0 }, otra:{ x:.7 * c.l0 - at, y:0, a:48 }, cad:{ x:.02, y }, tr:0, pier:undefined }; }
 function recupera(c, S, br){ // regresa primero el pie de adelante, luego el de atrás
   const y = c.hT + c.pierna * .93, p = enPie(c), m = { ...S, br, tr:0 }; return [{ s:.02, ...m, ap:"otra" }, { s:.18, ...m, pie:{ x:(S.pie.x + p.x) / 2, y:.05, a:10 }, cad:{ x:-.06, y:(S.cad.y + y) / 2 }, ap:"otra" }, { s:.20, ...m, pie:p, otra:{ ...S.otra, a:56 }, cad:{ x:-.10, y }, ap:"ambos" }, { s:.05, ...m, pie:p, otra:{ ...S.otra, a:58 }, cad:{ x:-.08, y:y + .005 }, ap:"pie" },
     { s:.20, pie:p, otra:{ x:(S.otra.x + p.x) / 2, y:.06, a:30 }, pier:undefined, cad:{ x:-.01, y:c.hT + c.pierna * .985 }, tr:0, br, ap:"pie" }, { s:.20, pie:p, otra:p, ...PIE, br, ap:"pies" }]; }
-function jerk(c, tipo, p, br0){ const r = br0 || rack(0), dips = { pier:[15, -19], tr:1, br:r, ap:"pies" }, K = [{ s:.3, ...dips }, { s:.06, ...dips }, { s:.17, pie:{ a:28 }, pier:[9, 4], tr:-1, br:[112, 212] }], otra = x => tipo === "split" ? { otra:x } : {};
-  Object.assign(K[0], otra(enPie(c))); Object.assign(K[2], otra({ ...enPie(c), a:28 })); K[2].ap = "manos";
-  if (tipo === "split"){ const S = split(c, .88); K.push({ s:.09, pie:{ x:.7 * c.l0 + .12, y:.05, a:4 }, otra:{ x:.7 * c.l0 - .14, y:.04, a:34 }, pier:undefined, cad:{ x:.01, y:c.hT + c.pierna * .94 }, tr:0, br:[150, 190], ap:"manos" }, { s:.15, ...S, br:arriba(0), ap:"pies" }, { s:.3, ...S, br:arriba(0) }, ...recupera(c, S, arriba(0)), { s:.4, pie:enPie(c), otra:enPie(c), ...PIE, br:arriba(0) }); }
-  else { const q = tipo === "squat" ? fondo({ a:p.ra, m:p.rm, t:p.rt }) : { pier:[15, -26], tr:4 }; K.push({ s:.08, pie:{ a:8, y:.02 }, pier:[12, -14], tr:2, br:[150, 190], ap:"manos" }, { s:tipo === "squat" ? .30 : .12, pie:{ a:0, y:0 }, ...q, br:arriba(q.tr), ap:"pies" }, { s:.2, ...q, br:arriba(q.tr) }, { s:tipo === "squat" ? 1.0 : .45, ...PIE, br:arriba(0) }, { s:.4, ...PIE, br:arriba(0) }); }
+/* Jerk: la barra baja y sube en vertical; la cabeza se quita y el cuerpo entra
+   debajo. Termina sobre el mediopié. nuca: sale de atrás. */
+function jerk(c, tipo, p, br0){ const nuca = !!br0, r = br0 || rack(0), de = nuca ? deNuca : deRack, xf = .045, dos = tipo === "split", O = x => dos ? { otra:x } : {}, D = { pier:[15, -19], tr:1 }, hD = hom(c, D), F = { pie:{ x:.7 * c.l0, y:0, a:24 }, cad:{ x:nuca ? .03 : -.02, y:c.hT + c.pierna * .995 + .05 }, pier:undefined, tr:nuca ? 1 : -3 }, hF = { x:F.cad.x + c.l3 * sen(F.tr), y:F.cad.y + c.l3 * cs(F.tr) }, b0 = de(hF);
+  const S = dos ? split(c, .88) : null, q = tipo === "squat" ? fondo({ a:p.ra, m:p.rm, t:p.rt }) : { pier:[15, -26], tr:3 }, hq = dos ? { cad:S.cad, x:S.cad.x, y:S.cad.y + c.l3 } : hom(c, q), fin = arribaDe(c, hq, xf, 1), h0 = hom(c, PIE), alto = arribaDe(c, h0, xf, 1), cima = { x:mezcla(b0.x, xf, .8), y:fin.y + (tipo === "squat" ? .08 : .02) };
+  const t = Math.max(.20, (cima.y - b0.y) / 1.7), m = u => ({ x:mezcla(b0.x, cima.x, u), y:b0.y + (cima.y - b0.y) * (1 - Math.pow(1 - u, 1.6)) }), cm = { x:mezcla(F.cad.x, hq.cad.x, .5), y:mezcla(F.cad.y, hq.cad.y, .35) }, medio = m(.5);
+  const K = [{ s:.3, pie:{ ...enPie(c), a:0 }, ...D, bar:de(hD), br:r, ap:"pies", ...O(enPie(c)) }, { s:.06, ...D, bar:de(hD), br:r }, { s:.17, ...F, bar:b0, br:r, ap:"manos", ...O({ ...enPie(c), a:24 }) },
+    { s:t * .5, ...(dos ? { pie:{ x:mezcla(.7 * c.l0, S.pie.x, .5), y:.035, a:4 }, otra:{ x:mezcla(.7 * c.l0, S.otra.x, .5), y:.03, a:36 } } : { pie:{ ...enPie(c), a:8, y:.02 } }), cad:cm, pier:undefined, tr:nuca ? 3 : 0, bar:medio, pega:true, fb:.86, ap:"manos" },
+    { s:t * .5, ...(dos ? S : { pie:{ ...enPie(c), a:0 }, ...(tipo === "squat" ? { cad:{ x:hq.cad.x, y:hq.cad.y + .08 }, pier:undefined, tr:q.tr } : q) }), bar:cima, pega:true, fb:1, ap:"pies" }, { s:tipo === "squat" ? .25 : .1, ...(dos ? S : { ...q }), bar:fin, pega:true }, { s:.25, ...(dos ? S : { ...q }), bar:fin, pega:true }];
+  if (dos) K.push(...conBarra(c, recupera(c, S, [0, 0]), true, xf, 1)); K.push({ s:tipo === "squat" ? 1.0 : dos ? .1 : .45, pie:enPie(c), ...O(enPie(c)), ...PIE, bar:alto, pega:true, ap:"pies" }, { s:.4, pie:enPie(c), ...O(enPie(c)), ...PIE, bar:alto, pega:true });
   return K; }
-const libreIni = { a:[0, 20, 10], m:[-95, -20, -65] }, libreRec = { ra:[5, 20, 17], rm:[-98, -25, -90], rt:[-5, 50, 18] };
+const libreIni = { a:[0, 20, 10], m:[-95, -20, -65] }, libreRec = { ra:[5, 20, 19], rm:[-112, -25, -103], rt:[-5, 50, 24] };
 const RECS = { squat:["", "sentadilla completa"], power:["power ", "recepción arriba del paralelo"], muscle:["muscle ", "sin volver a doblar las piernas"], split:["split ", "recepción en tijera"] };
 const INIS = { suelo:["", "desde el suelo"], bajo:["low hang ", "desde debajo de la rodilla"], hang:["hang ", "desde arriba de la rodilla"], alto:["high hang ", "desde la cadera"] };
 const Cap = s => s.charAt(0).toUpperCase() + s.slice(1), pega = s => s.replace(/(^| )(\w)/g, (m, a, b) => a + b.toUpperCase()).replace(/ /g, "");
-const idx = (o, sn) => { const K = o.ini === "suelo" ? [1] : altura[o.ini] ? [2] : []; const e = o.ini === "suelo" ? 4 : altura[o.ini] ? 5 : 3; if (o.rec === "squat" || o.rec === "power") K.push(e + 4); return K; };
-const olimpico = (clave, nombre, fam, alias, o, extra) => { const libres = {}; if (altura[o.ini]) Object.assign(libres, libreIni); if (o.rec === "squat" || o.rec === "power" || o.jerk === "squat") Object.assign(libres, libreRec); if (o.rec === "power") libres.rm = [-60, -20, -38];
-  const en = idx(o); M(clave, nombre, fam, alias, Object.assign({ columna:25, impl:"barra", balistico:true, codoFueraPlano:true, metodo:"tiempos y posiciones del tirón", busca:en.length ? { libres, en } : undefined, apoyo:"pies firmes hasta extender · " + (INIS[o.ini][1]), guion:halt(o) }, extra)); };
+/* Con agarre ancho el brazo sube en abducción: visto de perfil pasa de los
+   180° de flexión sin forzar el hombro. Margen de 40°: decisión HML. */
+const tipoDe = o => o.tipo === "snatch";
+/* Lugar de la recepción profunda en la lista de fases de halt(). */
+const PREVIAS = { suelo:8, bajo:9, hang:9, alto:3 }, enRecibe = o => PREVIAS[o.ini] + (o.ini === "alto" ? 0 : 2) + 3 + 3;
+const olimpico = (clave, nombre, fam, alias, o, extra) => { const busca = o.rec === "squat" || o.rec === "power" || o.jerk === "squat", libres = { ...libreRec }; if (o.rec === "power") libres.rm = [-60, -20, -38], libres.rt = [-5, 40, 10];
+  M(clave, nombre, fam, alias, Object.assign({ columna:25, impl:"barra", balistico:true, codoFueraPlano:true, metodo:"trayectoria de la barra medida en levantadores", hombroAncho:tipoDe(o) ? 40 : 0, busca:busca ? { libres, en:[enRecibe(o)] } : undefined, apoyo:"pies firmes hasta extender · " + (INIS[o.ini][1]), guion:halt(o) }, extra)); };
 for (const ini in INIS) for (const rec in RECS) for (const tipo of ["snatch", "clean"]){
   const n = INIS[ini][0] + (rec === "squat" && ini !== "suelo" ? "squat " : RECS[rec][0]) + tipo, es = tipo === "snatch" ? "arrancada arranque" : "cargada";
   olimpico(pega(n).replace(/^./, m => m.toLowerCase()), Cap(n) + (rec === "squat" && ini === "suelo" ? " · squat " + tipo : ""), tipo, es + " " + (rec === "power" ? "potencia " : rec === "squat" ? "full completo squat " : rec === "split" ? "tijera " : "fuerza ") + (ini === "suelo" ? "suelo floor" : "colgado colgante hang " + (ini === "alto" ? "power position cadera" : ini === "bajo" ? "bajo below knee" : "above knee")), { tipo, ini, rec }, { detalle:INIS[ini][1] + " · " + RECS[rec][1] }); }
@@ -232,17 +297,18 @@ for (const tipo of ["snatch", "clean"]){ const es = tipo === "snatch" ? "arranca
   olimpico(tipo + "HighPull", T + " high pull · tirón alto", tipo, es + " tiron alto jalon", { tipo, ini:"suelo", rec:"jalon" }); olimpico("hang" + T + "HighPull", "Hang " + tipo + " high pull", tipo, es + " tiron alto colgado", { tipo, ini:"hang", rec:"jalon" }); }
 olimpico("cleanAndJerk", "Clean & jerk · split jerk", "jerk", "cargada envion dos tiempos cj", { tipo:"clean", ini:"suelo", rec:"squat", jerk:"split" });
 olimpico("powerCleanPushJerk", "Power clean & push jerk", "jerk", "cargada envion potencia grace", { tipo:"clean", ini:"suelo", rec:"power", jerk:"push" });
-const soloJerk = (tipo, br0) => (c, p) => { const ro = br0 || rack(0), dos = tipo === "split"; return { castigo:tipo === "squat" ? Math.max(0, p.rm + 95) * 30 : 0, dos, claves:[{ s:0, ...PIE, br:ro, ap:"pies", ...(dos ? { otra:enPie(c) } : {}) }, { s:.35, ...PIE, br:ro }, ...jerk(c, tipo, p, ro), { s:.5, pier:[8, -12], tr:1, br:ro }, { s:.35, ...PIE, br:ro }] }; };
-const jk = (clave, nombre, alias, tipo, br0, o) => M(clave, nombre, "jerk", alias, Object.assign({ impl:"barra", balistico:true, codoFueraPlano:true, metodo:"empuje de piernas y recepción", apoyo:"flexión corta · extensión · recepción", busca:tipo === "squat" ? { libres:libreRec, en:[7] } : undefined, guion:soloJerk(tipo, br0) }, o));
+const soloJerk = (tipo, br0) => (c, p) => { const ro = br0 || rack(0), dos = tipo === "split", de = br0 ? deNuca : deRack, h0 = hom(c, PIE), b0 = de(h0), b = { pier:[8, -12], tr:1 }, O = dos ? { otra:enPie(c) } : {}; return { castigo:tipo === "squat" ? Math.max(0, p.rm + 100) * 30 : 0, dos, claves:[{ s:0, ...PIE, bar:b0, br:ro, ap:"pies", ...O }, { s:.35, ...PIE, bar:b0, br:ro }, ...jerk(c, tipo, p, br0), { s:.5, pie:enPie(c), ...O, ...b, bar:de(hom(c, b)), br:ro }, { s:.35, ...PIE, bar:b0, br:ro }] }; };
+const jk = (clave, nombre, alias, tipo, br0, o) => M(clave, nombre, "jerk", alias, Object.assign({ impl:"barra", balistico:true, codoFueraPlano:true, metodo:"empuje de piernas y recepción", apoyo:"flexión corta · extensión · recepción", busca:tipo === "squat" ? { libres:libreRec, en:[8] } : undefined, guion:soloJerk(tipo, br0) }, o));
 jk("splitJerk", "Split jerk", "envion tijera", "split"); jk("squatJerk", "Squat jerk", "envion sentadilla", "squat"); jk("behindNeckJerk", "Behind-the-neck split jerk", "envion tras nuca", "split", [-20, 170]);
 /* Combinados de sentadilla con press. */
 const thr = br0 => (c, p) => { const F = fondo(p); return { equilibra:true, castigo:falta(p), claves:[{ s:0, ...PIE, br:br0(0), ap:"pies" }, { s:.85, ...F, br:br0(p.t) }, { s:.1, ...F, br:br0(p.t) }, { s:.5, pie:{ a:6 }, pier:[8, -8], tr:2, br:br0(2) }, { s:.32, pie:{ a:0 }, ...PIE, br:arriba(0) }, { s:.2, ...PIE, br:arriba(0) }, { s:.5, ...PIE, br:br0(0) }] }; };
 M("thruster", "Thruster", "jerk", "sentadilla press fran", { impl:"barra", codoFueraPlano:true, apoyo:"pies firmes · del front squat a los brazos arriba en un tiempo", busca:buscaSent, guion:thr(rack) });
-M("dbThruster", "Dumbbell thruster", "kb", "thruster mancuerna sentadilla press", { impl:"mancuerna", codoFueraPlano:true, apoyo:"pies firmes", busca:buscaSent, guion:thr(t => [30 - t, 165 - t]) });
-M("cluster", "Cluster · squat clean thruster", "jerk", "cargada thruster", { columna:25, impl:"barra", balistico:true, codoFueraPlano:true, metodo:"tiempos del tirón", busca:{ libres:{ ...libreIni, ...libreRec }, en:[1, 8] }, apoyo:"del suelo a los brazos arriba sin parar",
-  guion:(c, p) => { const g = halt({ tipo:"clean", ini:"suelo", rec:"squat" })(c, p), i = g.claves.length - 6; g.claves[i] = { s:.75, pier:[8, -8], tr:2, br:rack(2) }; g.claves.splice(i + 1, 1, { s:.32, ...PIE, br:arriba(0) }, { s:.35, ...PIE, br:arriba(0) }); return g; } });
-M("snatchBalance", "Snatch balance", "snatch", "arrancada equilibrio drop snatch", { impl:"barra", balistico:true, codoFueraPlano:true, metodo:"caída bajo la barra", busca:{ libres:libreRec, en:[5] }, apoyo:"pies firmes · la barra casi no sube, baja el cuerpo",
-  guion:(c, p) => { const r = [-20, 115 + 35], F = fondo({ a:p.ra, m:p.rm, t:p.rt }); return { fb:agarreAncho(c), castigo:Math.max(0, p.rm + 95) * 30, claves:[{ s:0, ...PIE, br:r, ap:"pies" }, { s:.3, ...PIE, br:r }, { s:.28, pier:[14, -16], tr:1, br:r }, { s:.16, pie:{ a:16 }, pier:[5, 2], tr:0, br:[20, 178], ap:"manos" }, { s:.34, pie:{ a:0 }, ...F, br:arriba(p.rt), ap:"pies" }, { s:.25, ...F, br:arriba(p.rt) }, { s:1, ...PIE, br:arriba(0) }, { s:.4, ...PIE, br:arriba(0) }, { s:.6, pier:[8, -10], tr:1, br:r }, { s:.3, ...PIE, br:r }] }; } });
+M("dbThruster", "Dumbbell thruster", "kb", "thruster mancuerna sentadilla press", { impl:"mancuerna", codoFueraPlano:true, apoyo:"pies firmes", busca:buscaSent, guion:(c, p) => { const F = fondo(p); return { equilibra:false, castigo:falta(p) + 4000 * Math.max(0, Math.abs(hom(c, F).x) - .05), claves:[pm(c, 0, 0), pm(c, .85, 0, F), pm(c, .1, 0, F), pm(c, .5, .15, { pier:[8, -8], tr:2 }), pm(c, .32, 1), pm(c, .2, 1), pm(c, .3, .5), pm(c, .2, 0)] }; } });
+olimpico("mbClean", "Medicine-ball clean · cargada con balón", "traccion", "cargada balon medicinal", { tipo:"clean", ini:"suelo", rec:"squat", balon:true }, { impl:"balonMed", fuente:"peso Y− en el balón", apoyo:"recepción en front squat · balón pegado al cuerpo" });
+olimpico("cluster", "Cluster · squat clean thruster", "jerk", "cargada thruster", { tipo:"clean", ini:"suelo", rec:"squat", sigue:true }, { apoyo:"del suelo a los brazos arriba sin parar" });
+M("snatchBalance", "Snatch balance", "snatch", "arrancada equilibrio drop snatch", { impl:"barra", balistico:true, codoFueraPlano:true, metodo:"caída bajo la barra", hombroAncho:40, busca:{ libres:libreRec, en:[6] }, apoyo:"pies firmes · la barra casi no sube, baja el cuerpo",
+  guion:(c, p) => { const r = [-20, 150], fb = agarreAncho(c), F = fondo({ a:p.ra, m:p.rm, t:p.rt }), h = hom(c, F), h0 = hom(c, PIE), D = { pier:[14, -16], tr:1 }, E = { pie:{ ...enPie(c), a:14 }, pier:[4, 0], tr:2 }, hE = hom(c, E), x = .045, b0 = deNuca(h0), bE = { x:deNuca(hE).x, y:deNuca(hE).y + c.l0 * .17 }, fin = arribaDe(c, h, x, fb), alto = arribaDe(c, h0, x, fb), plano = { pie:{ ...enPie(c), a:0 } };
+    return { fb, castigo:Math.max(0, p.rm + 100) * 30 + 6000 * Math.max(0, Math.abs(h.x - x) - .03), claves:[{ s:0, ...PIE, bar:b0, br:r, ap:"pies" }, { s:.3, ...PIE, bar:b0, br:r }, { s:.28, ...D, bar:deNuca(hom(c, D)), br:r }, { s:.16, ...E, bar:bE, br:r, ap:"manos" }, { s:.16, ...plano, pie:{ ...enPie(c), a:4, y:.01 }, cad:{ x:h.cad.x * .5, y:(hE.cad.y + h.cad.y) / 2 }, pier:undefined, tr:F.tr * .6, bar:{ x:mezcla(bE.x, x, .6), y:mezcla(bE.y, fin.y, .55) }, pega:true, fb:fb * .85 }, { s:.18, ...plano, ...F, bar:fin, pega:true, fb, ap:"pies" }, { s:.25, ...plano, ...F, bar:fin, pega:true }, { s:1, ...PIE, bar:alto, pega:true }, { s:.4, ...PIE, bar:alto, pega:true }, { s:.6, pier:[8, -10], tr:1, bar:deNuca(hom(c, { pier:[8, -10], tr:1 })), br:r }, { s:.3, ...PIE, bar:b0, br:r }] }; } });
 /* ================= Sentadillas ================= */
 const sq = (clave, nombre, alias, br, impl, o) => M(clave, nombre, o && o.fam || "sentadillas", alias, Object.assign({ impl, apoyo:"pies firmes · CM sobre el mediopié", busca:buscaSent, guion:sent({ br }) }, o));
 sq("gobletSquat", "Goblet squat", "copa sentadilla kettlebell mancuerna", t => [6 - t * .5, 150 - t * .5], "kbPecho", { fam:"kb" });
@@ -276,7 +342,7 @@ M("stepUp", "Step-up · subida al cajón", "desplantes", "cajon banco subir esca
     return { dos:true, claves:[{ s:0, ...P0, ap:"ambos" }, { s:.35, pie:{ x:up.x - .12, y:h + .10, a:0 }, otra:enPie(c), cad:{ x:.02, y:hT * .995 }, tr:6, br:[-10, 10], ap:"otra" }, { s:.2, pie:up, otra:enPie(c), cad:{ x:.10, y:hT * .985 }, tr:15, br:[-15, 5], ap:"ambos" }, { s:.3, pie:up, otra:{ ...enPie(c), a:38 }, cad:{ x:z - .20, y:hT + .06 }, tr:26, br:[5, 40], ap:"pie" }, { s:.55, pie:up, otra:{ x:up.x - .08, y:h + .04, a:18 }, cad:{ x:z - .02, y:h + hT * .985 }, tr:5, br:CUELGA, ap:"pie" }, { s:.2, pie:up, otra:up, cad:{ x:z, y:h + hT }, tr:0, br:CUELGA, ap:"ambos" }, { s:.3, pie:up, otra:up, cad:{ x:z, y:h + hT }, tr:0, br:CUELGA, ap:"pie" },
       { s:.6, pie:up, otra:{ ...enPie(c), a:30 }, cad:{ x:z - .24, y:hT + .05 }, tr:24, br:[5, 30], ap:"ambos" }, { s:.2, pie:up, otra:enPie(c), cad:{ x:.10, y:hT * .985 }, tr:16, br:CUELGA, ap:"otra" }, { s:.2, pie:{ x:up.x - .14, y:h + .10, a:0 }, otra:enPie(c), cad:{ x:.02, y:hT * .995 }, tr:5, br:CUELGA, ap:"otra" }, { s:.35, ...P0 }] }; } });
 /* ================= Tracción y bisagra ================= */
-const delSuelo = (o) => (c, p) => { const fb = o.fb ? o.fb(c) : 1, q = alSuelo(c, p.a, p.m, o.y ? o.y(c) : SUELO_Y, fb), pa = { pier:[1, -2], tr:-2, recto:true, barCad:.095, fija:true }, m = alSuelo(c, 3, -30, rodY(c) + .03 + MU, fb).k; return { fb, castigo:q.mal, claves:[{ s:0, ...q.k, ap:"pies" }, { s:.2, ...q.k }, { s:.75, ...m }, { s:.6, ...pa }, { s:.35, ...pa }, { s:.7, ...m }, { s:.7, ...q.k }] }; };
+const delSuelo = (o) => (c, p) => { const fb = o.fb ? o.fb(c) : 1, q = alSuelo(c, p.a, p.m, o.y ? o.y(c) : SUELO_Y, fb), pa = { pier:[1, -2], tr:-2, recto:true, barCad:.095, fija:true }, m = alSuelo(c, 5, -44, rodY(c) + .03 + MU, fb).k; return { fb, castigo:q.mal, claves:(() => { const A = c.brazo * fb * .999 + .09, en = (k, x) => { const h = hom(c, k); return { pier:k.pier, tr:k.tr, bar:{ x, y:raya(c, h, x, A) }, pega:true }; }, a = en(q.k, q.x), b = en(m, q.x - .025), hp = hom(c, pa), z = en(pa, Math.max(q.x - .025, hp.cad.x + .09)); return [{ s:0, ...a, ap:"pies" }, { s:.2, ...a }, { s:.75, ...b }, { s:.6, ...z }, { s:.35, ...z }, { s:.7, ...b }, { s:.7, ...a }]; })() }; };
 const buscaSuelo = { libres:libreIni, en:[1] };
 M("snatchGripDeadlift", "Snatch-grip deadlift", "traccion", "peso muerto agarre ancho arrancada", { columna:25, impl:"barra", apoyo:"pies firmes · barra sobre el mediopié", busca:buscaSuelo, guion:delSuelo({ fb:agarreAncho }) });
 M("trapBarDeadlift", "Trap bar deadlift", "traccion", "peso muerto barra hexagonal", { columna:25, impl:"barra", apoyo:"pies firmes · manos a los lados", busca:{ libres:libreIni, en:[1] }, guion:(c, p) => { const q = alSuelo(c, p.a, p.m, .225 + MU + .05, 1, c.medio - .02), pa = { pier:[1, -2], tr:-1, recto:true, fija:true }; return { castigo:q.mal, claves:[{ s:0, ...q.k, ap:"pies" }, { s:.2, ...q.k }, { s:1.2, ...pa }, { s:.35, ...pa }, { s:1.2, ...q.k }] }; } });
@@ -291,14 +357,17 @@ M("goodMorning", "Good morning", "traccion", "buenos dias bisagra", { puntoTipo:
    bajo la rodilla. El tronco no se elige: lo da el largo de los brazos. */
 function rumano(c, p){ const q = alSuelo(c, p.a, p.a - p.k, rodY(c) - .10 + MU), pa = { pier:[2, -4], tr:-1, recto:true, barCad:.095, fija:true }; return { castigo:q.mal, claves:[{ s:0, ...pa, ap:"pies" }, { s:1.4, ...q.k }, { s:.15, ...q.k }, { s:1, ...pa }, { s:.25, ...pa }] }; }
 const rem = (o) => (c, p) => { p = { ...p, m:p.a - p.k }; const F = { pier:[p.a, p.m], tr:p.t }, h = hom(c, F), y0 = h.y - c.brazo * .985, x = h.x - (h.x - Math.max(c.medio, h.x)) * 0, abajo = { x:h.x + .02, y:y0 }, sube = { x:h.x - c.l3 * o.a * sen(p.t), y:h.y - c.l3 * o.a * cs(p.t) - .13 }; return { castigo:40 * Math.abs(p.t - o.t) + (o.suelo ? 6000 * Math.abs(y0 - SUELO_Y) : 0), claves:[{ s:0, ...F, mano:abajo, fija:true, ap:"pies" }, { s:.6, ...F, mano:sube, fija:true }, { s:.15, ...F, mano:sube, fija:true }, { s:.7, ...F, mano:abajo, fija:true }, { s:.2, ...F, mano:abajo, fija:true }] }; };
-M("bentRow", "Bent-over row · remo inclinado", "traccion", "remo barra inclinado jalon", { impl:"barra", apoyo:"pies firmes · tronco fijo", busca:{ libres:libreBis, en:[0, 2] }, guion:rem({ t:55, a:.62 }) });
-M("pendlayRow", "Pendlay row", "traccion", "remo barra suelo", { impl:"barra", apoyo:"pies firmes · la barra sale del suelo", busca:{ libres:{ a:[-6, 16, 8], k:[15, 80, 45], t:[55, 85, 75] }, en:[0, 2] }, guion:rem({ t:76, a:.62, suelo:true }) });
+M("bentRow", "Bent-over row · remo inclinado", "traccion", "remo barra inclinado jalon", { impl:"barra", apoyo:"pies firmes · tronco fijo", busca:{ libres:libreBis, en:[0, 2] }, guion:rem({ t:55, a:.42 }) });
+M("pendlayRow", "Pendlay row", "traccion", "remo barra suelo", { impl:"barra", apoyo:"pies firmes · la barra sale del suelo", busca:{ libres:{ a:[-6, 16, 8], k:[15, 80, 45], t:[55, 85, 75] }, en:[0, 2] }, guion:rem({ t:76, a:.24, suelo:true }) });
 M("dbRow", "Dumbbell row", "traccion", "remo mancuerna", { impl:"mancuerna", apoyo:"pies firmes · tronco fijo", busca:{ libres:libreBis, en:[0, 2] }, guion:rem({ t:65, a:.75 }) });
 /* ================= Press ================= */
+/* Mancuerna sobre la cabeza: sube en vertical, apenas delante de la cara. El
+   codo va hacia afuera (fb), no al frente. hB: altura sobre el hombro. */
+const manc = (c, h, u) => ({ x:.05, y:mezcla(h.y + .07, h.y + c.brazo * .998 + .085, u) }), pm = (c, s, u, q, x) => { const k = { ...PIE, ...q }, h = hom(c, k); return { s, ...k, bar:manc(c, h, u), pega:true, fb:u < .1 ? .8 : u > .9 ? 1 : .86, ap:"pies", ...x }; };
 const enPieBr = (lista, o) => () => ({ claves:lista.map(([s, br, x]) => ({ s, ...PIE, br, ap:"pies", ...x })), ...o });
-M("dbShoulderPress", "Dumbbell shoulder press", "press", "press mancuerna hombro militar", { impl:"mancuerna", codoFueraPlano:true, apoyo:"piernas extendidas", metodo:"mano en la vertical del hombro", guion:enPieBr([[0, [20, 160]], [.9, [178, 182]], [.2, [178, 182]], [1.0, [20, 160]], [.2, [20, 160]]]) });
-M("dbPushPress", "Dumbbell push press", "press", "press mancuerna impulso", { impl:"mancuerna", codoFueraPlano:true, balistico:true, metodo:"empuje de piernas", apoyo:"flexión corta y extensión", guion:enPieBr([[0, [20, 160]], [.3, [20, 160], { pier:[15, -20], tr:1 }], [.22, [60, 172], { pie:{ a:20 }, pier:[7, 3] }], [.28, [178, 182], { pie:{ a:0 } }], [.25, [178, 182]], [.6, [20, 160]], [.2, [20, 160]]]) });
-M("sotsPress", "Sots press", "press", "press sentadilla profunda", { impl:"barra", codoFueraPlano:true, apoyo:"fondo de la sentadilla", busca:{ libres:fondoLibre(), en:[2] }, guion:(c, p) => { const F = fondo(p); return { castigo:falta(p), claves:[{ s:0, ...F, br:rack(p.t), ap:"pies" }, { s:1.1, ...F, br:arriba(p.t) }, { s:.2, ...F, br:arriba(p.t) }, { s:1.0, ...F, br:rack(p.t) }, { s:.2, ...F, br:rack(p.t) }] }; } });
+M("dbShoulderPress", "Dumbbell shoulder press", "press", "press mancuerna hombro militar", { impl:"mancuerna", codoFueraPlano:true, apoyo:"piernas extendidas", metodo:"mano en la vertical del hombro", guion:c => ({ claves:[pm(c, 0, 0), pm(c, .45, .5), pm(c, .45, 1), pm(c, .2, 1), pm(c, .5, .5), pm(c, .5, 0), pm(c, .2, 0)] }) });
+M("dbPushPress", "Dumbbell push press", "press", "press mancuerna impulso", { impl:"mancuerna", codoFueraPlano:true, balistico:true, metodo:"empuje de piernas", apoyo:"flexión corta y extensión", guion:c => ({ claves:[pm(c, 0, 0), pm(c, .3, 0, { pier:[15, -20], tr:1 }), pm(c, .22, .3, { pier:[2, -3], tr:-1 }, { pie:{ x:.7 * c.l0, y:0, a:12 } }), pm(c, .28, 1, {}, { pie:{ x:.7 * c.l0, y:0, a:0 } }), pm(c, .25, 1), pm(c, .3, .5), pm(c, .3, 0), pm(c, .2, 0)] }) });
+M("sotsPress", "Sots press", "press", "press sentadilla profunda", { hombroAncho:40, impl:"barra", codoFueraPlano:true, apoyo:"fondo de la sentadilla", busca:{ libres:fondoLibre(), en:[2] }, guion:(c, p) => { const F = fondo(p); return { castigo:falta(p), claves:(() => { const h = hom(c, F), a = deRack(h), z = arribaDe(c, h, Math.max(h.x, Math.min(h.x + .07, .06)), 1), m = { x:Math.max(a.x, h.x + .10), y:mezcla(a.y, z.y, .45) }; return [{ s:0, ...F, bar:a, br:rack(p.t), ap:"pies" }, { s:.5, ...F, bar:m, pega:true, fb:.86 }, { s:.6, ...F, bar:z, pega:true, fb:1 }, { s:.2, ...F, bar:z, pega:true }, { s:.5, ...F, bar:m, pega:true, fb:.86 }, { s:.5, ...F, bar:a, br:rack(p.t), fb:1 }, { s:.2, ...F, bar:a, br:rack(p.t) }]; })() }; } });
 /* Acostado en banco: cabeza hacia −x. */
 const acostado = (c, h) => ({ pie:{ x:.7 * c.l0, y:0, a:0 }, cad:{ x:-c.l2 * .98, y:h }, tr:-90, ap:"espalda" }), hBanco = c => Math.min(.54, c.hT + c.l1 * .99);
 const banca = (lista, tr) => c => { const b = acostado(c, hBanco(c)); if (tr) b.tr = tr; const hx = b.cad.x + c.l3 * sen(b.tr), hy = b.cad.y + c.l3 * cs(b.tr); return { claves:lista(c).map(([s, x, y]) => ({ s, ...b, mano:{ x:hx + x, y:hy + y }, fija:true })) }; };
@@ -309,15 +378,19 @@ M("inclineBenchPress", "Incline bench press", "press", "banca inclinado pecho", 
 /* ================= Kettlebell y mancuerna ================= */
 const swing = tope => (c, p) => { const F = { pier:[p.a, p.m], tr:p.t }, at = [-p.t * .15 - 28, -p.t * .15 - 26], up = tope === "r" ? [88, 92] : [172, 176]; return { castigo:25 * Math.abs(p.t - 55), claves:[{ s:0, ...F, br:at, ap:"pies" }, { s:.10, ...F, br:at }, { s:.42, pier:[2, 0], tr:-6, br:[34, 36] }, { s:tope === "r" ? .26 : .38, pier:[1, 0], tr:-4, br:up }, { s:.12, pier:[1, 0], tr:-4, br:up }, { s:.45, pier:[2, -8], tr:8, br:[25, 27] }, { s:.32, ...F, br:at }] }; };
 const buscaSwing = { libres:{ a:[-2, 14, 4], m:[-55, -15, -34], t:[40, 65, 55] }, en:[1] };
-M("kbSwing", "Kettlebell swing · ruso", "kb", "pesa rusa swing balanceo columpio", { impl:"kb", balistico:true, busca:buscaSwing, metodo:"bisagra", apoyo:"pies firmes · la cadera impulsa la pesa", guion:swing("r") });
-M("kbSwingAmerican", "Kettlebell swing · americano", "kb", "pesa rusa swing balanceo american", { impl:"kb", balistico:true, busca:buscaSwing, metodo:"bisagra", apoyo:"pies firmes · la cadera impulsa la pesa hasta arriba", guion:swing("a") });
-const suelta = (o) => (c, p) => { const y = o.y || .30, q = alSuelo(c, p.a, p.m, y, 1, c.medio + (o.x || .02)), pot = { pier:[14, -24], tr:10, recto:true, barCad:.10, fija:true }, ext = { pie:{ a:28 }, pier:[8, 0], tr:-6, recto:true, barCad:.10, fija:true }, fin = o.fin === "arriba" ? arriba(0) : [20, 160], K = [];
-  if (o.hang) K.push({ s:0, pier:[1, -2], tr:-1, recto:true, barCad:.06, fija:true, ap:"pies" }, { s:.5, pier:[p.a, p.a - p.k], tr:p.t, recto:true, barX:c.medio + .03, fija:true }, { s:.1, pier:[p.a, p.a - p.k], tr:p.t, recto:true, barX:c.medio + .03, fija:true }, { s:.28, ...ext }); else K.push({ s:0, ...q.k, ap:"pies" }, { s:.12, ...q.k }, { s:.42, ...pot }, { s:.14, ...ext });
-  K.push({ s:.18, pie:{ a:12 }, pier:[8, -6], tr:-2, mano:{ x:.16, y:c.cuerpo - .06 }, fija:o.fin === "arriba" }, { s:.20, pie:{ a:0 }, pier:[14, -26], tr:4, br:o.fin === "arriba" ? arriba(4) : fin }, { s:.35, ...PIE, br:fin }, { s:.25, ...PIE, br:fin });
-  if (o.press) K.push({ s:.25, pier:[14, -18], tr:1, br:fin }, { s:.2, pie:{ a:18 }, pier:[7, 3], tr:0, br:[70, 172] }, { s:.25, pie:{ a:0 }, ...PIE, br:arriba(0) }, { s:.3, ...PIE, br:arriba(0) });
-  K.push({ s:.45, pier:[5, -10], tr:3, mano:{ x:.20, y:c.cuerpo - .22 } }); if (o.hang) K.push({ s:.4, pier:[1, -2], tr:-1, recto:true, barCad:.06, fija:true }); else K.push({ s:.7, ...q.k }); return { castigo:o.hang ? 25 * Math.abs(p.t - 40) : q.mal, claves:K }; };
-const libreH = { a:[-6, 12, 2], k:[15, 30, 22], t:[25, 60, 40] };
-const db = (clave, nombre, alias, impl, o) => M(clave, nombre, "kb", alias, { columna:25, impl, balistico:true, codoFueraPlano:true, metodo:"extensión y recepción", busca:o.hang ? { libres:libreH, en:[2] } : { libres:libreIni, en:[1] }, apoyo:"pies firmes hasta extender", guion:suelta(o) });
+M("kbSwing", "Kettlebell swing · ruso", "kb", "pesa rusa swing balanceo columpio", { arco:true, impl:"kb", balistico:true, busca:buscaSwing, metodo:"bisagra", apoyo:"pies firmes · la cadera impulsa la pesa", guion:swing("r") });
+M("kbSwingAmerican", "Kettlebell swing · americano", "kb", "pesa rusa swing balanceo american", { arco:true, impl:"kb", balistico:true, busca:buscaSwing, metodo:"bisagra", apoyo:"pies firmes · la cadera impulsa la pesa hasta arriba", guion:swing("a") });
+/* Snatch y clean con mancuerna o pesa: el mismo tirón que con barra. La carga
+   sube pegada; aquí no hay barra que libre las rodillas ni recepción profunda. */
+const sueltaMano = o => (c, p) => { const y0 = o.y || .20, T = tiron(c, 1, y0, o.x || .10), x0 = T.x0, K = [], dep = { pier:[1, -2], tr:-1 }, hd = hom(c, dep), parado = { pie:{ ...enPie(c), a:0 }, ...dep, bar:{ x:hd.cad.x + .10, y:raya(c, hd, hd.cad.x + .10, c.brazo * .999 + .09) }, pega:true, ap:"pies" }, ext = T.pose(3), plano = { pie:{ ...enPie(c), a:0 } };
+  if (o.hang){ const u = T.aAltura(rodY(c) + .05); K.push({ s:0, ...parado }, claveTiron(T.pose(1), .4), claveTiron(T.pose(u), .25), claveTiron(T.pose(u), .1), ...sube(T, u, 1, .26, 3, .75)); } else K.push({ ...claveTiron(T.pose(0), 0), ap:"pies" }, claveTiron(T.pose(0), .12), ...sube(T, 0, 1, .45, 5, .75));
+  K.push(...sube(T, 1, 2, .125, 2), ...sube(T, 2, 3, .14, 3));
+  const q = { pier:[14, -26], tr:4 }, h = hom(c, q), h0 = hom(c, PIE), sn = o.fin === "arriba", hombroB = z => ({ x:.055, y:z.y + .06 }), xf = .045, fin = sn ? arribaDe(c, h, xf, 1) : hombroB(h), t = Math.max(.24, (fin.y - ext.bar.y) / 1.9), m = u => ({ x:mezcla(ext.bar.x, fin.x, u), y:ext.bar.y + (fin.y + .02 - ext.bar.y) * (1 - Math.pow(1 - u, 1.6)) }), paso = (u, tr, atras) => { const b = m(u); return { cad:{ x:b.x - atras - c.l3 * sen(tr), y:mezcla(ext.cad.y, h.cad.y, u * u) }, pier:undefined, tr, bar:b, pega:true }; };
+  const alto = arribaDe(c, h0, xf, 1), arr = sn ? alto : hombroB(h0);
+  K.push({ s:t * .4, pie:{ ...enPie(c), a:20 }, ...paso(.4, -6, .13), fb:.8 }, { s:t * .3, pie:{ ...enPie(c), a:8 }, ...paso(.7, 0, .12), fb:.75 }, { s:t * .3, ...plano, ...q, bar:fin, pega:true, fb:1 }, { s:.12, ...plano, ...q, bar:fin, pega:true }, { s:.35, ...PIE, bar:arr, pega:true }, { s:.25, ...PIE, bar:arr, pega:true });
+  if (o.press) K.push({ s:.25, pier:[14, -18], tr:1, bar:hombroB(hom(c, { pier:[14, -18], tr:1 })), pega:true }, { s:.2, pie:{ ...enPie(c), a:16 }, pier:[6, 2], tr:-2, bar:{ x:.07, y:mezcla(arr.y, alto.y, .4) }, pega:true }, { s:.25, ...plano, ...PIE, bar:alto, pega:true }, { s:.3, ...PIE, bar:alto, pega:true });
+  const pecho = hom(c, { pier:[5, -10], tr:3 }); K.push({ s:.45, pier:[5, -10], tr:3, bar:{ x:pecho.x + .14, y:pecho.y - .08 }, pega:true, fb:.9 }, { s:.35, ...parado, fb:1 }); if (!o.hang) K.push(claveTiron(T.pose(1), .35), claveTiron(T.pose(.5), .22), claveTiron(T.pose(0), .22)); return { claves:K }; };
+const db = (clave, nombre, alias, impl, o) => M(clave, nombre, "kb", alias, { columna:25, impl, balistico:true, codoFueraPlano:true, metodo:"trayectoria vertical, pegada al cuerpo", apoyo:"pies firmes hasta extender", guion:sueltaMano(o) });
 db("dbSnatch", "Dumbbell snatch", "arrancada mancuerna", "mancuerna", { fin:"arriba" }); db("dbHangSnatch", "Dumbbell hang snatch", "arrancada mancuerna colgado", "mancuerna", { fin:"arriba", hang:true }); db("dbClean", "Dumbbell clean", "cargada mancuerna", "mancuerna", { fin:"rack" }); db("dbHangClean", "Dumbbell hang clean", "cargada mancuerna colgado", "mancuerna", { fin:"rack", hang:true });
 db("dbCleanJerk", "Dumbbell clean & jerk", "cargada envion mancuerna", "mancuerna", { fin:"rack", press:true }); db("dbHangCleanJerk", "Dumbbell hang clean & jerk", "cargada envion mancuerna colgado", "mancuerna", { fin:"rack", press:true, hang:true }); db("kbSnatch", "Kettlebell snatch", "arrancada pesa rusa", "kb", { fin:"arriba", hang:true }); db("kbClean", "Kettlebell clean", "cargada pesa rusa", "kb", { fin:"rack", hang:true });
 /* ================= Barra, anillas y manos ================= */

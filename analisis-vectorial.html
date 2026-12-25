@@ -755,7 +755,7 @@
   @media(min-width:1221px) and (max-width:1450px){.colv{--n:10.5px}.colNombre{font-size:10.5px;letter-spacing:-.02em}.consola{gap:8px}.fuerzaBloque{gap:10px}.fuerzaLado{width:92px}}
   @media(max-width:640px){.consola{flex-direction:column;gap:14px}.fuerzaZona{border-left:0;border-top:1px solid var(--line);padding:10px 0 0;max-width:270px}.colNombre{font-size:9.5px;letter-spacing:-.03em}.colMax,.colMin{left:calc(50% + 12px);font-size:8px}.colRiel{width:16px}.fuerzaLado{flex:1;max-width:200px}main .consola input[type=number]{font-size:11px;max-width:38px}}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24diczb">
+<link rel="stylesheet" href="estilo.css?v=24diczd">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
@@ -985,16 +985,16 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24diczb"></script>
-<script src="apoyos.js?v=24diczb"></script>
-<script src="movimientos.js?v=24diczb"></script>
-<script src="frente-base.js?v=24diczb"></script>
-<script src="objetivo.js?v=24diczb"></script>
-<script src="biblioteca-movimientos.js?v=24diczb"></script>
-<script src="motor-movimientos.js?v=24diczb"></script>
-<script src="dibujo-movimientos.js?v=24diczb"></script>
-<script src="graficas.js?v=24diczb"></script>
-<script src="tecnica-ideal.js?v=24diczb"></script>
+<script src="perfil-atleta.js?v=24diczd"></script>
+<script src="apoyos.js?v=24diczd"></script>
+<script src="movimientos.js?v=24diczd"></script>
+<script src="frente-base.js?v=24diczd"></script>
+<script src="objetivo.js?v=24diczd"></script>
+<script src="biblioteca-movimientos.js?v=24diczd"></script>
+<script src="motor-movimientos.js?v=24diczd"></script>
+<script src="dibujo-movimientos.js?v=24diczd"></script>
+<script src="graficas.js?v=24diczd"></script>
+<script src="tecnica-ideal.js?v=24diczd"></script>
 <script>
 /* Los dos mecanismos se pintan en pantalla clara. */
 for (const id of ["mecanismo", "mecReal"]) GraficasHML.pantallaClara(document.getElementById(id));
@@ -2464,7 +2464,7 @@ const MOVIMIENTOS = {
     poses:poses3([0,0,0,99,244],[10,-46,22,109,254],[19,-92,27,111,256]) },
   overheadSquat:{ resolver:"compOverheadSquat", nombre:"Overhead squat", carpeta:"complementarios", familia:"sentadillas",
     puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en barra",
-    apoyo:"pie firme · barra sobre línea media del pie", dibujo:"barraAgarre",
+    apoyo:"pie firme · barra sobre línea media del pie", dibujo:"barraAgarre", hombroAncho:40,
     poses:[[0,0,0,168,172],[12,-52,16,164,168],[18,-94,18,162,166],
            [12,-52,16,164,168],[0,0,0,168,172]] },
   shoulderPress:{ resolver:"compShoulderPress", nombre:"Shoulder press", carpeta:"complementarios", familia:"press",
@@ -2491,13 +2491,7 @@ const MOVIMIENTOS = {
     apoyo:"codos arriba/afuera · fuera del plano sagital",
     dibujo:"barraAgarre", barraOffsetY:-0.09, codoFueraPlano:true,
     poses:[[12,-56,42,0,4],[0,0,0,8,12],[0,0,0,105,-20],
-           [0,0,0,8,12],[12,-56,42,0,4]] },
-  mbClean:{ resolver:"compMbClean", nombre:"Medicine-ball clean", carpeta:"complementarios", familia:"traccion",
-    puntoTipo:"agarre", fuenteTipo:"peso", fuente:"peso Y− en pelota",
-    apoyo:"recepción en front squat · pelota cerca del cuerpo",
-    dibujo:"balon",
-    poses:[[14,-56,46,10,14],[0,0,0,24,70],[18,-90,20,115,262],
-           [0,0,0,115,262],[14,-56,46,10,14]] }
+           [0,0,0,8,12],[12,-56,42,0,4]] }
 };
 /* Biblioteca (biblioteca-movimientos.js): HYROX, halterofilia, gimnásticos,
    fuerza. Se resuelven con el motor; aquí solo se agregan a la lista. */
@@ -2577,7 +2571,8 @@ function poseViola(mov, pose){
     if (art === "tobillo" && mov.tobilloSinDato) continue;
     if (art === "hombro" && mov.hombroSinDato) continue;
     if (art === "codo" && mov.codoFueraPlano) continue;
-    const a = ang[art];
+    // Agarre ancho: el brazo sube en abducción y de perfil pasa de 180°.
+    const a = art === "hombro" && ang[art] > 0 && mov.hombroAncho ? Math.max(0, ang[art] - mov.hombroAncho) : ang[art];
     const movArt = art === "tobillo"
       ? (a >= 0 ? "dorsiflexion" : "flexion_plantar")
       : (a >= 0 ? "flexion" : "extension");
@@ -2974,94 +2969,6 @@ function posePatronEnT(nombre, t){
         [a4, a5] = ikBrazo(destino.x - hombro.x,
           destino.y - hombro.y, l4, l5);
       }
-      return { pose:[phi1, phi2, phi3, a4, a5], raizY:0 };
-    }
-    case "compMbClean": { // pelota entre los pies, pegada al
-      // cuerpo en el tirón, recepción en front squat con la
-      // pelota en rack y extensión completa; baja por el mismo
-      // camino. Fases por t, no interpolación de poses sueltas.
-      const seg = (a, b) => {
-        const u = Math.max(0, Math.min(1, (t - a) / (b - a)));
-        return u * u * (3 - 2 * u);
-      };
-      const e = seg(0, 0.30);            // tirón a extensión
-      const r = seg(0.30, 0.50);         // pull-under a recepción
-      const stand = seg(0.50, 0.70);     // de pie en rack
-      const baja = seg(0.70, 1);         // regresa al suelo
-      // Cuerpo: salida tipo deadlift -> extensión -> recepción
-      // -> de pie -> salida. En recepción y al ponerse de pie el
-      // tronco se resuelve como en front squat, hombro sobre la
-      // base, para que la pelota en rack viaje casi vertical.
-      const optimaB = TecnicaIdeal.salidaSuelo(nombre), fondoB = TecnicaIdeal.sentadilla("frontSquat", 1);
-      const salida = optimaB ? optimaB.pose : [8, -50, 56], recep = fondoB ? fondoB.pose : [19, -92, 27];
-      let phi1, phi2;
-      if (t < 0.30){
-        phi1 = lerp(salida[0], 0, e); phi2 = lerp(salida[1], 0, e);
-      } else if (t < 0.50){
-        phi1 = lerp(0, recep[0], r); phi2 = lerp(0, recep[1], r);
-      } else if (t < 0.70){
-        phi1 = lerp(recep[0], 0, stand); phi2 = lerp(recep[1], 0, stand);
-      } else {
-        const hinge = seg(0.85, 1);
-        phi1 = lerp(0, salida[0], hinge); phi2 = lerp(0, salida[1], hinge);
-      }
-      const rodilla = { x:l1 * Math.sin(rad(phi1)),
-        y:tobY + l1 * Math.cos(rad(phi1)) };
-      const cadera = { x:rodilla.x + l2 * Math.sin(rad(phi2)),
-        y:rodilla.y + l2 * Math.cos(rad(phi2)) };
-      let phi3;
-      if (t < 0.30) phi3 = lerp(salida[2], 0, e);
-      else if (t < 0.70){
-        const ss = t < 0.50 ? r : 1 - stand;
-        const q = TecnicaIdeal.sentadilla("frontSquat", ss);
-        phi3 = q ? q.pose[2] : recep[2] * ss;
-      } else phi3 = lerp(0, salida[2], seg(0.85, 1));
-      const hombro = { x:cadera.x + l3 * Math.sin(rad(phi3)),
-        y:cadera.y + l3 * Math.cos(rad(phi3)) };
-      // Brazos: rectos pegando la pelota a la pierna en el tirón.
-      // Pull-under y bajada se resuelven por la posición de la
-      // muñeca: la pelota viaja pegada al cuerpo en una línea
-      // casi vertical entre el cuelgue y el rack (Lenin, 22 Dic
-      // 2026); interpolar ángulos la lanzaba al frente.
-      const dxB = lerp(optimaB ? optimaB.barraX : mediopie, mediopie, t < 0.30 ? e : 1 - seg(0.85, 1)) - hombro.x;
-      const dyB = -Math.sqrt(Math.max(0.01,
-        brazo * brazo - dxB * dxB)) * 0.999;
-      const [a4recto, a5recto] = ikBrazo(dxB, dyB, l4, l5);
-      const rack4 = 100 + phi3 * 0.4, rack5 = rack4 + 145;
-      const rackMuneca = {
-        x:hombro.x + l4 * Math.sin(rad(rack4)) +
-          l5 * Math.sin(rad(rack5)),
-        y:hombro.y - l4 * Math.cos(rad(rack4)) -
-          l5 * Math.cos(rad(rack5)) };
-      const cuelgue = { x:mediopie,
-        y:tobY + cadena - Math.sqrt(Math.max(0.01,
-          brazo * brazo - mediopie * mediopie)) };
-      // La muñeca no se acerca al hombro más de lo que el codo
-      // permite sin pasar su marco: si el destino queda dentro,
-      // se aleja por la misma línea hasta la distancia mínima.
-      const destinoValido = destino => {
-        const dx = destino.x - hombro.x, dy = destino.y - hombro.y;
-        const d = Math.hypot(dx, dy), minD = 0.175;
-        return d >= minD ? destino
-          : { x:hombro.x + dx / d * minD, y:hombro.y + dy / d * minD };
-      };
-      let a4, a5;
-      if (t < 0.30){ a4 = a4recto; a5 = a5recto; }
-      else if (t < 0.50){
-        const destino = destinoValido({ x:lerp(cuelgue.x, rackMuneca.x, r) +
-            0.04 * Math.sin(Math.PI * r),
-          y:lerp(cuelgue.y, rackMuneca.y, Math.pow(r, 1.5)) });
-        [a4, a5] = ikBrazo(destino.x - hombro.x,
-          destino.y - hombro.y, l4, l5);
-      } else if (t < 0.70){ a4 = rack4; a5 = rack5; }
-      else if (t < 0.85){
-        const u = seg(0.70, 0.85);
-        const destino = destinoValido({ x:lerp(rackMuneca.x, cuelgue.x, u) +
-            0.05 * Math.sin(Math.PI * u),
-          y:lerp(rackMuneca.y, cuelgue.y, Math.pow(u, 0.55)) });
-        [a4, a5] = ikBrazo(destino.x - hombro.x,
-          destino.y - hombro.y, l4, l5);
-      } else { a4 = a4recto; a5 = a5recto; }
       return { pose:[phi1, phi2, phi3, a4, a5], raizY:0 };
     }
     default:
@@ -3835,12 +3742,12 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="variables.js?v=24diczb"></script>
-<script src="frente-ideal.js?v=24diczb"></script>
-<script src="frente-pantalla.js?v=24diczb"></script>
-<script src="lector-video.js?v=24diczb"></script>
-<script src="tecnica-real.js?v=24diczb"></script>
-<script src="frente-real.js?v=24diczb"></script>
-<script src="ciclo-ideal.js?v=24diczb"></script>
+<script src="variables.js?v=24diczd"></script>
+<script src="frente-ideal.js?v=24diczd"></script>
+<script src="frente-pantalla.js?v=24diczd"></script>
+<script src="lector-video.js?v=24diczd"></script>
+<script src="tecnica-real.js?v=24diczd"></script>
+<script src="frente-real.js?v=24diczd"></script>
+<script src="ciclo-ideal.js?v=24diczd"></script>
 </body>
 </html>

@@ -51,6 +51,8 @@ function curvaCiclo(ts, vs, D){ const n = ts.length, T = [], V = [];
 /* Brazo con largos proyectados (agarre ancho de snatch: el brazo abierto
    se ve más corto de perfil). */
 function brazoA(c, hom, m, fb){ return ikBrazo(m.x - hom.x, m.y - hom.y, c.l4 * fb, c.l5 * fb); }
+/* Brazo hasta el centro de la barra: la mano sigue al antebrazo. */
+const MANO = .09, brazoBarra = (c, hom, b, fb) => ikBrazo(b.x - hom.x, b.y - hom.y, c.l4 * fb, c.l5 * fb + MANO);
 const hombroDe = (c, cad, tr) => ({ x:cad.x + c.l3 * sen(tr), y:cad.y + c.l3 * cs(tr) });
 /* Vuelta anatómica del brazo: el hombro se lee entre −120° y 240° de
    flexión, así que de arriba a abajo siempre pasa por el frente. */
@@ -73,13 +75,16 @@ function preparar(gui, c){
         if (k.otraPier){ const q = { x:r.cad.x - c.l1 * sen(k.otraPier[0]) - c.l2 * sen(k.otraPier[1]), y:r.cad.y - c.l1 * cs(k.otraPier[0]) - c.l2 * cs(k.otraPier[1]) }; r.otra = puntaDe(c, q, k.otraPier[2] || 0); } }
       const hom = hombroDe(c, r.cad, r.tr);
       r.fija = !!k.fija; r.recto = !!k.recto;
+      // bar: centro de la barra, dado por su trayectoria. pega: las manos la siguen.
+      const f = r.fb = k.fb || fb; r.pega = !!k.pega; if (k.bar) r.bar = k.bar; else if (ant && ant.bar) r.bar = ant.bar;
       if (k.recto){ // brazo recto a la vertical x pedida
         const x = k.barCad !== undefined ? r.cad.x + k.barCad : k.barX === undefined ? hom.x : k.barX, p = gr(Math.asin(Math.max(-1, Math.min(1, (x - hom.x) / (c.brazo * fb))))); r.br = [p, p + (k.dobla || 2)]; }
+      else if (k.pega) r.br = brazoBarra(c, hom, r.bar, f);
       else if (k.mano){ r.br = brazoA(c, hom, k.mano, fb); }
       else if (k.rel) r.br = brazoA(c, hom, { x:hom.x + k.rel[0], y:hom.y + k.rel[1] }, fb);
       else r.br = k.br ? k.br.slice() : ant ? ant.br.slice() : [0, 6];
       const z = vueltaHombro(r.br[0], r.tr); r.br[0] -= z; r.br[1] -= z;
-      r.mano = { x:hom.x + fb * (c.l4 * sen(r.br[0]) + c.l5 * sen(r.br[1])), y:hom.y - fb * (c.l4 * cs(r.br[0]) + c.l5 * cs(r.br[1])) };
+      r.mano = { x:hom.x + f * (c.l4 * sen(r.br[0]) + c.l5 * sen(r.br[1])), y:hom.y - f * (c.l4 * cs(r.br[0]) + c.l5 * cs(r.br[1])) };
     }
     r.prop = k.prop === undefined ? (ant ? ant.prop : 0) : k.prop;
     return ant = r; });
@@ -88,6 +93,7 @@ function preparar(gui, c){
   else {
     A.px = cv(r => r.pie.x, D); A.py = cv(r => r.pie.y); A.pa = cv(r => r.pie.a); A.cx = cv(r => r.cad.x, D); A.cy = gui.cadY || cv(r => r.cad.y); A.tr = cv(r => r.tr);
     A.b4 = cv(r => r.br[0]); A.b5 = cv(r => r.br[1]); A.mx = cv(r => r.mano.x, D); A.my = cv(r => r.mano.y);
+    if (R[0].bar){ A.bx = cv(r => r.bar.x); A.by = cv(r => r.bar.y); A.fb = cv(r => r.fb); }
     if (gui.dos && !gui.alterna){ A.ox = cv(r => r.otra.x, D); A.oy = cv(r => r.otra.y); A.oa = cv(r => r.otra.a); }
   }
   A.prop = cv(r => r.prop);
@@ -95,7 +101,7 @@ function preparar(gui, c){
 }
 /* ---- Pose cruda en t, en coordenadas del mundo ---- */
 function cruda(P, t, dtr){
-  const { gui, c, A, R, ts, fb, D } = P; let i = 0; while (i < ts.length - 2 && t >= ts[i + 1] - 1e-9) i++;
+  const { gui, c, A, R, ts, D } = P, fb = A.fb ? A.fb(t) : P.fb; let i = 0; while (i < ts.length - 2 && t >= ts[i + 1] - 1e-9) i++;
   const r = R[i], q = R[Math.min(R.length - 1, i + 1)], o = { apoyo:r.ap, prop:A.prop(t), fb };
   if (A.ang){ // todo por ángulos, con un punto fijo
     const p = A.ang.map(f => f(t)); o.pose = p; o.pie = A.pieA(t); o.tob = { x:0, y:0 };
@@ -106,6 +112,7 @@ function cruda(P, t, dtr){
   const cr = { x:rod.x + c.l2 * sen(p2), y:rod.y + c.l2 * cs(p2) }; // cadera alcanzada de verdad
   let b4 = A.b4(t), b5 = A.b5(t);
   if (r.fija && q.fija){ const h = hombroDe(c, cr, tr), b = brazoA(c, h, { x:A.mx(t), y:A.my(t) }, fb), z = vueltaHombro(b[0], tr); b4 = b[0] - z; b5 = b[1] - z; }
+  if (A.bx){ o.barra = { x:A.bx(t), y:A.by(t) }; if (r.pega && q.pega){ const b = brazoBarra(c, hombroDe(c, cr, tr), o.barra, fb), z = vueltaHombro(b[0], tr); b4 = b[0] - z; b5 = b[1] - z; } }
   o.pose = [p1, p2, tr, b4, Math.max(b4, b5)]; o.tob = tob; o.pie = pie.a; o.cad = cr;
   if (gui.dos){
     const u = (t + .5) % 1, salto = t + .5 >= 1 ? D : 0;
@@ -214,6 +221,19 @@ function suelta(nombre, t){
 }
 function cargasDe(mov, pts, S, c){ const M = c.masa || 75, Q = S.map(s => ({ k:s.k, p:s.p, fx:0, fy:-s.m * M * g0 })), d = typeof mov.dirF === "function" ? mov.dirF(pts) : mov.dirF || [0, -1], F = agarra(mov, c.F || (mov.Fsup ? mov.Fsup * M : 0), M), i = puntoCarga(mov, pts);
   if (F && mov.puntoTipo !== "com") Q.push({ k:i, p:pts[i], fx:d[0] * F * g0, fy:d[1] * F * g0 }); return Q; }
+/* Metros que la carga se va hacia un lado y regresa al subir y bajar (Lenin,
+   24 Dic 2026): si el objetivo es vertical, avanzar obliga a volver y eso es
+   gasto extra. El momento en posiciones quietas no lo ve. Cuesta 8 N·m por
+   centímetro a partir de 2 cm, lo que pide librar rodillas y conservar el
+   equilibrio; decisión HML. No aplica si el gesto avanza, gira o jala de cable. */
+function vaiven(P, mov){
+  if (mov.desplaza || mov.dirF || mov.cable || mov.soporteBase || mov.arco || mov.puntoTipo === "com" || P.D) return 0;
+  const n = 14, X = []; let lo = 0, hi = 0, ymin = 9, ymax = -9;
+  for (let i = 0; i < n; i++){ const e = cruda(P, i / n), q = cadena(P.c, e.tob, e.pose, e.fb), b = e.barra || q[puntoCarga(mov, q)]; X.push(b); if (b.y > ymax){ ymax = b.y; hi = i; } if (b.y < ymin){ ymin = b.y; lo = i; } }
+  if (ymax - ymin < .2) return 0; let peor = 0;
+  for (const [a, b] of [[lo, hi], [hi, lo]]){ let s = 0, i = a; while (i !== b){ const j = (i + 1) % n; s += Math.abs(X[j].x - X[i].x); i = j; } peor = Math.max(peor, (s - Math.abs(X[b].x - X[a].x)) / 2); }
+  return peor;
+}
 function evaluar(mov, c, p){
   const P = preparar(mov.guion(c, p), c); let total = P.gui.castigo || 0; if (total > 1e5) return total;
   for (const en of mov.busca.en){ const t = Number.isInteger(en) && P.ts.length > 2 ? P.ts[en] : en; // entero = clave del guion; fracción = fase
@@ -225,6 +245,7 @@ function evaluar(mov, c, p){
     k += 40 * exceso(e, mov);
     const b = base(e, pts); if (b && !mov.busca.sinEquilibrio){ let W = 0, m = 0; const o = { x:0, y:0 }; Q.forEach(q => { W -= q.fy; m -= cruz(q, o); }); const x0 = m / W, lejos = Math.max(b[0] + .02 - x0, x0 - b[1] + .02, 0); k += 25000 * lejos + 150 * Math.abs(x0 - (b[0] + b[1]) / 2); }
     total += k; }
+  total += 800 * Math.max(0, vaiven(P, mov) - .02);
   // Aislar: en todo el ciclo, que la zona haga la mayor parte del trabajo.
   const obj = ObjetivoHML.vigente(estadoOpt.buscando); if (!obj.startsWith("aislar:")) return total;
   const S = [], n = 12;
@@ -232,7 +253,7 @@ function evaluar(mov, c, p){
   const R = ObjetivoHML.repartir(S), parte = R && R[obj.slice(7)]; return total + 800 * (1 - (parte || 0));
 }
 function excesoDe(ang, mov){ let s = 0; for (const a in ang){ if (a === "tobillo" && mov.tobilloSinDato || a === "codo" && mov.codoFueraPlano) continue; const v = ang[a], m = a === "tobillo" ? (v >= 0 ? "dorsiflexion" : "flexion_plantar") : v >= 0 ? "flexion" : "extension";
-    const cap = estado.capacidad[a + "_" + m], tope = (cap > 0 ? cap : RANGOS_NORKIN[a][m]) + (a === "cadera" && v >= 0 && mov.columna || 0); s += Math.max(0, Math.abs(v) - tope); } return s; }
+    const cap = estado.capacidad[a + "_" + m], tope = (cap > 0 ? cap : RANGOS_NORKIN[a][m]) + (a === "cadera" && v >= 0 && mov.columna || 0) + (a === "hombro" && v >= 0 && mov.hombroAncho || 0); s += Math.max(0, Math.abs(v) - tope); } return s; }
 const angulos = e => { const p = e.pose; return { tobillo:p[0] - (e.pie || 0), rodilla:p[0] - p[1], cadera:p[2] - p[1], hombro:p[3] + p[2], codo:p[4] - p[3] }; };
 const exceso = (e, mov) => excesoDe(angulos(e), mov);
 function optimos(nombre){
@@ -282,7 +303,7 @@ function listo(nombre){
 }
 function estadoEn(nombre, t){
   t = Math.max(0, Math.min(1, t)); const P = listo(nombre), k = Math.round(t * 1e6); if (P.ult && P.ult.k === k) return P.ult.e;
-  const e = cruda(P, t >= 1 ? 1 - 1e-9 : t, P.giro ? P.giro(t) : 0), mover = (dx, dy) => { const w = e.brazo2; if (w) e.brazo2 = { cod:{ x:w.cod.x + dx, y:w.cod.y + dy }, mun:{ x:w.mun.x + dx, y:w.mun.y + dy } }; e.tob = { x:e.tob.x + dx, y:e.tob.y + dy }; const o = e.otra; if (o) e.otra = { rod:{ x:o.rod.x + dx, y:o.rod.y + dy }, tob:{ x:o.tob.x + dx, y:o.tob.y + dy }, pie:o.pie, talon:{ x:o.talon.x + dx, y:o.talon.y + dy }, punta:{ x:o.punta.x + dx, y:o.punta.y + dy } }; };
+  const e = cruda(P, t >= 1 ? 1 - 1e-9 : t, P.giro ? P.giro(t) : 0), mover = (dx, dy) => { const w = e.brazo2; if (w) e.brazo2 = { cod:{ x:w.cod.x + dx, y:w.cod.y + dy }, mun:{ x:w.mun.x + dx, y:w.mun.y + dy } }; e.tob = { x:e.tob.x + dx, y:e.tob.y + dy }; if (e.barra) e.barra = { x:e.barra.x + dx, y:e.barra.y + dy }; const o = e.otra; if (o) e.otra = { rod:{ x:o.rod.x + dx, y:o.rod.y + dy }, tob:{ x:o.tob.x + dx, y:o.tob.y + dy }, pie:o.pie, talon:{ x:o.talon.x + dx, y:o.talon.y + dy }, punta:{ x:o.punta.x + dx, y:o.punta.y + dy } }; };
   const v = P.vuelos.find(q => t >= q.a && t < q.b);
   if (v){ const cm = promedio(segmentos(cadena(P.c, e.tob, e.pose, e.fb), e)), s = (t - v.a) * P.dur; mover(v.A.x + v.vx * s - cm.x, v.A.y + v.vy * s - g0 * s * s / 2 - cm.y); }
   e.cam = 0; if (P.cam){ e.cam = P.cam(t) - P.cam0; mover(-e.cam, 0); }
@@ -328,6 +349,6 @@ function fase(nombre){ const B = MOVIMIENTOS[nombre].busca, P = listo(nombre); i
 function explica(nombre){ const m = MOVIMIENTOS[nombre], a = angulos(estadoEn(nombre, fase(nombre))), t = "rodilla " + Math.round(a.rodilla) + "°, cadera " + Math.round(a.cadera) + "°, hombro " + Math.round(a.hombro) + "°";
   return m.busca ? (ObjetivoHML.aisla(nombre) ? "Técnica que más carga " + ObjetivoHML.zona(nombre) : "Técnica de menor esfuerzo") + " para tus medidas, ya aplicada en «Técnica ideal». En la posición que más exige: " + t + "." : "Técnica " + nota(nombre) + ": aquí el momento estático no decide qué es más eficiente."; }
 function topeTobillo(){ const k = estado.capacidad.tobillo_dorsiflexion; return k > 0 ? k : RANGOS_NORKIN.tobillo.dorsiflexion; }
-window.MotorHML = { FRICCION, agarra, evaluar, suelta, enRack, puntoCarga, rapido, estatico, topeTobillo, fase, explica, preparar, cruda, curva, curvaCiclo, repartoPies, ik:(dx, dy, a, b) => ikPierna(dx, dy, a, b), medidas, estadoEn, poseEn, puntos, segmentos, promedio, momentos, soportes, base, optimos, listo, raizReal, nota, angulos, excesoDe, cadena, tobDe, puntaDe, talonDe, piernaOtra, ikBrazo:brazoA, hombroDe, g0,
+window.MotorHML = { vaiven:nombre => vaiven(listo(nombre), MOVIMIENTOS[nombre]), FRICCION, agarra, evaluar, suelta, enRack, puntoCarga, rapido, estatico, topeTobillo, fase, explica, preparar, cruda, curva, curvaCiclo, repartoPies, ik:(dx, dy, a, b) => ikPierna(dx, dy, a, b), medidas, estadoEn, poseEn, puntos, segmentos, promedio, momentos, soportes, base, optimos, listo, raizReal, nota, angulos, excesoDe, cadena, tobDe, puntaDe, talonDe, piernaOtra, ikBrazo:brazoA, hombroDe, g0,
   duracion:n => listo(n).dur * 1000 };
 })();

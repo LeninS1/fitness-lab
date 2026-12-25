@@ -255,3 +255,12 @@ ventaja mecánica y proporciones como antes.
 | PMC9718689 | Límite: el FPPA explica poco del valgo 3D en algunos gestos |
 | PMC10458411 | Dirección de la fuerza en bench según el agarre |
 | Noteboom 2024, *Front Physiol* | Anchos de agarre en bench; solo resumen, no el texto completo |
+
+## Trayectoria de la barra en halterofilia (24 Dic 2026)
+
+| Fuente | Qué se usó |
+|---|---|
+| Hadi et al. 2012, PMC3737845 | Snatch, 69 kg, Mundial 2010: ángulos, tiempos, alturas y desplazamiento horizontal |
+| Nagao et al. 2019, PMC6628121 | Snatch, 61 levantadores: 7 cm atrás, 6 al frente, recepción a 12 cm; caída de 17 cm desde la cima |
+| Kipp y Meinerz, power clean | 6 cm atrás en el primer tirón, 7 al frente en el segundo; fallar se asocia con irse más al frente (15 cm) |
+| Patrones cinéticos del clean, ResearchGate 319532473 | Clean: 2 a 3 cm en el primer tirón y 7 a 17 en la recepción; solo resumen de búsqueda |

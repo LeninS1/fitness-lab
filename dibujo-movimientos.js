@@ -35,7 +35,7 @@ function implemento(g, X, pts, e, mov, W){
   // Cuerda o cable: del contacto en la mano al punto de donde sale la fuerza.
   const sale = mov.cable && mov.cable(pts), toma = pts[6] || m, cuerda = w => { p.linea(toma, sale, ORO, w || 2.5); };
   switch (tipo){
-    case "barra": { const z = MotorHML.enRack(mov, pts); barra(z === "frente" ? { x:h.x + .07, y:h.y + .04 } : z === "nuca" ? { x:h.x - .04, y:h.y + .05 } : punta); }; break;
+    case "barra": if (e.barra){ barra(e.barra); break; } { const z = MotorHML.enRack(mov, pts); barra(z === "frente" ? { x:h.x + .07, y:h.y + .04 } : z === "nuca" ? { x:h.x - .04, y:h.y + .05 } : punta); }; break;
     case "barraHombro": barra(e.pose[3] > 60 ? { x:h.x + .07, y:h.y + .04 } : { x:h.x - .04, y:h.y + .05 }); break;
     case "barraHombroCajon": barra({ x:h.x - .04, y:h.y + .05 }); { const b = MotorHML.estadoEn(e.guion, .45), P = MotorHML.cadena(c, b.tob, b.pose, 1), t = P[2].y - .09; p.caja(P[2].x - .36, 0, P[2].x + .14, t); } break;
     case "barraCodo": barra(pts[4]); break;
@@ -49,6 +49,7 @@ function implemento(g, X, pts, e, mov, W){
     case "cuerdaTrineo": { const x = sale.x; cuerda(3); p.linea({ x, y:.05 }, { x:x + .5, y:.05 }, GRIS, 8); p.caja(x + .05, .08, x + .45, .36, "rgba(199,210,224,.25)"); } break;
     case "ski": { p.linea({ x:.72, y:0 }, { x:.72, y:2.2 }, GRIS, 7); p.circulo({ x:.72, y:1.95 }, .17, TENUE, 3); cuerda(); p.linea({ x:-.25, y:-.01 }, { x:.8, y:-.01 }, GRIS, 5); } break;
     case "remo": { const y = .24; p.linea({ x:-1.25, y:.29 }, { x:.25, y }, TENUE, 7); p.linea({ x:-1.15, y:.28 }, { x:-1.15, y:0 }, TENUE, 5); p.circulo({ x:.95, y:.36 }, .27, GRIS, 4, "rgba(199,210,224,.12)"); p.linea({ x:.95, y:.09 }, { x:.95, y:0 }, TENUE, 5); p.linea({ x:sale.x, y:.36 }, sale, TENUE, 6); p.circulo(sale, .035, GRIS, 3); cuerda(); p.linea({ x:cad.x - .14, y:cad.y - .11 }, { x:cad.x + .12, y:cad.y - .11 }, GRIS, 8); p.linea({ x:.02, y:.14 }, { x:.24, y:.40 }, TENUE, 6); } break;
+    case "balonMed": p.circulo(e.barra || punta, .17, "#90979e", 3, "rgba(199,210,224,.25)"); break;
     case "balonPared": { const o = G.objeto, P = MotorHML.listo(e.guion), dur = P.dur, a = P.ts[o.suelta], b = P.ts[o.coge], x = m.x + .55; const xp = objetoPared(e.guion), t = e.t; let q = { x:m.x + .10 * Math.max(0, u.x) + .03, y:m.y + .11 * (u.y > 0 ? 1 : .6) };
         if (!e.real && t > a && t < b){ const A = balonEn(e.guion, a), B = balonEn(e.guion, b), T = (b - a) * dur, s = (t - a) * dur, tm = T / 2; const v = (B.y - A.y) / T + 9.81 * T / 2; q = { x:s < tm ? A.x + (xp - .15 - A.x) * s / tm : xp - .15 + (B.x - xp + .15) * (s - tm) / tm, y:A.y + v * s - 4.905 * s * s }; }
         p.linea({ x:xp, y:0 }, { x:xp, y:o.meta + .35 }, TENUE, 6); p.linea({ x:xp - .03, y:o.meta - .15 }, { x:xp - .03, y:o.meta + .15 }, ORO, 5); p.texto(o.meta.toFixed(2) + " m", { x:xp - .08, y:o.meta }, "right"); p.circulo(q, .15, ORO, 3, "rgba(245,197,24,.20)"); } break;

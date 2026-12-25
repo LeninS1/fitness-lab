@@ -52,7 +52,7 @@ const brazosDe = {
   compAirSquat:(p3, s) => [5 + 77 * s, 11 + 77 * s],        // contrapeso al frente
   compFrontSquat:p3 => [100 + p3 * 0.4, 245 + p3 * 0.4],    // rack
   compMbClean:p3 => [100 + p3 * 0.4, 245 + p3 * 0.4],
-  compOverheadSquat:p3 => [179 - p3, 183 - p3]              // en línea sobre la cabeza
+  compOverheadSquat:() => [179, 183]              // brazo vertical: la barra no se va al frente al bajar
 };
 /* Tronco que deja el CM del sistema en xObjetivo. Inclinar el tronco
    siempre lo lleva al frente: basta bisección. */

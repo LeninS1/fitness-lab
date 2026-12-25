@@ -64,6 +64,15 @@ La carga entra al equilibrio y a los momentos, así que la postura ideal cambia 
 
 Cadencias, velocidades, largos de paso y de salto; sin peso escrito, todo se calcula con el peso del cuerpo (BW); solo en trineo se supone un empuje de 45% del peso corporal y un jalón de 35%, porque sin fuerza no hay postura; flexión de columna sumada a la cadera (25° en salidas del suelo, 45° en remo, burpee, abdominales y bicicleta); umbrales de 0.15 g y 35°.
 
+## Objetivo vertical: la carga no avanza (Lenin, 24 Dic 2026)
+
+- **Principio:** si el objetivo es vertical (snatch, clean, jerk, press, sentadilla, peso muerto), la carga no debe avanzar, porque avanzar obliga a regresar y eso es gasto extra. Vale para barra, mancuerna, kettlebell y balón.
+- **Qué fallaba:** la búsqueda minimiza el momento en posiciones quietas y no veía ese gasto; y en halterofilia se escribían los ángulos del cuerpo, así que la barra quedaba donde cayera: de 24 a 50 cm de lado a lado.
+- **Ahora:** en halterofilia manda la trayectoria de la barra y el cuerpo se resuelve para llevarla. En los demás, la búsqueda cobra 8 N·m por cada centímetro de vaivén arriba de 2 (decisión HML).
+- **No es cero:** los levantadores de élite la acercan de 3.6 a 7 cm para librar las rodillas, la regresan de 2 a 6 en la extensión y la reciben de 3.5 a 12 atrás (PMC3737845, PMC6628121). La ideal usa 5 cm.
+- **No aplica** a swings, curls, elevaciones, remos con mancuerna, saltos, cable ni desplazamientos: ahí el arco o el avance es el gesto.
+- **Alturas medidas** en esos estudios: desde la posición de salida, no desde el suelo.
+
 ## Vista de frente (24 Dic 2026, frente-base.js, frente-ideal.js, frente-real.js, frente-panel.js)
 
 El video es 2D y el cuerpo se mueve en 3D: de perfil se mide cuánto se flexiona; de frente, hacia dónde se van rodillas, cadera, tronco, brazos y peso.
