@@ -20,7 +20,7 @@ function lienzo(cv){ const r = cv.getBoundingClientRect(), dp = window.devicePix
 const mitadBarra = P => Math.max(Math.abs(P.L.mun.z), Math.abs(P.R.mun.z), .3) + .26;
 function encuadre(W, H, dp, extra){ let z = .42, y1 = .4, y0 = 0; const T = ESLABONES[3].len / 100; I.recorrer().S.forEach(q => { for (const k of B.LADOS) for (const n in q.P[k]){ const p = q.P[k][n]; if (!p || !isFinite(p.y)) continue; z = Math.max(z, Math.abs(p.z) + .08); y1 = Math.max(y1, p.y + (n === "hom" ? T * .62 : .06)); } if (conBarra()){ z = Math.max(z, mitadBarra(q.P) + .05); const n = EN[origenCarga(movimientoActual())] || "mun"; y1 = Math.max(y1, q.P.L[n].y + .26); } });
   if (extra) extra.forEach(p => { z = Math.max(z, Math.abs(p.z) + .08); y1 = Math.max(y1, p.y + .06); });
-  const esc = Math.min((W - 24 * dp) / (2 * z), (H - 58 * dp - 44 * dp) / (y1 - y0)), oy = H - 44 * dp - Math.max(0, (H - 102 * dp - (y1 - y0) * esc) / 2) * .6, X = p => ({ x:W / 2 + p.z * esc, y:oy - p.y * esc }); X.esc = esc; return X; }
+  const esc = Math.max(0, Math.min((W - 24 * dp) / (2 * z), (H - 58 * dp - 44 * dp) / (y1 - y0))), oy = H - 44 * dp - Math.max(0, (H - 102 * dp - (y1 - y0) * esc) / 2) * .6, X = p => ({ x:W / 2 + p.z * esc, y:oy - p.y * esc }); X.esc = esc; return X; }
 const tipo = () => { const m = movimientoActual(), i = m.impl || m.dibujo || ""; return i; };
 const conBarra = () => !fuerzaAnulada() && !soloCuerpo() && /^(barra|barraHombro|barraCadera|barraCodo|bancaBarra|bancoAtrasBarra|barraAgarre|banco)$/.test(tipo());
 const EN = { hombro:"hom", cadera:"cad", codo:"cod" };

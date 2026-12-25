@@ -6,7 +6,7 @@
 <title>Panel de análisis · MECHANICS LAB</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>[hidden]{display:none!important}
   /* Simetría (24 Dic 2026): una misma altura para todos los controles; lo
      que no hace pareja ocupa la fila completa, sin casillas sueltas. */
@@ -166,19 +166,19 @@
 </style>
 <style>
   /* Ficha de la simulación: de dónde sale lo que se ve */
-  html #infoIdeal{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;margin:0;border:0;border-radius:50%;background:var(--elegido);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3}
+  html #infoIdeal{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;margin:0;border:0;border-radius:50%;background:#f3f7fc;color:#0e2650;display:flex;align-items:center;justify-content:center;z-index:3}
   html #infoIdeal[hidden]{display:none}
   html #infoIdeal::before{content:"";position:absolute;inset:-7px;border-radius:50%} /* área de toque de 44 px */
-  html #infoIdeal.aviso::after{content:"";position:absolute;top:-2px;right:-2px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:#e08a00;border:2px solid var(--pantalla)}
-  #infoIdealHoja{position:absolute;top:48px;right:10px;width:min(340px,calc(100% - 20px));max-height:calc(100% - 58px);overflow-y:auto;box-sizing:border-box;padding:14px 16px;background:#fff;color:var(--text);border:1px solid var(--borde);border-radius:3px;box-shadow:0 6px 20px rgba(16,35,60,.22);font-size:12.5px;line-height:1.45;z-index:4}
+  html #infoIdeal.aviso::after{content:"";position:absolute;top:-2px;right:-2px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:#ffb547;border:2px solid var(--pantalla)}
+  #infoIdealHoja{position:absolute;top:48px;right:10px;width:min(340px,calc(100% - 20px));max-height:calc(100% - 58px);overflow-y:auto;box-sizing:border-box;padding:14px 16px;background:#235499;color:var(--text);border:1px solid var(--borde);border-radius:14px;box-shadow:0 10px 30px rgba(5,14,30,.45);font-size:12.5px;line-height:1.45;z-index:4}
   #infoIdealHoja[hidden]{display:none}
   #infoIdealHoja b.t{display:block;font-size:13.5px;font-weight:600;margin-bottom:8px}
   #infoIdealHoja dl{display:grid;grid-template-columns:max-content 1fr;gap:5px 12px;margin:0}
   #infoIdealHoja dt{color:var(--muted)} #infoIdealHoja dd{margin:0}
   #infoIdealHoja p{margin:10px 0 0;padding-top:9px;border-top:1px solid var(--line)}
-  #infoIdealHoja p.av{color:#7a4600}
+  #infoIdealHoja p.av{color:#ffc875}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicy">
+<link rel="stylesheet" href="estilo.css?v=24dicz">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
@@ -190,9 +190,10 @@
     <a href="analisis-vectorial.html">Análisis Vectorial</a>
   </nav>
 </header>
+<div class="titular"><h2><span id="titular"></span> <em id="titularResto"></em></h2><p id="titularNota"></p></div>
 <main>
   <section>
-    <div class="card" style="height:calc(100vh - 56px);overflow-y:auto;box-sizing:border-box">
+    <div class="card" style="height:calc(100vh - var(--franja));overflow-y:auto;box-sizing:border-box">
       <input type="file" id="archivo" accept="video/mp4,video/quicktime,video/*" hidden>
       <div class="fila-carga">
         <button id="seleccionarArchivo">Seleccionar archivo</button>
@@ -273,7 +274,7 @@
     </div>
   </section>
   <section>
-    <div id="tablero" style="display:grid;grid-template-columns:300px 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;height:calc(100vh - 56px)">
+    <div id="tablero" style="display:grid;grid-template-columns:300px 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;height:calc(100vh - var(--franja))">
     <div class="card" style="margin:0;overflow-y:auto;min-height:0">
       <h3>Cinemática</h3>
       <div class="nums" id="numsCinematica" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="num"><b style="color:inherit">—</b><span>CM horizontal</span></div><div class="num"><b style="color:inherit">—</b><span>CM altura</span></div><div class="num"><b style="color:inherit">—</b><span>Velocidad CM x</span></div><div class="num"><b style="color:inherit">—</b><span>Velocidad CM y</span></div><div class="num"><b style="color:inherit">—</b><span>Aceleración CM</span></div><div class="num"><b style="color:inherit">—</b><span>Vel. angular cadera</span></div><div class="num"><b style="color:inherit">—</b><span>Vel. angular rodilla</span></div><div class="num"><b style="color:inherit">—</b><span>Vel. angular tobillo</span></div><div class="num"><b style="color:inherit">—</b><span>Acel. angular rodilla</span></div></div>
@@ -315,15 +316,15 @@
 <div id="contraste" hidden style="line-height:1.5;font-size:13px;margin-top:12px;padding-top:12px;border-top:1px solid #b9cbdf;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=24dicy"></script>
-<script src="lector-video.js?v=24dicy"></script>
-<script src="apoyos.js?v=24dicy"></script>
-<script src="movimientos.js?v=24dicy"></script>
-<script src="biblioteca-movimientos.js?v=24dicy"></script>
-<script src="graficas.js?v=24dicy"></script>
-<script src="cinetica-hml.js?v=24dicy"></script>
-<script src="frente-base.js?v=24dicy"></script>
-<script src="frente-panel.js?v=24dicy"></script>
+<script src="perfil-atleta.js?v=24dicz"></script>
+<script src="lector-video.js?v=24dicz"></script>
+<script src="apoyos.js?v=24dicz"></script>
+<script src="movimientos.js?v=24dicz"></script>
+<script src="biblioteca-movimientos.js?v=24dicz"></script>
+<script src="graficas.js?v=24dicz"></script>
+<script src="cinetica-hml.js?v=24dicz"></script>
+<script src="frente-base.js?v=24dicz"></script>
+<script src="frente-panel.js?v=24dicz"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const video = $("v"); let v = video, ideal = null; // en modo ideal, v es un reproductor simulado
@@ -453,7 +454,7 @@ function controlCalidad(){
 function pintarCalidad(){
   const el=$("calidad"); el.textContent=""; if(ideal){ fichaIdeal(); return; }
   const q=controlCalidad(); if(!q) return;
-  const col={ok:"#12693a",aviso:"#7a4600",falla:"#b0183d",sd:"#38506b"}, pre={ok:"Bien",aviso:"Aviso",falla:"Falla",sd:"Sin dato"};
+  const col={ok:"#5fe09a",aviso:"#ffc875",falla:"#ffa6b3",sd:"#a9bdd6"}, pre={ok:"Bien",aviso:"Aviso",falla:"Falla",sd:"Sin dato"};
   const t=document.createElement("b"); t.textContent="Control de Calidad: "+q.estado;
   t.style.color=q.estado==="Apto"?col.ok:q.estado==="No comparable"?col.falla:col.aviso; el.appendChild(t);
   for(const x of q.r){ const d=document.createElement("div"), b=document.createElement("span");
@@ -1405,6 +1406,14 @@ usarPerfil(null);
 if(!enlacePerfil.restaurar()){ const d=PerfilAtleta.sesion.leer("manual"); if(d){ $("masa").value=d.masa??""; $("sexo").value=d.sexo??""; $("tibia").value=d.tibia??""; } }
 if(new URLSearchParams(location.search).get("ver")==="ideal") addEventListener("load",()=>$("reproducirIdeal").click()); // «Gráficas en el Panel», desde Análisis Vectorial
 { const s=PerfilAtleta.sesion.leer("seleccion"); if(s&&MovimientosHML[s.mov]){ $("movimiento").value=s.mov; $("movimiento").dispatchEvent(new Event("change")); if(s.kg>0) $("carga").value=s.kg; if(s.en) $("cargaEn").value=s.en; } }
+/* Titular: qué movimiento es y qué hay de él, en una frase. */
+function pintarTitular(){
+  const m=$("movimiento").value, n=frames.length&&!ideal?(window.__repsHML||[]).length:0, pon=(id,t)=>{ if($(id).textContent!==t) $(id).textContent=t; };
+  pon("titular",m?MovimientosHML[m].nombre+".":"Panel de análisis.");
+  pon("titularResto",ideal?"Técnica ideal en simulación.":analizando?"Midiendo el video…":n?(n===1?"1 repetición medida.":n+" repeticiones medidas."):frames.length?"Video medido, sin repeticiones claras.":"Sube un video para medirlo.");
+  pon("titularNota",[perfilActual?PerfilAtleta.corto(perfilActual.nombre):"Sin perfil",+$("masa").value>0?"Cuerpo "+$("masa").value+" kg":"",cargaKg()>0?"Carga "+cargaKg()+" kg":"Sin carga declarada",$("distancia").value?"Cámara a "+$("distancia").value+" m":""].filter(Boolean).join("  ·  "));
+}
+pintarTitular(); setInterval(pintarTitular,400);
 for(const id of ["movimiento","carga","cargaEn","masa","sexo","tibia"]) for(const ev of ["input","change"]) $(id).addEventListener(ev,guardarSeleccion);
 // Las gráficas solo se repintan si algo cambió: con todos los cuadros
 // del video, repintarlas siempre traba la página.

@@ -190,3 +190,93 @@ html .paneles .escena .rotulo:has(+.escenaBotones #medidasBase:disabled){right:6
 @media(max-width:640px){html .paneles.solo[data-plano="dos"]{grid-template-columns:minmax(0,1fr)!important}}
 /* Laptop, con perfil cargado: las medidas con decimal caben en su recuadro */
 @media(min-width:1221px) and (max-width:1450px){html #colsCuerpo input{padding-left:1px!important;padding-right:1px!important;letter-spacing:-.04em}}
+
+/* ===== Aspecto moderno (24 Dic 2026) =====
+   Azul noche con luz, bloques translúcidos de esquina amplia, un titular que
+   dice lo importante y cifras grandes y ligeras. El dorado sigue siendo solo
+   la marca y los resultados; el color de dato, solo la parte del cuerpo. */
+:root{--bg:#3f73b8;--pantalla:#14376b;--accent:#2563eb;--radius:18px;--r2:10px;--franja:150px;color-scheme:dark}
+:root,.card,.bloque,.card.claro{
+  --surface:#1b4583;--surface2:rgba(255,255,255,.07);--line:rgba(255,255,255,.09);--borde:rgba(255,255,255,.2);
+  --boton:rgba(255,255,255,.1);--boton2:rgba(255,255,255,.18);--elegido:#f3f7fc;--text:#f3f7fc;--muted:#c3d3e8;--faint:#a9bdd8}
+html{background:#3565a8}
+html body{background:none}
+html body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(60vw 50vh at 78% -8%,rgba(140,190,255,.55),transparent 70%),
+  radial-gradient(50vw 55vh at 8% 12%,rgba(96,154,232,.5),transparent 72%),
+  radial-gradient(60vw 50vh at 60% 110%,rgba(110,170,235,.35),transparent 70%),
+  linear-gradient(180deg,#4176bf 0%,#386aaf 45%,#2f5d9f 100%)}
+html header{background:none;padding:10px 20px;min-height:56px}
+html h1,html h1 .hml{font-weight:600;letter-spacing:-.01em}
+html .dimensiones{align-self:center;margin-left:auto;background:rgba(18,48,94,.55);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:4px;gap:2px}
+html .dimensiones a{min-height:32px;padding:0 16px;border-radius:999px;color:#e3edfa}
+html .dimensiones a:hover{background:rgba(255,255,255,.08)}
+html .dimensiones a.activa{background:#f3f7fc;color:#0e2650;box-shadow:none}
+html .dimensiones a:focus-visible{outline-offset:1px}
+/* Titular */
+.titular{padding:6px 20px 14px}
+.titular h2{margin:0;font-size:30px;line-height:1.15;font-weight:500;letter-spacing:-.025em;color:#fff}
+.titular em{font-style:normal;font-weight:400;color:#d3e4fb}
+.titular p{margin:4px 0 0;min-height:19px;font-size:13px;color:#e3edfa;white-space:pre-wrap}
+/* Bloques */
+html .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+html .card.claro{background:#1b4583;box-shadow:none;border-color:rgba(226,186,85,.38)}
+html h3{font-size:14px;font-weight:600;letter-spacing:-.005em}
+html main{padding-top:0}
+/* Controles */
+html button,html a.irPanel{border-radius:var(--r2)}
+html button.sec{background:var(--boton);border:1px solid transparent}
+html button:not(.sec):not(.modo *):hover:not(:disabled){background:#1d55d0}
+html .modo{background:rgba(255,255,255,.07);border-color:transparent;border-radius:var(--r2)}
+html .modo button{border-radius:8px}
+html .modo button.on,html main .modo button.on:hover{background:#f3f7fc;color:#0e2650}
+html main button.sec.on{border-color:rgba(255,255,255,.35);background:var(--boton2)}
+html input:not([type=range]):not([type=checkbox]):not(.recorteBarra *),html select{border-radius:var(--r2)!important;background-color:var(--surface2);border-color:var(--line)}
+html select option,html select optgroup{background:#1b4583;color:#f3f7fc}
+html ::placeholder{color:#b3c6e0}
+html :is(button,input,select,a):focus-visible{outline-color:#9cc4ff}
+html label:not(.fuerzaNums label):not(.rm label){border-radius:8px}
+html label:has(input:checked){background:rgba(255,255,255,.12);border-color:transparent}
+html label:hover{border-color:var(--borde)}
+html label input[type=checkbox]{border-radius:999px;background:rgba(255,255,255,.22)}
+html label input[type=checkbox]:checked{background:var(--accent)}
+/* Pantallas */
+html .escena,html main .escena:has(>canvas:first-child),html #mecanismo{background:var(--pantalla);border-color:var(--line)!important;border-radius:14px!important}
+html #sinVideo{background:var(--pantalla);color:#b0c2d9}
+html main .rotulo{color:#f3f7fc}html main .rotulo small{color:#a9bdd6}
+html main #cmToggle{background:rgba(255,255,255,.1);border-color:transparent;color:#d5e0ee}
+html main #cmToggle[aria-pressed="true"]{background:#f3f7fc;border-color:#f3f7fc;color:#0e2650}
+html main .escenaBotones button{border-color:transparent}
+/* Datos */
+html .nums .num b{font-size:13.5px}
+html main .eficacia .num b,html main .cmGrid .num b{font-weight:400;letter-spacing:-.02em}
+html .repartoBarra{border-radius:999px;height:14px}
+html main .cardTabla tbody tr:hover{background:rgba(255,255,255,.04)}
+html main .cardTabla .valBox,html #tablaFrente .valBox,html main .cardTabla table td input[type=number]{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.08);border-radius:8px!important}
+html .colRiel{background:rgba(255,255,255,.1);border-radius:999px}html .colLleno{border-radius:999px}html .colTope{background:#0e2650}
+html main .punto[style*="#dcdfe2"],html main .punto[style*="#e8eaec"]{background:#dcdfe2!important}
+html main .punto[style*="#1aa6b7"]{background:#2ec4d6!important}html main .punto[style*="#5c80f2"]{background:#86a2ff!important}
+html main .punto[style*="#72b02f"]{background:#8fd14f!important}html main .punto[style*="#dc3d55"]{background:#ff6077!important}
+html main .punto[style*="#b36be0"]{background:#c98bf2!important}html main .punto[style*="#a78bfa"]{background:#b7a0ff!important}
+html main .aviso{color:#ffc875}
+/* Resultado: dorado de marca */
+html main #verVeredicto,html .acciones a:not(.sec){background:var(--dorado-claro);color:#0e2650}
+html main #verVeredicto:hover:not(:disabled),html .acciones a:not(.sec):hover{background:#f0cd74}
+html #veredicto{background:rgba(5,14,30,.72)!important}
+html #veredicto>div{background:#1b4583!important;color:#f3f7fc!important;border:1px solid rgba(226,186,85,.45)!important;border-radius:22px!important}
+html #contraste{border-color:var(--line)!important}
+/* Inicio */
+html .banner{background:none;border:0;padding:56px 24px 30px}
+html .apertura h2{color:#fff;font-weight:500}html .apertura p{color:#e3edfa}
+html .acciones a{border-radius:999px;padding:12px 22px}
+html .acciones a.sec{background:#1b4583;border-color:rgba(255,255,255,.14)}html .acciones a.sec:hover{background:#235499}
+html .ejemplo{border:1px solid var(--line);border-radius:22px;padding:16px}
+html .bloque{border:1px solid var(--line);border-radius:22px;margin-bottom:14px}
+html .apertura+.bloque{border-top:1px solid var(--line)}
+html .bloque .foto{background:rgba(255,255,255,.1);border-color:transparent}
+@media(max-width:900px){.titular{padding:4px 16px 12px}.titular h2{font-size:24px}}
+@media(max-width:640px){html header{padding:10px 12px 6px}html .dimensiones{margin:0}html .dimensiones a{min-height:36px;padding:0 6px}.titular h2{font-size:22px}html .card{padding:14px 12px}html .cardTabla{padding:14px 8px}html .banner{padding:34px 16px 14px}}
+html #completar select{padding:0 2px 0 6px;letter-spacing:-.02em}
+html main input[type=range]:not(.recorteBarra *){accent-color:#7db8ff}
+@media(min-width:1221px) and (max-width:1450px){html .card{padding:14px 12px}html main .cardTabla tbody td:first-child{font-size:11.5px;letter-spacing:-.02em}html #tablaFrente th{letter-spacing:-.03em!important}}
+@media(max-width:640px){html main .cmp td:first-child{white-space:normal;letter-spacing:-.02em;line-height:1.25}}

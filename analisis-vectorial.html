@@ -6,7 +6,7 @@
 <title>Análisis Vectorial · MECHANICS LAB</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 
   :root{
@@ -502,7 +502,7 @@
   .cmp th{font-size:10px;border-top:0;letter-spacing:.02em;text-transform:none}
   .cmp td{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-variant-numeric:tabular-nums;color:var(--text)}
   .cmp th:first-child,.cmp td:first-child{text-align:left;font-family:Inter,sans-serif;font-size:11px;color:var(--muted);width:25%}
-  .cmp tr.dif td:not(:first-child){font-weight:800}.cmp td.mayor{color:#7a4600}
+  .cmp tr.dif td:not(:first-child){font-weight:800}.cmp td.mayor{color:#ffc875}
   .paneles.solo{grid-template-columns:1fr}.paneles.solo .real{display:none}
   .paneles[data-plano="perfil"] .frente,.paneles[data-plano="frente"] .perfil{display:none}.paneles.solo[data-plano="dos"]{grid-template-columns:1fr 1fr}
   .paneles:not(.solo)[data-plano="dos"]{grid-template-rows:1fr 1fr}.paneles:not(.solo)[data-plano="dos"] .escena{min-height:250px}
@@ -755,7 +755,7 @@
   @media(min-width:1221px) and (max-width:1450px){.colv{--n:10.5px}.colNombre{font-size:10.5px;letter-spacing:-.02em}.consola{gap:8px}.fuerzaBloque{gap:10px}.fuerzaLado{width:92px}}
   @media(max-width:640px){.consola{flex-direction:column;gap:14px}.fuerzaZona{border-left:0;border-top:1px solid var(--line);padding:10px 0 0;max-width:270px}.colNombre{font-size:9.5px;letter-spacing:-.03em}.colMax,.colMin{left:calc(50% + 12px);font-size:8px}.colRiel{width:16px}.fuerzaLado{flex:1;max-width:200px}main .consola input[type=number]{font-size:11px;max-width:38px}}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicy">
+<link rel="stylesheet" href="estilo.css?v=24dicz">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
@@ -767,6 +767,7 @@
     <a href="analisis-vectorial.html" class="activa" aria-current="page">Análisis Vectorial</a>
   </nav>
 </header>
+<div class="titular"><h2><span id="titular"></span> <em id="titularResto"></em></h2><p id="titularNota"></p></div>
 <main>
   <div class="col colIzq">
   <section class="card claro">
@@ -984,16 +985,16 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dicy"></script>
-<script src="apoyos.js?v=24dicy"></script>
-<script src="movimientos.js?v=24dicy"></script>
-<script src="frente-base.js?v=24dicy"></script>
-<script src="objetivo.js?v=24dicy"></script>
-<script src="biblioteca-movimientos.js?v=24dicy"></script>
-<script src="motor-movimientos.js?v=24dicy"></script>
-<script src="dibujo-movimientos.js?v=24dicy"></script>
-<script src="graficas.js?v=24dicy"></script>
-<script src="tecnica-ideal.js?v=24dicy"></script>
+<script src="perfil-atleta.js?v=24dicz"></script>
+<script src="apoyos.js?v=24dicz"></script>
+<script src="movimientos.js?v=24dicz"></script>
+<script src="frente-base.js?v=24dicz"></script>
+<script src="objetivo.js?v=24dicz"></script>
+<script src="biblioteca-movimientos.js?v=24dicz"></script>
+<script src="motor-movimientos.js?v=24dicz"></script>
+<script src="dibujo-movimientos.js?v=24dicz"></script>
+<script src="graficas.js?v=24dicz"></script>
+<script src="tecnica-ideal.js?v=24dicz"></script>
 <script>
 /* Los dos mecanismos se pintan en pantalla clara. */
 for (const id of ["mecanismo", "mecReal"]) GraficasHML.pantallaClara(document.getElementById(id));
@@ -3429,7 +3430,7 @@ function sincronizarCM(){
   else {
     const margen = Math.min(manda.x - cm.base[0], cm.base[1] - manda.x);
     ap.textContent = margen >= 0 ? "dentro, a " + cms(margen) : "fuera por " + cms(-margen);
-    ap.style.color = margen >= 0 ? "#12693a" : "#b0183d";
+    ap.style.color = margen >= 0 ? "#5fe09a" : "#ffa6b3";
   }
   const c = cambioCM;
   $("cmDelta").textContent = cm.cuerpo && c.inicio
@@ -3602,6 +3603,9 @@ function sincronizarOptUI(){
   if (!$("zonas").children.length) $("zonas").innerHTML = ObjetivoHML.ARTS.map(n => '<button type="button" data-zona="' + n + '">' + n[0].toUpperCase() + n.slice(1) + "</button>").join("");
   $("zonas").querySelectorAll("button").forEach(b => { const n = b.dataset.zona, on = n === z; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.disabled = !on && !!R && !(R[n] > .03); b.title = b.disabled ? "Aquí casi no trabaja" : ""; });
   const vivos = R ? ObjetivoHML.ARTS.filter(n => R[n] >= .01).sort((a, b) => R[b] - R[a]) : [], firma = vivos.map(n => n + Math.round(R[n] * 100)).join() + mo + z + (R ? "" : ObjetivoHML.motivo(k));
+  { const lider = vivos[0], art = { tobillo:"El tobillo", rodilla:"La rodilla", cadera:"La cadera", hombro:"El hombro", codo:"El codo" }; // titular: el movimiento y quién lo mueve
+    $("titular").textContent = movimientoActual().nombre.split(" · ")[0] + "."; $("titularResto").textContent = lider ? art[lider] + " hace el " + Math.round(R[lider] * 100) + " % del trabajo." : "";
+    $("titularNota").textContent = [soloCuerpo() ? "Peso corporal" : estado.F > 0 && estado.modo === "peso" ? "Carga " + Math.round(estado.F * 10) / 10 + " kg" : "Sin carga", estado.masaKg > 0 ? "Cuerpo " + Math.round(estado.masaKg * 10) / 10 + " kg" : "", mo === "aislamiento" ? "Aislamiento" : "Rendimiento"].filter(Boolean).join("  ·  "); }
   if ($("reparto").dataset.firma !== firma){ $("reparto").dataset.firma = firma; const C = GraficasHML.COLOR, col = n => GraficasHML.sobreClaro(C[{ tobillo:"pie", rodilla:"tibia", cadera:"femur", hombro:"tronco", codo:"codo" }[n]]);
     $("repartoBarra").innerHTML = vivos.map(n => '<i style="width:' + R[n] * 100 + "%;background:" + col(n) + '"></i>').join("");
     $("repartoLista").innerHTML = R ? vivos.map(n => '<span class="' + (mo === "aislamiento" && n === z ? "meta" : "") + '"><i style="background:' + col(n) + '"></i>' + n[0].toUpperCase() + n.slice(1) + " " + Math.round(R[n] * 100) + " %</span>").join("")
@@ -3831,12 +3835,12 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="variables.js?v=24dicy"></script>
-<script src="frente-ideal.js?v=24dicy"></script>
-<script src="frente-pantalla.js?v=24dicy"></script>
-<script src="lector-video.js?v=24dicy"></script>
-<script src="tecnica-real.js?v=24dicy"></script>
-<script src="frente-real.js?v=24dicy"></script>
-<script src="ciclo-ideal.js?v=24dicy"></script>
+<script src="variables.js?v=24dicz"></script>
+<script src="frente-ideal.js?v=24dicz"></script>
+<script src="frente-pantalla.js?v=24dicz"></script>
+<script src="lector-video.js?v=24dicz"></script>
+<script src="tecnica-real.js?v=24dicz"></script>
+<script src="frente-real.js?v=24dicz"></script>
+<script src="ciclo-ideal.js?v=24dicz"></script>
 </body>
 </html>

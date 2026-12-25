@@ -8,21 +8,20 @@
 const COLOR = { tronco:"#dcdfe2", brazo:"#1aa6b7", antebrazo:"#5c80f2", femur:"#72b02f", tibia:"#dc3d55", pie:"#b36be0",
   hombro:"#dcdfe2", codo:"#1aa6b7", cadera:"#72b02f", rodilla:"#dc3d55", tobillo:"#b36be0",
   bien:"#1d4a80", mal:"#cf4f00", a:"#1d4a80", b:"#7a96b8", c:"#cf4f00", /* lo que no es parte del cuerpo */ neutro:"#dcdfe2" };
-const T = { fondo:"#eef3f9", borde:"#b9cbdf", rejilla:"#d8e3ef", cero:"#8aa3bf", tinta:"#10233c", suave:"#435a73", tenue:"#5c7087" };
-/* Las pantallas (gráficas y mecanismos) son claras. Cada color se declara una
-   vez, en su tono para fondo oscuro (video, lecturas), y aquí se pasa al tono
-   de la misma familia que se lee sobre claro. */
-const TINTA = { "#dcdfe2":"#38495c", "#e8eaec":"#38495c", "#ffffff":"#1c3452", "#fff":"#1c3452", "#f2f3f4":"#1c3452", "#cfd3d7":"#33475f", "#a3a9af":"#6b7d90",
-  "#c9cdd1":"#61768d", "#90979e":"#6b7d90", "#5a6168":"#7f93a8", "#141517":"#eef3f9", "#1aa6b7":"#00899c", "#7fcad4":"#5fb0bb", "#5c80f2":"#3f62dc", "#72b02f":"#4f8a10", "#a5cf7a":"#8fb868",
-  "#dc3d55":"#c4204a", "#e98a97":"#e0808f", "#b36be0":"#9440cc", "#cfa3ec":"#bd8fdc", "#a78bfa":"#6d4fd0", "#2f9e6b":"#1f8757", "#22c55e":"#18a04a", "#f5c518":"#e3b000",
-  "#ff2222":"#e01b24", "#ff5a5a":"#d92d3a", "#ff6b6b":"#c9202c", "#22d3ee":"#0a8fa8" };
-const TINTA_RGB = [[[199,210,224],[58,82,110],1.25], [[139,152,169],[70,104,146],1.3], [[230,235,242],[58,82,110],1], [[255,255,255],[28,52,82],1], [[0,0,0],[255,255,255],1], [[245,197,24],[56,73,92],1], [[255,90,90],[201,32,44],1], [[255,34,34],[224,27,36],1]];
+const T = { fondo:"#14376b", borde:"rgba(255,255,255,.09)", rejilla:"rgba(255,255,255,.07)", cero:"rgba(255,255,255,.26)", tinta:"#f3f7fc", suave:"#bccde4", tenue:"#a9bdd8" };
+/* Las pantallas (gráficas y mecanismos) son azul profundo (24 Dic 2026). Cada
+   color se declara una vez, y aquí se pasa al tono de la misma familia que se
+   lee sobre ese fondo; el video usa el color declarado. */
+const TINTA = { "#141517":"#14376b", "#5a6168":"#8197b4", "#90979e":"#9db0c9", "#a3a9af":"#a9bdd6", "#c9cdd1":"#b4c4d8", "#1aa6b7":"#2ec4d6", "#5c80f2":"#86a2ff", "#72b02f":"#8fd14f",
+  "#dc3d55":"#ff7688", "#e98a97":"#ffadb8", "#b36be0":"#c98bf2", "#a78bfa":"#b7a0ff", "#a5cf7a":"#c6eba0", "#2f9e6b":"#4ccf92", "#22c55e":"#3ddc7f", "#f5c518":"#ffd34d", "#ff2222":"#ff6060",
+  "#1d4a80":"#7db8ff", "#12315a":"#ffffff", "#7a96b8":"#9fb6d3", "#cf4f00":"#ff9d57", "#7a4600":"#ffc875", "#51606f":"#a9bdd6", "#6b7d90":"#a9bdd6", "#d92d20":"#ff5a52", "#8b98a9":"#9db0c9" };
+const TINTA_RGB = [];
 function sobreClaro(c){
   if (typeof c !== "string") return c; const k = c.toLowerCase(); if (TINTA[k]) return TINTA[k];
   const m = k.match(/^rgba\(([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)\)$/); if (!m) return c;
   const r = TINTA_RGB.find(([a]) => a.every((v, i) => v === +m[i + 1])); return r ? "rgba(" + r[1].join(",") + "," + Math.min(1, m[4] * r[2]).toFixed(3) + ")" : c;
 }
-/* Deja un lienzo listo para pantalla clara: todo lo que se pinte en él pasa por sobreClaro. */
+/* Deja un lienzo listo para la pantalla del sitio: todo lo que se pinte en él pasa por sobreClaro. */
 function pantallaClara(cv){
   const g = cv.getContext("2d"), P = CanvasRenderingContext2D.prototype; if (g.pantallaClara) return g; g.pantallaClara = true;
   for (const k of ["fillStyle", "strokeStyle"]){ const d = Object.getOwnPropertyDescriptor(P, k); Object.defineProperty(g, k, { get(){ return d.get.call(this); }, set(v){ d.set.call(this, sobreClaro(v)); } }); }
@@ -47,7 +46,7 @@ function dibujar(cv, o){
   const g = cv.getContext("2d"), caja = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, W = Math.max(160, caja.width), H = Math.max(80, caja.height);
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.textBaseline = "alphabetic"; g.setLineDash([]);
-  g.fillStyle = T.fondo; g.beginPath(); g.roundRect(.5, .5, W - 1, H - 1, 2); g.fill(); g.strokeStyle = T.borde; g.lineWidth = 1; g.stroke();
+  g.fillStyle = T.fondo; g.beginPath(); g.roundRect(.5, .5, W - 1, H - 1, 14); g.fill(); g.strokeStyle = T.borde; g.lineWidth = 1; g.stroke();
   const M = 12, letra = (peso, t) => { g.font = peso + " " + t + "px " + F; }, ajustar = (peso, t, txt, ancho) => { letra(peso, t); const w = g.measureText(txt).width; if (w > ancho) letra(peso, t * ancho / w); };
   letra(500, 10.5); g.fillStyle = T.suave; g.textAlign = "right"; if (o.unidad) g.fillText(o.unidad, W - M, 20);
   const wU = o.unidad ? g.measureText(o.unidad).width + 10 : 0;
@@ -85,7 +84,7 @@ function dibujar(cv, o){
   if (o.ejeX){ g.fillStyle = T.tenue; g.fillText(o.ejeX, (P + R) / 2, H - 7); }
   // Repeticiones: guía tenue y su número
   if (o.marcas && o.marcas.length){ const junto = (R - P) / o.marcas.length < 11; letra(500, 9);
-    o.marcas.forEach((m, i) => { const x = X(m); if (x < P - 1 || x > R + 1) return; g.strokeStyle = "rgba(74,96,120,.16)"; g.beginPath(); g.moveTo(px(x), top - 2); g.lineTo(px(x), H - bot); g.stroke();
+    o.marcas.forEach((m, i) => { const x = X(m); if (x < P - 1 || x > R + 1) return; g.strokeStyle = "rgba(255,255,255,.12)"; g.beginPath(); g.moveTo(px(x), top - 2); g.lineTo(px(x), H - bot); g.stroke();
       if (!junto || i % 5 === 4 || !i){ g.fillStyle = T.tenue; g.textAlign = "center"; g.fillText(String(i + 1), x, top - 5); } }); }
   // Series: donde no hubo medida queda el hueco
   g.save(); g.beginPath(); g.rect(P - 1, top - 3, R - P + 2, H - bot - top + 6); g.clip();
@@ -98,7 +97,7 @@ function dibujar(cv, o){
   // Cursor
   const punto = (x, v, c) => { g.beginPath(); g.arc(x, v, 3.5, 0, 7); g.fillStyle = sobreClaro(c); g.fill(); g.strokeStyle = T.fondo; g.lineWidth = 1.5; g.stroke(); };
   if (o.libre) S.forEach(s => { if (s.punto && hay(s.punto[0]) && hay(s.punto[1])) punto(X(s.punto[0]), Y(s.punto[1]), s.c); });
-  else if (hay(o.cursor)){ const u = Math.max(o.x0, Math.min(o.x1, o.cursor)), x = X(u); g.strokeStyle = "rgba(18,41,74,.65)"; g.lineWidth = 1; g.beginPath(); g.moveTo(px(x), top - 2); g.lineTo(px(x), H - bot); g.stroke();
+  else if (hay(o.cursor)){ const u = Math.max(o.x0, Math.min(o.x1, o.cursor)), x = X(u); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 1; g.beginPath(); g.moveTo(px(x), top - 2); g.lineTo(px(x), H - bot); g.stroke();
     S.forEach(s => { const v = lee(s, u); if (v !== null) punto(x, Y(v), s.c); }); }
   g.textAlign = "left";
   return { P, R, valor:x => Math.max(o.x0, Math.min(o.x1, o.x0 + (x - P) / (R - P) * (o.x1 - o.x0))) };

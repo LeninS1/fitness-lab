@@ -46,7 +46,7 @@ function ciclo(o){
 /* Dibuja el instante t (0-1) en un lienzo del Panel, con su implemento. */
 function pintar(g, W, H, t, caja, dp){
   estadoMov.t = t; aplicarPoseMovimiento();
-  const mov = movimientoActual(), q = Object.assign(puntos(), mov.etiquetaPie ? pieEnPuntas(puntos().pts) : null), e = estadoMotor(), P = q.pts, m = 26 * dp, cab = .34, esc = Math.min((W - 2 * m) / Math.max(.6, caja.x1 - caja.x0), (H - 2 * m) / (caja.y1 + cab));
+  const mov = movimientoActual(), q = Object.assign(puntos(), mov.etiquetaPie ? pieEnPuntas(puntos().pts) : null), e = estadoMotor(), P = q.pts, m = 26 * dp, cab = .34, esc = Math.max(0, Math.min((W - 2 * m) / Math.max(.6, caja.x1 - caja.x0), (H - 2 * m) / (caja.y1 + cab)));
   const ox = W / 2 - (caja.x0 + caja.x1) / 2 * esc, oy = H - m, X = p => ({ x:ox + p.x * esc, y:oy - p.y * esc }), col = ESLABONES.map(s => s.color);
   const linea = (a, b, c, w) => { const u = X(a), v = X(b); g.strokeStyle = c; g.lineWidth = w * dp; g.lineCap = "round"; g.beginPath(); g.moveTo(u.x, u.y); g.lineTo(v.x, v.y); g.stroke(); };
   g.save(); g.setLineDash([]);
