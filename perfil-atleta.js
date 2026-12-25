@@ -117,14 +117,20 @@
         sessionStorage.removeItem("hml-" + k); } catch (e) {} return null; },
     borrar(k){ try { sessionStorage.removeItem("hml-" + k); } catch (e) {} }
   };
+  /* En pantalla solo va lo que hay que corregir. De dónde salió cada dato
+     queda al pasar el cursor por el nombre (Lenin, 24 Dic 2026). */
   function resumen(p){
-    return [p.fuente,
-      p.faltan.length ? "Sin medir en la hoja del atleta: " + p.faltan.join(", ") + "." : "",
-      p.sexoSupuesto ? "Sexo: se calcula como hombre hasta que la hoja lo traiga." : "",
-      Object.keys(p.eslabonesEstimadosCm || {}).length ? "Las longitudes que faltan se estiman por la estatura (≈) hasta medirlas." : "",
-      p.avisos.join(". "), p.notas,
+    return [p.avisos.join(". "),
       p.completo ? "" : "El servidor aún no envía altura, sexo ni eslabones: falta redesplegar el Apps Script."
     ].filter(Boolean).join(" · ");
+  }
+  const procedencia = p => [p.nombre, p.fuente, p.notas].filter(Boolean).join("\n");
+  /* «Lenin S.»: nombre e inicial del apellido. Con cuatro palabras o más,
+     las dos últimas son los apellidos; con menos, el apellido es la segunda. */
+  function corto(nombre){
+    const w = String(nombre || "").trim().split(/\s+/).filter(x => x && !/^(de|del|la|las|los|y)$/i.test(x));
+    if (w.length < 2) return w[0] || "";
+    return w[0] + " " + w[w.length > 3 ? w.length - 2 : 1][0].toUpperCase() + ".";
   }
   /* Conecta formulario, estado y botón. alCargar(perfil) solo se llama
      con un perfil válido y con la última petición hecha. */
@@ -155,5 +161,5 @@
         alCargar(p); estado.textContent = resumen(p); return p; }
     };
   }
-  window.PerfilAtleta = { cargar, conectar, preparar, NOMBRES, RANGO, URL_SYNC, sesion };
+  window.PerfilAtleta = { cargar, conectar, corto, procedencia, preparar, NOMBRES, RANGO, URL_SYNC, sesion };
 })();

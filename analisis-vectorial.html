@@ -755,7 +755,7 @@
   @media(min-width:1221px) and (max-width:1450px){.colv{--n:10.5px}.colNombre{font-size:10.5px;letter-spacing:-.02em}.consola{gap:8px}.fuerzaBloque{gap:10px}.fuerzaLado{width:92px}}
   @media(max-width:640px){.consola{flex-direction:column;gap:14px}.fuerzaZona{border-left:0;border-top:1px solid var(--line);padding:10px 0 0;max-width:270px}.colNombre{font-size:9.5px;letter-spacing:-.03em}.colMax,.colMin{left:calc(50% + 12px);font-size:8px}.colRiel{width:16px}.fuerzaLado{flex:1;max-width:200px}main .consola input[type=number]{font-size:11px;max-width:38px}}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicv">
+<link rel="stylesheet" href="estilo.css?v=24dicw">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
@@ -983,16 +983,16 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dicv"></script>
-<script src="apoyos.js?v=24dicv"></script>
-<script src="movimientos.js?v=24dicv"></script>
-<script src="frente-base.js?v=24dicv"></script>
-<script src="objetivo.js?v=24dicv"></script>
-<script src="biblioteca-movimientos.js?v=24dicv"></script>
-<script src="motor-movimientos.js?v=24dicv"></script>
-<script src="dibujo-movimientos.js?v=24dicv"></script>
-<script src="graficas.js?v=24dicv"></script>
-<script src="tecnica-ideal.js?v=24dicv"></script>
+<script src="perfil-atleta.js?v=24dicw"></script>
+<script src="apoyos.js?v=24dicw"></script>
+<script src="movimientos.js?v=24dicw"></script>
+<script src="frente-base.js?v=24dicw"></script>
+<script src="objetivo.js?v=24dicw"></script>
+<script src="biblioteca-movimientos.js?v=24dicw"></script>
+<script src="motor-movimientos.js?v=24dicw"></script>
+<script src="dibujo-movimientos.js?v=24dicw"></script>
+<script src="graficas.js?v=24dicw"></script>
+<script src="tecnica-ideal.js?v=24dicw"></script>
 <script>
 /* Los dos mecanismos se pintan en pantalla clara. */
 for (const id of ["mecanismo", "mecReal"]) GraficasHML.pantallaClara(document.getElementById(id));
@@ -3744,8 +3744,8 @@ function pintarPerfil(perfil){
   if (!perfil) estado.capacidad = {};
   const nombre = perfil ? (perfil.nombre || perfil.atleta || null) : null;
   const elNombre = $("perfilAtleta");
-  elNombre.textContent = nombre || "—";
-  elNombre.title = nombre || "";
+  elNombre.textContent = nombre ? PerfilAtleta.corto(nombre) : "—";
+  elNombre.title = nombre ? PerfilAtleta.procedencia(perfil) : "";
   $("perfilMasa").textContent = fmtValor(perfil && perfil.masaKg, "kg");
   $("perfilAltura").textContent = fmtValor(perfil && perfil.alturaCm, "cm");
   // Sexo: manda la Sheet; si no lo trae, vigente Hombre (Lenin,
@@ -3868,12 +3868,12 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="variables.js?v=24dicv"></script>
-<script src="frente-ideal.js?v=24dicv"></script>
-<script src="frente-pantalla.js?v=24dicv"></script>
-<script src="lector-video.js?v=24dicv"></script>
-<script src="tecnica-real.js?v=24dicv"></script>
-<script src="frente-real.js?v=24dicv"></script>
-<script src="ciclo-ideal.js?v=24dicv"></script>
+<script src="variables.js?v=24dicw"></script>
+<script src="frente-ideal.js?v=24dicw"></script>
+<script src="frente-pantalla.js?v=24dicw"></script>
+<script src="lector-video.js?v=24dicw"></script>
+<script src="tecnica-real.js?v=24dicw"></script>
+<script src="frente-real.js?v=24dicw"></script>
+<script src="ciclo-ideal.js?v=24dicw"></script>
 </body>
 </html>

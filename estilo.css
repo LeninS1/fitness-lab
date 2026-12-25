@@ -188,3 +188,5 @@ html #medidasBase:disabled{display:none}
 html .paneles .escena .rotulo:has(+.escenaBotones #medidasBase:disabled){right:66px!important}
 /* Celular: perfil y frente uno bajo el otro, como ideal y real */
 @media(max-width:640px){html .paneles.solo[data-plano="dos"]{grid-template-columns:minmax(0,1fr)!important}}
+/* Laptop, con perfil cargado: las medidas con decimal caben en su recuadro */
+@media(min-width:1221px) and (max-width:1450px){html #colsCuerpo input{padding-left:1px!important;padding-right:1px!important;letter-spacing:-.04em}}
