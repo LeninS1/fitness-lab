@@ -35,7 +35,6 @@ function M(clave, nombre, familia, alias, o){
   B[clave] = Object.assign({ resolver:"guion", carpeta:"complementarios", nombre, familia, alias:alias || "", puntoTipo:carga, cargaOpcional:opcional, fuenteTipo:"peso", fuente:libre ? "peso corporal + chaleco" : "peso Y− en el implemento", apoyo:"", metodo:"por contactos y física",
     poses:[[0, 0, 0, 0, 6], [0, 0, 0, 0, 6], [0, 0, 0, 0, 6], [0, 0, 0, 0, 6], [0, 0, 0, 0, 6]] }, o, { puntoTipo:carga });
   // Sin carga escrita, la postura se busca con una de referencia: la mitad del peso corporal.
-  if (!opcional && o.busca && !o.Fsup) B[clave].Fsup = .5;
   if (o.libreManos) B[clave].tobilloSinDato = true, B[clave].tobilloMotivo = "pies libres, sin apoyo";
 }
 /* ---- Piezas ---- */

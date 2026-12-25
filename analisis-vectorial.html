@@ -755,7 +755,7 @@
   @media(min-width:1221px) and (max-width:1450px){.colv{--n:10.5px}.colNombre{font-size:10.5px;letter-spacing:-.02em}.consola{gap:8px}.fuerzaBloque{gap:10px}.fuerzaLado{width:92px}}
   @media(max-width:640px){.consola{flex-direction:column;gap:14px}.fuerzaZona{border-left:0;border-top:1px solid var(--line);padding:10px 0 0;max-width:270px}.colNombre{font-size:9.5px;letter-spacing:-.03em}.colMax,.colMin{left:calc(50% + 12px);font-size:8px}.colRiel{width:16px}.fuerzaLado{flex:1;max-width:200px}main .consola input[type=number]{font-size:11px;max-width:38px}}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicz">
+<link rel="stylesheet" href="estilo.css?v=24diczb">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
@@ -985,16 +985,16 @@
     </section>
   </div>
 </main>
-<script src="perfil-atleta.js?v=24dicz"></script>
-<script src="apoyos.js?v=24dicz"></script>
-<script src="movimientos.js?v=24dicz"></script>
-<script src="frente-base.js?v=24dicz"></script>
-<script src="objetivo.js?v=24dicz"></script>
-<script src="biblioteca-movimientos.js?v=24dicz"></script>
-<script src="motor-movimientos.js?v=24dicz"></script>
-<script src="dibujo-movimientos.js?v=24dicz"></script>
-<script src="graficas.js?v=24dicz"></script>
-<script src="tecnica-ideal.js?v=24dicz"></script>
+<script src="perfil-atleta.js?v=24diczb"></script>
+<script src="apoyos.js?v=24diczb"></script>
+<script src="movimientos.js?v=24diczb"></script>
+<script src="frente-base.js?v=24diczb"></script>
+<script src="objetivo.js?v=24diczb"></script>
+<script src="biblioteca-movimientos.js?v=24diczb"></script>
+<script src="motor-movimientos.js?v=24diczb"></script>
+<script src="dibujo-movimientos.js?v=24diczb"></script>
+<script src="graficas.js?v=24diczb"></script>
+<script src="tecnica-ideal.js?v=24diczb"></script>
 <script>
 /* Los dos mecanismos se pintan en pantalla clara. */
 for (const id of ["mecanismo", "mecReal"]) GraficasHML.pantallaClara(document.getElementById(id));
@@ -3605,7 +3605,7 @@ function sincronizarOptUI(){
   const vivos = R ? ObjetivoHML.ARTS.filter(n => R[n] >= .01).sort((a, b) => R[b] - R[a]) : [], firma = vivos.map(n => n + Math.round(R[n] * 100)).join() + mo + z + (R ? "" : ObjetivoHML.motivo(k));
   { const lider = vivos[0], art = { tobillo:"El tobillo", rodilla:"La rodilla", cadera:"La cadera", hombro:"El hombro", codo:"El codo" }; // titular: el movimiento y quién lo mueve
     $("titular").textContent = movimientoActual().nombre.split(" · ")[0] + "."; $("titularResto").textContent = lider ? art[lider] + " hace el " + Math.round(R[lider] * 100) + " % del trabajo." : "";
-    $("titularNota").textContent = [soloCuerpo() ? "Peso corporal" : estado.F > 0 && estado.modo === "peso" ? "Carga " + Math.round(estado.F * 10) / 10 + " kg" : "Sin carga", estado.masaKg > 0 ? "Cuerpo " + Math.round(estado.masaKg * 10) / 10 + " kg" : "", mo === "aislamiento" ? "Aislamiento" : "Rendimiento"].filter(Boolean).join("  ·  "); }
+    $("titularNota").textContent = [soloCuerpo() ? "BW" : estado.F > 0 && estado.modo === "peso" ? "Carga " + Math.round(estado.F * 10) / 10 + " kg" : estado.modo === "peso" ? "BW" : "Máquina", estado.masaKg > 0 ? "Cuerpo " + Math.round(estado.masaKg * 10) / 10 + " kg" : "", mo === "aislamiento" ? "Aislamiento" : "Rendimiento"].filter(Boolean).join("  ·  "); }
   if ($("reparto").dataset.firma !== firma){ $("reparto").dataset.firma = firma; const C = GraficasHML.COLOR, col = n => GraficasHML.sobreClaro(C[{ tobillo:"pie", rodilla:"tibia", cadera:"femur", hombro:"tronco", codo:"codo" }[n]]);
     $("repartoBarra").innerHTML = vivos.map(n => '<i style="width:' + R[n] * 100 + "%;background:" + col(n) + '"></i>').join("");
     $("repartoLista").innerHTML = R ? vivos.map(n => '<span class="' + (mo === "aislamiento" && n === z ? "meta" : "") + '"><i style="background:' + col(n) + '"></i>' + n[0].toUpperCase() + n.slice(1) + " " + Math.round(R[n] * 100) + " %</span>").join("")
@@ -3835,12 +3835,12 @@ const perfilRestaurado = enlacePerfil.restaurar();
 aplicarPoseMovimiento();
 actualizar();
 </script>
-<script src="variables.js?v=24dicz"></script>
-<script src="frente-ideal.js?v=24dicz"></script>
-<script src="frente-pantalla.js?v=24dicz"></script>
-<script src="lector-video.js?v=24dicz"></script>
-<script src="tecnica-real.js?v=24dicz"></script>
-<script src="frente-real.js?v=24dicz"></script>
-<script src="ciclo-ideal.js?v=24dicz"></script>
+<script src="variables.js?v=24diczb"></script>
+<script src="frente-ideal.js?v=24diczb"></script>
+<script src="frente-pantalla.js?v=24diczb"></script>
+<script src="lector-video.js?v=24diczb"></script>
+<script src="tecnica-real.js?v=24diczb"></script>
+<script src="frente-real.js?v=24diczb"></script>
+<script src="ciclo-ideal.js?v=24diczb"></script>
 </body>
 </html>

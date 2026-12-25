@@ -62,7 +62,7 @@ La carga entra al equilibrio y a los momentos, así que la postura ideal cambia 
 
 ## Decisiones HML (sin fuente medida)
 
-Cadencias, velocidades, largos de paso y de salto; carga supuesta cuando falta (50% del peso corporal; 45% en sled push, 35% en sled pull); flexión de columna sumada a la cadera (25° en salidas del suelo, 45° en remo, burpee, abdominales y bicicleta); umbrales de 0.15 g y 35°.
+Cadencias, velocidades, largos de paso y de salto; sin peso escrito, todo se calcula con el peso del cuerpo (BW); solo en trineo se supone un empuje de 45% del peso corporal y un jalón de 35%, porque sin fuerza no hay postura; flexión de columna sumada a la cadera (25° en salidas del suelo, 45° en remo, burpee, abdominales y bicicleta); umbrales de 0.15 g y 35°.
 
 ## Vista de frente (24 Dic 2026, frente-base.js, frente-ideal.js, frente-real.js, frente-panel.js)
 
