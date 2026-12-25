@@ -10,13 +10,15 @@
 <style>[hidden]{display:none!important}
   /* Simetría (24 Dic 2026): una misma altura para todos los controles; lo
      que no hace pareja ocupa la fila completa, sin casillas sueltas. */
-  .ajustes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .ajustes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 8px;margin-bottom:10px}
   .ajustes .campo,#completar .campo{align-content:start;min-width:0}
   .ajustes .ancho{grid-column:1/-1}
-  .ajustes .par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .ajustes select,.ajustes input,#completar select,#completar input{display:block;width:100%;height:38px;margin:0;padding:0 11px;box-sizing:border-box;
-    border-radius:3px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 13px Inter,sans-serif;text-overflow:ellipsis}
-  .ajustes button{height:38px;width:100%;margin:0;padding:0 11px;font-size:13px}
+  .ajustes .par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .ajustes select,.ajustes input,#completar select,#completar input{display:block;width:100%;height:30px;margin:0;padding:0 7px;box-sizing:border-box;
+    border-radius:3px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:500 12px Inter,sans-serif;text-overflow:ellipsis}
+  .ajustes button,.fila-carga button{height:32px!important;width:100%;margin:0;padding:0 8px!important;font-size:12.5px}
+  .ajustes .campo{gap:2px!important}.ajustes input{padding:0 7px!important;font-size:12px!important}.ajustes select{padding-right:2px!important}
+  @media(max-width:640px){.ajustes{grid-template-columns:repeat(2,minmax(0,1fr))}.ajustes select,.ajustes input,.ajustes button,.fila-carga button{height:36px!important}}
   #completar{display:flex;gap:8px;margin:10px 0}#completar .campo{flex:1 1 0}#completar .campo[hidden]{display:none}
   #completar select,#completar input{height:32px;padding:0 8px;font-size:12px}
   #formPerfil input,#formPerfil button{height:32px;padding-top:0!important;padding-bottom:0!important}
@@ -162,7 +164,7 @@
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:var(--borde);border-radius:3px}
   ::-webkit-scrollbar-track{background:transparent}
 </style>
-<link rel="stylesheet" href="estilo.css?v=24dicu">
+<link rel="stylesheet" href="estilo.css?v=24dicv">
 <link rel="icon" type="image/svg+xml" href="marca/icono.svg">
 </head>
 <body>
@@ -185,22 +187,22 @@
       <div class="ajustes">
         <div class="campo"><span id="planoTxt">Vista del video</span>
           <select id="plano" aria-labelledby="planoTxt" title="De perfil se mide cuánto se flexiona; de frente, hacia dónde se van rodillas, cadera y peso">
-            <option value="auto">Automática</option><option value="perfil">De perfil</option><option value="frente">De frente o de espaldas</option></select></div>
-        <div class="campo"><span id="distTxt">Distancia de la cámara</span>
+            <option value="auto">Automática</option><option value="perfil">De perfil</option><option value="frente">Frente o espaldas</option></select></div>
+        <div class="campo"><span id="distTxt">Distancia de cámara</span>
           <select id="distancia" aria-labelledby="distTxt">
             <option value="">Sin dato</option><option value="2">2 m</option><option value="3">3 m</option><option value="4">4 m</option><option value="5">5 m</option><option value="6">6 m</option></select></div>
         <div class="campo"><span id="camaraTxt">Cámara</span>
           <select id="camara" aria-labelledby="camaraTxt" title="En movimiento: alguien siguió al atleta mientras grababa">
             <option value="fija">Fija</option><option value="movil">En movimiento</option></select></div>
-        <div class="campo ancho"><span id="movTxt">Movimiento</span><div class="par">
-          <input id="movBuscar" type="search" placeholder="Buscar por nombre…" aria-label="Buscar movimiento por nombre">
-          <select id="movimiento" aria-labelledby="movTxt"><option value="">Otro, sin técnica ideal</option></select></div></div>
+        <div class="campo ancho"><div class="par">
+          <input id="movBuscar" type="search" placeholder="Buscar movimiento…" aria-label="Buscar movimiento por nombre">
+          <select id="movimiento" aria-label="Movimiento"><option value="">Otro, sin técnica ideal</option></select></div></div>
         <div class="campo"><span id="tipoTxt">Tipo de movimiento</span>
           <select id="tipoMov" aria-labelledby="tipoTxt">
-            <option value="">Sin dato</option><option value="aislado">Aislado</option><option value="compuesto">Compuesto en el lugar</option><option value="desplazamiento">Con desplazamiento</option></select></div>
+            <option value="">Sin dato</option><option value="aislado">Aislado</option><option value="compuesto" title="Varias articulaciones, sin avanzar">Compuesto, fijo</option><option value="desplazamiento" title="El atleta avanza">Desplazamiento</option></select></div>
         <div class="campo"><span id="soporteTxt">Se apoya en</span>
           <select id="soporte" aria-labelledby="soporteTxt">
-            <option value="pies">Pies</option><option value="manos">Manos: dips, dominadas</option><option value="pies,espalda">Pies y espalda: hip thrust</option><option value="pies,manos">Pies y manos: lagartijas</option><option value="variable">Asiento, tensión o apoyo que cambia: sin momentos</option></select></div>
+            <option value="pies">Pies</option><option value="manos" title="Dips, dominadas">Manos</option><option value="pies,espalda" title="Hip thrust">Pies y espalda</option><option value="pies,manos" title="Lagartijas">Pies y manos</option><option value="variable" title="Asiento, tensión o apoyo que cambia: sin momentos">Variable</option></select></div>
         <div class="campo"><span id="apoyoTxt">Reparto entre lados</span>
           <select id="apoyo" aria-labelledby="apoyoTxt">
             <option value="sin-dato">Sin dato</option><option value="simetrico">Los dos, simétrico</option><option value="simple">Una pierna, la visible</option><option value="alternado">Alternado</option></select></div>
@@ -212,7 +214,7 @@
         <div class="campo"><span id="filtroTxt">Filtro de ruido</span>
           <select id="filtro" aria-labelledby="filtroTxt">
             <option value="auto" title="Según el movimiento">Automático</option><option value="6">6 Hz, fijo</option></select></div>
-        <div class="campo ancho"><span>Técnica ideal</span><div class="par"><button id="reproducirIdeal" type="button" title="Se mueve aquí y llena las gráficas; no necesita video">Reproducir ideal</button><button class="sec" id="verIdeal" type="button" title="Abre la técnica ideal en Análisis Vectorial">Análisis Vectorial</button></div></div>
+        <div class="campo ancho"><div class="par"><button id="reproducirIdeal" type="button" title="Se mueve aquí y llena las gráficas; no necesita video">Reproducir ideal</button><button class="sec" id="verIdeal" type="button" title="Abre la técnica ideal en Análisis Vectorial">Análisis Vectorial</button></div></div>
       </div>
       <div id="visor" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="escena" id="escena">
@@ -297,15 +299,15 @@
 <div id="contraste" hidden style="line-height:1.5;font-size:13px;margin-top:12px;padding-top:12px;border-top:1px solid #b9cbdf;max-height:30vh;overflow-y:auto"></div>
 <div style="display:flex;gap:8px;margin-top:14px"><button class="sec" id="cerrarVeredicto">Cerrar</button><button class="sec" id="guardarContraste" hidden>Guardar contraste en la hoja</button></div></div></div>
 </main>
-<script src="perfil-atleta.js?v=24dicu"></script>
-<script src="lector-video.js?v=24dicu"></script>
-<script src="apoyos.js?v=24dicu"></script>
-<script src="movimientos.js?v=24dicu"></script>
-<script src="biblioteca-movimientos.js?v=24dicu"></script>
-<script src="graficas.js?v=24dicu"></script>
-<script src="cinetica-hml.js?v=24dicu"></script>
-<script src="frente-base.js?v=24dicu"></script>
-<script src="frente-panel.js?v=24dicu"></script>
+<script src="perfil-atleta.js?v=24dicv"></script>
+<script src="lector-video.js?v=24dicv"></script>
+<script src="apoyos.js?v=24dicv"></script>
+<script src="movimientos.js?v=24dicv"></script>
+<script src="biblioteca-movimientos.js?v=24dicv"></script>
+<script src="graficas.js?v=24dicv"></script>
+<script src="cinetica-hml.js?v=24dicv"></script>
+<script src="frente-base.js?v=24dicv"></script>
+<script src="frente-panel.js?v=24dicv"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
 const video = $("v"); let v = video, ideal = null; // en modo ideal, v es un reproductor simulado
