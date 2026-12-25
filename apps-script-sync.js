@@ -5,6 +5,7 @@
 //   GET  ?action=updateMetrics&athlete=lenin[&code=...]  -> {ok:true, metrics:{...}} (última fila del control del atleta)
 //   GET  ?action=profiles[&code=...]                     -> {profiles:{lenin:{name,photo}, ...}}
 //   POST {action:"saveProfile", athlete, code, name, photo} -> {ok:true} (hoja "Perfiles" del archivo de Accesos)
+//   POST {action:"perfilAtleta", code} -> {ok:true, perfil:{...}} (datos personales de «Perfil y objetivos»; ver GLOSARIO-PERFIL.md)
 //   POST {action:"depositMetrics", token, athlete, ...}  -> {ok:true} (para el workflow de Garmin: anexa/actualiza la fila de la fecha en el control)
 //   POST {action:"saveScores", athlete, code, fecha, dia, scores:[{dia,bloque,ejercicio,score,estado}]} -> {ok:true, saved:true} (botón «Entrenamiento finalizado»: una fila por día en el control del atleta, detalle por bloque en Observaciones P; ver GLOSARIO-FINALIZAR-ENTRENAMIENTO.md)
 // Seguridad: si llega code, se valida contra Accesos y debe coincidir con el atleta pedido.
@@ -244,6 +245,7 @@ function doPost(e) {
   if (action === 'depositNutritionPlan') return postDepositNutritionPlan(body);
   if (action === 'triggerNutritionWorkflow') return postTriggerNutritionWorkflow(body);
   if (action === 'perfilVectorial') return postPerfilVectorial(body);
+  if (action === 'perfilAtleta') return postPerfilAtleta_(body);
   /* Acción desconocida: error honesto, nunca caer al check-in.
      Sin esto, una versión vieja desplegada respondía {ok:true} a
      triggerNutritionWorkflow sin disparar el workflow y la app se
@@ -1278,6 +1280,9 @@ function postPerfilVectorial(body) {
   if (!/^\d{4}$/.test(code)) return json(neutro);
   var athlete = athleteFromCode(code);
   if (!athlete || !PROGRAM_FILES[athlete]) return json(neutro);
+  return json({ ok: true, perfil: leerPerfilVectorial_(athlete) });
+}
+function leerPerfilVectorial_(athlete) {
   var perfil = {
     atleta: athlete, // clave interna: a quién se deposita el veredicto
     nombre: ATHLETE_NAMES[athlete] || athlete,
@@ -1400,7 +1405,117 @@ function postPerfilVectorial(body) {
     // Sin pestañas legibles el perfil vuelve con sin dato, no se inventa.
     perfil.fuente = '';
   }
-  return json({ ok: true, perfil: perfil });
+  return perfil;
+}
+
+// ---- Perfil de la app (25 Dic 2026) ----
+// POST {action:"perfilAtleta", code:"####"} -> {ok:true, perfil:{disciplina,
+// sexo, fechaNacimiento, edad, peso, estatura, categoriaHyrox,
+// anosEntrenando, objetivo, foco, fcMax, modeloReloj}}.
+// Los datos personales viven en Google Sheets, en la pestaña «Perfil y
+// objetivos» del Programa Base de cada atleta (Campo | Valor | Fuente |
+// Uso). La app solo los muestra: nadie los escribe ahí. Siempre exige el
+// código y solo devuelve lo de ESE atleta. La edad se calcula aquí desde
+// la fecha de nacimiento. Peso, estatura y sexo salen de la misma lectura
+// que usa Mechanics Lab, para que las dos partes digan lo mismo.
+// Si a la pestaña le falta un renglón, se agrega solo, con «Sin dato»:
+// nunca se cambia un valor que ya exista.
+var CAMPOS_PERFIL_ = [
+  { k: 'fechaNacimiento', campo: 'Fecha de nacimiento', re: /^fecha de nacimiento/, uso: 'La edad se calcula desde esta fecha' },
+  { k: 'sexo', campo: 'Sexo', re: /^(sexo|genero)\b/, uso: 'Perfil y cálculos de Mechanics Lab' },
+  { k: 'peso', campo: 'Peso', re: /^(peso|masa)( corporal| actual)?( \(kg\))?$/, uso: 'En kg. Si hay plan de alimentación con peso, manda ese' },
+  { k: 'estatura', campo: 'Altura', re: /^(altura|estatura)/, uso: 'En cm' },
+  { k: 'disciplina', campo: 'Disciplina', re: /^disciplina/, uso: 'Encabezado del perfil' },
+  { k: 'categoriaHyrox', campo: 'Categoría HYROX', re: /^categoria/, uso: 'Ej. Open Men Solo' },
+  { k: 'anosEntrenando', campo: 'Años entrenando', re: /^anos entrenando/, uso: 'Años en total' },
+  { k: 'objetivo', campo: 'Objetivo principal', re: /^objetivo( principal| declarado| \d+)?$/, uso: 'Qué quiere lograr el atleta' },
+  { k: 'foco', campo: 'Foco del ciclo', re: /^foco/, uso: 'En qué se enfoca este ciclo' },
+  { k: 'fcMax', campo: 'FC máxima', re: /^(fc|frecuencia cardiaca) max/, uso: 'En ppm, solo si se conoce. Nunca 220 − edad' },
+  { k: 'modeloReloj', campo: 'Modelo de reloj', re: /^(modelo de(l)? )?reloj/, uso: 'Decide qué métricas se piden' }
+];
+// Lo que la app ya mostraba escrito en su código: pasa a la hoja al crear el renglón.
+var PERFIL_INICIAL_ = {
+  lenin: { disciplina: 'HYROX · Atleta híbrido', foco: 'Diciembre 2026 · Hipertrofia' },
+  sebastian: { disciplina: 'HYROX' },
+  temo: { disciplina: 'HYROX' },
+  ricardo: { disciplina: 'HYROX' },
+  marc: { disciplina: 'Gym' }
+};
+var MESES_LARGOS_ = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function fechaPerfil_(v, zona) { // -> 'aaaa-mm-dd' o ''
+  if (Object.prototype.toString.call(v) === '[object Date]') return isNaN(v) ? '' : Utilities.formatDate(v, zona, 'yyyy-MM-dd');
+  var t = normDia_(v), m, a, me, d;
+  if ((m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) { a = +m[1]; me = +m[2]; d = +m[3]; }
+  else if ((m = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/))) { d = +m[1]; me = +m[2]; a = +m[3]; }
+  else if ((m = t.match(/(\d{1,2})\s*(?:de\s+)?([a-z]{3,})\.?\s*(?:del?\s+)?(\d{4})/))) {
+    d = +m[1]; a = +m[3]; me = 0;
+    for (var i = 0; i < 12; i++) if (MESES_LARGOS_[i].slice(0, 3) === m[2].slice(0, 3)) me = i + 1;
+    if (m[2] === 'setiembre') me = 9;
+  } else return '';
+  if (a < 1900 || me < 1 || me > 12 || d < 1 || d > new Date(a, me, 0).getDate()) return '';
+  return a + '-' + ('0' + me).slice(-2) + '-' + ('0' + d).slice(-2);
+}
+function edadDesde_(iso) {
+  if (!iso) return null;
+  var h = Utilities.formatDate(new Date(), 'America/Mexico_City', 'yyyy-MM-dd').split('-').map(Number), n = iso.split('-').map(Number);
+  var e = h[0] - n[0] - (h[1] < n[1] || (h[1] === n[1] && h[2] < n[2]) ? 1 : 0);
+  return e >= 0 && e < 120 ? e : null;
+}
+function campoPerfil_(etiqueta) {
+  var t = normDia_(etiqueta);
+  for (var i = 0; i < CAMPOS_PERFIL_.length; i++) if (t && CAMPOS_PERFIL_[i].re.test(t)) return CAMPOS_PERFIL_[i].k;
+  return null;
+}
+function hojaPerfil_(athlete) {
+  var ss = SpreadsheetApp.openById(PROGRAM_FILES[athlete]);
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(8000);
+    var sh = ss.getSheetByName('Perfil y objetivos');
+    if (!sh) {
+      sh = ss.insertSheet('Perfil y objetivos');
+      sh.getRange(1, 1, 2, 4).setValues([['Campo', 'Valor', 'Fuente / fecha', 'Uso en la programación'], ['Nombre', ATHLETE_NAMES[athlete], 'Accesos', 'Identidad del atleta']]);
+    }
+    var rows = sh.getDataRange().getValues(), hay = {}, ultima = 1;
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i][0]).trim()) ultima = i + 1;
+      var k = campoPerfil_(rows[i][0]); if (k) hay[k] = true;
+    }
+    var ini = PERFIL_INICIAL_[athlete] || {};
+    var nuevas = CAMPOS_PERFIL_.filter(function(c) { return !hay[c.k]; }).map(function(c) {
+      return [c.campo, ini[c.k] || 'Sin dato', ini[c.k] ? 'Valor que ya mostraba la app' : 'Por capturar', c.uso];
+    });
+    if (nuevas.length) {
+      if (ultima + nuevas.length > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), ultima + nuevas.length - sh.getMaxRows());
+      var destino = sh.getRange(ultima + 1, 1, nuevas.length, 4);
+      if (ultima > 1) sh.getRange(2, 1, 1, 4).copyTo(destino, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+      destino.setValues(nuevas);
+      SpreadsheetApp.flush();
+    }
+  } catch (e) { /* sin permiso o en uso: se lee lo que haya */ }
+  finally { try { lock.releaseLock(); } catch (e2) {} }
+  return ss;
+}
+function postPerfilAtleta_(body) {
+  var code = String((body && body.code) || '').trim();
+  var athlete = /^\d{4}$/.test(code) ? athleteFromCode(code) : null;
+  if (!athlete || !PROGRAM_FILES[athlete]) return json({ ok: false, error: 'No se pudo cargar el perfil. Revisa el código.' });
+  var p = {}, objetivos = [];
+  CAMPOS_PERFIL_.forEach(function(c) { p[c.k] = ''; });
+  p.edad = null;
+  var ss = hojaPerfil_(athlete), sh = ss.getSheetByName('Perfil y objetivos');
+  if (sh) sh.getDataRange().getValues().forEach(function(r) {
+    var k = campoPerfil_(r[0]), v = r[1];
+    if (!k || v === null || v === undefined || v === '' || /^sin dato/.test(normDia_(v))) return;
+    if (k === 'fechaNacimiento') { p[k] = p[k] || fechaPerfil_(v, ss.getSpreadsheetTimeZone()); return; }
+    if (k === 'objetivo') { objetivos.push(String(v).trim()); return; }
+    if (!p[k]) p[k] = typeof v === 'number' ? v : String(v).trim();
+  });
+  p.objetivo = objetivos.join(' · ');
+  p.edad = edadDesde_(p.fechaNacimiento);
+  var hml = leerPerfilVectorial_(athlete);
+  p.peso = hml.masaKg; p.estatura = hml.alturaCm; p.sexo = hml.sexo || '';
+  return json({ ok: true, perfil: p });
 }
 
 // ---- Check-in diario (22 Dic 2026, preparado para redespliegue) ----

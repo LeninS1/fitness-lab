@@ -19,32 +19,33 @@ Sin perfil, el programa no tiene a quién pertenece.
 
 El perfil tiene dos partes, con reglas distintas. No se mezclan.
 
-### Datos personales: los edita el atleta
+### Datos personales: salen de Google Sheets (25 Dic 2026)
 
-| Campo | Qué es |
+Nadie los escribe en la app. Viven en la pestaña «Perfil y objetivos» del
+Programa Base de cada atleta (Campo | Valor | Fuente | Uso), los captura
+el entrenador y la app solo los muestra (acción `perfilAtleta`, siempre
+con código). Si a la pestaña le falta un renglón, el Apps Script lo agrega
+solo con «Sin dato»; nunca cambia un valor que ya exista.
+
+| En la app | Renglón en la hoja |
 |---|---|
-| Nombre | Nombre visible del atleta; lo edita él con «Guardar perfil» |
-| Foto de perfil | Foto del atleta; se autoguarda al elegirla o quitarla (ver persistencia abajo) |
-| Edad | Edad del atleta, en años |
-| Peso | Peso corporal, en kg |
-| Estatura | Estatura, en cm |
-| Disciplina | Disciplina principal del atleta (por ejemplo, HYROX) |
-| Sexo | Sexo del atleta (Femenino / Masculino) |
-| Fecha de nacimiento | Fecha de nacimiento del atleta (no sustituye a la edad: la edad la sigue poniendo el atleta) |
-| Categoría HYROX | Categoría en la que compite (por ejemplo, Open Men Solo, Pro Women Doubles) |
-| Años entrenando | Años que lleva entrenando, en total |
-| Objetivo principal | Objetivo principal del atleta (por ejemplo, bajar de 70 min en HYROX) |
-| FC máxima (si se conoce) | Frecuencia cardiaca máxima, en ppm, solo si se conoce (medida en test o estimada por el reloj). Nunca se calcula como 220 − edad ni se pone un valor típico: si no se conoce, queda "sin dato" |
-| Modelo de reloj | Modelo del reloj o banda que usa (por ejemplo, Garmin Forerunner 965). Es el dato que usa el catálogo por modelo (`MODELOS-RELOJ.md`): solo se buscan y muestran las métricas que ese modelo realmente arroja |
-| Foco | En qué está enfocado el atleta en este ciclo (por ejemplo, ganar músculo, bajar tiempo de carrera) |
+| Fecha de nacimiento | Fecha de nacimiento |
+| Edad | No se captura: se calcula desde la fecha de nacimiento |
+| Sexo | Sexo |
+| Peso | Peso; si hay plan de alimentación con peso, manda ese |
+| Estatura | Altura |
+| Disciplina | Disciplina |
+| Categoría HYROX | Categoría HYROX |
+| Años entrenando | Años entrenando |
+| Modelo de reloj | Modelo de reloj (o Reloj). Decide qué métricas se piden (`MODELOS-RELOJ.md`) |
+| FC máxima | FC máxima, solo si se conoce. Nunca 220 − edad |
+| Objetivo principal | Objetivo principal, u Objetivo 1, 2… |
+| Foco del ciclo | Foco del ciclo |
 
-Estos datos los escribe y los actualiza el propio atleta, desde su
-perfil. Cambian con el tiempo (el peso, el foco) y el atleta es quien
-sabe cuándo cambiaron. Nadie más los edita por él. Los campos nuevos
-(sexo, fecha de nacimiento, categoría HYROX, años entrenando, objetivo
-principal, FC máxima, modelo de reloj) quedan vacíos — "sin dato" —
-hasta que el atleta los llene; ningún valor se inventa, se deduce ni se
-copia de otro atleta.
+Peso, estatura y sexo salen de la misma lectura que usa Mechanics Lab.
+Estos datos no se guardan en el dispositivo y se borran de la página al
+cerrar sesión. Lo que la hoja no trae se muestra «Sin dato». El atleta
+solo cambia su foto.
 
 ### Nombre y foto: persistencia (21 Dic 2026)
 
@@ -52,10 +53,8 @@ El nombre y la foto no viven solo en la memoria de la app. Regla
 única, dueña este glosario:
 
 - **Autoguardado de foto.** Elegir foto o quitarla guarda de
-  inmediato, sin depender del botón «Guardar perfil»; el botón queda
-  para el nombre y como reintento de sincronización. Si el campo
-  nombre está vacío, la foto se guarda igual con el nombre actual
-  del atleta.
+  inmediato, sin botón de por medio. «Reintentar» solo aparece si la foto
+  quedó sin sincronizar. El nombre no se edita en la app.
 - **Tope de tamaño garantizado.** La foto se comprime en la app
   (tamaño/calidad iterativos) hasta que el data URL mide máximo
   35,000 caracteres, para que siempre quepa en una celda de la hoja
@@ -128,8 +127,8 @@ suposiciones.
 
 - Sin perfil, no se inventa perfil: los campos quedan "sin dato" y se
   reporta al entrenador.
-- Lo editable lo edita el atleta; lo del reloj es solo lectura. Nunca al
-  revés.
+- Todo el perfil es solo lectura en la app: lo personal se corrige en la
+  hoja y lo del reloj llega del reloj. El atleta solo cambia su foto.
 - El perfil no decide el programa: el programa se construye por ciclo y
   se ajusta día a día con las métricas y el check-in. El perfil da el
   contexto, no las cargas.

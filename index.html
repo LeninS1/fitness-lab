@@ -950,9 +950,6 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 .profile-ini{overflow:hidden}
 /* Edición del perfil: nombre y foto los cambia el propio atleta y
    se guardan con el botón Guardar perfil. */
-.profile-edit{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
-.profile-edit-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end}
-@media(max-width:560px){.profile-edit-fields{grid-template-columns:1fr}}
 .profile-photo-label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
 .profile-photo-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative}
 .profile-photo-row input[type="file"]{position:absolute;width:1px;height:1px;min-height:0;opacity:0;overflow:hidden}
@@ -960,7 +957,6 @@ footer.note,.footer.note{color:var(--muted);font-size:13px;line-height:1.6;margi
 .profile-photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .profile-photo-remove{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:800;font-size:13.5px;cursor:pointer;min-height:44px;box-shadow:var(--shadow-sm)}
 .profile-photo-remove:hover{border-color:var(--blue)}
-.profile-edit-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
 .profile-save-status{margin-top:0;min-height:20px}
 /* «Actualizar métricas» junto al nombre: dispara solo el proceso de
    métricas del reloj de la repo y muestra que está actualizando. */
@@ -1167,16 +1163,7 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 .profile-card{padding:16px}
 .profile-head{justify-content:flex-end;margin-bottom:2px}
 .profile-close{min-height:44px;padding:8px 14px}
-.profile-edit{margin-top:6px;border-top:none;padding-top:6px}
-#p-grid{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.profile-group-title{grid-column:1/-1;margin:12px 0 0;font-family:var(--display);font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--blue)}
-.profile-group-title:first-child{margin-top:2px}
-#p-grid .profile-field{min-height:0;padding:8px 12px 10px}
-#p-grid .profile-field input,#p-grid .profile-field select{min-height:48px}
 @media(min-width:701px){
-  #p-grid .profile-field{display:flex;align-items:center;gap:12px;padding:6px 12px}
-  #p-grid .profile-field>span:first-child{flex:0 0 38%;margin:0;padding-right:0}
-  #p-grid .profile-field input,#p-grid .profile-field select{flex:1 1 auto;min-width:0}
 }
 /* Lote 4 · alimentación: macros fijos, segmentado, acordeón */
 .food-macros{grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
@@ -1214,8 +1201,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 .day .go{margin-top:2px;font-size:12.5px}
 @media(max-width:560px){.day{grid-template-columns:76px 1fr;padding:9px 12px;min-height:64px}}
 /* Correcciones auditoría lotes 3-5: puerta sin desborde, perfil compacto, escala tipográfica */
-.profile-edit .field{min-height:0;padding:12px}
-.profile-edit .field input{min-height:48px}
 .duration-note,.intensity-banner .ib-score,.objetivo-banner .ob-value,.deck-crono-head span,.crono-step b,.ex-score label,.ex-attach label.attach-title,.streak-head span,.profile-photo-label,#panel-checkin pre.rowbox,.athlete .athlete-cta,.inbox-item-date,.grid-divider span,.scorebar-scale,.warmup-help-btn,.ex-note strong,.workout-list-wrap>strong,.ex-score label span,.ex-score-hint,.ex-attach label.attach-title span,.trend-table,.streak-day .streak-dot,.streak-card.is-empty .streak-note,.updates-vs,#widget .w-names span{font-size:12.5px}
 .brand p,.tab,.food-pdf-link,.scorebar-head .scorebar-sub,.day .dow,.deck-crono-head strong,.deck-num,.warmup-num,.warmup-help-text,.excards.is-pair .workout-list li,.ex-carousel-count,.attach-name,.attach-actions button,.video-placeholder span,.slide-body span,footer.note,.footer.note,.gate-note,.sessionbar small,.sessionbar .session-toggle,.profile-metrics-btn,.profile-metrics-status,.updates-col p,html[data-hatch-size="medium"] #widget p,.athletes-hint,.week-hint,.detail-stat b,.duration-popover-head strong,.warmup-empty,.ex-instr-text,.attach-btn,.carousel-count,.trend-table,.profile-head p,.profile-photo-remove,.updates-result,.week-empty-action,.inbox-empty,.food-meal ul,.sub,.rule,.scorebar p,.btn,.mobility-placeholder strong,.workout-list li,.sem-verdict,ol.steps,.entry,.empty,.tempnotice,.profile-field b,.datebox strong,.athlete strong,.inbox-item-title,.scorebar-value small,.detail-head .dow-big,.duration-popover-close,.deck-block--accesorios .ex-stat b,.deck-block--workout .workout-list li,.exlist li,.excards.is-pair .ex-stat b,.video-meta strong,.kv,.entry strong,.gate-sub,.streak-flame,.streak-head strong,.profile-photo-thumb,.updates-col strong,.excards.is-pair .excard h4{font-size:14px}
 .deck-block--accesorios .excard h4,.card h3,.deck-head h3,.ex-stat b,.sessionbar strong,.extra-metrics-title,.registros-toggle,.card.is-empty-compact h2,#panel-checkin .scorebar-head strong,.profile-field.is-watch b,.deck-block--principal .ex-stat b,.excard h4,.day-metrics-grid .profile-field.is-key b,.deck-block--principal .excard h4,#panel-checkin .card h2,.detail-stat.duration-stat>b,.carousel-nav button,.profile-head h2{font-size:20px}
@@ -1329,6 +1314,37 @@ pre.rowbox{background:rgba(5,14,36,.55);border-color:var(--filo);color:#dfe9fb}
 .day-metrics-grid .profile-field.is-row{padding:9px 12px 13px}
 .day-metrics-grid .profile-field.is-row>span:first-child{line-height:1.25}
 .objetivo-banner .ob-label,.intensity-banner .ib-label,.dow-big,.deck-fase,.deck-kind,.grid-divider span{text-transform:none;letter-spacing:0}
+
+/* Perfil del atleta: solo lectura, datos de Google Sheets */
+.profile-card{padding:20px}
+.pf-top{display:flex;align-items:center;gap:14px}
+.pf-top .profile-photo-thumb{width:64px;height:64px;flex:0 0 64px;border-radius:20px;font-size:20px;font-weight:500}
+.pf-quien{min-width:0;flex:1 1 auto}
+.pf-quien h2{margin:0;font-family:var(--display);font-size:23px;font-weight:400;letter-spacing:-.025em;line-height:1.2;overflow-wrap:anywhere}
+.pf-quien p{margin:3px 0 0;font-size:14px;color:var(--muted)}
+.pf-top .profile-close{align-self:flex-start}
+.pf-foto{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.pf-foto input[type=file]{position:absolute;width:1px;height:1px;min-height:0;opacity:0;overflow:hidden}
+.pf-foto .attach-btn,.pf-foto .profile-photo-remove{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:0 16px;border:1px solid var(--filo);border-radius:13px;background:rgba(255,255,255,.08);color:#fff;font-size:14px;font-weight:600;box-shadow:none}
+.pf-foto [hidden]{display:none}
+.pf-foto input:focus-visible~*{outline-offset:2px}
+.pf-foto .profile-save-status{min-height:0;flex:1 1 200px}.pf-foto .profile-save-status:empty{display:none}
+.pf-datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.pf-grupo{background:var(--vidrio2);border:1px solid var(--filo);border-radius:16px;padding:14px 16px 6px}
+.pf-grupo.ancho{grid-column:1/-1}
+.pf-grupo h3,.pf-equipo h3{margin:0 0 4px;font-size:15px;font-weight:600;letter-spacing:-.01em;color:#fff}
+.pf-grupo dl{margin:0}
+.pf-grupo dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid rgba(190,212,255,.10)}
+.pf-grupo dl>div:first-child{border-top:0}
+.pf-grupo dt{flex:0 0 auto;font-size:14px;color:var(--muted)}
+.pf-grupo dd{margin:0;min-width:0;text-align:right;font-size:15px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.pf-grupo dd.vacio{font-weight:400;color:var(--muted2)}
+.pf-nota{margin:12px 2px 0;font-size:13px;color:var(--muted)}
+.pf-equipo{margin-top:18px;padding-top:16px;border-top:1px solid var(--filo)}
+.pf-equipo .bio-actions{margin-top:10px;gap:8px}
+.pf-equipo .btn{min-height:44px;font-size:14px;padding:0 16px}
+.pf-equipo .status:empty{display:none}
+@media(max-width:640px){.profile-card{padding:16px}.pf-datos{grid-template-columns:minmax(0,1fr)}.pf-equipo .btn{flex:1 1 100%}}
 
 /* Deslizar entre pestañas: el bloque sigue al dedo y el vecino entra
    pegado a él; la pastilla blanca viaja de una pestaña a otra. */
@@ -1478,35 +1494,29 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
        tarjeta del atleta; al tocar de nuevo se cierra. Debajo del
        bloque del nombre van directo las pestañas. -->
   <div class="profile-card" id="profileCard" aria-label="Perfil del atleta" hidden>
-    <div class="profile-head">
+    <div class="pf-top">
+      <div class="profile-photo-thumb" id="p-photo-thumb" aria-hidden="true"></div>
+      <div class="pf-quien"><h2 id="p-name"></h2><p id="p-sub"></p></div>
       <button class="btn btn-ghost profile-close" id="btnCloseProfile" type="button" aria-label="Cerrar perfil">‹ Volver</button>
     </div>
-    <!-- Edición del perfil: el atleta cambia su nombre y su foto y
-         los guarda con Guardar perfil (ver saveProfile). -->
-    <div class="profile-edit" aria-label="Editar perfil">
-      <div class="profile-edit-fields">
-        <div class="field"><label for="p-name-input">Nombre</label><input type="text" id="p-name-input" autocomplete="name" maxlength="60"></div>
-        <div>
-          <span class="profile-photo-label" id="p-photo-label">Foto de perfil</span>
-          <div class="profile-photo-row">
-            <div class="profile-photo-thumb" id="p-photo-thumb" aria-hidden="true">LS</div>
-            <label class="attach-btn" for="p-photo-input">Cambiar foto</label>
-            <input type="file" id="p-photo-input" accept="image/*" aria-labelledby="p-photo-label">
-            <button type="button" class="profile-photo-remove" id="btnRemovePhoto" hidden>Quitar foto</button>
-          </div>
-        </div>
-      </div>
-      <div class="profile-edit-actions">
-        <button type="button" class="btn btn-blue" id="btnSaveProfile">Guardar perfil</button>
-        <span class="status profile-save-status" id="profileSaveStatus" role="status" aria-live="polite"></span>
-      </div>
+    <div class="pf-foto">
+      <label class="attach-btn" for="p-photo-input">Cambiar foto</label>
+      <input type="file" id="p-photo-input" accept="image/*" aria-label="Foto de perfil">
+      <button type="button" class="profile-photo-remove" id="btnRemovePhoto" hidden>Quitar foto</button>
+      <button type="button" class="profile-photo-remove" id="btnSaveProfile" hidden>Reintentar</button>
+      <span class="status profile-save-status" id="profileSaveStatus" role="status" aria-live="polite"></span>
+    </div>
+    <!-- Solo lectura: los datos salen de Google Sheets, pestaña «Perfil y objetivos» -->
+    <div class="pf-datos" id="p-grid" aria-live="polite"></div>
+    <p class="pf-nota" id="p-nota"></p>
+    <div class="pf-equipo">
+      <h3>Este dispositivo</h3>
       <div class="bio-actions">
         <button type="button" class="btn btn-ghost" id="btnBioToggle" hidden>Activar huella / Face ID</button>
-        <button type="button" class="btn btn-ghost" id="btnCerrarSesion">Cerrar sesión en este dispositivo</button>
+        <button type="button" class="btn btn-ghost" id="btnCerrarSesion">Cerrar sesión</button>
         <span class="status" id="bioStatus" role="status" aria-live="polite"></span>
       </div>
     </div>
-    <div class="profile-grid" id="p-grid"></div>
   </div>
 
   <nav class="tabs" aria-label="Secciones">
@@ -1814,7 +1824,7 @@ section.panel.vecino{display:block;position:absolute;pointer-events:none}
 var ATHLETES = {
   lenin: {
     name: "Lenin Santana", short: "Lenin", ini: "LS", role: "Atleta",
-    profile: { disciplina:"HYROX · Atleta híbrido", peso:"88.0 kg", estatura:"", edad:"", sexo:"", fechaNacimiento:"", categoriaHyrox:"", anosEntrenando:"", objetivo:"", fcMax:"", modeloReloj:"", fcReposo:"43 ppm", fcReposoAt:"6 dic · 6:42", vo2:"Sin estimación aún", vo2At:"", altitud:"2,150 m", altitudLugar:"Ciudad de México", foco:"Diciembre 2026 · Hipertrofia" },
+    profile: { disciplina:"HYROX · Atleta híbrido", peso:"", estatura:"", edad:"", sexo:"", fechaNacimiento:"", categoriaHyrox:"", anosEntrenando:"", objetivo:"", fcMax:"", modeloReloj:"", fcReposo:"43 ppm", fcReposoAt:"6 dic · 6:42", vo2:"Sin estimación aún", vo2At:"", altitud:"2,150 m", altitudLugar:"Ciudad de México", foco:"Diciembre 2026 · Hipertrofia" },
     week: [
       {dow:"Lunes", cls:"gym", title:"Gym — Pecho + deltoide anterior + core/oblicuos", desc:"Principal: bench press. Accesorios: pectoral, deltoide anterior y trabajo de core / oblicuos.", tags:[],
        detail:{objetivo:"hipertrofia", volumen:"", intensidad:"",
@@ -5311,6 +5321,7 @@ function showProfile(){
   if(pc) pc.hidden = false;
   syncSessionBar();
   renderAthleteBar();
+  loadPerfilHoja_(); /* si falló al entrar, se intenta otra vez */
 }
 function hideProfile(){
   profileVisible = false;
@@ -5468,7 +5479,7 @@ function selectAthlete(key){
   refreshInbox();
 }
 /* ===== Edición del perfil: nombre y foto =====
-   El atleta edita su nombre con «Guardar perfil»; la foto se
+   El atleta edita su nombre con «Reintentar»; la foto se
    AUTOGUARDA al elegirla y al quitarla, sin depender del botón
    (21 Dic 2026: antes quedaba en espera en memoria y se perdía al
    recargar). Se refleja al momento en su tarjeta y en la barra de
@@ -6841,7 +6852,7 @@ function finishWorkout(){
    Persistencia de foto de perfil (21 Dic 2026). El nombre y la foto
    NO se quedan en la memoria de la app:
    - Al elegir o quitar la foto se autoguarda de inmediato; el
-     botón «Guardar perfil» queda para el nombre y como reintento.
+     botón «Reintentar» queda para el nombre y como reintento.
    - La foto se comprime hasta que el data URL mide como máximo
      PROFILE_PHOTO_MAX_CHARS caracteres, para que siempre quepa en
      una celda de la hoja de perfiles y nunca entre a la rama de
@@ -6901,6 +6912,7 @@ function applyCachedProfile_(athlete){
 function setProfileSaveStatus_(athlete, text, ok){
   if(current !== athlete) return; /* nunca pintar sobre otro atleta */
   var st = $("profileSaveStatus");
+  var rt = $("btnSaveProfile"); if(rt) rt.hidden = !/Reintentar/.test(text);
   if(st){ st.textContent = text; st.className = "status profile-save-status" + (ok ? " ok" : ""); }
 }
 function encodeProfilePhoto_(source, w, h){
@@ -6977,17 +6989,17 @@ function profileRowFromBag_(bag, athlete){
 function persistProfileRemote(snapshot){
   writeProfileCache_(snapshot.athlete, snapshot.name, snapshot.photo, true);
   if(!syncUrl){
-    setProfileSaveStatus_(snapshot.athlete, "Perfil guardado en este dispositivo, pero no se sincronizó: no hay conexión configurada. Pulsa «Guardar perfil» para reintentar.", false);
+    setProfileSaveStatus_(snapshot.athlete, "Foto guardada en este dispositivo, pero no se sincronizó: no hay conexión configurada. Toca «Reintentar».", false);
     return Promise.resolve(false);
   }
-  setProfileSaveStatus_(snapshot.athlete, "Guardando y sincronizando tu perfil…", false);
+  setProfileSaveStatus_(snapshot.athlete, "Guardando tu foto…", false);
   var payload = { action: "saveProfile", athlete: snapshot.athlete, code: snapshot.code || "", name: snapshot.name || "", photo: snapshot.photo || "" };
   return syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
     .then(function(data){
       var ok = data && (data.ok === true || data.saved === true || data.status === "ok");
       if(!ok){
         var err = data && data.error ? String(data.error) : "el servidor no confirmó el guardado";
-        setProfileSaveStatus_(snapshot.athlete, "Perfil guardado en este dispositivo, pero no se sincronizó: " + err + ". Pulsa «Guardar perfil» para reintentar.", false);
+        setProfileSaveStatus_(snapshot.athlete, "Foto guardada en este dispositivo, pero no se sincronizó: " + err + ". Toca «Reintentar».", false);
         return false;
       }
       /* Verificación por relectura: el ✓ exige que la fila releída
@@ -6998,19 +7010,19 @@ function persistProfileRemote(snapshot){
           var row = profileRowFromBag_(bag, snapshot.athlete);
           if(row && String(row.photo || "") === snapshot.photo && (!snapshot.name || String(row.name || "") === snapshot.name)){
             writeProfileCache_(snapshot.athlete, snapshot.name, snapshot.photo, false);
-            setProfileSaveStatus_(snapshot.athlete, "✓ Perfil guardado y sincronizado: se verá igual en tus otros dispositivos.", true);
+            setProfileSaveStatus_(snapshot.athlete, "✓ Foto guardada: se verá igual en tus otros dispositivos.", true);
             return true;
           }
-          setProfileSaveStatus_(snapshot.athlete, "Perfil guardado en este dispositivo, pero al releer el servidor no apareció confirmado. Pulsa «Guardar perfil» para reintentar.", false);
+          setProfileSaveStatus_(snapshot.athlete, "Foto guardada en este dispositivo, pero al releer el servidor no apareció confirmado. Toca «Reintentar».", false);
           return false;
         })
         .catch(function(){
-          setProfileSaveStatus_(snapshot.athlete, "Perfil guardado en este dispositivo, pero no se pudo verificar en el servidor. Pulsa «Guardar perfil» para reintentar.", false);
+          setProfileSaveStatus_(snapshot.athlete, "Foto guardada en este dispositivo, pero no se pudo verificar en el servidor. Toca «Reintentar».", false);
           return false;
         });
     })
     .catch(function(){
-      setProfileSaveStatus_(snapshot.athlete, "Perfil guardado en este dispositivo, pero no se sincronizó: sin respuesta del servidor. Revisa tu conexión y pulsa «Guardar perfil» para reintentar.", false);
+      setProfileSaveStatus_(snapshot.athlete, "Foto guardada en este dispositivo, pero no se sincronizó: sin respuesta del servidor. Revisa tu conexión y toca «Reintentar».", false);
       return false;
     });
 }
@@ -7039,7 +7051,7 @@ function loadRemoteProfiles(){
       if(!data || data.ok === false){
         if(cache && cache.pendingSync){
           var err = data && data.error ? String(data.error) : "el servidor no confirmó el perfil";
-          setProfileSaveStatus_(athleteAtStart, "Perfil guardado en este dispositivo, pero no se sincronizó: " + err + ". Pulsa «Guardar perfil» para reintentar.", false);
+          setProfileSaveStatus_(athleteAtStart, "Foto guardada en este dispositivo, pero no se sincronizó: " + err + ". Toca «Reintentar».", false);
         }
         return false;
       }
@@ -7062,7 +7074,7 @@ function loadRemoteProfiles(){
     })
     .catch(function(){
       if(cache && cache.pendingSync){
-        setProfileSaveStatus_(athleteAtStart, "Perfil guardado en este dispositivo; se sincronizará cuando haya conexión. Pulsa «Guardar perfil» para reintentar.", false);
+        setProfileSaveStatus_(athleteAtStart, "Foto guardada en este dispositivo; se sincronizará cuando haya conexión. Toca «Reintentar».", false);
       }
       return false;
     });
@@ -7082,20 +7094,9 @@ function saveProfile(){
   var code = sessionCode || "";
   var a = ATHLETES[athlete];
   if(!a) return;
-  var nameInp = $("p-name-input");
-  var status = $("profileSaveStatus");
-  var newName = nameInp ? nameInp.value.trim().replace(/\s+/g, " ") : "";
   var cache = readProfileCache_(athlete);
   var staged = pendingProfilePhotoFor === athlete && pendingProfilePhoto !== null;
-  var hasPending = staged || !!(cache && cache.pendingSync);
-  if(!newName && !hasPending){
-    if(status){ status.textContent = "Escribe un nombre para guardar."; status.className = "status profile-save-status"; }
-    if(nameInp) nameInp.focus();
-    return;
-  }
-  /* Nombre vacío con foto pendiente: la foto se guarda igual con el
-     nombre actual del atleta, no se bloquea. */
-  if(newName){ a.name = newName; a.short = newName.split(" ")[0]; a.ini = initialsFor(newName); }
+  if(!staged && !(cache && cache.pendingSync)) return;
   if(staged){
     if(pendingProfilePhoto) a.photo = pendingProfilePhoto;
     else delete a.photo;
@@ -7116,61 +7117,62 @@ function renderProfile(){
   /* Al (re)pintar el perfil se descarta cualquier foto en espera de
      otro atleta y el formulario de edición refleja lo guardado. */
   if(pendingProfilePhotoFor !== current){ pendingProfilePhoto = null; pendingProfilePhotoFor = null; }
-  var nameInp = $("p-name-input");
-  if(nameInp) nameInp.value = a.name || "";
   var photoInput = $("p-photo-input");
   if(photoInput && pendingProfilePhoto === null) photoInput.value = "";
   renderProfilePhotoPreview();
-  var p = a.profile || {};
-  /* El perfil desplegable es SOLO para modificar los datos personales
-     del atleta (nombre, foto, disciplina, peso, estatura, edad, sexo,
-     fecha de nacimiento, categoría HYROX, años entrenando, objetivo
-     principal, FC máxima si se conoce, modelo de reloj, foco). Las
-     métricas NO viven aquí: están todas en el bloque «Métricas del
-     día» (ver renderDayMetrics). Los campos nuevos quedan vacíos
-     («Sin dato») hasta que el atleta los llene: ningún valor se
-     inventa ni se deduce. */
-  /* Agrupados (lote 4 diseño): Identidad / Cuerpo / Objetivo / Reloj. */
-  var fields = [
-    {label:"Disciplina", key:"disciplina", editable:true, group:"Identidad"},
-    {label:"Sexo", key:"sexo", editable:true, type:"select", options:["","Femenino","Masculino"], group:"Identidad"},
-    {label:"Fecha de nacimiento", key:"fechaNacimiento", editable:true, type:"date", group:"Identidad"},
-    {label:"Peso", key:"peso", editable:true, group:"Cuerpo"},
-    {label:"Estatura", key:"estatura", editable:true, group:"Cuerpo"},
-    {label:"Edad", key:"edad", editable:true, group:"Cuerpo"},
-    {label:"Categoría HYROX", key:"categoriaHyrox", editable:true, placeholder:"Sin dato", group:"Objetivo"},
-    {label:"Años entrenando", key:"anosEntrenando", editable:true, type:"number", placeholder:"Sin dato", group:"Objetivo"},
-    {label:"Objetivo principal", key:"objetivo", editable:true, placeholder:"Sin dato", group:"Objetivo"},
-    {label:"Foco del ciclo", key:"foco", editable:true, group:"Objetivo"},
-    {label:"FC máxima (si se conoce)", key:"fcMax", editable:true, type:"number", placeholder:"Sin dato · ppm", group:"Reloj"},
-    {label:"Modelo de reloj", key:"modeloReloj", editable:true, placeholder:"Sin dato", group:"Reloj"}
+  var cachePf = readProfileCache_(current);
+  if($("btnSaveProfile")) $("btnSaveProfile").hidden = !(cachePf && cachePf.pendingSync);
+  /* Datos personales (25 Dic 2026): solo lectura. Salen de la pestaña
+     «Perfil y objetivos» del atleta en Google Sheets, con
+     action=perfilAtleta. Nadie los escribe aquí: si algo está mal, se
+     corrige en la hoja. Lo que la hoja no trae se muestra «Sin dato». */
+  var p = a.profile || {}, cargando = a.perfilEstado === "cargando";
+  function con(v, u){ v = String(v == null ? "" : v).trim(); return v && /^[\d.,]+$/.test(v) ? v + " " + u : v; }
+  var grupos = [
+    ["Datos personales", [["Fecha de nacimiento", fechaPerfil_(p.fechaNacimiento)], ["Edad", con(p.edad, "años")], ["Sexo", sexoPerfil_(p.sexo)], ["Peso", con(p.peso, "kg")], ["Estatura", con(p.estatura, "cm")]]],
+    ["Entrenamiento", [["Disciplina", p.disciplina], ["Categoría HYROX", p.categoriaHyrox], ["Años entrenando", con(p.anosEntrenando, "años")], ["Modelo de reloj", p.modeloReloj], ["FC máxima", con(p.fcMax, "ppm")]]],
+    ["Objetivo", [["Objetivo principal", p.objetivo], ["Foco del ciclo", p.foco]]]
   ];
-  var lastGroup = "";
-  $("p-grid").innerHTML = fields.map(function(f, idx){
-    var groupHtml = "";
-    if(f.group && f.group !== lastGroup){ lastGroup = f.group;
-      groupHtml = '<h3 class="profile-group-title">' + esc(f.group) + '</h3>'; }
-    var v = String(p[f.key] == null ? "" : p[f.key]).trim();
-    var ctrl;
-    if(f.type === "select"){
-      ctrl = '<select data-profile-key="' + esc(f.key) + '" aria-label="' + esc(f.label) + '">' + f.options.map(function(o){ return '<option value="' + esc(o) + '"' + (o === v ? " selected" : "") + '>' + (o === "" ? "Sin dato" : esc(o)) + '</option>'; }).join("") + '</select>';
-    } else {
-      ctrl = '<input type="' + (f.type || "text") + '" data-profile-key="' + esc(f.key) + '" value="' + esc(v) + '" aria-label="' + esc(f.label) + '"' + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : "") + (f.type === "number" ? ' min="0" inputmode="numeric"' : "") + '>';
-    }
-    return groupHtml + '<div class="profile-field" data-metric="' + esc(f.key) + '" data-profile-metric="' + esc(f.key) + '" style="--d:' + (idx * 0.05) + 's"><span>' + esc(f.label) + '</span>' + ctrl + '</div>';
+  $("p-grid").innerHTML = grupos.map(function(g, n){
+    return '<section class="pf-grupo' + (n === 2 ? " ancho" : "") + '"><h3>' + esc(g[0]) + '</h3><dl>' + g[1].map(function(f){
+      var v = String(f[1] == null ? "" : f[1]).trim();
+      return '<div><dt>' + esc(f[0]) + '</dt><dd' + (v ? "" : ' class="vacio"') + '>' + esc(v || (cargando ? "Cargando…" : "Sin dato")) + '</dd></div>';
+    }).join("") + '</dl></section>';
   }).join("");
-  if(typeof decorateProfileMetrics === "function") decorateProfileMetrics();
+  if($("p-sub")) $("p-sub").textContent = [p.disciplina, p.categoriaHyrox].filter(Boolean).join(" · ") || a.role || "";
+  if($("p-nota")) $("p-nota").textContent = a.perfilEstado === "error" ? "No se pudieron traer tus datos. Se intentará de nuevo al abrir el perfil." : "Tu coach actualiza estos datos. Si algo no es correcto, avísale.";
   if(typeof renderDayMetrics === "function") renderDayMetrics();
-  $("p-grid").querySelectorAll("[data-profile-key]").forEach(function(inp){
-    inp.addEventListener("input", function(){
-      var k = inp.getAttribute("data-profile-key");
-      if(ATHLETES[current] && ATHLETES[current].profile) ATHLETES[current].profile[k] = inp.value;
+}
+function fechaPerfil_(iso){
+  var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? Number(m[3]) + " " + ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][m[2] - 1] + " " + m[1] : "";
+}
+function sexoPerfil_(s){ s = String(s || "").toLowerCase(); return s === "hombre" ? "Masculino" : s === "mujer" ? "Femenino" : ""; }
+/* Trae los datos personales de Google Sheets. Vive solo en memoria: no
+   se guardan en el dispositivo. Mientras el Apps Script publicado no
+   conozca perfilAtleta, se usan peso, estatura y sexo de la lectura que
+   ya comparte con Mechanics Lab. */
+function loadPerfilHoja_(){
+  var key = current, code = sessionCode || "", a = ATHLETES[key];
+  if(!a || !syncUrl || !code || a.perfilEstado === "cargando" || a.perfilEstado === "listo") return Promise.resolve(false);
+  function pide(action){ return syncFetchJson(syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: action, code: code }) }); }
+  function sigue(){ return current === key && sessionCode === code; }
+  function pinta(estado){ a.perfilEstado = estado; if(sigue()) renderProfile(); }
+  pinta("cargando");
+  return pide("perfilAtleta").then(function(d){
+    if(d && d.ok && d.perfil){ if(sigue()) Object.keys(d.perfil).forEach(function(k){ a.profile[k] = d.perfil[k] == null ? "" : d.perfil[k]; }); return true; }
+    return pide("perfilVectorial").then(function(v){
+      if(!v || !v.ok || !v.perfil) throw new Error("perfil");
+      if(sigue()){ a.profile.peso = v.perfil.masaKg || ""; a.profile.estatura = v.perfil.alturaCm || ""; a.profile.sexo = v.perfil.sexo || ""; }
+      return true;
     });
-    inp.addEventListener("change", function(){
-      var k = inp.getAttribute("data-profile-key");
-      if(ATHLETES[current] && ATHLETES[current].profile) ATHLETES[current].profile[k] = inp.value.trim();
-    });
-  });
+  }).then(function(){ pinta(sigue() ? "listo" : ""); return true; }).catch(function(){ pinta("error"); return false; });
+}
+/* Al salir, los datos personales no se quedan en la página. */
+function olvidaPerfil_(key){
+  var a = ATHLETES[key]; if(!a) return;
+  a.perfilEstado = "";
+  ["sexo","fechaNacimiento","edad","peso","estatura","categoriaHyrox","anosEntrenando","objetivo","fcMax","modeloReloj"].forEach(function(k){ a.profile[k] = ""; });
 }
 function applyAthlete(){
   var a = ATHLETES[current];
@@ -7655,6 +7657,7 @@ function unlock(key, openProfile){
      traen del Apps Script para ver en este dispositivo lo que se
      guardó en cualquier otro. */
   loadRemoteProfiles();
+  loadPerfilHoja_();
   loadWatchMetricsAuto();
   renderNutritionForAthlete();
   loadStreak();
@@ -7666,6 +7669,7 @@ function lock(){
   if(!GATE_ENABLED) return; // puerta desactivada temporalmente: no hay nada que bloquear
   if(typeof clearNutritionPanel_ === "function") clearNutritionPanel_();
   clearInbox_(); /* ningún aviso del atleta que sale queda en pantalla */
+  olvidaPerfil_(current);
   sessionCode = null;
   lastSyncData = null;
   programaPendiente_ = null;
@@ -7870,21 +7874,6 @@ function decorateCheckinMetrics(){
   refreshCheckinMetrics();
 }
 var PROFILE_METRIC_ICONS = {disciplina:"disciplina",peso:"peso",estatura:"estatura",edad:"edad",fc:"fc",fcReposo:"fc",vo2:"vo2",altitud:"altitud",foco:"foco",sexo:"sexo",fechaNacimiento:"calendar",categoriaHyrox:"categoriaHyrox",anosEntrenando:"anosEntrenando",objetivo:"objetivo",fcMax:"fc",modeloReloj:"modeloReloj"};
-function decorateProfileMetrics(){
-  var grid = $("p-grid"); if(!grid) return;
-  grid.querySelectorAll(".profile-field").forEach(function(field){
-    var metric = field.getAttribute("data-metric") || "foco";
-    var icon = PROFILE_METRIC_ICONS[field.getAttribute("data-profile-metric")] || PROFILE_METRIC_ICONS[metric] || "foco";
-    ensureMetricDecor(field, icon);
-    var labEl = field.querySelector("span");
-    attachMetricInfo(field, field.getAttribute("data-profile-metric"), labEl ? labEl.textContent : metric);
-    var inp = field.querySelector("[data-profile-key]");
-    var b = field.querySelector("b");
-    var raw = inp ? inp.value : (b ? b.textContent : "");
-    applyMetricVisual(field, metric, raw, false);
-    if(inp && !inp.dataset.metricBound){ inp.dataset.metricBound = "1"; inp.addEventListener("input", function(){ applyMetricVisual(field, metric, inp.value, false); }); }
-  });
-}
 decorateCheckinMetrics();
 
 function computeSemaphore(){
@@ -9238,11 +9227,6 @@ if(btnRemovePhotoEl) btnRemovePhotoEl.addEventListener("click", function(){
   /* Quitar también se autoguarda: iniciales persistentes, la foto
      no resucita al recargar ni desde la caché. */
   saveProfilePhoto_(current, sessionCode || "", "");
-});
-var nameInputEl = $("p-name-input");
-if(nameInputEl) nameInputEl.addEventListener("keydown", function(ev){
-  /* Enter en el nombre guarda el perfil, no recarga la app. */
-  if(ev.key === "Enter"){ ev.preventDefault(); saveProfile(); }
 });
 $("btnBackProgram").addEventListener("click", function(){
   var r = routeFromHash();
