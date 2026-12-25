@@ -4,7 +4,7 @@ Entorno de control HYROX para Lenin Santana, Sebastián Santana, Temo Girón, Ri
 
 - Fuente de verdad: Google Sheets, un archivo por atleta, siempre.
 - Programa base: en PROGRAMACION, un archivo por atleta, al inicio de cada mes/ciclo.
-- App: Fitness Lab, azul, negro y amarillo, con código de 4 dígitos por atleta.
+- App: Fitness Lab, azul, negro y amarillo, con código de 6 dígitos por atleta.
 - Automatización: Apps Script en `apps-script-sync.js`, mapeo fijo de columnas, sin razonamiento en el poblamiento.
 - Razonamiento solo para contrastar scores subjetivos con métricas del reloj/banda.
 

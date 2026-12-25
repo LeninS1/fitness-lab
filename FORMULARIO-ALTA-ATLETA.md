@@ -37,7 +37,7 @@ usuario ni código antes de eso.
   «sin dato», nunca inventado.
 - Nunca se piden contraseñas ni credenciales (reloj, correo,
   gimnasio, apps). El acceso a Fitness Lab lo crea Lenin con un
-  código de 4 dígitos; el formulario no crea usuario ni código.
+  código de 6 dígitos; el formulario no crea usuario ni código.
 - Peso (kg) y altura (cm) son obligatorios y van con unidades.
 - Eslabones L0-L5, envergadura y composición son **medidas
   declaradas por el atleta**, opcionales, con instrucción de cómo

@@ -91,7 +91,7 @@
   }
   async function cargar(codigo){
     codigo = String(codigo || "").trim();
-    if (!/^\d{4}$/.test(codigo)) throw falla("codigo", "Escribe el código de 4 dígitos.");
+    if (!/^\d{4,8}$/.test(codigo)) throw falla("codigo", "Escribe tu código completo.");
     if (await preparar()){
       const r = await pedir(URL_SYNC, { action:"perfilVectorial", code:codigo });
       if (!r.ok || !r.perfil) throw codigoMalo();
@@ -137,7 +137,7 @@
   function conectar({ formulario, campo, boton, estado, alCargar }){
     let turno = 0;
     campo.addEventListener("focus", () => preparar().catch(() => {}));
-    campo.addEventListener("input", () => { campo.value = campo.value.replace(/\D/g, "").slice(0, 4); });
+    campo.addEventListener("input", () => { campo.value = campo.value.replace(/\D/g, "").slice(0, 8); });
     formulario.addEventListener("submit", async ev => {
       ev.preventDefault();
       const mio = ++turno, codigo = campo.value;

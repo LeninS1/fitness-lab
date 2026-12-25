@@ -32,7 +32,7 @@ de la repo. No compartirlo con atletas.
   entrega a Lenin listo para aprobar y llenar lo del entrenador.
   Los identificadores de prellenado y la plantilla del enlace viven
   en archivo privado local, nunca en esta repo.
-- El código de 4 dígitos puede venir aquí; se verifica que esté
+- El código de 6 dígitos puede venir aquí; se verifica que esté
   libre en Accesos antes de asignarlo y nunca se reproduce en la
   repo.
 - Medidas validadas y capacidad articular en reposo son del
@@ -74,7 +74,7 @@ entrega, tomados tal cual de la respuesta del atleta.
 | 1 | Nombre completo del atleta | Respuesta corta | Sí | Igual que en su formulario (llega prellenado por Muse; Lenin no lo escribe) | Llave de enlace con el formulario del atleta |
 | 2 | Correo del atleta | Respuesta corta | Sí | La llave de enlace entre los dos formularios (llega prellenado por Muse; Lenin no lo escribe) | Llave de enlace con el formulario del atleta |
 | 3 | ¿Apruebas el alta? | Opción múltiple | Sí | Sí, dar de alta / No / Pendiente de datos | Registro del alta (sin aprobación no se crea nada) |
-| 4 | Código de acceso elegido (4 dígitos) | Respuesta corta | No | Se verifica que esté libre en Accesos antes de asignarlo. Nunca va en la repo | Accesos (Código), tras verificar que esté libre; nunca a la repo |
+| 4 | Código de acceso elegido (6 dígitos) | Respuesta corta | No | Se verifica que esté libre en Accesos antes de asignarlo. Nunca va en la repo | Accesos (Código), tras verificar que esté libre; nunca a la repo |
 | 5 | Fecha de alta | Fecha | No |  | Perfil y objetivos (fecha de alta) |
 
 ### Sección 2 — Disciplina y objetivo aprobado

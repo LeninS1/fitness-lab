@@ -78,6 +78,11 @@ jobs:
           python3 control-cuantitativo/leer_metricas_garmin.py --self-test
           python3 control-cuantitativo/generar_estatus_bandeja.py --self-test
 
+      - name: Traer el historial privado (si ya no esta en la repo)
+        env:
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
+        run: python3 control-cuantitativo/estado_privado.py traer
+
       - name: Leer Garmin Connect y actualizar metricas
         if: github.event_name != 'schedule' || github.event.schedule == '0 13 * * *'
         env:
@@ -104,20 +109,39 @@ jobs:
             python3 control-cuantitativo/generar_estatus_bandeja.py --tipo "$TIPO"
           fi
 
-      - name: Guardar cambios en la repo (solo si hubo cambios)
+      # Son datos de salud: se guardan en el control del atleta, no en la
+      # repo publica. La primera vez que lo privado queda guardado y
+      # comprobado, se retiran de la repo. Mientras el Apps Script nuevo no
+      # este desplegado, se siguen guardando en la repo como antes.
+      - name: Guardar metricas (privado)
+        env:
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
         run: |
+          cd control-cuantitativo
+          ARCHIVOS="metricas.csv ultimas-metricas.json estatus-bandeja.json"
+          PUBLICOS="$(git ls-files $ARCHIVOS)"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add control-cuantitativo/metricas.csv control-cuantitativo/ultimas-metricas.json control-cuantitativo/estatus-bandeja.json
+          if python3 estado_privado.py guardar; then
+            if [ -z "$PUBLICOS" ]; then exit 0; fi
+            git rm --cached --quiet $PUBLICOS
+            MENSAJE="Metricas del reloj: pasan a lo privado"
+          elif [ -n "$PUBLICOS" ]; then
+            git add $PUBLICOS
+            MENSAJE="Actualizar metricas y estatus Bandeja $(TZ=America/Mexico_City date +%F)"
+          else
+            echo "No se pudo guardar la lectura." >&2
+            exit 1
+          fi
           if git diff --cached --quiet; then
             echo "Sin cambios en las metricas, no hay commit."
           else
-            git commit -m "Actualizar metricas y estatus Bandeja $(TZ=America/Mexico_City date +%F)"
+            git commit -m "$MENSAJE"
             git pull --rebase origin main
             git push
-            fi
+          fi
 
-      # Despues del commit en la repo, para que la lectura quede guardada
+      # Despues de guardar, para que la lectura quede a salvo
       # aunque el deposito en Sheets falle. Si falta METRICS_TOKEN, este
       # paso falla con mensaje claro y no deposita nada (ni fila vacia).
       - name: Depositar en Sheets (control del atleta)

@@ -49,7 +49,6 @@ el contenido concreto de cada bloque, no el orden.
 | 8 | Core/extra | Lo que encaje por zona del día sin robar al siguiente bloque. |
 | 9 | Carrera/Workout | Demanda metabólica/HYROX con la fatiga acumulada, nunca antes del principal. |
 | 10 | Vuelta a la calma | Cierra el entrenamiento. Baja la activación, no se hace trabajo pesado después de ella. |
-| 11 | Video | Referencia visual, después del entrenamiento. |
 
 Lectura de la tabla: el orden protege el estímulo. Potencia y
 skill necesitan frescura neural; el principal necesita frescura;

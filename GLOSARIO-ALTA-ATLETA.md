@@ -70,7 +70,7 @@ repite ni las preguntas ni los pasos.
    se le va a dar uno). Cada atleta ve únicamente la suya.
 7. **Archivo privado de Accesos** («Fitness Lab - Accesos (Privado -
    Solo Lenin)», pestaña «Accesos», columnas Atleta / Código / Correo):
-   su fila con nombre, código de 4 dígitos y el correo del formulario.
+   su fila con nombre, código de 6 dígitos y el correo del formulario.
    El Apps Script busca ahí el código que el atleta teclea y decide
    quién es. Sin fila ahí, el código no existe.
 8. **Código de GitHub (la app):**
@@ -169,7 +169,7 @@ así; el flujo normal es el enlace.
 
 ## Código de acceso
 
-Cuatro dígitos, elegido por Lenin después de aprobar la respuesta.
+Seis dígitos, elegido por Lenin después de aprobar la respuesta.
 Antes de asignarlo se verifica en el archivo privado de Accesos que
 **ningún otro atleta lo tenga ya**; si está usado, no se asigna, se
 corrige y se vuelve a verificar. Ejemplo real, 9 Dic 2026: el primer

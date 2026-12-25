@@ -15,9 +15,6 @@ mañana, antes de entrenar; el cierre es después), `GLOSARIO-INTENSIDAD.md`
 
 - Botón píldora "Entrenamiento finalizado", al final del entrenamiento
   del día, después del último bloque (accesorios o workout).
-- Antes de los videos. Los videos ya no forman parte del entrenamiento:
-  son ejemplos en video, material de apoyo, y van después del cierre,
-  sin número de bloque.
 - El botón no es un bloque de entrenamiento: no lleva número, no lleva
   banner de intensidad, no lleva sets/reps/descanso.
 

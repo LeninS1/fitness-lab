@@ -507,7 +507,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .deck-block--principal .excard{padding:20px}
 .deck-block--principal .excard h4{font-size:21px}
 .deck-block--principal .ex-stat b{font-size:19px}
-@media(max-width:699px){.excards .ex-stat{padding-left:4px;padding-right:4px}.excards .ex-stat b{white-space:nowrap;font-size:clamp(14px,4.2vw,17px)}}
+@media(max-width:699px){.excards .ex-stat{padding-left:4px;padding-right:4px}.excards .ex-stat b{white-space:normal;font-size:clamp(14px,4.2vw,17px)}}
 .deck-block--accesorios{padding:18px}
 .deck-block--accesorios .excard{padding:15px}
 .deck-block--accesorios .excard h4{font-size:16.5px}
@@ -726,8 +726,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .ex-instr-text li::before{content:"";position:absolute;left:1px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--blue)}
 /* Cierre del entrenamiento: botón píldora «Entrenamiento finalizado».
    Va DESPUÉS del último bloque del entrenamiento (accesorios o
-   workout) y ANTES de Ejemplos en video: los videos ya no forman
-   parte del entrenamiento, quedan después del final. Sin número. */
+   workout). Sin número. */
 .deck-block--finalizar{text-align:center;padding:22px 18px;background:color-mix(in srgb,var(--green-soft) 30%,var(--surface));border-color:color-mix(in srgb,var(--green) 35%,var(--line))}
 .finish-btn{display:inline-flex;align-items:center;justify-content:center;width:100%;max-width:440px;min-height:54px;padding:14px 30px;border:none;border-radius:999px;background:var(--green);color:#052e12;font-family:var(--display);font-size:16px;font-weight:800;letter-spacing:-.01em;cursor:pointer;box-shadow:0 12px 26px -12px rgba(34,197,94,.65);transition:transform .15s ease,background .15s ease,opacity .15s ease}
 .finish-btn:hover{transform:translateY(-1px);background:#4ade80}
@@ -800,6 +799,7 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .excard.is-principal .ex-more-toggle{background:var(--surface)}
 .ex-more-toggle:hover{border-color:var(--blue);color:var(--blue)}
 .ex-more-toggle:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.ex-more-toggle span{font-size:14px;font-weight:700;color:var(--ink);margin-right:6px}
 .ex-more-toggle svg{width:20px;height:20px;display:block;transition:transform .2s ease}
 .ex-more-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){.ex-more-toggle svg{transition:none}}
@@ -826,49 +826,6 @@ section.panel.active{display:block;animation:fadeIn .25s ease both}
 .attach-status{font-size:12.5px;font-weight:700;color:var(--muted);min-height:16px}
 .attach-status.ok{color:var(--green)}
 
-/* Reproductor propio de Drive + Carrusel de videos (tipo TrueCoach):
-   sin YouTube y sin anuncios. Solo se reproducen los videos propios
-   subidos a Google Drive; si un ejercicio aún no tiene el suyo, el
-   reproductor muestra el aviso de no disponible. */
-.video-stage{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#050a18;box-shadow:var(--shadow-sm);margin-bottom:16px}
-.video-frame-wrap{position:relative;aspect-ratio:16/9;background:#050a18;width:100%}
-.video-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#050a18}
-.video-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;color:#c7d2e8}
-.video-placeholder .play-big{width:64px;height:64px;border-radius:50%;background:var(--blue-solid);display:grid;place-items:center;box-shadow:0 10px 24px -8px color-mix(in srgb,var(--blue) 70%,transparent)}
-.video-placeholder .play-big::after{content:"";border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
-.video-placeholder .play-big.off{background:#26314d;box-shadow:none}
-.video-placeholder .play-big.off::after{border-left-color:#8fa3c8}
-.video-placeholder strong{font-family:var(--display);color:#fff;font-size:16px;line-height:1.3;letter-spacing:-.01em}
-.video-placeholder span{font-size:13px;font-weight:600;line-height:1.5;max-width:420px}
-.video-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;background:var(--surface);flex-wrap:wrap}
-.video-meta strong{display:block;font-size:15px;line-height:1.3;font-weight:800;letter-spacing:-.015em;color:var(--ink)}
-.video-meta span{display:block;color:var(--muted);font-size:12.5px;font-weight:600;margin-top:2px}
-.video-meta .live-dot{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--green);background:var(--green-soft);padding:5px 10px;border-radius:999px;white-space:nowrap}
-.video-meta .live-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
-.carousel-wrap{position:relative}
-.carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.carousel::-webkit-scrollbar{display:none}
-.slide{flex:0 0 84%;max-width:420px;scroll-snap-align:start;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow-sm);transition:border-color .18s ease,box-shadow .18s ease}
-@media(min-width:700px){.slide{flex-basis:46%}}
-.slide.active{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent),var(--shadow-sm)}
-.slide-btn{display:block;width:100%;text-align:left;text-decoration:none;color:inherit;background:none;border:none;padding:0;cursor:pointer;min-height:0}
-.slide-btn:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
-.thumb{aspect-ratio:16/9;background:#050a18;display:grid;place-items:center;position:relative;overflow:hidden}
-.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.thumb .play{width:60px;height:60px;border-radius:50%;background:var(--blue-solid);display:grid;place-items:center;box-shadow:0 10px 24px -8px color-mix(in srgb,var(--blue) 70%,transparent);position:relative;z-index:1}
-.thumb .play::after{content:"";border-left:19px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
-.thumb .play.off{background:#26314d;box-shadow:none}
-.thumb .play.off::after{border-left-color:#8fa3c8}
-.thumb .src-badge{position:absolute;bottom:12px;right:12px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:999px;z-index:1}
-.thumb .src-badge.off{background:rgba(0,0,0,.6);color:#fbbf24}
-.slide.active .thumb .src-badge:not(.off){background:var(--blue-solid)}
-.slide-body{padding:16px}
-.slide-body strong{display:block;font-size:16px;line-height:1.3;font-weight:800;letter-spacing:-.015em}
-.slide-body span{color:var(--muted);font-size:13px;font-weight:600}
-.slide.active .slide-body span{color:var(--blue);font-weight:800}
-.carousel-nav{display:flex;align-items:center;gap:10px;margin-top:4px}
-.carousel-nav button{width:48px;height:48px;min-height:48px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:22px;cursor:pointer;line-height:1;box-shadow:var(--shadow-sm);display:grid;place-items:center}
-.carousel-count{font-weight:800;font-size:13.5px;color:var(--muted)}
 
 /* Table-like rows */
 .kv{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}
@@ -1203,7 +1160,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
 /* Lote 3 · Hoy: banners en encabezado, video con tope, reloj outline, finalizado sticky */
 .deck-head{align-items:center;flex-wrap:wrap}
 .deck-banners{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
-.video-stage{max-width:560px;margin-left:auto;margin-right:auto}
 .fit-dl{flex:0 1 auto;background:transparent;color:var(--ink);border:1px solid var(--blue);box-shadow:none;min-height:44px;padding:9px 16px;font-size:14px}
 .fit-dl:hover{background:color-mix(in srgb,var(--blue) 14%,transparent)}
 .deck-block--descargas{padding:8px 10px;border-color:var(--line)}
@@ -1222,8 +1178,6 @@ html[data-hatch-size="watch"] #widget::before, html[data-hatch-size="watch_round
   .ex-carousel>.excard{flex:none;width:auto;max-width:none;margin:0;padding:14px}
   .ex-carousel-nav{display:none}
   .deck-block--principal .excards:not(.is-pair){grid-template-columns:1fr}
-  .video-stage{max-width:460px}
-  .slide{flex-basis:260px;max-width:260px;border-radius:16px}
   .warmup-list{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
   .deck-block{padding:16px}
   .excard{padding:14px}
@@ -1479,11 +1433,11 @@ section.panel.vecino:not(.corrido) .deck-block{content-visibility:auto;contain-i
 .gate-ring img{position:absolute;inset:0;margin:auto;height:56px;width:auto}
 #gate[data-n="1"] .p1,#gate[data-n="2"] :is(.p1,.p2),#gate[data-n="3"] :is(.p1,.p2,.p3),#gate[data-n="4"] .paso{stroke-dasharray:21 79;opacity:1}
 .gate-code{position:relative}
-.gate-marks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gate-marks{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:clamp(5px,calc(28px - var(--n,4)*4px),10px)}
 .gate-marks i{height:52px;display:grid;place-items:center;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);transition:border-color .15s,background .15s}
 .gate-marks i::after{content:"";width:12px;height:12px;border-radius:50%;background:#fff;transform:scale(0);transition:transform .18s ease-out}
-#gate[data-n="1"] i:nth-child(-n+1)::after,#gate[data-n="2"] i:nth-child(-n+2)::after,#gate[data-n="3"] i:nth-child(-n+3)::after,#gate[data-n="4"] i::after{transform:scale(1)}
-#gate[data-n="0"] .gate-code:focus-within i:nth-child(1),#gate[data-n="1"] .gate-code:focus-within i:nth-child(2),#gate[data-n="2"] .gate-code:focus-within i:nth-child(3),#gate[data-n="3"] .gate-code:focus-within i:nth-child(4){border-color:#fff;background:rgba(255,255,255,.16)}
+.gate-marks i.on::after{transform:scale(1)}
+.gate-code:focus-within i.sigue{border-color:#fff;background:rgba(255,255,255,.16)}
 #gateCode{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:26px;cursor:text}
 .gate-error{color:#ffd9dc;font-weight:600;font-size:13.5px;line-height:20px;min-height:20px;margin:8px 0;text-align:center}
 #gate .btn{width:100%;min-height:46px;padding:8px 14px;border-radius:13px;box-shadow:none;font-size:15.5px;font-weight:700}
@@ -1583,8 +1537,8 @@ section.panel.vecino:not(.corrido) .deck-block{content-visibility:auto;contain-i
     </div>
     <form id="gateForm">
       <div class="gate-code">
-        <div class="gate-marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <input id="gateCode" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="4" enterkeyhint="go" aria-label="Tu código de 4 dígitos">
+        <div class="gate-marks" aria-hidden="true"><i class="sigue"></i><i></i><i></i><i></i></div>
+        <input id="gateCode" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="8" enterkeyhint="go" aria-label="Tu código">
       </div>
       <div class="gate-error" id="gateError" role="alert"></div>
       <button class="btn gate-btn" type="submit">Entrar a mi perfil</button>
@@ -1862,31 +1816,6 @@ section.panel.vecino:not(.corrido) .deck-block{content-visibility:auto;contain-i
         <button type="button" class="finish-btn" id="btnFinishWorkout">Entrenamiento finalizado</button>
         <div class="finish-status" id="finishStatus" role="status" aria-live="polite"></div>
       </section>
-      <!-- Ejemplos en video: NO forma parte del entrenamiento, va
-           DESPUÉS del final (después del botón de cierre) y SIN número. -->
-      <section class="deck-block deck-block--video" id="d-video-block" data-block-type="video" data-crono="9" data-no-num="true">
-        <div class="deck-head"><div><h3>Ejemplos en video</h3></div></div>
-        <div class="video-stage" id="d-video-stage">
-          <div class="video-frame-wrap" id="d-video-wrap">
-            <div class="video-placeholder" id="d-video-placeholder">
-              <div class="play-big" id="d-video-ph-icon" aria-hidden="true"></div>
-              <strong id="d-video-ph-title"></strong>
-            </div>
-            <iframe id="d-video-iframe" loading="lazy" title="Video del ejercicio" hidden allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen playsinline></iframe>
-          </div>
-          <div class="video-meta">
-            <div><strong id="d-video-title"></strong><span id="d-video-sub"></span></div>
-          </div>
-        </div>
-        <div class="carousel-wrap">
-          <div class="carousel" id="d-carousel"></div>
-          <div class="carousel-nav">
-            <button type="button" id="carPrev" aria-label="Video anterior">‹</button>
-            <button type="button" id="carNext" aria-label="Video siguiente">›</button>
-            <span class="carousel-count" id="carCount"></span>
-          </div>
-        </div>
-      </section>
       </div><!-- /deck -->
     </div>
   </section>
@@ -2101,8 +2030,7 @@ var CRONOGRAMA = [
   { key:"workout", order:6, label:"Workout", fase:"Con fatiga acumulada" },
   { key:"carrera", order:5.5, label:"Carrera", fase:"Zona FC · superficie · intención" },
   { key:"baseAerobica", order:7, label:"Base Aeróbica", fase:"Zona 2 · después del workout" },
-  { key:"finalizar", order:8, label:"Entrenamiento finalizado", fase:"Cierre · registra los scores" },
-  { key:"video", order:9, label:"Video", fase:"Fuera del entrenamiento · después del final" }
+  { key:"finalizar", order:8, label:"Entrenamiento finalizado", fase:"Cierre · registra los scores" }
 ];
 /* Columnas opcionales por ejercicio en el Programa Base (Sheets).
    Si una columna no existe o viene vacía, la app no inventa nada:
@@ -4080,8 +4008,6 @@ function estimateDuration(det, d){
   parts.push(["Holgura", holgura]);
   return { total: subtotal + holgura, parts: parts };
 }
-var currentExercises = [];
-var currentVideoIndex = 0;
 /* Videos PROPIOS por ejercicio, subidos a Google Drive.
    Sin YouTube y sin anuncios: el reproductor usa la vista previa
    directa de Drive (…/file/d/ID/preview), como en TrueCoach.
@@ -4242,62 +4168,48 @@ function ytBuscarAutomatico(name, cb){
     })
     .catch(function(){ cb(""); });
 }
+/* Video de cada tarjeta: el del coach en Drive o el de YouTube. */
+function videoTarjeta_(tipo, id){
+  return '<div class="ex-video"><button type="button" class="ex-video-btn" data-video-'+tipo+'="'+esc(id)+'" aria-label="Ver video del movimiento"><img loading="lazy" src="'
+    + esc(tipo === "drive" ? driveThumbUrl(id) : ytThumbUrl(id)) + '" alt=""><span class="ex-video-play"></span></button></div>';
+}
+function conectaVideo_(btn){
+  btn.addEventListener("click", function(){
+    var yt = btn.getAttribute("data-video-yt"), dr = btn.getAttribute("data-video-drive"), wrap = btn.parentNode, main = wrap.closest(".ex-main");
+    wrap.innerHTML = '<iframe src="' + (dr ? drivePreviewUrl(dr) : ytEmbedUrl(yt) + "&autoplay=1") + '" title="Video del movimiento" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen playsinline></iframe>'
+      + '<button type="button" class="ex-video-close">Cerrar video</button>';
+    if(main) main.classList.add("is-playing");
+    wrap.querySelector(".ex-video-close").addEventListener("click", function(){
+      wrap.innerHTML = "";
+      wrap.appendChild(btn);
+      if(main) main.classList.remove("is-playing");
+      btn.focus();
+    });
+  });
+}
+/* Las tarjetas sin video lo buscan solas, una por una y ya con el día a
+   la vista. Lo encontrado queda guardado en el teléfono. */
+var buscandoVideo_ = false;
+function buscaVideos_(){
+  if(buscandoVideo_ || !syncUrl) return;
+  buscandoVideo_ = true;
+  var fallos = 0;
+  (function sigue(){
+    var visto = $("panel-dia").classList.contains("active"), main = visto && document.querySelector("#d-deck .ex-main[data-busca-video]");
+    if(!main || fallos >= 3){ buscandoVideo_ = false; return; }
+    var nombre = main.getAttribute("data-busca-video"); main.removeAttribute("data-busca-video");
+    ytBuscarAutomatico(nombre, function(id){
+      if(!id) fallos++;
+      else if(main.isConnected && !main.querySelector(".ex-video")){
+        main.insertAdjacentHTML("afterbegin", videoTarjeta_("yt", id)); main.classList.add("has-video");
+        conectaVideo_(main.querySelector(".ex-video-btn"));
+      }
+      setTimeout(sigue, 400);
+    });
+  })();
+}
 function drivePreviewUrl(id){ return "https://drive.google.com/file/d/" + id + "/preview"; }
 function driveThumbUrl(id){ return "https://drive.google.com/thumbnail?id=" + id + "&sz=w640"; }
-function loadVideo(idx){
-  if(!currentExercises.length) return;
-  var i = Math.max(0, Math.min(idx, currentExercises.length - 1));
-  currentVideoIndex = i;
-  var ex = currentExercises[i];
-  var iframe = $("d-video-iframe");
-  var ph = $("d-video-placeholder");
-  var phTitle = $("d-video-ph-title");
-  var phText = $("d-video-ph-text");
-  var phIcon = $("d-video-ph-icon");
-  var badge = $("d-video-badge");
-  var id = driveFileIdFor(ex);
-  var ytId = id ? "" : (ytVideoId(ex.name) || ytAutoId(ex.name));
-  if(!id && !ytId){
-    ytBuscarAutomatico(ex.name, function(autoId){
-      if(autoId && currentVideoIndex === i) loadVideo(i);
-    });
-  }
-  if(id || ytId){
-    var src = id ? drivePreviewUrl(id) : ytEmbedUrl(ytId);
-    if(iframe.getAttribute("src") !== src) iframe.src = src;
-    iframe.hidden = false;
-    if(ph) ph.style.display = "none";
-    $("d-video-title").textContent = fmtW(stripRpeText(ex.name).text);
-    $("d-video-sub").textContent = ex.tipo;
-    if(badge){ badge.hidden = true; }
-  } else {
-    iframe.removeAttribute("src");
-    iframe.hidden = true;
-    if(ph) ph.style.display = "";
-    if(phIcon) phIcon.classList.add("off");
-    if(phTitle) phTitle.textContent = fmtW(ex.name);
-
-    $("d-video-title").textContent = fmtW(stripRpeText(ex.name).text);
-    $("d-video-sub").textContent = ex.tipo;
-    if(badge) badge.hidden = true;
-  }
-  document.querySelectorAll("#d-carousel .slide").forEach(function(s, si){
-    s.classList.toggle("active", si === i);
-    var b = s.querySelector(".slide-btn");
-    if(b) b.setAttribute("aria-pressed", si === i ? "true" : "false");
-    var hint = s.querySelector("[data-hint]");
-    if(hint){
-      var cur = currentExercises[si];
-      hint.textContent = cur.tipo;
-    }
-  });
-  updateCarCount();
-}
-function scrollCarouselTo(idx){
-  var car = $("d-carousel");
-  var slide = car.children[idx];
-  if(slide) car.scrollTo({ left: slide.offsetLeft - car.offsetLeft - 2, behavior: "smooth" });
-}
 /* Adjuntos por bloque: el archivo elegido se guarda en blockFiles (solo
    en memoria de esta sesión) con su URL local, para verlo, descargarlo
    o copiarlo desde el mismo bloque. */
@@ -4658,6 +4570,7 @@ function openDay(idx, skipPush, origen){
   if(firma !== diaPintado_){ pintaDia_(d, idx); diaPintado_ = firma; }
   else loadSavedScores_();
   $("btnBackProgram").hidden = origen === "programa";
+  setTimeout(buscaVideos_, 1500);
   document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab === origen); });
   document.querySelectorAll("section.panel").forEach(function(p){ p.classList.toggle("active", p.id === "panel-dia"); });
   if(!skipPush) pushRoute("#/dia/" + idx);
@@ -4770,7 +4683,7 @@ function pintaDia_(d, idx){
     var deck = $("d-deck");
     if(!deck) return;
     /* Visibilidad por presencia real en esta sesión (sin bloques vacíos) */
-    var byKey = { descargas:"d-descargas-block", calentamiento:"d-calentamiento-block", movilidad:"d-movilidad-block", potencia:"d-potencia-block", principal:"d-principal-block", accesorios:"d-accesorios-block", skill:"d-skill-block", workout:"d-workout-block", carrera:"d-carrera-block", baseAerobica:"d-base-aerobica-block", finalizar:"d-finalizar-block", video:"d-video-block" };
+    var byKey = { descargas:"d-descargas-block", calentamiento:"d-calentamiento-block", movilidad:"d-movilidad-block", potencia:"d-potencia-block", principal:"d-principal-block", accesorios:"d-accesorios-block", skill:"d-skill-block", workout:"d-workout-block", carrera:"d-carrera-block", baseAerobica:"d-base-aerobica-block", finalizar:"d-finalizar-block" };
     Object.keys(byKey).forEach(function(k){ var el = $(byKey[k]); if(el) el.style.display = deckPresence[k] ? "" : "none"; });
     var blocks = Array.prototype.slice.call(deck.querySelectorAll(".deck-block"));
     blocks.sort(function(a,b){ return (parseFloat(a.getAttribute("data-crono"))||99) - (parseFloat(b.getAttribute("data-crono"))||99); });
@@ -4812,7 +4725,7 @@ function pintaDia_(d, idx){
     caja.querySelector("h3").textContent = esHoy(d) ? "Indicaciones de hoy" : "Indicaciones del día";
     $("d-indica").innerHTML = "<ul>" + lista.slice(0, 3).map(li).join("") + "</ul>"
       + (lista.length > 3 ? "<details><summary>Ver " + (lista.length - 3) + " más</summary><ul>" + lista.slice(3).map(li).join("") + "</ul></details>" : "");
-    deckPresence.video = hayTrabajo; $("d-video-block").style.display = hayTrabajo ? "" : "none";
+    deckPresence.video = hayTrabajo;
     if(!hayTrabajo) $("d-duracion").textContent = "—";
     if(popBtn) popBtn.hidden = !hayTrabajo;
   })();
@@ -4942,7 +4855,7 @@ function pintaDia_(d, idx){
     /* Score + adjuntar quedan colapsados: solo se ve una
        flecha hacia abajo. Al hacer clic se despliega ese bloque. */
     var cid = sid + "-more";
-    var toggle = '<button type="button" class="ex-more-toggle" data-ex-toggle="'+cid+'" aria-expanded="false" aria-controls="'+cid+'" aria-label="Mostrar score y adjuntar imagen o video" title="Mostrar score y adjuntar imagen o video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
+    var toggle = '<button type="button" class="ex-more-toggle" data-ex-toggle="'+cid+'" aria-expanded="false" aria-controls="'+cid+'" aria-label="Mostrar score y adjuntar imagen o video" title="Mostrar score y adjuntar imagen o video"><span>Registrar score</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
     var collapsible = '<div class="ex-collapsible" id="'+cid+'" hidden>' + score + attach + '</div>';
     /* Instrucciones del movimiento, DEBAJO del nombre: bloque
        dinámico — solo existe si el ejercicio trae instrucciones
@@ -4954,8 +4867,9 @@ function pintaDia_(d, idx){
     var bullets = (isW || isWorkoutCard || isSuperset || !window.InstruccionesFL) ? instrBullets(notaText)
       : InstruccionesFL.componer({ nombre: ex.name, nota: notaText, dia: (d.detail && d.detail.instrucciones) || "",
           perfil: (ATHLETES[current] || {}).profile }).vinetas;
-    var cardYtId = (typeof ytVideoId === "function") ? (ytVideoId(ex.name) || (typeof ytAutoId === "function" ? ytAutoId(ex.name) : "")) : "";
-    var videoHtml = cardYtId ? '<div class="ex-video"><button type="button" class="ex-video-btn" data-yt-video="'+esc(cardYtId)+'" aria-label="Ver video del movimiento"><img loading="lazy" src="'+esc(ytThumbUrl(cardYtId))+'" alt=""><span class="ex-video-play"></span></button></div>' : '';
+    var cardDrive = driveFileIdFor(ex), cardYtId = cardDrive ? "" : (ytVideoId(ex.name) || ytAutoId(ex.name));
+    var videoHtml = cardDrive ? videoTarjeta_("drive", cardDrive) : cardYtId ? videoTarjeta_("yt", cardYtId) : "";
+    var buscaVideo = !videoHtml && !isW && !isWorkoutCard && !isSuperset && !isCarrera && !isBaseAerobica && !isPrueba && !ex.zonaFC;
     var instrHtml = bullets.length ? '<div class="ex-instr" id="'+instrId+'"><b class="ex-instr-t">INSTRUCCIONES:</b><ul class="ex-instr-text">'
       + bullets.map(function(b){ return '<li>'+esc(fmtW(b))+'</li>'; }).join("") + '</ul>'
       + '<button type="button" class="ex-instr-toggle" data-instr-toggle="'+instrId+'" aria-expanded="false" aria-controls="'+instrId+'" hidden>Leer más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>' : '';
@@ -5002,7 +4916,7 @@ function pintaDia_(d, idx){
     if(statsHtml.indexOf("ex-stat\"") < 0) statsHtml = "";
     return '<article class="excard '+(isPrueba ? 'is-prueba ' : '')+(isBaseAerobica ? 'is-base-aerobica ' : '')+(isCarrera ? 'is-carrera ' : '')+(isP ? 'is-principal' : (isW ? 'is-workout' : (tipo === "Movilidad" ? 'is-movilidad' : 'is-accessory')))+'" data-block-kind="'+((isWorkoutCard && wList.length) || isBaseAerobica ? "workout-lista" : "fuerza")+'">'
       + blockStatusHtml(key)
-      + '<div class="ex-main'+(videoHtml ? ' has-video' : '')+'">'
+      + '<div class="ex-main'+(videoHtml ? ' has-video' : '')+'"'+(buscaVideo ? ' data-busca-video="'+esc(ex.name)+'"' : '')+'>'
       + videoHtml
       + '<div class="excard-meta'+((blockBanner + tecnicaBanner + movilidadBanner + carreraBanner + baseAerobicaBanner + opcionalBanner + focusTxt) ? '' : ' is-empty')+'">'
       + '<div class="excard-banners">'
@@ -5192,23 +5106,8 @@ function pintaDia_(d, idx){
       btn.firstChild.textContent = willExpand ? "Leer menos " : "Leer más ";
     });
   });
-  document.querySelectorAll("[data-yt-video]").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      var id = btn.getAttribute("data-yt-video");
-      var wrap = btn.parentNode;
-      if(!id || !wrap) return;
-      wrap.innerHTML = '<iframe src="'+ytEmbedUrl(id)+'&autoplay=1" title="Video del movimiento" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen playsinline></iframe>'
-        + '<button type="button" class="ex-video-close">Cerrar video</button>';
-      var main = wrap.closest(".ex-main");
-      if(main) main.classList.add("is-playing");
-      wrap.querySelector(".ex-video-close").addEventListener("click", function(){
-        wrap.innerHTML = "";
-        wrap.appendChild(btn);
-        if(main) main.classList.remove("is-playing");
-        btn.focus();
-      });
-    });
-  });
+  document.querySelectorAll("#d-deck .ex-video-btn").forEach(conectaVideo_);
+  buscaVideos_();
   loadSavedScores_();
   if(window.requestAnimationFrame) requestAnimationFrame(function(){ fitInstrToggles(); });
   else fitInstrToggles();
@@ -5226,74 +5125,6 @@ function pintaDia_(d, idx){
     });
   });
   renderAllBlockFiles();
-  var exercises = (det.movilidad || []).filter(function(ex){ return !ex.placeholder; }).map(function(ex){ return {name:ex.name, tipo:"Movilidad", video:ex.video || ""}; })
-    .concat((det.potencia || []).map(function(ex){ return {name:ex.name, tipo:"Potencia", video:ex.video || ""}; }))
-    .concat(det.principal.map(function(ex){ return {name:ex.name, tipo:"Principal", video:ex.video || ""}; }))
-    .concat(det.accesorios.map(function(ex){ return {name:ex.name, tipo:"Accesorio", video:ex.video || ""}; }))
-    .concat(det.workout.map(function(ex){ return {name:ex.name, tipo:"Workout", video:ex.video || ""}; }))
-    .concat((det.carrera || []).map(function(ex){ return {name:ex.name, tipo:"Carrera", video:ex.video || ""}; }))
-    .concat((det.baseAerobica || []).map(function(ex){ return {name:ex.name, tipo:"Base Aeróbica", video:ex.video || ""}; }));
-  currentExercises = exercises;
-  currentVideoIndex = 0;
-  var car = $("d-carousel");
-  car.innerHTML = exercises.map(function(ex, i){
-    var id = driveFileIdFor(ex);
-    var ytId = id ? "" : (ytVideoId(ex.name) || ytAutoId(ex.name));
-    var thumbInner = id
-      ? '<img src="'+esc(driveThumbUrl(id))+'" alt="" loading="lazy"><div class="play" aria-hidden="true"></div><span class="src-badge">Drive</span>'
-      : (ytId
-        ? '<img src="'+esc(ytThumbUrl(ytId))+'" alt="" loading="lazy"><div class="play" aria-hidden="true"></div><span class="src-badge">YouTube</span>'
-        : '<div class="play off" aria-hidden="true"></div><span class="src-badge off">Sin video</span>');
-    var hintTxt = ex.tipo;
-    var ariaName = stripRpeText(ex.name).text;
-    var aria = (id || ytId) ? 'Reproducir aquí el video de ' + ariaName : 'Ver ' + ariaName + ': video aún no disponible';
-    return '<div class="slide"><button type="button" class="slide-btn" data-video="'+i+'" aria-pressed="false" aria-label="'+esc(aria)+'"><div class="thumb">'+thumbInner+'</div><div class="slide-body"><strong>'+esc(fmtW(stripRpeText(ex.name).text))+'</strong><span data-hint>'+esc(hintTxt)+'</span></div></button></div>';
-  }).join("");
-  car.querySelectorAll("[data-video]").forEach(function(btn){
-    btn.addEventListener("click", function(ev){
-      /* Miniatura: carga el video en el reproductor SIN saltar a él:
-         sin scroll, sin scrollCarouselTo y sin mover la página. */
-      if(ev) ev.preventDefault();
-      var i = parseInt(btn.getAttribute("data-video"), 10);
-      loadVideo(i);
-    });
-  });
-  car.scrollLeft = 0;
-  /* Deja el primer ejercicio seleccionado en el reproductor propio:
-     si ya tiene su video en Drive se carga su vista previa; si no,
-     se muestra el aviso de que aún no está disponible. */
-  var iframe0 = $("d-video-iframe");
-  var ph0 = $("d-video-placeholder");
-  var badge0 = $("d-video-badge");
-  if(exercises.length){
-    var firstVid = 0;
-    for(var vi=0; vi<exercises.length; vi++){
-      if(driveFileIdFor(exercises[vi]) || ytVideoId(exercises[vi].name)){ firstVid = vi; break; }
-    }
-    loadVideo(firstVid);
-  } else {
-    iframe0.removeAttribute("src");
-    iframe0.hidden = true;
-    if(ph0) ph0.style.display = "";
-    var phT0 = $("d-video-ph-title"); if(phT0) phT0.textContent = "";
-
-    var phI0 = $("d-video-ph-icon"); if(phI0) phI0.classList.add("off");
-    if(badge0) badge0.hidden = true;
-    $("d-video-title").textContent = "";
-    $("d-video-sub").textContent = "";
-  }
-  updateCarCount();
-}
-function updateCarCount(){
-  var slides = currentExercises.length;
-  if(!slides){ $("carCount").textContent = ""; return; }
-  $("carCount").textContent = (currentVideoIndex + 1) + " / " + slides + " ejercicios";
-}
-function carStep(dir){
-  if(!currentExercises.length) return;
-  var next = Math.max(0, Math.min(currentVideoIndex + dir, currentExercises.length - 1));
-  loadVideo(next);
-  scrollCarouselTo(next);
 }
 /* Selector de atletas: un botón por perfil. Al tocarlo se abre ese
    perfil completo (check-in, Sesiones de Entrenamiento y semana) con la semana
@@ -5584,11 +5415,34 @@ function loadWatchMetricsCache(athlete){
    leer, la etiqueta honesta es la fecha de la última fila
    (fechaFallback, p. ej. «9 dic 2026»), sin inventarle hora.
    Nunca rechaza: si algo falla, devuelve el fallback. */
+/* Archivos del reloj (25 Dic 2026): viven en el control del atleta y solo
+   salen con su código (action=archivosReloj). Mientras el Apps Script
+   nuevo no esté desplegado siguen en la carpeta de la página; en cuanto
+   el workflow los pasa a lo privado, se borran de ahí solos. */
+var archivosReloj_ = null;
+function leeArchivosReloj_(){
+  var quien = current;
+  if(quien !== "lenin" || !window.fetch) return Promise.resolve(null);
+  if(archivosReloj_ && archivosReloj_.de === quien && Date.now() - archivosReloj_.t < 15000) return archivosReloj_.p;
+  var base = "control-cuantitativo/", op = { cache:"no-store" };
+  var texto = function(f){ return fetch(base + f, op).then(function(r){ return r.ok ? r.text() : ""; }).catch(function(){ return ""; }); };
+  var p = texto("ultimas-metricas.json").then(function(u){
+    if(u) return Promise.all([texto("metricas.csv"), texto("estatus-bandeja.json")]).then(function(l){ return { ultimas:u, csv:l[0], bandeja:l[1] }; });
+    return syncFetchJson(syncActionUrl("archivosReloj")).then(function(d){ return d && d.ok && d.athlete === quien && d.archivos ? d.archivos : null; });
+  }).then(function(a){
+    /* Copia para abrir sin conexión; se borra al cerrar sesión. */
+    var k = "fitnessLab.archivosReloj." + quien;
+    try{ if(a) localStorage.setItem(k, JSON.stringify(a)); else a = JSON.parse(localStorage.getItem(k) || "null"); }catch(e){}
+    return a;
+  }).catch(function(){ return null; });
+  archivosReloj_ = { de:quien, t:Date.now(), p:p };
+  return p;
+}
+function jsonReloj_(cual){ return leeArchivosReloj_().then(function(a){ try{ return a && a[cual] ? JSON.parse(a[cual]) : null; }catch(e){ return null; } }); }
 function fetchReadingLabel(athlete, fechaFallback){
   var fallback = fechaFallback || "";
   if(athlete !== "lenin" || !window.fetch) return Promise.resolve(fallback);
-  return fetch("control-cuantitativo/ultimas-metricas.json", {cache:"no-store"})
-    .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+  return jsonReloj_("ultimas")
     .then(function(j){ return (j && j.fecha_lectura) ? String(j.fecha_lectura) : fallback; })
     .catch(function(){ return fallback; });
 }
@@ -5609,8 +5463,7 @@ function trainingStatusLoadText_(estado, aguda, cronica, acwr){
 }
 function fetchRepoMetrics(){
   if(current !== "lenin" || !window.fetch) return Promise.resolve(null);
-  return fetch("control-cuantitativo/ultimas-metricas.json", {cache:"no-store"})
-    .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+  return jsonReloj_("ultimas")
     .then(function(j){
       if(!j || !j.fecha) return null;
       function v(x){ return (x === null || x === undefined) ? "" : String(x); }
@@ -6532,6 +6385,7 @@ function updateWatchMetrics(){
   function fetchAndApplyMetrics(opts){
     opts = opts || {};
     var isFallback = !!opts.fallbackSetup;
+    archivosReloj_ = null;
     fetchRepoMetrics().then(function(repoData){
       if(repoData) return repoData;
       return syncFetchJson(syncActionUrl("updateMetrics"));
@@ -6733,7 +6587,7 @@ function loadSavedScores_(){
 /* ===== «Entrenamiento finalizado»: registro de scores del día =====
    Glosario del botón: es el CIERRE del entrenamiento, no un bloque
    más. Va después del último bloque del entrenamiento (accesorios
-   o workout, el que cierre el día) y antes de Ejemplos en video,
+   o workout, el que cierre el día),
    que ya no forma parte del entrenamiento.
    Al pulsarlo, la skill de registro de scores:
    1. Recorre TODOS los bloques del entrenamiento de HOY que están
@@ -7937,7 +7791,7 @@ function showGate(){
   var ahora = new Date(), hora = ahora.getHours();
   $("gateSaludo").textContent = hora < 5 || hora >= 19 ? "Buenas noches." : (hora < 12 ? "Buenos días." : "Buenas tardes.");
   $("gateFecha").textContent = ahora.toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"long" });
-  $("gateCode").value = "";
+  $("gateCode").value = ""; pideLargo_(); pintaCodigo_();
   /* Re-teclear el mismo código tras cancelar huella debe revalidar:
      el evento input reinicia el anti-duplicado del campo. */
   $("gateCode").dispatchEvent(new Event("input", { bubbles:true }));
@@ -8357,13 +8211,8 @@ function loadWeekContrast(force){
   if(athleteAtStart === "lenin"){
     if(!window.fetch){ fail(); return; }
     Promise.all([
-      fetch("control-cuantitativo/metricas.csv", {cache:"no-store"}).then(function(res){
-        if(!res.ok) throw new Error("HTTP " + res.status);
-        return res.text();
-      }),
-      fetch("control-cuantitativo/ultimas-metricas.json", {cache:"no-store"})
-        .then(function(res){ return res.ok ? res.json() : null; })
-        .catch(function(){ return null; })
+      leeArchivosReloj_().then(function(a){ return (a && a.csv) || ""; }),
+      jsonReloj_("ultimas")
     ]).then(function(pair){
       var text = pair[0], garminTraining = pair[1];
       if(current !== athleteAtStart) return;
@@ -8510,8 +8359,7 @@ var statusBandeja_ = null, statusBandejaAthlete_ = "";
 function loadStatusBandeja_(athlete){
   if(athlete !== "lenin" || !window.fetch || statusBandejaAthlete_ === athlete) return;
   statusBandejaAthlete_ = athlete;
-  fetch("control-cuantitativo/estatus-bandeja.json", {cache:"no-store"})
-    .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+  jsonReloj_("bandeja")
     .then(function(j){
       if(!j || j.atleta !== "lenin") return;
       statusBandeja_ = j;
@@ -9035,23 +8883,45 @@ document.querySelectorAll("[data-tab]").forEach(function(el){
    4 casillas del lote 5 reabrían el teclado móvil en cada dígito.
    Aquí el foco nunca sale del campo: se teclean los 4 seguidos,
    pegar el código completo funciona y al completar se valida. */
+/* Cuántos dígitos lleva el código lo dice la hoja de accesos
+   (action=largoCodigo); aquí solo se dibujan esas casillas. */
+var largoCodigo_ = Math.min(8, Math.max(4, parseInt(localStorage.getItem("fl-largo-codigo"), 10) || 4)), largoListo_ = null;
+function pideLargo_(){
+  if(largoListo_ || !syncUrl || !window.fetch) return largoListo_ || Promise.resolve();
+  largoListo_ = fetch(syncUrl + (syncUrl.indexOf("?") >= 0 ? "&" : "?") + "action=largoCodigo").then(function(r){ return r.json(); }).then(function(d){
+    var n = d && d.ok && parseInt(d.largo, 10);
+    if(n >= 4 && n <= 8){ largoCodigo_ = n; try{ localStorage.setItem("fl-largo-codigo", n); }catch(e){} pintaCodigo_(); }
+  }).catch(function(){ largoListo_ = null; });
+  return largoListo_;
+}
+function pintaCodigo_(){
+  var caja = document.querySelector(".gate-marks"), v = $("gateCode").value.length;
+  while(caja.children.length < largoCodigo_) caja.appendChild(document.createElement("i"));
+  while(caja.children.length > largoCodigo_) caja.removeChild(caja.lastChild);
+  caja.style.setProperty("--n", largoCodigo_);
+  Array.prototype.forEach.call(caja.children, function(x, i){ x.classList.toggle("on", i < v); x.classList.toggle("sigue", i === v); });
+  $("gate").setAttribute("data-n", v >= largoCodigo_ ? 4 : Math.floor(v / largoCodigo_ * 4));
+}
 (function gateCodeInput(){
   var input = $("gateCode");
   if(!input) return;
   var autoSent = "";
+  pintaCodigo_();
+  input.addEventListener("focus", pideLargo_);
   input.addEventListener("input", function(){
-    var v = String(input.value || "").replace(/\D/g, "").slice(0, 4);
+    var v = String(input.value || "").replace(/\D/g, "").slice(0, 8);
     if(input.value !== v) input.value = v;
-    $("gate").setAttribute("data-n", v.length);
-    if(v.length < 4) autoSent = "";
-    if(v.length === 4 && autoSent !== v){
+    pintaCodigo_();
+    if(v.length < largoCodigo_){ autoSent = ""; return; }
+    /* No se manda hasta saber cuántos dígitos son: enviar 4 de 6 contaría
+       como intento fallido. */
+    pideLargo_().then(function(){
+      if(input.value !== v || v.length !== largoCodigo_ || autoSent === v) return;
       autoSent = v;
       var form = $("gateForm");
-      if(form){
-        if(form.requestSubmit) form.requestSubmit();
-        else form.dispatchEvent(new Event("submit", { cancelable: true }));
-      }
-    }
+      if(form.requestSubmit) form.requestSubmit();
+      else form.dispatchEvent(new Event("submit", { cancelable: true }));
+    });
   });
 })();
 
@@ -9147,7 +9017,8 @@ function cerrarSesion_(){
   sesOlvidar_();
   var b = bioStored_(); if(b && b.athlete === quien) bioDeactivate_();
   /* Lo que vino del servidor se borra; tus check-ins locales se conservan. */
-  [watchMetricsCacheKey_(quien), nutritionCacheKey_(quien), streakCacheKey_(quien)].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+  archivosReloj_ = null;
+  ["fitnessLab.archivosReloj." + quien, watchMetricsCacheKey_(quien), nutritionCacheKey_(quien), streakCacheKey_(quien)].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
   if(window.caches) caches.keys().then(function(n){ n.filter(function(x){ return x.indexOf("fitness-lab-") === 0; }).forEach(function(x){
     caches.open(x).then(function(c){ c.keys().then(function(k){ k.forEach(function(r){ if(r.url.indexOf("/control-cuantitativo/") > 0) c.delete(r); }); }); });
   }); }).catch(function(){});
@@ -9163,8 +9034,8 @@ function cerrarSesion_(){
    atleta, no se entra a ese perfil. */
 function enterWithCode(code, expectedAthlete){
   code = String(code || "").trim();
-  if(!/^[0-9]{4}$/.test(code)){
-    $("gateError").textContent = "El código son 4 dígitos. Revisa e inténtalo de nuevo.";
+  if(!/^[0-9]{4,8}$/.test(code)){
+    $("gateError").textContent = "El código son " + largoCodigo_ + " dígitos. Revisa e inténtalo de nuevo.";
     return;
   }
   if(!syncUrl){
@@ -9517,9 +9388,6 @@ $("btnBackProgram").addEventListener("click", function(){
   });
   document.addEventListener("keydown", function(ev){ if(ev.key === "Escape" && !pop.hidden) setOpen(false); });
 })();
-$("carPrev").addEventListener("click", function(){ carStep(-1); });
-$("carNext").addEventListener("click", function(){ carStep(1); });
-$("d-carousel").addEventListener("scroll", updateCarCount);
 ["f-fecha","f-tipo","f-sueno-h","f-sueno-s","f-fc","f-hrv","f-bb","f-read","f-dur","f-rpe","f-energia","f-dolor","f-motiv","f-carga","f-obs"].forEach(function(id){
   $(id).addEventListener("input", updateRow);
   $(id).addEventListener("change", updateRow);

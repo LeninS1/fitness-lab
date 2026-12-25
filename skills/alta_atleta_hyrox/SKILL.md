@@ -82,7 +82,7 @@ el alta está incompleta.
   calibración HML, alimentación, ruta de métricas y notas. Lo que
   aún no se mide queda «sin dato» y se completa con envíos
   posteriores del mismo formulario.
-- Código de 4 dígitos, elegido por Lenin al aprobar.
+- Código de 6 dígitos, elegido por Lenin al aprobar.
 - Antes de asignarlo, leer el archivo privado de Accesos («Fitness
   Lab - Accesos (Privado - Solo Lenin)», pestaña «Accesos») y
   comprobar que **ningún otro atleta tenga ya ese código**. Si está

@@ -51,7 +51,11 @@ async function pieza(req, fija){
   return red;
 }
 async function historial(req){
-  try{ const r = await fetch(req); await guarda(req, r.clone()); return r; }
+  try{
+    const r = await fetch(req);
+    if(r.status === 404) await (await caches.open(CACHE)).delete(req, IGUAL); // ya no se publica: ahora sale con código
+    await guarda(req, r.clone()); return r;
+  }
   catch(err){ const hay = await caches.match(req, IGUAL); if(hay) return hay; throw err; }
 }
 self.addEventListener("fetch", e => {

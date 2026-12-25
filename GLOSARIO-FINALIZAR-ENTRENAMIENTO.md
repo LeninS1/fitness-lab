@@ -9,9 +9,7 @@ hizo" y deja guardados los scores que puso en sus bloques.
 
 El botón píldora "Entrenamiento finalizado" aparece al final del
 entrenamiento del día, después del último bloque (accesorios o workout),
-antes de los videos. Los videos ya no forman parte del entrenamiento:
-son ejemplos en video, material de apoyo, y por eso van después del
-cierre, sin número de bloque.
+sin número de bloque. Nada va después.
 
 Finalizar responde una sola pregunta: **¿qué hizo hoy el atleta en cada
 bloque de la sesión prescrita?** La respuesta son los scores que el

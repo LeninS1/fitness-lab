@@ -8,10 +8,13 @@
 //   POST {action:"saveCheckin", code, entry?, contraste?} -> {ok:true, checkin, contraste} (check-in al control del día; respuestas a la pestaña «Contraste»; ver GLOSARIO-CONTRASTE.md)
 //   POST {action:"perfilAtleta", code} -> {ok:true, perfil:{...}} (datos personales de «Perfil y objetivos»; ver GLOSARIO-PERFIL.md)
 //   POST {action:"depositMetrics", token, athlete, ...}  -> {ok:true} (para el workflow de Garmin: anexa/actualiza la fila de la fecha en el control)
+//   GET  ?action=largoCodigo -> {ok:true, largo} (cuántos dígitos llevan los códigos)
+//   GET  ?action=archivosReloj&code=... -> {ok:true, archivos:{csv, ultimas, bandeja}}
+//   POST {action:"estadoReloj", token, athlete[, archivos]} -> guarda o devuelve esos archivos (workflow de Garmin)
 //   POST {action:"saveScores", athlete, code, fecha, dia, scores:[{dia,bloque,ejercicio,score,estado}]} -> {ok:true, saved:true} (botón «Entrenamiento finalizado»: una fila por día en el control del atleta, detalle por bloque en Observaciones P; ver GLOSARIO-FINALIZAR-ENTRENAMIENTO.md)
 // Seguridad (25 Dic 2026): ningún dato de un atleta sale ni entra sin código válido, y el código
 // debe ser del atleta pedido (ver «Puerta»). Los procesos automáticos usan METRICS_TOKEN.
-// Sin código solo quedan la búsqueda de videos y las fotos de la portada de Mechanics Lab.
+// Sin código solo quedan la búsqueda de videos, el largo de los códigos y las fotos de la portada de Mechanics Lab.
 // depositMetrics exige el token guardado en Propiedades del script (METRICS_TOKEN), nunca en la repo ni en Sheets.
 //
 // Actualización 7 Dic 2026 — el botón «Actualizar métricas» de la app ya NO
@@ -263,7 +266,7 @@ function getTodayTraining_(e) {
   return json({ ok: true, athlete: athlete, todayTraining: todayTrainingFromRows_([p.header].concat(p.filas.map(function(f) { return f.r; })), todayPartsMx_()) });
 }
 // ---- Puerta (25 Dic 2026) ----
-// Un código de 4 dígitos se adivina probando si no hay límite: tras 5 fallos
+// Un código corto se adivina probando si no hay límite: tras 5 fallos
 // en 15 minutos (Lenin, 25 Dic 2026), o 20 en 6 horas, no se valida ninguno hasta que pase el tiempo.
 // Quien ya tenga su sesión guardada sigue viendo la app mientras tanto.
 var AVISO_INTENTOS_ = 'Demasiados intentos. Espera unos minutos y vuelve a probar.';
@@ -280,8 +283,8 @@ function cuentaFallo_() {
     TOPES_FALLOS_.forEach(function(t) { c.put(t.k, String(Number(c.get(t.k) || 0) + 1), t.seg); });
   } finally { if (mio) lock.releaseLock(); }
 }
-var SIN_CODIGO_ = ['ytSearch', 'profiles'];
-var CON_TOKEN_ = ['nutritionPdf', 'depositMetrics', 'depositNutritionPlan', 'depositVerdict'];
+var SIN_CODIGO_ = ['ytSearch', 'profiles', 'largoCodigo'];
+var CON_TOKEN_ = ['nutritionPdf', 'depositMetrics', 'depositNutritionPlan', 'depositVerdict', 'estadoReloj'];
 var VALIDA_SOLA_ = ['perfilVectorial', 'perfilAtleta', 'saveCheckin']; // responden su propio mensaje
 // null = puede pasar; si no, el error que se devuelve. Deja en p.athlete al dueño del código.
 function puerta_(action, p) {
@@ -305,9 +308,13 @@ function athleteFromCode(code) {
   code = String(code || '').trim();
   if (!/^\d{4,8}$/.test(code)) return null;
   if (CODIGO_VISTO_.hasOwnProperty(code)) return CODIGO_VISTO_[code];
+  // El mismo código equivocado cuenta una sola vez: un teléfono con el código
+  // viejo guardado repite varias peticiones y dejaría fuera a todos.
+  var memoria = CacheService.getScriptCache(), malo = 'malo' + code;
+  if (memoria.get(malo)) { if (buscaCodigo_(code) === null) return (CODIGO_VISTO_[code] = null); memoria.remove(malo); }
   if (intentosAgotados_()) throw new Error(AVISO_INTENTOS_);
   var atleta = buscaCodigo_(code);
-  if (!atleta) cuentaFallo_();
+  if (!atleta) { cuentaFallo_(); memoria.put(malo, '1', 21600); }
   return (CODIGO_VISTO_[code] = atleta);
 }
 function buscaCodigo_(code) {
@@ -325,6 +332,39 @@ function buscaCodigo_(code) {
   }
   return null;
 }
+// Cuántos dígitos llevan los códigos: la app dibuja esas casillas. Los códigos no salen.
+function getLargoCodigo_() {
+  var c = CacheService.getScriptCache(), n = Number(c.get('largoCodigo') || 0);
+  if (!n) {
+    n = 4;
+    SpreadsheetApp.openById(ACCESOS_ID).getSheetByName('Accesos').getDataRange().getValues().slice(1).forEach(function(r) {
+      var t = String(r[1]).trim();
+      if (/^\d{4,8}$/.test(t)) n = Math.max(n, t.length);
+    });
+    c.put('largoCodigo', String(n), 300);
+  }
+  return json({ ok: true, largo: n });
+}
+// SE EJECUTA A MANO desde el editor (elegir codigosNuevos y «Ejecutar»): cambia cada
+// código de menos de 6 dígitos de la hoja Accesos por uno nuevo de 6, al azar y sin
+// repetir. Los que ya tienen 6 no se tocan, así que correrla dos veces no hace daño.
+// Después hay que darle a cada atleta el suyo: con el anterior ya no entra.
+function codigosNuevos() {
+  var hoja = SpreadsheetApp.openById(ACCESOS_ID).getSheetByName('Accesos');
+  var filas = hoja.getDataRange().getValues(), usados = {}, cambiados = [];
+  filas.forEach(function(r) { usados[String(r[1]).trim()] = true; });
+  for (var i = 1; i < filas.length; i++) {
+    if (!String(filas[i][0]).trim() || !/^\d{4,5}$/.test(String(filas[i][1]).trim())) continue;
+    var nuevo;
+    do { nuevo = String(100000 + parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 8), 16) % 900000); }
+    while (usados[nuevo] || /^(\d)\1+$/.test(nuevo) || '0123456789 9876543210'.indexOf(nuevo) >= 0);
+    usados[nuevo] = true;
+    hoja.getRange(i + 1, 2).setValue(Number(nuevo));
+    cambiados.push(String(filas[i][0]).trim());
+  }
+  CacheService.getScriptCache().remove('largoCodigo');
+  Logger.log(cambiados.length ? 'Código nuevo para: ' + cambiados.join(', ') + '. Están en la hoja Accesos.' : 'Todos tenían ya 6 dígitos. No se cambió nada.');
+}
 // Devuelve el atleta del código o null.
 function checkedAthlete(code) {
   if (!code) return null;
@@ -337,6 +377,8 @@ function atiendeGet_(e) {
   const alto = puerta_(action, e.parameter);
   if (alto) return json(alto);
   if (action === 'profiles') return getProfiles(e);
+  if (action === 'largoCodigo') return getLargoCodigo_();
+  if (action === 'archivosReloj') return getArchivosReloj_(e);
   if (action === 'updateMetrics') return getUpdateMetrics(e);
   if (action === 'metricsHistory') return getMetricsHistory(e);
   if (action === 'workflowStatus') return getWorkflowStatus(e);
@@ -386,6 +428,7 @@ function atiendePost_(e) {
   if (action === 'depositVerdict') return postDepositVerdict(body);
   if (action === 'uploadAttachment') return postUploadAttachment(body);
   if (action === 'depositMetrics') return postDepositMetrics(body);
+  if (action === 'estadoReloj') return postEstadoReloj_(body);
   if (action === 'triggerWorkflow') return postTriggerWorkflow(body);
   if (action === 'depositNutritionPlan') return postDepositNutritionPlan(body);
   if (action === 'triggerNutritionWorkflow') return postTriggerNutritionWorkflow(body);
@@ -664,7 +707,7 @@ function getUpdateMetrics(e) {
   });
 }
 // Historial de métricas del control de UN atleta (aislamiento: cada
-// perfil lee solo su archivo; metricas.csv de la repo es solo Lenin).
+// perfil lee solo su archivo; el historial del reloj de «archivosReloj» es solo Lenin).
 function getMetricsHistory(e) {
   const athlete = String(e.parameter.athlete || '').trim();
   const code = e.parameter.code || '';
@@ -746,6 +789,51 @@ function postDepositMetrics_(body) {
   const row = watch.concat(['', '', '', '', '', '', '', '', ''], extra);
   sheet.appendRow(row);
   return json({ ok: true, saved: true, athlete: athlete, row: sheet.getLastRow() });
+}
+
+// ---- Archivos del reloj, privados (25 Dic 2026) ----
+// El historial, la última lectura y el estatus de Bandeja ya no se publican con la
+// página: viven en la pestaña oculta «Reloj» del control del atleta. El workflow de
+// Garmin los guarda y los recupera con METRICS_TOKEN (estadoReloj); la app los lee
+// con el código del atleta (archivosReloj).
+var ARCHIVOS_RELOJ_ = ['csv', 'ultimas', 'bandeja'];
+function leeReloj_(athlete) {
+  var h = SpreadsheetApp.openById(CONTROL_FILES[athlete]).getSheetByName('Reloj');
+  if (!h) return null;
+  // Cada celda guarda un trozo del texto, con «|» delante para que Sheets no lo interprete.
+  var t = h.getDataRange().getValues().map(function(r) { return String(r[0]); })
+    .filter(function(x) { return x.charAt(0) === '|'; }).map(function(x) { return x.slice(1); }).join('');
+  return t ? JSON.parse(t) : null;
+}
+function renglones_(csv) { return String(csv || '').split('\n').filter(function(l) { return l.trim(); }).length; }
+function getArchivosReloj_(e) {
+  var athlete = e.parameter.athlete, a = CONTROL_FILES[athlete] ? leeReloj_(athlete) : null; // la puerta ya comprobó el código
+  return json(a ? { ok: true, athlete: athlete, archivos: a } : { ok: false, athlete: athlete, error: 'Sin archivos del reloj' });
+}
+function postEstadoReloj_(body) {
+  if (!nutritionTokenOk_(body.token)) return json({ ok: false, error: 'Token no válido' });
+  var athlete = String(body.athlete || '').trim();
+  if (!CONTROL_FILES[athlete]) return json({ ok: false, error: 'Atleta no conocido' });
+  if (!body.archivos) return json({ ok: true, athlete: athlete, archivos: leeReloj_(athlete) });
+  var nuevo = {}, falta = ARCHIVOS_RELOJ_.filter(function(k) { nuevo[k] = String(body.archivos[k] || ''); return !nuevo[k]; });
+  if (falta.length) return json({ ok: false, error: 'Falta: ' + falta.join(', ') });
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var antes = leeReloj_(athlete);
+    if (antes && renglones_(nuevo.csv) < renglones_(antes.csv)) return json({ ok: false, error: 'El historial nuevo trae menos días que el guardado; no se reemplazó' });
+    var texto = JSON.stringify(nuevo), trozos = [];
+    for (var i = 0; i < texto.length; i += 45000) trozos.push(['|' + texto.slice(i, i + 45000)]);
+    var ss = SpreadsheetApp.openById(CONTROL_FILES[athlete]), h = ss.getSheetByName('Reloj');
+    if (!h) { h = ss.insertSheet('Reloj', ss.getNumSheets()); h.hideSheet(); }
+    while (trozos.length < h.getLastRow()) trozos.push(['']);
+    if (trozos.length > h.getMaxRows()) h.insertRowsAfter(h.getMaxRows(), trozos.length - h.getMaxRows());
+    h.getRange(1, 1, trozos.length, 1).setNumberFormat('@').setValues(trozos);
+    SpreadsheetApp.flush();
+    // Se vuelve a leer: el workflow solo borra la copia pública si esto coincide.
+    if (JSON.stringify(leeReloj_(athlete)) !== texto) return json({ ok: false, error: 'Lo guardado no coincide con lo enviado' });
+  } finally { lock.releaseLock(); }
+  return json({ ok: true, saved: true, athlete: athlete, dias: renglones_(nuevo.csv) - 1 });
 }
 
 // ---- Disparar el workflow de Garmin desde el botón de la app ----
@@ -1424,7 +1512,7 @@ function perfilDesdeLaf_(athlete) {
 function postPerfilVectorial(body) {
   var neutro = { ok: false, error: 'No se pudo cargar el perfil. Revisa el código.' };
   var code = String((body && body.code) || '').trim();
-  if (!/^\d{4}$/.test(code)) return json(neutro);
+  if (!/^\d{4,8}$/.test(code)) return json(neutro);
   var athlete = athleteFromCode(code);
   if (!athlete || !PROGRAM_FILES[athlete]) return json(neutro);
   return json({ ok: true, perfil: leerPerfilVectorial_(athlete) });
@@ -1646,7 +1734,7 @@ function hojaPerfil_(athlete) {
 }
 function postPerfilAtleta_(body) {
   var code = String((body && body.code) || '').trim();
-  var athlete = /^\d{4}$/.test(code) ? athleteFromCode(code) : null;
+  var athlete = /^\d{4,8}$/.test(code) ? athleteFromCode(code) : null;
   if (!athlete || !PROGRAM_FILES[athlete]) return json({ ok: false, error: 'No se pudo cargar el perfil. Revisa el código.' });
   var p = {}, objetivos = [];
   CAMPOS_PERFIL_.forEach(function(c) { p[c.k] = ''; });

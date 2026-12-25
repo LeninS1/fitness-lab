@@ -10,6 +10,13 @@
 > YouTube. Lo de abajo queda como registro de la regla anterior
 > (6 Dic 2026).
 
+> **Vigente (25 Dic 2026):** el video va dentro de la tarjeta de cada
+> ejercicio, a un costado del nombre. El bloque «Ejemplos en video» se
+> quitó porque repetía lo mismo. Orden: video del coach en Drive,
+> `VIDEO_MAP`, y si no hay ninguno la app lo busca sola con el día
+> abierto, una tarjeta a la vez. Si no encuentra, la tarjeta queda sin
+> video y no se anuncia nada.
+
 Variable **Video**: bloque de apoyo del ejercicio. Un video por ejercicio,
 no por día.
 No es un tutorial genérico, no es un video de YouTube, no es material

@@ -100,7 +100,7 @@ fue prescrito, no se inventa: sin tempo registrado, «sin dato».
 
 **Instrucciones → Calentamiento general → Movilidad por zona →
 Potencia → Skill/estrategia → Principal → Accesorios →
-Core/extra → Carrera/Workout → Vuelta a la calma → Video**
+Core/extra → Carrera/Workout → Vuelta a la calma**
 (Lenin, 14 Dic 2026). Las instrucciones de cada movimiento
 viven dentro de su tarjeta, debajo del nombre. La Base
 Aeróbica va después del workout/prueba o tras el gym, como
@@ -131,7 +131,7 @@ Orden fijo: **instrucciones → calentamiento general 5 min,
 separado de la movilidad → movilidad por zona del día →
 potencia Lun/Mié/Jue/Vie → skill/estrategia → principal →
 accesorios → core/extra que encaje → carrera/workout →
-vuelta a la calma → video** (Lenin, 14 Dic 2026).
+vuelta a la calma** (Lenin, 14 Dic 2026).
 
 - **Calentamiento general 5 min, separado de la movilidad
   (Lenin, 14 Dic 2026):** sube temperatura, FC y flujo (bici,
@@ -640,7 +640,7 @@ decide en este glosario y en el Protocolo; el parseo vive en
   cronograma de la sesión (instrucciones → calentamiento
   general → movilidad por zona → potencia → skill/estrategia
   → principal → accesorios → core/extra → carrera/workout →
-  vuelta a la calma → video). Sin bloque en Sheets no
+  vuelta a la calma). Sin bloque en Sheets no
   se pinta tarjeta vacía.
 - **Presentación de subbloques según cantidad** (Lenin, 14 Dic
   2026), regla final: bloque con **>2 ejercicios** (ej.

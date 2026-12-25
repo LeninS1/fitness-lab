@@ -97,8 +97,8 @@ modelos, y la app soporta los dos:
    sus banners quedan `sin dato` hasta que Sheets traiga una fila
    por bloque. No se les inventa un objetivo ni heredan el del día.
 
-El bloque «Para tu reloj» (.FIT), el cierre («Entrenamiento
-finalizado») y «Ejemplos en video» no son bloques de entrenamiento
+El bloque «Para tu reloj» (.FIT) y el cierre («Entrenamiento
+finalizado») no son bloques de entrenamiento
 y no llevan banner de Objetivo.
 
 ## Lista cerrada: 13 valores

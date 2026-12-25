@@ -32,7 +32,7 @@ Garmin Connect
      horas), Body Battery de la manana, Readiness, VO2max (solo si
      hay GPS), carga aguda 7d. Lo que Garmin no midio queda sin dato.
   -> metricas.csv (upsert por fecha) + ultimas-metricas.json
-     (commit en la repo, solo si hubo cambios)
+     (privados: ver «Datos privados»)
   -> depositar_en_sheets.py: POST action=depositMetrics al Apps
      Script desplegado, con los valores de ultimas-metricas.json.
      El Apps Script hace upsert por fecha en el control de Sheets
@@ -163,6 +163,20 @@ Probar: `python3 leer_metricas_garmin.py --self-test`.
   Probar el deposito sin escribir:
   `METRICS_TOKEN=ficticio python3 depositar_en_sheets.py --dry-run`.
 
+
+## Datos privados (25 Dic 2026)
+
+- `metricas.csv`, `ultimas-metricas.json` y `estatus-bandeja.json` son
+  datos de salud y la repo es pública. Viven en la pestaña oculta
+  «Reloj» del control de Lenin.
+- `estado_privado.py traer` los baja antes de leer Garmin y
+  `estado_privado.py guardar` los sube al terminar (Apps Script,
+  `estadoReloj`, con METRICS_TOKEN). La app los lee con el código del
+  atleta (`archivosReloj`).
+- El primer guardado privado que sale bien retira los tres archivos de
+  la repo. Mientras el Apps Script nuevo no esté desplegado, se siguen
+  guardando en la repo como antes.
+- Nunca se reemplaza el historial por uno con menos días.
 
 ## Estatus diario y contraste dominical en Bandeja (22 Dic 2026)
 
